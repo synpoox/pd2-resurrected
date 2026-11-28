@@ -73,6 +73,7 @@ modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/item/thunk_hooks.cpp
 	core-rules/item/dye_tint.cpp
 	core-rules/item/map_items.cpp
+	core-rules/item/gem_lists.cpp
 	core-rules/gold_pickup.cpp
 	core-rules/merc_rules.cpp
 	core-rules/socket_rules.cpp
