@@ -39,7 +39,8 @@ namespace {
 // answers 0x10, the result a block gives. D2R's avoid (0x44ef70, (attacker, defender, ranged flag)) only blocks for 13, so
 // this wraps it: a player in class 5 rolls PD2's parry first (PD2 rolls the block before the evade, dodge and avoid
 // rolls), and class 13 (claws) rolls it too in the modes D2R skips (walk, run: #1483); everything else is D2R's own code. PD2's 4-frame no-avoid window after any
-// avoid is kept per player id (AvoidWindow, parry_roll.h). Not ported: its half chance in the PvP arenas (levels 157, 159, 166: cut), and sound 4713 (ignored by decision).
+// avoid is kept per player id (AvoidWindow, parry_roll.h). Not ported: its half chance in the PvP arenas (levels 157, 159, 166: cut).
+// A class 5 parry plays PD2's sound 4713 (`parry`, row 11926 in our sounds.txt) to the defender (PD2 0x1037f2c0, packet 0x2c).
 // Block chance (0x450070 (unit)), composit weapon class (0x3b6e00 (unit, unit data, int* out, -1, 1)) and the unit
 // data (UnitInventory) are what 0x44ef70 itself calls. Found by signature: the prologue and the first calls, calls masked.
 constexpr int32_t StatEvade = 0x154, StatDodge = 0x152, StatAvoid = 0x153;
@@ -84,6 +85,22 @@ auto AvoidWithParry(Unit* attacker, Unit* defender, int32_t ranged) noexcept -> 
 }
 
 
+constexpr int32_t SoundParry = 11926;  // sounds.txt `parry` (PD2 4713), files/data/hd/global/sfx/pd2/holysword/parry.flac
+
+// As the chest operate plays its sound (lucion_chests.cpp): the unit sound, then packet 0x2c to the player's client.
+// shortcut: only the parrying player hears it; upgrade if PD2's 0x1037f2c0 proves to send it to every client in range.
+auto PlayParrySound(Unit* player) noexcept -> void {
+	using namespace d2r::sig;
+	if (At<int32_t>(player, d2r::rva::UnitType) != 0 || ClientMessage.state != sigscan::State::Ok ||
+	    PlayerClient.state != sigscan::State::Ok || SoundPacket.state != sigscan::State::Ok) {
+		return;
+	}
+	if (void* client = d2r::Engine<void* (*)(Unit*) noexcept>(PlayerClient)(player); client != nullptr) {
+		d2r::Engine<void (*)(Unit*, int32_t, Unit*) noexcept>(ClientMessage)(player, SoundParry, player);
+		d2r::Engine<void (*)(Unit*, void*) noexcept>(SoundPacket)(player, client);
+	}
+}
+
 auto AvoidRolled(Unit* attacker, Unit* defender, int32_t ranged) noexcept -> uint32_t {
 	void* data = defender == nullptr ? nullptr
 	             : d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitInventory)(defender, __FILE__, __LINE__);
@@ -103,6 +120,9 @@ auto AvoidRolled(Unit* attacker, Unit* defender, int32_t ranged) noexcept -> uin
 				d2r::Roll(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::rva::UnitSeed)(defender)) % 100);
 			const bool parried = pd2::parry::Parries(chance, static_cast<uint32_t>(roll));
 			if (parried) {
+				if (weaponClass == pd2::parry::WeaponClass2HS) {
+					PlayParrySound(defender);
+				}
 				return pd2::parry::ResultBlock;
 			}
 		}
