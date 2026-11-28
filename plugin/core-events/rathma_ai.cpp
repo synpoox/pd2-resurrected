@@ -713,7 +713,7 @@ void ThinkSpire(Game* game, Unit* unit, uint8_t* tick) noexcept {
 		Idle(game, unit, 10);
 		return;
 	}
-	if (tick == nullptr || At<Unit*>(tick, d2r::rva::AiTickTarget) == nullptr) {  // PD2 unit +0x2c == 0: no target
+	if (tick == nullptr || At<void*>(unit, d2r::rva::UnitPath) == nullptr) {  // PD2 null-path guard (unit +0x2c)
 		return;
 	}
 	switch (SpireStep(LifePercent(rathma[0]))) {
