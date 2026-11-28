@@ -41,6 +41,7 @@ constexpr int32_t GhostlyPortal = 588;   // xactportal_ghostly (PD2 585)
 constexpr int32_t ImmuneStats[] = {39, 43, 41, 45, 37, 36};  // fire, cold, lightning, poison, magic, damage resist
 constexpr int32_t SummonerRow = 53;      // monai.txt
 constexpr uint64_t AiSummoner = 0x5b4d50;  // row 53's think, read from rva::AiTable
+constexpr int32_t ArcaneTowerRow = 93;     // monai.txt; its think is read from the table at install
 
 constexpr uint32_t TierKey = 0x55425254;   // 'UBRT', as map_open.cpp
 constexpr uint32_t StageKey = 0x55425247;  // 'UBRG': PD2 game +0x262a
@@ -689,6 +690,41 @@ void Think(Game* game, Unit* unit, uint8_t* tick) noexcept {
 	Counter(game, UnitKey(Last, id)) = t.cur;
 }
 
+// PD2 0x1035cb30's gate on poison Rathma's life: the spire waits until she has lost 10%, attacks below 91% and is
+// gone below 16%
+enum class Spire { Wait, Attack, Remove };
+constexpr auto SpireStep(int32_t rathmaLife) noexcept -> Spire {
+	return rathmaLife < 16 ? Spire::Remove : rathmaLife < 91 ? Spire::Attack : Spire::Wait;
+}
+static_assert(SpireStep(100) == Spire::Wait && SpireStep(91) == Spire::Wait && SpireStep(90) == Spire::Attack &&
+              SpireStep(16) == Spire::Attack && SpireStep(15) == Spire::Remove);
+
+// spireFire's think on monai row 93 (ArcaneTower). PD2 also checks the game is Rathma's area (game +0x1df4 == 0x2b);
+// the port skips it, as spireFire spawns only there.
+void ThinkSpire(Game* game, Unit* unit, uint8_t* tick) noexcept {
+	const int32_t poison[] = {RathmaPoison};
+	Unit* rathma[1] = {};
+	if (FindMonsters(game, poison, LevelOf(unit), rathma, 1) == 0) {
+		Idle(game, unit, 25);
+		return;
+	}
+	if (IdleWindow(game, nullptr, false)) {  // PD2 game +0x26fe > 0
+		Idle(game, unit, 10);
+		return;
+	}
+	switch (SpireStep(LifePercent(rathma[0]))) {
+	case Spire::Remove:
+		KillQuietly(game, unit);  // PD2 0x10356e00: flag 0x20000 (no drop), then death
+		return;
+	case Spire::Attack:
+		ai_registry::Vanilla(ArcaneTowerRow)(game, unit, tick);
+		return;
+	case Spire::Wait:
+		Idle(game, unit, 25);
+		return;
+	}
+}
+
 }  // namespace
 
 auto KillRathmaAdds(Game* game) noexcept -> int {
@@ -720,9 +756,15 @@ auto InstallRathmaAi(const D2RL::PluginContext* context, char* report, size_t re
 	for (const int32_t c : {RathmaBone, RathmaPoison, BoneClone, PoisonClone}) {
 		ok = ok && ai_registry::RegisterAt(context, SummonerRow, d2r::imageBase + AiSummoner, c, &Think);
 	}
+	// Row 93's D2R think, read from its slot (d2r::sig::AiTable points at row 0's think)
+	const uint64_t tower = d2r::sig::AiTable.address != 0
+	                           ? *reinterpret_cast<const uint64_t*>(d2r::sig::AiTable.address +
+	                                                                ArcaneTowerRow * d2r::rva::AiRowSize)
+	                           : 0;
+	ok = ok && ai_registry::RegisterAt(context, ArcaneTowerRow, tower, SpireFire, &ThinkSpire);
 	std::snprintf(report, reportSize,
-	              ok ? "monai %d (Summoner) think: rathmaBone, rathmaPoison and the clones"
-	                 : "off: monai %d think not swapped",
+	              ok ? "monai %d (Summoner) think: rathmaBone, rathmaPoison and the clones; monai 93: spireFire"
+	                 : "off: monai %d or 93 think not swapped",
 	              SummonerRow);
 	return ok ? 1 : 0;
 }
