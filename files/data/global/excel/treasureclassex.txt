@@ -1153,7 +1153,7 @@ Ancient Statue 2	41	92	1					0	ua2	18	ua1	1	ua3	1																								0
 Ancient Statue 3	41	92	1					0	ua3	18	ua2	1	ua4	1																								0
 Ancient Statue 4	41	92	1					0	ua4	18	ua3	1	ua5	1																								0
 Ancient Statue 5	41	92	1					0	ua5	18	ua4	1	ua3	1																								0
-Sunder Charms			1						PreCrafted Cold Rupture	30	PreCrafted Flame Rift	30	PreCrafted Crack of the Heavens	20	PreCrafted Rotting Fissure	12	PreCrafted Bone Break	6	PreCrafted Black Cleft	3												"cond('MonsterTestElite', herald)"	2	2	1			0
+Sunder Charms			1					1																								"cond('MonsterTestElite', herald)"	2	2	1			0
 Herald Charm 1			1						Act 5 (H) Junk	3	"gld,mul=2048"	2																										0
 Herald Charm 2			1						Act 5 (H) Junk	3	"gld,mul=2048"	2	Herald Charm 1	2																								0
 Herald Charm 3			1						Act 5 (H) Junk	3	"gld,mul=2048"	2	Herald Charm 2	5																								0
