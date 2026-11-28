@@ -145,7 +145,9 @@ def build(b, cls, basew, row, items):
 
     def clip(modes):
         for nm in modes:
-            for k in (basew, "hth"):
+            # a player dies hand-to-hand only (chars/<tok>/cof has just <tok>DTHTH / DDHTH), as the Barbarian's clip
+            # already was; a weapon death clip (bow_death, ...) is not what the game plays (#2301)
+            for k in ("hth", basew) if nm in (0, 17) else (basew, "hth"):
                 bound = pstates.get(nm, {}).get("animationBindings", {}).get(k)
                 if bound and all(x in have for x in bound):
                     return bound

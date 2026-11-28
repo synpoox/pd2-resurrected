@@ -89,6 +89,14 @@ class InvaderHdTests(unittest.TestCase):
                         self.assertLessEqual(set(s["animationBindings"]["hth"]), names)
                         self.assertTrue(any(g["from"] == s["stateId"] for g in sm["transitions"]))
 
+    def test_death_plays_the_hand_to_hand_clip(self):
+        # #2301: a player dies hand-to-hand only; a weapon death clip leaves the invader frozen, T-posed or gone
+        for cls in (c for c, _ in gen.CLASSES.values()):
+            sm = json.loads((HD / f"enemy/invader{cls}/invader{cls}_state_machine.json").read_text("utf-8"))
+            for s in (s for s in sm["states"] if s["modeId"] in (0, 12)):
+                with self.subTest(cls=cls, state=s["name"]):
+                    self.assertTrue(all(c.startswith("hth_") for v in s["animationBindings"].values() for c in v))
+
 
 if __name__ == "__main__":
     unittest.main()
