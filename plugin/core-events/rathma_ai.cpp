@@ -700,7 +700,8 @@ static_assert(SpireStep(100) == Spire::Wait && SpireStep(91) == Spire::Wait && S
               SpireStep(16) == Spire::Attack && SpireStep(15) == Spire::Remove);
 
 // spireFire's think on monai row 93 (ArcaneTower). PD2 also checks the game is Rathma's area (game +0x1df4 == 0x2b);
-// the port skips it, as spireFire spawns only there.
+// the port skips it, as spireFire spawns only there. So a cheat-spawned spire with no poison Rathma in its level
+// idles where PD2 would run vanilla's think.
 void ThinkSpire(Game* game, Unit* unit, uint8_t* tick) noexcept {
 	const int32_t poison[] = {RathmaPoison};
 	Unit* rathma[1] = {};
@@ -710,6 +711,9 @@ void ThinkSpire(Game* game, Unit* unit, uint8_t* tick) noexcept {
 	}
 	if (IdleWindow(game, nullptr, false)) {  // PD2 game +0x26fe > 0
 		Idle(game, unit, 10);
+		return;
+	}
+	if (tick == nullptr || At<Unit*>(tick, d2r::rva::AiTickTarget) == nullptr) {  // PD2 unit +0x2c == 0: no target
 		return;
 	}
 	switch (SpireStep(LifePercent(rathma[0]))) {
@@ -761,11 +765,11 @@ auto InstallRathmaAi(const D2RL::PluginContext* context, char* report, size_t re
 	                           ? *reinterpret_cast<const uint64_t*>(d2r::sig::AiTable.address +
 	                                                                ArcaneTowerRow * d2r::rva::AiRowSize)
 	                           : 0;
-	ok = ok && ai_registry::RegisterAt(context, ArcaneTowerRow, tower, SpireFire, &ThinkSpire);
+	const bool spire = ok && ai_registry::RegisterAt(context, ArcaneTowerRow, tower, SpireFire, &ThinkSpire);
 	std::snprintf(report, reportSize,
-	              ok ? "monai %d (Summoner) think: rathmaBone, rathmaPoison and the clones; monai 93: spireFire"
-	                 : "off: monai %d or 93 think not swapped",
-	              SummonerRow);
+	              ok ? "monai %d (Summoner) think: rathmaBone, rathmaPoison and the clones; monai %d spireFire: %s"
+	                 : "off: monai %d think not swapped",
+	              SummonerRow, ArcaneTowerRow, spire ? "on" : "off");
 	return ok ? 1 : 0;
 }
 
