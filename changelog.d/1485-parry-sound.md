@@ -1,1 +1,3 @@
-A Holy Sword parry now plays PD2's parry sound.
+#### Features
+
+- A Holy Sword parry now plays its parry sound. (#1485)

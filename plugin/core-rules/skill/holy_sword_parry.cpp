@@ -88,7 +88,7 @@ auto AvoidWithParry(Unit* attacker, Unit* defender, int32_t ranged) noexcept -> 
 constexpr int32_t SoundParry = 11926;  // sounds.txt `parry` (PD2 4713), files/data/hd/global/sfx/pd2/holysword/parry.flac
 
 // As the chest operate plays its sound (lucion_chests.cpp): the unit sound, then packet 0x2c to the player's client.
-// shortcut: only the parrying player hears it; upgrade if PD2's 0x1037f2c0 proves to send it to every client in range.
+// PD2 sends 0x2c only to the defender's client too (0x103036fe).
 auto PlayParrySound(Unit* player) noexcept -> void {
 	using namespace d2r::sig;
 	if (At<int32_t>(player, d2r::rva::UnitType) != 0 || ClientMessage.state != sigscan::State::Ok ||
