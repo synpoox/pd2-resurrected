@@ -243,7 +243,27 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, esrgan_cache: Path, wo
         shutil.copytree(w / "lit/data", merged / "data", dirs_exist_ok=True)
         lod = w / "lit/data" / S.LOD_DESC   # the next map merges onto this one's table
         print(f"built {m['name']}")
+    check_references(merged / "data", d2r, data / S.LOD_DESC, mxl, MAPS)
     return merged / "data"
+
+
+def check_references(out_data: Path, d2r: Path, lod_base: Path, mxl: Path, MAPS: list):
+    """Every path a map's preset, its .model files and model_lod_desc.bin name exists in the build output (or in D2R's
+    own files), and the base table's entries are unchanged."""
+    problems, models, textures = [], 0, 0
+    for m in MAPS:
+        scene = out_data / "hd/env/preset" / (m["name"][:-len(".ds1")] + ".json")
+        r = S.audit(out_data, d2r, scene, lod_base, mxl)
+        models += r["models"]
+        textures += r["textures"]
+        problems += [f"{m['name']}: {x}" for x in r["problems"]]
+        for dep in json.loads(scene.read_text("utf-8-sig")).get("dependencies", {}).get("models", ()):
+            rel = dep["path"][len("data/"):-len(".model")] + "_lod0.model"   # a .model path names its LOD files
+            if not (out_data / rel).exists() and not (d2r / "data" / rel).exists():
+                problems.append(f"{m['name']}: dependency {dep['path']} does not exist")
+    if problems:
+        raise InstallError("a map names files the build does not have:" + "".join(chr(10) + "  " + x for x in problems[:40]))
+    print(f"references ok: {len(MAPS)} maps, {models} models, {textures} textures, all present")
 
 
 def is_image(rel: str) -> bool:
