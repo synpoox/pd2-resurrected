@@ -25,8 +25,8 @@ nothing needs it; "at removal" means when Cartographer is unloaded for good).
 | lvltypes | 15 PD2-only types (36-50) | 12 (D2R limit blocks them) | 0-35 | 3 (41 unused, guild 46 and 50) |
 | lvlwarp | 6 cut (PD2 85-89) | 6 | all others | none |
 | lvlmaze | 0 | none | none | 18 Cartographer rows at removal |
-| misc | 48 map items, 11 ingredients | 40 map items | 25 legacy `m01`-`m25`, ingredients, keys, ears | 5 (`t41`, `t99`, `t69`, `t61`, `t62`) |
-| itemtypes | 14 map types | 3 `Equiv1` links, 3 `Magic` flags (Owner) | `cmap` (id 245) and all ids | none |
+| misc | 48 map items, 11 ingredients | 40 map items | 25 `m01`-`m25` codes (each paired to a PD2 map, section 2), ingredients, keys, ears | 5 (`t41`, `t99`, `t69`, `t61`, `t62`) |
+| itemtypes | 14 map types | 3 `Equiv1` links (`t3m -> t2m -> t1m`) | `Magic` 0 (no natural magic maps), `cmap` (id 245) and all ids | none |
 | itemstatcost | 110 map stats | none (all present) | 110, plus 564-653 | none (ids are saved) |
 | properties | 112 on map stats | 100 | 12, plus `map-force-event-l` | 94 Cartographer properties at removal |
 | magicprefix / magicsuffix | 118 / 124 | 118 / 124 (mod codes), 36 / 32 `t4m` itypes, 23 / 0 params | ids, the `LargeMap` name | 3 / 2 `cmap`-only rows neutralised |
@@ -59,7 +59,7 @@ nothing needs it; "at removal" means when Cartographer is unloaded for good).
 | 207 Tomb Event Map (the Void/Tomb event's Bitter Depths; Cartographer arena 151 stands in) | Carto | restore |
 | 174 Ruined Cistern Map | PD2R 171 already holds PD2's layout, light and monster columns | restore into 171 (rename it) |
 | 137 UberDiabloLvl | already PD2R 170 | keep |
-| 161-163, 168, 185, 188, 189 (uber areas) | Carto (arenas 145-151) | restore later, with the uber lane (owner question 8) |
+| 161-163, 168, 185, 188, 189 (uber areas) | Carto (arenas 145-151) | stay on Cartographer arenas until the Phase 3 uber lane (owner decision 7) |
 | 152-153 Monastery (`t41`, `spawnable` 0 in PD2) | PD2 disabled it | drop |
 | 138 Mesa (`t99`, no spell), 140 Palace (no item names it) | not used by any map item | drop (reopen if the event research names them) |
 | 173 Butcher Event Map | cut by decision (#152, PD2 disabled) | drop |
@@ -117,14 +117,14 @@ taken (`docs/deviations.md`, "PD2's AutoMap.txt rows"). **Keep**; per-type rows 
 | ingredients `imma` `imra` `rera` `upma` `scou` `upmp` `fort` `scrb` `wss` `iwss` `std`, ears `iv*` | | same codes | | keep |
 
 `invfile`: PD2's 40 map icons (`invmpgr`, `arcanemap`, ...) were removed in #1587 (`24cf8e0e`), and
-`tools/tests/test_no_pd2_map_art.py` refuses them. `files/data/hd/items/items.json` has no `t` map codes. Lane C needs an
-art decision (owner question 5).
+`tools/tests/test_no_pd2_map_art.py` refuses them. `files/data/hd/items/items.json` has no `t` map codes. Owner decision 5:
+the `t` codes use the `cartoicon` set, so the #1587 rule and test stay.
 
 ### itemtypes
 
 All 14 PD2 map types keep their rows and ids. PD2 chains `t3m -> t2m -> t1m -> map`; PD2R points `t1m`, `t2m` and `t3m`
-at `cmap` (`Equiv1`) with `Magic` 0 (#1304, #1415). **Owner:** restoring the chain changes which affix bands a map rolls
-(a `t1m,t2m` affix then also matches T3). `cmap` (245) **keeps** its row: `m01`-`m25` use it.
+at `cmap` (`Equiv1`) with `Magic` 0 (#1304, #1415). **Owner decisions 3 and 4:** restore PD2's chain (a `t1m,t2m` affix then
+also matches T3) and keep `Magic` 0 (no natural magic maps). `cmap` (245) **keeps** its row and id for saves.
 
 ### itemstatcost
 
@@ -295,6 +295,44 @@ Note: the ported boss names for 207-210 (Tomb Event `vilechild1Riverofblood`, Po
 `succubus4Ureh`, Descent `TombEventBoss`) look shifted by one level (PD2R's own `PoisonedWellBoss` exists). Check them
 against `0x1038b990` in Ghidra before Lane C or the runtime uses them.
 
+### Legacy `m01`-`m25` pairing (proposed)
+
+Owner decision 1: every `m` map opens an original PD2 map natively (`pSpell` 16, `len` = the paired level's PD2R id), at
+the PD2 tier (decision 2), so its misc `type` follows the pair. The code stays (saves). An `m` map with no PD2 namesake
+is **reworked**: renamed to the PD2 map it is given. Reworks take the unpaired PD2 regular maps, stock-type ones first.
+Pairs on a PD2-only level type wait for C3.
+
+| `m` code | PD2R name (type) | PD2 map | PD2 tier | Change |
+|---|---|---|---|---|
+| m01 | Tunneling Depths (t1m) | t37 Pandemonium Citadel | T2 | **rework**, tier |
+| m02 | Cathedral of Light (t2m) | t32 Throne of Insanity | T2 | **rework** (PD2 disabled `t41`) |
+| m03 | Ancestral Trial (t2m) | t34 | T1 | tier |
+| m04 | Torajan Jungle (t1m) | t22 | T1 | |
+| m05 | Canyon of Sescheron (t1m) | t38 | T2 | tier |
+| m06 | Phlegethon (t1m) | t21 | T1 | |
+| m07 | River of Blood (t3m) | t31 | T3 | |
+| m08 | Horazon's Memory (t2m) | t12 | T2 | |
+| m09 | Arreat Battlefield (t3m) | t23 | T3 | |
+| m10 | Ashen Plains (t2m) | t3a | T2 | waits C3 (type 37) |
+| m11 | Kehjistan Marketplace (t3m) | t39 | T3 | |
+| m12 | Blood Moon (t1m) | t35 | T3 | tier |
+| m13 | Ruins of Viz'jun (t2m) | t11 | T1 | tier |
+| m14 | Leoric's Passage (t3m) | t28 Skovos Stronghold | T3 | **rework** |
+| m15 | Cursed Hold (t2m) | t36 Fall of Caldeum | T1 | **rework**, tier |
+| m16 | Khazra Den (t2m) | t26 Shadows of Westmarch | T1 | **rework**, tier; waits C3 (type 36) |
+| m17 | Sewers of Harrogath (t3m) | t25 | T2 | tier |
+| m18 | Bastion Keep (t3m) | t13 | T3 | |
+| m19 | Imperial Palace (t3m) | t3b Kyovashad | T3 | **rework**; waits C3 (type 45). The namesake is unique map t54, not a regular map |
+| m20 | Sanatorium (t1m) | t14 | T1 | |
+| m21 | Ruined Cistern (t2m) | t16 | T2 | (already opens 171 by `fixed_layout`) |
+| m22 | Royal Crypts (t3m) | t15 | T3 | |
+| m23 | Tomb of Zoltun Kulle (t1m) | t24 | T1 | |
+| m24 | Lost Temple (t1m) | t33 | T1 | |
+| m25 | Halls of Torture (t3m) | t17 | T2 | tier; waits C3 (type 42) |
+
+Unpaired after this: t18, t27, t29, t2a (all on PD2-only types). A legacy `m` map's rolled `cartographer_*` stats stay
+readable; how the native runtime treats them is #2354's.
+
 ## 3. ID collisions and allocation
 
 `levels` and `lvlprest` ids must equal their row index; `lvlwarp` ids run on. Ids lists are append-only (ADR 0003), one
@@ -302,7 +340,7 @@ PR at a time (`docs/cartographer/contracts.md`).
 
 | Table | PD2 ids | Taken in PD2R | Proposal |
 |---|---|---|---|
-| levels | 137-210 | 0-171 (137 D2R; 138-169 Cartographer; 170, 171 2.5D) | Ruined Cistern (PD2 174) **reuses 171**. The other 52 map and event levels append at **172-223** in PD2 id order: 139, 141-151, 154-156, 158, 160, 164, 165, 167, 169-172, 175-184, 186, 187, 190-201, 207-210 (172 = Siege Map ... 223 = Descent Map). The `-` lines in `merge/ids-levels.tsv` get these ids. Uber levels later at 224+, or in the Cartographer slots after removal. All stay under D2R's 255 |
+| levels | 137-210 | 0-171 (137 D2R; 138-169 Cartographer; 170, 171 2.5D; 172-173 were overlay-only rows, never committed) | Ruined Cistern (PD2 174) **reuses 171**. The other 52 map and event levels append at **172-223** in PD2 id order: 139, 141-151, 154-156, 158, 160, 164, 165, 167, 169-172, 175-184, 186, 187, 190-201, 207-210 (172 = Siege Map ... 223 = Descent Map). The `-` lines in `merge/ids-levels.tsv` get these ids. Uber levels later at 224+, or in the Cartographer slots after removal. All stay under D2R's 255 |
 | lvlprest | 1091-1165 | 0-1096 | 1096 = Ruined Cistern; the 52 others at **1097-1148**, same order |
 | lvlwarp | 85-89 | 0-89 | **90-95** |
 | lvltypes | 36-50 | 0-35 | 36-47 for the 12 used types, in PD2 order, only once the D2R limit is solved |
@@ -311,6 +349,8 @@ PR at a time (`docs/cartographer/contracts.md`).
 | magic/rare affixes, uniques, stats, itemtypes | | PD2 rows already at PD2R ids | no new id; restore in place |
 | properties | codes | 94 Cartographer codes | no PD2 code collides with a Cartographer one |
 
+- **Agreed with #2354 (PR #2357):** committed levels end at 171. This allocation (171 Ruined Cistern, 172-223 in PD2
+  order, ubers 224+, lvlprest 1097-1148, lvlwarp 90-95) is the one both lanes use.
 - Every level-id reference moves with the allocation: misc `len`, `Vis*`/`Warp*` columns, lvlprest `LevelId`,
   `plugin/placements/`, statroutes `fixed_layout` (171 stays), and the 2.5D stage rows. The #2329/#2330 overlay rows used
   171-175 as scratch ids; those notes are superseded by this table.
@@ -338,33 +378,30 @@ their bit widths, and the quality's row ids (magic affixes, rare names, unique r
 
 ## 5. Proposed Lane C issues
 
-Assumption about #2354 (not yet written): the native runtime reads PD2's own `map_*` stats under PD2R's stat ids, as the
-pre-migration `core-maps` did, opens a map from misc `pSpell` 16 and `len`, and treats `cartographer_*` stats only on
-legacy `m` maps. If #2354 fixes another contract, C4 and C5 change; C1-C3 do not.
+Contract with #2354 (confirmed): the native runtime reads PD2's own `map_*` stats under PD2R's stat ids, as the
+pre-migration `core-maps` did, and opens a map from misc `pSpell` 16 and `len`.
 
 | # | Title | Goal | Done when | Tables | Blocked by |
 |---|---|---|---|---|---|
-| C1 | Native maps: PD2 map levels at 171-223 | Restore the 53 map and event levels, their lvlprest rows, lvlwarp 90-95, the 11 objects/objgroups and the level strings | `levels`, `lvlprest`, `lvlwarp` hold PD2's rows at the section 3 ids; ids lists filled; a plain install starts; the 16 PD2-only-type levels sit on a stock type marked `approximated` in `docs/deviations.md` | levels, lvlprest, lvlwarp, objects, objgroup, `levels.json`, `merge/ids-*` | none (data only). Opening them waits on the runtime |
-| C2 | Native maps: PD2-only level types | Bring PD2's 12 map level types in so the 16 levels use their own tiles | the 16 levels name their PD2 type; a plain install starts; automap draws | lvltypes, automap | D2R type limit (#2337, #2346), DT1 rights (owner 6) |
-| C3 | Native maps: PD2 map items and types | Restore `t11`-`t58` with spell 16 and `len` on C1's ids, the type chain and icons | 40 misc rows, `items.json` entries and icons; `m01`-`m25` unchanged; tests updated (`test_maps_cut`, `test_no_pd2_map_art`) | misc, itemtypes, items.json, item art | C1; owner 2-5; runtime opens spell 16 (#2354) |
-| C4 | Native maps: PD2 map affixes, properties and unique maps | Put PD2's 100 properties back and PD2's mods on the map affix and unique rows | properties restored; 242 affix rows and 8 uniques carry PD2's codes, `t4m` bands and params; Cartographer-only rows neutralised; `test_map_affixes` updated | properties, magicprefix, magicsuffix, rareprefix, raresuffix, uniqueitems | C3; #2354 stat contract |
-| C5 | Native maps: PD2 map recipes | Replace the 93 Cartographer-shaped rows with PD2's 191 | PD2's rows in PD2's order with PD2R stat ids; the #1400 fortify rule kept; `test_map_recipes` updated | cubemain | C3, C4; op 30 in the runtime |
-| C6 | Native maps: map drops | Map tier pools on `t` codes, the 4 odds-only classes, retire the cut rule | `Map Tier 1-3` list PD2's maps; `z-maps-cut.txt`, its `pd2_cutmaps` rule and the no-drop lines retired; `test_map_drops` updated | treasureclassex, `merge/item-tables.txt`, `merge/z-maps-cut.txt` | C3, and a runtime that opens every map that can drop |
-| C7 | Native maps: retire Cartographer data | Remove what only Cartographer reads | `d2rloader/cartographer/*`, `cartoboss` superuniques, `*map2` monstats, Cartographer properties, lvlmaze rows and the `Cartographer Maps`/`Blood` classes gone; legacy `m` maps handled per owner 1; Cartographer tests retired | those tables | the epic's gate; uber arena replacement; owner 1 |
+| C1 | Native maps: PD2 map levels at 171-223 | Restore the 37 map and event levels on stock level types, their lvlprest rows, lvlwarp 90-95, the 11 objects/objgroups and the level strings | `levels`, `lvlprest`, `lvlwarp` hold PD2's rows at the section 3 ids; the 16 PD2-only-type ids hold reserved rows nothing opens (ids equal the row index); ids lists filled; a plain install starts | levels, lvlprest, lvlwarp, objects, objgroup, `levels.json`, `merge/ids-*` | none (data only) |
+| C2 | Native maps: PD2 map items and types | Restore `t11`-`t58` with spell 16 and `len` on C1's ids, PD2 tiers, the type chain and `cartoicon` art; pair `m01`-`m25` per section 2 | the stock-type maps' misc rows and `items.json` entries; `m` maps open their pair and carry its tier; reworked `m` names; tests updated (`test_maps_cut`) | misc, itemtypes, items.json, item strings | C1; runtime opens spell 16 (#2354) |
+| C3 | Native maps: PD2-only level types (engine) | Lift D2R's 0-35 level type limit so PD2's 12 map types and their 16 levels can ship | the 16 levels, their items and `m` pairs open on their PD2 type; a plain install starts; automap draws | lvltypes, automap, the 16 reserved levels, their misc rows | a later engine lane that lifts the 0-35 type limit (#2337, #2346) |
+| C4 | Native maps: PD2 map affixes, properties and unique maps | Put PD2's 100 properties back and PD2's mods on the map affix and unique rows | properties restored; 242 affix rows and 8 uniques carry PD2's codes, `t4m` bands and params; Cartographer-only rows neutralised; `test_map_affixes` updated | properties, magicprefix, magicsuffix, rareprefix, raresuffix, uniqueitems | C2; #2354 stat contract |
+| C5 | Native maps: PD2 map recipes | Replace the 93 Cartographer-shaped rows with PD2's 191 | PD2's rows in PD2's order with PD2R stat ids; the #1400 fortify rule kept; `test_map_recipes` updated | cubemain | C2, C4; op 30 in the runtime |
+| C6 | Native maps: drop original PD2 maps | Switch drops to PD2's maps on the 2.5D branch now: tier pools on `t` codes, the 4 odds-only classes, retire the cut rule | `Map Tier 1-3` list PD2's maps that open natively; `z-maps-cut.txt`, its `pd2_cutmaps` rule and the no-drop lines retired; `test_map_drops` updated | treasureclassex, `merge/item-tables.txt`, `merge/z-maps-cut.txt` | C2; each dropped map opens natively (C3's maps join when C3 lands). Not Cartographer retirement |
+| C7 | Native maps: retire Cartographer data | Remove what only Cartographer reads | `d2rloader/cartographer/*`, `cartoboss` superuniques, `*map2` monstats, Cartographer properties, lvlmaze rows and the `Cartographer Maps`/`Blood` classes gone; Cartographer tests retired | those tables | the epic's gate; the Phase 3 uber lane (uber levels leave the Cartographer arenas) |
 
-C1 and C2 need no stat contract. C3 needs only the open contract. C4 and C5 depend on #2354's stat contract. Each PR updates
+C1, C2 and C3 need no stat contract; C2 needs the open contract. C4 and C5 depend on #2354's stat contract. Each PR updates
 the `docs/deviations.md` rows it resolves (rows 41-43, 54, 59, 60, 136, 162, 177 at `20b0f27b`) and passes `table-diff`.
 
-## 6. Owner questions
+## 6. Owner decisions (2026-11-29)
 
-1. Legacy `m01`-`m25` maps after Cartographer: keep them openable as fixed levels (each has a PD2 namesake in section 2),
-   convert them in the cube to their PD2 namesake, or keep them as inert items?
-2. Tiers: PD2's own tiers (10/10/9 + T4 + unique) in place of PD2R's #1304 re-tiering (8/8/9)?
-3. Natural magic maps: PD2 rolls them (TC Magic 800); PD2R refuses them (#1304, #1415). Restore?
-4. Item type chain: PD2's `t3m -> t2m -> t1m` (a T3 map also rolls the T1 band) or PD2R's flat `cmap` children?
-5. Map icons: PD2's 40 icons (removed in #1587) or the `cartoicon` set for the `t` codes?
-6. PD2 DS1 and DT1 files: distribution is not cleared (closeout). May committed rows name DS1s that ship only in a local overlay?
-7. The 16 levels on PD2-only level types (including Ashen Plains, Halls of Torture, Daken-Shar, Djinn's Domain, Na-Krul):
-   wait for engine work, put them on a stock type, or leave those maps out at first?
-8. The uber arenas (145-151, keys `dcma`, `rtma`, `luca`) also run on Cartographer: restore PD2's uber levels (161-163, 168,
-   185, 188, 189) before Cartographer is removed?
+1. Legacy `m01`-`m25`: each opens an original PD2 map natively; `m` maps with no PD2 match are reworked to one
+   (pairing in section 2).
+2. Tiers: PD2 s14's own tiers, not the #1304 re-tiering.
+3. No natural magic maps (`Magic` 0 stays).
+4. Restore the `t3m -> t2m -> t1m` type chain.
+5. Map icons: keep the `cartoicon` set.
+6. The 16 levels on PD2-only level types wait for a later engine lane that lifts the 0-35 type limit (C3); the rest ship first.
+7. Uber levels stay on the Cartographer arenas until a Phase 3 uber lane; C7 waits on it.
+8. Drops switch to original PD2 maps on the 2.5D branch now (C6), map by map as each opens natively.
