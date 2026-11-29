@@ -140,11 +140,13 @@ Install (named slot, after `tools\install.ps1 -Game <slot> -Data . -NoValidate` 
 
 ## Warps (the drawn floor cell nearest the centre; subtile = Offset*5 + tile*5 + 2)
 
-| Level | Command | Tile |
-|---|---|---|
-| 171 Imperial Boss | `cheat goto 171,19312,5562` | (12,12) |
-| 172 Black Abyss | `cheat goto 172,21872,7622` | (74,74) |
-| 173 Djinns Boss | `cheat goto 173,18047,12047` | (9,9) |
+| Level | Command | Tile | In game (#2348) |
+|---|---|---|---|
+| 171 Imperial Boss | `cheat goto 171,19312,5562` | (12,12) | **FAIL**: access violation at D2R+0x21D111 on 3 of 3 warps ([#2350](https://github.com/synpoox/pd2-resurrected/issues/2350)) |
+| 172 Black Abyss | `cheat goto 172,21872,7622` | (74,74) | PASS |
+| 173 Djinns Boss | `cheat goto 173,18047,12047` | (9,9) | PASS |
+
+Do not warp to 171 with this overlay until #2350 is fixed: the warp crashes the game.
 
 What to check for each: the HD and legacy draw match; walls collide; occlusion; void cells stay black; no tile is missing
 or misplaced. Also check the Black Abyss islands and the Djinn boss room's 25 lower walls (does a cliff show?). Then
