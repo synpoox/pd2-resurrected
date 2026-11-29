@@ -16,6 +16,7 @@
 //   corrupt   corruption markers: the lines a corruption added or changed are red (#2070)
 //   hotkeys   PD2 inventory hotkeys: Ctrl, Shift and Ctrl+Shift right click drop, stash and Cube, Shift+left click identifies; configurable (#1567)
 //   descdam   PD2 character screen skill damage lines: descdam 11, 13, 15, 25 and 26 print PD2's line (#2005)
+//   automap   the 2.5D test level 170 draws its walls on the minimap; the Pandemonium Fortress keeps D2R's (#2346)
 #include <D2RLPlugin/api.h>
 
 #include "corruption_marks.h"
@@ -25,6 +26,7 @@
 #include "pd2_engine.h"
 #include "item_pictures.h"
 #include "item_quantity.h"
+#include "level_automap.h"
 #include "level_palette.h"
 #include "log.h"
 #include "pad_binds.h"
@@ -73,6 +75,7 @@ parts::Part g_parts[] = {
 	{"corrupt", true, corruption_marks::Install},
 	{"menunames", true, menu_names::Install},
 	{"descdam", true, descdam_lines::Install, nullptr, descdam_lines::Uses},
+	{"automap", true, level_automap::Install, level_automap::State},
 };
 
 constexpr D2RL::PluginInfo Info {

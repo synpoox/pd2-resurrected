@@ -45,6 +45,7 @@ OWNERS = {
     "AreaMonsterLevel": "core-events/maps/native_area.cpp",  # B3, new signature
     "RoomPopulate": "core-events/map_events.cpp",
     "RoomActivate": "core-events/map_events.cpp",
+    "AutoMapTileLookup": "core-ui/level_automap.cpp",  # #2346: level 170's wall rows
 }
 # Hooked today: each must stay hooked by exactly that file, so a renamed constant fails instead of passing
 TODAY = ("UseItem", "SpawnCore", "PlayerRegenEvent", "PresetSpawn", "RoomPopulate", "RoomActivate")
