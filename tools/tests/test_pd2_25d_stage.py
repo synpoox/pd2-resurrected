@@ -172,5 +172,34 @@ class HiddenTileTests(unittest.TestCase):
         self.assertEqual(json.loads(data), [[[0, 0x00107001]], [[0x00a00001, 0]]])
 
 
+class KeySpecularTests(unittest.TestCase):
+    """#2342: the black ground and dark art reflected the stock key light (specularContribution 1.0) as a grey sheet."""
+
+    def test_the_biome_gets_a_day_light_without_key_specular(self):
+        def light(name, spec):
+            return {"type": "Entity", "name": name, "components": [
+                {"type": "DirectionalLightDefinitionComponent", "power": 25.0, "specularContribution": spec}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            out, d2r = Path(tmp) / "out/data", Path(tmp) / "d2r"
+            stock = [f"data/hd/env/vis/act4_fort_{t}.json" for t in ("day", "night")]
+            vis = {"name": "act4_fort_day", "entities": [light("global_key_light", 1.0), light("player_key_light", 1.0)]}
+            (d2r / "data/hd/env/vis").mkdir(parents=True)
+            (d2r / stock[0]).write_text(json.dumps(vis), encoding="utf-8")
+            biome = {"name": "mxl2012_classic_x", "dependencies": {"json": [{"path": p} for p in stock]},
+                     "visualDataFilenames": [{"visualDataFilename": p} for p in stock]}
+            (out / "hd/env/biome").mkdir(parents=True)
+            (out / "hd/env/biome/mxl2012_classic_x.json").write_text(json.dumps(biome), encoding="utf-8")
+            scene = Path(tmp) / "scene.json"
+            scene.write_text(json.dumps({"biomeFilename": "data/hd/env/biome/mxl2012_classic_x.json"}), encoding="utf-8")
+            rel = S.no_key_specular(out, d2r, scene)
+            self.assertEqual(rel, "data/hd/env/vis/mxl2012_classic_x.json")
+            got = json.loads((out / "hd/env/vis/mxl2012_classic_x.json").read_text("utf-8"))
+            spec = {e["name"]: e["components"][0]["specularContribution"] for e in got["entities"]}
+            self.assertEqual(spec, {"global_key_light": 0.0, "player_key_light": 1.0})
+            b = json.loads((out / "hd/env/biome/mxl2012_classic_x.json").read_text("utf-8"))
+            self.assertEqual({v["visualDataFilename"] for v in b["visualDataFilenames"]}, {rel})
+            self.assertEqual(b["dependencies"]["json"], [{"path": rel}])
+
+
 if __name__ == "__main__":
     unittest.main()

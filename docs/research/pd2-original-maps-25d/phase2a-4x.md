@@ -108,3 +108,24 @@ appear on wall cut-outs.
 - No game run here. The game check goes through main (Slot3).
 - BC1 for the atlases (MXL notes it would halve the texture size) was not tried. The textures stay on the shared
   BC3 writer.
+
+## #2342: grey blacks
+
+Mean of the classic near-black pixels (palette max channel 24 or less), per atlas, sRGB 0-255. The 4x stages are 4x4
+averages. The textures do not lift black:
+
+| Atlas | 1x PNG (palette) | 1x BC3 | ESRGAN raw | back-projected | 4x BC3 mip 0 / 2 |
+|---|---|---|---|---|---|
+| foregate | 13.17 | 12.61 | 12.85 | 13.20 | 11.96 / 12.62 |
+| inv_wall | 7.12 | 6.39 | 5.95 | 7.17 | 5.76 / 6.40 |
+| floor | 16.80 | 16.16 | 15.75 | 16.84 | 15.95 / 16.19 |
+
+Every 1x pixel is an exact act4 palette colour, and D2R's `pal.dat` matches PD2's `Pal.PL2`. The formats match stock
+D2R (`act4_fort_marble01`: ALB 62, sRGB BC3; NRM/ORM 61, linear). The black ground (`black_alb`) is (0, 0, 0) at all 11
+mips. act4_fort's fog densities are 0 and its LUT is `default.dds`. Its vis matches act4_diab except for particles.
+
+The lift comes from the light. The stock act4_fort key light (power 25, `specularContribution` 1.0) reflects off every
+dielectric surface (F0 0.04). On black or near-black albedo that grey sheet is brighter than the diffuse light. MXL
+found the same on its classic maps: the area off the floor read 33/255, and 3 or less with the key's `spec` at 0
+(`sprite_scene.py` `CLASSIC_LIGHT`, `docs/maps-hd.md`). Classic has no specular light. `pd2_25d_stage.py build` now
+writes the biome's own day vis with the key specular at 0.
