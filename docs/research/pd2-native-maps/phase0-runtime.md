@@ -125,7 +125,8 @@ Today's owners first; a native part never adds a second hook on a taken site, it
 | Player tick | Cartographer (`PlayerTick`) | `native_stats.cpp` (B2) hooks it on Cartographer's signature for player stats. Not `PlayerRegenEvent`: `core-rules/gold_pickup.cpp:151` holds it | Cartographer; native off |
 | Room preset spawn | `map_open.cpp:141` (uber and Tristram rewrites) | B3 extends `OnPresetSpawn` (`map_open.cpp:76`) with the map boss swap and the slot 5 extra boss. No hook in `native_area.cpp` | same hook; native part off |
 | Item spawn (`ItemSpawn`) | D2RCore (entry unhookable, `maps/invaders.cpp:18`) | B3 sets the drop flags (socketed, ethereal, corrupted) at a call site or on the drop request, not on `ItemSpawn` | n/a |
-| Area monster level `0x508f80` | none | `native_area.cpp` (B3), new signature | not hooked |
+| Area monster level `0x508f80` | none | `native_area.cpp` (B3), the toolkit's `AreaMonsterLevelFn` signature | not hooked |
+| Drop request `DropItemAt` `0x444680` | none | `native_area.cpp` (B3), the toolkit's signature: the map drop flags go on its flags argument (the TC drop's per-item call that fills the request) | not hooked |
 | RoomPopulate entry | Cartographer when loaded, else `map_events.cpp` | `map_events.cpp` (keep) | Cartographer; core-events uses its service |
 | Room activate `0x48f190` | `map_events.cpp:987` (only beside Cartographer) | Keep | same |
 | Monster death | SDK listener | `key_drops.cpp` death steps (B3 adds the map steps) | same |
