@@ -16,3 +16,4 @@ cartographer_map_mon_splash	Monster	item_splashonhit		27521
 cartographer_map_mon_splash2	Monster	item_splashonhit		27522
 corrupted	None			
 corruptor	None			
+cartographer_map_fixed_layout	Behaviour	fixed_layout		171

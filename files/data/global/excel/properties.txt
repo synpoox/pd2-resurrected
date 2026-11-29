@@ -472,3 +472,4 @@ map-mag-gold	468	1	1	item_magicbonus			3	item_goldbonus																								#
 mon-splash	469	1	1	cartographer_map_mon_splash																												monster Melee Attacks Deal Splash Damage #					
 mon-splash2	470	1	1	cartographer_map_mon_splash2																												monster Melee Attacks Deal Splash Damage #					
 item-quantity	471	1	1	item_quantity																												Item Quantity +#%					0
+map-fixed-layout	472	1	1	cartographer_map_fixed_layout																												fixed layout #					
