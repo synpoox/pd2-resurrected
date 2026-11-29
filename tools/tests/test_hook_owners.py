@@ -42,13 +42,15 @@ OWNERS = {
     "PlayerTick": "core-events/maps/native_stats.cpp",  # B2; Cartographer's when loaded
     "PlayerRegenEvent": "core-rules/gold_pickup.cpp",
     "PresetSpawn": "core-events/map_open.cpp",  # B3 extends OnPresetSpawn
-    "AreaMonsterLevel": "core-events/maps/native_area.cpp",  # B3, new signature
+    "AreaMonsterLevel": "core-events/maps/native_area.cpp",  # B3, the toolkit's AreaMonsterLevelFn signature
+    "DropItemAt": "core-events/maps/native_area.cpp",  # B3: the map drop flags on the drop request, not ItemSpawn
     "RoomPopulate": "core-events/map_events.cpp",
     "RoomActivate": "core-events/map_events.cpp",
     "AutoMapTileLookup": "core-ui/level_automap.cpp",  # #2346: level 170's wall rows
 }
 # Hooked today: each must stay hooked by exactly that file, so a renamed constant fails instead of passing
-TODAY = ("UseItem", "SpawnCore", "PlayerRegenEvent", "PresetSpawn", "RoomPopulate", "RoomActivate")
+TODAY = ("UseItem", "SpawnCore", "PlayerRegenEvent", "PresetSpawn", "RoomPopulate", "RoomActivate", "AreaMonsterLevel",
+         "DropItemAt")
 # Never hooked by a PD2 plugin: D2RCore's (ItemSpawn) or Cartographer's while it loads (MonsterSpawned, its MonsterSetup)
 NEVER = ("ItemSpawn", "MonsterSpawned", "MonsterSetup")
 # Called only, never hooked

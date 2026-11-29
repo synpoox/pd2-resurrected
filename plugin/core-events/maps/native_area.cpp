@@ -22,6 +22,7 @@
 
 #include "corruption_roll.h"
 #include "death_steps.h"
+#include "quantity_drops.h"
 #include "log.h"
 
 #include <atomic>
@@ -311,12 +312,8 @@ void MapDeathDrops(const DeathContext& death) noexcept {
 	if (data == nullptr || (data[MonDataTypeFlags] & MonTypeMinion) != 0) {
 		return;
 	}
-	// shortcut: a kill by a missile, a pet or a console cheat rolls for the game's first player (horazon.cpp's rule)
-	Unit* killer = death.event->killer.type == D2RL::Lifecycle::UnitType::Player
-		? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(game, 0, death.event->killer.id)
-		: nullptr;
-	auto* client = At<uint8_t*>(game, GameClients);
-	killer = killer != nullptr || client == nullptr ? killer : d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(ClientUnit)(client, 0);
+	// D2R's no-treasure flag (as QuantityDrops); the kill counts for its player, or a missile's, pet's or summon's owner
+	Unit* killer = (At<uint32_t>(monster, UnitMainFlags) & UnitNoTreasure) != 0 ? nullptr : KillerPlayer(death);
 	if (killer == nullptr) {
 		return;
 	}
