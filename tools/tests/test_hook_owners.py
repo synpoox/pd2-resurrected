@@ -165,7 +165,7 @@ class HookOwners(unittest.TestCase):
             sig = re.search(part + r'\s*=\s*"([^"]+)"', sigs).group(1).split()
             want = entry(name)
             self.assertEqual([int(b, 16) for b in sig[:len(want)]], want, part)
-        self.assertIsNone(re.search(r"bCubeExecb", sigs))  # the part was renamed CubeTransmute
+        self.assertIsNone(re.search(r"\bCubeExec\b", sigs))  # the part was renamed CubeTransmute
         cube = re.search(r'CubeTransmute\s*=\s*"([^"]+)"', sigs).group(1).split()
         want = entry("CubeExecutor")
         self.assertNotEqual([t.upper() for t in cube[:len(want)]], [f"{b:02X}" for b in want])  # stays off core-rules' cube executor entry
