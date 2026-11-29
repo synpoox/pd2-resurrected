@@ -14,7 +14,7 @@ the --lod-base table unchanged (the mod's own files/data/hd/model_lod_desc.bin: 
 of the same inputs give the same manifest. --export writes the atlases in MXL's exchange format (<name>_atlas.png + .json,
 the input of tools/pd2_25d_upscale.py, #2323); --albedo builds from such a folder of whole-multiple (4x) atlases and checks
 that its tables match this build's layout and that every atlas texture is BC3 at the picture's size with the shared
-writer's mip count. Without --albedo the build is the 1x one, unchanged. `filelist` writes the filelist.txt that MXL casc_extract.py does not
+writer's mip count; a floor atlas picture over TEX_MAX_SIDE is cut into row bands, one texture each (#2438). Without --albedo the build is the 1x one, unchanged. `filelist` writes the filelist.txt that MXL casc_extract.py does not
 (maps_hd.Inputs.load needs it): every CASC name, lower case, from the game's storage, read only.
 
 The level's table rows live in files/data (levels.txt 170, lvlprest.txt 1095); the outputs never go into Git.
@@ -43,6 +43,9 @@ ATLAS_TEX = "hd/env/texture/pd2r25d/wallsprite/%s/%s_alb.texture"   # MXL sprite
 SET_MIPS = 5                     # MXL walls_sprite.SET_MIPS; sprite_scene.write_texture adds log2(scale)
 FMT_BC3 = 0x3E                   # MXL d2r_texture.FMT_BC3 (sRGB DXT5)
 KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
+# #2438: the largest atlas side D2R loads. Cistern's 8192 x 8192 BC3 floor loads; an 8192 x 16384 one asserts
+# `size <= pageSize` (prism streaming_engine.cpp:158, D2R 0x107d53c; its page allocators are made with 1, 2 and 24 MB pages)
+TEX_MAX_SIDE = 8192
 
 
 class StageError(SystemExit):
@@ -281,16 +284,105 @@ def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
         scale = w // table["size"][0]
         scales.add(scale)
         tex = out_data / (ATLAS_TEX % ("m" if name.endswith("_floor") else "t", name))
-        if not tex.is_file():
+        bands = [] if tex.is_file() else sorted(tex.parent.glob(name + "[0-9]*_alb.texture"))   # split_write_floor's
+        if not tex.is_file() and not bands:
             problems.append(f"atlas {name}: no texture {tex.relative_to(out_data).as_posix()}")
             continue
-        head = tex.read_bytes()[:16]
-        v, tw, th = struct.unpack_from("<3I", head, 4)
-        mips, want = (v >> 24) & 0xFF, SET_MIPS + scale.bit_length() - 1
-        if head[:4] != b"<DE(" or v & 0xFF != FMT_BC3 or (tw, th) != (w, h) or mips != want:
-            problems.append(f"atlas {name}: texture is format {v & 0xFF}, {tw} x {th}, {mips} mips; "
-                            f"want {FMT_BC3} (BC3), {w} x {h}, {want} mips")
+        for t in bands or [tex]:
+            head = t.read_bytes()[:16]
+            v, tw, th = struct.unpack_from("<3I", head, 4)
+            mips, want = (v >> 24) & 0xFF, SET_MIPS + scale.bit_length() - 1
+            wh = (w, min(h, TEX_MAX_SIDE)) if bands else (w, h)
+            if head[:4] != b"<DE(" or v & 0xFF != FMT_BC3 or (tw, th) != wh or mips != want:
+                problems.append(f"atlas {name}: texture {t.name} is format {v & 0xFF}, {tw} x {th}, {mips} mips; "
+                                f"want {FMT_BC3} (BC3), {wh[0]} x {wh[1]}, {want} mips")
     return {"atlases": len(tables), "scale": sorted(scales), "problems": problems}
+
+
+def oversized(out_data: Path) -> list:
+    """Every .texture under `out_data` with a side over TEX_MAX_SIDE (#2438: D2R's streaming engine refuses it)."""
+    out = []
+    for t in sorted(Path(out_data).rglob("*.texture")):
+        tw, th = struct.unpack_from("<2I", t.read_bytes()[:16], 8)
+        if max(tw, th) > TEX_MAX_SIDE:
+            out.append(f"{t.relative_to(out_data).as_posix()} is {tw} x {th}, over D2R's {TEX_MAX_SIDE} limit")
+    return out
+
+
+def floor_bands(places: dict, rects: dict, height: int, band: int, pad: int) -> tuple:
+    """Rows of a floor atlas (1x) cut into bands of `band` rows, each picture with its padding whole in one band, so a
+    band texture is a plain crop of the atlas picture (no pixel changes) -> ([first row of each band], {key: band})."""
+    starts, of = [], {}
+    for k in sorted(places, key=lambda k: (places[k][1], k)):
+        top, bottom = places[k][1] - pad, places[k][1] + rects[k][3] - rects[k][1] + pad
+        if not starts or bottom > starts[-1] + band:
+            starts.append(min(top, height - band))
+        of[k] = len(starts) - 1
+    return starts, of
+
+
+def split_write_floor(ss, original):
+    """MXL sprite_scene.write_floor, with a floor atlas picture over TEX_MAX_SIDE cut into floor_bands (#2438): one
+    texture per band, one model per chunk and band, its UVs in its band. Others go to `original` unchanged. The body
+    follows MXL write_floor (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
+    import numpy as np
+    from PIL import Image
+    ws = ss.ws
+
+    def write_floor(out, h, floors, models, opts, ids):
+        art = ss.albedo_file(opts.albedo, h.stem + "_floor") if floors else None
+        if art is None:   # shortcut: a 1x or --scale build is never cut; upgrade if one goes over the limit
+            return original(out, h, floors, models, opts, ids)
+        with Image.open(art) as im:
+            if max(im.size) <= TEX_MAX_SIDE:
+                return original(out, h, floors, models, opts, ids)
+        rgba, places, rects = ss.make_atlas({v.key: v.pixels for _x, _y, _n, v in floors}, h.palette)
+        rgba = ss.solid_edges(rgba, min(2, ws.PAD - 1))
+        name = h.stem + "_floor"
+        if opts.export:
+            Path(opts.export).mkdir(parents=True, exist_ok=True)
+            (Path(opts.export) / (name + "_atlas.json")).write_text(json.dumps(
+                {"atlas": name, "size": [rgba.shape[1], rgba.shape[0]], "maps": [h.stem],
+                 "tiles": {str(k): {"atlas_xy": places[k], "sprite_rect": rects[k]} for k in sorted(places)}}, indent=0),
+                encoding="utf-8")
+        px, scale = ss.texture_pixels(rgba, name, opts)
+        H, W = rgba.shape[:2]
+        if W * scale > TEX_MAX_SIDE:
+            raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
+        band = TEX_MAX_SIDE // scale
+        starts, of = floor_bands(places, rects, H, band, ws.PAD)
+        albs, size = [], 0
+        for i, y0 in enumerate(starts):
+            alb = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") % (h.stem, i)
+            dest = Path(out) / alb[len("data/"):]
+            ss.write_texture(dest, np.ascontiguousarray(px[y0 * scale:(y0 + band) * scale]), scale)
+            albs.append(alb)
+            size += dest.stat().st_size
+        uvs = {k: (places[k][0] / W, (places[k][1] - starts[of[k]]) / band, (places[k][0] + r[2] - r[0]) / W,
+                   (places[k][1] - starts[of[k]] + r[3] - r[1]) / band) for k, r in rects.items()}
+        chunks = {}
+        for x, y, n, v in floors:
+            chunks.setdefault((x // ss.CHUNK, y // ss.CHUNK, of[v.key]), []).append((x % ss.CHUNK, y % ss.CHUNK, n, v.key))
+        ents = []
+        for (cx, cy, i) in sorted(chunks):
+            path = ss.CHUNK_MODEL.replace("rock_%d_%d", "rock_%d_%d_%d") % (h.stem, cx, cy, i)
+            models.write(path, *ss.chunk_mesh(chunks[(cx, cy, i)], rects, uvs),
+                         {"alb": albs[i], "nrm": ws.FLAT_NRM, "orm": ws.FLAT_ORM})
+            e = ss.chunk_entity(path, cx, cy, next(ids))
+            e["name"] = "mxc_%d_%d_%d" % (cx, cy, i)   # one entity per chunk and band; MXL reads any mxc_ name as its own
+            for c, part in zip(e["components"], ("_t", "_m")):
+                c["name"] = e["name"] + part
+            ents.append(e)
+        return ents, size
+    return write_floor
+
+
+def sprite_scene(mxl: str, argv: list) -> int:
+    """MXL `sprite_scene.py` ARGV with split_write_floor in place of its write_floor (the checkout is not touched)."""
+    sys.path.insert(0, str(Path(mxl) / "tools"))
+    import sprite_scene as ss
+    ss.write_floor = split_write_floor(ss, ss.write_floor)
+    return ss.main(argv)
 
 
 def _texture_refs(blob: bytes) -> list:
@@ -357,7 +449,7 @@ def build(a) -> dict:
         albedo = Path(a.albedo).resolve() if getattr(a, "albedo", None) else None
         export = Path(a.export).resolve() if getattr(a, "export", None) else (stage / "export" if albedo else None)
         extra = (["--export", str(export)] if export else []) + (["--albedo", str(albedo)] if albedo else [])
-        cmd = [sys.executable, str(Path(a.mxl) / "tools" / "sprite_scene.py"), "build", str(ds1_file), str(out_data),
+        cmd = [sys.executable, str(Path(__file__).resolve()), "sprite-scene", str(Path(a.mxl).resolve()), "build", str(ds1_file), str(out_data),
                "--dt1", ",".join(rels), "--act", str(a.act), "--classic", "--biome", a.biome, "--name", name,
                "--lod-base", str(Path(a.lod_base).resolve()), "--report", str(report), *extra]
         r = subprocess.run(cmd, cwd=stage, env=env, capture_output=True, text=True)
@@ -374,6 +466,7 @@ def build(a) -> dict:
     no_key_specular(out_data, Path(a.d2r), scene)
     stacked = stack_flat(scene)
     check =audit(out_data, Path(a.d2r), scene, Path(a.lod_base), Path(a.mxl))
+    check["problems"] += oversized(out_data)
     if tex:
         check["problems"] += tex.pop("problems")
         check["albedo"] = tex
@@ -412,6 +505,9 @@ def filelist(a) -> int:
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["sprite-scene"]:   # build's own call: MXL sprite_scene.py with split_write_floor
+        return sprite_scene(argv[1], argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("filelist")
