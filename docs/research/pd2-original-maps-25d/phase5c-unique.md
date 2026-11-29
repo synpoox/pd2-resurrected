@@ -47,7 +47,7 @@ paths, as D2R loads them (it reads a CASC path before the mod's). "PD2 keys" are
   library of every preset room) are used here. With D2R's own copies, every key of 164, 165, 172, 180 and 199 still
   resolves. 184 misses 1 key with either copy.
 - Every DS1 holds PD2 objects and monster presets past D2R's tables (`docs/research/maps/pd2-only-levels.md`). The
-  visual trial installs each with an empty object list, which is the 1x Dclone rule (`--clear-objects`).
+  visual trial installs each with an empty object list, which is the 1x Dclone rule (`--clear-objects`, removed in #2416: the build now keeps every object).
 - PD2R has none of these levels, map items (`misc.txt`) or `maps.txt` rows today.
 
 ## What the pinned Cartographer implements

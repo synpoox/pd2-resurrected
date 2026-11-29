@@ -3,12 +3,12 @@
     py -3 tools/pd2_25d_stage.py filelist --mxl MXL --game D2R_GAME_DIR --d2r D2R_EXTRACT
     py -3 tools/pd2_25d_stage.py build --mxl MXL --dhc DHC --ds1 FILE --dt1 REL=FILE [--dt1 ...] --palette FILE
         --act N --biome NAME --name REL --excel PD2_EXCEL --d2r D2R_EXTRACT --lod-base MOD_LOD_DESC --out NEW_DIR
-        [--clear-objects] [--export ATLAS_DIR] [--albedo ATLAS_DIR]
+        [--export ATLAS_DIR] [--albedo ATLAS_DIR]
 
 Nothing here draws or converts. `build` checks every input, stages the layout the MXL2012-D2R tools read (MXL2012_EXTRACT:
 data/global/excel + tiles; MXL_D2R_EXTRACT: a D2R extract with filelist.txt), and runs MXL `sprite_scene.py build --classic`
-into OUT/data, then gives the scene's biome its own day light with no key-light specular (#2342: blacks stay black). The DS1 goes to OUT/data/global/tiles/<name>; with --clear-objects its object and NPC lists are emptied by
-ds1-hd-compiler's lossless decode/encode (tile layers unchanged, checked). Then it checks that the scene's models, their LOD
+into OUT/data, then gives the scene's biome its own day light with no key-light specular (#2342: blacks stay black). The DS1 goes to OUT/data/global/tiles/<name> unchanged, with every object of
+the source (its monster presets, entrances, waypoints, chests; #2416). Then it checks that the scene's models, their LOD
 files, their textures and their model_lod_desc entries resolve, and that the merged model_lod_desc.bin keeps every entry of
 the --lod-base table unchanged (the mod's own files/data/hd/model_lod_desc.bin: the overlay's copy replaces it in game). OUT/manifest.json records every input and output by sha256 (no local paths, no time), so two builds
 of the same inputs give the same manifest. --export writes the atlases in MXL's exchange format (<name>_atlas.png + .json,
@@ -99,22 +99,6 @@ def check_inputs(a) -> dict:
 
 
 # ---- the DS1 -----------------------------------------------------------------------------------------------------------
-def clear_objects(data: bytes, ds1) -> tuple:
-    """(bytes, objects removed): the same DS1 without objects and NPC paths; every tile layer is checked unchanged."""
-    ir = ds1.decode(data)
-    if ds1.encode(ir) != data:
-        raise StageError("the DS1 does not round-trip byte for byte; refusing to rewrite it")
-    n = len(ir.objects or [])
-    ir.objects = [] if ir.objects is not None else None
-    ir.npcs = [] if ir.npcs is not None else None
-    out = ds1.encode(ir)
-    back, orig = ds1.decode(out), ds1.decode(data)
-    for f in ("width", "height", "act", "files", "walls", "floors", "shadow", "substitution", "groups"):
-        if getattr(back, f) != getattr(orig, f):
-            raise StageError(f"clearing objects changed the DS1's {f}")
-    return out, n
-
-
 HIDDEN = 1 << 31    # a DS1 floor/wall dword's hidden bit: classic draws nothing there (MXL mapview ds1.py, OpenDiablo2)
 
 
@@ -313,9 +297,6 @@ def build(a) -> dict:
     from compiler.legacy import ds1 as dhc_ds1
     name = a.name.replace("\\", "/").lower()
     data = Path(a.ds1).read_bytes()
-    cleared = 0
-    if a.clear_objects:
-        data, cleared = clear_objects(data, dhc_ds1)
     out_data = out / "data"
     with tempfile.TemporaryDirectory(prefix="pd2_25d_") as tmp:
         stage = Path(tmp)
@@ -364,8 +345,7 @@ def build(a) -> dict:
         raise StageError("the overlay does not resolve:\n  " + "\n  ".join(check["problems"][:40]))
     s = stats.get(name, next(v for k, v in stats.items() if k != "_all"))
     manifest = {
-        "schema": "pd2r.25d-stage/1", "name": name, "act": a.act, "biome": a.biome, "clear_objects": bool(a.clear_objects),
-        "objects_cleared": cleared, "hidden_cells_not_drawn": hidden, "dt1_order": rels, "inputs": roles,
+        "schema": "pd2r.25d-stage/1", "name": name, "act": a.act, "biome": a.biome, "hidden_cells_not_drawn": hidden, "dt1_order": rels, "inputs": roles,
         "tools": {"mxl": _rev(a.mxl), "ds1_hd_compiler": _rev(a.dhc)},
         "scene": {k: s.get(k) for k in ("wall_pieces", "distinct_tiles", "floor_cells", "floor_chunks", "entities",
                                          "capped", "base", "biome", "cells_without_floor", "scene_bytes")},
@@ -409,12 +389,11 @@ def main(argv=None) -> int:
     b.add_argument("--albedo", help="build from this folder of upscaled <name>_atlas.png + .json (pd2_25d_upscale.py)")
     b.add_argument("--act", type=int, required=True)
     b.add_argument("--dt1", action="append", default=[], help="REL=FILE, in Dt1Mask order (repeat)")
-    b.add_argument("--clear-objects", action="store_true", help="empty the DS1's object and NPC lists (lossless)")
     a = ap.parse_args(argv)
     if a.cmd == "filelist":
         return filelist(a)
     m = build(a)
-    print(json.dumps({"scene": m["scene"], "audit": m["audit"], "objects_cleared": m["objects_cleared"],
+    print(json.dumps({"scene": m["scene"], "audit": m["audit"],
                       "outputs": len(m["outputs"])}, indent=1))
     return 0
 

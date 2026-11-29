@@ -203,7 +203,7 @@ class DeterministicUpscaleTests(unittest.TestCase):
                 *[x for r in dt1 for x in ("--dt1", f"{r}={d2r / 'data/global/tiles' / r}")],
                 "--palette", str(d2r / "data/global/palette/act4/pal.dat"), "--act", "4", "--biome", "act4_fort",
                 "--name", "pd2r25d/expansion/map/uberdiablolvl.ds1", "--excel", str(s14 / "data/global/excel"),
-                "--d2r", str(d2r), "--lod-base", str(repo / "files/data/hd/model_lod_desc.bin"), "--clear-objects",
+                "--d2r", str(d2r), "--lod-base", str(repo / "files/data/hd/model_lod_desc.bin"),
                 "--out", str(out), *extra]
         self.assertEqual(S.main(argv), 0)
 

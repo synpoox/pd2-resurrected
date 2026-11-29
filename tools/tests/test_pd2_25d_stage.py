@@ -82,7 +82,7 @@ class DeterministicBuildTests(unittest.TestCase):
                         "--palette", str(d2r / "data/global/palette/act4/pal.dat"), "--act", "4", "--biome", "act4_fort",
                         "--name", "pd2r25d/expansion/map/uberdiablolvl.ds1", "--excel", str(s14 / "data/global/excel"),
                         "--d2r", str(d2r), "--lod-base", str(repo / "files/data/hd/model_lod_desc.bin"),
-                        "--clear-objects", "--out", str(out)]
+                        "--out", str(out)]
                 self.assertEqual(S.main(argv), 0)
                 files = {p.relative_to(out).as_posix(): S.sha(p) for p in sorted(out.rglob("*")) if p.is_file()}
                 runs.append(((out / "manifest.json").read_bytes(), files))
