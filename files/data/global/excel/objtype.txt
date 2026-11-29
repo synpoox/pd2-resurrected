@@ -631,3 +631,6 @@ GreenBrazier	4Y
 automap_door_L	ZZ
 automap_door_R	ZZ
 Trophy Showcase	y2
+blocker_teleport_xy	ss
+blocker_teleport_x	ss
+blocker_teleport_y	ss
