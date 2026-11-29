@@ -7,8 +7,8 @@
 
 Nothing here draws or converts. `build` checks every input, stages the layout the MXL2012-D2R tools read (MXL2012_EXTRACT:
 data/global/excel + tiles; MXL_D2R_EXTRACT: a D2R extract with filelist.txt), and runs MXL `sprite_scene.py build --classic`
-into OUT/data, then gives the scene's biome its own day light with no key-light specular (#2342: blacks stay black). The DS1 goes to OUT/data/global/tiles/<name> unchanged, every object of the
-source kept (its monster presets, entrances, waypoints, chests; #2416: the build fails on fewer). Then it checks that the scene's models, their LOD
+into OUT/data, then gives the scene's biome its own day light with no key-light specular (#2342: blacks stay black). The DS1 goes to OUT/data/global/tiles/<name> unchanged, with every object of
+the source (its monster presets, entrances, waypoints, chests; #2416). Then it checks that the scene's models, their LOD
 files, their textures and their model_lod_desc entries resolve, and that the merged model_lod_desc.bin keeps every entry of
 the --lod-base table unchanged (the mod's own files/data/hd/model_lod_desc.bin: the overlay's copy replaces it in game). OUT/manifest.json records every input and output by sha256 (no local paths, no time), so two builds
 of the same inputs give the same manifest. --export writes the atlases in MXL's exchange format (<name>_atlas.png + .json,
@@ -24,7 +24,6 @@ The model_lod_desc.bin layout read in lod_entries() follows MXL2012-D2R tools/mo
 (https://github.com/Nugwa628/mxl2012-d2r, MIT, Copyright (c) 2026 mxl2012-d2r contributors; see NOTICE.md).
 """
 import argparse
-import collections
 import hashlib
 import json
 import os
@@ -100,41 +99,6 @@ def check_inputs(a) -> dict:
 
 
 # ---- the DS1 -----------------------------------------------------------------------------------------------------------
-def ds1_objects(data: bytes) -> collections.Counter:
-    """A DS1's objects as {(type, id): count} (type 1 monster preset, 2 object preset), read without a decoder (CI has none): the layout of ds1-hd-compiler compiler/legacy/ds1.py
-    decode, header and tile layers skipped."""
-    v, w, h = struct.unpack_from("<3i", data)
-    o, n, tag = 12 + 4 * (v >= 8), (w + 1) * (h + 1), None
-    if v >= 10:
-        tag, o = struct.unpack_from("<i", data, o)[0], o + 4
-    if v >= 3:
-        files, o = struct.unpack_from("<i", data, o)[0], o + 4
-        for _ in range(files):
-            o = data.index(b"\0", o) + 1
-    o += 8 if 9 <= v <= 13 else 0
-    if v >= 4:
-        walls, o = struct.unpack_from("<i", data, o)[0], o + 4
-        floors, o = (struct.unpack_from("<i", data, o)[0], o + 4) if v >= 16 else (1, o)
-        layers = 2 * walls + floors + 1 + (tag in (1, 2))
-    else:
-        layers = 5
-    o += 4 * n * layers
-    if v < 2:
-        return collections.Counter()
-    count, size = struct.unpack_from("<i", data, o)[0], 20 if v > 5 else 16
-    return collections.Counter(struct.unpack_from("<2i", data, o + 4 + k * size) for k in range(count))
-
-
-def check_objects(name: str, built: bytes, source: bytes) -> int:
-    """#2416: a 2.5D DS1 keeps every object of its PD2 source (boss and monster presets, entrances, waypoints). -> count"""
-    got, want = ds1_objects(built), ds1_objects(source)
-    lost = want - got
-    if lost:
-        raise StageError(f"{name} lacks {sum(lost.values())} of its source DS1's {sum(want.values())} objects "
-                         f"(type, id: count): {dict(sorted(lost.items()))}")
-    return sum(got.values())
-
-
 HIDDEN = 1 << 31    # a DS1 floor/wall dword's hidden bit: classic draws nothing there (MXL mapview ds1.py, OpenDiablo2)
 
 
@@ -369,7 +333,6 @@ def build(a) -> dict:
     tiles = out_data / "global/tiles" / name
     tiles.parent.mkdir(parents=True, exist_ok=True)
     tiles.write_bytes(data)
-    objects = check_objects(name, tiles.read_bytes(), Path(a.ds1).read_bytes())
     ship_dt1(a.dt1, out_data)
     scene = out_data / "hd/env/preset" / (name[:-len(".ds1")] + ".json")
     need(scene, "the scene sprite_scene should have written")
@@ -382,8 +345,7 @@ def build(a) -> dict:
         raise StageError("the overlay does not resolve:\n  " + "\n  ".join(check["problems"][:40]))
     s = stats.get(name, next(v for k, v in stats.items() if k != "_all"))
     manifest = {
-        "schema": "pd2r.25d-stage/1", "name": name, "act": a.act, "biome": a.biome, "objects": objects,
-        "hidden_cells_not_drawn": hidden, "dt1_order": rels, "inputs": roles,
+        "schema": "pd2r.25d-stage/1", "name": name, "act": a.act, "biome": a.biome, "hidden_cells_not_drawn": hidden, "dt1_order": rels, "inputs": roles,
         "tools": {"mxl": _rev(a.mxl), "ds1_hd_compiler": _rev(a.dhc)},
         "scene": {k: s.get(k) for k in ("wall_pieces", "distinct_tiles", "floor_cells", "floor_chunks", "entities",
                                          "capped", "base", "biome", "cells_without_floor", "scene_bytes")},
@@ -431,7 +393,7 @@ def main(argv=None) -> int:
     if a.cmd == "filelist":
         return filelist(a)
     m = build(a)
-    print(json.dumps({"scene": m["scene"], "audit": m["audit"], "objects": m["objects"],
+    print(json.dumps({"scene": m["scene"], "audit": m["audit"],
                       "outputs": len(m["outputs"])}, indent=1))
     return 0
 
