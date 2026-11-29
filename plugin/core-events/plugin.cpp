@@ -27,7 +27,7 @@
 #define MODKIT_PLUGIN_NAME "core-events"
 #endif
 #ifndef MODKIT_PLUGIN_VERSION
-#define MODKIT_PLUGIN_VERSION "0.2.7"
+#define MODKIT_PLUGIN_VERSION "0.2.8"
 #endif
 
 namespace {
