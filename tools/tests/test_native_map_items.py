@@ -1,6 +1,7 @@
 """Every original PD2 map has one mXX item (#2373): its PD2 tier, its native level in len, its icon and name; maps on a reserved level wait."""
 import json
 import unittest
+from pathlib import Path
 
 import data_tables
 
@@ -49,6 +50,8 @@ MAPS = {
 }
 RESERVED = {192, 196, 202, 203, 206, 207, 209, 211, 215, 216, 217, 218, 219, 221, 222, 223}  # PD2-only level types (C3, #2370)
 
+PD2 = Path(__file__).resolve().parents[2] / "pd2-data" / "data" / "global" / "excel"
+
 
 class NativeMapItems(unittest.TestCase):
     def setUp(self):
@@ -67,6 +70,22 @@ class NativeMapItems(unittest.TestCase):
             icons.append(r["invfile"])
         self.assertEqual(len(set(icons)), len(icons))
         self.assertEqual(len([c for c in self.misc if c[:1] == "m" and c[1:].isdigit()]), len(MAPS))
+
+    def test_each_map_carries_its_exc_tier_in_type2(self):
+        itypes = {r["Code"] for r in data_tables.rows("itemtypes")}
+        for code, (typ, _) in MAPS.items():
+            self.assertEqual(self.misc[code]["type2"], typ + "e", code)
+            self.assertIn(typ + "e", itypes, code)
+
+    @unittest.skipUnless(PD2.is_dir(), "needs the PD2 data")
+    def test_type2_matches_the_paired_pd2_map_per_tier(self):
+        misc = next(p for p in PD2.iterdir() if p.name.lower() == "misc.txt")  # PD2 extracts differ in case
+        with open(misc, encoding="latin-1") as f:
+            head, *rows = [ln.split(chr(9)) for ln in f.read().splitlines()]
+        pd2 = {r[head.index("code")]: r[head.index("type2")] for r in rows}
+        # one pair per tier (phase0-tables.md section 2): m04/t22 T1, m21/t16 T2, m09/t23 T3, m30/t42 T4, m33/t51 T5
+        for ours, theirs in {"m04": "t22", "m21": "t16", "m09": "t23", "m30": "t42", "m33": "t51"}.items():
+            self.assertEqual(self.misc[ours]["type2"], pd2[theirs], ours)
 
     def test_a_map_on_a_reserved_level_neither_drops_nor_opens(self):
         for code, (_, level) in MAPS.items():
