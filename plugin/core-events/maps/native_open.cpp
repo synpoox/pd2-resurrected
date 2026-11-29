@@ -25,6 +25,7 @@
 
 #include <atomic>
 #include <cstdio>
+#include <utility>
 
 namespace {
 
@@ -70,6 +71,17 @@ auto MapLevel(Game* game, Unit* player, Unit* item, const uint8_t* record) noexc
 		d2r::DataFlag(game), player, item, At<uint32_t>(record, d2r::rva::ItemLenCalc));
 }
 
+// The game's counter for `key` through the resolved GameCounter entry the install gates on; 0 when there is none
+auto Counter(Game* game, uint32_t key) noexcept -> int32_t* {
+	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
+		reinterpret_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
+}
+
+auto CounterValue(Game* game, uint32_t key) noexcept -> int32_t {
+	const int32_t* counter = Counter(game, key);
+	return counter != nullptr ? *counter : 0;
+}
+
 auto RiteDone(Unit* player) noexcept -> bool {
 	using namespace d2r::rva;
 	const uint8_t* data = d2r::Engine<const uint8_t* (*)(Unit*) noexcept>(UnitPlayerData)(player);
@@ -85,7 +97,7 @@ auto RefusalFor(Game* game, Unit* player, int32_t level) noexcept -> Refusal {
 		.charLevel = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(player, StatLevel, 0),
 		.riteDone = RiteDone(player),
 		.where = PlayerLevelId(player),
-		.openings = *OpenCounter(game, OpenKey),
+		.openings = CounterValue(game, OpenKey),
 	});
 }
 
@@ -127,9 +139,12 @@ auto SpellUse(Game* game, Unit* player, Unit* item, Unit* target) noexcept -> ui
 		g_kept += g_keepOnFail ? 1 : 0;
 		return native_open::UseConsumeKeep;
 	}
-	*OpenCounter(game, native_map::LevelKey) = level;
-	*OpenCounter(game, native_map::TierKey) = native_open::TierOf(level);
-	*OpenCounter(game, native_map::OwnerKey) = At<int32_t>(player, d2r::rva::UnitIdField);
+	for (const auto [key, value] : {std::pair {native_map::LevelKey, level}, {native_map::TierKey, native_open::TierOf(level)},
+	                                {native_map::OwnerKey, At<int32_t>(player, d2r::rva::UnitIdField)}}) {
+		if (int32_t* counter = Counter(game, key); counter != nullptr) {
+			*counter = value;  // fetched each time: an insert may move the others
+		}
+	}
 	plog::Info("native map: red portal to level %d (tier %d), %u opened", level, native_open::TierOf(level), ++g_opened);
 	return native_open::UseConsumeRemove;
 }
@@ -210,7 +225,7 @@ CountersReg c6(6, NativeOpenCounters);
 namespace native_map {
 
 auto NativeMapLevel(Game* game) noexcept -> int32_t {
-	return game != nullptr ? *OpenCounter(game, LevelKey) : 0;
+	return game != nullptr ? CounterValue(game, LevelKey) : 0;
 }
 
 auto NativeMapOpen(Game* game) noexcept -> bool {
