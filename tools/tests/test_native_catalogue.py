@@ -27,7 +27,7 @@ def rows(name):
 STRINGS = json.loads((ROOT / "merge/strings.json").read_text("utf-8"))
 
 
-# their native level is a reserved row until C3 (#2370), so the item neither drops nor opens (#2373)
+# maps whose native level is not built yet: none since #2370 (C3)
 WAIT = set()
 
 

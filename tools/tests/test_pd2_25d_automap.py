@@ -149,7 +149,8 @@ class CommittedTableTests(unittest.TestCase):
         def files(path):
             return {(r.get("Name", ""), v.strip().replace("\\", "/").lower()) for r in A.table(path)
                     for k, v in r.items() if k.startswith("File ") and v.strip() not in ("", "0")}
-        stock = {f for _n, f in files(stock_table)}
+        # D2R ships these (CASC filelist) though its own lvltypes names neither; PD2 type 43 lists them (#2370)
+        stock = {f for _n, f in files(stock_table)} | {"act1/outdoors/blank.dt1", "act2/palace/wall.dt1"}
         missing = sorted(f"{n}: {f}" for n, f in files(ROOT / "files/data/global/excel/lvltypes.txt")
                          if f not in stock and f not in shipped)
         self.assertEqual(missing, [], "a lvltypes DT1 that neither ships nor is D2R's crashes the game at start")

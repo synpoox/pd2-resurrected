@@ -19,3 +19,6 @@ merge/art/spells/paskillicon/62-b8cf9702.png :: \[email\]|@
 merge/art/spells/skillicon/28-791ead04.png :: \[email\]|@
 # Binary tile bytes in this PD2 DT1 happen to match the email pattern; no text metadata.
 files/data/global/tiles/PD2assets/NEW_chamb.dt1 :: \[email\]|@
+# The same for the PD2 DT1s of its map level types (#2370): binary tile bytes, no text metadata.
+files/data/global/tiles/PD2assets/**/*.dt1 :: \[email\]|@
+files/data/global/tiles/PD2assets/*.dt1 :: \[email\]|@

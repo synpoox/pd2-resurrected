@@ -8,10 +8,10 @@
 
 namespace level_automap {
 
-// Hooks D2R's automap tile lookup (by signature) for level 170's wall keys.
+// Hooks D2R's automap tile lookup (by signature) for level 170's wall keys and for level types 36+ (#2370).
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 
-// Lookups made in level 170 and cels answered, for the status command.
+// Lookups made in level 170 and for types 36+, and cels answered, for the status command.
 void Counters(char* out, size_t size) noexcept;
 
 }  // namespace level_automap

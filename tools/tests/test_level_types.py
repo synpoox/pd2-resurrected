@@ -1,0 +1,34 @@
+"""PD2's map level types (#2370): lvltypes 36-47 hold PD2's 12 map types, levels name only those, and core-ui's automap
+table answers each of them with cels D2R's atlas holds (a higher cel hangs the next save, #212)."""
+import csv
+import unittest
+from pathlib import Path
+
+EXCEL = Path(__file__).resolve().parents[2] / "files" / "data" / "global" / "excel"
+CEL_MAX = 1498
+
+
+def rows(path):
+    with path.open(encoding="latin-1", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+class LevelTypes(unittest.TestCase):
+    def test_types_run_on_to_47_and_levels_name_one(self):
+        ids = [int(r["Id"]) for r in rows(EXCEL / "lvltypes.txt") if r["Id"].strip().isdigit()]
+        self.assertEqual(ids[-12:], list(range(36, 48)))
+        used = {int(r["LevelType"] or 0) for r in rows(EXCEL / "levels.txt") if r["Id"].isdigit()}
+        self.assertEqual(used - set(ids), set())
+        self.assertLessEqual(set(range(36, 48)), used)
+
+    def test_automap_table_covers_each_type_with_atlas_cels(self):
+        table = rows(EXCEL / "d2rloader" / "core-ui" / "automap.txt")
+        self.assertEqual({int(r["LevelType"]) for r in table}, set(range(36, 48)))
+        for r in table:
+            n = int(r["CelCount"])
+            self.assertIn(n, range(5), r)
+            self.assertTrue(all(0 <= int(r[f"Cel{i}"]) <= CEL_MAX for i in range(1, n + 1)), r)
+
+
+if __name__ == "__main__":
+    unittest.main()

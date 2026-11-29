@@ -17,6 +17,7 @@
 //   hotkeys   PD2 inventory hotkeys: Ctrl, Shift and Ctrl+Shift right click drop, stash and Cube, Shift+left click identifies; configurable (#1567)
 //   descdam   PD2 character screen skill damage lines: descdam 11, 13, 15, 25 and 26 print PD2's line (#2005)
 //   automap   the 2.5D test level 170 draws its walls on the minimap; the Pandemonium Fortress keeps D2R's (#2346)
+//             and PD2's map level types 36+ draw their automap from core-ui's automap.txt (#2370)
 #include <D2RLPlugin/api.h>
 
 #include "corruption_marks.h"

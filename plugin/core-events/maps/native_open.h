@@ -103,8 +103,8 @@ inline auto Ds1Files(std::string_view text, int32_t level) -> std::vector<std::s
 }
 
 // --- Tiers of the native map block 171-223 (PD2 s14; docs/research/pd2-native-maps/phase0-tables.md, section 2) ------
-// 0: no map item opens it. That is the event level 220 (PD2 207) and the 16 reserved rows on PD2-only level types
-// (LevelType 0, #2372), whose PD2 tier is in the comment until C3 builds them.
+// 0: no map item opens it: the event level 220 (PD2 207). The 16 levels on PD2's map level types (lvltypes 36-47) open
+// since #2370.
 inline constexpr int32_t FirstTierLevel = 171;
 inline constexpr int8_t Tiers[] = {
 	2,           // 171 Ruined Cistern
@@ -113,14 +113,14 @@ inline constexpr int8_t Tiers[] = {
 	1, 3, 2, 1,  // 180 Jungle, 181 Fortress, 182 Throne, 183 Tomb
 	3, 1, 2, 1,  // 184 Graveyard, 185 Caldeum, 186 Pandemonium, 187 Spider
 	2, 4, 4, 1,  // 188 Frozen Forest, 189 Realm of Terror, 190 Hole of Terror, 191 Library
-	0, 3, 4, 4,  // 192 Westmarch (T1), 193 Crypts, 194 Sanctuary of Sin, 195 Black Abyss
-	0, 5, 5, 5,  // 196 Ashen Plains (T2), 197 Zhar Library, 198 Zhar Rivers, 199 Zhar Ice
-	5, 5, 0, 0,  // 200 Zhar Kurast, 201 Outer Void, 202 Hellcaves (T5), 203 Hellcave Fortress (T5)
-	5, 5, 0, 0,  // 204 Fallen Gardens, 205 Diamond Gate, 206 Kanemith Outside (T4), 207 Kanemith Dungeon (T4)
-	3, 0, 5, 0,  // 208 Skovos, 209 Demon Road (T3), 210 Imperial Palace, 211 Halls of Torture (T2)
-	5, 5, 5, 0,  // 212 Imperial Boss, 213 Ureh City, 214 Nemyr Monastery, 215 Djinn's Domain (T5)
-	0, 0, 0, 0,  // 216 Djinn Red (T5), 217 Djinn Boss (T5), 218 Na-Krul (T5), 219 Kyovashad (T3)
-	0, 0, 0, 0,  // 220 Tomb Event (event level), 221 Poisoned Well (T1), 222 Dark Temple (T2), 223 Descent (T2)
+	1, 3, 4, 4,  // 192 Westmarch, 193 Crypts, 194 Sanctuary of Sin, 195 Black Abyss
+	2, 5, 5, 5,  // 196 Ashen Plains, 197 Zhar Library, 198 Zhar Rivers, 199 Zhar Ice
+	5, 5, 5, 5,  // 200 Zhar Kurast, 201 Outer Void, 202 Hellcaves, 203 Hellcave Fortress
+	5, 5, 4, 4,  // 204 Fallen Gardens, 205 Diamond Gate, 206 Kanemith Outside, 207 Kanemith Dungeon
+	3, 3, 5, 2,  // 208 Skovos, 209 Demon Road, 210 Imperial Palace, 211 Halls of Torture
+	5, 5, 5, 5,  // 212 Imperial Boss, 213 Ureh City, 214 Nemyr Monastery, 215 Djinn's Domain
+	5, 5, 5, 3,  // 216 Djinn Red, 217 Djinn Boss, 218 Na-Krul, 219 Kyovashad
+	0, 1, 2, 2,  // 220 Tomb Event (event level), 221 Poisoned Well, 222 Dark Temple, 223 Descent
 };
 inline constexpr int32_t TierLevels = static_cast<int32_t>(sizeof(Tiers));
 
