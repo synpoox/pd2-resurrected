@@ -21,7 +21,7 @@ def parse():
     return bindings, places
 
 
-# Native PD2R levels outside merge/ids-levels.tsv: the 2.5D Dclone test level (#2321, #2328)
+# The native 2.5D Dclone test level (#2321, #2328): it holds PD2 137 in merge/ids-levels.tsv since the map levels follow it (#2372)
 NATIVE_TEST = {"dclonefort": 170}
 
 
@@ -39,7 +39,7 @@ class PlacementsTests(unittest.TestCase):
         ids = level_ids()
         for enc, (level, target, source, _f) in bindings.items():
             if enc in NATIVE_TEST:
-                assert level == target == NATIVE_TEST[enc] and source == "Vanilla" and level not in ids, enc
+                assert level == target == NATIVE_TEST[enc] and source == "Vanilla" and level in ids, enc
                 continue
             assert level in ids and target in ids, enc
             if source in ("Private",):

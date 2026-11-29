@@ -627,6 +627,6 @@ GreenBrazier	627	GreenBrazier
 automap_door_L	628	automap_door_L
 automap_door_R	629	automap_door_R
 Trophy Case#2	630	Trophy Case
-blocker_teleport_xy	-	cut: PD2's map and uber levels (#1249)
-blocker_teleport_x	-	cut: PD2's map and uber levels (#1249)
-blocker_teleport_y	-	cut: PD2's map and uber levels (#1249)
+blocker_teleport_xy	631	blocker_teleport_xy
+blocker_teleport_x	632	blocker_teleport_x
+blocker_teleport_y	633	blocker_teleport_y
