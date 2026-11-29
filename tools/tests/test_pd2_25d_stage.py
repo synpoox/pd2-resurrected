@@ -213,5 +213,14 @@ class ShipDt1Tests(unittest.TestCase):
             self.assertFalse((out / "global/tiles/act2").exists())
 
 
+class LevelColumnsTests(unittest.TestCase):
+    def test_an_act_v_test_row_draws_no_edges(self):
+        """PD2 194 Imperial Boss Map (Act V, DrawEdges 1) crashed the warp at D2R+0x21D111 (#2350)."""
+        imperial = {"Id": "194", "Act": "4", "DrawEdges": "1", "Pal": "4"}
+        self.assertEqual(S.level_columns(imperial, ["Pal", "DrawEdges"]), {"Pal": "4", "DrawEdges": "0"})
+        desert = {"Id": "194", "Act": "1", "DrawEdges": "1"}   # acts 1-3 have an edge tile: kept
+        self.assertEqual(S.level_columns(desert, ["DrawEdges"]), {"DrawEdges": "1"})
+
+
 if __name__ == "__main__":
     unittest.main()

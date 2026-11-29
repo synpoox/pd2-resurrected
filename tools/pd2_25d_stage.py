@@ -131,6 +131,15 @@ def drawn_only(data: bytes, ds1) -> tuple:
     return ds1.encode(ir), n
 
 
+# ---- table rows --------------------------------------------------------------------------------------------------------
+def level_columns(pd2: dict, columns) -> dict:
+    """The PD2 Levels.txt `columns` an overlay-only test row copies, with pd2_port's D2R overrides applied (#2350: a
+    raw DrawEdges 1 on an Act V row draws D2R's null act edge tile and crashes the warp in FUN_14021d090)."""
+    from pd2_port import DERIVED  # here, not at the top: it puts the toolkit on sys.path
+    rules = DERIVED["levels"]
+    return {k: rules[k](pd2) if k in rules else pd2[k] for k in columns}
+
+
 # ---- checks ------------------------------------------------------------------------------------------------------------
 def lod_entries(data: bytes) -> dict:
     """{key: (bounds + mask bytes, lod count, model type, [(flipbook, [mesh records])])} of a model_lod_desc.bin,

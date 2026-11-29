@@ -4116,7 +4116,7 @@
  },
  {
   "m03": {
-   "asset": "pd2/cartoicon_gold_29"
+   "asset": "pd2/cartoicon_white_03"
   }
  },
  {
@@ -4126,7 +4126,7 @@
  },
  {
   "m05": {
-   "asset": "pd2/cartoicon_white_11"
+   "asset": "pd2/cartoicon_gold_27"
   }
  },
  {
@@ -4161,12 +4161,12 @@
  },
  {
   "m12": {
-   "asset": "pd2/cartoicon_white_02"
+   "asset": "pd2/cartoicon_red_48"
   }
  },
  {
   "m13": {
-   "asset": "pd2/cartoicon_gold_21"
+   "asset": "pd2/cartoicon_white_04"
   }
  },
  {
@@ -4181,12 +4181,12 @@
  },
  {
   "m16": {
-   "asset": "pd2/cartoicon_gold_24"
+   "asset": "pd2/cartoicon_white_05"
   }
  },
  {
   "m17": {
-   "asset": "pd2/cartoicon_red_48"
+   "asset": "pd2/cartoicon_gold_29"
   }
  },
  {
@@ -4226,7 +4226,82 @@
  },
  {
   "m25": {
+   "asset": "pd2/cartoicon_gold_21"
+  }
+ },
+ {
+  "m26": {
+   "asset": "pd2/cartoicon_white_12"
+  }
+ },
+ {
+  "m27": {
    "asset": "pd2/cartoicon_red_49"
+  }
+ },
+ {
+  "m28": {
+   "asset": "pd2/cartoicon_gold_30"
+  }
+ },
+ {
+  "m29": {
+   "asset": "pd2/cartoicon_gold_31"
+  }
+ },
+ {
+  "m30": {
+   "asset": "pd2/cartoicon_red_50"
+  }
+ },
+ {
+  "m31": {
+   "asset": "pd2/cartoicon_red_51"
+  }
+ },
+ {
+  "m32": {
+   "asset": "pd2/cartoicon_red_52"
+  }
+ },
+ {
+  "m33": {
+   "asset": "pd2/cartoicon_red_53"
+  }
+ },
+ {
+  "m34": {
+   "asset": "pd2/cartoicon_red_54"
+  }
+ },
+ {
+  "m35": {
+   "asset": "pd2/cartoicon_red_55"
+  }
+ },
+ {
+  "m36": {
+   "asset": "pd2/cartoicon_red_56"
+  }
+ },
+ {
+  "m37": {
+   "asset": "pd2/cartoicon_red_57"
+  }
+ },
+ {
+  "m38": {
+   "asset": "pd2/cartoicon_red_58"
+  }
+ },
+ {
+  "m39": {
+   "asset": "pd2/cartoicon_red_59"
+  }
+ },
+ {
+  "m40": {
+   "asset": "pd2/cartoicon_red_60"
   }
  }
 ]
