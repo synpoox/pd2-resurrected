@@ -201,5 +201,17 @@ class KeySpecularTests(unittest.TestCase):
             self.assertEqual(b["dependencies"]["json"], [{"path": rel}])
 
 
+class ShipDt1Tests(unittest.TestCase):
+    def test_only_mod_prefixed_tile_files_are_shipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src.dt1"
+            src.write_bytes(b"dt1")
+            out = Path(tmp) / "data"
+            got = S.ship_dt1([f"act2/palace/palace.dt1={src}", f"PD2R25D/PD2assets/DjinnFloor.dt1={src}"], out)
+            self.assertEqual(got, ["pd2r25d/pd2assets/djinnfloor.dt1"])
+            self.assertEqual((out / "global/tiles/pd2r25d/pd2assets/djinnfloor.dt1").read_bytes(), b"dt1")
+            self.assertFalse((out / "global/tiles/act2").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
