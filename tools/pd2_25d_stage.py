@@ -104,6 +104,22 @@ def clear_objects(data: bytes, ds1) -> tuple:
     return out, n
 
 
+HIDDEN = 1 << 31    # a DS1 floor/wall dword's hidden bit: classic draws nothing there (MXL mapview ds1.py, OpenDiablo2)
+
+
+def drawn_only(data: bytes, ds1) -> tuple:
+    """(bytes, cells blanked): the DS1 sprite_scene draws from, every hidden floor and wall dword set to 0 (no tile).
+    MXL sprite_scene ignores the hidden bit, so it would paint tiles classic never draws (UberDiabloLvl's void, 0/18/7).
+    The game still gets the real DS1: this copy only feeds the art."""
+    ir = ds1.decode(data)
+    n = 0
+    for layer in list(ir.floors) + [w.tiles for w in ir.walls]:
+        for i, c in enumerate(layer):
+            if c & HIDDEN:
+                layer[i], n = 0, n + 1
+    return ds1.encode(ir), n
+
+
 # ---- checks ------------------------------------------------------------------------------------------------------------
 def lod_entries(data: bytes) -> dict:
     """{key: (bounds + mask bytes, lod count, model type, [(flipbook, [mesh records])])} of a model_lod_desc.bin,
@@ -127,7 +143,6 @@ def lost_entries(base: bytes, merged: bytes, new_keys=()) -> list:
     """Keys of `base` that `merged` drops or changes, other than `new_keys` (the paths the merge meant to replace)."""
     b, m = lod_entries(base), lod_entries(merged)
     return sorted("%08x" % k for k, v in b.items() if k not in set(new_keys) and m.get(k) != v)
-
 
 
 def models_of(entity: dict) -> list:
@@ -220,7 +235,8 @@ def build(a) -> dict:
             shutil.copyfile(f, dest)
             rels.append(rel.lower())
         ds1_file = stage / "map.ds1"
-        ds1_file.write_bytes(data)
+        art, hidden = drawn_only(data, dhc_ds1)
+        ds1_file.write_bytes(art)
         env = {k: v for k, v in os.environ.items() if k not in SCRUB_ENV}
         env.update(MXL2012_EXTRACT=str(stage), MXL_D2R_EXTRACT=str(Path(a.d2r).resolve()),
                    MXL_D2R_CACHE=str(stage / "cache"), PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0")
@@ -243,7 +259,7 @@ def build(a) -> dict:
     s = stats.get(name, next(v for k, v in stats.items() if k != "_all"))
     manifest = {
         "schema": "pd2r.25d-stage/1", "name": name, "act": a.act, "biome": a.biome, "clear_objects": bool(a.clear_objects),
-        "objects_cleared": cleared, "dt1_order": rels, "inputs": roles,
+        "objects_cleared": cleared, "hidden_cells_not_drawn": hidden, "dt1_order": rels, "inputs": roles,
         "tools": {"mxl": _rev(a.mxl), "ds1_hd_compiler": _rev(a.dhc)},
         "scene": {k: s.get(k) for k in ("wall_pieces", "distinct_tiles", "floor_cells", "floor_chunks", "entities",
                                          "capped", "base", "biome", "cells_without_floor", "scene_bytes")},

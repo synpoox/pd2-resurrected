@@ -54,6 +54,14 @@ the DS1 holds 47, among them `uberdiablonew`, five `ubertrappedsoul*` and `Waypo
 an empty object list (`--clear-objects`; MXL `ds1_remap.py --check`: 0 changes). Build: `tools/pd2_25d_stage.py build`
 (the command line is in its PR); two clean builds gave the same 39 files byte for byte.
 
+**#2322 alignment fails, r2.** Void: the 236 void cells (floor 0/18/7) carry the DS1 hidden bit (31), which classic never
+draws; MXL `sprite_scene.py` ignores the bit and painted them, so the stage now feeds it a copy with hidden dwords blanked
+(the game keeps the real DS1). Cliff: the plateau's cliff faces are lower walls 16-18 (`mesa/inv_wall.dt1`, 38 cells along
+row 15, row 16 x 19-21 and column 31). MXL draws them only as flat paint (`lower_mesh`, 0.02 over the black ground, no
+flag changes it); r1 had all 38 with the cliff pixels in the atlas, and the game showed no cliff. MXL's own docs judge
+that paint on viewer crops only. An upright face would sit under the ground plane: that needs generated terrain (MXL
+method option E, new 3D models). Unless the r2 check shows the cliff, that is a no-go input for #2331.
+
 ## Rights and provenance
 
 - **PD2 DS1/DT1 and Blizzard files:** this is a local experiment on authorized copies. Outputs stay outside Git and

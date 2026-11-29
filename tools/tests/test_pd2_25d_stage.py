@@ -148,5 +148,29 @@ class InputTests(unittest.TestCase):
                 S.check_inputs(self.args(root, name="other.ds1", dt1=["nofile"]))
 
 
+class HiddenTileTests(unittest.TestCase):
+    def test_hidden_cells_are_not_drawn(self):
+        class Wall:
+            def __init__(self, tiles):
+                self.tiles = tiles
+
+        class Ir:
+            floors = [[0x80000000 | 0x01207001, 0x00107001]]
+            walls = [Wall([0x00a00001, 0x80a00001])]
+
+        class Codec:  # stands in for ds1-hd-compiler's decode/encode
+            @staticmethod
+            def decode(_data):
+                return Ir()
+
+            @staticmethod
+            def encode(ir):
+                return json.dumps([ir.floors, [w.tiles for w in ir.walls]]).encode()
+
+        data, n = S.drawn_only(b"", Codec)
+        self.assertEqual(n, 2)
+        self.assertEqual(json.loads(data), [[[0, 0x00107001]], [[0x00a00001, 0]]])
+
+
 if __name__ == "__main__":
     unittest.main()
