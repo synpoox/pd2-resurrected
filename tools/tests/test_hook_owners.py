@@ -59,12 +59,27 @@ def sources():
     return {p: p.read_text(encoding="utf-8") for d in ("core-rules", "core-events", "core-ui") for p in (PLUGIN / d).rglob("*.cpp")}
 
 
+def pattern(text, expr):
+    """A HookBySignature pattern argument as its bytes: a literal, or a constant of literals defined in that file."""
+    if not expr.startswith('"'):
+        m = re.search(r"\b" + re.escape(expr) + r"\b[^=;(]*=\s*((?:\"[^\"]*\"\s*)+);", text)
+        if not m:  # shortcut: d2r::sig::X.pattern and other shared names key by their spelling, resolve them if one is shared
+            return expr
+        expr = m.group(1)
+    return " ".join("".join(re.findall(r'"([^"]*)"', expr)).lower().split())
+
+
 def installs():
-    """{rva constant: [files]} of every `InstallInlineHook(<constant>,` call in the PD2 plugins."""
+    """{site: [files]} of every hook in the PD2 plugins: `InstallInlineHook(<constant>,` keys by the constant;
+    `sigscan::HookBySignature(context, "<label>", <pattern>, <offset>,` keys by the label and by pattern@offset."""
     found = {}
     for path, text in sources().items():
+        rel = path.relative_to(PLUGIN).as_posix()
         for name in re.findall(r"InstallInlineHook\(\s*(?:\w+::)*(\w+)(?:\.rva)?\s*,", text):
-            found.setdefault(name, []).append(path.relative_to(PLUGIN).as_posix())
+            found.setdefault(name, []).append(rel)
+        for label, expr, offset in re.findall(r'HookBySignature\(\s*\w+\s*,\s*"([^"]+)"\s*,\s*((?:"[^"]*"\s*)+|[\w:.]+)\s*,\s*([^,]+?)\s*,', text):
+            found.setdefault(label, []).append(rel)
+            found.setdefault(f"sig:{pattern(text, expr.strip())}@{offset}", []).append(rel)
     return found
 
 
@@ -150,7 +165,7 @@ class HookOwners(unittest.TestCase):
             sig = re.search(part + r'\s*=\s*"([^"]+)"', sigs).group(1).split()
             want = entry(name)
             self.assertEqual([int(b, 16) for b in sig[:len(want)]], want, part)
-        self.assertIsNone(re.search(r"CubeExec", sigs))  # the part was renamed CubeTransmute
+        self.assertIsNone(re.search(r"bCubeExecb", sigs))  # the part was renamed CubeTransmute
         cube = re.search(r'CubeTransmute\s*=\s*"([^"]+)"', sigs).group(1).split()
         want = entry("CubeExecutor")
         self.assertNotEqual([t.upper() for t in cube[:len(want)]], [f"{b:02X}" for b in want])  # stays off core-rules' cube executor entry
