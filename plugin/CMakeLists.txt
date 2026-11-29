@@ -214,6 +214,12 @@ target_include_directories(rathma_split_check PRIVATE common)
 target_compile_features(rathma_split_check PRIVATE cxx_std_20)
 core_options(rathma_split_check)
 
+# Native maps' spell 16 open (#2360): core-events/maps/native_open.h has no engine types.
+add_executable(native_open_check EXCLUDE_FROM_ALL tests/native_open_check.cpp)
+target_include_directories(native_open_check PRIVATE core-events)
+target_compile_features(native_open_check PRIVATE cxx_std_20)
+core_options(native_open_check)
+
 # Map stacking's stat compare (#1326): plugin/common/map_stack.h has no engine types.
 add_executable(map_stack_check EXCLUDE_FROM_ALL tests/map_stack_check.cpp)
 target_include_directories(map_stack_check PRIVATE common)
