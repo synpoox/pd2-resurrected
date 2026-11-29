@@ -185,7 +185,7 @@ class AtlasTextureTests(unittest.TestCase):
             self.assertIn("fall back to 1x", S.atlas_textures(root / "out", root / "albedo", root / "export")["problems"][0])
 
 
-LOCAL = ("PD2R_MXL", "PD2R_DHC", "PD2R_S14", "PD2R_D2R_EXTRACT", "PD2R_ESRGAN")
+LOCAL = ("PD2R_MXL", "PD2R_S14", "PD2R_D2R_EXTRACT", "PD2R_ESRGAN")
 
 
 @unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "set " + ", ".join(LOCAL) + " to the local inputs")
@@ -198,7 +198,7 @@ class DeterministicUpscaleTests(unittest.TestCase):
         dt1 = [f"act4/{p}.dt1" for p in ("fort/plaza", "fort/interior", "fort/exterior", "fort/foregate", "mesa/floor",
                                           "mesa/inv_wall", "mesa/stairs")]
         repo = Path(__file__).resolve().parents[2]
-        argv = ["build", "--mxl", os.environ["PD2R_MXL"], "--dhc", os.environ["PD2R_DHC"],
+        argv = ["build", "--mxl", os.environ["PD2R_MXL"],
                 "--ds1", str(s14 / "extract/pd2maps/data/global/tiles/expansion/map/UberDiabloLvl.ds1"),
                 *[x for r in dt1 for x in ("--dt1", f"{r}={d2r / 'data/global/tiles' / r}")],
                 "--palette", str(d2r / "data/global/palette/act4/pal.dat"), "--act", "4", "--biome", "act4_fort",
