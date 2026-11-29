@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "plugin" / "core-events" / "maps" / "native_open.h"
 LEVELS = ROOT / "files" / "data" / "global" / "excel" / "levels.txt"
 EVENT_LEVEL = 220
+TABLES = ROOT / "docs" / "research" / "pd2-native-maps" / "phase0-tables.md"
 
 
 def tiers():
@@ -28,6 +29,18 @@ def level_types():
     return {int(r["Id"]): int(r["LevelType"] or 0) for r in rows if r["Id"].isdigit()}
 
 
+def legacy_pairs():
+    """m code -> PD2R level, read from phase0-tables.md: section 2's legacy table (m -> tNN), its catalogue (tNN -> the PD2
+    level id) and section 3's allocation (PD2 174 -> 171; the listed PD2 ids in order from 172)."""
+    text = TABLES.read_text(encoding="utf-8")
+    pd2 = {m.group(1): int(m.group(2)) for m in re.finditer(r"^\| (t\w\w) \| [^|]+ \| T\d \| (\d+)", text, re.M)}
+    alloc = re.search(r"The other 52 map and event levels append at \*\*172-223\*\* in PD2 id order: ([\d, -]+)", text).group(1)
+    order = [i for part in alloc.split(",") for a, _, b in [part.strip().partition("-")] for i in range(int(a), int(b or a) + 1)]
+    ours = {p: 172 + i for i, p in enumerate(order)} | {174: 171}
+    legacy = re.findall(r"^\| (m\d\d) \| [^|]+ \| (t\w\w)\b", text, re.M)
+    return {m: ours[pd2[t]] for m, t in legacy}
+
+
 class NativeOpenTiers(unittest.TestCase):
     def test_tiers_follow_the_level_rows(self):
         table, types = tiers(), level_types()
@@ -37,22 +50,19 @@ class NativeOpenTiers(unittest.TestCase):
             self.assertEqual(tier == 0, closed, f"level {level}: tier {tier}, LevelType {types[level]}")
             self.assertIn(tier, range(6), level)
 
-    def test_each_legacy_map_opens_its_level_at_its_tier(self):
-        """B7 (#2365): m01-m25 (saved Cartographer maps) open their len level through spell 16, at the misc tier."""
-        table = tiers()
+    def test_each_legacy_map_opens_its_paired_level(self):
+        """B7 (#2365): m01-m25 (saved Cartographer maps) open, through spell 16, the PD2R id of the PD2 map paired in
+        phase0-tables.md section 2, at the misc tier; tier 0 only on a reserved level (LevelType 0, C3)."""
+        table, types, expected = tiers(), level_types(), legacy_pairs()
         with (ROOT / "files" / "data" / "global" / "excel" / "misc.txt").open(encoding="latin-1", newline="") as f:
             misc = {r["code"]: r for r in csv.DictReader(f, delimiter="	")}
-        opened = set()
-        for n in range(1, 26):
-            code = f"m{n:02d}"
+        self.assertEqual(sorted(expected), [f"m{n:02d}" for n in range(1, 26)])
+        self.assertEqual(expected["m21"], 171)
+        for code, level in expected.items():
             r = misc[code]
-            level, tier = int(r["len"]), int(r["type"][1])
-            self.assertEqual(r["pSpell"], "16", code)
-            # a reserved level (C3) reads 0: the open refuses it by name and keeps the map
-            self.assertIn(table[level], (tier, 0), f"{code} -> level {level}")
-            opened.add(level)
-        self.assertEqual(len(opened), 25)  # no two legacy maps share a level
-        self.assertEqual(table[int(misc["m21"]["len"])], 2)  # the Cistern opens (171)
+            self.assertEqual((r["pSpell"], int(r["len"])), ("16", level), code)
+            tier = int(r["type"][1])
+            self.assertEqual(table[level], 0 if types[level] == 0 else tier, f"{code} -> level {level}")
 
 
 if __name__ == "__main__":
