@@ -73,9 +73,9 @@ class MeshTests(unittest.TestCase):
         self.assertTrue(any("shading normals" in p for p in bad))
 
     def test_model_class(self):
-        for path, cls in (("data/hd/env/model/mxl/wallsprite/t/g/lower_16_1_0.model", "lower"),
-                          ("data/hd/env/model/mxl/wallsprite/t/g/wallv2_1_0_3.model", "wall"),
-                          ("data/hd/env/model/mxl/wallsprite/m/map/rock_0_1.model", "rock"),
+        for path, cls in (("data/hd/env/model/pd2r25d/wallsprite/t/g/lower_16_1_0.model", "lower"),
+                          ("data/hd/env/model/pd2r25d/wallsprite/t/g/wallv2_1_0_3.model", "wall"),
+                          ("data/hd/env/model/pd2r25d/wallsprite/m/map/rock_0_1.model", "rock"),
                           ("data/hd/env/model/x/torch.model", "other")):
             self.assertEqual(L.model_class(path), cls)
 
@@ -184,8 +184,8 @@ class MxlLightTests(unittest.TestCase):
 
     def test_lamps_become_point_lights_once(self):
         import sprite_scene as ss
-        chunk = dict(ent("mxc_0_0", "data/hd/env/model/mxl/wallsprite/m/m/rock_0_0.model", 0), id=ss.ID_BASE)
-        wall = dict(ent("mxt_0_0_0", "data/hd/env/model/mxl/wallsprite/t/g/wall_1_0_0.model", 0), id=ss.ID_BASE + 1)
+        chunk = dict(ent("mxc_0_0", "data/hd/env/model/pd2r25d/wallsprite/m/m/rock_0_0.model", 0), id=ss.ID_BASE)
+        wall = dict(ent("mxt_0_0_0", "data/hd/env/model/pd2r25d/wallsprite/t/g/wall_1_0_0.model", 0), id=ss.ID_BASE + 1)
         scene = {"entities": [chunk, wall]}
         added = L.add_lamps(scene, [(55, 33, 17, (255, 255, 255)), (22, 7, 6, (255, 100, 100))])
         self.assertEqual(len(scene["entities"]), 4)          # the stage's own pieces stay

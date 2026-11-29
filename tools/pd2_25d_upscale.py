@@ -21,6 +21,7 @@ MXL2012-D2R (https://github.com/Nugwa628/mxl2012-d2r, MIT, Copyright (c) 2026 mx
 maps_upscale runs from the checkout; FLOOR_W/FLOOR_H and the lattice offsets below follow its tools/maps_upscale.py.
 """
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -30,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -238,6 +240,38 @@ def store(cache: Path, key: str, src: Path):
     (obj / (key + ".json")).write_text(json.dumps({"sha256": sha(src)}) + "\n", encoding="utf-8")
 
 
+@contextlib.contextmanager
+def gpu_lock(cache: Path):
+    """One Real-ESRGAN run at a time per cache (every checkout and lane shares the GPU): an OS file lock on
+    CACHE/esrgan.lock, released at once if the holder dies."""
+    cache.mkdir(parents=True, exist_ok=True)
+    with open(cache / "esrgan.lock", "a+b") as f:
+        waited = False
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if not waited:
+                    print("another Real-ESRGAN run holds the GPU; waiting", flush=True)
+                    waited = True
+                time.sleep(2)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(f, fcntl.LOCK_UN)
+
+
 # ---- commands ----------------------------------------------------------------------------------------------------------
 def atlas(a, upscale=None) -> dict:
     """upscale(png, table) -> 4x rgba: MXL maps_upscale.upscale_atlas by default (tests pass their own)."""
@@ -271,7 +305,8 @@ def atlas(a, upscale=None) -> dict:
         esr = {"exe": str(Path(a.esrgan).resolve()), "work": str(work.resolve())}
 
         def upscale(png, table):
-            return maps_upscale.upscale_atlas(png, table, SCALE, METHOD, esr, log=lambda *_: None)
+            with gpu_lock(cache):
+                return maps_upscale.upscale_atlas(png, table, SCALE, METHOD, esr, log=lambda *_: None)
     else:
         env = {"pins": {}, "method": "test", "scale": SCALE}
     from PIL import Image
