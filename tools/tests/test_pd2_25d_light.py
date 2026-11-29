@@ -100,20 +100,56 @@ class ZFightTests(unittest.TestCase):
 
 LEVELS = Path(__file__).resolve().parents[2] / "files/data/global/excel/levels.txt"
 NATIVE_MAPS = range(171, 224)   # the native map rows (#2353)
-KNOWN_25D = (137, 171)          # the 2.5D builds so far: UberDiabloLvl (#2324), Ruined Cistern (#2390)
+KNOWN_25D = (170, 171)          # the 2.5D builds so far: UberDiabloLvl (#2324), Ruined Cistern (#2390)
 
 
 def map_ambients() -> dict:
-    """{level id: (Intensity, Red, Green, Blue)} of every native map row and 2.5D level with a fixed ambient."""
+    """{level id: (Intensity, Red, Green, Blue)} of every native map row and 2.5D level; each must have a fixed ambient."""
     import csv
     with LEVELS.open(encoding="latin-1", newline="") as f:
         rows = {int(r["Id"]): r for r in csv.DictReader(f, delimiter="	") if (r.get("Id") or "").isdigit()}
     ids = set(NATIVE_MAPS) | set(KNOWN_25D)
-    return {i: tuple(int(rows[i][k] or 0) for k in ("Intensity", "Red", "Green", "Blue"))
-            for i in sorted(ids) if int(rows[i]["Intensity"] or 0) > 0}
+    out = {i: tuple(int(rows[i][k] or 0) for k in ("Intensity", "Red", "Green", "Blue")) for i in sorted(ids)}
+    dark = [i for i, a in out.items() if a[0] <= 0]
+    if dark:
+        raise AssertionError(f"levels.txt rows with Intensity 0 (no fixed ambient): {dark}")
+    return out
+
+
+DARK_VIS = {"entities": [{"name": "vis_data", "components": [
+    {"type": "VisualDataComponent", "playerUnitLightPower": 2125.0, "playerUnitLightDistanceScaler": 1.333,
+     "playerUnitLightAttenuation": 5.5}]}]}   # act2_sewer's day file: no key light
+
+
+class FakeSpriteScene:
+    """MXL sprite_scene as stock_rule reads it, for CI (no MXL): no stock key light, MXL's key 250 per linear unit."""
+    @staticmethod
+    def key_power(vis):
+        return 0.0
+
+    @staticmethod
+    def classic_light(ambient):
+        return {"power": 250.0 * L.linear_top(ambient)}
 
 
 class KeyLightFloorTests(unittest.TestCase):
+    def test_stock_rule_lights_every_map_level_without_a_stock_key_light(self):
+        from unittest import mock
+        with mock.patch.dict(sys.modules, {"sprite_scene": FakeSpriteScene}):
+            for level, a in map_ambients().items():
+                power = FakeSpriteScene.classic_light(a)["power"] * L.stock_rule(DARK_VIS, a, (8, 255, 255, 255))["gain"]
+                self.assertGreater(power, 0, level)
+                L.check_key(level, power, a)
+
+    def test_a_row_without_a_fixed_ambient_is_not_dropped(self):
+        global KNOWN_25D
+        old, KNOWN_25D = KNOWN_25D, (137,)   # ColossalSummit: Intensity 0
+        try:
+            with self.assertRaises(AssertionError):
+                map_ambients()
+        finally:
+            KNOWN_25D = old
+
     def test_every_map_level_gets_a_key_light_in_line_with_its_row(self):
         amb = map_ambients()
         self.assertIn(171, amb)
@@ -193,11 +229,8 @@ class MxlLightTests(unittest.TestCase):
 
     def test_no_stock_key_light_takes_the_row_for_every_map_level(self):
         import sprite_scene as ss
-        dark = {"entities": [{"name": "vis_data", "components": [
-            {"type": "VisualDataComponent", "playerUnitLightPower": 2125.0, "playerUnitLightDistanceScaler": 1.333,
-             "playerUnitLightAttenuation": 5.5}]}]}   # act2_sewer's day file: no key light
         for level, a in map_ambients().items():
-            power = ss.classic_light(a)["power"] * L.stock_rule(dark, a, (8, 255, 255, 255))["gain"]
+            power = ss.classic_light(a)["power"] * L.stock_rule(DARK_VIS, a, (8, 255, 255, 255))["gain"]
             self.assertAlmostEqual(power, L.row_key(a), delta=1e-3 * L.row_key(a) + 1e-6)
             L.check_key(level, power, a)
 
