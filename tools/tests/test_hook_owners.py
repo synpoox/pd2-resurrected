@@ -46,6 +46,8 @@ OWNERS = {
     "RoomPopulate": "core-events/map_events.cpp",
     "RoomActivate": "core-events/map_events.cpp",
 }
+# Hooked today: each must stay hooked by exactly that file, so a renamed constant fails instead of passing
+TODAY = ("UseItem", "SpawnCore", "PlayerRegenEvent", "PresetSpawn", "RoomPopulate", "RoomActivate")
 # Never hooked by a PD2 plugin: D2RCore's (ItemSpawn) or Cartographer's while it loads (MonsterSpawned, its MonsterSetup)
 NEVER = ("ItemSpawn", "MonsterSpawned", "MonsterSetup")
 # Called only, never hooked
@@ -81,8 +83,22 @@ class HookOwners(unittest.TestCase):
         for site, owner in OWNERS.items():
             for path in hooks.get(site, []):
                 self.assertEqual(path, owner, f"{site} is hooked in {path}; its owner is {owner}")
+        for site in TODAY:
+            self.assertEqual(hooks.get(site), [OWNERS[site]], site)
         for site in NEVER + CALLS_ONLY:
             self.assertNotIn(site, hooks, f"{site} must not be hooked")
+
+    def test_spell_table_slot_0_is_the_uber_keys(self):
+        # Slot 0 (spell 19) is uber_entry.cpp's table patch (no hook); B1 must not write either table
+        for path, text in sources().items():
+            rel = path.relative_to(PLUGIN).as_posix()
+            bare = re.findall(r"PatchWriteU64\(\s*(?:d2r::rva::)?(ItemSpellCheckTable|ItemSpellUseTable)\s*,", text)
+            if rel == "core-events/uber_entry.cpp":
+                self.assertEqual(sorted(bare), ["ItemSpellCheckTable", "ItemSpellUseTable"], rel)
+            else:
+                self.assertEqual(bare, [], f"{rel} writes item spell table slot 0")
+            if path.name.startswith("native_"):
+                self.assertNotRegex(text, r"PatchWriteU64\(\s*(?:d2r::rva::)?ItemSpell(Check|Use)Table", rel)
 
     def test_native_parts_open_with_the_cartographer_switch(self):
         for path in (PLUGIN / "core-events" / "maps").glob("native_*.cpp"):

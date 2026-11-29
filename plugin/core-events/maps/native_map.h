@@ -4,6 +4,7 @@
 // NativeMapsOff(), and test_hook_owners.py holds the one-owner-per-site table.
 #pragma once
 
+#include "open_gate.h"  // OpenKey: the shared 'MAPS' counter (one map per game)
 #include "pd2_engine.h"
 
 #include <D2RLPlugin/api.h>
@@ -56,10 +57,9 @@ inline constexpr int32_t CartoFixedLayoutStat = 653;  // inert, row kept
 inline constexpr int32_t MapState = 244;  // state `map`: the map stat list's state
 
 // --- Game counter keys (D2R's per-game counters, d2r::sig::GameCounter) ----------------------------------------------
-// Map context is per game, never per process (finding 4). 'MAPS' is shared with Cartographer; new keys spell NM + two
-// letters and are listed only here.
+// Map context is per game, never per process (finding 4). 'MAPS' is open_gate.h's OpenKey, shared with Cartographer;
+// new keys spell NM + two letters and are listed only here.
 
-inline constexpr uint32_t OpenKey = 0x4d415053;   // 'MAPS': maps opened this game (one map per game)
 inline constexpr uint32_t LevelKey = 0x4e4d4c56;  // 'NMLV': the open map's level, 0 for none
 inline constexpr uint32_t TierKey = 0x4e4d5452;   // 'NMTR': the open map's tier (1-5, PD2 s14)
 inline constexpr uint32_t OwnerKey = 0x4e4d4f57;  // 'NMOW': unit id of the player who opened it
