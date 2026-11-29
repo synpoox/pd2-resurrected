@@ -22,6 +22,7 @@ THEMED = {
     "m21": ("Ruined Cistern", "cr_archermap2,fetishmap2,minionmap2,mosquitomap2", "Ancient Cistern Hydra"),
     "m25": ("Halls of Torture", "sandleapermap2,zealotmap2,sk_archermap2,siegebeastmap2,bloodlordmap2,councilmembermap2,regurgitatormap2", "Gimli the Summoned One"),
 }
+REWORKED = ("m14", "m16")  # their item is now the PD2 map it is paired with (#2373); the Cartographer row keeps its name until C7
 OLD_NAMES = ("Ruins of Corvus", "Cellar of the Damned", "Dark Temple", "Battlefields of Eternity", "Howling Plateau", "Shadows of Westmarch")
 
 
@@ -60,6 +61,8 @@ class MapPd2Themes(unittest.TestCase):
         for sub in ("strings", "strings-legacy"):
             s = {e["Key"]: e["enUS"] for e in json.loads((STRINGS / sub / "item-names.json").read_text(encoding="utf-8-sig"))}
             for code, (name, _, _) in THEMED.items():
+                if code in REWORKED:
+                    continue
                 self.assertEqual(s[code], name + " Map", (sub, code))
                 self.assertEqual(misc[code], name + " Map", code)
         names = {m["Name"] for m in table("maps.txt")}

@@ -21,13 +21,15 @@ class StashAffinity(unittest.TestCase):
         D.need(self)
         self.misc = {r["code"]: r for r in D.rows("misc") if r.get("code")}
         self.lists = lists()
+        lines = [ln.split("	") for ln in D.text("global/excel/d2rloader/cartographer/maps.txt").splitlines() if ln.strip()]
+        self.cart = [dict(zip(lines[0], ln)) for ln in lines[1:]]
 
     def tiers(self):
         return sorted(int(n[4:]) for n in self.lists if n[:4] == "Tier" and n[4:].isdigit())
 
     def test_tiers_are_the_tables_maps(self):
         for tier in self.tiers():
-            want = sorted(c for c, r in self.misc.items() if r["type"] == f"t{tier}m")
+            want = sorted(m["Item"] for m in self.cart if m["Level"] == str(86 + tier))  # the Cartographer tier (#2373: an item's type is its PD2 tier)
             self.assertEqual(self.lists[f"Tier{tier}"], want)
             self.assertLessEqual(len(want), 10)  # one row per base on a 10 x 10 page
 

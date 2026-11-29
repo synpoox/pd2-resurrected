@@ -12,7 +12,6 @@ import data_tables
 
 CARTO = "global/excel/d2rloader/cartographer/"
 HEADER = Path(__file__).resolve().parents[2] / "plugin/common/map_boss_tier.h"
-TIER_OF_TYPE = {"t1m": 1, "t2m": 2, "t3m": 3}
 
 
 def key(name):
@@ -32,7 +31,6 @@ class MapBossTier(unittest.TestCase):
         self.sup = {r["Superunique"]: r for r in data_tables.rows("superuniques")}
         self.bosses = table(CARTO + "bosses.txt")
         self.maps = table(CARTO + "maps.txt")
-        self.type = {r["code"]: r["type"] for r in data_tables.rows("misc")}
         names = re.findall(r'"(Map Boss T\d(?: Blood)?)"', HEADER.read_text(encoding="utf-8"))
         self.plain, self.blood = names[:3], names[3:]
 
@@ -58,15 +56,14 @@ class MapBossTier(unittest.TestCase):
             for col in ("TC", "TC(N)", "TC(H)", "TC(H) Desecrated"):
                 self.assertIn(row[col], self.plain + self.blood, f"{b['Name']} {col}")
 
-    def test_map_tier_is_its_tier_type_and_its_area_level(self):
+    def test_map_tier_is_its_area_level(self):  # the Cartographer tier; the item's type is its PD2 tier (#2373)
         for m in self.maps:
-            tier = TIER_OF_TYPE[self.type[m["Item"]]]
-            self.assertEqual(int(m["Level"]) - 86, tier, m["Name"])
+            self.assertIn(int(m["Level"]) - 86, (1, 2, 3), m["Name"])
 
     def test_boss_by_tier_rolls_the_tier_class(self):
         pairs = set()
         for m in self.maps:
-            tier = TIER_OF_TYPE[self.type[m["Item"]]]
+            tier = int(m["Level"]) - 86
             pairs.add((m["Boss"], tier))
             got = self.expected(m["Boss"], tier)
             self.assertEqual(got["TC"], f"Map Boss T{tier}", m["Name"])

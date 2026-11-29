@@ -27,7 +27,7 @@ class CartographerCatalogueRowsTests(unittest.TestCase):
         assert [n for n, ms in by.items() if "hellbovineMap" in ms] == ["Blood Moon"]
 
     def test_maps_have_valid_sizes_and_each_in_one_tier(self):
-        """#1304: a map's tier type (t1m..t3m) sets its Level (87..89) and its tooltip's tier line; about 8 per tier."""
+        """#1304, #2373: a map's Level (87..89) is its Cartographer tier; its item type (t1m..t3m) is its PD2 tier and sets its tooltip's tier line. About 8 Cartographer maps per tier."""
         data_tables.need(self)
         misc = {r["code"]: r for r in data_tables.rows("misc")}
         counts = {}
@@ -35,20 +35,20 @@ class CartographerCatalogueRowsTests(unittest.TestCase):
             assert m["Size"] in ("Small", "Medium", "Large", "ExtraLarge") and m["MinCharLevel"] == "80", m["Name"]
             s = misc[m["Item"]]
             n = s["type"][1]
-            assert s["type"] in ("t1m", "t2m", "t3m") and m["Level"] == str(86 + int(n)), m["Name"]
+            assert s["type"] in ("t1m", "t2m", "t3m") and m["Level"] in ("87", "88", "89"), m["Name"]
             assert (s["spelldesc"], s["spelldescstr"], s["spelldesccalc"]) in (("1", f"MapTier{n}", ""), ("1", f"MapTier{m['Item']}", "")), m["Name"]  # the second has its immunities line (#1552)
             # a plain string per tier: spelldesc 2 scaled the value by class (potion scaling) when stat1 was hpregen
             assert (s["stat1"], s["calc1"]) == ("", ""), m["Name"]
-            counts[n] = counts.get(n, 0) + 1
+            counts[m["Level"]] = counts.get(m["Level"], 0) + 1
         assert sorted(counts.values()) == [8, 8, 9], counts
 
-    def test_tier_types_are_direct_children_of_cmap_and_no_map_is_always_magic(self):
+    def test_tier_types_chain_t3m_t2m_t1m_to_cmap_and_no_map_is_always_magic(self):
         data_tables.need(self)
         types = {r["Code"]: r for r in data_tables.rows("itemtypes")}
         for c in ("cmap", "t1m", "t2m", "t3m"):
             r = types[c]
             assert (r["Magic"], r["Rare"], r["Normal"]) == ("0", "1", "0"), c
-            assert c == "cmap" or (r["Equiv1"], r["Equiv2"]) == ("cmap", ""), c
+            assert c == "cmap" or (r["Equiv1"], r["Equiv2"]) == ({"t1m": "cmap", "t2m": "t1m", "t3m": "t2m"}[c], ""), c  # PD2's chain (#2373): a t1m affix also rolls on T2 and T3
 
 
     def test_every_tileset_family_has_a_slot_level(self):
