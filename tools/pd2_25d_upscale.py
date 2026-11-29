@@ -14,6 +14,9 @@ Cache: one entry per atlas under CACHE/objects/, keyed by the sha256 of the atla
 code, the runtime and the Vulkan devices. A reused entry is used only when its picture's sha256 equals the one recorded
 when it was made; else it is upscaled again. Either way every cell is checked (check_atlas): no missing cell, no alpha
 lost, no alpha outside the cells, no dark or bright edge halo, no seam where a floor tile meets its neighbours.
+A floor cell that fails is drawn again first (floor_cell, #2430: MXL's lattice and back-projection with their seam causes
+fixed, alpha held to the art); the cache keeps MXL's picture, so the redraw runs on every build and passing cells, as
+in every map built before #2430, come out byte for byte as before.
 OUT/upscale.json records the pins, licences, runtime, devices and every input and output by sha256 (no paths, no time).
 
 The pictures stay outside Git (docs/research/pd2-original-maps-25d/phase2a-4x.md).
@@ -137,6 +140,60 @@ def lattice(px: np.ndarray, s: int) -> tuple:
     return lum, owner
 
 
+def art_alpha(alpha: np.ndarray, op: np.ndarray, scale: int) -> np.ndarray:
+    """A floor cell's 4x alpha held to its art grown 1 pixel. MXL gives every cell whose alpha is nearly the classic
+    diamond (is_diamond: 93% overlap) the whole diamond, so a diamond with a notch (a roof corner, a broken edge) got
+    alpha over the notch; a full diamond is inside that growth, so it keeps its exact diamond."""
+    return np.minimum(alpha, np.kron(_grow(op, 1), np.ones((scale, scale), bool)) * np.uint8(255))
+
+
+def floor_cell(px: np.ndarray, scale: int, M, up) -> np.ndarray:
+    """A floor cell that fails its check at 4x, drawn again: MXL maps_upscale's floor treatment (`M`, the module;
+    `up(rgba)` its colour upscaler) with its causes fixed. MXL lays the lattice by the tile's own height (79 rows, so the
+    neighbours sit 39 rows off, not the floor grid's 40) and back-projects the colour over the atlas, where only the
+    classic art is known: the 4x diamond's rim past the art keeps the upscaler's colour while its neighbour's art is
+    corrected, a step at every join; its 3 x 3 lattice also leaves the canvas corners empty and lets the centre win
+    every overlap, so the canvas does not repeat. Here the lattice is the floor grid (lattice()), fills the canvas and
+    repeats on it, and the colour is back-projected in it, where the rim is the neighbour's art. Flat art (a classic join step under the seam floor, 0.5) is low-passed
+    by one 4x pixel first: Real-ESRGAN draws a grain of about 0.8 levels a pixel on it that the art does not have.
+    Alpha: MXL's, held to the art (art_alpha)."""
+    from PIL import Image, ImageFilter
+    h, w = px.shape[:2]
+
+    # the tile in a lattice of itself on the floor grid, out to the canvas corners (no image edge in it), overlaps kept
+    # by the first copy in one fixed order: the canvas repeats on the floor grid, so its 4x does too
+    can = np.zeros((h * 3, w * 3, 4), np.uint8)
+    for a in range(-4, 5):
+        for b in range(-4, 5):
+            ox, oy = w + (a + b) * (FLOOR_W // 2), h + (a - b) * (FLOOR_H // 2)
+            x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + w, w * 3), min(oy + h, h * 3)
+            if x0 >= x1 or y0 >= y1:
+                continue
+            src, dst = px[y0 - oy:y1 - oy, x0 - ox:x1 - ox], can[y0:y1, x0:x1]
+            m = (src[..., 3] > 0) & (dst[..., 3] == 0)
+            dst[m] = src[m]
+    rgb = up(can)[..., :3]
+    if cross_step(px, 1) < 0.5:
+        rgb = np.asarray(Image.fromarray(rgb).filter(ImageFilter.GaussianBlur(1)))
+    weight = np.kron(can[..., 3], np.ones((scale, scale), np.uint8))
+    col = M.backproject(np.dstack([rgb, weight]), can)[h * scale:2 * h * scale, w * scale:2 * w * scale, :3]
+    alpha = M.diamond_alpha(h, w, scale) if M.is_diamond(px) else M.mu.alpha_up(px[..., 3], scale)
+    return np.dstack([col, art_alpha(alpha, px[..., 3] > 0, scale)])
+
+
+def repair(small: np.ndarray, big: np.ndarray, table: dict, scale: int, redraw) -> list:
+    """Floor cells of `big` that fail check_cell, drawn again by redraw(classic rgba) in place -> their names."""
+    grown = FLOOR_GROWN if table.get("atlas", "").endswith("_floor") else 0
+    done = []
+    for tile, ax, ay, w, h in cells(table):
+        S = small[ay:ay + h, ax:ax + w]
+        B = big[ay * scale:(ay + h) * scale, ax * scale:(ax + w) * scale]
+        if is_floor(S) and check_cell(tile, S, B, scale, grown)[0]:
+            B[...] = redraw(S)
+            done.append(tile)
+    return done
+
+
 def check_atlas(small: np.ndarray, big: np.ndarray, table: dict, scale: int) -> tuple:
     """-> (problems, stats) of a `scale` x picture of `small` with tile table `table` (MXL's <name>_atlas.json)."""
     name = table.get("atlas", "?")
@@ -150,39 +207,48 @@ def check_atlas(small: np.ndarray, big: np.ndarray, table: dict, scale: int) -> 
     for tile, ax, ay, w, h in cells(table):
         S = small[ay:ay + h, ax:ax + w]
         B = big[ay * scale:(ay + h) * scale, ax * scale:(ax + w) * scale]
-        op = S[..., 3] > 0
         inside[ay * scale:(ay + h) * scale, ax * scale:(ax + w) * scale] = True
-        if not op.any():
-            continue
-        if not (B[..., 3] > 0).any():
-            problems.append(f"{name}/{tile}: missing cell (no alpha at {scale}x)")
-            continue
-        box = B[..., 3].reshape(h, scale, w, scale).astype(np.float32).mean((1, 3))
-        core = ~_grow(~op, grown)
-        lost = float((core & (box < 128)).sum() / max(core.sum(), 1))
-        if lost > ALPHA_LOSS_MAX:
-            problems.append(f"{name}/{tile}: alpha lost on {lost:.1%} of its pixels")
-        if ((B[..., 3] > 0) & ~np.kron(_grow(op, 2), np.ones((scale, scale), bool))).any():
-            problems.append(f"{name}/{tile}: alpha outside its art")
-        bop = B[..., 3] > 0
-        clear = np.pad(~bop, 1, constant_values=True)    # the cell's border counts as transparent
-        band = bop & _grow(clear, scale)[1:-1, 1:-1] & np.kron(op, np.ones((scale, scale), bool))
-        if band.sum() >= 4 * scale:
-            shift = float((_lum(B) - np.kron(_lum(S), np.ones((scale, scale), np.float32)))[band].mean())
-            halos.append(abs(shift))
-            if abs(shift) > HALO_MAX:
-                problems.append(f"{name}/{tile}: {'dark' if shift < 0 else 'bright'} edge halo ({shift:+.0f} levels)")
-        if is_floor(S):
-            r = seam_ratio(B, S)
-            seams.append(r)
-            if r > SEAM_MAX:
-                problems.append(f"{name}/{tile}: seam where it meets its neighbours (step ratio {r:.2f})")
+        p, seam, halo = check_cell(f"{name}/{tile}", S, B, scale, grown)
+        problems += p
+        seams += [seam] if seam is not None else []
+        halos += [halo] if halo is not None else []
     if (big[..., 3][~inside] > 0).any():
         problems.append(f"{name}: alpha outside every cell")
     stats = {"tiles": len(table["tiles"]), "floor_tiles": len(seams),
              "seam_ratio_max": round(max(seams), 3) if seams else None,
              "halo_max": round(max(halos), 2) if halos else None}
     return problems, stats
+
+
+def check_cell(label: str, S: np.ndarray, B: np.ndarray, scale: int, grown: int) -> tuple:
+    """-> (problems, seam ratio or None, halo shift or None) of one cell: classic S, its `scale` x picture B."""
+    problems, seam, halo = [], None, None
+    op = S[..., 3] > 0
+    h, w = op.shape
+    if not op.any():
+        return problems, seam, halo
+    if not (B[..., 3] > 0).any():
+        return [f"{label}: missing cell (no alpha at {scale}x)"], seam, halo
+    box = B[..., 3].reshape(h, scale, w, scale).astype(np.float32).mean((1, 3))
+    core = ~_grow(~op, grown)
+    lost = float((core & (box < 128)).sum() / max(core.sum(), 1))
+    if lost > ALPHA_LOSS_MAX:
+        problems.append(f"{label}: alpha lost on {lost:.1%} of its pixels")
+    if ((B[..., 3] > 0) & ~np.kron(_grow(op, 2), np.ones((scale, scale), bool))).any():
+        problems.append(f"{label}: alpha outside its art")
+    bop = B[..., 3] > 0
+    clear = np.pad(~bop, 1, constant_values=True)    # the cell's border counts as transparent
+    band = bop & _grow(clear, scale)[1:-1, 1:-1] & np.kron(op, np.ones((scale, scale), bool))
+    if band.sum() >= 4 * scale:
+        shift = float((_lum(B) - np.kron(_lum(S), np.ones((scale, scale), np.float32)))[band].mean())
+        halo = abs(shift)
+        if halo > HALO_MAX:
+            problems.append(f"{label}: {'dark' if shift < 0 else 'bright'} edge halo ({shift:+.0f} levels)")
+    if is_floor(S):
+        seam = seam_ratio(B, S)
+        if seam > SEAM_MAX:
+            problems.append(f"{label}: seam where it meets its neighbours (step ratio {seam:.2f})")
+    return problems, seam, halo
 
 
 # ---- pins, runtime, cache ----------------------------------------------------------------------------------------------
@@ -273,8 +339,9 @@ def gpu_lock(cache: Path):
 
 
 # ---- commands ----------------------------------------------------------------------------------------------------------
-def atlas(a, upscale=None) -> dict:
-    """upscale(png, table) -> 4x rgba: MXL maps_upscale.upscale_atlas by default (tests pass their own)."""
+def atlas(a, upscale=None, redraw=None) -> dict:
+    """upscale(png, table) -> 4x rgba: MXL maps_upscale.upscale_atlas by default (tests pass their own); redraw(px) ->
+    a floor cell that fails its check drawn again (floor_cell by default; tests: none, or their own)."""
     exp, out, cache = Path(a.export), Path(a.out), Path(a.cache)
     if out.exists() and any(out.iterdir()):
         raise UpscaleError(f"--out {out} is not empty; a clean run needs a new folder")
@@ -307,6 +374,10 @@ def atlas(a, upscale=None) -> dict:
         def upscale(png, table):
             with gpu_lock(cache):
                 return maps_upscale.upscale_atlas(png, table, SCALE, METHOD, esr, log=lambda *_: None)
+
+        def redraw(px):
+            with gpu_lock(cache):
+                return floor_cell(px, SCALE, maps_upscale, lambda c: maps_upscale.mu.upscale([c], SCALE, METHOD, esr)[0])
     else:
         env = {"pins": {}, "method": "test", "scale": SCALE}
     from PIL import Image
@@ -326,9 +397,15 @@ def atlas(a, upscale=None) -> dict:
             reused += 1
         else:
             Image.fromarray(upscale(png, table), "RGBA").save(dest)
-            store(cache, key, dest)
+            store(cache, key, dest)   # MXL's picture: the redrawn cells are drawn again on every run
         shutil.copyfile(js, out / js.name)
-        p, stats = check_atlas(load(png), load(dest), table, SCALE)
+        small, big = load(png), load(dest)
+        fixed = repair(small, big, table, SCALE, redraw) if redraw else []
+        if fixed:
+            Image.fromarray(big, "RGBA").save(dest)
+        p, stats = check_atlas(small, big, table, SCALE)
+        if fixed:
+            stats["redrawn"] = fixed
         problems += p
         done[name] = {"in_png": sha(png), "in_json": sha(js), "key": key, "out_png": sha(dest), **stats}
     if problems:

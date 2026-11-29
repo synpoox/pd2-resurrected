@@ -90,6 +90,21 @@ class CheckTests(unittest.TestCase):
                 fn(big)
                 self.assertTrue(any(word in p for p in self.problems(big)), (word, self.problems(big)))
 
+    def test_a_notched_floor_diamond_is_redrawn_inside_its_art(self):
+        # #2430: MXL gives a nearly full diamond (a roof corner cut out) the whole 4x diamond, alpha over the notch
+        small, table = fixture()
+        full = np.kron(small[0:79, 0:160, 3], np.ones((4, 4), np.uint8))
+        small[60:79, 40:80, 3] = 0
+        big = up4(small)
+        region(big, FLOOR)[..., 3] = full
+        self.assertTrue(any("floor: alpha outside its art" in p for p in U.check_atlas(small, big, table, 4)[0]))
+
+        def redraw(px):
+            return np.dstack([up4(px)[..., :3], U.art_alpha(full, px[..., 3] > 0, 4)])
+        self.assertEqual(U.repair(small, big, table, 4, redraw), ["floor"])
+        self.assertEqual(U.check_atlas(small, big, table, 4)[0], [])
+        self.assertTrue((U.art_alpha(full, full[::4, ::4] > 0, 4) == full).all())   # a full diamond keeps its alpha
+
     def test_a_wrong_size_is_refused(self):
         small, table = fixture()
         self.assertIn("not 4 x", U.check_atlas(small, up4(small)[:-4], table, 4)[0][0])
