@@ -1122,7 +1122,7 @@ Crypts Map	1118	193	1	1	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/royalcrypts.ds1	0	0	0	0	0	
 Sanctuary of Sin Map	1119	194	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/sanctuaryofsin.ds1	0	0	0	0	0	524287
 Black Abyss Map	1120	195	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/blackabyss.ds1	0	0	0	0	0	524287
 Ashen Plains Map	1121	196	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/ashenplains1.ds1	0	0	0	0	0	8191
-Zhar Main	1122	197	1	1	0	0	0	1	0	0	0	1	0	-4	1	pd2r25d/zharlibrary.ds1	0	0	0	0	0	7
+Zhar Main	1122	197	1	1	0	0	0	1	0	0	0	1	0	-4	1	pd2r25d/zharlibrary.ds1	0	0	0	0	0	1027
 Zhar 1 - Rivers	1123	198	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/zharrivers.ds1	0	0	0	0	0	1048575
 Zhar 2 - Ice	1124	199	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/zharice.ds1	0	0	0	0	0	63
 Zhar 3 - Kurast	1125	200	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/zharkurast.ds1	0	0	0	0	0	2097151
