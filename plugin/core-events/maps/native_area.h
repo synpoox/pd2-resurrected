@@ -60,6 +60,7 @@ inline constexpr int32_t Drop = -1;             // the preset does not spawn (0x
 struct Swap {
 	int16_t level, placeholder, boss;  // boss: a monstats row or Drop
 };
+// Row ids count monstats rows without the `Expansion` divider, as the game does (tools/tests/test_native_map_bosses.py).
 // Native level (PD2 level): PD2 monster. PD2's maps cut from the native block (Monastery 152/153) are not listed.
 inline constexpr Swap Swaps[] = {
 	{171, PlaceholderA, 1043},  // 174 Ruined Cistern: 1026 lernaeanhydra2
@@ -112,10 +113,10 @@ inline constexpr Swap Swaps[] = {
 	{217, PlaceholderA, 1212},  // 199 Djinns Domain Boss Map: 1195 DjinnLightBoss
 	{218, PlaceholderA, 1211},  // 200 Na-Krul's Abyss Map: 1194 NaKrulBoss
 	{219, PlaceholderA, 1209},  // 201 Kyovoshad Map: 1192 KyovoshadBoss
-	{220, PlaceholderA, 1256},  // 207 Tomb Event Map: 1241 vilechild1Riverofblood
-	{221, PlaceholderA, 1257},  // 208 Poisoned Well Map: 1242 DarkTempleBoss
-	{222, PlaceholderA, 1255},  // 209 Dark Temple Map: 1240 succubus4Ureh
-	{223, PlaceholderA, 1258},  // 210 Descent Map: 1243 TombEventBoss
+	{220, PlaceholderA, 1258},  // 207 Tomb Event Map: 1241 TombEventBoss
+	{221, PlaceholderA, 1259},  // 208 Poisoned Well Map: 1242 PoisonedWellBoss
+	{222, PlaceholderA, 1257},  // 209 Dark Temple Map: 1240 DarkTempleBoss
+	{223, PlaceholderA, 1260},  // 210 Descent Map: 1243 DescentBoss
 };
 // 194 Imperial Boss Map: 0x1038bfc0 spawns these itself and returns 0, so they get no extra boss
 inline constexpr int32_t ImperialBossRoom = 212;
