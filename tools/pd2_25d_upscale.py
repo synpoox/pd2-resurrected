@@ -17,6 +17,8 @@ lost, no alpha outside the cells, no dark or bright edge halo, no seam where a f
 A floor cell that fails is drawn again first (floor_cell, #2430: MXL's lattice and back-projection with their seam causes
 fixed, alpha held to the art); the cache keeps MXL's picture, so the redraw runs on every build and passing cells, as
 in every map built before #2430, come out byte for byte as before.
+An atlas not in the cache still sends only pictures never seen before to Real-ESRGAN: its raw output per tile is kept
+under CACHE/tiles/ (tile_cache, #2440), so DS1 variants that share a tile set share the GPU work.
 OUT/upscale.json records the pins, licences, runtime, devices and every input and output by sha256 (no paths, no time).
 
 The pictures stay outside Git (docs/research/pd2-original-maps-25d/phase2a-4x.md).
@@ -306,6 +308,44 @@ def store(cache: Path, key: str, src: Path):
     (obj / (key + ".json")).write_text(json.dumps({"sha256": sha(src)}) + "\n", encoding="utf-8")
 
 
+def tile_cache(cache: Path, env: dict, run):
+    """run(rgbs, model, esrgan) -> MXL monster_upscale._esrgan, with each picture's Real-ESRGAN output kept under
+    CACHE/tiles/ (#2440), keyed by its pixels, the model and `env` (pins, MXL code, runtime, devices). A floor tile's
+    picture is its lattice canvas, so the floor/wall mode is in the pixels. Only pictures not seen before go to the exe,
+    in one call, under the GPU lock; an entry that does not decode as a PNG (a torn write) is drawn again.
+    Every step past the exe (crop, alpha, bleed, back-projection, the #2430 redraw) runs after the store."""
+    env = json.dumps(env, sort_keys=True)
+    stats = {"tiles": 0, "drawn": 0}
+
+    def cached_run(rgbs, model, esrgan):
+        from PIL import Image
+        keys = [hashlib.sha256(f"{r.shape}|{model}|{hashlib.sha256(r.tobytes()).hexdigest()}|{env}".encode()).hexdigest()
+                for r in rgbs]
+        paths = [cache / "tiles" / k[:2] / (k + ".png") for k in keys]
+        out = []
+        for p in paths:
+            try:
+                with Image.open(p) as im:
+                    out.append(np.asarray(im.convert("RGB")))
+            except (OSError, ValueError):
+                out.append(None)
+        todo = [i for i, o in enumerate(out) if o is None]
+        if todo:
+            with gpu_lock(cache):
+                for i, big in zip(todo, run([rgbs[i] for i in todo], model, esrgan)):
+                    paths[i].parent.mkdir(parents=True, exist_ok=True)
+                    tmp = paths[i].with_suffix(f".{os.getpid()}.tmp")
+                    Image.fromarray(big, "RGB").save(tmp, format="PNG")
+                    os.replace(tmp, paths[i])
+                    out[i] = big
+        stats["tiles"] += len(rgbs)
+        stats["drawn"] += len(todo)
+        return out
+
+    cached_run.stats = stats
+    return cached_run
+
+
 @contextlib.contextmanager
 def gpu_lock(cache: Path):
     """One Real-ESRGAN run at a time per cache (every checkout and lane shares the GPU): an OS file lock on
@@ -370,16 +410,17 @@ def atlas(a, upscale=None, redraw=None) -> dict:
                     os.environ[k] = v
             tempfile.tempdir = saved[1]
         esr = {"exe": str(Path(a.esrgan).resolve()), "work": str(work.resolve())}
+        # MXL's colour_up calls its module's _esrgan: point it at the per-tile store (the MXL files stay as they are)
+        tiles = maps_upscale.mu._esrgan = tile_cache(cache, env, maps_upscale.mu._esrgan)
 
         def upscale(png, table):
-            with gpu_lock(cache):
-                return maps_upscale.upscale_atlas(png, table, SCALE, METHOD, esr, log=lambda *_: None)
+            return maps_upscale.upscale_atlas(png, table, SCALE, METHOD, esr, log=lambda *_: None)
 
         def redraw(px):
-            with gpu_lock(cache):
-                return floor_cell(px, SCALE, maps_upscale, lambda c: maps_upscale.mu.upscale([c], SCALE, METHOD, esr)[0])
+            return floor_cell(px, SCALE, maps_upscale, lambda c: maps_upscale.mu.upscale([c], SCALE, METHOD, esr)[0])
     else:
         env = {"pins": {}, "method": "test", "scale": SCALE}
+        tiles = None
     from PIL import Image
     out.mkdir(parents=True, exist_ok=True)
     done, problems, reused = {}, [], 0
@@ -413,7 +454,8 @@ def atlas(a, upscale=None, redraw=None) -> dict:
     manifest = {"schema": "pd2r.25d-upscale/1", "method": env["method"], "scale": SCALE, "tool": TOOL,
                 **{k: env[k] for k in ("pins", "runtime", "devices", "mxl") if k in env}, "atlases": done}
     (out / "upscale.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"{len(done)} atlases, {reused} from the cache (hash checked) -> {out}", flush=True)
+    drawn = f"; Real-ESRGAN drew {tiles.stats['drawn']} of {tiles.stats['tiles']} tiles" if tiles else ""
+    print(f"{len(done)} atlases, {reused} from the cache (hash checked){drawn} -> {out}", flush=True)
     return manifest
 
 
