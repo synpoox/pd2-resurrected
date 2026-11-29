@@ -18,9 +18,9 @@ class CheckTests(unittest.TestCase):
     def test_images_pass_and_every_other_file_must_equal_git(self):
         with tempfile.TemporaryDirectory() as tmp:
             built, data, keep = Path(tmp) / "built", Path(tmp) / "data", Path(tmp) / "keep"
-            put(built, {"hd/env/model/mxl/a.model": b"m", "hd/env/preset/pd2r25d/x.json": b"{}"})
+            put(built, {"hd/env/model/pd2r25d/a.model": b"m", "hd/env/preset/pd2r25d/x.json": b"{}"})
             put(data, {"hd/env/preset/pd2r25d/x.json": b"{}"})
-            self.assertEqual(I.check_against_git(built, data, keep), ["hd/env/model/mxl/a.model"])
+            self.assertEqual(I.check_against_git(built, data, keep), ["hd/env/model/pd2r25d/a.model"])
             put(built, {"hd/env/preset/pd2r25d/x.json": b"{1}", "hd/env/vis/new.json": b"{}"})
             with self.assertRaises(SystemExit) as e:
                 I.check_against_git(built, data, keep)
@@ -33,14 +33,29 @@ class LayTests(unittest.TestCase):
     def test_copies_changed_keeps_equal_and_removes_stale_images(self):
         with tempfile.TemporaryDirectory() as tmp:
             out, data = Path(tmp) / "out", Path(tmp) / "data"
-            put(out, {"hd/env/model/mxl/a.model": b"new", "hd/env/texture/mxl/t.texture": b"same", ".done": b"k"})
-            put(data, {"hd/env/model/mxl/a.model": b"old", "hd/env/texture/mxl/t.texture": b"same",
-                       "hd/env/model/mxl/stale.model": b"x", "hd/env/preset/keep.json": b"{}"})
+            put(out, {"hd/env/model/pd2r25d/a.model": b"new", "hd/env/texture/pd2r25d/t.texture": b"same", ".done": b"k"})
+            put(data, {"hd/env/model/pd2r25d/a.model": b"old", "hd/env/texture/pd2r25d/t.texture": b"same",
+                       "hd/env/model/pd2r25d/stale.model": b"x", "hd/env/preset/keep.json": b"{}"})
             self.assertEqual(I.lay(out, data), (1, 1, 1))
-            self.assertEqual((data / "hd/env/model/mxl/a.model").read_bytes(), b"new")
-            self.assertFalse((data / "hd/env/model/mxl/stale.model").exists())
+            self.assertEqual((data / "hd/env/model/pd2r25d/a.model").read_bytes(), b"new")
+            self.assertFalse((data / "hd/env/model/pd2r25d/stale.model").exists())
             self.assertTrue((data / "hd/env/preset/keep.json").exists())   # outside IMAGES: never touched
             self.assertFalse((data / ".done").exists())
+
+
+class NamesTests(unittest.TestCase):
+    def test_mxl_copy_writes_our_names_and_the_maps_come_from_the_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            mxl, view = Path(tmp) / "mxl", Path(tmp) / "view"
+            put(mxl, {"tools/a.py": b'M = "data/hd/env/model/mxl/wallsprite/%s"; P = "mxl2012_classic_"; X = "mxl2012-art"',
+                      "tools/maps_upscale.py": b"keep"})
+            got = I.pd2r_names(mxl, view)
+            self.assertEqual((got / "tools/a.py").read_bytes(),
+                             b'M = "data/hd/env/model/pd2r25d/wallsprite/%s"; P = "pd2r25d_"; X = "mxl2012-art"')
+            self.assertEqual((got / "tools/maps_upscale.py").read_bytes(), b"keep")
+        found = I.maps(I.ROOT / "files" / "data")
+        self.assertTrue(found and all(m["biome"] and m["stock_level"] for m in found))
+        self.assertTrue(all((I.ROOT / "files/data/global/tiles" / m["name"]).is_file() for m in found))
 
 
 if __name__ == "__main__":

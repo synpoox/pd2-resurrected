@@ -86,7 +86,7 @@ Median (min-max over 3 reps), same machine, settings and route, control interlea
 - **RAM and VRAM:** MXL `tools/resource_sample.ps1`, run directly: working set, and dedicated GPU memory from the
   `GPU Process Memory` counter. The sample was taken after the hold, with the scene still loaded.
 - **Models:** MXL `tools/cache_probe.py counts` and `paths 0x26648` (the ModelAsset cache, read-only). Overlay models are
-  the cached keys under `/mxl/wallsprite/`.
+  the cached keys under `/pd2r25d/wallsprite/`.
 - **Atlases:** counted from the overlay. The probe finds no texture cache.
 - The ETW session stopped before the probes ran, so their cost is not in the frame times. Nothing logs inside the game.
 

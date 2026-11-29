@@ -12,5 +12,5 @@ pd2_extract.lock
 merge.lock
 pd2_merge.lock
 # 2.5D map models and textures: tools/pd2_25d_install.py builds them at install from the D2R install's files (#2418)
-files/data/hd/env/model/mxl/
-files/data/hd/env/texture/mxl/
+files/data/hd/env/model/pd2r25d/
+files/data/hd/env/texture/pd2r25d/

@@ -38,7 +38,7 @@ The light is scaled to D2R's own level on the same biome (`--stock-level`: act4_
 | lamp (objects.txt Lit0 / Lit1-2 with InitFn, or a light monster that never moves and cannot be killed) | `PointLightDefinitionComponent` in the stock form (D2R fortress.json fireplace): power 3500, attenuation 4, radius 2 x Light, height 6, colour linear | 22 lights: 18 red (255,100,100) Light 8/12, 3 warm (255,236,176) Light 19, 1 blue (100,100,255) Light 19 |
 
 The scaling goes through MXL's own per-map override (`CLASSIC_LIGHT`, a `gain` plus the player values), so MXL
-`write_classic_biome` still writes the files. The biome copy (`mxl2012_classic_<map>`) points all six time-of-day slots
+`write_classic_biome` still writes the files. The biome copy (`pd2r25d_<map>`) points all six time-of-day slots
 at the one visual data file, so the light does not follow the day. That matches classic: Intensity > 0 is a fixed light.
 
 A stock day file with no key light (act2_sewer under 171) would give a key of 0. Such a level takes the act4_fort scale

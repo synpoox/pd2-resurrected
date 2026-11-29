@@ -3,7 +3,7 @@
     py -3 tools/pd2_25d_install.py --game D2R_DIR [--data PROJECT] [--cache DIR]
 
 Git keeps each 2.5D map's DS1, preset, biome and light files, the PD2 tile files and model_lod_desc.bin. The models and
-textures they draw with (files/data/hd/env/model/mxl/ and texture/mxl/, gitignored) are built here, the way MXL2012-D2R
+textures they draw with (files/data/hd/env/model/pd2r25d/ and texture/pd2r25d/, gitignored) are built here, the way MXL2012-D2R
 builds its maps (docs/maps-hd.md there): from the D2R install's own files, read through CascLib (read only), never
 committed. It runs before modkit build in dev installs (tools/install.ps1 -Data) and in the release workflow, which
 packs the images into the release 7z: players get them from the package and never run this or Real-ESRGAN. Per map of MAPS, in order: pd2_25d_stage.py builds the 1x
@@ -46,13 +46,22 @@ ESRGAN_ZIP = ("https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0
 # PD2's own lamp columns (s14 MonStats/MonStats2/Objects, the rows MXL scenery_lights / object_lights keep): the merged
 # files/data tables carry D2R's column names and some of D2R's lamp values, so the classic light reads these
 LAMPS = TOOLS / "data" / "pd2_25d_lamps"
-IMAGES = ("hd/env/model/mxl", "hd/env/texture/mxl")   # below files/data: built here, gitignored
-# Regular tiered PD2 maps built here (#2329): each level's lvlprest File1-File6 DS1s in files/data, its DT1s from the
-# lvltypes row by the preset's Dt1Mask, in that order. Per level type: D2R's biome and its own first level of that type
-# (the stock light the map's is scaled to).
-LEVELS = (171, 173, 197)
-BIOME = {13: "act2_sewer", 15: "act2_palace_cells", 25: "act3_sewer"}
-STOCK_LEVEL = {13: 47, 15: 50, 25: 92}   # 50: D2R's Cellar levels 52-54 follow the day cycle (#2364)
+DEFAULT_CACHE = r"C:\pd2r-cache\25d"   # shared by every checkout and lane: one Real-ESRGAN pass per atlas
+KEEP_BUILDS = 3
+IMAGES = ("hd/env/model/pd2r25d", "hd/env/texture/pd2r25d")   # below files/data: built here, gitignored
+# Regular tiered PD2 maps built here (#2329): every level whose lvlprest File1-File6 DS1 is shipped in
+# files/data/global/tiles/pd2r25d/, its DT1s from the lvltypes row by the preset's Dt1Mask, in that order. Per level
+# type: D2R's biome (MXL maps_hd.BIOME_BY_LEVELTYPE) and the type's lowest stock level (the stock light the map's is
+# scaled to). A new map of a known type needs only files/data.
+BIOME = {1: "act1_outdoors", 2: "act1_outdoors", 3: "act1_caves", 4: "act1_crypt", 5: "act1_outdoors", 6: "act1_court",
+         7: "act1_barracks", 8: "act1_barracks", 9: "act1_cathedral", 10: "act1_catacombs", 11: "act1_tristram",
+         12: "act2_town", 13: "act2_sewer", 14: "act2_palace", 15: "act2_palace_cells", 16: "act2_outdoors",
+         17: "act2_tomb", 18: "act2_maggot", 19: "act2_arcane", 20: "act3_kurast", 21: "act3_jungle", 22: "act3_kurast",
+         23: "act3_spider", 24: "act3_jungle_dungeon", 25: "act3_sewer", 26: "act4_fort", 27: "act4_mesa",
+         28: "act4_lava", 29: "expansion_town", 30: "expansion_siege", 31: "expansion_mountaintop",
+         32: "expansion_wildtemple", 33: "expansion_icecave", 34: "expansion_baallair", 35: "act4_lava"}
+STOCK_OVERRIDE = {15: 50}   # D2R's Cellar levels 52-54 (type 15) follow the day cycle (#2364); level 50 is fixed
+FIRST_MOD_LEVEL = 170       # levels.txt rows after this are ours, not D2R's (170 is the Dclone test row)
 
 
 def read_table(path: Path) -> list:
@@ -62,19 +71,33 @@ def read_table(path: Path) -> list:
 
 
 def maps(data: Path) -> list:
-    """The maps to build, from files/data's tables: one per DS1 of each of LEVELS (a shared DS1 once)."""
+    """The maps to build, from files/data's tables: one per DS1 shipped in tiles/pd2r25d/ (a shared DS1 once)."""
     ex = data / "global/excel"
     levels = {r["Id"]: r for r in read_table(ex / "levels.txt")}
-    prest = {r["LevelId"]: r for r in read_table(ex / "lvlprest.txt")}
+    prest = {r["LevelId"]: r for r in read_table(ex / "lvlprest.txt") if r["LevelId"].isdigit()}
     types = {r["Id"]: r for r in read_table(ex / "lvltypes.txt")}
+    stock = {}
+    for r in read_table(ex / "levels.txt"):
+        if r["Id"].isdigit() and int(r["Id"]) < FIRST_MOD_LEVEL and r["LevelType"].isdigit():
+            stock.setdefault(int(r["LevelType"]), int(r["Id"]))
+    stock.update(STOCK_OVERRIDE)
     out = []
-    for lv in LEVELS:
-        lr, pr = levels[str(lv)], prest[str(lv)]
+    for pr in sorted(prest.values(), key=lambda r: int(r["LevelId"])):
+        lv = int(pr["LevelId"])
+        shipped = [f for f in dict.fromkeys(pr[f"File{k}"] for k in range(1, int(pr["Files"] or 0) + 1))
+                   if f.lower().startswith("pd2r25d/") and (data / "global/tiles" / f).is_file()]
+        if lv <= FIRST_MOD_LEVEL or not shipped:
+            continue
+        lr = levels[str(lv)]
         t = int(lr["LevelType"])
+        if t not in BIOME:
+            raise InstallError(f"level {lv}: level type {t} has no biome in BIOME (a PD2-only type needs a choice)")
         row, mask = types[str(t)], int(pr["Dt1Mask"])
         dt1 = [row[f"File {i + 1}"].replace("\\", "/") for i in range(32) if mask >> i & 1]
-        for ds1 in dict.fromkeys(pr[f"File{k}"] for k in range(1, int(pr["Files"]) + 1)):
-            out.append(dict(name=ds1, dt1=dt1, act=int(lr["Pal"]) + 1, biome=BIOME[t], level=lv, stock_level=STOCK_LEVEL[t]))
+        for ds1 in shipped:
+            if any(m["name"] == ds1 for m in out):
+                continue
+            out.append(dict(name=ds1, dt1=dt1, act=int(lr["Pal"]) + 1, biome=BIOME[t], level=lv, stock_level=stock[t]))
     return out
 
 
@@ -121,6 +144,30 @@ def fetch_zip(url: str, dest: Path, size: int = 0) -> Path:
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(z.read(info))
     (dest / ".done").write_text(url + "\n", encoding="utf-8")
+    return dest
+
+
+# MXL's drawing code names its outputs mxl/... and mxl2012_classic_...; the maps are ours, so they get our names: the
+# build runs from a copy of the checkout with these paths renamed (the atlases and their upscale cache keys do not
+# change: the renamed strings are in none of the files the cache key hashes).
+RENAMES = (("hd/env/model/mxl/", "hd/env/model/pd2r25d/"), ("hd/env/texture/mxl/", "hd/env/texture/pd2r25d/"),
+           ("/mxl/wallsprite/", "/pd2r25d/wallsprite/"), ("/mxl/flat/", "/pd2r25d/flat/"),
+           ("mxl2012_classic_", "pd2r25d_"))
+
+
+def pd2r_names(mxl: Path, dest: Path) -> Path:
+    """A copy of the MXL checkout at DEST (made once) whose tools write our output names. -> DEST."""
+    if (dest / ".done").exists():
+        return dest
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(mxl, dest, ignore=shutil.ignore_patterns(".git", "docs", "work", "downloader-repo", "__pycache__"))
+    for f in (dest / "tools").rglob("*.py"):
+        data = old = f.read_bytes()
+        for a, b in RENAMES:
+            data = data.replace(a.encode(), b.encode())
+        if data != old:
+            f.write_bytes(data)
+    (dest / ".done").write_text("renamed", encoding="utf-8")
     return dest
 
 
@@ -196,7 +243,27 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, esrgan_cache: Path, wo
         shutil.copytree(w / "lit/data", merged / "data", dirs_exist_ok=True)
         lod = w / "lit/data" / S.LOD_DESC   # the next map merges onto this one's table
         print(f"built {m['name']}")
+    check_references(merged / "data", d2r, data / S.LOD_DESC, mxl, MAPS)
     return merged / "data"
+
+
+def check_references(out_data: Path, d2r: Path, lod_base: Path, mxl: Path, MAPS: list):
+    """Every path a map's preset, its .model files and model_lod_desc.bin name exists in the build output (or in D2R's
+    own files), and the base table's entries are unchanged."""
+    problems, models, textures = [], 0, 0
+    for m in MAPS:
+        scene = out_data / "hd/env/preset" / (m["name"][:-len(".ds1")] + ".json")
+        r = S.audit(out_data, d2r, scene, lod_base, mxl)
+        models += r["models"]
+        textures += r["textures"]
+        problems += [f"{m['name']}: {x}" for x in r["problems"]]
+        for dep in json.loads(scene.read_text("utf-8-sig")).get("dependencies", {}).get("models", ()):
+            rel = dep["path"][len("data/"):-len(".model")] + "_lod0.model"   # a .model path names its LOD files
+            if not (out_data / rel).exists() and not (d2r / "data" / rel).exists():
+                problems.append(f"{m['name']}: dependency {dep['path']} does not exist")
+    if problems:
+        raise InstallError("a map names files the build does not have:" + "".join(chr(10) + "  " + x for x in problems[:40]))
+    print(f"references ok: {len(MAPS)} maps, {models} models, {textures} textures, all present")
 
 
 def is_image(rel: str) -> bool:
@@ -252,13 +319,13 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--game", required=True, help="the D2R folder whose CASC is read (never written)")
     ap.add_argument("--data", default=str(ROOT), help="the project (its files/data gets the images)")
-    ap.add_argument("--cache", default=os.environ.get("PD2R_25D_CACHE")
-                    or str(Path(os.environ.get("LOCALAPPDATA", Path.home())) / "pd2r" / "25d"))
+    ap.add_argument("--cache", default=os.environ.get("PD2R_25D_CACHE") or DEFAULT_CACHE)
     ap.add_argument("--toolkit", help="the toolkit checkout with modkit (default: modkit importable)")
     a = ap.parse_args(argv)
     data, cache = Path(a.data).resolve() / "files" / "data", Path(a.cache)
     cache.mkdir(parents=True, exist_ok=True)
     mxl = Path(os.environ["PD2R_MXL"]) if os.environ.get("PD2R_MXL") else fetch_zip(MXL_ZIP, cache / f"mxl-{MXL_REV[:12]}")
+    mxl = pd2r_names(mxl, cache / f"pd2r25d-{MXL_REV[:12]}")
     if os.environ.get("PD2R_ESRGAN"):
         esrgan = Path(os.environ["PD2R_ESRGAN"])
     else:
@@ -277,9 +344,9 @@ def main(argv=None) -> int:
                 (out / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(built / rel, out / rel)
             (out / ".done").write_text(key + "\n", encoding="utf-8")
-            for old in (cache / "out").iterdir():   # keep only this build
-                if old.name != key:
-                    shutil.rmtree(old, ignore_errors=True)
+            olds = sorted((o for o in (cache / "out").iterdir() if o.name != key), key=lambda o: o.stat().st_mtime)
+            for old in olds[:max(0, len(olds) + 1 - KEEP_BUILDS)]:   # keep this build and the newest others
+                shutil.rmtree(old, ignore_errors=True)
         else:
             print(f"2.5D images cached ({key})")
     copied, kept, removed = lay(out, data)

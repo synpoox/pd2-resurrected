@@ -180,18 +180,18 @@ class KeySpecularTests(unittest.TestCase):
             vis = {"name": "act4_fort_day", "entities": [light("global_key_light", 1.0), light("player_key_light", 1.0)]}
             (d2r / "data/hd/env/vis").mkdir(parents=True)
             (d2r / stock[0]).write_text(json.dumps(vis), encoding="utf-8")
-            biome = {"name": "mxl2012_classic_x", "dependencies": {"json": [{"path": p} for p in stock]},
+            biome = {"name": "pd2r25d_x", "dependencies": {"json": [{"path": p} for p in stock]},
                      "visualDataFilenames": [{"visualDataFilename": p} for p in stock]}
             (out / "hd/env/biome").mkdir(parents=True)
-            (out / "hd/env/biome/mxl2012_classic_x.json").write_text(json.dumps(biome), encoding="utf-8")
+            (out / "hd/env/biome/pd2r25d_x.json").write_text(json.dumps(biome), encoding="utf-8")
             scene = Path(tmp) / "scene.json"
-            scene.write_text(json.dumps({"biomeFilename": "data/hd/env/biome/mxl2012_classic_x.json"}), encoding="utf-8")
+            scene.write_text(json.dumps({"biomeFilename": "data/hd/env/biome/pd2r25d_x.json"}), encoding="utf-8")
             rel = S.no_key_specular(out, d2r, scene)
-            self.assertEqual(rel, "data/hd/env/vis/mxl2012_classic_x.json")
-            got = json.loads((out / "hd/env/vis/mxl2012_classic_x.json").read_text("utf-8"))
+            self.assertEqual(rel, "data/hd/env/vis/pd2r25d_x.json")
+            got = json.loads((out / "hd/env/vis/pd2r25d_x.json").read_text("utf-8"))
             spec = {e["name"]: e["components"][0]["specularContribution"] for e in got["entities"]}
             self.assertEqual(spec, {"global_key_light": 0.0, "player_key_light": 1.0})
-            b = json.loads((out / "hd/env/biome/mxl2012_classic_x.json").read_text("utf-8"))
+            b = json.loads((out / "hd/env/biome/pd2r25d_x.json").read_text("utf-8"))
             self.assertEqual({v["visualDataFilename"] for v in b["visualDataFilenames"]}, {rel})
             self.assertEqual(b["dependencies"]["json"], [{"path": rel}])
 
@@ -206,8 +206,8 @@ class StackFlatTests(unittest.TestCase):
 
     def test_a_zfight_pair_is_stacked_and_a_clean_scene_is_left_alone(self):
         import pd2_25d_light as L
-        lower = "data/hd/env/model/mxl/wallsprite/t/x-a2/lower_%d_0_1.model"
-        wall = "data/hd/env/model/mxl/wallsprite/t/x-a2/wall_1_0_1.model"
+        lower = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/lower_%d_0_1.model"
+        wall = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/wall_1_0_1.model"
         doc = {"entities": [self.piece("mxt_17_9_0", lower % 17, 170.0, 90.0), self.piece("mxt_17_9_1", lower % 16, 170.0, 90.0),
                             self.piece("mxt_1_1_0", wall, 10.0, 10.0), self.piece("mxt_1_1_1", wall, 10.0, 10.0),
                             self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0)]}
