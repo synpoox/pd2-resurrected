@@ -59,6 +59,46 @@ class LodCheckTests(unittest.TestCase):
         self.assertIn(fnv(new), S.lod_entries(merged))
 
 
+def ds1(objects, version=18, files=("a.dt1",), w=2, h=1, walls=1, floors=2, tag=0):
+    """A DS1 with `objects` objects: header, the tile layers zeroed, then the object list (ds1-hd-compiler layout)."""
+    head = struct.pack("<3i", version, w, h) + (struct.pack("<i", 2) if version >= 8 else b"")
+    head += struct.pack("<i", tag) if version >= 10 else b""
+    head += struct.pack("<i", len(files)) + b"".join(f.encode() + b"\0" for f in files) if version >= 3 else b""
+    head += bytes(8) if 9 <= version <= 13 else b""
+    head += struct.pack("<i", walls) + (struct.pack("<i", floors) if version >= 16 else b"") if version >= 4 else b""
+    layers = 2 * walls + (floors if version >= 16 else 1) + 1 + (version >= 10 and tag in (1, 2)) if version >= 4 else 5
+    return head + bytes(4 * (w + 1) * (h + 1) * layers) + struct.pack("<i", objects) + bytes(20 * objects)
+
+
+SHIPPED = sorted((Path(__file__).resolve().parents[2] / "files/data/global/tiles/pd2r25d").rglob("*.ds1"))
+
+
+class ObjectTests(unittest.TestCase):
+    """#2416: a 2.5D DS1 keeps every object of its PD2 source."""
+
+    def test_the_count_reads_past_every_header_shape(self):
+        for v in (3, 8, 12, 13, 15, 16, 17, 18):
+            for tag in (0, 1, 2):
+                self.assertEqual(S.object_count(ds1(7, version=v, tag=tag, files=("x.dt1", "yy.dt1"))), 7, (v, tag))
+
+    def test_fewer_objects_than_the_source_fails_the_build(self):
+        with self.assertRaises(S.StageError):
+            S.check_objects("pd2r25d/x.ds1", ds1(0), ds1(309))
+        self.assertEqual(S.check_objects("pd2r25d/x.ds1", ds1(309), ds1(309)), 309)
+
+    def test_every_shipped_ds1_has_objects(self):
+        self.assertTrue(SHIPPED)
+        for f in SHIPPED:
+            self.assertGreater(S.object_count(f.read_bytes()), 0, f.name)
+
+    @unittest.skipUnless(os.environ.get("PD2R_S14"), "set PD2R_S14 to pd2-data/s14-alliance (with extract/pd2maps)")
+    def test_every_shipped_ds1_keeps_its_sources_objects(self):
+        maps = Path(os.environ["PD2R_S14"]) / "extract/pd2maps/data/global/tiles"
+        src = {f.name.lower(): f for f in maps.rglob("*.ds1")}
+        for f in SHIPPED:
+            S.check_objects(f.name, f.read_bytes(), src[f.name.lower()].read_bytes())
+
+
 LOCAL = ("PD2R_MXL", "PD2R_DHC", "PD2R_S14", "PD2R_D2R_EXTRACT")
 
 
@@ -82,7 +122,7 @@ class DeterministicBuildTests(unittest.TestCase):
                         "--palette", str(d2r / "data/global/palette/act4/pal.dat"), "--act", "4", "--biome", "act4_fort",
                         "--name", "pd2r25d/expansion/map/uberdiablolvl.ds1", "--excel", str(s14 / "data/global/excel"),
                         "--d2r", str(d2r), "--lod-base", str(repo / "files/data/hd/model_lod_desc.bin"),
-                        "--clear-objects", "--out", str(out)]
+                        "--out", str(out)]
                 self.assertEqual(S.main(argv), 0)
                 files = {p.relative_to(out).as_posix(): S.sha(p) for p in sorted(out.rglob("*")) if p.is_file()}
                 runs.append(((out / "manifest.json").read_bytes(), files))
