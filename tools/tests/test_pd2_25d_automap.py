@@ -1,0 +1,97 @@
+"""pd2_25d_automap (#2325) checks on synthetic maps: custom walls, cel and layer ranges, alignment, connectivity,
+collision boundaries and duplicate lines."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pd2_25d_automap as A  # noqa: E402
+
+HEAD = "LevelName\tTileName\tStyle\tStartSequence\tEndSequence\t*Type1\tCel1\t*Type2\tCel2\t*Type3\tCel3\t*Type4\tCel4"
+
+
+def automap(*rows):
+    return "\n".join([HEAD] + ["\t".join(map(str, (lt, code, st, a, b, "x", cel, "", -1, "", -1, "", -1)))
+                               for lt, code, st, a, b, cel in rows]) + "\n"
+
+
+def box(w, h, wall_x):
+    """A w x h tile room: floor everywhere, a wall column at wall_x blocking its subtiles. -> (tiles, walk, blocked)."""
+    tiles = [(x, y, "fl", 0, 0) for x in range(w) for y in range(h)]
+    tiles += [(wall_x, y, "wl", 9, 1) for y in range(h)]
+    blocked = {(wall_x * 5 + sx, y * 5 + sy) for y in range(h) for sx in range(5) for sy in range(5)}
+    walk = {(x, y) for x in range(w * 5) for y in range(h * 5)} - blocked
+    return tiles, walk, blocked
+
+
+LEVELS = [{"Id": "170", "Act": "4", "Layer": "98", "OffsetX": "3000", "OffsetY": "1300", "SizeX": "47", "SizeY": "23"},
+          {"Id": "131", "Act": "4", "Layer": "98", "OffsetX": "3000", "OffsetY": "1000", "SizeX": "40", "SizeY": "52"}]
+PLAN = {"template": {"wl": 20, "wr": 21}, "bright": {}}
+
+
+class RowTests(unittest.TestCase):
+    def test_a_custom_wall_row_draws_on_its_tiles_only(self):
+        rows = A.read_rows(automap(("4 Town", "fl", 12, 4, 4, 1084), ("4 Town", "wl", 9, 1, 1, 20)))["4 Town"]
+        tiles, walk, blocked = box(4, 3, 2)
+        rep = A.check(tiles, rows, [("4 Town", "wl", 9, 1, 20)], PLAN, walk, blocked, LEVELS, 170, {})
+        self.assertEqual(rep["problems"], [])
+        self.assertEqual(rep["drawn"], {"wl": 3})
+        self.assertEqual(rep["collision"]["boundary_tiles_with_line"], 3)
+
+    def test_any_sequence_row_is_the_fallback(self):
+        rows = [("wl", 9, -1, -1, [30]), ("wl", 9, 2, 4, [31])]
+        self.assertEqual(A.lookup(rows, "wl", 9, 3), [31])
+        self.assertEqual(A.lookup(rows, "wl", 9, 7), [30])
+        self.assertIsNone(A.lookup(rows, "wr", 9, 3))
+
+    def test_cel_past_the_atlas_fails(self):
+        self.assertEqual(A.bad_cels([("wl", 9, 1, 1, [1499]), ("wr", 9, 1, 1, [1498])]), ["wl 9 1-1 cel 1499"])
+
+    def test_overlapping_rows_are_duplicates(self):
+        rows = [("wl", 9, 1, 4, [20]), ("wl", 9, 4, 6, [21]), ("wl", 9, 7, 7, [22]), ("wl", 9, -1, -1, [1]),
+                ("wl", 9, -1, -1, [2]), ("wr", 9, 1, 4, [20])]
+        self.assertEqual(A.duplicate_rows(rows), ["wl 9: 1-4 and 4-6", "wl 9: -1--1 and -1--1"])
+
+    def test_two_layers_stacking_one_line_fail(self):
+        cells = A.drawn([(1, 1, "wl", 9, 1), (1, 1, "wl", 9, 1), (2, 1, "wl", 9, 1)], [("wl", 9, 1, 1, [20])])
+        self.assertEqual(A.duplicate_lines(cells), ["cel 20 twice at (1, 1)"])
+
+    def test_a_row_with_another_codes_cel_is_misaligned(self):
+        added = [("4 Town", "wl", 9, 1, 20), ("4 Town", "wr", 9, 1, 20)]
+        self.assertEqual(A.misaligned(added, PLAN), ["wr 9 1 cel 20"])
+
+
+class LayerTests(unittest.TestCase):
+    def test_shared_layer_apart_is_fine(self):
+        self.assertEqual(A.layer_problems(LEVELS, 170), [])
+
+    def test_overlap_on_a_shared_layer_fails(self):
+        lv = [dict(LEVELS[0]), dict(LEVELS[1], OffsetY="1290")]
+        self.assertEqual(A.layer_problems(lv, 170), ["level 170 overlaps level 131 on Layer 98"])
+
+    def test_layer_past_the_map_memory_fails(self):
+        self.assertEqual(A.layer_problems([dict(LEVELS[0], Layer="100")], 170), ["level 170 Layer 100 is not 1..99"])
+
+
+class CollisionTests(unittest.TestCase):
+    def test_a_wall_splits_the_room_and_lines_its_boundary(self):
+        tiles, walk, blocked = box(5, 2, 2)
+        col = A.collision(walk, blocked, [(2, 0, "wl", 20)])
+        self.assertEqual(col["components"], [100, 100])
+        self.assertEqual((col["boundary_tiles"], col["boundary_tiles_with_line"]), (2, 1))
+        self.assertEqual(col["lines_on_open_tiles"], [])
+
+    def test_a_line_where_you_can_walk_fails(self):
+        tiles, walk, blocked = box(4, 2, 3)
+        rows = [("wl", 9, 1, 1, [20]), ("wr", 0, 0, 0, [21])]
+        rep = A.check(tiles + [(0, 0, "wr", 0, 0)], rows, [], PLAN, walk, blocked, LEVELS, 170, {})
+        self.assertEqual(rep["problems"], ["line on an open tile (0, 0)"])
+
+    def test_bad_marker_cel_fails(self):
+        tiles, walk, blocked = box(2, 1, 1)
+        rep = A.check(tiles, [], [], PLAN, walk, blocked, LEVELS, 170, {"installed_cels": [1600]})
+        self.assertEqual(rep["problems"], ["bad marker cel 1600"])
+
+
+if __name__ == "__main__":
+    unittest.main()
