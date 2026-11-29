@@ -6,6 +6,10 @@ core-rules owns the cube executor; Cartographer (0.1.2) no longer hooks it.
 Cartographer owns the item spell dispatchers and core-events hooks neither (#964); the Almanac writes use slot 14 of the item spell
 handler table (no hook, no listener). CARTOGRAPHER_SRC (a d2r-tools plugins/cartographer/src checkout) adds a check against Cartographer's own
 signatures; without it that test is skipped.
+
+Native maps (#2353, B0 #2359): the section-3 hook-owner table of docs/research/pd2-native-maps/phase0-runtime.md is
+OWNERS below. With Cartographer loaded every native part is off (native_map.cpp's NativeMapsOff), so a site Cartographer
+holds is hooked by its one native owner only while Cartographer is absent.
 """
 import os
 import re
@@ -28,6 +32,28 @@ ENGINE = (PLUGIN / "common" / "pd2_engine.h").read_text(encoding="utf-8") + "".j
 )
 
 
+# site -> the one PD2 file that may hook it (Cartographer absent). A native part never adds a second hook on a taken
+# site: it extends that owner's handler.
+OWNERS = {
+    "ItemSpellCheck": "core-events/maps/native_open.cpp",  # B1; Cartographer's when loaded
+    "ItemSpellUse": "core-events/maps/native_open.cpp",  # B1; Cartographer's when loaded
+    "UseItem": "core-events/map_events.cpp",  # B1 ports UseConsume as a patch, never a second hook
+    "SpawnCore": "core-events/map_open.cpp",  # B2 extends OnSpawnCore with the monster map stats
+    "PlayerTick": "core-events/maps/native_stats.cpp",  # B2; Cartographer's when loaded
+    "PlayerRegenEvent": "core-rules/gold_pickup.cpp",
+    "PresetSpawn": "core-events/map_open.cpp",  # B3 extends OnPresetSpawn
+    "AreaMonsterLevel": "core-events/maps/native_area.cpp",  # B3, new signature
+    "RoomPopulate": "core-events/map_events.cpp",
+    "RoomActivate": "core-events/map_events.cpp",
+}
+# Hooked today: each must stay hooked by exactly that file, so a renamed constant fails instead of passing
+TODAY = ("UseItem", "SpawnCore", "PlayerRegenEvent", "PresetSpawn", "RoomPopulate", "RoomActivate")
+# Never hooked by a PD2 plugin: D2RCore's (ItemSpawn) or Cartographer's while it loads (MonsterSpawned, its MonsterSetup)
+NEVER = ("ItemSpawn", "MonsterSpawned", "MonsterSetup")
+# Called only, never hooked
+CALLS_ONLY = ("OpenRedPortal", "GameCounter")
+
+
 def sources():
     return {p: p.read_text(encoding="utf-8") for d in ("core-rules", "core-events", "core-ui") for p in (PLUGIN / d).rglob("*.cpp")}
 
@@ -36,7 +62,7 @@ def installs():
     """{rva constant: [files]} of every `InstallInlineHook(<constant>,` call in the PD2 plugins."""
     found = {}
     for path, text in sources().items():
-        for name in re.findall(r"InstallInlineHook\(\s*(?:d2r::rva::)?(\w+)\s*,", text):
+        for name in re.findall(r"InstallInlineHook\(\s*(?:\w+::)*(\w+)(?:\.rva)?\s*,", text):
             found.setdefault(name, []).append(path.relative_to(PLUGIN).as_posix())
     return found
 
@@ -52,6 +78,34 @@ class HookOwners(unittest.TestCase):
         for name, files in installs().items():
             self.assertEqual(len(files), 1, f"{name} is hooked in {files}")
 
+    def test_section_3_sites_have_their_owner(self):
+        hooks = installs()
+        for site, owner in OWNERS.items():
+            for path in hooks.get(site, []):
+                self.assertEqual(path, owner, f"{site} is hooked in {path}; its owner is {owner}")
+        for site in TODAY:
+            self.assertEqual(hooks.get(site), [OWNERS[site]], site)
+        for site in NEVER + CALLS_ONLY:
+            self.assertNotIn(site, hooks, f"{site} must not be hooked")
+
+    def test_spell_table_slot_0_is_the_uber_keys(self):
+        # Slot 0 (spell 19) is uber_entry.cpp's table patch (no hook); B1 must not write either table
+        for path, text in sources().items():
+            rel = path.relative_to(PLUGIN).as_posix()
+            bare = re.findall(r"PatchWriteU64\(\s*(?:d2r::rva::)?(ItemSpellCheckTable|ItemSpellUseTable)\s*,", text)
+            if rel == "core-events/uber_entry.cpp":
+                self.assertEqual(sorted(bare), ["ItemSpellCheckTable", "ItemSpellUseTable"], rel)
+            else:
+                self.assertEqual(bare, [], f"{rel} writes item spell table slot 0")
+            if path.name.startswith("native_"):
+                self.assertNotRegex(text, r"PatchWriteU64\(\s*(?:d2r::rva::)?ItemSpell(Check|Use)Table", rel)
+
+    def test_native_parts_open_with_the_cartographer_switch(self):
+        for path in (PLUGIN / "core-events" / "maps").glob("native_*.cpp"):
+            text = path.read_text(encoding="utf-8")
+            if "PartReg " in text or "InstallInlineHook(" in text:
+                self.assertIn("NativeMapsOff(", text, f"{path.name} installs without the Cartographer switch")
+
     def test_cube_executor_is_core_rules(self):
         self.assertEqual(installs()["CubeExecutor"], ["core-rules/cube_rules.cpp"])
 
@@ -59,13 +113,14 @@ class HookOwners(unittest.TestCase):
         self.assertEqual(installs()["CubeRecipeSearch"], ["core-events/cube_ops.cpp"])
         self.assertNotIn("Desecrate", (PLUGIN / "core-events" / "cube_ops.cpp").read_text(encoding="utf-8"))
 
-    def test_core_events_leaves_the_item_spell_dispatchers_to_cartographer(self):
-        # PD2's map item spell is cut (#964): no PD2 plugin hooks either dispatcher, so Cartographer owns both
+    def test_only_the_native_switch_looks_for_cartographer(self):
+        # Only native_open.cpp (B1) may hook the dispatchers, behind the switch; nothing else keys on cartographer.dll
         spells = installs()
-        self.assertNotIn("ItemSpellUse", spells)
-        self.assertNotIn("ItemSpellCheck", spells)
+        for name in ("ItemSpellUse", "ItemSpellCheck"):
+            self.assertLessEqual(set(spells.get(name, [])), {"core-events/maps/native_open.cpp"}, name)
         for path, text in sources().items():
-            self.assertNotIn("cartographer.dll", text, path.name)
+            if path.name != "native_map.cpp":
+                self.assertNotIn("cartographer.dll", text, path.name)
 
     def test_almanac_is_a_use_slot_write_not_a_hook_or_a_listener(self):
         # A right-click raises no ItemInteraction event (Slot4, #975) and Cartographer owns both dispatchers, so the

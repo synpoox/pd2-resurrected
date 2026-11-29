@@ -3,6 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game C:\D2RTestSlots\Slot4
 #   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game C:\D2RTestSlots\Slot4 -Data tests\game\fixtures\split-throw
 #   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game C:\D2RTestSlots\Slot4 -Data . -NoValidate
+#   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game C:\D2RTestSlots\Slot4 -Data . -NoCartographer
 #
 # Plugins are mod-scoped (#1180): <Game>\mods\<mod>\d2rloader\plugins\. -Data runs `modkit build` and `modkit install` and then
 # puts back each modinfo.json savepath, because modkit install resets it (a slot would otherwise play other saves).
@@ -16,6 +17,7 @@ param(
     [string]$Data = "",
     [string]$Cartographer = "",  # optional cartographer.dll to test a branch build; copied after the companions, which carry the pinned release
     [string]$Toolkit = "",  # d2rAI-toolkit checkout (default: the toolkit's finder: D2R_TOOLKIT, else a walk up, so worktrees find it)
+    [switch]$NoCartographer,  # leave cartographer.dll out (moved to the backups), so the native map parts install (#2359)
     [switch]$NoValidate,
     [switch]$KeepExtras  # keep third-party plugins in <Game>\d2rloader\plugins (a slot set up on purpose)
 )
@@ -40,6 +42,7 @@ if ($Game -match '^[A-Z]:\\D2RTestSlots\\Slot(\d+)\\?$') {
     py -3 (Join-Path $Toolkit "testing\game_slots.py") check $Matches[1] $env:MODKIT_RUN
     if ($LASTEXITCODE -ne 0) { throw "run $env:MODKIT_RUN does not hold the lock of ${Game}: nothing written" }
 }
+if ($Cartographer -and $NoCartographer) { throw "-Cartographer and -NoCartographer exclude each other" }
 if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Game, 'OrdinalIgnoreCase') }) {
     throw "the game is running from ${Game}: close it first"
 }
@@ -155,4 +158,13 @@ if ($Cartographer) {
     New-Item -ItemType Directory -Force $plugins | Out-Null
     Copy-Item $Cartographer $plugins -Force
     Write-Output "installed cartographer.dll (override) -> $plugins"
+}
+if ($NoCartographer) {
+    $carto = Join-Path $plugins "cartographer.dll"
+    if (Test-Path $carto) {
+        $backup = Join-Path "C:\D2RTestSlots\backups\stray-plugins-$(Get-Date -Format yyyy-MM-dd)" (Split-Path $Game -Leaf)
+        New-Item -ItemType Directory -Force $backup | Out-Null
+        Move-Item -LiteralPath $carto (Join-Path $backup "cartographer-$(Get-Date -Format HHmmss).dll")
+        Write-Output "moved cartographer.dll -> $backup (-NoCartographer: the native map parts install)"
+    }
 }
