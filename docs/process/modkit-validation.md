@@ -36,7 +36,7 @@ Blank where PD2 names a row no table defines (1.13c finds no row, so the game be
 
 | Errors | Where | Why |
 |---|---|---|
-| 18 | itemstatcost `descstrpos`/`descstrneg`, the 9 `cartographer_*` stats | false positive: the string keys `cartographer:*` come from the Cartographer plugin at run time, not from the string tables |
+| 18 | itemstatcost `descstrpos`/`descstrneg`, the 9 `cartographer_*` stats | fixed by #2388: the stats now use the mod's own `cartographer_*` strings, not the plugin's `cartographer:*` keys |
 | 9 | monstats `TreasureClass(H)`, `TreasureClassChamp(H)`, `TreasureClassUnique(H)` on ubermephisto, uberdiablo, uberbaal: `Uber Soul` | PD2 names a TC no table defines. An empty TC may not mean "no drop" in D2R, so blanking could change drops; needs a game check |
 | 3 | monstats tcextradrop TreasureClass, Champ, Unique: `Special` | same as above |
 | 2 | monstats NameStr chainlightningsentry, cantorboss | no such key in PD2's strings (1.13c shows "An evil force"); the fix is a name the owner picks |

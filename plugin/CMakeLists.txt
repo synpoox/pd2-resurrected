@@ -170,6 +170,7 @@ modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/corruption_marks.cpp
 	core-ui/menu_names.cpp
 	core-ui/descdam_lines.cpp
+	core-ui/level_automap.cpp
 	core-ui/plugin.rc
 )
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
