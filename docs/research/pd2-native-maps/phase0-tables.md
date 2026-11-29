@@ -23,7 +23,7 @@ nothing needs it; "at removal" means when Cartographer is unloaded for good).
 | levels | 74 (ids 137-210) | 53 map levels (29 regular, 6 T4, 17 unique, event 207 Tomb) | 170 (= PD2 137), 171 (becomes Ruined Cistern) | 13 PD2 rows stay out; 32 Cartographer levels 138-169 at removal |
 | lvlprest | 74 (Def 1091-1165) | 53 | 1095, 1096 | 2 Cartographer Siege border rows at removal |
 | lvltypes | 15 PD2-only types (36-50) | 12 (D2R limit blocks them) | 0-35 | 3 (41 unused, guild 46 and 50) |
-| lvlwarp | 6 cut (PD2 85-89) | 6 | all others | none |
+| lvlwarp | 6 cut (PD2 Ids 85-89) | 6 (list rows 90-95, Ids 85-89) | all others | none |
 | lvlmaze | 0 | none | none | 18 Cartographer rows at removal |
 | misc | 48 map items, 11 ingredients | 40 map items | 25 `m01`-`m25` codes (each paired to a PD2 map, section 2), ingredients, keys, ears | 5 (`t41`, `t99`, `t69`, `t61`, `t62`) |
 | itemtypes | 14 map types | 3 `Equiv1` links (`t3m -> t2m -> t1m`) | `Magic` 0 (no natural magic maps), `cmap` (id 245) and all ids | none |
@@ -92,8 +92,9 @@ nothing needs it; "at removal" means when Cartographer is unloaded for good).
 ### lvlwarp
 
 PD2's 6 map warps were cut by #1231: Barricade Down Wall Block (x2), UrehCityToNemyrMonastery, NemyrMonasteryToUrehCity,
-DjinnsDomainLeftDoorBig, DjinnsDomainPalaceLeftDoor (PD2 ids 85-89). PD2R ids end at 89 (88-89 are Mesa/Hellcaves).
-**Restore** them at 90-95. The level rows' `Warp*` and `Vis*` columns follow.
+DjinnsDomainLeftDoorBig, DjinnsDomainPalaceLeftDoor. PD2R's `lvlwarp.txt` `Id` column ends at 84; its
+`merge/ids-lvlwarp.tsv` rows end at 89 (rows, not Ids). **Restore** them as list rows 90-95 with PD2's Ids 85-89: the
+Barricade Down Wall Block pair shares Id 85 (`Direction` l and r), then 86-89. The levels' `Warp*` columns hold 85-89.
 
 ### lvlmaze
 
@@ -304,7 +305,7 @@ Pairs on a PD2-only level type wait for C3.
 
 | `m` code | PD2R name (type) | PD2 map | PD2 tier | Change |
 |---|---|---|---|---|
-| m01 | Tunneling Depths (t1m) | t37 Pandemonium Citadel | T2 | **rework**, tier |
+| m01 | Tunneling Depths (t1m) | t36 Fall of Caldeum | T1 | **rework** |
 | m02 | Cathedral of Light (t2m) | t32 Throne of Insanity | T2 | **rework** (PD2 disabled `t41`) |
 | m03 | Ancestral Trial (t2m) | t34 | T1 | tier |
 | m04 | Torajan Jungle (t1m) | t22 | T1 | |
@@ -318,7 +319,7 @@ Pairs on a PD2-only level type wait for C3.
 | m12 | Blood Moon (t1m) | t35 | T3 | tier |
 | m13 | Ruins of Viz'jun (t2m) | t11 | T1 | tier |
 | m14 | Leoric's Passage (t3m) | t28 Skovos Stronghold | T3 | **rework** |
-| m15 | Cursed Hold (t2m) | t36 Fall of Caldeum | T1 | **rework**, tier |
+| m15 | Cursed Hold (t2m) | t37 Pandemonium Citadel | T2 | **rework** |
 | m16 | Khazra Den (t2m) | t26 Shadows of Westmarch | T1 | **rework**, tier; waits C3 (type 36) |
 | m17 | Sewers of Harrogath (t3m) | t25 | T2 | tier |
 | m18 | Bastion Keep (t3m) | t13 | T3 | |
@@ -342,7 +343,7 @@ PR at a time (`docs/cartographer/contracts.md`).
 |---|---|---|---|
 | levels | 137-210 | 0-171 (137 D2R; 138-169 Cartographer; 170, 171 2.5D; 172-173 were overlay-only rows, never committed) | Ruined Cistern (PD2 174) **reuses 171**. The other 52 map and event levels append at **172-223** in PD2 id order: 139, 141-151, 154-156, 158, 160, 164, 165, 167, 169-172, 175-184, 186, 187, 190-201, 207-210 (172 = Siege Map ... 223 = Descent Map). The `-` lines in `merge/ids-levels.tsv` get these ids. Uber levels later at 224+, or in the Cartographer slots after removal. All stay under D2R's 255 |
 | lvlprest | 1091-1165 | 0-1096 | 1096 = Ruined Cistern; the 52 others at **1097-1148**, same order |
-| lvlwarp | 85-89 | 0-89 | **90-95** |
+| lvlwarp | Ids 85-89 (6 rows; 85 twice) | Ids 0-84; `ids-lvlwarp.tsv` rows 0-89 | list rows **90-95**, **Ids 85-89** as in PD2 (`Warp*` = 85-89) |
 | lvltypes | 36-50 | 0-35 | 36-47 for the 12 used types, in PD2 order, only once the D2R limit is solved |
 | objects, objgroup | 616-618; 8 groups | per `merge/ids-objects.tsv`, `ids-objgroup.tsv` | append after the current maximum |
 | misc | codes | `m01`-`m25`, keys | no code collides: PD2's `t` codes are free |
@@ -350,7 +351,7 @@ PR at a time (`docs/cartographer/contracts.md`).
 | properties | codes | 94 Cartographer codes | no PD2 code collides with a Cartographer one |
 
 - **Agreed with #2354 (PR #2357):** committed levels end at 171. This allocation (171 Ruined Cistern, 172-223 in PD2
-  order, ubers 224+, lvlprest 1097-1148, lvlwarp 90-95) is the one both lanes use.
+  order, ubers 224+, lvlprest 1097-1148, lvlwarp list rows 90-95 with Ids 85-89) is the one both lanes use.
 - Every level-id reference moves with the allocation: misc `len`, `Vis*`/`Warp*` columns, lvlprest `LevelId`,
   `plugin/placements/`, statroutes `fixed_layout` (171 stays), and the 2.5D stage rows. The #2329/#2330 overlay rows used
   171-175 as scratch ids; those notes are superseded by this table.
@@ -362,7 +363,7 @@ PR at a time (`docs/cartographer/contracts.md`).
 The epic requires that saves made with Cartographer maps keep loading. A D2R save stores the item code, the stat ids with
 their bit widths, and the quality's row ids (magic affixes, rare names, unique row). So:
 
-- **Item codes:** `m01`-`m25`, `cmap`'s children `t1m`-`t3m`, the orbs, `wss`, `std`, `iwss`, `fort`, `upmp`, `scrb`, the ears and
+- **Item codes:** `m01`-`m25`, the orbs, `wss`, `std`, `iwss`, `fort`, `upmp`, `scrb`, the ears and
   every uber key keep their misc rows. A code that leaves misc makes the item unreadable.
 - **Stat ids and widths:** 553 `map_force_event` (its param bits 6), 564-653 (every `cartographer_*` and 652
   `item_quantity`), and the PD2 stats PD2R maps already carry (`corrupted`, `corruptor` 414, `heroic` 511, `treacherous`
@@ -383,15 +384,16 @@ pre-migration `core-maps` did, and opens a map from misc `pSpell` 16 and `len`.
 
 | # | Title | Goal | Done when | Tables | Blocked by |
 |---|---|---|---|---|---|
-| C1 | Native maps: PD2 map levels at 171-223 | Restore the 37 map and event levels on stock level types, their lvlprest rows, lvlwarp 90-95, the 11 objects/objgroups and the level strings | `levels`, `lvlprest`, `lvlwarp` hold PD2's rows at the section 3 ids; the 16 PD2-only-type ids hold reserved rows nothing opens (ids equal the row index); ids lists filled; a plain install starts | levels, lvlprest, lvlwarp, objects, objgroup, `levels.json`, `merge/ids-*` | none (data only) |
-| C2 | Native maps: PD2 map items and types | Restore `t11`-`t58` with spell 16 and `len` on C1's ids, PD2 tiers, the type chain and `cartoicon` art; pair `m01`-`m25` per section 2 | the stock-type maps' misc rows and `items.json` entries; `m` maps open their pair and carry its tier; reworked `m` names; tests updated (`test_maps_cut`) | misc, itemtypes, items.json, item strings | C1; runtime opens spell 16 (#2354) |
+| C1 | Native maps: PD2 map levels at 171-223 | Restore the 37 map and event levels on stock level types, their lvlprest rows, lvlwarp Ids 85-89 (list rows 90-95), the 11 objects/objgroups and the level strings | `levels`, `lvlprest`, `lvlwarp` hold PD2's rows at the section 3 ids; the 16 PD2-only-type ids hold reserved rows nothing opens (ids equal the row index); ids lists filled; a plain install starts | levels, lvlprest, lvlwarp, objects, objgroup, `levels.json`, `merge/ids-*` | none (data only) |
+| C2 | Native maps: PD2 map items and types | Restore `t11`-`t58` with spell 16 and `len` on C1's ids, PD2 tiers, the type chain and `cartoicon` art; pair `m01`-`m25` per section 2 (m10, m16, m19, m25 wait on C3) | the stock-type maps' misc rows and `items.json` entries; `m` maps open their pair and carry its tier; reworked `m` names; tests updated (`test_maps_cut`) | misc, itemtypes, items.json, item strings | C1; runtime opens spell 16 (#2354) |
 | C3 | Native maps: PD2-only level types (engine) | Lift D2R's 0-35 level type limit so PD2's 12 map types and their 16 levels can ship | the 16 levels, their items and `m` pairs open on their PD2 type; a plain install starts; automap draws | lvltypes, automap, the 16 reserved levels, their misc rows | a later engine lane that lifts the 0-35 type limit (#2337, #2346) |
 | C4 | Native maps: PD2 map affixes, properties and unique maps | Put PD2's 100 properties back and PD2's mods on the map affix and unique rows | properties restored; 242 affix rows and 8 uniques carry PD2's codes, `t4m` bands and params; Cartographer-only rows neutralised; `test_map_affixes` updated | properties, magicprefix, magicsuffix, rareprefix, raresuffix, uniqueitems | C2; #2354 stat contract |
 | C5 | Native maps: PD2 map recipes | Replace the 93 Cartographer-shaped rows with PD2's 191 | PD2's rows in PD2's order with PD2R stat ids; the #1400 fortify rule kept; `test_map_recipes` updated | cubemain | C2, C4; op 30 in the runtime |
 | C6 | Native maps: drop original PD2 maps | Switch drops to PD2's maps on the 2.5D branch now: tier pools on `t` codes, the 4 odds-only classes, retire the cut rule | `Map Tier 1-3` list PD2's maps that open natively; `z-maps-cut.txt`, its `pd2_cutmaps` rule and the no-drop lines retired; `test_map_drops` updated | treasureclassex, `merge/item-tables.txt`, `merge/z-maps-cut.txt` | C2; each dropped map opens natively (C3's maps join when C3 lands). Not Cartographer retirement |
 | C7 | Native maps: retire Cartographer data | Remove what only Cartographer reads | `d2rloader/cartographer/*`, `cartoboss` superuniques, `*map2` monstats, Cartographer properties, lvlmaze rows and the `Cartographer Maps`/`Blood` classes gone; Cartographer tests retired | those tables | the epic's gate; the Phase 3 uber lane (uber levels leave the Cartographer arenas) |
 
-C1, C2 and C3 need no stat contract; C2 needs the open contract. C4 and C5 depend on #2354's stat contract. Each PR updates
+Lane C issues own rows, not whole tables, and run in sequence where they share a table: levels C1 then C3, misc C2 then
+C3, properties C4 then C7, treasureclassex C6 then C7. C1, C2 and C3 need no stat contract; C2 needs the open contract. C4 and C5 depend on #2354's stat contract. Each PR updates
 the `docs/deviations.md` rows it resolves (rows 41-43, 54, 59, 60, 136, 162, 177 at `20b0f27b`) and passes `table-diff`.
 
 ## 6. Owner decisions (2026-11-29)
