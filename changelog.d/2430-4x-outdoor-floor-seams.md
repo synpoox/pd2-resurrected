@@ -1,1 +1,3 @@
-The 2.5D 4x upscale redraws outdoor floor tiles that showed seams or spilled alpha.
+#### Maps
+
+- Redraw 4x outdoor floor tiles that showed seams or spilled alpha. (#2430)
