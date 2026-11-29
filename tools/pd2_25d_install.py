@@ -50,15 +50,15 @@ IMAGES = ("hd/env/model/mxl", "hd/env/texture/mxl")   # below files/data: built 
 # Regular tiered PD2 maps built here (#2329): each level's lvlprest File1-File6 DS1s in files/data, its DT1s from the
 # lvltypes row by the preset's Dt1Mask, in that order. Per level type: D2R's biome and its own first level of that type
 # (the stock light the map's is scaled to).
-LEVELS = (171, 173)
-BIOME = {13: "act2_sewer", 25: "act3_sewer"}
-STOCK_LEVEL = {13: 47, 25: 92}
+LEVELS = (171, 173, 197)
+BIOME = {13: "act2_sewer", 15: "act2_palace_cells", 25: "act3_sewer"}
+STOCK_LEVEL = {13: 47, 15: 50, 25: 92}   # 50: D2R's Cellar levels 52-54 follow the day cycle (#2364)
 
 
 def read_table(path: Path) -> list:
     lines = path.read_text(encoding="utf-8-sig").splitlines()
-    head = lines[0].split("	")
-    return [dict(zip(head, ln.split("	"))) for ln in lines[1:] if ln]
+    head = lines[0].split(chr(9))
+    return [dict(zip(head, ln.split(chr(9)))) for ln in lines[1:] if ln]
 
 
 def maps(data: Path) -> list:

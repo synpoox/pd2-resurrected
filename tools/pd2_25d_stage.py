@@ -199,6 +199,38 @@ def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path) -> 
             "problems": problems}
 
 
+FLAT = ("lower", "roof", "rock")   # the flat pieces pd2_25d_light.zfight checks
+LAYER_GAP = 0.03                   # MXL walls_sprite.LAYER_GAP: what its upright pieces get per wall layer
+
+
+def stack_flat(scene: Path) -> int:
+    """Lift each flat piece that sits where a flat piece of its class already sits (two DS1 wall layers holding lower
+    walls in one cell, as Zhar's library does) by LAYER_GAP per piece under it, so a later layer draws on top, as classic
+    draws its layers in order; their coplanar pictures z-fight otherwise. The scene is rewritten only when a piece moved.
+    -> the pieces lifted."""
+    from pd2_25d_light import model_class
+    doc = json.loads(scene.read_text("utf-8-sig"))
+    seen, lifted = {}, 0
+    for e in doc.get("entities", ()):
+        comps = e.get("components", ())
+        model = next((c.get("filename") for c in comps if c.get("type") == "ModelDefinitionComponent"), None)
+        cls = model_class(model.lower()) if model else None
+        if cls not in FLAT:
+            continue
+        p = next((c.get("position") for c in comps if c.get("type") == "TransformDefinitionComponent"), None)
+        if p is None:
+            continue
+        k = (cls, round(p.get("x", 0), 3), round(p.get("y", 0), 3), round(p.get("z", 0), 3))
+        under = seen.get(k, 0)
+        seen[k] = under + 1
+        if under:
+            p["y"] = round(p.get("y", 0) + LAYER_GAP * under, 6)
+            lifted += 1
+    if lifted:
+        scene.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+    return lifted
+
+
 def no_key_specular(out_data: Path, d2r: Path, scene: Path) -> str:
     """Point the scene's classic biome at its own copy of the biome's day visual data file with the global key light's
     specular share at 0 (MXL sprite_scene CLASSIC_LIGHT "spec", written as classic_vis and tinted_biome do). The black ground
@@ -340,6 +372,7 @@ def build(a) -> dict:
     scene = out_data / "hd/env/preset" / (name[:-len(".ds1")] + ".json")
     need(scene, "the scene sprite_scene should have written")
     no_key_specular(out_data, Path(a.d2r), scene)
+    stacked = stack_flat(scene)
     check =audit(out_data, Path(a.d2r), scene, Path(a.lod_base), Path(a.mxl))
     if tex:
         check["problems"] += tex.pop("problems")
@@ -348,7 +381,7 @@ def build(a) -> dict:
         raise StageError("the overlay does not resolve:\n  " + "\n  ".join(check["problems"][:40]))
     s = stats.get(name, next(v for k, v in stats.items() if k != "_all"))
     manifest = {
-        "schema": "pd2r.25d-stage/1", "name": name, "act": a.act, "biome": a.biome, "hidden_cells_not_drawn": hidden, "dt1_order": rels, "inputs": roles,
+        "schema": "pd2r.25d-stage/1", "name": name, "act": a.act, "biome": a.biome, "hidden_cells_not_drawn": hidden, **({"flat_pieces_stacked": stacked} if stacked else {}), "dt1_order": rels, "inputs": roles,
         "tools": {"mxl": _rev(a.mxl)},
         "scene": {k: s.get(k) for k in ("wall_pieces", "distinct_tiles", "floor_cells", "floor_chunks", "entities",
                                          "capped", "base", "biome", "cells_without_floor", "scene_bytes")},
