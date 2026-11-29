@@ -59,7 +59,7 @@ class LodCheckTests(unittest.TestCase):
         self.assertIn(fnv(new), S.lod_entries(merged))
 
 
-LOCAL = ("PD2R_MXL", "PD2R_DHC", "PD2R_S14", "PD2R_D2R_EXTRACT")
+LOCAL = ("PD2R_MXL", "PD2R_S14", "PD2R_D2R_EXTRACT")
 
 
 @unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "set " + ", ".join(LOCAL) + " to the local inputs")
@@ -76,7 +76,7 @@ class DeterministicBuildTests(unittest.TestCase):
             runs = []
             for n in (1, 2):
                 out = Path(tmp) / f"out{n}"
-                argv = ["build", "--mxl", os.environ["PD2R_MXL"], "--dhc", os.environ["PD2R_DHC"],
+                argv = ["build", "--mxl", os.environ["PD2R_MXL"],
                         "--ds1", str(s14 / "extract/pd2maps/data/global/tiles/expansion/map/UberDiabloLvl.ds1"),
                         *[x for r in dt1 for x in ("--dt1", f"{r}={tiles / r}")],
                         "--palette", str(d2r / "data/global/palette/act4/pal.dat"), "--act", "4", "--biome", "act4_fort",
@@ -96,14 +96,14 @@ class DeterministicBuildTests(unittest.TestCase):
 
 class InputTests(unittest.TestCase):
     def args(self, root, **kw):
-        a = dict(mxl=root / "mxl", dhc=root / "dhc", ds1=root / "m.ds1", dt1=["act4/fort/plaza.dt1=" + str(root / "p.dt1")],
+        a = dict(mxl=root / "mxl", ds1=root / "m.ds1", dt1=["act4/fort/plaza.dt1=" + str(root / "p.dt1")],
                  palette=root / "pal.dat", act=4, excel=root / "excel", d2r=root / "d2r", lod_base=root / "lod.bin",
                  name="pd2r25d/x.ds1")
         a.update(kw)
         return argparse.Namespace(**a)
 
     def layout(self, root):
-        files = ["mxl/tools/sprite_scene.py", "dhc/compiler/legacy/ds1.py", "m.ds1", "p.dt1", "pal.dat", "lod.bin",
+        files = ["mxl/tools/sprite_scene.py", "mxl/tools/ds1_remap.py", "m.ds1", "p.dt1", "pal.dat", "lod.bin",
                  "d2r/filelist.txt", "d2r/data/hd/model_lod_desc.bin", "d2r/data/global/excel/objpreset.txt",
                  *[f"excel/{t}" for t in ("Levels.txt", "LvlPrest.txt", "LvlTypes.txt", "MonStats.txt", "MonPreset.txt",
                                           "objects.txt", "LvlMaze.txt")],
@@ -150,26 +150,21 @@ class InputTests(unittest.TestCase):
 
 class HiddenTileTests(unittest.TestCase):
     def test_hidden_cells_are_not_drawn(self):
-        class Wall:
-            def __init__(self, tiles):
-                self.tiles = tiles
+        cells = [0x00a00001, 0x80a00001, 0x80000005, 0x00000005, 0x80000000 | 0x01207001, 0x00107001, 0x80000000, 0]
 
-        class Ir:
-            floors = [[0x80000000 | 0x01207001, 0x00107001]]
-            walls = [Wall([0x00a00001, 0x80a00001])]
+        class Ds1:  # stands in for MXL ds1_remap.Ds1: 2x1 cells, 1 wall layer (+ orientation), 1 floor, shadow, 8 header bytes
+            width, height, walls, floors, layers_at = 2, 1, 1, 1, 8
 
-        class Codec:  # stands in for ds1-hd-compiler's decode/encode
-            @staticmethod
-            def decode(_data):
-                return Ir()
+            def __init__(self, data):
+                self.data = data
 
-            @staticmethod
-            def encode(ir):
-                return json.dumps([ir.floors, [w.tiles for w in ir.walls]]).encode()
+            def cells(self, i):
+                return struct.unpack_from("<2I", self.data, 8 + i * 8)
 
-        data, n = S.drawn_only(b"", Codec)
-        self.assertEqual(n, 2)
-        self.assertEqual(json.loads(data), [[[0, 0x00107001]], [[0x00a00001, 0]]])
+        data, n = S.drawn_only(b"HEADER!!" + struct.pack("<8I", *cells) + b"tail", Ds1)
+        self.assertEqual(n, 2)  # the wall and the floor; the orientation and shadow layers keep their high bit
+        self.assertEqual(data, b"HEADER!!" + struct.pack("<8I", 0x00a00001, 0, 0x80000005, 5, 0, 0x00107001,
+                                                         0x80000000, 0) + b"tail")
 
 
 class KeySpecularTests(unittest.TestCase):

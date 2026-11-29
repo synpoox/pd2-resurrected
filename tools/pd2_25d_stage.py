@@ -1,7 +1,7 @@
 """Stage one PD2 fixed preset as a 1x HD test overlay (#2321, 2.5D phase 1): explicit inputs in, an isolated folder out.
 
     py -3 tools/pd2_25d_stage.py filelist --mxl MXL --game D2R_GAME_DIR --d2r D2R_EXTRACT
-    py -3 tools/pd2_25d_stage.py build --mxl MXL --dhc DHC --ds1 FILE --dt1 REL=FILE [--dt1 ...] --palette FILE
+    py -3 tools/pd2_25d_stage.py build --mxl MXL --ds1 FILE --dt1 REL=FILE [--dt1 ...] --palette FILE
         --act N --biome NAME --name REL --excel PD2_EXCEL --d2r D2R_EXTRACT --lod-base MOD_LOD_DESC --out NEW_DIR
         [--export ATLAS_DIR] [--albedo ATLAS_DIR]
 
@@ -34,7 +34,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.dont_write_bytecode = True  # the MXL and ds1-hd-compiler checkouts stay read-only
+sys.dont_write_bytecode = True  # the MXL checkout stays read-only
 LOD_DESC = "hd/model_lod_desc.bin"
 DONOR = "data/hd/env/model/global/prop/objects/wood/wood_burning06"   # MXL walls_sprite.DONOR, 5 LODs
 SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES",
@@ -65,7 +65,7 @@ def need(p, what: str) -> Path:
 def check_inputs(a) -> dict:
     """Every input exists and fits; -> {role: sha256}. Fails on the first problem with what is missing."""
     need(Path(a.mxl) / "tools" / "sprite_scene.py", "--mxl (an MXL2012-D2R checkout)")
-    need(Path(a.dhc) / "compiler" / "legacy" / "ds1.py", "--dhc (a ds1-hd-compiler checkout)")
+    need(Path(a.mxl) / "tools" / "ds1_remap.py", "--mxl (an MXL2012-D2R checkout)")
     need(a.ds1, "--ds1")
     if not a.dt1:
         raise StageError("--dt1 is missing: name the level type's tile files in Dt1Mask order (REL=FILE)")
@@ -105,14 +105,17 @@ HIDDEN = 1 << 31    # a DS1 floor/wall dword's hidden bit: classic draws nothing
 def drawn_only(data: bytes, ds1) -> tuple:
     """(bytes, cells blanked): the DS1 sprite_scene draws from, every hidden floor and wall dword set to 0 (no tile).
     MXL sprite_scene ignores the hidden bit, so it would paint tiles classic never draws (UberDiabloLvl's void, 0/18/7).
-    The game still gets the real DS1: this copy only feeds the art."""
-    ir = ds1.decode(data)
-    n = 0
-    for layer in list(ir.floors) + [w.tiles for w in ir.walls]:
-        for i, c in enumerate(layer):
+    The game still gets the real DS1: this copy only feeds the art. `ds1` is MXL ds1_remap's Ds1 (layer offsets); every
+    other byte stays as it is."""
+    d = ds1(data)
+    n, out, cells = 0, bytearray(data), d.width * d.height
+    for layer in [2 * j for j in range(d.walls)] + [2 * d.walls + j for j in range(d.floors)]:
+        at = d.layers_at + layer * cells * 4
+        for i, c in enumerate(d.cells(layer)):
             if c & HIDDEN:
-                layer[i], n = 0, n + 1
-    return ds1.encode(ir), n
+                struct.pack_into("<I", out, at + 4 * i, 0)
+                n += 1
+    return bytes(out), n
 
 
 # ---- table rows --------------------------------------------------------------------------------------------------------
@@ -293,8 +296,8 @@ def build(a) -> dict:
     out = Path(a.out)
     if out.exists() and any(out.iterdir()):
         raise StageError(f"--out {out} is not empty; a clean build needs a new folder")
-    sys.path.insert(0, str(Path(a.dhc)))
-    from compiler.legacy import ds1 as dhc_ds1
+    sys.path.insert(0, str(Path(a.mxl) / "tools"))
+    from ds1_remap import Ds1
     name = a.name.replace("\\", "/").lower()
     data = Path(a.ds1).read_bytes()
     out_data = out / "data"
@@ -313,7 +316,7 @@ def build(a) -> dict:
             shutil.copyfile(f, dest)
             rels.append(rel.lower())
         ds1_file = stage / "map.ds1"
-        art, hidden = drawn_only(data, dhc_ds1)
+        art, hidden = drawn_only(data, Ds1)
         ds1_file.write_bytes(art)
         env = {k: v for k, v in os.environ.items() if k not in SCRUB_ENV}
         env.update(MXL2012_EXTRACT=str(stage), MXL_D2R_EXTRACT=str(Path(a.d2r).resolve()), MXL_TMP=str(stage / "tmp"),
@@ -346,7 +349,7 @@ def build(a) -> dict:
     s = stats.get(name, next(v for k, v in stats.items() if k != "_all"))
     manifest = {
         "schema": "pd2r.25d-stage/1", "name": name, "act": a.act, "biome": a.biome, "hidden_cells_not_drawn": hidden, "dt1_order": rels, "inputs": roles,
-        "tools": {"mxl": _rev(a.mxl), "ds1_hd_compiler": _rev(a.dhc)},
+        "tools": {"mxl": _rev(a.mxl)},
         "scene": {k: s.get(k) for k in ("wall_pieces", "distinct_tiles", "floor_cells", "floor_chunks", "entities",
                                          "capped", "base", "biome", "cells_without_floor", "scene_bytes")},
         "audit": {k: v for k, v in check.items() if k != "problems"},
@@ -383,7 +386,7 @@ def main(argv=None) -> int:
     f.add_argument("--game", required=True, help="a D2R game folder (its CASC is read, never written)")
     f.add_argument("--d2r", required=True, help="the D2R extract folder that gets filelist.txt")
     b = sub.add_parser("build")
-    for k in ("mxl", "dhc", "ds1", "palette", "biome", "name", "excel", "d2r", "lod_base", "out"):
+    for k in ("mxl", "ds1", "palette", "biome", "name", "excel", "d2r", "lod_base", "out"):
         b.add_argument("--" + k.replace("_", "-"), required=True)
     b.add_argument("--export", help="also write every 1x atlas here (<name>_atlas.png + .json, MXL's exchange format)")
     b.add_argument("--albedo", help="build from this folder of upscaled <name>_atlas.png + .json (pd2_25d_upscale.py)")
