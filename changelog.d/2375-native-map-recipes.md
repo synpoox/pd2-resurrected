@@ -1,3 +1,3 @@
 #### Maps
 
-- Restore PD2's map cube recipes on the original maps. (#2375)
+- Add PD2's map cube recipes for the original maps (some wait on later map work). (#2375)
