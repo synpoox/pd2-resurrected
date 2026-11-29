@@ -16,14 +16,19 @@
 //   +18 90
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace native_open {
 
 // --- Entry rules, in PD2's order (ProjectDiablo.dll 0x383060; old core-maps map_open.cpp Refusal) ---------------------
 
-enum class Refusal : uint8_t { None, NoMap, NotHell, CharLevel, NoRite, NotHarrogath, AlreadyOpen };
+enum class Refusal : uint8_t { None, NoMap, NotHell, CharLevel, NoRite, NotHarrogath, AlreadyOpen, NoDs1 };
 
 inline constexpr int32_t Hell = 2;
 inline constexpr int32_t MinCharLevel = 80;
@@ -36,8 +41,10 @@ struct Facts {
 	bool riteDone;       // Rite of Passage done in Hell
 	int32_t where;       // the level the player stands in
 	int32_t openings;    // the game's 'MAPS' counter: maps and uber areas opened so far
+	bool ds1Installed = true;  // every preset DS1 of the level is in the mod (PD2R's, not PD2's: phase0-tables, lvlprest)
 };
 
+// PD2's gates, then ours: a level whose DS1 is not installed crashes D2R's portal open, so the map stays (plain install)
 constexpr auto RefusalOf(const Facts& f) noexcept -> Refusal {
 	return f.tier == 0                  ? Refusal::NoMap
 	       : f.difficulty != Hell       ? Refusal::NotHell
@@ -45,7 +52,54 @@ constexpr auto RefusalOf(const Facts& f) noexcept -> Refusal {
 	       : !f.riteDone                ? Refusal::NoRite
 	       : f.where != Harrogath       ? Refusal::NotHarrogath
 	       : f.openings > 0             ? Refusal::AlreadyOpen
+	       : !f.ds1Installed            ? Refusal::NoDs1
 	                                    : Refusal::None;
+}
+
+// The DS1 files (File1..File<Files>, as written) of `level`'s lvlprest row in the table's text; empty when no row names
+// the level or the header lacks the columns.
+inline auto Ds1Files(std::string_view text, int32_t level) -> std::vector<std::string> {
+	const auto cells = [](std::string_view line) {
+		std::vector<std::string_view> out;
+		for (size_t start = 0;;) {
+			const size_t tab = line.find('\t', start);
+			out.push_back(line.substr(start, tab == std::string_view::npos ? std::string_view::npos : tab - start));
+			if (tab == std::string_view::npos) {
+				return out;
+			}
+			start = tab + 1;
+		}
+	};
+	const auto lineAt = [&](size_t& pos) {
+		const size_t end = std::min(text.find('\n', pos), text.size());
+		std::string_view line = text.substr(pos, end - pos);
+		pos = end + 1;
+		return !line.empty() && line.back() == '\r' ? line.substr(0, line.size() - 1) : line;
+	};
+	size_t pos = 0;
+	const std::vector<std::string_view> header = cells(lineAt(pos));
+	const auto column = [&](std::string_view name) {
+		const auto it = std::find(header.begin(), header.end(), name);
+		return it == header.end() ? -1 : static_cast<int>(it - header.begin());
+	};
+	const int levelId = column("LevelId"), files = column("Files"), file1 = column("File1");
+	if (levelId < 0 || files < 0 || file1 < 0) {
+		return {};
+	}
+	const std::string id = std::to_string(level);
+	while (pos < text.size()) {
+		const std::vector<std::string_view> row = cells(lineAt(pos));
+		if (static_cast<int>(row.size()) <= std::max(levelId, files) || row[levelId] != id) {
+			continue;
+		}
+		std::vector<std::string> out;
+		const int count = std::atoi(std::string(row[files]).c_str());
+		for (int i = 0; i < count && file1 + i < static_cast<int>(row.size()) && i < 6; ++i) {
+			out.emplace_back(row[file1 + i]);
+		}
+		return out;
+	}
+	return {};
 }
 
 // --- Tiers of the native map block 171-223 (PD2 s14; docs/research/pd2-native-maps/phase0-tables.md, section 2) ------

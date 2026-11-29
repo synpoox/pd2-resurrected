@@ -5,7 +5,8 @@
 // cube "Red Portal" output with a max of 1 on the shared 'MAPS' key (one map or uber area per game), and the map context
 // in D2R's per-game counters (native_map.h's keys), never per process. A refused map stays in the inventory and the
 // player gets D2R's "can't do that". The old free-spot gate is left out: PD2 places the portal unchecked, and a portal
-// D2R refuses keeps the map through the use-consume patch.
+// D2R refuses keeps the map through the use-consume patch. A level whose preset DS1 is not installed is refused too
+// (phase0-tables.md, lvlprest's plain-install rule): D2R's portal open crashes building it.
 //
 // Ported from Cartographer (d2r-tools plugins/cartographer/src/engine/portal.cpp, MIT, same owner): both item spell
 // dispatchers are hooked at the entries their toolkit signatures find, the use first; the use returns the byte the
@@ -20,12 +21,15 @@
 #include "part_registry.h"
 
 #include "log.h"
+#include "property_ids.h"
 
 #include <D2RLPlugin/mutations.h>
 
 #include <atomic>
 #include <cstdio>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -50,10 +54,64 @@ uint64_t g_consumeRva = 0;
 
 // Status counters (proof for the game check): checks, refusals per gate, opened, D2R refusals, kept items
 std::atomic<uint32_t> g_checks {0}, g_opened {0}, g_failed {0}, g_kept {0};
-std::atomic<uint32_t> g_refused[7] {};  // by Refusal
+std::atomic<uint32_t> g_refused[8] {};  // by Refusal
 constexpr const char* RefusalText[] = {"", "no map level", "not Hell", "character level under 80",
                                        "Rite of Passage not done in Hell", "not in Harrogath",
-                                       "a map or uber area is already open in this game"};
+                                       "a map or uber area is already open in this game", "its DS1 is not installed"};
+
+// Each map level's lvlprest DS1 names (read once at install) and whether they are on disk: 0 not looked yet, 1 yes, 2 no.
+// Every map DS1 is a mod path (pd2r25d/...), never in D2R's storage, so the mod folder is the whole answer. Looked up
+// once per level on its first map use: the files only change with an install, which needs the game closed.
+std::vector<std::string> g_ds1Files[native_open::TierLevels];
+std::atomic<uint8_t> g_ds1State[native_open::TierLevels] {};
+std::vector<std::wstring> g_tileRoots;  // <mod folder>\<mod>.mpq\data\global\tiles\ and <mod folder>\data\global\tiles\
+
+auto Ds1Installed(int32_t level) noexcept -> bool {
+	const int32_t i = level - native_open::FirstTierLevel;
+	if (i < 0 || i >= native_open::TierLevels) {
+		return false;
+	}
+	if (g_ds1State[i] == 0) {
+		bool all = !g_ds1Files[i].empty();  // no lvlprest row: nothing to build the level from
+		for (const std::string& name : g_ds1Files[i]) {
+			bool found = false;
+			for (const std::wstring& root : g_tileRoots) {
+				std::wstring path = root;
+				for (const char c : name) {
+					path += c == '/' ? L'\\' : static_cast<wchar_t>(static_cast<unsigned char>(c));
+				}
+				if (FILE* f = nullptr; _wfopen_s(&f, path.c_str(), L"rb") == 0 && f != nullptr) {
+					fclose(f);
+					found = true;
+					break;
+				}
+			}
+			all = all && found;
+		}
+		g_ds1State[i] = all ? 1 : 2;
+	}
+	return g_ds1State[i] == 1;
+}
+
+// Reads lvlprest.txt from the mod folder (both layouts, as property_ids.h); returns how many map levels name a DS1
+auto LoadDs1Names(const D2RL::PluginContext* context) -> int {
+	std::string text;
+	if (!propids::ReadExcel(context, L"lvlprest.txt", &text)) {
+		return 0;
+	}
+	const std::wstring dir = context->modDirectory;
+	std::wstring mod;
+	for (const char* c = context->activeMod; *c != '\0'; ++c) {
+		mod += static_cast<wchar_t>(static_cast<unsigned char>(*c));
+	}
+	g_tileRoots = {dir + L"\\" + mod + L".mpq\\data\\global\\tiles\\", dir + L"\\data\\global\\tiles\\"};
+	int named = 0;
+	for (int32_t i = 0; i < native_open::TierLevels; ++i) {
+		g_ds1Files[i] = native_open::Ds1Files(text, native_open::FirstTierLevel + i);
+		named += g_ds1Files[i].empty() ? 0 : 1;
+	}
+	return named;
+}
 
 // The item's misc record when its pSpell is the map spell, else null
 auto MapRecord(Game* game, Unit* item) noexcept -> const uint8_t* {
@@ -98,6 +156,7 @@ auto RefusalFor(Game* game, Unit* player, int32_t level) noexcept -> Refusal {
 		.riteDone = RiteDone(player),
 		.where = PlayerLevelId(player),
 		.openings = CounterValue(game, OpenKey),
+		.ds1Installed = Ds1Installed(level),
 	});
 }
 
@@ -201,19 +260,22 @@ void InstallNativeOpenPart(const D2RL::PluginContext* context, char* report, siz
 	const bool check = use && context->InstallInlineHook(d2r::sig::ItemSpellCheck.rva, d2r::rva::ItemSpellCheckEntry,
 	                                                     sizeof(d2r::rva::ItemSpellCheckEntry), SpellCheck,
 	                                                     &g_checkOriginal);
+	const int named = LoadDs1Names(context);
 	g_gated = check;
 	g_keepOnFail = check && PatchUseConsume(context);
-	std::snprintf(report, size, "item spell %d%s, use-consume patch at 0x%llx%s", native_map::MapItemSpell,
-	              check ? "" : use ? " FAILED (check bytes differ)" : " FAILED (use bytes differ)",
-	              static_cast<unsigned long long>(g_consumeRva), g_keepOnFail ? "" : " off (a refused portal uses the map up)");
+	std::snprintf(report, size, "item spell %d%s, use-consume patch at 0x%llx%s, %d map levels name a DS1",
+	              native_map::MapItemSpell, check ? "" : use ? " FAILED (check bytes differ)" : " FAILED (use bytes differ)",
+	              static_cast<unsigned long long>(g_consumeRva), g_keepOnFail ? "" : " off (a refused portal uses the map up)",
+	              named);
 }
 
 void NativeOpenCounters(char* out, size_t size) noexcept {
 	std::snprintf(out, size,
-	              "native map checks %u, refused: no map %u, not Hell %u, level %u, rite %u, town %u, open %u; opened %u, "
-	              "D2R refused %u, kept %u",
+	              "native map checks %u, refused: no map %u, not Hell %u, level %u, rite %u, town %u, open %u, no DS1 %u; "
+	              "opened %u, D2R refused %u, kept %u",
 	              g_checks.load(), g_refused[1].load(), g_refused[2].load(), g_refused[3].load(), g_refused[4].load(),
-	              g_refused[5].load(), g_refused[6].load(), g_opened.load(), g_failed.load(), g_kept.load());
+	              g_refused[5].load(), g_refused[6].load(), g_refused[7].load(), g_opened.load(), g_failed.load(),
+	              g_kept.load());
 }
 
 // Order 6: right after nativemaps (5), which logs the signatures this part reads

@@ -39,6 +39,20 @@ int main() {
 	check("then the town", RefusalOf(f) == Refusal::NotHarrogath);
 	f.where = Harrogath;
 	check("then one map per game", RefusalOf(f) == Refusal::AlreadyOpen);
+	f.ds1Installed = false;
+	check("one map per game before the DS1", RefusalOf(f) == Refusal::AlreadyOpen);
+	f = ok, f.ds1Installed = false;
+	check("missing DS1: refused", RefusalOf(f) == Refusal::NoDs1);
+
+	const char* lvlprest = "Name\tDef\tLevelId\tFiles\tFile1\tFile2\r\n"
+	                       "Stock\t1\t2\t2\tact1/a.ds1\tact1/b.ds1\r\n"
+	                       "Cistern\t1096\t171\t1\tpd2r25d/ruinedcistern.ds1\t0\r\n"
+	                       "Short\t9\t172\r\n";
+	const auto cistern = Ds1Files(lvlprest, 171);
+	check("DS1 of 171", cistern.size() == 1 && cistern[0] == "pd2r25d/ruinedcistern.ds1");
+	check("Files counts the names", Ds1Files(lvlprest, 2).size() == 2);
+	check("no row, short row: none", Ds1Files(lvlprest, 173).empty() && Ds1Files(lvlprest, 172).empty());
+	check("no LevelId column: none", Ds1Files("Name\tFiles\tFile1\nx\t1\ty.ds1\n", 1).empty());
 
 	check("53 native levels", TierLevels == 53);
 	check("171 Ruined Cistern is T2", TierOf(171) == 2);
