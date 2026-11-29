@@ -43,7 +43,7 @@ constexpr uint8_t DropItemAtEntry[] = {0x4c, 0x8b, 0xdc, 0x55, 0x53, 0x56, 0x57,
 
 std::atomic<bool> g_on {false};
 // Status counters (the game check's proof, read on the status command only)
-std::atomic<uint32_t> g_areas {0}, g_groups {0}, g_raised {0};
+std::atomic<uint32_t> g_areas {0}, g_areaSkips {0}, g_groups {0}, g_raised {0};
 std::atomic<int32_t> g_lastLevel {0}, g_denBefore {0}, g_denAfter {0}, g_groupsBefore {0}, g_groupsAfter {0};
 std::atomic<int32_t> g_uMaxBefore {0}, g_uMaxAfter {0};
 std::atomic<uint32_t> g_swapped {0}, g_dropped {0}, g_extraBosses {0}, g_lastBoss {0};
@@ -86,6 +86,13 @@ auto ApplyArea(Game* game, int32_t level, const native_stats::AreaValue* entries
 	uint8_t* r = regions != nullptr && native_map::IsNativeMapLevel(level) ? regions[level] : nullptr;
 	if (r == nullptr) {
 		plog::Warn("native map area: no monster region for level %d", level);
+		return;
+	}
+	uint32_t key = native_area::AreaDoneKey(level);
+	if (int32_t* done = d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
+			reinterpret_cast<uint8_t*>(game) + GameCounters, &key);
+	    done != nullptr && !native_area::FirstArea(*done)) {
+		plog::Info("native map area: level %d already has the area stats this game (%u skipped)", level, ++g_areaSkips);
 		return;
 	}
 	auto& den = *reinterpret_cast<uint32_t*>(r + RegionMonDen);
@@ -210,10 +217,10 @@ void InstallNativeAreaPart(const D2RL::PluginContext* context, char* report, siz
 
 void NativeAreaCounters(char* out, size_t size) noexcept {
 	std::snprintf(out, size,
-	              "native map area: %u levels (last %d: density %d -> %d, unique packs max %d -> %d, groups %d -> %d), %u "
+	              "native map area: %u levels, %u repeats skipped (last %d: density %d -> %d, unique packs max %d -> %d, groups %d -> %d), %u "
 	              "groups added, %u monster levels raised; bosses: %u swapped (last %u), %u dropped, %u extra; drops: %u "
 	              "ethereal, %u corrupted, %u socketed, %u extra, %u from drop stats",
-	              g_areas.load(), g_lastLevel.load(), g_denBefore.load(), g_denAfter.load(), g_uMaxBefore.load(),
+	              g_areas.load(), g_areaSkips.load(), g_lastLevel.load(), g_denBefore.load(), g_denAfter.load(), g_uMaxBefore.load(),
 	              g_uMaxAfter.load(), g_groupsBefore.load(), g_groupsAfter.load(), g_groups.load(), g_raised.load(),
 	              g_swapped.load(), g_lastBoss.load(), g_dropped.load(), g_extraBosses.load(), g_ethereal.load(),
 	              g_corrupted.load(), g_socketed.load(), g_extraDrops.load(), g_statDrops.load());
