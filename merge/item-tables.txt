@@ -1,4 +1,4 @@
-# P3 item tables with no id list (tools/pd2_items.py): merged by key around D2R's rows; and the items that never drop.
+# P3 item tables with no id list (tools/pd2_items.py): merged by key around D2R's rows.
 # merge<tab>table
 merge	weapons
 merge	armor
