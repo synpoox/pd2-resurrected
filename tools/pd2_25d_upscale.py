@@ -322,21 +322,25 @@ def tile_cache(cache: Path, env: dict, run):
         keys = [hashlib.sha256(f"{r.shape}|{model}|{hashlib.sha256(r.tobytes()).hexdigest()}|{env}".encode()).hexdigest()
                 for r in rgbs]
         paths = [cache / "tiles" / k[:2] / (k + ".png") for k in keys]
-        out = []
-        for p in paths:
+        def read(p):
             try:
                 with Image.open(p) as im:
-                    out.append(np.asarray(im.convert("RGB")))
+                    return np.asarray(im.convert("RGB"))
             except (OSError, ValueError):
-                out.append(None)
-        todo = [i for i, o in enumerate(out) if o is None]
-        if todo:
+                return None
+        out, todo = [read(p) for p in paths], []
+        if any(o is None for o in out):
             with gpu_lock(cache):
-                for i, big in zip(todo, run([rgbs[i] for i in todo], model, esrgan)):
+                out = [read(p) if o is None else o for p, o in zip(paths, out)]   # another lane may have drawn them
+                todo = [i for i, o in enumerate(out) if o is None]
+                for i, big in zip(todo, run([rgbs[i] for i in todo], model, esrgan) if todo else []):
                     paths[i].parent.mkdir(parents=True, exist_ok=True)
                     tmp = paths[i].with_suffix(f".{os.getpid()}.tmp")
                     Image.fromarray(big, "RGB").save(tmp, format="PNG")
-                    os.replace(tmp, paths[i])
+                    try:
+                        os.replace(tmp, paths[i])
+                    except PermissionError:      # another lane has the entry open: it is stored already
+                        tmp.unlink(missing_ok=True)
                     out[i] = big
         stats["tiles"] += len(rgbs)
         stats["drawn"] += len(todo)
