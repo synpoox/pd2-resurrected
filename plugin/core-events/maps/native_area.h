@@ -39,7 +39,8 @@ constexpr auto Plus(int32_t v) noexcept -> float {
 
 // A level's monster region takes the map's area stats once per game (#2414): a second map, or Horazon's portal, to a
 // level that already has them would stack density, packs and groups. 'NMA' and the level is the game counter that marks
-// it (native_stats.cpp's lists use 'NM' + m/p/r/M/P/R, native_map.h 'NMLV'/'NMTR'/'NMOW').
+// it (native_stats.cpp's lists use 'NM' + m/p/r/M/P/R, native_map.h 'NMLV'/'NMTR'/'NMOW'). A second, different map
+// on the same level in one game keeps the first map's area stats.
 constexpr auto AreaDoneKey(int32_t level) noexcept -> uint32_t {
 	return 0x4e4d4100u | static_cast<uint32_t>(level & 0xff);
 }
