@@ -89,7 +89,7 @@ class CartographerCatalogueStatsTests(unittest.TestCase):
         for stat, prop, sid in CATALOGUE:
             assert stats[sid]["Stat"] == stat and stats[sid]["*ID"] == str(sid), stat
             assert props[prop]["stat1"] == stat, prop
-            assert stats[sid]["descstrpos"] == "cartographer:" + stat[len("cartographer_"):], stat
+            assert stats[sid]["descstrpos"] == stat, stat  # PD2R's own string, so -NoCartographer starts (#2388)
 
     def test_ids_list_pins_them(self):
         pinned = {}
