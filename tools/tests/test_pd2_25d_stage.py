@@ -241,6 +241,69 @@ class ShipDt1Tests(unittest.TestCase):
             self.assertFalse((out / "global/tiles/act2").exists())
 
 
+class TextureLimitTests(unittest.TestCase):
+    """#2438: no .texture over D2R's TEX_MAX_SIDE; a floor atlas over it is cut into bands without changing a pixel."""
+
+    def test_a_texture_over_the_limit_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, w, h in (("ok", 8192, 8192), ("big", 8192, 16384)):
+                (Path(tmp) / f"{name}.texture").write_bytes(b"<DE(" + struct.pack("<3I", S.FMT_BC3, w, h))
+            got = S.oversized(Path(tmp))
+            self.assertEqual(len(got), 1)
+            self.assertIn("big.texture is 8192 x 16384", got[0])
+
+    def test_each_picture_lies_whole_in_one_band(self):
+        pad, band, height = 4, 100, 260
+        places = {k: (8, 4 + 40 * k) for k in range(6)}   # 32 rows tall + 2 pad: rows 0-40, 40-80, ... 200-240
+        rects = {k: (0, 0, 16, 32) for k in places}
+        starts, of = S.floor_bands(places, rects, height, band, pad)
+        self.assertEqual(starts, [0, 80, 160])            # the picture at rows 80-120 would straddle row 100
+        for k, (x, y) in places.items():
+            y0 = starts[of[k]]
+            self.assertTrue(y0 <= y - pad and y + 32 + pad <= y0 + band <= height)
+
+    def test_a_split_floor_keeps_every_pixel_and_its_uvs(self):
+        import types
+        import numpy as np
+        from PIL import Image
+        scale, W, H = 4, 8, 4096   # 1x atlas 8 x 4096, picture 32 x 16384: two bands of 2048 rows
+        places = {k: (2, 4 + 40 * k) for k in range(H // 40 - 1)}
+        rects = {k: (0, 0, 4, 32) for k in places}
+        px = np.random.default_rng(0).integers(0, 255, (H * scale, W * scale, 4), dtype=np.uint8)
+        wrote, meshes = {}, []
+
+        def write_texture(dest, a, s):
+            wrote[dest.name] = a
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"t")
+        ss = types.SimpleNamespace(
+            ws=types.SimpleNamespace(PAD=4, FLAT_NRM="n", FLAT_ORM="o"), CHUNK=16,
+            FLOOR_ATLAS="data/m/%s_floor_alb.texture", CHUNK_MODEL="data/m/%s/rock_%d_%d.model",
+            albedo_file=lambda albedo, name: Path(albedo), make_atlas=lambda pixels, pal: (px[::scale, ::scale], places, rects),
+            solid_edges=lambda rgba, steps: rgba, texture_pixels=lambda rgba, name, opts: (px, scale),
+            write_texture=write_texture, chunk_mesh=lambda quads, r, uvs: (quads, uvs),
+            chunk_entity=lambda path, cx, cy, i: {"components": [{}, {}]})
+        models = types.SimpleNamespace(write=lambda path, quads, uvs, tex: meshes.append((quads, uvs, tex)))
+        floors = [(k % 16, k // 16 * 16, 0, types.SimpleNamespace(key=k, pixels=None)) for k in places]
+        with tempfile.TemporaryDirectory() as tmp:
+            art = Path(tmp) / "m_floor_atlas.png"
+            Image.new("RGBA", (W * scale, H * scale)).save(art)
+            opts = types.SimpleNamespace(albedo=str(art), export=None)
+            ents, _size = S.split_write_floor(ss, None)(Path(tmp), types.SimpleNamespace(stem="m", palette=None), floors,
+                                                        models, opts, iter(range(10 ** 6)))
+        self.assertEqual(sorted(wrote), ["m_floor0_alb.texture", "m_floor1_alb.texture"])
+        self.assertTrue(all(a.shape[:2] == (S.TEX_MAX_SIDE, W * scale) for a in wrote.values()))
+        self.assertEqual(len({e["name"] for e in ents}), len(ents))
+        for quads, uvs, tex in meshes:
+            band = wrote[tex["alb"].rsplit("/", 1)[-1]]
+            bh, bw = band.shape[:2]
+            for _dx, _dy, _n, k in quads:
+                u0, v0, u1, v1 = uvs[k]
+                x, y = places[k]
+                got = band[round(v0 * bh):round(v1 * bh), round(u0 * bw):round(u1 * bw)]
+                self.assertTrue(np.array_equal(got, px[y * scale:(y + 32) * scale, x * scale:(x + 4) * scale]))
+
+
 class LevelColumnsTests(unittest.TestCase):
     def test_an_act_v_test_row_draws_no_edges(self):
         """PD2 194 Imperial Boss Map (Act V, DrawEdges 1) crashed the warp at D2R+0x21D111 (#2350)."""
