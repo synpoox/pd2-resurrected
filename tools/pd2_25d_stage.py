@@ -3,7 +3,7 @@
     py -3 tools/pd2_25d_stage.py filelist --mxl MXL --game D2R_GAME_DIR --d2r D2R_EXTRACT
     py -3 tools/pd2_25d_stage.py build --mxl MXL --dhc DHC --ds1 FILE --dt1 REL=FILE [--dt1 ...] --palette FILE
         --act N --biome NAME --name REL --excel PD2_EXCEL --d2r D2R_EXTRACT --lod-base MOD_LOD_DESC --out NEW_DIR
-        [--clear-objects]
+        [--clear-objects] [--export ATLAS_DIR] [--albedo ATLAS_DIR]
 
 Nothing here draws or converts. `build` checks every input, stages the layout the MXL2012-D2R tools read (MXL2012_EXTRACT:
 data/global/excel + tiles; MXL_D2R_EXTRACT: a D2R extract with filelist.txt), and runs MXL `sprite_scene.py build --classic`
@@ -11,7 +11,10 @@ into OUT/data. The DS1 goes to OUT/data/global/tiles/<name>; with --clear-object
 ds1-hd-compiler's lossless decode/encode (tile layers unchanged, checked). Then it checks that the scene's models, their LOD
 files, their textures and their model_lod_desc entries resolve, and that the merged model_lod_desc.bin keeps every entry of
 the --lod-base table unchanged (the mod's own files/data/hd/model_lod_desc.bin: the overlay's copy replaces it in game). OUT/manifest.json records every input and output by sha256 (no local paths, no time), so two builds
-of the same inputs give the same manifest. `filelist` writes the filelist.txt that MXL casc_extract.py does not
+of the same inputs give the same manifest. --export writes the atlases in MXL's exchange format (<name>_atlas.png + .json,
+the input of tools/pd2_25d_upscale.py, #2323); --albedo builds from such a folder of whole-multiple (4x) atlases and checks
+that its tables match this build's layout and that every atlas texture is BC3 at the picture's size with the shared
+writer's mip count. Without --albedo the build is the 1x one, unchanged. `filelist` writes the filelist.txt that MXL casc_extract.py does not
 (maps_hd.Inputs.load needs it): every CASC name, lower case, from the game's storage, read only.
 
 The level's table rows live in files/data (levels.txt 170, lvlprest.txt 1095); the outputs never go into Git.
@@ -34,7 +37,11 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # the MXL and ds1-hd-compiler checkouts stay read-only
 LOD_DESC = "hd/model_lod_desc.bin"
 DONOR = "data/hd/env/model/global/prop/objects/wood/wood_burning06"   # MXL walls_sprite.DONOR, 5 LODs
-SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES")
+SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES",
+             "MXL2012_SPRITE_ALBEDO", "MXL_ESRGAN", "MXL_TMP")
+ATLAS_TEX = "hd/env/texture/mxl/wallsprite/%s/%s_alb.texture"   # MXL sprite_scene ATLAS (t/) and FLOOR_ATLAS (m/)
+SET_MIPS = 5                     # MXL walls_sprite.SET_MIPS; sprite_scene.write_texture adds log2(scale)
+FMT_BC3 = 0x3E                   # MXL d2r_texture.FMT_BC3 (sRGB DXT5)
 
 
 class StageError(SystemExit):
@@ -77,6 +84,9 @@ def check_inputs(a) -> dict:
     if "data:data/global/tiles/" + name in names:  # MXL ds1_paths.py: D2R reads a CASC path before the mod's
         raise StageError(f"--name {name} is a D2R CASC path; the game would ignore the staged DS1")
     roles = {"ds1": sha(a.ds1), "palette": sha(pal), "lod_base": sha(need(a.lod_base, "--lod-base"))}
+    for f in sorted(need(a.albedo, "--albedo").iterdir()) if getattr(a, "albedo", None) else ():
+        if f.is_file():
+            roles["albedo:" + f.name] = sha(f)
     for spec in a.dt1:
         rel, sep, f = spec.partition("=")
         if not sep or not rel:
@@ -192,6 +202,39 @@ def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path) -> 
             "problems": problems}
 
 
+def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
+    """With --albedo: every atlas this build made (`export`: its 1x tables) has a picture and the same table in `albedo`,
+    and its texture is BC3 at the picture's size with SET_MIPS + log2(scale) mips. -> {"atlases", "scale", "problems"}."""
+    from PIL import Image
+    problems, scales = [], set()
+    tables = sorted(Path(export).glob("*_atlas.json"))
+    for js in tables:
+        name = js.name[:-len("_atlas.json")]
+        mine, pic = albedo / js.name, albedo / (name + "_atlas.png")
+        if not pic.is_file() or not mine.is_file():
+            problems.append(f"atlas {name} has no picture in --albedo (it would fall back to 1x)")
+            continue
+        table = json.loads(js.read_text("utf-8"))
+        if json.loads(mine.read_text("utf-8")) != table:
+            problems.append(f"atlas {name}: the --albedo table differs from this build's layout (export and upscale again)")
+            continue
+        with Image.open(pic) as im:
+            w, h = im.size
+        scale = w // table["size"][0]
+        scales.add(scale)
+        tex = out_data / (ATLAS_TEX % ("m" if name.endswith("_floor") else "t", name))
+        if not tex.is_file():
+            problems.append(f"atlas {name}: no texture {tex.relative_to(out_data).as_posix()}")
+            continue
+        head = tex.read_bytes()[:16]
+        v, tw, th = struct.unpack_from("<3I", head, 4)
+        mips, want = (v >> 24) & 0xFF, SET_MIPS + scale.bit_length() - 1
+        if head[:4] != b"<DE(" or v & 0xFF != FMT_BC3 or (tw, th) != (w, h) or mips != want:
+            problems.append(f"atlas {name}: texture is format {v & 0xFF}, {tw} x {th}, {mips} mips; "
+                            f"want {FMT_BC3} (BC3), {w} x {h}, {want} mips")
+    return {"atlases": len(tables), "scale": sorted(scales), "problems": problems}
+
+
 def _texture_refs(blob: bytes) -> list:
     """The `data/hd/....texture` paths a .model file names (plain strings in its material block)."""
     out, i = [], blob.find(b"data/hd/")
@@ -238,22 +281,29 @@ def build(a) -> dict:
         art, hidden = drawn_only(data, dhc_ds1)
         ds1_file.write_bytes(art)
         env = {k: v for k, v in os.environ.items() if k not in SCRUB_ENV}
-        env.update(MXL2012_EXTRACT=str(stage), MXL_D2R_EXTRACT=str(Path(a.d2r).resolve()),
+        env.update(MXL2012_EXTRACT=str(stage), MXL_D2R_EXTRACT=str(Path(a.d2r).resolve()), MXL_TMP=str(stage / "tmp"),
                    MXL_D2R_CACHE=str(stage / "cache"), PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0")
         report = stage / "report.json"
+        albedo = Path(a.albedo).resolve() if getattr(a, "albedo", None) else None
+        export = Path(a.export).resolve() if getattr(a, "export", None) else (stage / "export" if albedo else None)
+        extra = (["--export", str(export)] if export else []) + (["--albedo", str(albedo)] if albedo else [])
         cmd = [sys.executable, str(Path(a.mxl) / "tools" / "sprite_scene.py"), "build", str(ds1_file), str(out_data),
                "--dt1", ",".join(rels), "--act", str(a.act), "--classic", "--biome", a.biome, "--name", name,
-               "--lod-base", str(Path(a.lod_base).resolve()), "--report", str(report)]
+               "--lod-base", str(Path(a.lod_base).resolve()), "--report", str(report), *extra]
         r = subprocess.run(cmd, cwd=stage, env=env, capture_output=True, text=True)
         if r.returncode:
             raise StageError("sprite_scene failed:\n" + (r.stdout + r.stderr)[-4000:])
         stats = json.loads(report.read_text("utf-8"))
+        tex = atlas_textures(out_data, albedo, export) if albedo else None
     tiles = out_data / "global/tiles" / name
     tiles.parent.mkdir(parents=True, exist_ok=True)
     tiles.write_bytes(data)
     scene = out_data / "hd/env/preset" / (name[:-len(".ds1")] + ".json")
     need(scene, "the scene sprite_scene should have written")
     check = audit(out_data, Path(a.d2r), scene, Path(a.lod_base), Path(a.mxl))
+    if tex:
+        check["problems"] += tex.pop("problems")
+        check["albedo"] = tex
     if check["problems"]:
         raise StageError("the overlay does not resolve:\n  " + "\n  ".join(check["problems"][:40]))
     s = stats.get(name, next(v for k, v in stats.items() if k != "_all"))
@@ -299,6 +349,8 @@ def main(argv=None) -> int:
     b = sub.add_parser("build")
     for k in ("mxl", "dhc", "ds1", "palette", "biome", "name", "excel", "d2r", "lod_base", "out"):
         b.add_argument("--" + k.replace("_", "-"), required=True)
+    b.add_argument("--export", help="also write every 1x atlas here (<name>_atlas.png + .json, MXL's exchange format)")
+    b.add_argument("--albedo", help="build from this folder of upscaled <name>_atlas.png + .json (pd2_25d_upscale.py)")
     b.add_argument("--act", type=int, required=True)
     b.add_argument("--dt1", action="append", default=[], help="REL=FILE, in Dt1Mask order (repeat)")
     b.add_argument("--clear-objects", action="store_true", help="empty the DS1's object and NPC lists (lossless)")

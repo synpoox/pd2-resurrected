@@ -1,0 +1,237 @@
+"""pd2_25d_upscale (#2323) on synthetic atlases: the cell checks catch seams, alpha loss, halos and missing cells, and the
+cache reuses only entries whose hash checks out. The real 4x pipeline runs only with the local inputs set."""
+import argparse
+import json
+import os
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pd2_25d_stage as S  # noqa: E402
+import pd2_25d_upscale as U  # noqa: E402
+
+FLOOR = (0, 0, 160, 79)     # x, y, w, h in the fixture atlas
+WALL = (170, 4, 40, 60)
+
+
+def fixture():
+    """(1x rgba, table): a seamless floor diamond (its texture repeats on the floor grid) and a wall cell."""
+    small = np.zeros((96, 224, 4), np.uint8)
+    yy, xx = np.mgrid[0:79, 0:160].astype(np.float32) + 0.5
+    u, v = xx / 160 + yy / 80, xx / 160 - yy / 80            # one period per floor-grid step
+    tex = 128 + 40 * np.sin(2 * np.pi * u) + 30 * np.cos(2 * np.pi * v)
+    diamond = np.abs(xx - 80) / 80 + np.abs(yy - 39.5) / 39.5 <= 1
+    small[0:79, 0:160, :3] = np.clip(tex, 0, 255)[..., None].astype(np.uint8)
+    small[0:79, 0:160, 3] = diamond * 255
+    x, y, w, h = WALL
+    wy, wx = np.mgrid[0:h, 0:w]
+    small[y:y + h, x:x + w, :3] = (100 + wx + wy)[..., None].astype(np.uint8)
+    small[y:y + h, x:x + w, 3] = 255
+    table = {"atlas": "fix", "size": [224, 96], "tiles": {
+        "floor": {"atlas_xy": [0, 0], "sprite_rect": [0, 0, 160, 79]},
+        "wall": {"atlas_xy": [x, y], "sprite_rect": [0, 0, w, h]}}}
+    return small, table
+
+
+def up4(small):
+    return np.kron(small, np.ones((4, 4, 1), np.uint8))
+
+
+def region(big, cell):
+    x, y, w, h = cell
+    return big[y * 4:(y + h) * 4, x * 4:(x + w) * 4]
+
+
+class CheckTests(unittest.TestCase):
+    def problems(self, big):
+        small, table = fixture()
+        return U.check_atlas(small, big, table, 4)[0]
+
+    def test_a_faithful_4x_passes(self):
+        small, table = fixture()
+        problems, stats = U.check_atlas(small, up4(small), table, 4)
+        self.assertEqual(problems, [])
+        self.assertEqual(stats["floor_tiles"], 1)
+        self.assertLess(stats["seam_ratio_max"], U.SEAM_MAX)
+
+    def test_each_defect_is_caught(self):
+        small, _ = fixture()
+
+        def missing(b):
+            region(b, WALL)[...] = 0
+
+        def alpha_loss(b):
+            region(b, WALL)[:, :80, 3] = 0
+
+        def spill(b):
+            b[350:370, 100:120, 3] = 255     # between the cells
+
+        def halo(b):
+            r = region(b, WALL)
+            r[:6, :, :3] //= 3
+            r[-6:, :, :3] //= 3
+            r[:, :6, :3] //= 3
+            r[:, -6:, :3] //= 3
+
+        def seam(b):
+            r = region(b, FLOOR)
+            ramp = np.linspace(-30, 30, r.shape[1], dtype=np.float32)[None, :, None]
+            r[..., :3] = np.clip(r[..., :3] + ramp, 0, 255).astype(np.uint8)
+
+        for fn, word in ((missing, "missing cell"), (alpha_loss, "alpha lost"), (spill, "alpha outside"),
+                         (halo, "dark edge halo"), (seam, "seam")):
+            with self.subTest(word):
+                big = up4(small)
+                fn(big)
+                self.assertTrue(any(word in p for p in self.problems(big)), (word, self.problems(big)))
+
+    def test_a_wrong_size_is_refused(self):
+        small, table = fixture()
+        self.assertIn("not 4 x", U.check_atlas(small, up4(small)[:-4], table, 4)[0][0])
+
+
+class CacheTests(unittest.TestCase):
+    def setUp(self):
+        from PIL import Image
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.exp = root / "export"
+        self.exp.mkdir()
+        small, table = fixture()
+        Image.fromarray(small, "RGBA").save(self.exp / "fix_atlas.png")
+        (self.exp / "fix_atlas.json").write_text(json.dumps(table), encoding="utf-8")
+        self.root, self.calls = root, 0
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_once(self, out):
+        def fake(png, _table):
+            self.calls += 1
+            return up4(U.load(png))
+        a = argparse.Namespace(export=self.exp, out=self.root / out, cache=self.root / "cache", mxl=None, esrgan=None)
+        return U.atlas(a, upscale=fake)
+
+    def test_warm_reuse_is_hash_checked(self):
+        cold = self.run_once("a")
+        self.assertEqual(self.calls, 1)
+        warm = self.run_once("b")
+        self.assertEqual(self.calls, 1)
+        self.assertEqual(cold, warm)
+        self.assertEqual((self.root / "a/fix_atlas.png").read_bytes(), (self.root / "b/fix_atlas.png").read_bytes())
+        self.assertEqual((self.root / "a/fix_atlas.json").read_bytes(), (self.exp / "fix_atlas.json").read_bytes())
+        obj = next((self.root / "cache/objects").glob("*.png"))
+        obj.write_bytes(obj.read_bytes()[:-8] + b"tampered")
+        self.assertEqual(self.run_once("c"), cold)
+        self.assertEqual(self.calls, 2)
+
+    def test_a_used_out_folder_is_refused(self):
+        self.run_once("a")
+        with self.assertRaisesRegex(SystemExit, "not empty"):
+            self.run_once("a")
+
+    def test_unpinned_files_are_refused(self):
+        exe = self.root / "esr" / "realesrgan-ncnn-vulkan.exe"
+        for rel in U.PINS:
+            (exe.parent / rel).parent.mkdir(parents=True, exist_ok=True)
+            (exe.parent / rel).write_bytes(b"x")
+        with self.assertRaisesRegex(SystemExit, "not the pinned build"):
+            U.check_pins(exe)
+        (exe.parent / "models/realesrgan-x4plus.bin").unlink()
+        with self.assertRaisesRegex(SystemExit, "pinned file missing"):
+            U.check_pins(exe)
+
+
+class AtlasTextureTests(unittest.TestCase):
+    """pd2_25d_stage.atlas_textures: a --albedo build's atlas textures are BC3, at the picture's size, with the mips."""
+
+    def layout(self, root, fmt=S.FMT_BC3, mips=S.SET_MIPS + 2, table=None):
+        from PIL import Image
+        for d in ("export", "albedo", "out"):
+            (root / d).mkdir(exist_ok=True)
+        t = {"atlas": "x_floor", "size": [8, 4], "tiles": {}}
+        (root / "export/x_floor_atlas.json").write_text(json.dumps(t))
+        (root / "albedo/x_floor_atlas.json").write_text(json.dumps(table or t))
+        Image.new("RGBA", (32, 16)).save(root / "albedo/x_floor_atlas.png")
+        tex = root / "out" / (S.ATLAS_TEX % ("m", "x_floor"))
+        tex.parent.mkdir(parents=True, exist_ok=True)
+        tex.write_bytes(b"<DE(" + struct.pack("<3I", fmt | 2 << 16 | mips << 24, 32, 16))
+
+    def check(self, **kw):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.layout(root, **kw)
+            return S.atlas_textures(root / "out", root / "albedo", root / "export")
+
+    def test_a_4x_bc3_texture_passes(self):
+        r = self.check()
+        self.assertEqual((r["problems"], r["scale"]), ([], [4]))
+
+    def test_wrong_format_mips_or_layout_are_reported(self):
+        self.assertIn("want 62", self.check(fmt=0x3D)["problems"][0])
+        self.assertIn("7 mips", self.check(mips=5)["problems"][0])
+        self.assertIn("layout", self.check(table={"atlas": "x_floor", "size": [8, 8], "tiles": {}})["problems"][0])
+
+    def test_an_atlas_without_a_picture_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.layout(root)
+            (root / "albedo/x_floor_atlas.png").unlink()
+            self.assertIn("fall back to 1x", S.atlas_textures(root / "out", root / "albedo", root / "export")["problems"][0])
+
+
+LOCAL = ("PD2R_MXL", "PD2R_DHC", "PD2R_S14", "PD2R_D2R_EXTRACT", "PD2R_ESRGAN")
+
+
+@unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "set " + ", ".join(LOCAL) + " to the local inputs")
+class DeterministicUpscaleTests(unittest.TestCase):
+    """PD2R_ESRGAN: the pinned realesrgan-ncnn-vulkan.exe. Two cold 4x builds (fresh caches) match file for file, and a
+    warm run from the first cache gives the same atlases without upscaling."""
+
+    def build(self, out, extra):
+        s14, d2r = Path(os.environ["PD2R_S14"]), Path(os.environ["PD2R_D2R_EXTRACT"])
+        dt1 = [f"act4/{p}.dt1" for p in ("fort/plaza", "fort/interior", "fort/exterior", "fort/foregate", "mesa/floor",
+                                          "mesa/inv_wall", "mesa/stairs")]
+        repo = Path(__file__).resolve().parents[2]
+        argv = ["build", "--mxl", os.environ["PD2R_MXL"], "--dhc", os.environ["PD2R_DHC"],
+                "--ds1", str(s14 / "extract/pd2maps/data/global/tiles/expansion/map/UberDiabloLvl.ds1"),
+                *[x for r in dt1 for x in ("--dt1", f"{r}={d2r / 'data/global/tiles' / r}")],
+                "--palette", str(d2r / "data/global/palette/act4/pal.dat"), "--act", "4", "--biome", "act4_fort",
+                "--name", "pd2r25d/expansion/map/uberdiablolvl.ds1", "--excel", str(s14 / "data/global/excel"),
+                "--d2r", str(d2r), "--lod-base", str(repo / "files/data/hd/model_lod_desc.bin"), "--clear-objects",
+                "--out", str(out), *extra]
+        self.assertEqual(S.main(argv), 0)
+
+    def upscale(self, exp, cache, out):
+        U.atlas(argparse.Namespace(mxl=os.environ["PD2R_MXL"], esrgan=os.environ["PD2R_ESRGAN"], export=exp,
+                                   cache=cache, out=out))
+
+    def test_two_cold_4x_builds_match_and_the_warm_cache_agrees(self):
+        def files(d):
+            return {p.relative_to(d).as_posix(): S.sha(p) for p in sorted(Path(d).rglob("*")) if p.is_file()}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            self.build(t / "1x", ["--export", str(t / "export")])
+            runs = []
+            for n in (1, 2):
+                self.upscale(t / "export", t / f"cache{n}", t / f"up{n}")
+                self.build(t / f"4x{n}", ["--albedo", str(t / f"up{n}")])
+                runs.append((files(t / f"up{n}"), files(t / f"4x{n}")))
+            self.assertEqual(runs[0], runs[1])
+            self.upscale(t / "export", t / "cache1", t / "warm")
+            self.assertEqual(files(t / "warm"), runs[0][0])
+            manifest = json.loads((t / "4x1/manifest.json").read_text("utf-8"))
+            self.assertEqual(manifest["audit"]["albedo"], {"atlases": 3, "scale": [4]})
+            one = json.loads((t / "1x/manifest.json").read_text("utf-8"))["outputs"]
+            changed = sorted(k for k, v in manifest["outputs"].items() if one.get(k) != v)
+            self.assertTrue(changed and all(k.endswith("_alb.texture") for k in changed), changed)
+
+
+if __name__ == "__main__":
+    unittest.main()
