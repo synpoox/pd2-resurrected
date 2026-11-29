@@ -39,6 +39,7 @@
 
 #include "map_stack.h"
 #include "maps/native_map.h"
+#include "maps/native_unique.h"
 
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
@@ -733,7 +734,7 @@ auto OnRoomPopulate(Game* game, void* room) noexcept -> void {
 	const Tiered* tier = Tier(level);
 	BeforeRoom(game, room, level, tier);
 	DcloneRoom(game, room, level);
-	if (RathmaRoom(game, room, level)) {
+	if (RathmaRoom(game, room, level) || native_unique::WarlordArenaRoom(game, room, level)) {
 		return;  // PD2 0x1036fef0: an arena room spawns none of its own monsters
 	}
 	g_populateOriginal(game, room);
@@ -753,7 +754,9 @@ auto __cdecl ServiceBefore(void* game, void* room, int32_t level, void*) noexcep
 	const Tiered* tier = Tier(level);
 	BeforeRoom(static_cast<Game*>(game), room, level, tier);
 	DcloneRoom(static_cast<Game*>(game), room, level);
-	return RathmaRoom(static_cast<Game*>(game), room, level) ? carto::RoomPopulateSkipNative : 0;  // PD2 0x1036fef0
+	return RathmaRoom(static_cast<Game*>(game), room, level) || native_unique::WarlordArenaRoom(static_cast<Game*>(game), room, level)
+	           ? carto::RoomPopulateSkipNative
+	           : 0;  // PD2 0x1036fef0
 }
 
 auto __cdecl ServiceAfter(void* game, void*, int32_t level, bool, void*) noexcept -> void {

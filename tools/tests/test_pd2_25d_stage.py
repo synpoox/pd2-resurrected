@@ -196,6 +196,39 @@ class KeySpecularTests(unittest.TestCase):
             self.assertEqual(b["dependencies"]["json"], [{"path": rel}])
 
 
+class StackFlatTests(unittest.TestCase):
+    """#2364: two wall layers' lower walls in one cell z-fight; the later one is lifted, so verify's zfight finds none."""
+
+    @staticmethod
+    def piece(name, model, x, z, y=0.0):
+        return {"name": name, "components": [{"type": "TransformDefinitionComponent", "position": {"x": x, "y": y, "z": z}},
+                                             {"type": "ModelDefinitionComponent", "filename": model}]}
+
+    def test_a_zfight_pair_is_stacked_and_a_clean_scene_is_left_alone(self):
+        import pd2_25d_light as L
+        lower = "data/hd/env/model/mxl/wallsprite/t/x-a2/lower_%d_0_1.model"
+        wall = "data/hd/env/model/mxl/wallsprite/t/x-a2/wall_1_0_1.model"
+        doc = {"entities": [self.piece("mxt_17_9_0", lower % 17, 170.0, 90.0), self.piece("mxt_17_9_1", lower % 16, 170.0, 90.0),
+                            self.piece("mxt_1_1_0", wall, 10.0, 10.0), self.piece("mxt_1_1_1", wall, 10.0, 10.0),
+                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0)]}
+        def classes(d):
+            return {c["filename"].lower(): L.model_class(c["filename"].lower()) for e in d["entities"]
+                    for c in e["components"] if c.get("filename")}
+        self.assertEqual(L.zfight(doc["entities"], classes(doc)), [("mxt_17_9_0", "mxt_17_9_1")])
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = Path(tmp) / "scene.json"
+            scene.write_text(json.dumps(doc), encoding="utf-8")
+            self.assertEqual(S.stack_flat(scene), 1)
+            got = json.loads(scene.read_text("utf-8"))
+            self.assertEqual(L.zfight(got["entities"], classes(got)), [])
+            ys = [e["components"][0]["position"]["y"] for e in got["entities"]]
+            self.assertEqual(ys, [0.0, S.LAYER_GAP, 0.0, 0.0, 0.0])   # only the later lower wall moves
+            clean = json.dumps({"entities": doc["entities"][2:]})
+            scene.write_text(clean, encoding="utf-8")
+            self.assertEqual(S.stack_flat(scene), 0)
+            self.assertEqual(scene.read_text("utf-8"), clean)   # untouched, byte for byte
+
+
 class ShipDt1Tests(unittest.TestCase):
     def test_only_mod_prefixed_tile_files_are_shipped(self):
         with tempfile.TemporaryDirectory() as tmp:
