@@ -47,7 +47,7 @@ and `docs/research/pd2-original-maps-25d/`.
 | Release packaging | `release.toml` `companions = true`, release rehearsal and `test_release_rehearsal.py` | Unchanged until B8; then Cartographer is not listed |
 | Map catalogue | `d2rloader/cartographer/maps.txt`, `slots.txt`, `bosses.txt`, `cartographer.txt` | PD2's own `levels`/`lvlprest`/`misc` rows (Lane A tables) and the runtime's gates; the files stay until B8 |
 | Stat routes | `d2rloader/cartographer/statroutes.txt` (13 mod stats, splash, `fixed_layout`) | The runtime's route table (section 3) |
-| Arenas | `arenas.txt`, `arenaspots.txt`; levels 145-151 built by Cartographer; `cartographer.arena.v1` read by `arena_spots.cpp`, `uber_entry.cpp`, `dclone_ai.cpp`, `lucion.cpp`, `royal_fire.cpp`, `monster_kits.cpp`, `placements/{dclone,lucion,rathma,bitterdepths}.cpp` | PD2's original arena DS1 levels on the 2.5D route (170 Dclone works: closeout row 10), spots moved into `plugin/placements/`. This is Lane C, not runtime; it blocks B8 |
+| Arenas | `arenas.txt`, `arenaspots.txt`; levels 145-151 built by Cartographer; `cartographer.arena.v1` read by `arena_spots.cpp`, `uber_entry.cpp`, `dclone_ai.cpp`, `lucion.cpp`, `royal_fire.cpp`, `monster_kits.cpp`, `placements/{dclone,lucion,rathma,bitterdepths}.cpp` | PD2's original arena DS1 levels on the 2.5D route (170 Dclone works: closeout row 10), spots moved into `plugin/placements/`. Owner: the uber arenas stay on Cartographer until a Phase 3 uber lane; it blocks B8 |
 | Secondary map | `horazon.cpp` uses `cartographer.open-extra.v1` | B4: native red portal (old `event_portals.cpp`) plus `ApplyMapArea` |
 | Room populate | `map_events.cpp` subscribes to `cartographer.room-populate.v1` when present, else hooks RoomPopulate | Keep both paths; without Cartographer the existing own-hook path runs |
 | Event link | `plugin/common/event_link.h`, `docs/features/event-link.md`, `plugin/tests/event_link_check.cpp`, `CARTOGRAPHER_SRC` in `plugin/CMakeLists.txt` | Keep the Catalyst marker contract (stat 553, layer 1); the runtime reads it itself. The check's Cartographer half goes in B8 |
@@ -91,7 +91,7 @@ same owner, with its notice). Keep = today's PD2R code.
 | Visual fixes | None | `map_lighting`, `lut_grade`, `arcane_void`, `tomb_growers`, `automap_reset` | Cartographer | **Not carried**, except `automap_reset` if B6 sees a stale automap | They fix generated slot levels; native lighting is #2324 |
 | `open-extra` | n/a | Service for a second map from an open one | Horazon only | **Replaced** by the Horazon row | One consumer |
 | `fixed_layout` | n/a | #594 seam (not in any release) | Trial rows, stat 653, level 171 | **Superseded** | Every native map is a fixed layout; the upstream seam is parked: d2r-tools #593 closed as not planned (Q5) |
-| Arenas 145-151 | n/a (PD2 had its own levels) | Stamped arena levels and spots | `arena_spots.cpp`, placements | **Lane C** (2.5D originals) | Not runtime; blocks the retire lane |
+| Arenas 145-151 | n/a (PD2 had its own levels) | Stamped arena levels and spots | `arena_spots.cpp`, placements | **Stay on Cartographer** until the Phase 3 uber lane | Owner decision; blocks the retire lane |
 | Uber keys, portal operate 60, boss-room keep | `map_open.cpp` shared spell 16 with maps | n/a | Spell 19 slot 0 (`uber_entry.cpp`), operate 60 (`map_open.cpp`) | **Keep** | Already moved off spell 16; no conflict |
 
 ## 3. Contracts for the lanes
@@ -149,8 +149,9 @@ Today's owners first; a native part never adds a second hook on a taken site, it
 
 | Table | Taken | Native block |
 |---|---|---|
-| `levels` | 1-169 (Cartographer slots 138-144 and 152-169, arenas 145-151); 170 Dclone fort (PD2 137); 171 Ruined Cistern (PD2 174); 172 Black Abyss and 173 Djinns Domain Boss (the #2330 overlay ids) | **174 up, at most 64 rows (174-237)**: the other PD2 map and uber levels in PD2 order (PvP 157/159/166 and Guilds 202-206 left out; 62 rows, as 172 and 173 stay, Q3). Hard cap 255: `SetPortalDest` takes the level as a byte (`movzx edi, dl`) |
-| `lvlprest` Def | ...1094; 1095 UberDiabloLvl; 1096 Ruined Cistern | **1097 up, at most 73 rows**: PD2's 1092-1165 in order, minus 1128 (placed) and the PvP, Guild and `Unused` rows |
+| `levels` | 1-169 (Cartographer slots 138-144 and 152-169, arenas 145-151); 170 Dclone fort (PD2 137). Committed levels end at 171 (#2355, PR #2358); 172 and 173 were overlay-only | **171** Ruined Cistern (PD2 174); **172-223** the other 52 PD2 map levels in PD2 Id order; **224 up** the ubers, later. Hard cap 255: `SetPortalDest` takes the level as a byte (`movzx edi, dl`) |
+| `lvlprest` Def | ...1094; 1095 UberDiabloLvl; 1096 Ruined Cistern | **1097-1148**, the 52 map levels' presets in the same order |
+| `lvlwarp` | ...89 | **90-95** |
 | `itemstatcost` | 0-653 | **654 and up**, only if a lane needs a stat (none planned) |
 | `states` | 0-290 | **291 and up**, only if needed (none planned) |
 | Game counter keys | `MAPS`, `MAPX` (Cartographer), core-events' keys | `MAPS` shared (one map per game); new keys spell `NM` + two letters, listed in `native_map.h` |
@@ -173,7 +174,7 @@ Lane A writes the rows straight into `files/data` (ADR 0007) and appends only.
 
 ## 4. Lane B issues
 
-Lane A (tables: un-cut PD2's map rows) and Lane C (2.5D arenas and art) are outside this note. Lane cap 2.
+Lane A (tables: un-cut PD2's map rows) and Lane C (2.5D art) are outside this note. Lane cap 2.
 
 | # | Title | Goal | Done when | Owns | Blocked by | Order |
 |---|---|---|---|---|---|---|
@@ -182,10 +183,10 @@ Lane A (tables: un-cut PD2's map rows) and Lane C (2.5D arenas and art) are outs
 | B2 | Monster and player map stats | Recover `Routes`; monster stats in `OnSpawnCore`; player stats on the extracted `PlayerTick` part; list helpers; the Cartographer-stat translation | Unit test of the route table; in game a rare map's monster and player stats apply (log counter) and drop on leaving | `maps/native_stats.*`, the map step in `map_open.cpp` `OnSpawnCore` | B1 | Parallel with B4 |
 | B4 | Map events and the Horazon portal on native levels | Re-key `Tier()`/`IsMapLevel`/`MapTier` to the native block and PD2's tier sets; Horazon's native portal to a tier map (no area stats: B3 adds them) | A forced event spawns in 171; Horazon's portal opens a map of its tier or the next | `map_events.cpp`, `horazon.cpp`, `maps/gheed_store.cpp` | B1; #2356 fixed first | Parallel with B2 |
 | B3 | Area stats, map bosses, map drops, Horazon area stats | `ApplyArea` (and `ApplyMapArea` on Horazon's portal level), area level hook, boss swap and slot 5 extra boss in `OnPresetSpawn`, map death drops, drop flags off `ItemSpawn` | Signature found; density and extra groups change the counts; the Cistern boss is the Hydra; drop stats drop; Horazon's map carries the area stats | `maps/native_area.*`, `map_open.cpp` `OnPresetSpawn` map step, `key_drops.cpp` map steps, the `ApplyMapArea` call in `horazon.cpp` | B2 (shared route table), B4 (Horazon portal) | Serial after B2 and B4 |
-| B5 | Unique maps and their bosses | Recover `unique_maps.cpp`, `zhar.cpp`, `map_boss_ai.cpp` (merged with `megademon_ai.cpp`) | One unique map (not 171 Imperial Boss: #2350) runs its boss death rule | `maps/native_unique.*`, `maps/megademon_ai.cpp` | B3; Lane A unique rows; Lane C layout | Parallel with B7 |
+| B5 | Unique maps and their bosses | Recover `unique_maps.cpp`, `zhar.cpp`, `map_boss_ai.cpp` (merged with `megademon_ai.cpp`) | One unique map (not Imperial Boss: #2350) runs its boss death rule | `maps/native_unique.*`, `maps/megademon_ai.cpp` | B3; Lane A unique rows; Lane C layout | Parallel with B7 |
 | B7 | Cartographer map items open on original PD2 maps | Every m01-m25 gets a PD2 map's `len`; rework the ones with no distinct PD2 match; saved stats translate | A save with m01-m25 items loads with Cartographer unloaded, and each one opens its PD2 map | `maps/native_stats.*` translation, misc m01-m25 rows (with Lane A) | B2 | Parallel with B5 |
 | B6 | Lifecycle, cleanup and TCP/IP gate | Open, re-entry, leave, new game, second game on the host, client entry; automap check | The epic's gate list passes on one map with Cartographer unloaded | tests and docs only (fixes go back to the owning lane) | B3, B4 | Serial |
-| B8 | Retire Cartographer | Remove the pin, install flag, headers, Cartographer-only tests and docs | Clean install with no `cartographer.dll`; every retained encounter passes | `companions/manifest.json`, `install.ps1`, `plugin/common/cartographer_*`, tests, docs | B6, B5, B7, Lane C arenas | **Serial, last** |
+| B8 | Retire Cartographer | Remove the pin, install flag, headers, Cartographer-only tests and docs | Clean install with no `cartographer.dll`; every retained encounter passes | `companions/manifest.json`, `install.ps1`, `plugin/common/cartographer_*`, tests, docs | B6, B5, B7, the Phase 3 uber lane (arenas) | **Serial, last** |
 
 Shared checkpoints: `native_map.h` and `test_hook_owners.py` change only in B0 (or by a checkpoint PR); `map_events.cpp`
 only in B4; `map_open.cpp` (`OnSpawnCore`, `OnPresetSpawn`) only in B2 and then B3; the route table only in B2 and then B3.
@@ -195,7 +196,10 @@ only in B4; `map_open.cpp` (`OnSpawnCore`, `OnPresetSpawn`) only in B2 and then 
 - **Q1.** Every m01-m25 maps natively to an original PD2 map. One with no PD2 match is reworked so it has one (B7).
   The stat translation stays only for stats already on saved items.
 - **Q2.** Drops switch to PD2's original maps on `pd2-original-maps-25d-test` now (Lane A).
-- **Q3.** Levels 172 and 173 stay Black Abyss and Djinns Domain Boss. Imperial Boss (on 171 in the #2330 overlay)
-  moves into the 174 block.
 - **Q4.** No map panel.
+- **Tiers:** PD2 s14 tiers. No map rolls magic naturally (core-rules' `cmap` rule extends to PD2's map types). The
+  t3m -> t2m -> t1m parent chain is restored (Lane A).
+- **PD2-only level types:** the 16 map levels on PD2-only level types (LevelType above 35) wait for a later engine
+  lane; B1-B7 use only levels on stock level types.
+- **Uber arenas** stay on Cartographer until a Phase 3 uber lane, so B8 waits on that lane too.
 - **Q5.** `fixed_layout` is parked: d2r-tools #593 is closed as not planned.
