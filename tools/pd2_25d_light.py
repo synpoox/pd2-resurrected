@@ -101,8 +101,10 @@ def lamps_of(ds, mod_excel: Path, d2r_excel: Path) -> list:
 
 def add_lamps(scene: dict, lamps: list) -> list:
     """Append one MXL point light per lamp to `scene` (ids past the scene's own); -> the entities added."""
+    import itertools
     import sprite_scene as ss
-    ids = ss.count_ids(scene)
+    # past every id in the scene: MXL count_ids leaves its own mxt_/mxc_ ids out of the used set, so it would repeat them
+    ids = itertools.count(max([ss.ID_BASE - 1] + [int(e["id"]) for e in scene.get("entities", ()) if "id" in e]) + 1)
     ents = [ss.point_entity(x, y, n, next(ids), r, rgb) for n, (x, y, r, rgb) in enumerate(lamps)]
     if any(c.get("type") == "PointLightDefinitionComponent" for e in scene.get("entities", ()) for c in e.get("components", ())):
         raise LightError("the scene already has point lights; light a fresh stage build")
@@ -235,6 +237,15 @@ def zfight(entities: list, classes: dict) -> list:
     return out
 
 
+def duplicate_ids(scene: dict) -> list:
+    """Entity ids that more than one entity of the scene carries."""
+    seen, out = set(), set()
+    for e in scene.get("entities", ()):
+        i = e.get("id")
+        (out if i in seen else seen).add(i)
+    return sorted(out)
+
+
 def verify(a) -> dict:
     mxl_path(a.mxl)
     import d2r_model as dm
@@ -272,6 +283,7 @@ def verify(a) -> dict:
         checked += 1
     if fade["with"].get("lower") or fade["with"].get("rock"):
         problems.append("a lower wall or floor piece fades in front of the player (classic fades upright walls and roofs only)")
+    problems += [f"entity id used twice: {i}" for i in duplicate_ids(scene)]
     pairs = zfight(scene.get("entities", ()), models)
     problems += [f"z-fight: {x} and {y}" for x, y in pairs]
     biome = json.loads((data / "hd/env/biome" / (Path(scene["biomeFilename"]).stem + ".json")).read_text("utf-8-sig"))

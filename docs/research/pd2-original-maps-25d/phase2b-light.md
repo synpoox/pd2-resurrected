@@ -77,6 +77,8 @@ Shadows: none of the three has a shadow cell. D2R `expansion/town/townwest.ds1` 
 - **Black voids:** each biome's terrain layers use MXL's black ground textures. Cells without a floor show black.
 - **Normals:** every vertex normal is unit length and points up (MXL `--light up`). No face turns away from the camera.
   All flat pieces face straight up.
+- **Entity ids:** unique. Lamp ids start past the scene's highest id, because MXL `count_ids` leaves its own `mxt_`/`mxc_`
+  ids out of the used set, and reusing it gave duplicates (review of 7b59ddda).
 - **Z-fighting:** no two flat pieces (lower wall, roof, floor chunk) share a position. Upright layers are offset as above.
 - **Cliff (#2322 r1 to r2):** the missing cliff in r1 came from the hidden void painted over it. The r2 check shows the cliff at
   the SW edge and the south tip. Flat paint is enough at 1x.

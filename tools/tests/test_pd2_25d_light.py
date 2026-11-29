@@ -93,6 +93,10 @@ class ZFightTests(unittest.TestCase):
                 ent("s", "w.model", 10), ent("t", "w.model", 10)]
         self.assertEqual(L.zfight(ents, classes), [("p", "q")])
 
+    def test_duplicate_ids_are_found(self):
+        self.assertEqual(L.duplicate_ids({"entities": [{"id": 1}, {"id": 2}, {"id": 1}]}), [1])
+        self.assertEqual(L.duplicate_ids({"entities": [{"id": 1}, {"id": 2}]}), [])
+
 
 @unittest.skipUnless(os.environ.get("PD2R_MXL"), "set PD2R_MXL to an MXL2012-D2R checkout")
 class MxlLightTests(unittest.TestCase):
@@ -108,9 +112,14 @@ class MxlLightTests(unittest.TestCase):
         self.assertEqual((lit["player"], lit["reach"], lit["attenuation"], lit["ibl"]), (3500.0, 4.5, 5.5, 0.0))
 
     def test_lamps_become_point_lights_once(self):
-        scene = {"entities": [ent("mxc_0_0", "data/hd/env/model/mxl/wallsprite/m/m/rock_0_0.model", 0)]}
+        import sprite_scene as ss
+        chunk = dict(ent("mxc_0_0", "data/hd/env/model/mxl/wallsprite/m/m/rock_0_0.model", 0), id=ss.ID_BASE)
+        wall = dict(ent("mxt_0_0_0", "data/hd/env/model/mxl/wallsprite/t/g/wall_1_0_0.model", 0), id=ss.ID_BASE + 1)
+        scene = {"entities": [chunk, wall]}
         added = L.add_lamps(scene, [(55, 33, 17, (255, 255, 255)), (22, 7, 6, (255, 100, 100))])
-        self.assertEqual(len(scene["entities"]), 3)          # the floor chunk stays
+        self.assertEqual(len(scene["entities"]), 4)          # the stage's own pieces stay
+        self.assertEqual(L.duplicate_ids(scene), [])          # lamp ids start past the mxt_/mxc_ ids
+        self.assertEqual([e["id"] for e in added], [ss.ID_BASE + 2, ss.ID_BASE + 3])
         light = next(c for c in added[1]["components"] if c["type"] == "PointLightDefinitionComponent")
         self.assertEqual(light["color"]["x"], 1.0)
         self.assertLess(light["color"]["y"], 0.2)             # (100 / 255) ** 2.2 in linear
