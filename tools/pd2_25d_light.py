@@ -106,16 +106,44 @@ PLAYER_KEYS = (("player", "playerUnitLightPower"), ("reach", "playerUnitLightDis
                ("attenuation", "playerUnitLightAttenuation"))
 
 
+# D2R's own act4_fort day key light (power 25) at its level 103 ambient (140 white): #2324's accepted look. A level whose
+# stock day file has no key light (act2_sewer under 171) takes this scale for its own row instead of 0 (#2397)
+REF_KEY = (25.0, (140, 255, 255, 255))
+MIN_SHARE = 0.25   # a key light under this share of REF_KEY's scale for its row fails the build (#2397)
+
+
+def linear_top(ambient) -> float:
+    """The brightest linear channel of a levels.txt ambient (Intensity, Red, Green, Blue), as MXL classic_light reads it."""
+    i, *rgb = ambient
+    return max((i / 255.0 * c / 255.0) ** 2.2 for c in rgb)
+
+
+def row_key(ambient) -> float:
+    """The key light power REF_KEY's stock lit dungeon gives a level of this ambient."""
+    return REF_KEY[0] * linear_top(ambient) / linear_top(REF_KEY[1])
+
+
+def check_key(level, power: float, ambient) -> None:
+    """Fail when a level's key light is 0 or far under its own row's brightness (a near-black level, #2397)."""
+    floor = MIN_SHARE * row_key(ambient)
+    if not power > 0 or power < floor:
+        raise LightError(f"level {level}: key light {power} is under {floor:.4f} for its row's ambient {tuple(ambient)}")
+
+
 def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
     """A CLASSIC_LIGHT entry (MXL's per-map override) that scales the light of D2R's own level on this biome: the key
     light's power is the stock day file's, times the level's linear ambient over the stock level's (MXL classic_light),
-    and the player's light is the stock one. A level whose classic ambient equals the stock level's gets the stock power.
+    and the player's light is the stock one. A level whose classic ambient equals the stock level's gets the stock power;
+    a stock day file without a key light gives the level row_key of its own ambient.
     MXL's LIGHT_RULE (key 250 per linear unit, player 3500 at reach 4.5) was tuned on Median's dark maps: on
     UberDiabloLvl it gave 2.7 x stock's key and a screen-wide player pool, so no pool showed (#2336 r1 check)."""
     import sprite_scene as ss
     comp = next(c for e in vis.get("entities", ()) for c in e.get("components", ()) if c.get("type") == "VisualDataComponent")
     # spec 0: the key light's specular greys the black ground and dark art; classic has no specular (#2342 / PR #2347)
-    rule = {"gain": round(ss.key_power(vis) / ss.classic_light(stock_ambient)["power"], 6), "spec": 0.0}
+    stock = ss.key_power(vis)
+    gain = (stock / ss.classic_light(stock_ambient)["power"] if stock > 0
+            else row_key(ambient) / ss.classic_light(ambient)["power"])   # no stock key light: the row's own (#2397)
+    rule = {"gain": round(gain, 6), "spec": 0.0}
     rule.update({mine: comp[theirs] for mine, theirs in PLAYER_KEYS})
     return rule
 
@@ -170,6 +198,7 @@ def light(a) -> dict:
     name, lit = ss.write_classic_biome(data, None, base_biome, read, stem, ambient)
     if name != biome_name or not lit:
         raise LightError(f"write_classic_biome gave {name} / {lit}; expected {biome_name} with a light")
+    check_key(a.level, lit["power"], ambient)
     ds = ds1_remap.Ds1(Path(a.ds1).read_bytes())
     lamps = lamps_of(ds, Path(a.excel), d2r / "data/global/excel")
     ents = add_lamps(scene, lamps)
