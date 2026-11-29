@@ -134,14 +134,14 @@ def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
     """A CLASSIC_LIGHT entry (MXL's per-map override) that scales the light of D2R's own level on this biome: the key
     light's power is the stock day file's, times the level's linear ambient over the stock level's (MXL classic_light),
     and the player's light is the stock one. A level whose classic ambient equals the stock level's gets the stock power;
-    a stock day file without a key light gives the level row_key of its own ambient.
+    a stock day file without a key light, or a stock level on the day cycle (no fixed ambient), gives the level row_key of its own ambient.
     MXL's LIGHT_RULE (key 250 per linear unit, player 3500 at reach 4.5) was tuned on Median's dark maps: on
     UberDiabloLvl it gave 2.7 x stock's key and a screen-wide player pool, so no pool showed (#2336 r1 check)."""
     import sprite_scene as ss
     comp = next(c for e in vis.get("entities", ()) for c in e.get("components", ()) if c.get("type") == "VisualDataComponent")
     # spec 0: the key light's specular greys the black ground and dark art; classic has no specular (#2342 / PR #2347)
     stock = ss.key_power(vis)
-    gain = (stock / ss.classic_light(stock_ambient)["power"] if stock > 0
+    gain = (stock / ss.classic_light(stock_ambient)["power"] if stock > 0 and stock_ambient
             else row_key(ambient) / ss.classic_light(ambient)["power"])   # no stock key light: the row's own (#2397)
     rule = {"gain": round(gain, 6), "spec": 0.0}
     rule.update({mine: comp[theirs] for mine, theirs in PLAYER_KEYS})
@@ -190,8 +190,6 @@ def light(a) -> dict:
     base_biome = {"biomeFilename": ss.BIOME % sm["biome"]}
     day = map_tint.day_vis(json.loads(read(base_biome["biomeFilename"])))
     stock_ambient = ss.level_ambient(maps_hd.read_table(d2r / "data/global/excel/levels.txt"), [a.stock_level])
-    if stock_ambient is None:
-        raise LightError(f"D2R levels.txt row {a.stock_level} has no fixed ambient to scale the stock light by")
     stem = key.rsplit("/", 1)[-1]
     rule = stock_rule(json.loads(read(day)), ambient, stock_ambient)
     ss.CLASSIC_LIGHT[stem] = rule       # MXL's own per-map override, read by write_classic_biome (this process only)
@@ -209,7 +207,7 @@ def light(a) -> dict:
         "inputs": {"levels": sha(a.levels), "ds1": sha(a.ds1), "biome": sha(d2r / base_biome["biomeFilename"]),
                    "day_vis": sha(d2r / day)},
         "ambient": dict(zip(("intensity", "red", "green", "blue"), ambient)), "light": lit,
-        "stock": {"level": a.stock_level, "ambient": list(stock_ambient), "rule": rule, "lamp": STOCK_LAMP},
+        "stock": {"level": a.stock_level, "ambient": list(stock_ambient) if stock_ambient else None, "rule": rule, "lamp": STOCK_LAMP},
         "lamps": [{"subtile": [x, y], "light": r, "rgb": list(rgb), "entity": e["name"]}
                   for (x, y, r, rgb), e in zip(lamps, ents)],
         "vis": vis.relative_to(out).as_posix(),
