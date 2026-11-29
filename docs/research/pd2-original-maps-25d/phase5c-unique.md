@@ -134,6 +134,8 @@ All folders are under `%USERPROFILE%\source\repos\pd2r-25d-stage\`. Each is buil
 
 `l2330-unique-1x` holds 161 files (27.6 MB). It replaces any Dclone overlay's `model_lod_desc.bin`, so install it on its
 own. Its tables reuse ids 171+, which #2329 could also take. Overlays from two lanes are never combined.
+Never install this overlay with the #2326 fixed-layout trial (`phase5d-fixed-layout-trial.md`): it replaces
+`levels.txt`/`lvlprest.txt`, which drops the trial's committed rows, and its level 171 takes the trial's level Id.
 
 Install (named slot, after `tools\install.ps1 -Game <slot> -Data . -NoValidate` at the manifest's `base_tables_commit`):
 `Copy-Item %USERPROFILE%\source\repos\pd2r-25d-stage\l2330-unique-1x\data\* <slot>\mods\PD2Resurrected\PD2Resurrected.mpq\data -Recurse -Force`.
