@@ -46,6 +46,7 @@ inline constexpr int32_t Drop = -1;             // the preset does not spawn (0x
 struct Swap {
 	int16_t level, placeholder, boss;  // boss: a monstats row or Drop
 };
+// Row ids count monstats rows without the `Expansion` divider, as the game does (tools/tests/test_native_map_bosses.py).
 // Native level (PD2 level): PD2 monster. PD2's maps cut from the native block (Monastery 152/153) are not listed.
 inline constexpr Swap Swaps[] = {
 	{171, PlaceholderA, 1043},  // 174 Ruined Cistern: 1026 lernaeanhydra2
