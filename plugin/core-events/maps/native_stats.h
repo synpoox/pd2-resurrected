@@ -126,8 +126,13 @@ constexpr auto RouteOf(int32_t stat, int32_t layer, int32_t value) noexcept -> O
 			return {r.route, r.route == Route::PhysAsExtra ? stat : r.target, layer, value};
 		}
 	}
-	// a D2R stat only a translation names goes to the monsters, as Cartographer applied it; any other stat is no map stat
-	return {translated || (stat >= Pd2First && stat <= Pd2Last) ? Route::Monster : Route::Elsewhere, stat, layer, value};
+	// a D2R stat only a translation names goes to the monsters, as Cartographer applied it
+	if (translated || (stat >= Pd2First && stat <= Pd2Last)) {
+		return {Route::Monster, stat, layer, value};
+	}
+	// a plain D2R affix stat on a legacy map (addxp, mag%, res-all...) goes to the player as itself, as Cartographer's
+	// statplan did; item_quantity, the fixed-layout stat and anything else above the map blocks go nowhere
+	return {stat < Pd2First ? Route::Player : Route::Elsewhere, stat, layer, value};
 }
 
 }  // namespace native_stats

@@ -24,7 +24,9 @@ int main() {
 	check("map_force_event goes nowhere", RouteOf(553, 1, 1).route == Route::Elsewhere);
 	check("corrupted goes nowhere", RouteOf(413, 0, 2).route == Route::Elsewhere);
 	check("corruptor goes nowhere", RouteOf(414, 0, 1).route == Route::Elsewhere);
-	check("a non-map stat goes nowhere", RouteOf(7, 0, 100).route == Route::Elsewhere);
+	check("legacy addxp to the player", is(RouteOf(85, 0, 5), Route::Player, 85, 0, 5));
+	check("legacy mag% to the player", is(RouteOf(80, 0, 20), Route::Player, 80, 0, 20));
+	check("legacy fire resist penalty to the player", is(RouteOf(39, 0, -10), Route::Player, 39, 0, -10));
 	check("item_quantity goes nowhere", RouteOf(652, 0, 1).route == Route::Elsewhere);
 	check("fixed layout goes nowhere", RouteOf(653, 0, 1).route == Route::Elsewhere);
 
