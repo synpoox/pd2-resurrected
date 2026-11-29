@@ -2401,9 +2401,9 @@ map-play-res-all-max	1				100	16	414	3000		2	t4me	"wss,qty=1"						useitem			100
 T1 map + iwss -> forced map event map	1				2	30				2	"t1me,nor"	"iwss,qty=1"						useitem			100																																																																																				0
 T2 map + iwss -> forced map event map	1				2	30				2	"t2me,nor"	"iwss,qty=1"						useitem			100																																																																																				0
 T3 map + iwss -> forced map event map	1				2	30				2	"t3me,nor"	"iwss,qty=1"						useitem			100																																																																																				0
-T1 map + iwss -> forced map event map	1				100					2	"t1me"	"iwss,qty=1"						useitem			100	map-force-event	100		63	63																																																																															0
-T2 map + iwss -> forced map event map	1				100					2	"t2me"	"iwss,qty=1"						useitem			100	map-force-event	100		63	63																																																																															0
-T3 map + iwss -> forced map event map	1				100					2	"t3me"	"iwss,qty=1"						useitem			100	map-force-event	100		63	63																																																																															0
+T1 map + iwss -> forced map event map	1				100					2	"t1me"	"iwss,qty=1"						useitem			100	map-force-event-l	100	1	63	63																																																																															0
+T2 map + iwss -> forced map event map	1				100					2	"t2me"	"iwss,qty=1"						useitem			100	map-force-event-l	100	1	63	63																																																																															0
+T3 map + iwss -> forced map event map	1				100					2	"t3me"	"iwss,qty=1"						useitem			100	map-force-event-l	100	1	63	63																																																																															0
 imbued t1 map upgrade mag to rare	1				100	18	414	0		2	"t1me,mag"	"urma,qty=1"						"usetype,rar"			100																																																																																				0
 imbued t1 map reroll rare	1				100	18	414	0		2	"t1me,rar"	"rrra,qty=1"						"usetype,rar"			100																																																																																				0
 imbued t1 map imbue magic	1				100	18	414	0		2	"t1me,nor,qty=1"	"irma,qty=1"						"usetype,mag"			100																																																																																				0
