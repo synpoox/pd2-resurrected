@@ -151,7 +151,7 @@ Today's owners first; a native part never adds a second hook on a taken site, it
 |---|---|---|
 | `levels` | 1-169 (Cartographer slots 138-144 and 152-169, arenas 145-151); 170 Dclone fort (PD2 137). Committed levels end at 171 (#2355, PR #2358); 172 and 173 were overlay-only | **171** Ruined Cistern (PD2 174); **172-223** the other 52 PD2 map levels in PD2 Id order; **224 up** the ubers, later. Hard cap 255: `SetPortalDest` takes the level as a byte (`movzx edi, dl`) |
 | `lvlprest` Def | ...1094; 1095 UberDiabloLvl; 1096 Ruined Cistern | **1097-1148**, the 52 map levels' presets in the same order |
-| `lvlwarp` | ...89 | **90-95** |
+| `lvlwarp` | Ids ...84 (`ids-lvlwarp.tsv` rows ...89) | list rows **90-95**, **Ids 85-89** as in PD2 (the Barricade pair shares 85) |
 | `itemstatcost` | 0-653 | **654 and up**, only if a lane needs a stat (none planned) |
 | `states` | 0-290 | **291 and up**, only if needed (none planned) |
 | Game counter keys | `MAPS`, `MAPX` (Cartographer), core-events' keys | `MAPS` shared (one map per game); new keys spell `NM` + two letters, listed in `native_map.h` |
