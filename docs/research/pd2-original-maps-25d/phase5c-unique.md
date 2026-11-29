@@ -108,9 +108,12 @@ plain install at startup (#2337). So **no table row is committed**, and the over
 - `levels.txt` 171-173: row 170's columns, with PD2's `Pal`, size, offset, light, sound and draw flags. No warps, no
   monsters. `LevelName` uses a stock string (Duriel's Lair, River of Flame, Harem Level 2), since PD2R has no PD2 level
   strings. The script checks that no rectangle overlaps a fixed Act V level.
-- `lvlprest.txt` 1096-1098: PD2's flags, `File1 pd2r25d/expansion/map/<name>.ds1`, `Dt1Mask` 639, 2047 and 8191. Black
+- `lvlprest.txt` 1096-1098: PD2's flags, `File1 pd2r25d/<name>.ds1`, `Dt1Mask` 639, 2047 and 8191. Black
   Abyss uses 2047 because D2R's row 28 holds only files 1-11, and this DS1 uses none of PD2's files 12-19.
-- `lvltypes.txt` 36 `PD2R25D Djinns Domain`: PD2 type 43's 13 files, with the 3 PD2-only ones at `pd2r25d/pd2assets/`.
+- `lvltypes.txt` 36 `PD2R25D Djinns Domain`: PD2 type 43's 13 files, with the 3 PD2-only ones at `pd2r25d/`.
+- Keep every mod path short: stock `File1` names stop at 40 characters and `lvltypes` names at 34. At
+  `pd2r25d/expansion/map/` the 48- and 42-character Imperial and Djinn paths failed `hnd->IsValid()` in game (#2348),
+  while the 36-character Black Abyss path loaded.
 
 Copying the overlay replaces those three installed tables with the branch copies recorded in its manifest. Install it
 only on an install of that commit. Without the overlay, nothing changes. #2343's runtime fallback (a key goes to 170
@@ -123,10 +126,10 @@ All folders are under `%USERPROFILE%\source\repos\pd2r-25d-stage\`. Each is buil
 
 | Folder | What | `manifest.json` sha256 |
 |---|---|---|
-| `imperialpalacebossroom-1x` | 194's art (base `model_lod_desc`) | `b0082dcc3c58b0dd7770718687a3071dce028517887548650d49fe7a7f7ce038` |
-| `blackabyss-1x` | 172's art (`-LodBase` the one above) | `8ec1511967c20b62da21bdc11af5fa4e1999c00ca141004b7012ffa170b09aa0` |
-| `djinnsdomainboss-1x` | 199's art, 3 PD2 DT1s (`-LodBase` the one above) | `3bbb76e8f96e1ec120711b3f6aa00bfa2d9bcb674b047cbc984788175361bda1` |
-| **`l2330-unique-1x`** | **install unit:** the three art folders, the last `model_lod_desc.bin` (which holds all three) and the 3 tables | `934548d60e003e79e230ad73553df6bd0d1207352d120111b9fd3256ccac840a` |
+| `imperialpalacebossroom-1x` | 194's art (base `model_lod_desc`) | `f8c7f45cec161428fc472b9201eff9881c1707e0b92682a1e16ffe2b0535513f` |
+| `blackabyss-1x` | 172's art (`-LodBase` the one above) | `a130b449b843c603b860e5a0d969ccf123511c23aa5fb8c931616182fe759909` |
+| `djinnsdomainboss-1x` | 199's art, 3 PD2 DT1s (`-LodBase` the one above) | `914c657c133095390912688f6c1e2fe66ad95be87ffa9d42bbf47c3cae7ac465` |
+| **`l2330-unique-1x`** | **install unit:** the three art folders, the last `model_lod_desc.bin` (which holds all three) and the 3 tables | `a736ad0ca0747a28bccb020da2c9008014c60537cdc7112d5c2c2b36858cbd89` |
 
 `l2330-unique-1x` holds 161 files (27.6 MB). It replaces any Dclone overlay's `model_lod_desc.bin`, so install it on its
 own. Its tables reuse ids 171+, which #2329 could also take. Overlays from two lanes are never combined.
