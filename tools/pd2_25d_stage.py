@@ -7,7 +7,7 @@
 
 Nothing here draws or converts. `build` checks every input, stages the layout the MXL2012-D2R tools read (MXL2012_EXTRACT:
 data/global/excel + tiles; MXL_D2R_EXTRACT: a D2R extract with filelist.txt), and runs MXL `sprite_scene.py build --classic`
-into OUT/data. The DS1 goes to OUT/data/global/tiles/<name>; with --clear-objects its object and NPC lists are emptied by
+into OUT/data, then gives the scene's biome its own day light with no key-light specular (#2342: blacks stay black). The DS1 goes to OUT/data/global/tiles/<name>; with --clear-objects its object and NPC lists are emptied by
 ds1-hd-compiler's lossless decode/encode (tile layers unchanged, checked). Then it checks that the scene's models, their LOD
 files, their textures and their model_lod_desc entries resolve, and that the merged model_lod_desc.bin keeps every entry of
 the --lod-base table unchanged (the mod's own files/data/hd/model_lod_desc.bin: the overlay's copy replaces it in game). OUT/manifest.json records every input and output by sha256 (no local paths, no time), so two builds
@@ -42,6 +42,7 @@ SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012
 ATLAS_TEX = "hd/env/texture/mxl/wallsprite/%s/%s_alb.texture"   # MXL sprite_scene ATLAS (t/) and FLOOR_ATLAS (m/)
 SET_MIPS = 5                     # MXL walls_sprite.SET_MIPS; sprite_scene.write_texture adds log2(scale)
 FMT_BC3 = 0x3E                   # MXL d2r_texture.FMT_BC3 (sRGB DXT5)
+KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
 
 
 class StageError(SystemExit):
@@ -202,6 +203,35 @@ def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path) -> 
             "problems": problems}
 
 
+def no_key_specular(out_data: Path, d2r: Path, scene: Path) -> str:
+    """Point the scene's classic biome at its own copy of the biome's day visual data file with the global key light's
+    specular share at 0 (MXL sprite_scene CLASSIC_LIGHT "spec", written as classic_vis and tinted_biome do). The black ground
+    and dark art are a dielectric (F0 0.04) that reflects the key light as a grey sheet; classic has no specular light.
+    -> the visual data file's game path."""
+    biome_rel = json.loads(scene.read_text("utf-8-sig"))["biomeFilename"]
+    biome_file = out_data / biome_rel[len("data/"):]
+    biome = json.loads(biome_file.read_text("utf-8-sig"))
+    names = [v["visualDataFilename"] for v in biome["visualDataFilenames"]]
+    day = next((n for n in names if n.lower().endswith("_day.json")), names[0])
+    src = out_data / day[len("data/"):]
+    vis = json.loads((src if src.exists() else d2r / day).read_text("utf-8-sig"))
+    keys = [c for e in vis["entities"] if e.get("name") == KEY_LIGHT for c in e["components"]
+            if c.get("type") == "DirectionalLightDefinitionComponent"]
+    if len(keys) != 1:
+        raise StageError(f"{day}: {len(keys)} {KEY_LIGHT} lights, want 1")
+    keys[0]["specularContribution"] = 0.0
+    rel = f"data/hd/env/vis/{biome['name']}.json"
+    vis["name"] = biome["name"]
+    (out_data / rel[len("data/"):]).parent.mkdir(parents=True, exist_ok=True)
+    (out_data / rel[len("data/"):]).write_text(json.dumps(vis, separators=(",", ":")), encoding="utf-8")
+    for v in biome["visualDataFilenames"]:
+        v["visualDataFilename"] = rel   # one look for every hour, as MXL tinted_biome
+    deps = biome.setdefault("dependencies", {}).setdefault("json", [])
+    deps[:] = [d for d in deps if d.get("path") not in names] + [{"path": rel}]
+    biome_file.write_text(json.dumps(biome, separators=(",", ":")), encoding="utf-8")
+    return rel
+
+
 def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
     """With --albedo: every atlas this build made (`export`: its 1x tables) has a picture and the same table in `albedo`,
     and its texture is BC3 at the picture's size with SET_MIPS + log2(scale) mips. -> {"atlases", "scale", "problems"}."""
@@ -300,7 +330,8 @@ def build(a) -> dict:
     tiles.write_bytes(data)
     scene = out_data / "hd/env/preset" / (name[:-len(".ds1")] + ".json")
     need(scene, "the scene sprite_scene should have written")
-    check = audit(out_data, Path(a.d2r), scene, Path(a.lod_base), Path(a.mxl))
+    no_key_specular(out_data, Path(a.d2r), scene)
+    check =audit(out_data, Path(a.d2r), scene, Path(a.lod_base), Path(a.mxl))
     if tex:
         check["problems"] += tex.pop("problems")
         check["albedo"] = tex
