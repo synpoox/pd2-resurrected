@@ -47,6 +47,14 @@ int main() {
 	check("201 Outer Void is T5", TierOf(201) == 5);
 	check("220 Tomb Event opens from no item", TierOf(220) == 0);
 	check("outside the block", TierOf(170) == 0 && TierOf(224) == 0 && TierOf(-1) == 0);
+	// the 16 reserved rows (PD2-only level types, LevelType 0): an item naming one is refused and kept
+	bool reserved = true;
+	const int32_t reservedRows[] = {192, 196, 202, 203, 206, 207, 209, 211, 215, 216, 217, 218, 219, 221, 222, 223};
+	for (const int32_t level : reservedRows) {
+		f = ok, f.tier = TierOf(level);
+		reserved = reserved && RefusalOf(f) == Refusal::NoMap;
+	}
+	check("reserved rows are refused", reserved);
 
 	const uint8_t live[] = {0x48, 0x8B, 0x44, 0x24, 0x78, 0x44, 0x88, 0x65, 0xA0, 0x44,
 	                        0x38, 0x60, 0x01, 0x0F, 0x84, 0x10, 0x01, 0x00, 0x00};
