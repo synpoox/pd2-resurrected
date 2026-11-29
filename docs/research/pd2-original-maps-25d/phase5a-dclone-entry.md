@@ -51,6 +51,10 @@ and four more soul2 at the plateau corners. The 145 arena has four. `arrival` (1
 farthest from any fight unit (tile 27, 4). The plateau's five pillars (DS1 orientation 7) sit at subtiles (15122, 6532),
 (15147, 6537), (15112, 6547), (15117, 6567) and (15147, 6567).
 
+The arrival is about 50 subtiles from the warp's spot, past the rooms next to the player, so it finds its room from the
+level (Rathma's `LevelRoomAt`), not `RoomAtXY`. Two outer souls, soul5 (tile 21, 4) and soul7 (tile 21, 15), sit on the
+west wall and the cliff row. When no free spot is found there, the spawn steps 4, 8 and 12 subtiles toward the centre.
+
 ## Opt-out and rollback
 
 A plain install (no overlay) opens 145, exactly as before. With the overlay installed, the word `dclonefort` in
@@ -60,4 +64,6 @@ A plain install (no overlay) opens 145, exactly as before. With the overlay inst
 ## Gaps
 
 - PD2's gold exit portal at Dclone's body is still not ported (`uber_drops.cpp` shortcut). The exit is a town portal, the same as 145.
+- Pillar missile blocking is deferred to a visual check. It is the DT1 collision, with no plugin code. Stand at
+  (15112, 6540), cast a missile due south at the pillar (15112, 6547), and watch it stop.
 - D2R's default warp spot in 170 is untested. If the warp fails, the key reports "nobody reached level 170".

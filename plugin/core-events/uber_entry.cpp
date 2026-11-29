@@ -220,7 +220,8 @@ auto PlaceAtArrival(Game* game, Unit* player, int32_t level) noexcept -> void {
 	}
 	int32_t before[2] = {};
 	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(UnitCoords)(player, before);
-	void* room = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(RoomAtXY)(near, at.x, at.y);
+	// the arrival can be far from the warp's spot (170: about 50 subtiles), past the rooms by the player
+	void* room = LevelRoomAt(game, near, level, at.x, at.y);
 	if (room == nullptr) {
 		plog::Warn("uber: no room at %s's arrival (%d, %d), player left at (%d, %d)", bound->encounter, at.x, at.y,
 		           before[0], before[1]);

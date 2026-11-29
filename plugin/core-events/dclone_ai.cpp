@@ -16,9 +16,12 @@
 #include "nihlathak_ai.h"
 #include "log.h"
 #include "placements.h"
+#include "rathma.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <cstdio>
 #include <iterator>
 
@@ -432,14 +435,25 @@ auto DcloneRoom(Game* game, void* room, int32_t level) noexcept -> void {
 		if (p == nullptr || (spawned & (1 << i)) != 0 || p->x < x || p->x >= x + w || p->y < y || p->y >= y + h) {
 			continue;
 		}
-		int32_t xy[2] = {p->x, p->y};
-		void* found = nullptr;
-		d2r::Engine<void (*)(Game*, void*, int32_t*, uint32_t, uint32_t, void**, uint64_t, int32_t) noexcept>(
-			FindFreeSpot)(game, room, xy, 3, 0x400, &found, 5, 100);
-		Unit* unit = found != nullptr
-			? d2r::Engine<Unit* (*)(Game*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int16_t) noexcept>(
-				  SpawnMonster)(game, found, xy[0], xy[1], p->arg, ModeNeutral, -1, 0x42)
-			: nullptr;
+		// PD2's outer souls sit on the plateau's west wall and cliff edge (DS1 tiles 21,4 and 21,15), where no free spot
+		// is found: step toward the centre, each step's room from the level (it may lie past the populating room)
+		const placements::Place* c = placements::Find("dclonefort", "centre");
+		const int32_t dx = c != nullptr ? c->x - p->x : 0, dy = c != nullptr ? c->y - p->y : 0;
+		const int32_t span = std::max(std::abs(dx), std::abs(dy));
+		Unit* unit = nullptr;
+		for (int32_t step = 0; unit == nullptr && step <= 12 && (step == 0 || step < span); step += 4) {
+			int32_t xy[2] = {p->x + (span != 0 ? step * dx / span : 0), p->y + (span != 0 ? step * dy / span : 0)};
+			void* at = step == 0 ? room : LevelRoomAt(game, room, level, xy[0], xy[1]);
+			void* found = nullptr;
+			if (at != nullptr) {
+				d2r::Engine<void (*)(Game*, void*, int32_t*, uint32_t, uint32_t, void**, uint64_t, int32_t) noexcept>(
+					FindFreeSpot)(game, at, xy, 3, 0x400, &found, 5, 100);
+			}
+			unit = found != nullptr
+				? d2r::Engine<Unit* (*)(Game*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int16_t) noexcept>(
+					  SpawnMonster)(game, found, xy[0], xy[1], p->arg, ModeNeutral, -1, 0x42)
+				: nullptr;
+		}
 		if (unit == nullptr) {
 			plog::Warn("dclone: no monster %d at %s (%d, %d) in level %d", p->arg, FortSpots[i], p->x, p->y, level);
 			continue;
