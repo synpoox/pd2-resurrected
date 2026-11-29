@@ -148,7 +148,11 @@ Install (named slot, after `tools\install.ps1 -Game <slot> -Data . -NoValidate` 
 | 172 Black Abyss | `cheat goto 172,21872,7622` | (74,74) | PASS |
 | 173 Djinns Boss | `cheat goto 173,18047,12047` | (9,9) | PASS |
 
-Do not warp to 171 with this overlay until #2350 is fixed: the warp crashes the game.
+Cause (#2350): the 171 row copied PD2's `DrawEdges` 1. D2R builds an act's edge tile for Acts 1-3 only (`0x327090`), so
+in Act V the floor pass `FLOOR_DRAW::DrawAll` (`0x21cb40`) draws a null one: `FUN_14021d090` reads its tile record at
+`+0x14` through null (#258, the same rule `pd2_port.DERIVED` applies). `pd2_25d_stage.level_columns()` now applies
+`pd2_port`'s overrides to copied PD2 columns. `l2350_tables.py` stages only Imperial Boss, at 172 (the base now has its
+own 171), as `l2350-unique-1x`, using `cheat goto 172,19312,5562`. Do not warp with `l2330-unique-1x`: it still crashes.
 
 What to check for each: the HD and legacy draw match; walls collide; occlusion; void cells stay black; no tile is missing
 or misplaced. Also check the Black Abyss islands and the Djinn boss room's 25 lower walls (does a cliff show?). Then
