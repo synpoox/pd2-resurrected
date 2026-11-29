@@ -91,6 +91,10 @@ class MapAffixes(unittest.TestCase):
         tcs = {r["Treasure Class"] for r in data_tables.rows("treasureclassex")}
         mons = {r["Id"] for r in data_tables.rows("monstats")}
         routes = [r for r in data_tables.rows("d2rloader/cartographer/statroutes") if r["Target"] == "Behaviour"]
+        fixed = [r for r in routes if r["Apply"] == "fixed_layout"]  # #2326: Param is a preset levels Id
+        presets = {r["Id"] for r in data_tables.rows("levels") if r["DrlgType"] == "2"}
+        self.assertEqual([(r["Stat"], r["Param"] in presets) for r in fixed], [("cartographer_map_fixed_layout", True)])
+        routes = [r for r in routes if r not in fixed]
         self.assertEqual(len({r["Stat"] for r in routes}), 13)
         for r in routes:
             self.assertIn(r["Stat"], stats)

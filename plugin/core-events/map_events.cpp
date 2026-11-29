@@ -206,7 +206,8 @@ auto RealRooms(void* room) noexcept -> int32_t {
 
 // Only the native maps roll an event and count rooms (PD2's tiered and unique maps are cut, #964)
 auto Tier(int32_t level) noexcept -> const Tiered* {
-	return level >= NativeFirst && level <= NativeLast ? &NativeTier : nullptr;
+	constexpr int32_t FixedCistern = 171;  // PD2's Ruined Cistern, opened by Cartographer's fixed_layout route (#2326)
+	return (level >= NativeFirst && level <= NativeLast) || level == FixedCistern ? &NativeTier : nullptr;
 }
 
 // PD2 rolls with the CRT's rand(), whose state is per thread and starts at seed 1: seed each thread once
