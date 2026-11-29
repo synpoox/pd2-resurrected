@@ -27,16 +27,27 @@ fixture. D2R's own `objects.txt` has `*ID` and yields 0 lamps.
 
 ## Light translation (MXL LIGHT_RULE, classic factor f becomes f^2.2 in HD)
 
-| Classic | D2R native | UberDiabloLvl (PD2 137: 140, 255/255/255) |
-|---|---|---|
-| ambient Intensity x RGB | `global_key_light` colour (linear, brightest = 1) and power 250 x linear | key (1, 1, 1), power 66.8395 |
-| no sky fill | `iblIntensity` 0, fog densities 0, LUT `env/lut/default.dds` | same |
-| player light | `playerUnitLightPower` 3500, `DistanceScaler` 4.5, `Attenuation` 5.5 | same |
-| lamp (objects.txt Lit0 / Lit1-2 with InitFn, or a light monster that never moves and cannot be killed) | `PointLightDefinitionComponent` power 2500, radius 2 x Light, height 6, attenuation 2, colour linear | 22 lights: 18 red (255,100,100) Light 8/12, 3 warm (255,236,176) Light 19, 1 blue (100,100,255) Light 19 |
+The light is scaled to D2R's own level on the same biome (`--stock-level`: act4_fort is level 103, act4_lava is 107):
 
-The biome copy (`mxl2012_classic_<map>`) points all six time-of-day slots at the one visual data file, so the light does
-not follow the day. That matches classic: Intensity > 0 is a fixed light. MXL's per-map gains (`CLASSIC_LIGHT`) were
-measured on Median frames, and no PD2 map has one. So the rule's defaults apply, which is a calibration gap (below).
+| Classic | D2R native | UberDiabloLvl (PD2 137: 140, 255/255/255; stock 103: 140, white) |
+|---|---|---|
+| ambient Intensity x RGB | `global_key_light` colour (linear, brightest = 1). Power = the stock day file's key x (linear ambient / the stock level's linear ambient) | key (1, 1, 1), power 25 (stock act4_fort_day: 25) |
+| no sky fill | `iblIntensity` 0, fog densities 0, LUT `env/lut/default.dds` | same (stock ibl is 0 too) |
+| player light | the stock day file's `playerUnitLightPower`, `DistanceScaler`, `Attenuation` | 2125, 1.333, 5.5 |
+| lamp (objects.txt Lit0 / Lit1-2 with InitFn, or a light monster that never moves and cannot be killed) | `PointLightDefinitionComponent` in the stock form (D2R fortress.json fireplace): power 3500, attenuation 4, radius 2 x Light, height 6, colour linear | 22 lights: 18 red (255,100,100) Light 8/12, 3 warm (255,236,176) Light 19, 1 blue (100,100,255) Light 19 |
+
+The scaling goes through MXL's own per-map override (`CLASSIC_LIGHT`, a `gain` plus the player values), so MXL
+`write_classic_biome` still writes the files. The biome copy (`mxl2012_classic_<map>`) points all six time-of-day slots
+at the one visual data file, so the light does not follow the day. That matches classic: Intensity > 0 is a fixed light.
+
+**Why the rule changed (#2336 r1 check, FAIL).**
+- Light format: stock D2R presets hold 2,373 `PointLightDefinitionComponent` lights (toolkit `d2r-data/93847`, 461
+  presets). Their component and field set is the same as MXL `point_entity`'s, and the lights are read from the preset
+  JSON, so the format was not the fault. A unit test now pins the lamp entity to the stock fields.
+- Key light: MXL `LIGHT_RULE` (key 250 per linear unit, player 3500 at reach 4.5, lamps 2500 at attenuation 2) was tuned
+  on Median's dark maps and judged in MXL's viewer. Here it gave a key 2.7 x stock's (66.8 against 25) for the same
+  classic ambient that D2R itself lights at 25. That washed out the lamps: the lamp-to-key ratio was a quarter of stock's.
+- Player pool: the reach was 3.4 x stock, so the pool spread past the screen and the floor looked flat.
 
 **Restoring light after leaving the area.** All light lives in the level's own scene, biome and visual data file. They are
 new paths, not CASC paths. `verify --d2r` checks that no output except the merged `model_lod_desc.bin` replaces a D2R file:
@@ -64,7 +75,7 @@ Built locally with `pd2_25d_stage.py build --clear-objects`, then `light`, `veri
 | Fixture | Level row (ambient) | Holds | Verify |
 |---|---|---|---|
 | D2R `act4/fort/fortress.ds1` (33x25), act4 fort DT1s | PD2 103 (140, white) | walls 111, **roofs 53**, **lower walls 50 (o16 23, o17 22, o18 5: plaza ledges)**, 22 stationary lamps (torches and braziers, 1 blue, 2 red) | 117 meshes, 0 problems, 0 z-fight pairs |
-| PD2 `expansion/map/lucionarena.ds1` (50x50), 15 lava, mesa and PD2assets DT1s | PD2 188 (180, 255/240/240: key (1, 0.8751, 0.8751)) | **lower walls 81 (o16 30, o17 24, o18 3, o19 24: the cliff rim)**, 25 lava floor cells (3 animated), **51 thin crack overlays** (floor layer 1, `hellcaves_obj.dt1`), 1 special (o10, ignored), 0 lamps | 26 meshes, 0 problems |
+| PD2 `expansion/map/lucionarena.ds1` (50x50), 15 lava, mesa and PD2assets DT1s | PD2 188 (180, 255/240/240: key (1, 0.8751, 0.8751), power 4.88 on stock 107's act4_lava) | **lower walls 81 (o16 30, o17 24, o18 3, o19 24: the cliff rim)**, 25 lava floor cells (3 animated), **51 thin crack overlays** (floor layer 1, `hellcaves_obj.dt1`), 1 special (o10, ignored), 0 lamps | 26 meshes, 0 problems |
 | PD2 `UberDiabloLvl.ds1`, the installed candidate | PD2 137 (140, white) | walls 33, lower walls 38 (mesa cliff), 22 lamps, no roofs | 25 meshes, 0 problems |
 
 Shadows: none of the three has a shadow cell. D2R `expansion/town/townwest.ds1` has 289, all ignored as above.
@@ -94,8 +105,8 @@ unqualified until a game check of this fixture. Expect two differences:
 
 ## Gaps
 
-- **Light calibration:** no PD2 frame comparison yet. A per-map gain would follow MXL's measured method (`CLASSIC_LIGHT`
-  comment).
+- **Light calibration:** the light is scaled to D2R's stock light, not compared with PD2 frames. Lamp power is the one
+  stock act4_fort lamp's. Whether it shows at a classic Light radius of 8-12 is the r2 game check's question.
 - **HD-only lamps:** lamps from cleared objects light HD only. Legacy mode shows no torch light there.
 - **Animated floors:** they are static.
 - **Fixture coverage:** only UberDiabloLvl is installed. The roof fixture (fortress) and the lava fixture (Lucion) are

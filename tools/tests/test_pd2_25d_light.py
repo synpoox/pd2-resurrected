@@ -126,6 +126,35 @@ class MxlLightTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             L.add_lamps(scene, [(1, 1, 1, (1, 1, 1))])
 
+    # D2R 93847 data/hd/env/preset/act4/fort/fortress.json, entity act4_fort_accent_fireplace_ambeint_point01_01
+    STOCK_LIGHT = {"type": "PointLightDefinitionComponent", "name": "", "color": {"x": 1.0, "y": 0.3529412, "z": 0.0},
+                   "power": 3500.0, "radius": 35.0, "attenuation": 4.0, "lightMask": 1, "isLocalLight": False,
+                   "diffuseContribution": 1.0, "specularContribution": 1.0}
+    STOCK_TRANSFORM = {"type", "name", "position", "orientation", "scale", "inheritOnlyPosition"}
+
+    def test_lamp_entity_matches_the_stock_point_light(self):
+        e = L.add_lamps({"entities": []}, [(98, 48, 8, (255, 100, 100))])[0]
+        t, p = e["components"]
+        self.assertEqual((e["type"], len(e["components"])), ("Entity", 2))
+        self.assertEqual(set(t), self.STOCK_TRANSFORM)
+        self.assertEqual(t["type"], "TransformDefinitionComponent")
+        self.assertEqual(set(p), set(self.STOCK_LIGHT))
+        for k in ("type", "power", "attenuation", "lightMask", "isLocalLight", "diffuseContribution"):
+            self.assertEqual(p[k], self.STOCK_LIGHT[k], k)
+        self.assertEqual(set(p["color"]), {"x", "y", "z"})
+        self.assertEqual((t["position"]["x"], t["position"]["z"]), (98 * 2 + 1.0, 48 * 2 + 1.0))   # 2 world units a sub-tile
+        self.assertTrue(10 <= p["radius"] <= 1000)          # the stock presets' radius range
+
+    def test_stock_rule_keeps_the_stock_light_for_the_same_ambient(self):
+        import sprite_scene as ss
+        vis = {"entities": [
+            {"name": "vis_data", "components": [{"type": "VisualDataComponent", "playerUnitLightPower": 2125.0,
+                                                  "playerUnitLightDistanceScaler": 1.333, "playerUnitLightAttenuation": 5.5}]},
+            {"name": ss.KEY_LIGHT, "components": [{"type": "DirectionalLightDefinitionComponent", "power": 25.0}]}]}
+        rule = L.stock_rule(vis, (140, 255, 255, 255), (140, 255, 255, 255))
+        self.assertEqual((rule["player"], rule["reach"], rule["attenuation"]), (2125.0, 1.333, 5.5))
+        self.assertAlmostEqual(ss.classic_light((140, 255, 255, 255))["power"] * rule["gain"], 25.0, places=3)
+
 
 if __name__ == "__main__":
     unittest.main()

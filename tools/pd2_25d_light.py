@@ -2,7 +2,7 @@
 
     py -3 tools/pd2_25d_light.py survey --mxl MXL DS1 [DS1 ...] [--json]
     py -3 tools/pd2_25d_light.py light --mxl MXL --stage STAGE_DIR --ds1 ORIGINAL_DS1 --levels LEVELS_TXT --level ID
-        --excel MOD_EXCEL --d2r D2R_EXTRACT --out NEW_DIR
+        --stock-level D2R_ID --excel MOD_EXCEL --d2r D2R_EXTRACT --out NEW_DIR
     py -3 tools/pd2_25d_light.py verify --mxl MXL [--d2r D2R_EXTRACT] OVERLAY_DIR
 
 `survey` counts what a DS1 holds per wall orientation, floor, shadow and object, and says for each class whether the
@@ -99,13 +99,33 @@ def lamps_of(ds, mod_excel: Path, d2r_excel: Path) -> list:
             + ss.lit_objects(ds, ss.object_lights(mod_excel, d2r_excel)))
 
 
+# MXL point_entity's power and fall-off set to D2R's own act4_fort lamp (preset act4/fort/fortress.json, the fireplace:
+# power 3500, attenuation 4); MXL's 2500 / 2 were tuned in MXL's viewer and showed nothing in game (#2336 r1 check)
+STOCK_LAMP = {"point": 3500.0, "point_attenuation": 4.0}
+PLAYER_KEYS = (("player", "playerUnitLightPower"), ("reach", "playerUnitLightDistanceScaler"),
+               ("attenuation", "playerUnitLightAttenuation"))
+
+
+def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
+    """A CLASSIC_LIGHT entry (MXL's per-map override) that scales the light of D2R's own level on this biome: the key
+    light's power is the stock day file's, times the level's linear ambient over the stock level's (MXL classic_light),
+    and the player's light is the stock one. A level whose classic ambient equals the stock level's gets the stock power.
+    MXL's LIGHT_RULE (key 250 per linear unit, player 3500 at reach 4.5) was tuned on Median's dark maps: on
+    UberDiabloLvl it gave 2.7 x stock's key and a screen-wide player pool, so no pool showed (#2336 r1 check)."""
+    import sprite_scene as ss
+    comp = next(c for e in vis.get("entities", ()) for c in e.get("components", ()) if c.get("type") == "VisualDataComponent")
+    rule = {"gain": round(ss.key_power(vis) / ss.classic_light(stock_ambient)["power"], 6)}
+    rule.update({mine: comp[theirs] for mine, theirs in PLAYER_KEYS})
+    return rule
+
+
 def add_lamps(scene: dict, lamps: list) -> list:
     """Append one MXL point light per lamp to `scene` (ids past the scene's own); -> the entities added."""
     import itertools
     import sprite_scene as ss
     # past every id in the scene: MXL count_ids leaves its own mxt_/mxc_ ids out of the used set, so it would repeat them
     ids = itertools.count(max([ss.ID_BASE - 1] + [int(e["id"]) for e in scene.get("entities", ()) if "id" in e]) + 1)
-    ents = [ss.point_entity(x, y, n, next(ids), r, rgb) for n, (x, y, r, rgb) in enumerate(lamps)]
+    ents = [ss.point_entity(x, y, n, next(ids), r, rgb, STOCK_LAMP) for n, (x, y, r, rgb) in enumerate(lamps)]
     if any(c.get("type") == "PointLightDefinitionComponent" for e in scene.get("entities", ()) for c in e.get("components", ())):
         raise LightError("the scene already has point lights; light a fresh stage build")
     scene["entities"] = list(scene.get("entities", ())) + ents   # the stage's mxc_ floor chunks stay
@@ -139,7 +159,14 @@ def light(a) -> dict:
         return (d2r / rel).read_bytes()
     # the classic biome again from the stage's biome (sprite_scene's base), now with the level's ambient
     base_biome = {"biomeFilename": ss.BIOME % sm["biome"]}
-    name, lit = ss.write_classic_biome(data, None, base_biome, read, key.rsplit("/", 1)[-1], ambient)
+    day = map_tint.day_vis(json.loads(read(base_biome["biomeFilename"])))
+    stock_ambient = ss.level_ambient(maps_hd.read_table(d2r / "data/global/excel/levels.txt"), [a.stock_level])
+    if stock_ambient is None:
+        raise LightError(f"D2R levels.txt row {a.stock_level} has no fixed ambient to scale the stock light by")
+    stem = key.rsplit("/", 1)[-1]
+    rule = stock_rule(json.loads(read(day)), ambient, stock_ambient)
+    ss.CLASSIC_LIGHT[stem] = rule       # MXL's own per-map override, read by write_classic_biome (this process only)
+    name, lit = ss.write_classic_biome(data, None, base_biome, read, stem, ambient)
     if name != biome_name or not lit:
         raise LightError(f"write_classic_biome gave {name} / {lit}; expected {biome_name} with a light")
     ds = ds1_remap.Ds1(Path(a.ds1).read_bytes())
@@ -150,8 +177,9 @@ def light(a) -> dict:
     manifest = {
         "schema": "pd2r.25d-light/1", "name": sm["name"], "level": a.level, "stage_manifest": sha(stage / "manifest.json"),
         "inputs": {"levels": sha(a.levels), "ds1": sha(a.ds1), "biome": sha(d2r / base_biome["biomeFilename"]),
-                   "day_vis": sha(d2r / map_tint.day_vis(json.loads(read(base_biome["biomeFilename"]))))},
+                   "day_vis": sha(d2r / day)},
         "ambient": dict(zip(("intensity", "red", "green", "blue"), ambient)), "light": lit,
+        "stock": {"level": a.stock_level, "ambient": list(stock_ambient), "rule": rule, "lamp": STOCK_LAMP},
         "lamps": [{"subtile": [x, y], "light": r, "rgb": list(rgb), "entity": e["name"]}
                   for (x, y, r, rgb), e in zip(lamps, ents)],
         "vis": vis.relative_to(out).as_posix(),
@@ -317,6 +345,8 @@ def main(argv=None) -> int:
     for k in ("mxl", "stage", "ds1", "levels", "excel", "d2r", "out"):
         li.add_argument("--" + k, required=True)
     li.add_argument("--level", type=int, required=True)
+    li.add_argument("--stock-level", type=int, required=True,
+                    help="the D2R level whose own scene uses the stage's biome (act4_fort: 103); its light is the scale")
     v = sub.add_parser("verify")
     v.add_argument("--mxl", required=True)
     v.add_argument("--d2r", help="a D2R extract with filelist.txt: also check no output replaces a stock file")
