@@ -16,7 +16,7 @@ Nothing was re-run for this note. Stage folders are under `%USERPROFILE%\source\
 | Item | Value |
 |---|---|
 | Base branch | `pd2-original-maps-25d-test`, cut from main `ff9d7450`. Tip at this note: `6966a808` (#2351) |
-| Merged PRs (head tested / merge commit) | #2332 `32ecd3d2` / `0d732e2a`; #2333 `42aae8aa` / `dc9ff53e`; #2340 `b9285614` / `7d926769`; #2337 `d46bd93c` / `245723a2`; #2343 `2cf999f1` / `0a7e3aa4`; #2347 `fb2acae2` / `3dc5b110`; #2348 `0cf58ee8` (game check ran on `a6d0bd4c`, then rebased) / `9e6980fe`; #2351 `c0299594` / `6966a808` |
+| Merged PRs (head tested / merge commit) | #2332 `32ecd3d2` / `0d732e2a`; #2333 `42aae8aa` / `dc9ff53e`; #2340 `b9285614` / `7d926769`; #2337 `d46bd93c` / `245723a2`; #2343 `2cf999f1` / `0a7e3aa4`; #2347 `fb2acae2` / `3dbc5b11`; #2348 `0cf58ee8` (game check ran on `a6d0bd4c`, then rebased) / `9e6980fe`; #2351 `c0299594` / `6966a808` |
 | MXL2012-D2R (MIT) | `71a840313da4530f2bc4bf92b6513706fcf2364d` |
 | ds1-hd-compiler (readers only) | `f02a041e` |
 | D2R build | 93847 data; game 3.4.0, D2RLoader 1.3.1-beta |
@@ -27,7 +27,7 @@ Nothing was re-run for this note. Stage folders are under `%USERPROFILE%\source\
 | Act 4 palette | `4f179e231870ec49b242752fc388d0a307d9f8bab2c9c2157a31665e22c41bf7` |
 | Cartographer in the test branch | 0.1.3, pin `release-2026.11.29.1` (no `fixed_layout` handler) |
 | Cartographer seam build | d2r-tools#594, head `40daf782`; DLL sha256 `67DE736C4358C950CA226E90D8075CB637A32326057D358CC6BAAA245C5F2539` (#2351 body). #594 merged into `pd2-original-presets-test`; base `release-2026.11.29.1` at `ac4b552b` |
-| Toolkit | #341 |
+| Toolkit | #341 (game_ctl fix, toolkit main; not an experiment change) |
 | Table hashes (s14 raw) | Levels `0c9bdd53...3f31c2`, LvlPrest `d1e0bebe...5711`, LvlTypes `995a6ac8...07a7` (full values in `phase0-dclone.md`) |
 
 Rights: all PD2 and Blizzard inputs are local authorized copies. Outputs stay outside Git and release packages. Distribution rights are **not cleared**; that remains an owner decision. MXL MIT attribution is in NOTICE.
@@ -96,7 +96,7 @@ CI: `table-diff` and `unit` were green on every merged PR that touched code. Doc
 - **Slots:** Slot2 to Slot5 only. Each lock was released after its check.
 - **Saves:** PdWarlock (level 99, Hell, no mercenary) was reused. One save-adjacent change is recorded: the explored-map file `.ma0` was moved aside for #2337. Unrelated saves and files were not hashed before and after, so "saves untouched" is reported by the checkers, not measured.
 - **Player impact:** the first Act 4 entry logs `BC_ASSERT totalTiles == foundTiles` (`automap.cpp:671`), once per session, with and without the overlay. A player's saved Act 4 map may be dropped once. Tracked as #2345.
-- **Pins and release:** no production pin, release or main-target PR. Upstream d2r-tools#594 merged into `pd2-original-presets-test` only.
+- **Pins and release:** no production pin or release, and no experiment change targeted main. The unrelated tooling pieces did: docs #2335 (local-tools list, merged to main) and toolkit #341 (game_ctl fix, toolkit main). Upstream d2r-tools#594 merged into `pd2-original-presets-test` only.
 
 ## Coverage
 
@@ -116,4 +116,4 @@ From `phase4-bench.md` (#2344, open): control level 145, fixture level 108, 3 in
 | #2345 automap assert; #2346 level 170 walls on the minimap; #2341 narrow the automap deviation | Open issues |
 | d2rAI-toolkit#342 | Deferred |
 | #2328 other arenas; #2329 and #2330 remainder; 4x of other levels | Not started |
-| Docs PRs awaiting the owner | #2335 (main), #2339, #2344, #2349 |
+| Docs PRs awaiting the owner | #2339, #2344, #2349 |
