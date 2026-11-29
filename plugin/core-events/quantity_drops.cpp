@@ -28,22 +28,28 @@ auto Ready() noexcept -> bool {
 
 }  // namespace
 
-auto QuantityDrops(const DeathContext& death) noexcept -> void {
-	using namespace d2r::rva;
+auto KillerPlayer(const DeathContext& death) noexcept -> Unit* {
 	using D2RL::Lifecycle::UnitType;
 	const auto* event = death.event;
-	if (event->killer.type == UnitType::Invalid || !Ready() || (At<uint32_t>(death.monster, UnitMainFlags) & UnitNoTreasure) != 0) {
-		return;
+	if (event->killer.type == UnitType::Invalid || !Ready()) {
+		return nullptr;
 	}
 	Unit* killer = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(
 		death.game, static_cast<int32_t>(event->killer.type), event->killer.id);
-	// Only a player carries the stat: a missile, mercenary or summon's kill counts for its owner. The game's owner lookup
-	// (MissileOwner, 0x490300) reads any unit's owner type and id (+0xe8, +0xec) when the unit has flag 0x400, not only
-	// a missile's; two steps cover a summon's missile (Hydra's bolt -> Hydra -> player).
+	// A missile, mercenary or summon's kill counts for its owner. The game's owner lookup (MissileOwner, 0x490300) reads
+	// any unit's owner type and id (+0xe8, +0xec) when the unit has flag 0x400, not only a missile's; two steps cover a
+	// summon's missile (Hydra's bolt -> Hydra -> player).
 	for (int step = 0; step < 2 && killer != nullptr && At<int32_t>(killer, d2r::rva::UnitType) != 0; ++step) {
 		killer = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::sig::MissileOwner)(death.game, killer);
 	}
-	if (killer == nullptr || At<int32_t>(killer, d2r::rva::UnitType) != 0) {
+	return killer != nullptr && At<int32_t>(killer, d2r::rva::UnitType) == 0 ? killer : nullptr;
+}
+
+auto QuantityDrops(const DeathContext& death) noexcept -> void {
+	using namespace d2r::rva;
+	// Only a player carries the stat
+	Unit* killer = (At<uint32_t>(death.monster, UnitMainFlags) & UnitNoTreasure) != 0 ? nullptr : KillerPlayer(death);
+	if (killer == nullptr) {
 		return;
 	}
 	const int32_t percent =

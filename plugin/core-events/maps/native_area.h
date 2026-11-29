@@ -1,0 +1,221 @@
+// Native PD2 maps, B3 (#2363): the open map's area stats, its bosses and its drops (docs/research/pd2-native-maps/
+// phase0-runtime.md, sections 2-3). The tables here have no engine types, so the host check
+// (plugin/tests/native_area_check.cpp) runs them; native_area.cpp applies them.
+//
+// Recovered from old core-maps (d50c5ecd^): map_stats.cpp's ApplyArea, AreaMonsterLevel, OnItemSpawn, the slot 5 extra
+// boss and MapDeathDrops (#280, #382, #496), and map_bosses.cpp's swap table (#614). Levels are re-keyed from the
+// old port's 138-201 to the native block 171-223 by PD2 level name (files/data levels.txt); monster ids are the
+// port's monstats rows, unchanged since. PD2's ids are in the comments.
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+namespace native_area {
+
+// PD2's area slots (itemstatcost `Divide` - 2000), as native_stats.h's Route::Area entries carry them
+enum Slot : int32_t {
+	Density = 0,      // monster region MonDen x (1 + v/100)
+	AreaLevel = 1,    // + v to the level's monster level
+	Rarity = 2,       // unique packs (MonUMin/MonUMax) x (1 + v/100); Cartographer's 624 "Uniques" is the same rule
+	AddMonster = 3,   // one more monster group, the monstats row v
+	Fortify = 4,      // density and unique packs x v/100, plus monster stats (native_stats.cpp)
+	ExtraBoss = 5,    // a map boss preset spawns twice
+	CorruptDrop = 6,  // v% of the drops corrupted
+	SocketDrop = 11,  // v% of the drops socketed
+	DropBonus = 12,   // monster stat 399 (native_stats.cpp)
+	EtherealDrop = 13,  // v% of the drops ethereal
+	Treacherous = 14,   // monster stats (native_stats.cpp)
+};
+
+// PD2's 0x1038b4d0 scaling: (int)(x * by) through ftol, then the region's own width
+constexpr auto Scaled(uint32_t x, float by) noexcept -> uint32_t {
+	const float f = static_cast<float>(x) * by;
+	return f <= 0.0f ? 0u : static_cast<uint32_t>(static_cast<int32_t>(f));
+}
+constexpr auto Plus(int32_t v) noexcept -> float {
+	return static_cast<float>(v) / 100.0f + 1.0f;
+}
+
+// --- The boss swap (map_bosses.cpp, PD2 0x1038b990 and 0x1038bfc0's own branches) -----------------------------------
+
+inline constexpr int32_t PlaceholderA = 755, PlaceholderB = 756, PlaceholderC = 757;  // lesserhydra1-3 (PD2 0x2e2-0x2e4)
+inline constexpr int32_t PlaceholderMon = 803;  // monhydra1 (PD2 0x312)
+inline constexpr int32_t Drop = -1;             // the preset does not spawn (0x1038b990 returns 0)
+
+struct Swap {
+	int16_t level, placeholder, boss;  // boss: a monstats row or Drop
+};
+// Native level (PD2 level): PD2 monster. PD2's maps cut from the native block (Monastery 152/153) are not listed.
+inline constexpr Swap Swaps[] = {
+	{171, PlaceholderA, 1043},  // 174 Ruined Cistern: 1026 lernaeanhydra2
+	{172, PlaceholderA, 900},   // 139 Siege Map: 883 SiegeBoss
+	{173, PlaceholderA, 901},   // 141 Sewers: 884 SewerBoss
+	{174, PlaceholderA, 817},   // 142 Arcane: 800 ArcaneBoss
+	{175, PlaceholderA, 767},   // 143 Kurast: 750 unravelerboss
+	{176, PlaceholderA, 772},   // 144 River Of Blood: 755 baalminionboss
+	{176, PlaceholderB, 770},   //   and 753 griswoldmap
+	{177, PlaceholderA, 763},   // 145 Lava: 746 megademonboss
+	{178, PlaceholderA, 878},   // 146 Ice Map: 861 IceBoss
+	{179, PlaceholderA, 981},   // 147 Desert Map: 964 MarketBoss
+	{180, PlaceholderA, 896},   // 148 Jungle Map: 879 torajanBoss
+	{181, PlaceholderA, 826},   // 149 Fortress Map: 809 BastionBoss
+	{182, PlaceholderA, 899},   // 150 Throne Map: 882 ThroneBoss
+	{183, PlaceholderA, 887},   // 151 Tomb Map: 870 TombBoss
+	{184, PlaceholderA, 843},   // 154 Graveyard Map: 826 CowBoss
+	{185, PlaceholderA, 910},   // 155 Caldeum Map: 893 act2hireTraitorBoss
+	{186, PlaceholderA, 911},   // 156 Pandemonium Map: 894 archerBoss
+	{187, PlaceholderA, 932},   // 158 Spider Map: 915 spiderboss
+	{188, PlaceholderA, 980},   // 160 Frozen Forest Map: 963 CanyonBoss
+	{190, PlaceholderA, 764},   // 165 Hole of Terror: 747 fingermageboss
+	{191, PlaceholderA, 1014},  // 167 Library Map: 997 doomknight3LibraryBoss
+	{192, PlaceholderA, 1013},  // 169 Westmarch Map: 996 westmarchMapBoss
+	{193, PlaceholderA, 1015},  // 170 Crypts Map: 998 leoricMapBoss
+	{195, PlaceholderA, 1017},  // 172 Black Abyss Map: 1000 siegebeastMapBoss
+	{196, PlaceholderA, 1042},  // 175 Ashen Plains Map: 1025 AshenBoss
+	{197, PlaceholderA, 1075},  // 176 Zhar Library: 1058 ZharTheMad
+	{198, PlaceholderA, 1079},  // 177 Zhar Rivers: 1062 ZharMiniBossBaboon
+	{199, PlaceholderA, 1080},  // 178 Zhar Ice: 1063 ZharMiniBossCantor
+	{200, PlaceholderA, 1078},  // 179 Zhar Kurast: 1061 ZharMiniBossBigHead
+	{202, PlaceholderA, 1109},  // 181 Hellcaves: 1092 WarlordMiniBossShaman
+	{203, PlaceholderA, 1077},  // 182 Hellcave Fortress: 1060 WarlordOfBlood
+	{203, PlaceholderB, 1074},  //   1057 demonpillar
+	{203, PlaceholderC, 1110},  //   1093 WarlordMiniBossDefiler
+	{204, PlaceholderA, 1113},  // 183 Fallen Gardens: 1096 Rakanoth
+	{204, 908, Drop},           //   891 dcloneskmage_pois does not spawn
+	{205, PlaceholderA, 1111},  // 184 Diamond Gate: 1094 Iskatu
+	{207, PlaceholderA, 1120},  // 187 Kanemith Dungeon: 1103 KanemithBoss
+	// 192 Imperial Palace Map: 1148 ImperialPalaceMiniBoss. 0x1038bfc0 spawns him on a free spot (0x1038a0d0) itself.
+	// shortcut: here the preset spawns him
+	{210, PlaceholderA, 1165},
+	{211, PlaceholderA, 1166},  // 193 Halls of Torture Map: 1149 TortureHallsBoss
+	{213, PlaceholderA, 1188},  // 195 Ureh City Map (0x1038bfc0): 1171 UrehHydra
+	{213, PlaceholderB, 1189},  //   1172 UrehRanger
+	{213, PlaceholderC, 1192},  //   1175 CityofUrehMiniBoss
+	{214, PlaceholderA, 1191},  // 196 Nemyr Monastery Map (0x1038bfc0): 1174 CityofUrehBoss
+	{215, PlaceholderA, 1212},  // 197 Djinns Domain Map: 1195 DjinnLightBoss
+	{216, PlaceholderA, 1213},  // 198 Djinns Domain Red Map: 1196 DjinnDarkBoss
+	{217, PlaceholderA, 1212},  // 199 Djinns Domain Boss Map: 1195 DjinnLightBoss
+	{218, PlaceholderA, 1211},  // 200 Na-Krul's Abyss Map: 1194 NaKrulBoss
+	{219, PlaceholderA, 1209},  // 201 Kyovoshad Map: 1192 KyovoshadBoss
+	{220, PlaceholderA, 1256},  // 207 Tomb Event Map: 1241 vilechild1Riverofblood
+	{221, PlaceholderA, 1257},  // 208 Poisoned Well Map: 1242 DarkTempleBoss
+	{222, PlaceholderA, 1255},  // 209 Dark Temple Map: 1240 succubus4Ureh
+	{223, PlaceholderA, 1258},  // 210 Descent Map: 1243 TombEventBoss
+};
+// 194 Imperial Boss Map: 0x1038bfc0 spawns these itself and returns 0, so they get no extra boss
+inline constexpr int32_t ImperialBossRoom = 212;
+inline constexpr Swap ImperialSwaps[] = {
+	{ImperialBossRoom, PlaceholderA, 1185},    // 1168 ImperialPalaceBossJerhyn
+	{ImperialBossRoom, PlaceholderB, 1183},    // 1166 ImperialPalaceBoss
+	{ImperialBossRoom, PlaceholderC, 1181},    // 1164 ImperialPalaceBossMinion
+	{ImperialBossRoom, PlaceholderMon, 1181},  // 1164 ImperialPalaceBossMinion
+};
+
+// The boss a level's preset becomes, Drop, or 0 when it is no placeholder there
+template <size_t N>
+constexpr auto SwapOf(const Swap (&swaps)[N], int32_t level, int32_t id) noexcept -> int32_t {
+	for (const Swap& s : swaps) {
+		if (s.level == level && s.placeholder == id) {
+			return s.boss;
+		}
+	}
+	return 0;
+}
+
+// --- Multi-level maps (PD2's use handler 0x383060 by entry level): the area stats go on every level ----------------
+
+struct MultiLevel {
+	int16_t entry, more[3];
+};
+inline constexpr MultiLevel MultiLevels[] = {
+	{189, {190}},            // Realm of Terror (164-165)
+	{194, {195}},            // Sanctuary of Sin (171-172)
+	{206, {207}},            // Steppes of Daken-Shar (186-187)
+	{197, {198, 199, 200}},  // Zhar's Sanctum (176-179)
+	{202, {203}},            // Warlord of Blood (181-182)
+	{204, {205}},            // Fallen Gardens (183-184)
+	{210, {212}},            // Imperial Palace (192, 194)
+	{213, {214}},            // City of Ureh (195-196)
+	{215, {216, 217}},       // Djinn's Domain (197-199)
+};
+constexpr auto OtherLevels(int32_t entry) noexcept -> const int16_t* {
+	for (const MultiLevel& m : MultiLevels) {
+		if (m.entry == entry) {
+			return m.more;
+		}
+	}
+	return nullptr;
+}
+
+// --- Map bosses and the death drops (PD2 0x103799d0) ----------------------------------------------------------------
+
+// PD2's six id sets (0x105de938...) and 1061 (lernaeanhydra1): the map bosses and their minions, port monstats ids
+inline constexpr int16_t ExtraBossIds[] = {
+	247,  248,  249,  760,  763,  764,  767,  817,  841,  899,  901,  911,  932,  940,  941,  943,
+	944,  980,  985,  986,  987,  988,  989,  990,  1013, 1014, 1017, 1042, 1043, 1061, 1120, 1121,
+	1122, 1123, 1124, 1166, 1181, 1183, 1191, 1192, 1200, 1201, 1202, 1203, 1257, 1259, 1260,
+};
+inline constexpr int32_t LernaeanHydra1 = 1061;  // only in the extra boss test
+constexpr auto IsExtraBoss(int32_t id) noexcept -> bool {
+	for (const int16_t b : ExtraBossIds) {
+		if (b == id) {
+			return true;
+		}
+	}
+	return false;
+}
+// PD2's boss test in 0x103760a0: the same sets without lernaeanhydra1
+constexpr auto IsMapBoss(int32_t id) noexcept -> bool {
+	return id != LernaeanHydra1 && IsExtraBoss(id);
+}
+
+// PD2's level set 0x105dea8c and Djinn's Domain: each kill there drops once more. Its Uber Diablo, Necropolis and
+// Lucion levels are not native map levels (the death step runs only in 171-223): Zhar's Sanctum and Djinn's Domain.
+inline constexpr int16_t ExtraDropLevels[] = {197, 198, 199, 200, 215, 216, 217};
+
+// PD2's map-stat drops: a monster stat (port id) and the TC its v% chance drops from
+struct StatDrop {
+	int16_t stat;
+	const char* tc;
+};
+inline constexpr StatDrop StatDrops[] = {
+	{547, "MapStat DropJewelry"},   // map_mon_dropjewelry (494)
+	{548, "MapStat DropWeapons"},   // map_mon_dropweapons (495)
+	{549, "MapStat DropArmor"},     // map_mon_droparmor (496)
+	{550, "MapStat DropCrafting"},  // map_mon_dropcrafting (497)
+	{405, "Amazon Ear Drop"},       // zon_ear_drops (279)
+	{406, "Assassin Ear Drop"},     // sin_ear_drops (280)
+	{407, "Barb Ear Drop"},         // barb_ear_drops (281)
+	{411, "Druid Ear Drop"},        // map_mon_dropclassitems (285), as PD2's list pairs them
+	{408, "Necro Ear Drop"},        // necro_ear_drops (282)
+	{409, "Paladin Ear Drop"},      // paladin_ear_drops (283)
+	{410, "Sorc Ear Drop"},         // sorc_ear_drops (284)
+	{555, "MapStat DropCharms"},    // map_mon_dropcharms (502)
+	{559, "MapStat DropJewels"},    // map_mon_dropjewels (506)
+};
+inline constexpr int32_t SkirmishStat = 546;   // map_glob_skirmish_mode: fortify's mark on the monster
+inline constexpr int32_t DropBonusStat = 399;  // map_glob_dropbonus
+
+}  // namespace native_area
+
+namespace d2r {
+struct Game;
+struct Unit;
+}  // namespace d2r
+struct DeathContext;
+
+namespace native_area {
+
+using PresetSpawnFn = void (*)(d2r::Game* game, void* room, const uint8_t* preset) noexcept;
+
+// native_area.cpp; each does nothing while Cartographer is loaded (the nativearea part is off).
+// map_open.cpp's OnPresetSpawn, before the spawn: a native map's boss placeholder becomes its boss. True when the
+// preset is done (dropped, or spawned here).
+auto MapBossPreset(d2r::Game* game, void* room, uint8_t* preset, PresetSpawnFn spawn) noexcept -> bool;
+// map_open.cpp's OnPresetSpawn, after the spawn: area slot 5 spawns a map boss preset once more
+void ExtraBossPreset(d2r::Game* game, void* room, const uint8_t* preset, PresetSpawnFn spawn) noexcept;
+// key_drops.cpp's death listener: the map-area extra drops and the drop stats
+void MapDeathDrops(const DeathContext& death) noexcept;
+
+}  // namespace native_area

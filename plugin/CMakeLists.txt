@@ -227,6 +227,12 @@ target_include_directories(native_stats_check PRIVATE core-events)
 target_compile_features(native_stats_check PRIVATE cxx_std_20)
 core_options(native_stats_check)
 
+# Native maps' area tables (#2363): core-events/maps/native_area.h's tables have no engine types.
+add_executable(native_area_check EXCLUDE_FROM_ALL tests/native_area_check.cpp)
+target_include_directories(native_area_check PRIVATE core-events)
+target_compile_features(native_area_check PRIVATE cxx_std_20)
+core_options(native_area_check)
+
 # Map stacking's stat compare (#1326): plugin/common/map_stack.h has no engine types.
 add_executable(map_stack_check EXCLUDE_FROM_ALL tests/map_stack_check.cpp)
 target_include_directories(map_stack_check PRIVATE common)

@@ -13,6 +13,7 @@
 #include "map_events.h"
 #include "quantity_drops.h"
 #include "death_steps.h"
+#include "maps/native_area.h"
 #include "tc_roll.h"
 
 #include <D2RLPlugin/item.h>
@@ -104,6 +105,7 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	const DeathContext death {game, monster, event, players, seed};
 	UberDeathLate(death);
 	QuantityDrops(death);
+	native_area::MapDeathDrops(death);  // a native map's extra drops and drop stats (#2363)
 	SpireShadowDied(game, monster, event->levelId, seed);
 	for (int i = 0; i < RollCount; ++i) {
 		const KeyRoll& r = Rolls[i];

@@ -149,5 +149,10 @@ namespace native_stats {
 void RouteMapStats(d2r::Game* game, d2r::Unit* item, int32_t level) noexcept;
 // map_open.cpp's OnSpawnCore: a hostile monster spawning in a native map level gets the monster list
 void MonsterSpawned(d2r::Game* game, d2r::Unit* monster) noexcept;
+// native_area.cpp (B3): the open map's area entries ('r'), in the map's stat order; returns how many it wrote
+struct AreaValue {
+	int32_t slot, value;
+};
+auto AreaEntries(d2r::Game* game, AreaValue* out, int max) noexcept -> int;
 
 }  // namespace native_stats
