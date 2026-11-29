@@ -15,7 +15,7 @@ Trial of Cartographer's `fixed_layout` route (d2r-tools#594) with PD2's Ruined C
 
 ## Overlay (test only, never committed)
 
-- `tools/pd2_25d_stage.py build --name pd2r25d/ruinedcistern.ds1 --act 2 --biome act2_sewer --clear-objects`, with
+- `tools/pd2_25d_stage.py build --name pd2r25d/ruinedcistern.ds1 --act 2 --biome act2_sewer --clear-objects` (`--clear-objects` removed in #2416; the Cistern DS1s now keep PD2's objects), with
   PD2's 11 row-13 DT1s in PD2 order.
 - PD2's `PD2assets/NEW_chamb.dt1` and `oasisWalkable.dt1`, and PD2's lvltypes row 13, go into the installed
   `lvltypes.txt` only.

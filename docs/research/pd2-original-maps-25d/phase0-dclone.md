@@ -51,7 +51,7 @@ All files are local, authorized copies. They are read only and never redistribut
 **#2321 results.** ForeGate gate: with D2R's `foregate.dt1` every one of the DS1's 59 cell keys still resolves (ds1-hd-compiler
 `resolver.py`); only key 7/3/0 has a different candidate list, so D2R's file stays and no `lvltypes` row is added. Objects:
 the DS1 holds 47, among them `uberdiablonew`, five `ubertrappedsoul*` and `WaypointOutsideAct4`, so the installed copy has
-an empty object list (`--clear-objects`; MXL `ds1_remap.py --check`: 0 changes). Build: `tools/pd2_25d_stage.py build`
+an empty object list (`--clear-objects`, removed in #2416; MXL `ds1_remap.py --check`: 0 changes). Build: `tools/pd2_25d_stage.py build`
 (the command line is in its PR); two clean builds gave the same 39 files byte for byte.
 
 **#2322 alignment fails, r2.** Void: the 236 void cells (floor 0/18/7) carry the DS1 hidden bit (31), which classic never

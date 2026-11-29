@@ -24,6 +24,7 @@ The model_lod_desc.bin layout read in lod_entries() follows MXL2012-D2R tools/mo
 (https://github.com/Nugwa628/mxl2012-d2r, MIT, Copyright (c) 2026 mxl2012-d2r contributors; see NOTICE.md).
 """
 import argparse
+import collections
 import hashlib
 import json
 import os
@@ -99,8 +100,8 @@ def check_inputs(a) -> dict:
 
 
 # ---- the DS1 -----------------------------------------------------------------------------------------------------------
-def object_count(data: bytes) -> int:
-    """A DS1's object count, read without a decoder (CI has none): the layout of ds1-hd-compiler compiler/legacy/ds1.py
+def ds1_objects(data: bytes) -> collections.Counter:
+    """A DS1's objects as {(type, id): count} (type 1 monster preset, 2 object preset), read without a decoder (CI has none): the layout of ds1-hd-compiler compiler/legacy/ds1.py
     decode, header and tile layers skipped."""
     v, w, h = struct.unpack_from("<3i", data)
     o, n, tag = 12 + 4 * (v >= 8), (w + 1) * (h + 1), None
@@ -117,15 +118,21 @@ def object_count(data: bytes) -> int:
         layers = 2 * walls + floors + 1 + (tag in (1, 2))
     else:
         layers = 5
-    return struct.unpack_from("<i", data, o + 4 * n * layers)[0] if v >= 2 else 0
+    o += 4 * n * layers
+    if v < 2:
+        return collections.Counter()
+    count, size = struct.unpack_from("<i", data, o)[0], 20 if v > 5 else 16
+    return collections.Counter(struct.unpack_from("<2i", data, o + 4 + k * size) for k in range(count))
 
 
 def check_objects(name: str, built: bytes, source: bytes) -> int:
     """#2416: a 2.5D DS1 keeps every object of its PD2 source (boss and monster presets, entrances, waypoints). -> count"""
-    got, want = object_count(built), object_count(source)
-    if got < want:
-        raise StageError(f"{name} has {got} objects, its source DS1 {want}; the 2.5D map would lose presets")
-    return got
+    got, want = ds1_objects(built), ds1_objects(source)
+    lost = want - got
+    if lost:
+        raise StageError(f"{name} lacks {sum(lost.values())} of its source DS1's {sum(want.values())} objects "
+                         f"(type, id: count): {dict(sorted(lost.items()))}")
+    return sum(got.values())
 
 
 HIDDEN = 1 << 31    # a DS1 floor/wall dword's hidden bit: classic draws nothing there (MXL mapview ds1.py, OpenDiablo2)

@@ -1,0 +1,55 @@
+{
+ "pd2r25d/ruinedcistern.ds1": {
+  "source": "expansion/map/RuinedCistern.ds1",
+  "objects": 309,
+  "required": {
+   "boss": "1/66",
+   "waypoint": "2/10"
+  },
+  "kinds": {
+   "1/66": 1,
+   "2/10": 1,
+   "2/91": 33,
+   "2/92": 59,
+   "2/94": 5,
+   "2/95": 52,
+   "2/110": 158
+  }
+ },
+ "pd2r25d/ruinedcisternv2.ds1": {
+  "source": "expansion/map/RuinedCisternV2.ds1",
+  "objects": 338,
+  "required": {
+   "boss": "1/66",
+   "waypoint": "2/10"
+  },
+  "kinds": {
+   "1/66": 1,
+   "2/10": 1,
+   "2/67": 1,
+   "2/91": 42,
+   "2/92": 65,
+   "2/94": 5,
+   "2/95": 56,
+   "2/110": 167
+  }
+ },
+ "pd2r25d/ruinedcisternv3.ds1": {
+  "source": "expansion/map/RuinedCisternV3.ds1",
+  "objects": 316,
+  "required": {
+   "boss": "1/66",
+   "waypoint": "2/10"
+  },
+  "kinds": {
+   "1/66": 1,
+   "2/10": 1,
+   "2/67": 1,
+   "2/91": 34,
+   "2/92": 60,
+   "2/94": 5,
+   "2/95": 58,
+   "2/110": 156
+  }
+ }
+}

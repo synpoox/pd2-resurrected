@@ -70,11 +70,11 @@ levels.txt row 170, which already has Intensity 140 and 255/255/255 (#2321).
 | 13 shadows (shadow layer) | ignored | classic blends them over the floor. D2R casts its own shadows from the models, and MXL draws none |
 | hidden cells (bit 31) | ignored | classic never draws them (stage `drawn_only`, #2321) |
 | animated floors | first frame only | MXL `floors()` draws the first tile of an animated key. The lava does not move |
-| objects | not drawn | the stage clears them (`--clear-objects`). Their light still comes from the original DS1, so the lamps stand in HD only |
+| objects | not drawn | the stage clears them (`--clear-objects`, removed in #2416: the build now keeps every object). Their light still comes from the original DS1, so the lamps stand in HD only |
 
 ## Fixtures (independent of UberDiabloLvl)
 
-Built locally with `pd2_25d_stage.py build --clear-objects`, then `light`, `verify --d2r` and `survey`. They are under
+Built locally with `pd2_25d_stage.py build --clear-objects` (removed in #2416), then `light`, `verify --d2r` and `survey`. They are under
 `pd2r25d-stage/l2324-fixtures/` and are not installed.
 
 | Fixture | Level row (ambient) | Holds | Verify |

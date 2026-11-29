@@ -14,7 +14,7 @@ Nothing is committed beyond this note. No table row and no generated file is in 
   `docs/features/map-system.md` and Cartographer `maps.txt`.
 - DS1 and PD2-only DT1 from the shared extract `pd2-data/s14-alliance/extract/{pd2maps,pd2assets}`; stock DT1 and
   palettes from `d2r-extract` (`docs/agents/local-tools.md`).
-- Build: `tools/pd2_25d_stage.py build --clear-objects`, unchanged, with the DT1 in PD2's Dt1Mask order and
+- Build: `tools/pd2_25d_stage.py build --clear-objects` (removed in #2416), unchanged, with the DT1 in PD2's Dt1Mask order and
   `--act` = PD2 `Pal` + 1. 4x: `pd2_25d_upscale.py atlas` on the `--export` atlases, then `build --albedo`, as in
   `phase2a-4x.md` (same pins, own cache `pd2r-25d-stage\l2329-cache`). The lane scripts (`l2329_tables.py`,
   `l2329_keys.py`, `l2329_build.py`, `l2329_rows.py`) are local wrappers that only gather inputs and call these tools.
@@ -116,7 +116,7 @@ the last one's models.
 | m21 Ruined Cistern | deferred (needs the row 13 change above) | 74, 94 → `cheat goto 175,22372,7722` |
 
 3. The one proof per layout is the same as #2322's: HD and legacy draw the same layout, and walls block movement where
-   classic does. Objects and monsters are absent by design (`--clear-objects`, MonDen and NumMon from the 170 row are 0).
+   classic does. Objects and monsters are absent by design (`--clear-objects`, removed in #2416; MonDen and NumMon from the 170 row are 0).
 
 ## Covered elsewhere
 

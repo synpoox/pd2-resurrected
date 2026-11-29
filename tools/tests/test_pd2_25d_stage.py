@@ -70,33 +70,47 @@ def ds1(objects, version=18, files=("a.dt1",), w=2, h=1, walls=1, floors=2, tag=
     return head + bytes(4 * (w + 1) * (h + 1) * layers) + struct.pack("<i", objects) + bytes(20 * objects)
 
 
-SHIPPED = sorted((Path(__file__).resolve().parents[2] / "files/data/global/tiles/pd2r25d").rglob("*.ds1"))
+TILES = Path(__file__).resolve().parents[2] / "files/data/global/tiles"
+SHIPPED = sorted((TILES / "pd2r25d").rglob("*.ds1"))
+# PD2's object kinds per shipped DS1 (type 1 monster preset, 2 object preset): 1/66 the boss, 2/10 the waypoint
+PD2_OBJECTS = json.loads((Path(__file__).resolve().parent / "fixtures/pd2_25d_objects.json").read_text("utf-8"))
+
+
+def kinds(c) -> dict:
+    return {f"{t}/{i}": n for (t, i), n in sorted(c.items())}
 
 
 class ObjectTests(unittest.TestCase):
     """#2416: a 2.5D DS1 keeps every object of its PD2 source."""
 
-    def test_the_count_reads_past_every_header_shape(self):
+    def test_the_reader_reads_past_every_header_shape(self):
         for v in (3, 8, 12, 13, 15, 16, 17, 18):
             for tag in (0, 1, 2):
-                self.assertEqual(S.object_count(ds1(7, version=v, tag=tag, files=("x.dt1", "yy.dt1"))), 7, (v, tag))
+                c = S.ds1_objects(ds1(7, version=v, tag=tag, files=("x.dt1", "yy.dt1")))
+                self.assertEqual(c, {(0, 0): 7}, (v, tag))
 
-    def test_fewer_objects_than_the_source_fails_the_build(self):
+    def test_a_lost_object_fails_the_build(self):
         with self.assertRaises(S.StageError):
             S.check_objects("pd2r25d/x.ds1", ds1(0), ds1(309))
         self.assertEqual(S.check_objects("pd2r25d/x.ds1", ds1(309), ds1(309)), 309)
 
-    def test_every_shipped_ds1_has_objects(self):
+    def test_every_shipped_ds1_keeps_pd2s_objects(self):
         self.assertTrue(SHIPPED)
+        self.assertEqual(sorted(PD2_OBJECTS), [f.relative_to(TILES).as_posix() for f in SHIPPED],
+                         "every shipped 2.5D DS1 needs its PD2 row in fixtures/pd2_25d_objects.json")
         for f in SHIPPED:
-            self.assertGreater(S.object_count(f.read_bytes()), 0, f.name)
+            row, got = PD2_OBJECTS[f.relative_to(TILES).as_posix()], kinds(S.ds1_objects(f.read_bytes()))
+            self.assertEqual(sum(row["kinds"].values()), row["objects"], f.name)
+            for role, kind in row["required"].items():
+                self.assertGreater(row["kinds"].get(kind, 0), 0, f"{f.name}: PD2's {role} {kind}")
+                self.assertGreater(got.get(kind, 0), 0, f"{f.name} lost its {role} ({kind})")
+            self.assertEqual(got, row["kinds"], f.name)
 
     @unittest.skipUnless(os.environ.get("PD2R_S14"), "set PD2R_S14 to pd2-data/s14-alliance (with extract/pd2maps)")
-    def test_every_shipped_ds1_keeps_its_sources_objects(self):
+    def test_the_fixture_is_pd2s(self):
         maps = Path(os.environ["PD2R_S14"]) / "extract/pd2maps/data/global/tiles"
-        src = {f.name.lower(): f for f in maps.rglob("*.ds1")}
-        for f in SHIPPED:
-            S.check_objects(f.name, f.read_bytes(), src[f.name.lower()].read_bytes())
+        for row in PD2_OBJECTS.values():
+            self.assertEqual(kinds(S.ds1_objects((maps / row["source"]).read_bytes())), row["kinds"], row["source"])
 
 
 LOCAL = ("PD2R_MXL", "PD2R_DHC", "PD2R_S14", "PD2R_D2R_EXTRACT")
