@@ -21,6 +21,10 @@ def parse():
     return bindings, places
 
 
+# Native PD2R levels outside merge/ids-levels.tsv: the 2.5D Dclone test level (#2321, #2328)
+NATIVE_TEST = {"dclonefort": 170}
+
+
 def level_ids():
     out = {}
     for line in (ROOT / "merge/ids-levels.tsv").read_text(encoding="utf-8").splitlines():
@@ -34,6 +38,9 @@ class PlacementsTests(unittest.TestCase):
         bindings, _ = parse()
         ids = level_ids()
         for enc, (level, target, source, _f) in bindings.items():
+            if enc in NATIVE_TEST:
+                assert level == target == NATIVE_TEST[enc] and source == "Vanilla" and level not in ids, enc
+                continue
             assert level in ids and target in ids, enc
             if source in ("Private",):
                 assert target >= 145 and ids[target], enc  # a reserved private id, a `+` line
@@ -76,6 +83,28 @@ class PlacementsTests(unittest.TestCase):
                     ax, ay = pl[(f"rathma{n}", "arena")]
                     assert abs(pl[(f"rathma{n}", boss)][0] - ax) <= 3 and pl[(f"rathma{n}", boss)][1] == ay
         assert ("rathma3", "portal2") in places and ("rathma1", "portal1") not in places
+
+
+    def test_each_dclone_level_has_one_placement_owner(self):
+        """#2328: Cartographer places level 145's units (arenaspots.txt), placements/dclone.cpp level 170's; never both."""
+        _, places = parse()
+        cart = ROOT / "files/data/global/excel/d2rloader/cartographer"
+        arenas = [r.split("\t") for r in (cart / "arenas.txt").read_text(encoding="utf-8").splitlines()[1:] if r]
+        assert ["Diablo Clone", "145"] in [r[:2] for r in arenas] and "170" not in [r[1] for r in arenas]
+        spots = [r.split("\t") for r in (cart / "arenaspots.txt").read_text(encoding="utf-8").splitlines()[1:] if r]
+        assert "uberdiablonew" in {r[4] for r in spots if r[0] == "Diablo Clone" and len(r) > 4}
+        assert not [k for k in places if k[0] == "dclone"]  # 145's spots are Cartographer's only
+        text = (PLUGIN / "placements/dclone.cpp").read_text(encoding="utf-8")
+        fort = {i: (int(x), int(y), int(a)) for i, x, y, a in
+                re.findall(r'\{"dclonefort", "(\w+)", (\d+), (\d+), 0, 0, (\d+)\}', text)}
+        assert fort["centre"] == (15129, 6548, 806)  # PD2's arena centre (uber-bosses-dll.md section 5)
+        souls = sorted(a for i, (_x, _y, a) in fort.items() if i.startswith("soul"))
+        assert souls == [807, 808, 808, 808, 808, 808, 809, 810, 811]  # the DS1's ubertrappedsoul1-5 presets
+        assert fort["arrival"][2] == 0
+        # The spawner walks exactly the places that carry a monster
+        ai = (ROOT / "plugin/core-events/dclone_ai.cpp").read_text(encoding="utf-8")
+        listed = re.search(r"FortSpots\[\] = \{([^}]*)\}", ai).group(1)
+        assert sorted(re.findall(r'"(\w+)"', listed)) == sorted(i for i, v in fort.items() if v[2])
 
 
     def test_no_consumer_hard_codes_a_bound_level_id(self):

@@ -23,7 +23,7 @@ class UberAccessTests(unittest.TestCase):
         misc = {r["name"]: r for r in data_tables.rows("misc")}
         keys = {n: misc[n] for n in ("Uber Map", "Rathma Map", "Lucion Map")}
         assert all(r["pSpell"] == "19" for r in keys.values())
-        assert keys["Uber Map"]["len"] == "145"  # Diablo Clone's arena 145 (#958)
+        assert keys["Uber Map"]["len"] == "170"  # PD2's own Dclone layout, native level 170 (#2328); 145 opts out
         assert keys["Rathma Map"]["len"] == "146"  # Rathma's first stage 146 (#961)
         assert keys["Lucion Map"]["len"] == "149"  # Lucion's arena 149 (#962)
         src = (ROOT / "plugin/core-events/uber_entry.cpp").read_text(encoding="utf-8")
@@ -54,7 +54,7 @@ class UberAccessTests(unittest.TestCase):
     def test_every_uber_level_is_a_known_destination(self):
         for enc, (level, target, src, uber, _nw) in bindings().items():
             if uber:
-                assert src in ("Private", "D2RTristram"), enc
+                assert src in ("Private", "D2RTristram") or enc == "dclonefort", enc  # 170: native (#2328)
                 assert target >= 145 or src == "D2RTristram", enc
 
 

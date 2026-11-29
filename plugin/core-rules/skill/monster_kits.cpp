@@ -433,11 +433,13 @@ auto SrvDoUberDiabSummon(Game* game, Unit* unit, int32_t skillId, int32_t level)
 	                                                          : nullptr;
 	const int32_t summon = skill != nullptr ? At<int16_t>(skill, SkSummon) : -1;
 	placements::Spot centre{};
-	if (summon < 0 || !ArenaSpotOf("dclone", "centre", &centre)) {
+	void* at = unit != nullptr ? d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(unit) : nullptr;
+	// the centre of the Dclone level he stands in: Cartographer's on 145, placements/dclone.cpp's on 170 (#2328)
+	if (summon < 0 || at == nullptr ||
+	    !ArenaSpotAt(d2r::Engine<int32_t (*)(void*) noexcept>(RoomLevelId)(at), "centre", &centre)) {
 		return 0;  // no arena, nothing is invented
 	}
-	void* room = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(RoomAtXY)(
-		d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(unit), centre.x, centre.y);
+	void* room = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(RoomAtXY)(at, centre.x, centre.y);
 	if (room == nullptr) {
 		return 0;
 	}
