@@ -2,6 +2,47 @@
 
 Player-facing changes, newest first. Entries follow PD2 unless noted. Until multiplayer, a build may break characters (ADR 0003).
 
+### 0.2.8-alpha (2026-11-28)
+
+
+#### Features
+
+- A Holy Sword parry now plays its parry sound. (#1485)
+
+#### Fixes
+
+- Rathma's fire spire waits until Rathma loses 10% life and vanishes below 16%, as in PD2. (#1872)
+- Maps got new sizes and monster density, and Horazon's Memory now spawns PD2's Arcane monsters (#2125).
+- Render the Invader portal black in HD. (#2193)
+- Treasure Fallen now flees, wanders and Blinks like PD2 (#2218).
+- Make Slow Missiles skip prime evils, as in PD2 (#2219).
+- Block Cloak of Shadows in the Dclone, Rathma, and Lucion encounters. (#2220)
+- Make Taunt affect all eligible monsters within its radius, as in PD2 (#2221).
+- Twister and Tornado now shorten Gust's running cooldown on each cast.
+- Fix Power Strike variants' attack rating bonus and excess physical damage (#2224).
+- Fix lightning and missile thorns, including physical thorns' open wounds rolls (#2226).
+- Fixed Holy Bolt, Fist of the Heavens and Holy Nova healing allies by the wrong amount (#2227).
+- Make Sorceress Hydra fireballs pass through monsters, exploding on each hit, as in PD2 (#2228).
+- Void knights fire their own element's missile, as in PD2 (#2231).
+- Esc > Loot Filter shows D2R's own screen, with no dead Pyre rows, when the settings host is off (#2243).
+- Pyre no longer logs a refused status row at startup (#2244).
+- Fixed buying the same map orb repeatedly from Anya (#2248).
+- Remove stray color markers from gold map-orb names in shop confirmations. (#2249)
+- Rotting Horror, Nakrul, Iskatu, the Warlord of Blood and the Writhing Deceiver can be targeted again (#2250).
+- The Loot Filter Profile dropdown now lists your own filters from the filter folder.
+- Fix a stats pool assert on Save & Exit caused by gem and rune stat lists. (#2279)
+- Added a visual roadmap and simplified player guides in the README. (#2280)
+- Invader Barbarians and Paladins no longer T-pose while whirlwinding or charging (#2284).
+- Startup log now names every failed engine rule; new `core-rules installs` lists each one. (#2286)
+- Fix Token of Absolution use to refund skill and stat points (#2294).
+- Every Invader class now plays its death animation and leaves a body. (#2301)
+
+#### Changes
+
+- Sunder charms no longer drop. (#2299)
+- Stop Heralds from spawning in Terror Zones. (#2302)
+- Update Cartographer to 0.1.3, fixing failed portal item loss and stale automap walls (#2313).
+
 ### 0.2.7-alpha (2026-11-25)
 
 - Split the skill functions source into one file per rule (no behaviour change).
