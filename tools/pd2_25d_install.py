@@ -47,22 +47,45 @@ ESRGAN_ZIP = ("https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0
 # files/data tables carry D2R's column names and some of D2R's lamp values, so the classic light reads these
 LAMPS = TOOLS / "data" / "pd2_25d_lamps"
 IMAGES = ("hd/env/model/mxl", "hd/env/texture/mxl")   # below files/data: built here, gitignored
-STOCK_DT1 = ("Act2/Sewer/Walls.dt1", "Act2/Sewer/Chamb.dt1", "Act2/Sewer/Items.dt1", "Act2/Sewer/Radament.dt1",
-             "Act2/Outdoors/Palm.dt1", "Act2/Outdoors/Oasis.dt1", "Act2/Outdoors/Prickly.dt1", "Act2/BigCliff/CliffMesa.dt1")
-# PD2 lvltypes row 13 (Ruined Cistern), Dt1Mask 65159183: files 1-4, 15, 18, 22-26, in that order
-CISTERN_DT1 = [*STOCK_DT1, "PD2assets/NEW_chamb.dt1", "Act2/BigCliff/CliffLeft.dt1", "PD2assets/oasisWalkable.dt1"]
-MAPS = [dict(name=f"pd2r25d/ruinedcistern{v}.ds1", dt1=CISTERN_DT1, act=2, biome="act2_sewer", level=171, stock_level=47)
-        for v in ("", "v2", "v3")]   # PD2 lvlprest 1128 File1-3; stock 47 (Sewer 1 A) is D2R's own level on act2_sewer
-# PD2 lvltypes 15 (Basement), Dt1Mask 1027 here: files 1, 2 and 11 (PD2's file 3). Stock 50 (Harem): D2R's Palace
-# Cellar levels 52-54 follow the day cycle, so the nearest act II indoor level with a fixed ambient (#2364)
-ZHAR_DT1 = ["Act2/Palace/Cellar.dt1", "Act2/Palace/CellFlr.dt1", "PD2assets/SanctuaryYellow.dt1"]
-MAPS.append(dict(name="pd2r25d/zharlibrary.ds1", dt1=ZHAR_DT1, act=2, biome="act2_palace_cells", level=197, stock_level=50))
-D2R_FILES = ("data/hd/model_lod_desc.bin", "data/hd/env/biome/act2_sewer.json", "data/hd/env/vis/act2_sewer_day.json",
-             "data/hd/env/vis/act2_sewer_night.json", "data/global/palette/act2/pal.dat",
-             *(f"{S.DONOR}_lod{n}.model" for n in range(5)),
-             "data/hd/env/biome/act2_palace_cells.json", "data/hd/env/vis/act2_palace_cells_day.json",
-             "data/hd/env/vis/act2_palace_cells_night.json",
-             *(f"data/global/tiles/{r}" for r in STOCK_DT1 + ("Act2/BigCliff/CliffLeft.dt1", *ZHAR_DT1[:2])))
+# Regular tiered PD2 maps built here (#2329): each level's lvlprest File1-File6 DS1s in files/data, its DT1s from the
+# lvltypes row by the preset's Dt1Mask, in that order. Per level type: D2R's biome and its own first level of that type
+# (the stock light the map's is scaled to).
+LEVELS = (171, 173, 197)
+BIOME = {13: "act2_sewer", 15: "act2_palace_cells", 25: "act3_sewer"}
+STOCK_LEVEL = {13: 47, 15: 50, 25: 92}   # 50: D2R's Cellar levels 52-54 follow the day cycle (#2364)
+
+
+def read_table(path: Path) -> list:
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    head = lines[0].split(chr(9))
+    return [dict(zip(head, ln.split(chr(9)))) for ln in lines[1:] if ln]
+
+
+def maps(data: Path) -> list:
+    """The maps to build, from files/data's tables: one per DS1 of each of LEVELS (a shared DS1 once)."""
+    ex = data / "global/excel"
+    levels = {r["Id"]: r for r in read_table(ex / "levels.txt")}
+    prest = {r["LevelId"]: r for r in read_table(ex / "lvlprest.txt")}
+    types = {r["Id"]: r for r in read_table(ex / "lvltypes.txt")}
+    out = []
+    for lv in LEVELS:
+        lr, pr = levels[str(lv)], prest[str(lv)]
+        t = int(lr["LevelType"])
+        row, mask = types[str(t)], int(pr["Dt1Mask"])
+        dt1 = [row[f"File {i + 1}"].replace("\\", "/") for i in range(32) if mask >> i & 1]
+        for ds1 in dict.fromkeys(pr[f"File{k}"] for k in range(1, int(pr["Files"]) + 1)):
+            out.append(dict(name=ds1, dt1=dt1, act=int(lr["Pal"]) + 1, biome=BIOME[t], level=lv, stock_level=STOCK_LEVEL[t]))
+    return out
+
+
+def d2r_files(maps_: list) -> tuple:
+    """The D2R files the maps read: LOD table and donor, each act's palette, each biome's lights, each stock DT1."""
+    files = ["data/hd/model_lod_desc.bin", *(f"{S.DONOR}_lod{n}.model" for n in range(5))]
+    for m in maps_:
+        files += [f"data/hd/env/biome/{m['biome']}.json", f"data/hd/env/vis/{m['biome']}_day.json",
+                  f"data/hd/env/vis/{m['biome']}_night.json", f"data/global/palette/act{m['act']}/pal.dat",
+                  *(f"data/global/tiles/{r}" for r in m["dt1"] if not r.lower().startswith("pd2assets/"))]
+    return tuple(dict.fromkeys(files))
 
 
 class InstallError(SystemExit):
@@ -101,7 +124,7 @@ def fetch_zip(url: str, dest: Path, size: int = 0) -> Path:
     return dest
 
 
-def d2r_extract(game: Path, toolkit: Path | None, dest: Path) -> dict:
+def d2r_extract(game: Path, toolkit: Path | None, dest: Path, D2R_FILES: tuple) -> dict:
     """The D2R files the build reads (every excel table, D2R_FILES) and filelist.txt (every CASC name, lower case, as
     pd2_25d_stage.py filelist writes it) -> {rel: sha256}."""
     if toolkit:
@@ -129,7 +152,7 @@ def d2r_extract(game: Path, toolkit: Path | None, dest: Path) -> dict:
     return got
 
 
-def cache_key(d2r: dict, data: Path, mxl_rev: str, esrgan: str) -> str:
+def cache_key(d2r: dict, data: Path, mxl_rev: str, esrgan: str, MAPS: list) -> str:
     repo = {}
     files = [*(data / "global/excel").glob("*.txt"), data / S.LOD_DESC, *(data / "global/tiles/pd2r25d").glob("*.ds1"),
              *(data / "global/tiles/PD2assets").glob("*.dt1"), *LAMPS.glob("*.txt")]
@@ -147,7 +170,7 @@ def run(*cmd):
         raise InstallError(f"{Path(str(cmd[0])).name} {cmd[1]} failed:\n" + (r.stdout + r.stderr)[-4000:])
 
 
-def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, esrgan_cache: Path, work: Path) -> Path:
+def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, esrgan_cache: Path, work: Path, MAPS: list) -> Path:
     """Every map of MAPS through stage 1x, upscale, stage 4x, light, verify -> WORK/all/data, the maps laid in order."""
     lod = data / S.LOD_DESC
     merged = work / "all"
@@ -158,7 +181,7 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, esrgan_cache: Path, wo
                   "--act", m["act"], "--biome", m["biome"], "--name", m["name"], "--excel", data / "global/excel",
                   "--d2r", d2r, "--lod-base", lod]
         for rel in m["dt1"]:
-            src = data / "global/tiles" / rel if rel.startswith("PD2assets/") else d2r / "data/global/tiles" / rel
+            src = data / "global/tiles" / rel if rel.lower().startswith("pd2assets/") else d2r / "data/global/tiles" / rel
             common += ["--dt1", f"{rel.lower()}={src}"]
         stage = TOOLS / "pd2_25d_stage.py"
         run(stage, "build", *common, "--out", w / "1x", "--export", w / "export")
@@ -242,11 +265,12 @@ def main(argv=None) -> int:
         esrgan = fetch_zip(ESRGAN_ZIP[0], cache / "realesrgan-v0.2.5.0", ESRGAN_ZIP[1]) / "realesrgan-ncnn-vulkan.exe"
     with tempfile.TemporaryDirectory(prefix="pd2_25d_install_") as tmp:
         d2r = Path(tmp) / "d2r"
-        key = cache_key(d2r_extract(Path(a.game), Path(a.toolkit) if a.toolkit else None, d2r), data, MXL_REV,
-                        json.dumps(U.PINS, sort_keys=True))
+        todo = maps(data)
+        key = cache_key(d2r_extract(Path(a.game), Path(a.toolkit) if a.toolkit else None, d2r, d2r_files(todo)), data,
+                        MXL_REV, json.dumps(U.PINS, sort_keys=True), todo)
         out = cache / "out" / key
         if not (out / ".done").exists():
-            built = build(data, d2r, mxl, esrgan, cache / "esrgan", Path(tmp) / "work")
+            built = build(data, d2r, mxl, esrgan, cache / "esrgan", Path(tmp) / "work", todo)
             images = check_against_git(built, data, cache / "mismatch")
             shutil.rmtree(out, ignore_errors=True)
             for rel in images:
