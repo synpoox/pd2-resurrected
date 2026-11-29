@@ -1,3 +1,3 @@
 #### Maps
 
-- The Dclone key opens the test level's original Pandemonium Fortress, with Dclone and nine souls. (#2328)
+- With the test overlay installed, the Dclone key opens the original Pandemonium Fortress. (#2328)

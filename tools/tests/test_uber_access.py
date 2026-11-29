@@ -23,11 +23,24 @@ class UberAccessTests(unittest.TestCase):
         misc = {r["name"]: r for r in data_tables.rows("misc")}
         keys = {n: misc[n] for n in ("Uber Map", "Rathma Map", "Lucion Map")}
         assert all(r["pSpell"] == "19" for r in keys.values())
-        assert keys["Uber Map"]["len"] == "170"  # PD2's own Dclone layout, native level 170 (#2328); 145 opts out
+        assert keys["Uber Map"]["len"] == "145"  # Diablo Clone's arena 145 (#958); 170 only at runtime (#2328)
         assert keys["Rathma Map"]["len"] == "146"  # Rathma's first stage 146 (#961)
         assert keys["Lucion Map"]["len"] == "149"  # Lucion's arena 149 (#962)
         src = (ROOT / "plugin/core-events/uber_entry.cpp").read_text(encoding="utf-8")
         assert "UberKeySpell = 19" in src and "IsUberLevel" in src
+
+    def test_dclone_key_falls_back_to_145_without_the_fort_ds1(self):
+        """#2328: a plain install (no level 170 DS1) keeps the key on 145; the probe names lvlprest 170's own DS1."""
+        data_tables.need(self)
+        src = (ROOT / "plugin/core-events/uber_entry.cpp").read_text(encoding="utf-8")
+        tail = re.search(r'FortDs1\[\] = L"([^"]+)"', src).group(1).replace("\\\\", "/")
+        fort = [r for r in data_tables.rows("lvlprest") if r["LevelId"] == "170"]
+        assert len(fort) == 1 and tail == "/data/global/tiles/" + fort[0]["File1"].lower(), tail
+        # the decision: 145 -> 170 only when the DS1 is there, and 170 -> 145 when it is not
+        assert "KeyDestination(10, 10, 20, false) == 10" in src and "KeyDestination(10, 10, 20, true) == 20" in src
+        assert "KeyDestination(20, 10, 20, false) == 10" in src
+        parts = (ROOT / "plugin/core-events/ubers/parts.cpp").read_text(encoding="utf-8")
+        assert '"dclonefort", InstallDcloneFort' in parts
 
     def test_organs_open_stock_tristram_portal(self):
         data_tables.need(self)

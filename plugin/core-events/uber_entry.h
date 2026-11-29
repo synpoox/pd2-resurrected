@@ -28,6 +28,8 @@ auto NoUberWaypoint(d2r::Game* game, void* room, const uint8_t* preset) noexcept
 // The uber keys' item spell (pSpell 19, #951): writes the stub slot 0 of D2R's item spell check and use handler tables.
 // Returns how many of the two writes took.
 auto InstallUberKey(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int;
+// Once at load: the Dclone key opens level 170 only when its DS1 is in the mod folder, else 145 (#2328). One report line.
+auto InstallDcloneFort(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> void;
 auto UberKeyCounters(char* out, size_t size) noexcept -> void;
 
 // The uber entry's counters, for map_open's status line.

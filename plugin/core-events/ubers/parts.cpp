@@ -78,6 +78,7 @@ void InstallUberkeyPart(const D2RL::PluginContext* context, char* report, size_t
 
 PartReg r70(70, "trist", InstallTristram);
 PartReg r156(156, "uberkey", InstallUberkeyPart);
+PartReg r157(157, "dclonefort", InstallDcloneFort);  // off: the Dclone key keeps level 145 (#2328)
 PartReg r57(57, "arena", InstallArenaPart);
 PartReg r80(80, "lucion", InstallLucionPart);
 PartReg r81(81, "altar", InstallAltarPart);

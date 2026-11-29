@@ -16,7 +16,10 @@ and #2323). Later lanes trial Rathma/Mendeln, Lucion and the events.
 
 ## Switch
 
-- **Data:** `misc.txt` `dcma` `len` 145 -> 170.
+- **Runtime, fail-safe:** `misc.txt` `dcma` `len` stays 145. At load, the core-events part `dclonefort` (`InstallDcloneFort`)
+  looks for level 170's DS1 (lvlprest 170's File1). It checks under the loader's `modDirectory` in both mod layouts,
+  the same way `property_ids.h` does. `KeyDestination` then sends the key to 170 only when that DS1 is present. When it
+  is missing, a `len` of 170 also goes to 145. The part's report line (one line, at startup) says which level the key opens.
 - **Binding:** `placements/dclone.cpp` adds `dclonefort` (170, `Source::Vanilla`, uber, no waypoint), with its places.
   `Vanilla` here means a native level from PD2R's own tables with no Cartographer arena. `KeyRefusal` therefore lets it
   through with no code change.
@@ -50,8 +53,9 @@ farthest from any fight unit (tile 27, 4). The plateau's five pillars (DS1 orien
 
 ## Opt-out and rollback
 
-Set `dcma` `len` back to 145: the Cartographer arena, its spots and its spawns are untouched. `cheat goto 145` still works
-too. Level 170 needs the staged overlay (`pd2r-25d-stage\uberdiablolvl-4x`). Without it, keep `len` at 145.
+A plain install (no overlay) opens 145, exactly as before. With the overlay installed, the word `dclonefort` in
+`core-events-off.txt` also keeps the key on 145. The Cartographer arena, its spots and its spawns are untouched, and
+`cheat goto 145` still works. Rollback: remove the overlay's `pd2r25d` folders.
 
 ## Gaps
 
