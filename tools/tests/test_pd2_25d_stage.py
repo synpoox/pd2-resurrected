@@ -211,8 +211,9 @@ class StackFlatTests(unittest.TestCase):
         doc = {"entities": [self.piece("mxt_17_9_0", lower % 17, 170.0, 90.0), self.piece("mxt_17_9_1", lower % 16, 170.0, 90.0),
                             self.piece("mxt_1_1_0", wall, 10.0, 10.0), self.piece("mxt_1_1_1", wall, 10.0, 10.0),
                             self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0)]}
-        classes = lambda d: {c["filename"].lower(): L.model_class(c["filename"].lower()) for e in d["entities"]
-                             for c in e["components"] if c.get("filename")}
+        def classes(d):
+            return {c["filename"].lower(): L.model_class(c["filename"].lower()) for e in d["entities"]
+                    for c in e["components"] if c.get("filename")}
         self.assertEqual(L.zfight(doc["entities"], classes(doc)), [("mxt_17_9_0", "mxt_17_9_1")])
         with tempfile.TemporaryDirectory() as tmp:
             scene = Path(tmp) / "scene.json"
