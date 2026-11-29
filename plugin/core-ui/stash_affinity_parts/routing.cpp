@@ -245,7 +245,7 @@ void Swap(D2RL::PlayerHandle player, uint32_t want) noexcept {
 		}
 	}
 	if (const aff::Base base = aff::BaseOf(want); base.tier >= 0) {
-		const uint32_t page = aff::FirstStoragePage + static_cast<uint32_t>(base.tier);
+		const uint32_t page = aff::StoragePage(base.tier);
 		for (uint32_t i = 0; i < g_pass.reservedCount; ++i) {
 			items::ItemInfo& item = g_pass.reserved[i];
 			if (item.sharedStashPage != page || aff::Normal(item.code) != aff::Normal(want)) {
@@ -264,13 +264,13 @@ void Swap(D2RL::PlayerHandle player, uint32_t want) noexcept {
 	++g_swapped;
 }
 
-// While a reserved tab is up: an item on the Maps or Bossing page off its place (one put straight onto the page on show,
-// or left under the buttons or the cube) goes where Route sends it; an item no rule takes goes back to the inventory
+// While a reserved tab is up: an item on a reserved page off its place (one put straight onto the page on show, left under
+// the buttons or the cube, or a save's map whose tier or row #2383 changed) goes where Route sends it; an item no rule
+// takes (a save's general item on a page that became a storage page) goes back to the inventory
 void Tidy(D2RL::PlayerHandle player) noexcept {
 	for (uint32_t i = 0; i < g_pass.reservedCount; ++i) {
 		const items::ItemInfo& item = g_pass.reserved[i];
-		if (item.code == 0 || (item.sharedStashPage != aff::MapsPage && item.sharedStashPage != aff::BossingPage) ||
-		    !InCell(item.x, item.y)) {
+		if (item.code == 0 || !InCell(item.x, item.y)) {
 			continue;
 		}
 		const aff::Home home = aff::HomeOf(item.code);

@@ -500,7 +500,7 @@ constexpr int32_t MapItemType = 245;
 std::atomic<int32_t> g_usedQuality {0};  // 0 none; else the D2R quality of the map item used last
 std::atomic<bool> g_usedForced {false};
 // The tier (1-3) of the map item used last: its tier type t1m-t3m (items: itemtypes rows 112-114, each a child of cmap)
-constexpr int32_t TierMapType = 112;
+constexpr int32_t TierMapTypes[] = {112, 113, 114, 115, 217};  // itemtypes.txt t1m-t5m (the Expansion row not counted)
 constexpr uint32_t MapTierKey = 0x4d544952;  // 'MTIR': the open map's tier, 0 when none is known (#1423)
 using UseItemFn = void (*)(Game*, Unit*, uint8_t*, char) noexcept;
 UseItemFn g_useOriginal = nullptr;
@@ -543,11 +543,12 @@ auto FindById(const D2RL::PluginContext*, const items::ItemInfo* item, void* use
 }
 
 // The stack's use, on one piece split off it; false when nothing was split (the use is then refused, see the caller)
-// 1-3 from the map item's type t1m-t3m, 0 for any other item
+// 1-5 from the map item's PD2 tier, its type t1m-t5m (#2383), 0 for any other item. Highest first: t3m -> t2m -> t1m
+// chain (#2373), so a t3m map is also of type t1m
 auto MapItemTier(Unit* item) noexcept -> int32_t {
-	for (int32_t t = 0; t < 3; ++t) {
-		if (d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::ItemIsType)(item, TierMapType + t) != 0) {
-			return t + 1;
+	for (int32_t t = 5; t >= 1; --t) {
+		if (d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::ItemIsType)(item, TierMapTypes[t - 1]) != 0) {
+			return t;
 		}
 	}
 	return 0;

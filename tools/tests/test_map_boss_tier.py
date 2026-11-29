@@ -56,14 +56,25 @@ class MapBossTier(unittest.TestCase):
             for col in ("TC", "TC(N)", "TC(H)", "TC(H) Desecrated"):
                 self.assertIn(row[col], self.plain + self.blood, f"{b['Name']} {col}")
 
+    def test_the_item_tier_is_its_pd2_type(self):  # #2383: map_events.cpp MapItemTier reads t1m-t5m, highest first
+        src = (HEADER.parents[1] / "core-events" / "map_events.cpp").read_text(encoding="utf-8")
+        ids = [int(n) for n in re.search(r"TierMapTypes\[\] = \{([^}]*)\}", src).group(1).split(",")]
+        rows = [r for r in data_tables.rows("itemtypes") if r["ItemType"] != "Expansion"]  # the game skips that row
+        self.assertEqual([rows[i]["Code"] for i in ids], ["t1m", "t2m", "t3m", "t4m", "t5m"])
+        self.assertIn("for (int32_t t = 5; t >= 1; --t)", src)
+        misc = {r["code"]: r["type"] for r in data_tables.rows("misc") if r.get("code")}
+        for n in range(1, 41):
+            self.assertIn(misc[f"m{n:02d}"], ("t1m", "t2m", "t3m", "t4m", "t5m"), n)
+
     def test_map_tier_is_its_area_level(self):  # the Cartographer tier; the item's type is its PD2 tier (#2373)
         for m in self.maps:
             self.assertIn(int(m["Level"]) - 86, (1, 2, 3), m["Name"])
 
-    def test_boss_by_tier_rolls_the_tier_class(self):
+    def test_boss_by_tier_rolls_the_tier_class(self):  # #2383: by the map item's PD2 tier (its type), not its area level
+        misc = {r["code"]: r["type"] for r in data_tables.rows("misc") if r.get("code")}
         pairs = set()
         for m in self.maps:
-            tier = int(m["Level"]) - 86
+            tier = min(int(misc[m["Item"]][1]), 3)  # tiers 4-5 roll T3's class (map_boss_tier.h)
             pairs.add((m["Boss"], tier))
             got = self.expected(m["Boss"], tier)
             self.assertEqual(got["TC"], f"Map Boss T{tier}", m["Name"])
