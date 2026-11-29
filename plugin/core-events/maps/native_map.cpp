@@ -12,12 +12,6 @@
 
 namespace native_map {
 
-// D2R build 93847, from Cartographer's part_signatures.h (MIT, same owner) with its first 14 bytes cut so the entry
-// another plugin hooks stays out of the pattern (at = -14).
-sigscan::Entry PlayerTick {"PlayerTick", "nativemaps", sigscan::Kind::Code, -static_cast<int16_t>(PlayerTickHookBytes), 0,
-                           "48 83 ec 20 48 8b fa 4c 8b f9 48 85 d2 0f 84 ?? ?? ?? ?? 45 33 c0 48 8b cf 41 8d 50 08 e8 ?? ?? ?? ?? "
-                           "48 8b cf 8b f0 e8 ?? ?? ?? ?? 33 db 48 8b cf 8b e8 8d 53 55 e8 ?? ?? ?? ?? 85 c0 0f 85 ?? ?? ?? ??"};
-
 auto CartographerLoaded(const D2RL::PluginContext* context) noexcept -> bool {
 	static const bool loaded = [context] {
 		if (GetModuleHandleW(L"cartographer.dll") != nullptr) {
@@ -53,7 +47,7 @@ namespace {
 
 // The toolkit's entries (d2r::Bind resolved them) and this file's own
 sigscan::Entry* const Entries[] = {&d2r::sig::ItemSpellCheck, &d2r::sig::ItemSpellUse, &d2r::sig::OpenRedPortal,
-                                   &d2r::sig::GameCounter, &native_map::PlayerTick};
+                                   &d2r::sig::GameCounter, &d2r::sig::PlayerTick};
 
 // One entry as "<name> 0x<rva> x<matches>": the cache gives known builds their rva without a scan, so the pattern is
 // scanned again here to show it is unique on this image.
@@ -70,7 +64,6 @@ void InstallNativeMapsPart(const D2RL::PluginContext* context, char* report, siz
 	if (native_map::NativeMapsOff(context, report, size)) {
 		return;  // Cartographer's hooks change these entries' bytes; nothing to resolve or show
 	}
-	sigscan::Resolve(Entries + 4, 1, context->exeBase, nullptr, 0);  // PlayerTick
 	int ok = 0;
 	size_t used = static_cast<size_t>(std::snprintf(report, size, "native maps: on (Cartographer absent), signatures"));
 	for (const sigscan::Entry* e : Entries) {
@@ -83,7 +76,7 @@ void InstallNativeMapsPart(const D2RL::PluginContext* context, char* report, siz
 	}
 }
 
-// Order 5: before every other part, so PlayerTick is resolved when a later native part's `uses` reads it
+// Order 5: before every other native part
 PartReg r5(5, "nativemaps", InstallNativeMapsPart);
 
 }  // namespace

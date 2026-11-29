@@ -6,7 +6,7 @@
 // the map levels loses it.
 //
 // Hooks: monsters ride core-events' spawn core hook (map_open.cpp's OnSpawnCore calls MonsterSpawned): MonsterSpawned
-// 0x494a60 is Cartographer's. Players hook the player tick on Cartographer's PlayerTick signature (native_map.cpp):
+// 0x494a60 is Cartographer's. Players hook the player tick on the toolkit's PlayerTick signature:
 // PlayerRegenEvent, the old site, is core-rules' gold pickup (gold_pickup.cpp). No SDK service reports a spawning
 // monster or a player's frame.
 #include "native_stats.h"
@@ -194,11 +194,11 @@ void InstallNativeStatsPart(const D2RL::PluginContext* context, char* report, si
 	if (native_map::NativeMapsOff(context, report, size)) {
 		return;
 	}
-	if (native_map::PlayerTick.state != sigscan::State::Ok || d2r::sig::GameCounter.state != sigscan::State::Ok) {
+	if (d2r::sig::PlayerTick.state != sigscan::State::Ok || d2r::sig::GameCounter.state != sigscan::State::Ok) {
 		std::snprintf(report, size, "FAILED (a signature is unresolved), no map stats");
 		return;
 	}
-	const bool players = context->InstallInlineHook(native_map::PlayerTick.rva, PlayerTickEntry, sizeof(PlayerTickEntry),
+	const bool players = context->InstallInlineHook(d2r::sig::PlayerTick.rva, PlayerTickEntry, sizeof(PlayerTickEntry),
 	                                                PlayerTick, &g_tickOriginal);
 	g_on = true;  // monsters ride map_open.cpp's spawn core hook, whichever way the tick went
 	std::snprintf(report, size, "monster map stats on the spawn core, player map stats%s",
@@ -213,7 +213,7 @@ void NativeStatsCounters(char* out, size_t size) noexcept {
 	              g_lastCounts[2].load(), g_monsters.load(), g_playersOn.load(), g_playersOff.load());
 }
 
-sigscan::Entry* const Uses[] = {&native_map::PlayerTick, &d2r::sig::GameCounter};
+sigscan::Entry* const Uses[] = {&d2r::sig::PlayerTick, &d2r::sig::GameCounter};
 // Order 7: after nativeopen (6), whose red portal routes the stats
 PartReg r7(7, "nativestats", InstallNativeStatsPart, Uses);
 CountersReg c7(7, NativeStatsCounters);
