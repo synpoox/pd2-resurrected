@@ -38,6 +38,7 @@
 #include "event_roll.h"
 
 #include "map_stack.h"
+#include "maps/native_map.h"
 
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
@@ -204,15 +205,16 @@ auto RealRooms(void* room) noexcept -> int32_t {
 	return n;
 }
 
-// Only the native maps roll an event and count rooms (PD2's tiered and unique maps are cut, #964)
+// Only the map levels roll an event and count rooms: the Cartographer slots, and PD2's tiered maps in the native block
+// 171-223 (#2362). PD2 skips its dungeon (T4) and unique-map (T5) sets, and the reserved rows open from no item (tier 0).
 auto Tier(int32_t level) noexcept -> const Tiered* {
-	constexpr int32_t NativeCistern = 171;  // PD2's Ruined Cistern, opened natively (#2360); B4 widens this to 171-223 (#2362)
 	for (const auto& [first, last] : SlotLevels) {
 		if (level >= first && level <= last) {
 			return &NativeTier;
 		}
 	}
-	return level == NativeCistern ? &NativeTier : nullptr;
+	const int32_t tier = native_map::NativeMapTier(level);
+	return tier >= 1 && tier <= 3 ? &NativeTier : nullptr;
 }
 
 // PD2 rolls with the CRT's rand(), whose state is per thread and starts at seed 1: seed each thread once
@@ -853,8 +855,10 @@ auto MapEvent(Game* game) noexcept -> int32_t {
 	return game != nullptr ? Get(game, EventKey) : 0;
 }
 
+// A native map's tier is its level's (PD2's tier sets, native_open.h); else the used map item's (Cartographer)
 auto MapTier(Game* game) noexcept -> int32_t {
-	return game != nullptr ? Get(game, MapTierKey) : 0;
+	const int32_t native = game != nullptr ? native_map::NativeMapTier(native_map::NativeMapLevel(game)) : 0;
+	return native != 0 ? native : game != nullptr ? Get(game, MapTierKey) : 0;
 }
 
 auto MapEventSpawns(Game* game) noexcept -> int32_t {

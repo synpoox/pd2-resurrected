@@ -1,4 +1,4 @@
-"""Horazon drops six native maps and has no tier pool, map-stat or unique-map path (#959)."""
+"""Horazon drops six maps from PD2's Map Tier pools by tier and opens a native or Cartographer portal (#959, #2362)."""
 import unittest
 from pathlib import Path
 
@@ -6,15 +6,22 @@ TEXT = (Path(__file__).resolve().parents[2] / "plugin" / "core-events" / "horazo
 
 
 class HorazonDrops(unittest.TestCase):
-    def test_six_native_rolls(self):
-        self.assertIn('MapPool = "Cartographer Maps"', TEXT)
-        self.assertRegex(TEXT, r"MapDrops = 6;")
+    def test_six_rolls_from_the_tier_pools(self):  # PD2 0x377ca0: T1 3/2/1, T2 1/3/2, T3 1/2/3
+        self.assertIn('MapPools[] = {"Map Tier 1", "Map Tier 2", "Map Tier 3"}', TEXT)
+        self.assertIn("PoolPicks[3][3] = {{3, 2, 1}, {1, 3, 2}, {1, 2, 3}};", TEXT)
+        self.assertNotIn("Cartographer Maps", TEXT)
 
     def test_no_old_paths(self):
-        for old in ("Map Tier", "ApplyMapArea", "DropUniqueMap", "OpenPortal", "map_stats.h"):
+        for old in ("DropUniqueMap", "map_stats.h"):
             self.assertNotIn(old, TEXT)
 
-    def test_portal_uses_open_extra_service(self):
+    def test_native_portal_on_native_levels(self):
+        self.assertIn("native_map::IsNativeMapLevel(level)", TEXT)
+        self.assertIn("native_open::HorazonLevel(", TEXT)
+        self.assertIn("native_open::LevelBuilt)", TEXT)
+        self.assertIn("OpenEventPortal(", TEXT)
+
+    def test_cartographer_portal_uses_open_extra_service(self):
         self.assertIn('#include "cartographer_open_extra_v1.h"', TEXT)
         self.assertIn("carto::OpenExtraServiceName", TEXT)
         self.assertIn("openExtra(", TEXT)

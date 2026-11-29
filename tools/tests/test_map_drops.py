@@ -71,6 +71,15 @@ class MapDrops(unittest.TestCase):
         for r in maps:
             assert (r["stackable"], r["minstack"], r["maxstack"], r["spawnstack"]) == ("1", "1", "50", "1"), r["code"]
 
+    def test_no_class_names_a_reserved_map(self):
+        # #2362: a map item whose level is a reserved row (LevelType 0) opens nowhere natively, so no class may drop it
+        levels = {r["Id"]: r for r in data_tables.rows("levels")}
+        reserved = {r["code"] for r in data_tables.rows("misc")
+                    if r["pSpell"] == "16" and (r["code"] in RESERVED or levels.get(r["len"], {}).get("LevelType", "0") == "0")}
+        assert {"m10", "m16", "m19", "m25"} <= reserved
+        named = {(n, self.tc[n][f"Item{i}"]) for n in self.tc for i in range(1, 11) if self.tc[n][f"Item{i}"] in reserved}
+        assert not named, sorted(named)
+
 
 if __name__ == "__main__":
     unittest.main()

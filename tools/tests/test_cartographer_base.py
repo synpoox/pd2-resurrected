@@ -46,6 +46,6 @@ class CartographerBaseTests(unittest.TestCase):
 
 
 
-    def test_hell_good_pool_is_t1_maps(self):  # #1307: Hell drops are PD2's T1 pool; the tierless "Cartographer Maps" pool stays for the Horazon drops
+    def test_hell_good_pool_is_t1_maps(self):  # #1307: Hell drops are PD2's T1 pool; Horazon drops from the Map Tier pools too (#2362)
         sets = [r for r in data_tables.rows("treasureclassex") if r["Item9"] in ("m01", "Map Tier 1")]
         assert [r["Treasure Class"] for r in sets] == [f"Act {a} (H) Good" for a in range(1, 6)] and all(r["Item9"] == "Map Tier 1" for r in sets)

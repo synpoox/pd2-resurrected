@@ -70,6 +70,21 @@ int main() {
 	}
 	check("reserved rows are refused", reserved);
 
+	// Horazon's portal (#2362): T1 -> T1 or T2, T2 -> T2 or T3, T3 -> T3; never the current level, never a reserved row
+	constexpr auto anyLevel = [](int32_t) noexcept { return true; };
+	constexpr auto only182 = [](int32_t level) noexcept { return level == 182; };
+	bool horazon = true;
+	for (int32_t tier = 1; tier <= 3; ++tier) {
+		for (uint32_t roll = 0; roll < 64; ++roll) {
+			const int32_t level = HorazonLevel(171, tier, roll, anyLevel);
+			horazon = horazon && level != 171 && TierOf(level) >= tier && TierOf(level) <= std::min(tier + 1, 3);
+		}
+	}
+	check("Horazon picks its tier or the next, never the current", horazon);
+	check("Horazon spreads over the pool", HorazonLevel(171, 2, 0, anyLevel) != HorazonLevel(171, 2, 1, anyLevel));
+	check("Horazon picks only built levels", HorazonLevel(171, 2, 5, only182) == 182 && HorazonLevel(182, 2, 5, only182) == 0);
+	check("Horazon off a tiered map: none", HorazonLevel(171, 0, 3, anyLevel) == 0 && HorazonLevel(189, 4, 3, anyLevel) == 0);
+
 	const uint8_t live[] = {0x48, 0x8B, 0x44, 0x24, 0x78, 0x44, 0x88, 0x65, 0xA0, 0x44,
 	                        0x38, 0x60, 0x01, 0x0F, 0x84, 0x10, 0x01, 0x00, 0x00};
 	const uint8_t want[] = {0x44, 0x88, 0x65, 0xA0, 0x48, 0x8B, 0x4C, 0x24, 0x78, 0x22,

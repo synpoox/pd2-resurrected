@@ -301,3 +301,7 @@ auto NativeMapTier(int32_t level) noexcept -> int32_t {
 }
 
 }  // namespace native_map
+
+auto native_open::LevelBuilt(int32_t level) noexcept -> bool {
+	return Ds1Installed(level);
+}

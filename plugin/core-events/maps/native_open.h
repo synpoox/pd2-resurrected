@@ -128,6 +128,31 @@ constexpr auto TierOf(int32_t level) noexcept -> int32_t {
 	return level >= FirstTierLevel && level < FirstTierLevel + TierLevels ? Tiers[level - FirstTierLevel] : 0;
 }
 
+// Horazon's portal level (PD2 0x377ca0, docs/pd2/map-system-dll.md section 4): a tiered map (T1-T3) of the dying
+// monster's tier or the next, never `current`, and `built` (its DS1 is installed); the `roll`-th of them (mod their
+// count). 0 when none or tier is not 1-3.
+constexpr auto HorazonLevel(int32_t current, int32_t tier, uint32_t roll, bool (*built)(int32_t) noexcept) noexcept -> int32_t {
+	if (tier < 1 || tier > 3) {
+		return 0;
+	}
+	const auto fits = [&](int32_t level) {
+		return level != current && TierOf(level) >= tier && TierOf(level) <= std::min(tier + 1, 3) && built(level);
+	};
+	uint32_t count = 0;
+	for (int32_t level = FirstTierLevel; level < FirstTierLevel + TierLevels; ++level) {
+		count += fits(level) ? 1 : 0;
+	}
+	for (int32_t level = FirstTierLevel, n = 0; count != 0 && level < FirstTierLevel + TierLevels; ++level) {
+		if (fits(level) && static_cast<uint32_t>(n++) == roll % count) {
+			return level;
+		}
+	}
+	return 0;
+}
+
+// Every preset DS1 of the native map level is installed (native_open.cpp; false before its part has read lvlprest)
+auto LevelBuilt(int32_t level) noexcept -> bool;
+
 // --- The use-consume patch (Cartographer's, see the top) ------------------------------------------------------------
 
 inline constexpr const char* UseConsumeSignature = "48 8B 44 24 78 44 88 65 A0 44 38 60 01 0F 84 ?? ?? ?? ?? 8B 45 F0 85 C0";
