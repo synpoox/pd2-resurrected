@@ -280,6 +280,21 @@ def _texture_refs(blob: bytes) -> list:
 
 
 # ---- commands ----------------------------------------------------------------------------------------------------------
+def ship_dt1(specs, out_data: Path) -> list:
+    """Copy each --dt1 under the mod-only prefix (pd2r25d/: a PD2-only tile file, #2330) into the overlay, where the
+    overlay's lvltypes row names it; stock tile files stay in D2R's CASC. -> the copied rels."""
+    shipped = []
+    for spec in specs:
+        rel, _, f = spec.partition("=")
+        rel = rel.replace("\\", "/").lower()
+        if rel.startswith("pd2r25d/"):
+            dest = out_data / "global/tiles" / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, dest)
+            shipped.append(rel)
+    return shipped
+
+
 def build(a) -> dict:
     roles = check_inputs(a)
     out = Path(a.out)
@@ -328,6 +343,7 @@ def build(a) -> dict:
     tiles = out_data / "global/tiles" / name
     tiles.parent.mkdir(parents=True, exist_ok=True)
     tiles.write_bytes(data)
+    ship_dt1(a.dt1, out_data)
     scene = out_data / "hd/env/preset" / (name[:-len(".ds1")] + ".json")
     need(scene, "the scene sprite_scene should have written")
     no_key_specular(out_data, Path(a.d2r), scene)
