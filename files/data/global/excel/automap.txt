@@ -1373,7 +1373,93 @@ LevelName	TileName	Style	StartSequence	EndSequence	*Type1	Cel1	*Type2	Cel2	*Type
 2 Sewer	co	2	-1	-1	S CO	236		-1		-1		-1
 2 Sewer	wtr	2	-1	-1	S WTR	234		-1		-1		-1
 2 Sewer	wbl	2	-1	-1	S WBL	233		-1		-1		-1
+2 Sewer	wr	3	-1	-1	S WR	231		-1		-1		-1
+2 Sewer	wl	3	-1	-1	S WL	232		-1		-1		-1
+2 Sewer	wtlr	3	-1	-1	S WTLL	235		-1		-1		-1
+2 Sewer	wtll	3	-1	-1	S WTLL	235		-1		-1		-1
+2 Sewer	wbr	3	-1	-1	S CO	236		-1		-1		-1
+2 Sewer	wtr	3	-1	-1	S WTR	234		-1		-1		-1
+2 Sewer	wbl	3	-1	-1	S WBL	233		-1		-1		-1
 2 Sewer	fl	4	20	20	Waypoint	307		-1		-1		-1
+2 Sewer	fl	0	35	35	Waypoint	307		-1		-1		-1
+2 Sewer	fl	38	33	33	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	38	37	37	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	0	0	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	10	11	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	22	22	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	30	31	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	33	34	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	36	39	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	40	41	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	44	50	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	40	3	3	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	40	18	19	D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Sewer	wr	48	-1	-1	dsrt ruin wr	231		-1		-1		-1
+2 Sewer	wl	48	-1	-1	dsrt ruin wl	232		-1		-1		-1
+2 Sewer	wtll	48	-1	-1	dsrt ruin wtll	235		-1		-1		-1
+2 Sewer	wl	11	3	3	Palace_wl	275		-1		-1		-1
+2 Sewer	wr	11	0	0	Palace_wr	274		-1		-1		-1
+2 Sewer	wr	11	3	3	Palace_railing	274		-1		-1		-1
+2 Sewer	wbl	11	0	0	Palace_corner_big_bl	102		-1		-1		-1
+2 Sewer	wr	11	9	9	Palace_stair_wall	274		-1		-1		-1
+2 Sewer	wtlr	11	0	0	Palace_corner_tr	103		-1		-1		-1
+2 Sewer	wtr	11	1	1	Palace_coatofarms	103		-1		-1		-1
+2 Sewer	wl	11	4	4	Palace_window_wl	275		-1		-1		-1
+2 Sewer	wr	11	3	3	Palace_corner_tall_wr	274		-1		-1		-1
+2 Sewer	wtll	11	2	2	Palace_corner_tall_ll	275		-1		-1		-1
+2 Sewer	wr	11	1	1	Palace_tall_open_wr	274		-1		-1		-1
+2 Sewer	wl	11	1	1	Palace_tall_open_wl	275		-1		-1		-1
+2 Sewer	wl	11	0	0	Palace_bell_wall	275		-1		-1		-1
+2 Sewer	wl	7	-1	-1	Bar_window_wl	61		-1		-1		-1
+2 Sewer	wtr	5	1	1	Bar_cement_wtr	62		-1		-1		-1
+2 Sewer	wr	7	-1	-1	Bar_window_wr	60		-1		-1		-1
+2 Sewer	wbl	7	1	1	Bar_	22		-1		-1		-1
+2 Sewer	wtlr	7	0	0	Bar_	24		-1		-1		-1
+2 Sewer	wtlr	7	1	1	Bar_	24		-1		-1		-1
+2 Sewer	wl	7	12	12	Bar_	61		-1		-1		-1
+2 Sewer	wl	7	13	13	Bar_	61		-1		-1		-1
+2 Sewer	wtlr	7	3	3	Bar_	24		-1		-1		-1
+2 Sewer	wr	7	19	19	Bar_	60		-1		-1		-1
+2 Sewer	wr	7	20	20	Bar_	60		-1		-1		-1
+2 Sewer	wtr	7	1	1	Bar_	62		-1		-1		-1
+2 Sewer	wtlr	7	2	2	Bar_	24		-1		-1		-1
+2 Sewer	wr	7	16	16	Bar_	60		-1		-1		-1
+2 Sewer	wr	7	17	17	Bar_	60		-1		-1		-1
+2 Sewer	wr	7	18	18	Bar_	60		-1		-1		-1
+2 Sewer	wr	7	14	14	Bar_	60		-1		-1		-1
+2 Sewer	wr	7	15	15	Bar_	60		-1		-1		-1
+2 Sewer	wld	7	0	0	Bar_	28		-1		-1		-1
+2 Sewer	wl	2	10	10		241		-1		-1		-1
+2 Sewer	fl	8	24	24	Water_	266		-1		-1		-1
+2 Sewer	fl	8	5	5	Water_	266		-1		-1		-1
+2 Sewer	fl	8	23	23	Water_	266		-1		-1		-1
+2 Sewer	fl	8	17	17	Water_	266		-1		-1		-1
+2 Sewer	fl	8	11	11	Water_	266		-1		-1		-1
+2 Sewer	fl	8	3	3	Water_	266		-1		-1		-1
+2 Sewer	fl	8	21	21	Water_	266		-1		-1		-1
+2 Sewer	fl	8	15	15	Water_	266		-1		-1		-1
+2 Sewer	fl	8	9	9	Water_	266		-1		-1		-1
+2 Sewer	fl	8	4	4	Water_	266		-1		-1		-1
+2 Sewer	fl	8	22	22	Water_	266		-1		-1		-1
+2 Sewer	fl	8	16	16	Water_	266		-1		-1		-1
+2 Sewer	fl	8	10	10	Water_	266		-1		-1		-1
+2 Sewer	fl	7	28	31	Water_	266		-1		-1		-1
+2 Sewer	fl	7	23	25	Water_	266		-1		-1		-1
+2 Sewer	fl	7	17	19	Water_	266		-1		-1		-1
+2 Sewer	fl	7	12	13	Water_	266		-1		-1		-1
+2 Sewer	tr	0	-1	-1	Trees_	257		258		259		-1
+2 Sewer	fl	38	33	33	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	38	37	37	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	0	0	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	10	11	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	22	22	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	30	31	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	33	34	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	36	39	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	40	41	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	39	44	50	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	40	3	3	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
+2 Sewer	fl	40	18	19	PD2 - Oasis	266	D_Oasis_b	267		-1		-1
 2 Arcane	fl	0	-1	-1	Arcane_fla	337	Arcane_flb	338		-1		-1
 2 Arcane	fl	1	3	3	Arcane_str14	503		-1		-1		-1
 2 Arcane	fl	1	4	4	Arcane_str13	502		-1		-1		-1

@@ -17,3 +17,5 @@ files/data/hd/global/sfx/pd2/zhar/zhar_death1.flac :: \[email\]|@
 # Compressed image bytes in these 130x130 skill icons; neither PNG has text metadata.
 merge/art/spells/paskillicon/62-b8cf9702.png :: \[email\]|@
 merge/art/spells/skillicon/28-791ead04.png :: \[email\]|@
+# Binary tile bytes in this PD2 DT1 happen to match the email pattern; no text metadata.
+files/data/global/tiles/PD2assets/NEW_chamb.dt1 :: \[email\]|@
