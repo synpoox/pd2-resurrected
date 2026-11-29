@@ -108,7 +108,7 @@ if ($Data) {
         # The 2.5D maps' models and textures are built from this D2R's own files, not kept in git (#2418)
         $maps25d = Join-Path $Data "tools\pd2_25d_install.py"
         if (Test-Path $maps25d) {
-            py -3 $maps25d --game $Game --data $Data
+            py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit
             if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install failed ($LASTEXITCODE)" }
         }
         if ($NoValidate) { py -3 -m modkit build $Data --no-validate } else { py -3 -m modkit build $Data }
