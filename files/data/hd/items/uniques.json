@@ -3326,9 +3326,9 @@
  },
  {
   "imperial_palace_map": {
-   "normal": "pd2/cartoicon_red_44",
-   "uber": "pd2/cartoicon_red_44",
-   "ultra": "pd2/cartoicon_red_44"
+   "normal": "pd2/cartoicon_red_56",
+   "uber": "pd2/cartoicon_red_56",
+   "ultra": "pd2/cartoicon_red_56"
   }
  }
 ]
