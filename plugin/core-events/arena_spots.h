@@ -14,5 +14,8 @@
 auto InstallArenaSpots(const D2RL::PluginContext* context, char* report, size_t size) noexcept -> int;
 // True when Cartographer builds `level` from its arena plan (isArena).
 auto ArenaReady(int32_t level) noexcept -> bool;
-// The named spot of the arena on the level bound to `encounter`, in subtiles. False, `out` untouched, when there is none.
+// The named spot of the fight on `level`, in subtiles: Cartographer's for a Private binding, else the binding's own
+// placement (a native fixed level, #2328). False, `out` untouched, when there is none.
+auto ArenaSpotAt(int32_t level, const char* spot, placements::Spot* out) noexcept -> bool;
+// ArenaSpotAt on the level bound to `encounter`.
 auto ArenaSpotOf(const char* encounter, const char* spot, placements::Spot* out) noexcept -> bool;

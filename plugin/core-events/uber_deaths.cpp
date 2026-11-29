@@ -16,8 +16,8 @@ auto UberExtraDrop(const DeathContext& death) noexcept -> void {
 	using namespace d2r::rva;
 	using D2RL::Lifecycle::UnitType;
 	const int32_t level = death.event->levelId;
-	if (level != placements::LevelOf("dclone") && level != placements::LevelOf("rathma1") &&
-	    level != placements::LevelOf("lucion")) {
+	if (level != placements::LevelOf("dclone") && level != placements::LevelOf("dclonefort") &&
+	    level != placements::LevelOf("rathma1") && level != placements::LevelOf("lucion")) {
 		return;
 	}
 	const auto* data = d2r::At<const uint8_t*>(death.monster, UnitData);

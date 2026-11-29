@@ -23,5 +23,8 @@ auto RathmaMoveReentry(d2r::Game* game, d2r::Unit* player, int32_t from, int32_t
 auto RathmaReentry(d2r::Game* game, int32_t& level, int32_t xy[2]) noexcept -> bool;
 // Places a player just warped into the exit's level at its spot; an arrival exit leaves the warp's placement.
 auto RathmaPlaceAt(d2r::Game* game, d2r::Unit* player, const int32_t xy[2]) noexcept -> void;
+// PD2 0x10389f00: the room holding subtile (x, y) of an act V `level`, near `near` or else from the level's own rooms
+// (built if needed). Null when none. Also the Dclone arrival and spawns (#2328).
+auto LevelRoomAt(d2r::Game* game, void* near, int32_t level, int32_t x, int32_t y) noexcept -> void*;
 // Live counters for the status command.
 auto RathmaCounters(char* out, size_t size) noexcept -> void;

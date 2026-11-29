@@ -67,18 +67,34 @@ auto ArenaReady(int32_t level) noexcept -> bool {
 	return service != nullptr && service->isArena(level);
 }
 
-auto ArenaSpotOf(const char* encounter, const char* spot, placements::Spot* out) noexcept -> bool {
+auto ArenaSpotAt(int32_t level, const char* spot, placements::Spot* out) noexcept -> bool {
+	const placements::Binding* bound = placements::BindingAt(level);
+	if (bound == nullptr) {
+		return false;
+	}
+	// One owner per level: Cartographer for a Private arena, PD2R's placements for a native fixed level (#2328)
+	if (bound->source != placements::Source::Private) {
+		const placements::Place* p = placements::Find(bound->encounter, spot);
+		if (p != nullptr) {
+			*out = {p->x, p->y};
+		}
+		return p != nullptr;
+	}
 	const carto::ArenaServiceV1* service = Service();
 	carto::ArenaSpotV1 found{};
 	found.structSize = sizeof(found);
-	if (service == nullptr || !service->findSpot(placements::LevelOf(encounter), spot, &found)) {
-		if (FirstMiss(encounter, spot)) {
+	if (service == nullptr || !service->findSpot(level, spot, &found)) {
+		if (FirstMiss(bound->encounter, spot)) {
 			plog::Warn("arena spots: no spot '%s' for '%s' (level %d): the arena is not built or the row is missing",
-			           spot, encounter, placements::LevelOf(encounter));
+			           spot, bound->encounter, level);
 		}
 		return false;
 	}
 	out->x = found.subX;
 	out->y = found.subY;
 	return true;
+}
+
+auto ArenaSpotOf(const char* encounter, const char* spot, placements::Spot* out) noexcept -> bool {
+	return ArenaSpotAt(placements::LevelOf(encounter), spot, out);
 }

@@ -16,9 +16,12 @@
 #include "nihlathak_ai.h"
 #include "log.h"
 #include "placements.h"
+#include "rathma.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <cstdio>
 #include <iterator>
 
@@ -35,10 +38,11 @@ constexpr int32_t StatCooldown1 = 499, StatPhase = 500;  // mon_cooldown1/2 (PD2
 constexpr int32_t StatColdMastery = 331, StatColdPierce = 305;
 constexpr int32_t StateResistAll = 8;  // PD2 0x10380770 sets it with the resists
 constexpr int32_t ImmuneStats[] = {39, 43, 41, 45, 37, 36};  // fire, cold, lightning, poison, magic, damage resist
-// The arena centre: the `centre` spot of Diablo Clone's Cartographer arena (arenaspots.txt, #958); {0, 0} when none
-auto Centre() noexcept -> placements::Spot {
+// The arena centre: the `centre` spot of the Dclone level he is in (Cartographer's arenaspots.txt on 145, #958;
+// placements/dclone.cpp on 170, #2328); {0, 0} when none
+auto Centre(int32_t level) noexcept -> placements::Spot {
 	placements::Spot c{0, 0};
-	ArenaSpotOf("dclone", "centre", &c);
+	ArenaSpotAt(level, "centre", &c);
 	return c;
 }
 constexpr int32_t FarPlayer = 0x17c;                         // squared distance
@@ -119,7 +123,7 @@ auto ScanMonsters(Game* game, Unit* self, int32_t level, Unit** onSpot, int max,
 			}
 			const int32_t classId = At<int32_t>(u, UnitClassId);
 			adds |= classId >= FirstAdd && classId <= LastAdd;
-			if (onSpot != nullptr && u != self && *spotCount < max && Dist2(u, Centre().x, Centre().y) <= 10) {
+			if (onSpot != nullptr && u != self && *spotCount < max && Dist2(u, Centre(level).x, Centre(level).y) <= 10) {
 				onSpot[(*spotCount)++] = u;
 			}
 		}
@@ -208,8 +212,8 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 	// PD2 aims the path at the centre (0x103331e0) before the run: UberDiabRun's start (srvst 71) keeps that point
 	const auto runToCentre = [&]() {
 		d2r::Engine<void (*)(void*, int32_t, int32_t) noexcept>(d2r::rva::PathSetTargetXY)(
-			At<void*>(unit, d2r::rva::UnitPath), Centre().x, Centre().y);
-		Cast(game, unit, m.Skill(7), m.Mode(7), nullptr, Centre().x, Centre().y, 50);
+			At<void*>(unit, d2r::rva::UnitPath), Centre(level).x, Centre(level).y);
+		Cast(game, unit, m.Skill(7), m.Mode(7), nullptr, Centre(level).x, Centre(level).y, 50);
 		SetImmune(game, unit, true);
 	};
 	if (novas == m.Aip(5)) {
@@ -218,7 +222,7 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 		return;
 	}
 	if (novas > 0) {
-		const int32_t d = Dist2(unit, Centre().x, Centre().y);
+		const int32_t d = Dist2(unit, Centre(level).x, Centre(level).y);
 		if (d > 30) {
 			runToCentre();
 			return;
@@ -231,7 +235,7 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 			for (int i = 0; i < count; ++i) {
 				KillQuietly(game, onSpot[i]);
 			}
-			Cast(game, unit, m.Skill(8), m.Mode(8), nullptr, Centre().x, Centre().y, 50);
+			Cast(game, unit, m.Skill(8), m.Mode(8), nullptr, Centre(level).x, Centre(level).y, 50);
 			return;
 		}
 		const int32_t cold = (m.Aip(5) - novas + 1) * m.Aip(6);
@@ -373,7 +377,7 @@ auto ThinkSoul(Game* game, Unit* unit, uint8_t* tick) noexcept -> void {
 	int32_t x = 0, y = 0, tx = 0, ty = 0, spread = -1;
 	if (m.Aip(8) != 2 && m.Aip(8) != 3) {
 		// A random spot in the 50x50 square around the arena centre
-		const placements::Spot c = Centre();
+		const placements::Spot c = Centre(level);
 		x = c.x - 25 + static_cast<int32_t>(d2r::RandomBelow(seed, 50));
 		y = c.y - 25 + static_cast<int32_t>(d2r::RandomBelow(seed, 50));
 	} else {
@@ -408,7 +412,56 @@ void Think(Game* game, Unit* unit, uint8_t* tick) noexcept {
 	ThinkDclone(game, unit, tick, m);
 }
 
+// The fight units of the native fixed level (placements/dclone.cpp "dclonefort", #2328), one bit each in 'UBDS'
+constexpr const char* FortSpots[] = {"centre", "soul0", "soul1", "soul2", "soul3", "soul4",
+                                     "soul5",  "soul6", "soul7", "soul8"};
+constexpr uint32_t FortSpawnedKey = 0x55424453;  // 'UBDS'
+constexpr int32_t ModeNeutral = 1;
+std::atomic<uint32_t> g_fortSpawns {0};
+
 }  // namespace
+
+auto DcloneRoom(Game* game, void* room, int32_t level) noexcept -> void {
+	using namespace d2r::rva;
+	// Only the native level: Cartographer spawns its own arena's units (arenaspots.txt Monster) on level 145
+	if (game == nullptr || room == nullptr || level != placements::LevelOf("dclonefort")) {
+		return;
+	}
+	int32_t& spawned = Counter(game, FortSpawnedKey);
+	const int32_t x = At<int32_t>(room, RoomX), y = At<int32_t>(room, RoomY);
+	const int32_t w = At<int32_t>(room, RoomWidth), h = At<int32_t>(room, RoomHeight);
+	for (size_t i = 0; i < std::size(FortSpots); ++i) {
+		const placements::Place* p = placements::Find("dclonefort", FortSpots[i]);
+		if (p == nullptr || (spawned & (1 << i)) != 0 || p->x < x || p->x >= x + w || p->y < y || p->y >= y + h) {
+			continue;
+		}
+		// PD2's outer souls sit on the plateau's west wall and cliff edge (DS1 tiles 21,4 and 21,15), where no free spot
+		// is found: step toward the centre, each step's room from the level (it may lie past the populating room)
+		const placements::Place* c = placements::Find("dclonefort", "centre");
+		const int32_t dx = c != nullptr ? c->x - p->x : 0, dy = c != nullptr ? c->y - p->y : 0;
+		const int32_t span = std::max(std::abs(dx), std::abs(dy));
+		Unit* unit = nullptr;
+		for (int32_t step = 0; unit == nullptr && step <= 12 && (step == 0 || step < span); step += 4) {
+			int32_t xy[2] = {p->x + (span != 0 ? step * dx / span : 0), p->y + (span != 0 ? step * dy / span : 0)};
+			void* at = step == 0 ? room : LevelRoomAt(game, room, level, xy[0], xy[1]);
+			void* found = nullptr;
+			if (at != nullptr) {
+				d2r::Engine<void (*)(Game*, void*, int32_t*, uint32_t, uint32_t, void**, uint64_t, int32_t) noexcept>(
+					FindFreeSpot)(game, at, xy, 3, 0x400, &found, 5, 100);
+			}
+			unit = found != nullptr
+				? d2r::Engine<Unit* (*)(Game*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int16_t) noexcept>(
+					  SpawnMonster)(game, found, xy[0], xy[1], p->arg, ModeNeutral, -1, 0x42)
+				: nullptr;
+		}
+		if (unit == nullptr) {
+			plog::Warn("dclone: no monster %d at %s (%d, %d) in level %d", p->arg, FortSpots[i], p->x, p->y, level);
+			continue;
+		}
+		spawned |= 1 << i;  // once per game: a room that populates again spawns none
+		++g_fortSpawns;
+	}
+}
 
 auto InstallDcloneAi(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	const bool ok = ai_registry::RegisterAt(context, TrapMeleeRow, d2r::sig::AiTrapMelee.address, Dclone, &Think);
@@ -428,7 +481,7 @@ auto DcloneAiCounters(char* out, size_t size) noexcept -> void {
 	NihlathakAiCounts(nihl);
 	std::snprintf(out, size,
 	              "dclone ai: %u thinks, %u nova phases, %u novas, %u waves, %u heals, %u casts; souls: %u meteors, %u "
-	              "deaths; nihlathakMap: %u thinks, %u spawned, %u novas, %u deaths, %u loot drops",
+	              "deaths; fort: %u spawned; nihlathakMap: %u thinks, %u spawned, %u novas, %u deaths, %u loot drops",
 	              g_thinks.load(), g_phases.load(), g_novas.load(), g_waves.load(), g_heals.load(), g_casts.load(),
-	              g_soulCasts.load(), g_soulDeaths.load(), nihl[0], nihl[1], nihl[2], nihl[3], nihl[4]);
+	              g_soulCasts.load(), g_soulDeaths.load(), g_fortSpawns.load(), nihl[0], nihl[1], nihl[2], nihl[3], nihl[4]);
 }

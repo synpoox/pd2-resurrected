@@ -272,6 +272,10 @@ auto PairDead(Game* game, Unit* monster) noexcept -> void {
 
 }  // namespace
 
+auto LevelRoomAt(Game* game, void* near, int32_t level, int32_t x, int32_t y) noexcept -> void* {
+	return game != nullptr ? RoomHolding(game, near, level, {x, y}) : nullptr;
+}
+
 auto RathmaDeath(Game* game, Unit* monster) noexcept -> void {
 	using namespace d2r::rva;
 	const int32_t classId = At<int32_t>(monster, UnitClassId);

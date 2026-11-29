@@ -13,6 +13,7 @@
 #include <atomic>
 #include <cstdio>
 #include <iterator>
+#include <string>
 
 namespace {
 
@@ -72,6 +73,9 @@ constexpr uint64_t KeyStubOriginal = 0x77ee0;       // slot 0 of both tables
 std::atomic<uint32_t> g_keyChecks {0};
 std::atomic<uint32_t> g_keyRefused {0};
 std::atomic<uint32_t> g_keyUses {0};
+// Level 170's DS1, lvlprest.txt row 1095's File1 under data/global/tiles (#2321); set once at load
+constexpr wchar_t FortDs1[] = L"\\data\\global\\tiles\\pd2r25d\\expansion\\map\\uberdiablolvl.ds1";
+bool g_fortReady = false;
 
 std::atomic<uint32_t> g_ubers {0};
 std::atomic<uint32_t> g_warped {0};
@@ -206,15 +210,18 @@ auto KeepBossRoom(void* act, void* room) noexcept -> int32_t {
 // the boss (#1260): the arena's `arrival` spot moves them clear of it. No spot or no room: left as is.
 auto PlaceAtArrival(Game* game, Unit* player, int32_t level) noexcept -> void {
 	using namespace d2r::rva;
-	const placements::Binding* bound = ArenaReady(level) ? placements::BindingAt(level) : nullptr;
+	const placements::Binding* bound = placements::BindingAt(level);
 	placements::Spot at{0, 0};
 	void* near = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(player);
-	if (bound == nullptr || near == nullptr || !ArenaSpotOf(bound->encounter, "arrival", &at)) {
+	// a Private level needs its Cartographer arena; a native fixed level (#2328) has its own placement
+	if (bound == nullptr || near == nullptr || (bound->source == placements::Source::Private && !ArenaReady(level)) ||
+	    !ArenaSpotAt(level, "arrival", &at)) {
 		return;
 	}
 	int32_t before[2] = {};
 	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(UnitCoords)(player, before);
-	void* room = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(RoomAtXY)(near, at.x, at.y);
+	// the arrival can be far from the warp's spot (170: about 50 subtiles), past the rooms by the player
+	void* room = LevelRoomAt(game, near, level, at.x, at.y);
 	if (room == nullptr) {
 		plog::Warn("uber: no room at %s's arrival (%d, %d), player left at (%d, %d)", bound->encounter, at.x, at.y,
 		           before[0], before[1]);
@@ -359,9 +366,19 @@ auto KeyRefusal(Game* game, Unit* player, int32_t level, char* why, size_t size)
 	return true;
 }
 
+// The Dclone key's `len` (145) opens PD2's own layout (dclonefort, 170) only when its DS1 is installed (#2328); a plain
+// install has none, so 145 stays the key's level, as is 170 refused, when the DS1 is missing.
+constexpr auto KeyDestination(int32_t len, int32_t dclone, int32_t fort, bool fortReady) noexcept -> int32_t {
+	return len == dclone && fortReady ? fort : len == fort && !fortReady ? dclone : len;
+}
+static_assert(KeyDestination(10, 10, 20, true) == 20 && KeyDestination(10, 10, 20, false) == 10);  // dclone 10, fort 20
+static_assert(KeyDestination(20, 10, 20, false) == 10 && KeyDestination(20, 10, 20, true) == 20);
+static_assert(KeyDestination(11, 10, 20, true) == 11 && KeyDestination(12, 10, 20, false) == 12);  // other keys
+
 auto KeyLevel(Game* game, Unit* player, Unit* item, const uint8_t* record) noexcept -> int32_t {
-	return d2r::Engine<int32_t (*)(uint32_t, Unit*, Unit*, uint32_t) noexcept>(d2r::rva::ItemCalc)(
+	const int32_t len = d2r::Engine<int32_t (*)(uint32_t, Unit*, Unit*, uint32_t) noexcept>(d2r::rva::ItemCalc)(
 		d2r::DataFlag(game), player, item, At<uint32_t>(record, d2r::rva::ItemLenCalc));
+	return KeyDestination(len, placements::LevelOf("dclone"), placements::LevelOf("dclonefort"), g_fortReady);
 }
 
 // Item spell check slot 0: a refused key stays in the inventory and the player gets D2R's "can't do that"
@@ -405,6 +422,24 @@ auto InstallUberKey(const D2RL::PluginContext* context, char* report, size_t rep
 	std::snprintf(report, reportSize, "uber key item spell %d, check slot 0%s, use slot 0%s", UberKeySpell,
 	              check ? "" : " FAILED (the slot differs)", use ? "" : " FAILED (the slot differs)");
 	return (check ? 1 : 0) + (use ? 1 : 0);
+}
+
+auto InstallDcloneFort(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> void {
+	// The mod folder from the loader's context, both layouts probed as property_ids.h's ReadExcel (and Cartographer) do
+	std::wstring dir = context->modDirectory != nullptr ? context->modDirectory : L"";
+	std::wstring mod;
+	for (const char* c = context->activeMod != nullptr ? context->activeMod : ""; *c != '\0'; ++c) {
+		mod += static_cast<wchar_t>(static_cast<unsigned char>(*c));
+	}
+	for (const std::wstring& path : {dir + L"\\" + mod + L".mpq" + FortDs1, dir + FortDs1}) {
+		if (FILE* f = nullptr; !dir.empty() && _wfopen_s(&f, path.c_str(), L"rb") == 0 && f != nullptr) {
+			fclose(f);
+			g_fortReady = true;
+		}
+	}
+	std::snprintf(report, reportSize, g_fortReady ? "Dclone key opens level %d (its DS1 is installed)"
+	                                              : "Dclone key falls back to level %d (no level 170 DS1 installed)",
+	              g_fortReady ? placements::LevelOf("dclonefort") : placements::LevelOf("dclone"));
 }
 
 auto UberKeyCounters(char* out, size_t size) noexcept -> void {
@@ -471,6 +506,8 @@ auto UberPortalFinish(ObjectOperate* args, int32_t level) noexcept -> int32_t {
 	}
 	if (moved) {
 		RathmaPlaceAt(game, player, exit);
+	} else if (IsUberLevel(to) && placements::BindingAt(to)->source == placements::Source::Vanilla) {
+		PlaceAtArrival(game, player, to);  // a native fixed level's re-entry (#2328); the arenas keep the warp's spot
 	}
 	if (args->classId == GreyPortal) {
 		RemoveGreyPortal(game, args->object);
