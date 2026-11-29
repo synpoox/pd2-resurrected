@@ -47,6 +47,7 @@ Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_p
 - **D2R JSON keys are case-sensitive.** Key `data/hd/character/monsters.json` by the exact monstats `Id`
   (`hellbovineMap`, not `hellbovinemap`). Lower-case only where D2R's own file does (uniques, sets).
 - Glossary: `GLOSSARY.md`. Decisions: `docs/adr/`.
+- Shared local builds and extracts (StormLib, CascLib, MXL tools, PD2 MPQ and D2R extracts): `docs/agents/local-tools.md`. Check it before building or extracting.
 
 ## Plugin code
 
