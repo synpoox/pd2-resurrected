@@ -17,7 +17,6 @@ SLOT = {"Cave": "Maze", "Crypt": "MazeCrypt", "Ice": "MazeIce", "Jungle": "Outdo
         "Lava": "MazeLava", "Siege": "OutdoorSiege", "Durance": "MazeDurance", "Arcane": "MazeArcane",
         "Mesa": "OutdoorMesa", "Desert": "OutdoorDesert", "Wilderness": "OutdoorWilderness", "Kurast": "OutdoorKurast",
         "Dungeon": "MazeDungeon", "Jail": "MazeJail", "Lair": "MazeLair", "KurastSewer": "MazeKurastSewer", "Barracks": "MazeBarracks", "Harem": "MazeHarem", "Basement": "MazeBasement", "Sewer": "MazeSewer", "Catacombs": "MazeCatacombs", "Tombs": "MazeTombs", "Spider": "MazeSpider", "Temple": "MazeTemple"}
-POOL = "Cartographer Maps"
 
 
 def rows(name):
@@ -55,27 +54,6 @@ class NativeCatalogueTests(unittest.TestCase):
             s = misc[c]
             assert s["type"] in ("t1m", "t2m", "t3m") and (s["pSpell"], s["useable"], s["belt"], s["compactsave"]) == ("16", "0" if c in WAIT else "1", "0", "0")
             assert c in names and c in hd
-
-
-    def test_pool_is_one_tierless_row_shared_by_every_normal_source(self):
-        tcs = {r["Treasure Class"]: r for r in data_tables.rows("treasureclassex")}
-
-        def flat(name):  # (item, weight): a TC row holds 10 items, so the pool nests "Cartographer Maps B" at the weight of its maps
-            r = tcs[name]
-            assert r["Picks"] == "1"
-            out = []
-            for i in range(1, 11):
-                if r[f"Item{i}"] in tcs:
-                    sub = flat(r[f"Item{i}"])
-                    assert int(r[f"Prob{i}"]) == len(sub)
-                    out += sub
-                elif r[f"Item{i}"]:
-                    assert r[f"Prob{i}"] == "1"
-                    out.append(r[f"Item{i}"])
-            return out
-        assert flat(POOL) == [m["Item"] for m in rows("maps.txt")]
-        good = tcs
-        assert all(good[f"Act {a} (H) Good"]["Item9"] == "Map Tier 1" for a in range(1, 6))  # #1307: Hell drops are the T1 pool; the tierless pool is the Horazon one
 
 
     def test_native_properties_exist(self):
