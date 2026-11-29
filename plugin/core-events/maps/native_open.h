@@ -20,6 +20,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <iterator>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -150,7 +151,15 @@ constexpr auto HorazonLevel(int32_t current, int32_t tier, uint32_t roll, bool (
 	return 0;
 }
 
-// Every preset DS1 of the native map level is installed (native_open.cpp; false before its part has read lvlprest)
+// The 16 levels on PD2's map level types (levels.txt LevelType 36-47, #2370): they need core-ui's automap hook
+inline constexpr int32_t MapTypeLevels[] = {192, 196, 202, 203, 206, 207, 209, 211, 215, 216, 217, 218, 219, 221, 222, 223};
+
+constexpr auto OnMapType(int32_t level) noexcept -> bool {
+	return std::find(std::begin(MapTypeLevels), std::end(MapTypeLevels), level) != std::end(MapTypeLevels);
+}
+
+// Every preset DS1 of the native map level is installed (native_open.cpp; false before its part has read lvlprest), and
+// a level on a map type also has core-ui's automap hook (pd2r.level-types.v1)
 auto LevelBuilt(int32_t level) noexcept -> bool;
 
 // --- The use-consume patch (Cartographer's, see the top) ------------------------------------------------------------

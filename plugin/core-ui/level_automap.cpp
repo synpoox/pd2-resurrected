@@ -21,11 +21,14 @@
 // higher cel in a character's map memory hangs the next save (#212).
 #include "level_automap.h"
 
+#include "level_types_v1.h"
 #include "log.h"
 #include "pd2_engine.h"
 #include "sig.h"
 
 #include <windows.h>
+
+#include <D2RLPlugin/plugin_communication.h>
 
 #include <atomic>
 #include <cstdint>
@@ -173,6 +176,8 @@ constexpr uint8_t Entry[] = {0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x2
 
 using LookupFn = int32_t (*)(int32_t levelType, int32_t tileType, uint32_t style, int32_t sequence) noexcept;
 LookupFn g_lookup = nullptr;
+constexpr pd2r::LevelTypesServiceV1 TypesService {.serviceSize = sizeof(pd2r::LevelTypesServiceV1),
+                                                 .serviceVersion = pd2r::LevelTypesVersion};
 D2RL::Reimplementations::GetLevelIdFromUnitFn g_levelOf = nullptr;
 std::atomic<uint32_t> g_asked {0}, g_answered {0};
 
@@ -224,8 +229,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	    !D2RL::HasResourceServiceField(resources, D2RL::ResourceServiceRequiredSize) ||
 	    context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize)) {
-		std::snprintf(report, size, "FAILED (no custom table, resource or lifecycle service)");
-		return;
+		g_tables = nullptr;  // the hook still draws level 170's walls; types 36+ answer no cel
 	}
 	const D2RL::Resources::ResourceRegistration empty {.structSize = D2RL::Resources::ResourceRegistrationSize,
 	                                                   .path = TablePath,
@@ -242,12 +246,10 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	const D2RL::Lifecycle::DataTablesLoadedListener listener {.structSize = D2RL::Lifecycle::DataTablesLoadedListenerSize,
 	                                                          .callback = OnTablesLoaded};
 	D2RL::Lifecycle::ListenerHandle listening = D2RL::Lifecycle::InvalidHandle;
-	if (resources->registerResource(context, &empty, &resource) != D2RL::Resources::Result::Success ||
-	    g_tables->registerTable(context, &table, &g_table) != D2RL::CustomTables::Result::Success ||
-	    lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) != D2RL::Lifecycle::Result::Success) {
-		std::snprintf(report, size, "FAILED (custom table %s not registered)", TablePath);
-		return;
-	}
+	const bool tableOk =
+		g_tables != nullptr && resources->registerResource(context, &empty, &resource) == D2RL::Resources::Result::Success &&
+		g_tables->registerTable(context, &table, &g_table) == D2RL::CustomTables::Result::Success &&
+		lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) == D2RL::Lifecycle::Result::Success;
 	uint64_t AutoMapTileLookup = 0;
 	if (sigscan::ScanUnique(context->exeBase, Pattern, PatternOffset, &AutoMapTileLookup) != 1 ||
 	    std::memcmp(reinterpret_cast<const void*>(context->exeBase + AutoMapTileLookup), Entry, sizeof Entry) != 0) {
@@ -259,8 +261,25 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		return;
 	}
 	plog::Info("level automap: tile lookup at 0x%llx", static_cast<unsigned long long>(AutoMapTileLookup));
-	std::snprintf(report, size, "level %d draws its %zu wall keys on the minimap; level types 36+ from %s", TestLevel,
-	              std::size(Rows), TablePath);
+	// Only a live hook opens the levels on types 36+ (core-events leases this); unhooked, D2R's lookup reads past its array
+	const D2RL::PluginCommunicationService* comms = nullptr;
+	const D2RL::PluginCommunication::PublishServiceRequest publish {
+		.structSize = D2RL::PluginCommunication::PublishServiceRequestSize,
+		.name = pd2r::LevelTypesName,
+		.serviceVersion = TypesService.serviceVersion,
+		.tableSize = TypesService.serviceSize,
+		.table = &TypesService,
+	};
+	const bool published =
+		context->QueryService(&comms) == D2RL::ServiceQueryResult::Success &&
+		D2RL::HasPluginCommunicationServiceField(comms, D2RL::PluginCommunicationServiceRequiredSize) &&
+		comms->publishService(context, &publish) == D2RL::PluginCommunication::Result::Success;
+	std::snprintf(report, size, "level %d draws its %zu wall keys on the minimap; level types 36+ %s%s", TestLevel,
+	              std::size(Rows), tableOk ? "from " : "draw no automap: custom table not registered: ", TablePath);
+	if (!published) {
+		std::snprintf(report + std::strlen(report), size - std::strlen(report), "; FAILED (%s not published: map levels on "
+		              "types 36+ stay closed)", pd2r::LevelTypesName);
+	}
 }
 
 void Counters(char* out, size_t size) noexcept {
