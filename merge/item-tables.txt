@@ -1,5 +1,5 @@
 # P3 item tables with no id list (tools/pd2_items.py): merged by key around D2R's rows; and the items that never drop.
-# merge<tab>table   |   no-drop<tab>item type or code<tab>why
+# merge<tab>table
 merge	weapons
 merge	armor
 merge	misc
@@ -16,6 +16,3 @@ merge	itemratio
 merge	uniqueprefix
 merge	uniquesuffix
 merge	uniqueappellation
-no-drop	pvpm	PvP maps
-no-drop	pvpd	PvP desert maps
-no-drop	uba	Uber Ancients Map

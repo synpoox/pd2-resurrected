@@ -116,9 +116,9 @@ Cartographer Maps D			1						m22	1	m23	1	m24	1	m25	1																						0
 Cartographer Maps C			1						m14	1	m15	1	m16	1	m17	1	m18	1	m19	1	m20	1	m21	1	Cartographer Maps D	4												0
 Cartographer Maps B			1						m06	1	m07	1	m08	1	m09	1	m10	1	m11	1	m12	1	m13	1	Cartographer Maps C	12												0
 Cartographer Maps			1						m01	1	m02	1	m03	1	m04	1	m05	1	Cartographer Maps B	20																		0
-Map Tier 1			1			400	800		m01	1	m04	1	m05	1	m06	1	m12	1	m20	1	m23	1	m24	1														0
-Map Tier 2			1			400	800		m02	1	m03	1	m08	1	m10	1	m13	1	m15	1	m16	1	m21	1														0
-Map Tier 3			1			400	800		m07	1	m09	1	m11	1	m14	1	m17	1	m18	1	m19	1	m22	1	m25	1												0
+Map Tier 1			1			400	800		m01	1	m03	1	m04	1	m06	1	m13	1	m20	1	m23	1	m24	1														0
+Map Tier 2			1			400	800		m02	1	m05	1	m08	1	m15	1	m17	1	m21	1																		0
+Map Tier 3			1			400	800		m07	1	m09	1	m11	1	m12	1	m14	1	m18	1	m22	1																0
 T1 Map Drop			1						Map Tier 1	66	Map Tier 2	33																										0
 T2 Map Drop			1						Map Tier 1	39	Map Tier 2	40	Map Tier 3	20																								0
 T3 Map Drop			1						Map Tier 1	32	Map Tier 2	33	Map Tier 3	33																								0
@@ -1651,3 +1651,7 @@ Act 4 (H) Herald C	41	87	-6	800	800	850	1024	0	Act 4 (H) Herald Item K	2	Act 4 (
 Act 5 (H) Herald A	41	90	-6	800	800	850	1024	0	Act 5 (H) Herald Item L	2	Act 5 (H) Herald Item L - 1 Extra	1	Act 5 (H) Herald Item L - 2 Extra	1	Act 5 (H) Cpot A	2																						0
 Act 5 (H) Herald B	41	93	-6	800	800	850	1024	0	Act 5 (H) Herald Item M	2	Act 5 (H) Herald Item M - 1 Extra	1	Act 5 (H) Herald Item M - 2 Extra	1	Act 5 (H) Cpot B	2																						0
 Act 5 (H) Herald C	41	96	-6	800	800	850	1024	0	Act 5 (H) Herald Item N	2	Act 5 (H) Herald Item N - 1 Extra	1	Act 5 (H) Herald Item N - 2 Extra	1	Act 5 (H) Cpot C	2																						0
+Unique Map Monsters				4218	10																																	0
+Unique Map MapBoss				2250																																		0
+Map Miniboss t3			-4					3																														0
+Corrupted Zone T1 Maps				450																																		0

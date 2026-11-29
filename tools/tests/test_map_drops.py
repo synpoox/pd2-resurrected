@@ -1,9 +1,10 @@
-"""Map drops (#1307): PD2's Map Tier / T1-T3 Map Drop treasure classes over m01-m25; maps stack to 50 (a core-rules hook merges only normal maps with equal stats, #1326)."""
+"""Map drops (#1307, #2376): PD2's Map Tier / T1-T3 Map Drop treasure classes over the native mXX maps of each misc tier; maps stack to 50 (a core-rules hook merges only normal maps with equal stats, #1326)."""
 import unittest
 
 import data_tables
 
 TIERS = {"t1m": "Map Tier 1", "t2m": "Map Tier 2", "t3m": "Map Tier 3"}
+RESERVED = ("m34", "m39", "m40")  # reserved level types (#2370)
 DROPS = ("T1 Map Drop", "T2 Map Drop", "T3 Map Drop")
 
 
@@ -20,11 +21,19 @@ class MapDrops(unittest.TestCase):
     def items(self, name):
         return [(r, r[f"Prob{n}"]) for r in [self.tc[name]] for n in range(1, 11) if r[f"Item{n}"]]
 
-    def test_map_tier_classes_list_each_map_of_the_tier_once(self):
+    def test_map_tier_classes_list_each_native_map_of_the_tier_once(self):
+        levels = {r["Id"]: r for r in data_tables.rows("levels")}
         for typ, name in TIERS.items():
-            want = sorted(m["Item"] for m in cart_maps() if m["Level"] == str(86 + int(typ[1])))  # Cartographer tier; C6 (#2376) moves the pools to PD2's
-            got = sorted(r[f"Item{n}"] for r in [self.tc[name]] for n in range(1, 11) if r[f"Item{n}"])
+            want = sorted(r["code"] for r in data_tables.rows("misc")
+                          if r["type"] == typ and r["code"] not in RESERVED and levels[r["len"]]["LevelType"] != "0")
+            got = sorted(self.tc[name][f"Item{n}"] for n in range(1, 11) if self.tc[name][f"Item{n}"])
             assert want and got == want, name
+            assert all(self.tc[name][f"Prob{n}"] == "1" for n in range(1, 11) if self.tc[name][f"Item{n}"]), name
+
+    def test_odds_only_classes_are_back(self):
+        for name in ("Unique Map Monsters", "Unique Map MapBoss", "Map Miniboss t3", "Corrupted Zone T1 Maps"):
+            assert name in self.tc, name
+        assert not self.items("Map Miniboss t3")  # its PD2 entries named classes PD2 never defines
 
     def test_drop_classes_use_pd2_weights(self):
         def w(name):

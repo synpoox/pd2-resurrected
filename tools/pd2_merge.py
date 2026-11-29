@@ -29,7 +29,6 @@ from pathlib import Path
 from typing import Callable
 
 import pd2_animdata
-import pd2_cutmaps
 import pd2_extract  # noqa: F401  (the rule cache's key follows its imports)
 import pd2_items
 import pd2_levels
@@ -67,7 +66,6 @@ RULES: dict[str, Callable[[Path, Path, Path, Path], None]] = {
     "tables.json": pd2_tables.rule,
     "tree-backgrounds.json": pd2_skilltrees.apply,  # after tables.json (skilldesc)
     "vfx-overlays.tsv": pd2_overlays_hd.apply,  # after tables.json (overlay)
-    "z-maps-cut.txt": pd2_cutmaps.apply,  # named to run last: reads the merged monstats and superuniques (#964)
 }
 
 
