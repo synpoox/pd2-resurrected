@@ -5,7 +5,8 @@
 Git keeps each 2.5D map's DS1, preset, biome and light files, the PD2 tile files and model_lod_desc.bin. The models and
 textures they draw with (files/data/hd/env/model/mxl/ and texture/mxl/, gitignored) are built here, the way MXL2012-D2R
 builds its maps (docs/maps-hd.md there): from the D2R install's own files, read through CascLib (read only), never
-committed. tools/install.ps1 runs this before modkit build. Per map of MAPS, in order: pd2_25d_stage.py builds the 1x
+committed. It runs before modkit build in dev installs (tools/install.ps1 -Data) and in the release workflow, which
+packs the images into the release 7z: players get them from the package and never run this or Real-ESRGAN. Per map of MAPS, in order: pd2_25d_stage.py builds the 1x
 scene and exports its atlases, pd2_25d_upscale.py makes them 4x (pinned Real-ESRGAN, its own content cache),
 pd2_25d_stage.py builds the 4x scene, pd2_25d_light.py gives it the level's classic light (with its key-light floor
 check) and verifies the overlay. The DS1 is read, never edited.

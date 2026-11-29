@@ -130,11 +130,12 @@ found the same on its classic maps: the area off the floor read 33/255, and 3 or
 (`sprite_scene.py` `CLASSIC_LIGHT`, `docs/maps-hd.md`). Classic has no specular light. `pd2_25d_stage.py build` now
 writes the biome's own day vis with the key specular at 0.
 
-## #2418: built at install, not in git
+## #2418: built by the release and dev installs, not in git
 
 Git keeps the 4x maps' DS1s, presets, biome and light files, the PD2 tile files and `model_lod_desc.bin`. The models and
-textures (`files/data/hd/env/model/mxl/`, `texture/mxl/`, about 320 MB) are gitignored. `tools/install.ps1 -Data` runs
-`tools/pd2_25d_install.py` before `modkit build`: it reads the D2R files it needs from the game folder's CASC (the
+textures (`files/data/hd/env/model/mxl/`, `texture/mxl/`, about 320 MB) are gitignored. As in MXL2012-D2R, players never
+build them: the release workflow runs `tools/pd2_25d_install.py` before `modkit build` and the images go into the release
+7z; dev installs (`tools/install.ps1 -Data`, agents and slots) run it the same way. The tool reads the D2R files it needs from the game folder's CASC (the
 toolkit's CascLib), downloads MXL2012-D2R at its pinned commit and the pinned Real-ESRGAN once into
 `%LOCALAPPDATA%\pd2r\25d`, runs stage 1x, upscale, stage 4x, light and verify for the three Cistern variants, and copies
 the images into `files/data`. Every other output must equal git's copy (`model_lod_desc.bin`: every entry the same), so
