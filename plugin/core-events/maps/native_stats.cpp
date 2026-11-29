@@ -11,6 +11,7 @@
 // monster or a player's frame.
 #include "native_stats.h"
 
+#include "native_area.h"
 #include "native_map.h"
 #include "part_registry.h"
 
@@ -18,6 +19,7 @@
 
 #include <atomic>
 #include <cstdio>
+#include <utility>
 
 namespace {
 
@@ -248,6 +250,25 @@ void RouteMapStats(Game* game, Unit* item, int32_t level) noexcept {
 			Push(game, 'r', o.stat, 0, o.value);
 		}
 	}
+	// PD2's 0x1038b4d0 on the entry level: fortify, drop bonus and treacherous also give the monsters stats, after the
+	// routed ones (B3, #2363). The other levels and Horazon's map get only the region (ApplyMapArea).
+	native_stats::AreaValue area[MaxEntries];
+	const int areaCount = native_stats::AreaEntries(game, area, MaxEntries);
+	for (int i = 0; i < areaCount; ++i) {
+		const int32_t v = area[i].value;
+		if (area[i].slot == native_area::Fortify) {
+			for (const auto& [stat, value] : {std::pair {MaxHpPercent, 100}, {25, 40}, {329, 40}, {331, 40}, {330, 40},
+			                                  {332, 40}, {357, 20}, {native_area::SkirmishStat, v}}) {
+				Push(game, 'm', stat, 0, value);  // max life %, damage %, the masteries, map_glob_skirmish_mode
+			}
+		} else if (area[i].slot == native_area::DropBonus) {
+			Push(game, 'm', native_area::DropBonusStat, 0, v);
+		} else if (area[i].slot == native_area::Treacherous) {
+			Push(game, 'm', MaxHpPercent, 0, 100);
+			Push(game, 'm', 402, 0, v);  // treacherous
+		}
+	}
+	native_map::ApplyMapArea(game, level);
 	g_lastLevel = level;
 	g_lastCounts[0] = Count(game, 'm'), g_lastCounts[1] = Count(game, 'p'), g_lastCounts[2] = Count(game, 'r');
 	plog::Info("native map stats: level %d routes %llu stats: %d monster, %d player, %d area (%u maps)", level,
@@ -268,6 +289,20 @@ void MonsterSpawned(Game* game, Unit* monster) noexcept {
 	if (record != nullptr && At<uint8_t>(record, MonAlign) == 0 && Apply(game, monster, 'm')) {
 		++g_monsters;
 	}
+}
+
+auto AreaEntries(Game* game, AreaValue* out, int max) noexcept -> int {
+	int n = 0;
+	for (int32_t i = 0; game != nullptr && i < Count(game, 'r') && n < max; ++i) {
+		// Each Counter call may insert, so the packed entry is read before the value is fetched.
+		const int32_t* packed = Counter(game, Key('r', i));
+		const int32_t slot = packed != nullptr ? static_cast<int32_t>(static_cast<uint32_t>(*packed) >> 16) : -1;
+		const int32_t* value = slot >= 0 ? Counter(game, Key('R', i)) : nullptr;
+		if (value != nullptr) {
+			out[n++] = {slot, *value};
+		}
+	}
+	return n;
 }
 
 }  // namespace native_stats

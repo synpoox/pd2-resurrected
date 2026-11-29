@@ -3,7 +3,7 @@
 // map's tier (#2362) and opens a red portal to a second map. On a native map (171-223) the portal is D2R's red portal
 // pair at the body to a tiered map of the same or the next tier (native_open.h HorazonLevel); a level whose DS1 is not
 // installed is refused, as its open would crash. On a Cartographer map it is Cartographer's cartographer.open-extra.v1
-// service (#1028, d2r-tools#485). The map's area stats on the second map are B3's (native_map.h ApplyMapArea).
+// service (#1028, d2r-tools#485). The second map gets the open map's area stats (native_map.h ApplyMapArea, #2363).
 // The trigger is the SDK's monster-death listener; the TC drop is an engine call, as no SDK service rolls a TC. The
 // listener also hands the Altar of the Catalyst's guardian to map_events.cpp.
 #include "horazon.h"
@@ -98,6 +98,9 @@ auto OpenNativePortal(Game* game, Unit* monster, int32_t level) noexcept -> void
 	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(UnitCoords)(monster, xy);
 	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(monster);
 	const bool made = OpenEventPortal(game, room, xy[0], xy[1], to) != nullptr;
+	if (made) {
+		native_map::ApplyMapArea(game, to);  // the open map's area stats on the second map too (#2363)
+	}
 	plog::Info("horazon: %s from level %d to level %d (tier %d)", made ? "red portal" : "no portal (D2R refused)", level, to,
 	           native_map::NativeMapTier(to));
 }

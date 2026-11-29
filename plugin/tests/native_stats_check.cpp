@@ -41,6 +41,7 @@ int main() {
 	check("641 Stygian adds monstats 690", is(RouteOf(641, 0, 1), Route::Area, 3, 0, 690));
 	check("650 splash level 1", is(RouteOf(650, 0, 1), Route::Monster, 412, 430 << 6 | 1, 100));
 	check("651 splash level 2", is(RouteOf(651, 0, 1), Route::Monster, 412, 430 << 6 | 2, 100));
+	check("624 uniques as PD2's rarity (area slot 2)", is(RouteOf(624, 0, 50), Route::Area, 2, 0, 50));
 	check("625 extra groups goes nowhere", RouteOf(625, 0, 1).route == Route::Elsewhere);
 
 	// Table shape: each stat once, PD2 ids in their block, every translation lands on a routed stat

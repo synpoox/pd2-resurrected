@@ -13,6 +13,7 @@
 #include "ai_common.h"
 #include "corruption_roll.h"
 #include "log.h"
+#include "maps/native_area.h"
 #include "maps/native_stats.h"
 #include "open_gate.h"
 #include "placements.h"
@@ -105,7 +106,12 @@ auto OnPresetSpawn(d2r::Game* game, void* room, const uint8_t* preset) noexcept 
 			}
 		}
 	}
+	// A native map's boss swap, then its slot 5 extra boss (#2363)
+	if (native_area::MapBossPreset(game, room, const_cast<uint8_t*>(preset), g_presetSpawnOriginal)) {
+		return;
+	}
 	g_presetSpawnOriginal(game, room, preset);
+	native_area::ExtraBossPreset(game, room, preset, g_presetSpawnOriginal);
 }
 
 // PD2's monster spawn hook 0x1038af90 ran the uber tier scaling for every monster spawning in a PD2 level; the map stats it
