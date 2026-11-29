@@ -79,7 +79,8 @@ class NativeMapItems(unittest.TestCase):
 
     @unittest.skipUnless(PD2.is_dir(), "needs the PD2 data")
     def test_type2_matches_the_paired_pd2_map_per_tier(self):
-        with open(PD2 / "Misc.txt", encoding="latin-1") as f:
+        misc = next(p for p in PD2.iterdir() if p.name.lower() == "misc.txt")  # PD2 extracts differ in case
+        with open(misc, encoding="latin-1") as f:
             head, *rows = [ln.split(chr(9)) for ln in f.read().splitlines()]
         pd2 = {r[head.index("code")]: r[head.index("type2")] for r in rows}
         # one pair per tier (phase0-tables.md section 2): m04/t22 T1, m21/t16 T2, m09/t23 T3, m30/t42 T4, m33/t51 T5
