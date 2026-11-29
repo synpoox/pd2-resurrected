@@ -1135,11 +1135,11 @@ Kanemith Outside	1131	206	1	0	0	0	1	1	0	0	0	1	1	-4	1	pd2r25d/dakenshar.ds1	0	0	0
 Kanemith Dungeon	1132	207	1	0	0	0	1	1	0	0	0	1	1	-4	1	pd2r25d/tombsofkanemith.ds1	0	0	0	0	0	1920
 Skovos Stronghold Map	1133	208	1	1	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/skovosstrongholdv1.ds1	0	0	0	0	0	864026623
 Demon Road Map	1134	209	1	1	0	1	1	1	0	0	0	1	2	-4	1	pd2r25d/demonroad1.ds1	0	0	0	0	0	127
-Imperial Palace	1135	210	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/imperial_palace.ds1	0	0	0	0	0	1008
+Imperial Palace	1135	210	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/imperial_palace.ds1	0	0	0	0	0	444
 Halls of Torture Map	1136	211	1	0	0	0	0	1	0	0	0	1	0	0	1	pd2r25d/torturehalls.ds1	0	0	0	0	0	15
 Imperial Palace Boss Room	1137	212	1	1	0	0	0	1	0	0	0	1	1	1	1	pd2r25d/imperialpalacebossroom.ds1	0	0	0	0	0	639
-Ureh City Map	1138	213	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/urehcity.ds1	0	0	0	0	0	1056968072
-Nemyr Monastery	1139	214	1	1	0	0	1	1	0	0	0	1	2	-4	1	pd2r25d/nemyrmonastery.ds1	0	0	0	0	0	8388698
+Ureh City Map	1138	213	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/urehcity.ds1	0	0	0	0	0	132124040
+Nemyr Monastery	1139	214	1	1	0	0	1	1	0	0	0	1	2	-4	1	pd2r25d/nemyrmonastery.ds1	0	0	0	0	0	134217818
 Djinns Domain Map	1140	215	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomain.ds1	0	0	0	0	0	8191
 Djinns Domain Red Map	1141	216	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomainred.ds1	0	0	0	0	0	8191
 Djinns Domain Boss Map	1142	217	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomainboss.ds1	0	0	0	0	0	8191
