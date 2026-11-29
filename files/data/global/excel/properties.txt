@@ -496,10 +496,10 @@ map-mon-extra-pois	494	1	1	map_mon_passive_pois_mastery																									
 map-mon-att-cast-speed	495	1	8	map_mon_fasterattackrate			8	map_mon_fastercastrate																													0
 map-mon-att-pierce	496	1	1	map_mon_tohit			3	map_mon_pierce																													0
 map-mon-ac%	497	1	1	map_mon_ac%																																	0
-map-mon-abs-fire%	498	1	1	map_mon_absorbcold_percent																																	0
-map-mon-abs-ltng%	499	1	1	map_mon_absorbmagic_percent																																	0
-map-mon-abs-mag%	500	1	1	map_mon_absorblight_percent																																	0
-map-mon-abs-cold%	501	1	1	map_mon_absorbfire_percent																																	0
+map-mon-abs-fire%	498	1	1	map_mon_absorbfire_percent																																	0
+map-mon-abs-ltng%	499	1	1	map_mon_absorblight_percent																																	0
+map-mon-abs-mag%	500	1	1	map_mon_absorbmagic_percent																																	0
+map-mon-abs-cold%	501	1	1	map_mon_absorbcold_percent																																	0
 map-mon-red-dmg	502	1	1	map_mon_normal_damage_reduction																																	0
 map-mon-velocity%	503	1	1	map_mon_velocitypercent																																	0
 map-mon-regen	504	1	1	map_mon_hpregen																																	0
