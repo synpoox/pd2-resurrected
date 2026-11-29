@@ -26,9 +26,8 @@ auto NativeMapsOff(const D2RL::PluginContext* context, char* report, size_t size
 
 // --- Signatures (B0) -------------------------------------------------------------------------------------------------
 // Toolkit entries (d2r::sig, resolved by d2r::Bind): ItemSpellCheck, ItemSpellUse (the dispatchers B1 hooks),
-// OpenRedPortal and GameCounter (B1 calls them). Cartographer's PlayerTick has no toolkit entry yet: it lives here,
-// resolved by the nativemaps part (order 5, before every other part). B2 hooks it and lists it in its `uses`.
-extern sigscan::Entry PlayerTick;  // (game, player): the player mana step, once per frame per live player
+// OpenRedPortal and GameCounter (B1 calls them), PlayerTick (B2 hooks it, (game, player): the player mana step, once per
+// frame per live player).
 inline constexpr size_t PlayerTickHookBytes = 14;  // whole instructions before the pattern (Cartographer's cut)
 
 // --- Levels (section 3, ID allocations) ------------------------------------------------------------------------------
