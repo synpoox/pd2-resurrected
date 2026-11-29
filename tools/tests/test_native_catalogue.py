@@ -29,7 +29,7 @@ STRINGS = json.loads((ROOT / "merge/strings.json").read_text("utf-8"))
 
 
 # their native level is a reserved row until C3 (#2370), so the item neither drops nor opens (#2373)
-WAIT = {"m10", "m16", "m19", "m25"}
+WAIT = set()
 
 
 class NativeCatalogueTests(unittest.TestCase):

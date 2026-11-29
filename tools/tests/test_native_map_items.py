@@ -71,7 +71,7 @@ class NativeMapItems(unittest.TestCase):
     def test_a_map_on_a_reserved_level_neither_drops_nor_opens(self):
         for code, (_, level) in MAPS.items():
             r = self.misc[code]
-            if int(level) in RESERVED:
+            if int(level) in RESERVED and int(code[1:]) > 25:  # m01-m25 stay as Cartographer serves them; the native runtime refuses a reserved level itself
                 self.assertEqual((r["spawnable"], r["useable"]), ("0", "0"), code)
             else:
                 self.assertEqual(r["useable"], "1", code)
