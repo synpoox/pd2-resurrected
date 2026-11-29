@@ -61,14 +61,15 @@ int main() {
 	check("201 Outer Void is T5", TierOf(201) == 5);
 	check("220 Tomb Event opens from no item", TierOf(220) == 0);
 	check("outside the block", TierOf(170) == 0 && TierOf(224) == 0 && TierOf(-1) == 0);
-	// the 16 reserved rows (PD2-only level types, LevelType 0): an item naming one is refused and kept
-	bool reserved = true;
-	const int32_t reservedRows[] = {192, 196, 202, 203, 206, 207, 209, 211, 215, 216, 217, 218, 219, 221, 222, 223};
-	for (const int32_t level : reservedRows) {
+	// the 16 levels on PD2's map level types (#2370): tiered, gated on core-ui's hook through LevelBuilt (NoDs1 when off)
+	bool mapTypes = true;
+	for (const int32_t level : MapTypeLevels) {
 		f = ok, f.tier = TierOf(level);
-		reserved = reserved && RefusalOf(f) == Refusal::NoMap;
+		mapTypes = mapTypes && OnMapType(level) && RefusalOf(f) == Refusal::None;
+		f.ds1Installed = false;
+		mapTypes = mapTypes && RefusalOf(f) == Refusal::NoDs1;
 	}
-	check("reserved rows are refused", reserved);
+	check("map-type levels open, and stay closed unbuilt", mapTypes && !OnMapType(171) && !OnMapType(220));
 
 	// Horazon's portal (#2362): T1 -> T1 or T2, T2 -> T2 or T3, T3 -> T3; never the current level, never a reserved row
 	constexpr auto anyLevel = [](int32_t) noexcept { return true; };
