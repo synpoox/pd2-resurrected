@@ -9,7 +9,7 @@ Results for #2327 (part of #2319), 2026-11-29. Candidate: level 170, PD2's `Uber
 - **1x passes** every limit below, over 3 valid reps. Its frame time was at or below the control's in every rep (p50
   13.23-13.37 ms against 14.26-14.93 ms). Both ran under a ~70 fps ceiling (see "Frame-rate regimes"), so this shows
   no regression. It does not measure a speed-up. Load, teardown, RAM and VRAM match the control.
-- **4x frame time: not repeatable, insufficient evidence.** Only 1 of the 3 candidate reps ran in the comparable ~70 fps
+- **4x frame time: see "Capped re-run (#2327)" below, which supersedes this bullet.** The first run's finding was: not repeatable, insufficient evidence. Only 1 of the 3 candidate reps ran in the comparable ~70 fps
   regime (p50 13.31 ms, p95 14.41 ms). The other two ran uncapped. One valid rep cannot show that a 10% regression is
   absent or present.
 - **4x load, teardown and RAM pass** over 3 reps each. Those metrics do not depend on the frame regime.
@@ -18,6 +18,43 @@ Results for #2327 (part of #2319), 2026-11-29. Candidate: level 170, PD2's `Uber
   candidate's one rep peaked at 16.2 ms, the control's at 59.9 ms (its GPU-busy rep 1) and the fixture's at 76.0 ms. This
   is an open investigation item for #2331, not a pass or a fail.
 - **No 10% frame-time trigger** was hit at 1x. At 4x the trigger cannot be judged on n=1.
+
+## Capped re-run (#2327): 4x stays within 10%, at a 60 fps cap
+
+The first run left 4x at n=1 because the game switched between a ~70 fps and an uncapped regime. This re-run removes the
+switch with an explicit **60 fps frame cap** (slot `Settings.json`: `Framerate Cap` 1, `Framerate Target` 60), the fix the
+"Left for #2331" list named. Everything else matches the setup below, with these differences: Slot4 instead of Slot2,
+test branch tip `01aa561f` (26 commits after `dc9ff53e`; core-rules rebuilt from it), the same overlays
+(`uberdiablolvl-1x-r2`, `uberdiablolvl-4x`), and a fresh game session per size. All 18 reps ran at the cap (p50 16.64-16.75
+ms, 1790-1799 frames per 30 s), so every rep is comparable. Raw data: `C:\D2RTestSlotsuns\l2327ench\` (`results.jsonl`,
+hold CSVs, `l2327_bench4.py`).
+
+Median (min-max over 3 reps), same machine, settings and route, control interleaved with the candidate:
+
+| Spot | p50 ms | p95 ms | p99 ms | Max frame ms | Load stall ms | Teardown stall ms | RAM MB | VRAM MB |
+|---|---|---|---|---|---|---|---|---|
+| 145 control, 1x session | 16.68 (16.67-16.69) | 17.95 (17.85-18.10) | 18.59 (18.28-18.80) | 47.6 | 45.9 | 33.9 | 3991 | 6378 |
+| **170 at 1x** | **16.65 (16.64-16.69)** | **17.92 (17.75-18.04)** | **18.61 (18.19-18.71)** | 26.3 | 35.8 | 39.9 | 4001 | 6308 |
+| 108 fixture, 1x session | 16.68 (16.68-16.72) | 17.90 (17.78-17.96) | 18.41 (18.30-18.54) | 46.3 | 113.9 | 82.0 | 3967 | 6303 |
+| 145 control, 4x session | 16.65 (16.64-16.66) | 18.15 (18.06-18.18) | 18.76 (18.72-18.93) | 25.1 | 48.0 | 38.7 | 3598 | 6523 |
+| **170 at 4x** | **16.65 (16.64-16.71)** | **17.92 (17.78-18.15)** | **18.84 (18.27-18.89)** | **148.4 (r1)**; 48.6 (r2) | 44.4 | 32.5 | 3816 | 6554 |
+| 108 fixture, 4x session | 16.65 (16.64-16.75) | 18.06 (17.71-18.07) | 18.62 (18.27-18.67) | 28.4 | 94.8 | 72.1 | 3872 | 6549 |
+
+- **Verdict: 4x is within a 10% frame-time regression.** 4x p50 is 16.65 ms against the 4x-session control's 16.65 ms
+  (0.0%), p95 is 17.92 ms against 18.15 ms (-1.3%), p99 is 18.84 ms against 18.76 ms (+0.4%). 1x p50 is 16.65 ms against
+  16.68 ms. The 4x p95 range (17.78-18.15) lies inside the control's. No rep of either size is above the control's range
+  by more than 0.4 ms.
+- **Limit of this result:** a 60 fps cap hides any render cost under 16.7 ms. GPU use of the game stayed at 12-16% for the
+  candidate (control 21-26%), so there was headroom, but the cap shows no speed-up or small cost. The pass means 4x
+  holds 60 fps in this scene at 1080p; it does not rank 4x against the control below that.
+- **Max frame (open item for #2331):** 4x rep 1 of level 170 had one 148.4 ms frame (the other 4x reps: 48.6 and 20.8 ms;
+  1x: 21-26 ms). Rep 1 was the first load of the 16x atlases in the session, rep 2's 48.6 ms is smaller, rep 3 is
+  clean. This repeats the first run's 173 ms and 101 ms hitches, so a one-off hitch on first sight of the 4x atlases is
+  likely, but a per-frame timeline would be needed to prove it. It is a single frame in 1791, so p99 does not see it.
+- **Load, teardown, RAM** again pass at both sizes (load 44.4 ms at 4x, below the fixture's 94.8 ms; RAM +7% at 4x against its
+  control, 3816 against 3598 MB, below +10%). VRAM 6554 against 6523 MB (+0.5%) at 4x. The 1x numbers need no rerun and
+  match the first run.
+- **Overlay models** cached: 25 in all 6 candidate reps, 0 elsewhere.
 
 ## Setup (matched for every rep)
 
