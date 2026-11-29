@@ -1,0 +1,160 @@
+"""pd2_25d_light (#2324) on synthetic inputs: the survey's counts and verdicts, the mesh and z-fight checks, and (with
+PD2R_MXL) MXL's classic light and lamps as the light step uses them."""
+import os
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pd2_25d_light as L  # noqa: E402
+
+HID = 1 << 31
+
+
+class FakeDs:
+    """What survey_ds reads of MXL ds1_remap.Ds1: 2 x 1 cells, one wall layer, two floor layers, a shadow layer."""
+    width, height, walls, floors, act = 2, 1, 1, 2, 3
+
+    def __init__(self):
+        self.objects = [[2, 23, 5, 5, 0], [1, 7, 1, 1, 0], [2, 64, 6, 6, 0]]
+        self.layers = [(0x00a00001, HID | 0x00a00001), (16, 15), (0x00107001, 0), (0, HID | 0x01207001), (1, 0)]
+
+    def cells(self, i):
+        return self.layers[i]
+
+    def wall_layers(self):
+        return [(self.layers[0], self.layers[1])]
+
+    def floor_layers(self):
+        return [self.layers[2], self.layers[3]]
+
+
+class SurveyTests(unittest.TestCase):
+    def test_counts_skip_hidden_cells(self):
+        r = L.survey_ds(FakeDs())
+        self.assertEqual(r["orientations"], {16: 1})
+        self.assertEqual(r["classes"], {"lower": 1})
+        self.assertEqual((r["floor_cells"], r["shadow_cells"], r["hidden_cells"]), (1, 1, 2))
+        self.assertEqual(r["objects"], {"monster": 1, "object": 2})
+        self.assertEqual(r["act"], 4)
+
+    def test_every_classic_orientation_has_a_verdict_and_reason(self):
+        for o in range(1, 20):
+            verdict, reason = L.SUPPORT[o]
+            self.assertIn(verdict, ("drawn", "ignored"))
+            self.assertTrue(reason)
+        self.assertEqual([r[2] for r in L.support_rows({13: 4, 16: 2, 99: 1})], ["ignored", "drawn", "ignored"])
+
+
+LIFTS = {"lower": 0.02, "floor": 0.04, "skirt": 0.06}
+UP = [(0.0, 1.0, 0.0)] * 3
+
+
+class MeshTests(unittest.TestCase):
+    FLAT = [(0, 1, 2)]
+
+    def flat(self, y):
+        # wound counter-clockwise seen from above: the face normal points up, toward the camera
+        return [(0.0, y, 0.0), (0.0, y, 1.0), (1.0, y, 0.0)]
+
+    def test_lower_wall_at_its_lift_passes(self):
+        self.assertEqual(L.check_mesh("lower", self.flat(0.02), self.FLAT, LIFTS, UP), [])
+
+    def test_depth_problems_are_named(self):
+        self.assertIn("lift", L.check_mesh("lower", self.flat(0.05), self.FLAT, LIFTS, UP)[0])
+        self.assertIn("floor art", L.check_mesh("rock", self.flat(0.07), self.FLAT, LIFTS, UP)[0])
+        self.assertEqual(L.check_mesh("rock", self.flat(0.05), self.FLAT, LIFTS, UP), [])   # second floor layer
+        self.assertIn("roof", L.check_mesh("roof", self.flat(0.0), self.FLAT, LIFTS, UP)[0])
+
+    def test_back_faces_and_bad_normals_are_found(self):
+        back = L.check_mesh("lower", self.flat(0.02), [(0, 2, 1)], LIFTS, UP)
+        self.assertTrue(any("away from the camera" in p for p in back))
+        bad = L.check_mesh("lower", self.flat(0.02), self.FLAT, LIFTS, [(0.0, -1.0, 0.0)] * 3)
+        self.assertTrue(any("shading normals" in p for p in bad))
+
+    def test_model_class(self):
+        for path, cls in (("data/hd/env/model/mxl/wallsprite/t/g/lower_16_1_0.model", "lower"),
+                          ("data/hd/env/model/mxl/wallsprite/t/g/wallv2_1_0_3.model", "wall"),
+                          ("data/hd/env/model/mxl/wallsprite/m/map/rock_0_1.model", "rock"),
+                          ("data/hd/env/model/x/torch.model", "other")):
+            self.assertEqual(L.model_class(path), cls)
+
+
+def ent(name, model, x, y=0.0, z=0.0):
+    return {"name": name, "components": [
+        {"type": "TransformDefinitionComponent", "position": {"x": x, "y": y, "z": z}},
+        {"type": "ModelDefinitionComponent", "filename": model}]}
+
+
+class ZFightTests(unittest.TestCase):
+    def test_two_flat_pieces_at_one_place_fight(self):
+        classes = {"a.model": "lower", "b.model": "lower", "w.model": "wall"}
+        ents = [ent("p", "a.model", 10), ent("q", "b.model", 10), ent("r", "a.model", 20),
+                ent("s", "w.model", 10), ent("t", "w.model", 10)]
+        self.assertEqual(L.zfight(ents, classes), [("p", "q")])
+
+    def test_duplicate_ids_are_found(self):
+        self.assertEqual(L.duplicate_ids({"entities": [{"id": 1}, {"id": 2}, {"id": 1}]}), [1])
+        self.assertEqual(L.duplicate_ids({"entities": [{"id": 1}, {"id": 2}]}), [])
+
+
+@unittest.skipUnless(os.environ.get("PD2R_MXL"), "set PD2R_MXL to an MXL2012-D2R checkout")
+class MxlLightTests(unittest.TestCase):
+    def setUp(self):
+        L.mxl_path(os.environ["PD2R_MXL"])
+
+    def test_pd2_level_137_ambient(self):
+        import sprite_scene as ss
+        rows = [{"Id": "137", "Intensity": "140", "Red": "255", "Green": "255", "Blue": "255"}]
+        lit = ss.classic_light(ss.level_ambient(rows, [137]))
+        self.assertEqual(lit["key"], (1.0, 1.0, 1.0))
+        self.assertAlmostEqual(lit["power"], 250.0 * (140 / 255) ** 2.2, places=3)
+        self.assertEqual((lit["player"], lit["reach"], lit["attenuation"], lit["ibl"]), (3500.0, 4.5, 5.5, 0.0))
+
+    def test_lamps_become_point_lights_once(self):
+        import sprite_scene as ss
+        chunk = dict(ent("mxc_0_0", "data/hd/env/model/mxl/wallsprite/m/m/rock_0_0.model", 0), id=ss.ID_BASE)
+        wall = dict(ent("mxt_0_0_0", "data/hd/env/model/mxl/wallsprite/t/g/wall_1_0_0.model", 0), id=ss.ID_BASE + 1)
+        scene = {"entities": [chunk, wall]}
+        added = L.add_lamps(scene, [(55, 33, 17, (255, 255, 255)), (22, 7, 6, (255, 100, 100))])
+        self.assertEqual(len(scene["entities"]), 4)          # the stage's own pieces stay
+        self.assertEqual(L.duplicate_ids(scene), [])          # lamp ids start past the mxt_/mxc_ ids
+        self.assertEqual([e["id"] for e in added], [ss.ID_BASE + 2, ss.ID_BASE + 3])
+        light = next(c for c in added[1]["components"] if c["type"] == "PointLightDefinitionComponent")
+        self.assertEqual(light["color"]["x"], 1.0)
+        self.assertLess(light["color"]["y"], 0.2)             # (100 / 255) ** 2.2 in linear
+        with self.assertRaises(SystemExit):
+            L.add_lamps(scene, [(1, 1, 1, (1, 1, 1))])
+
+    # D2R 93847 data/hd/env/preset/act4/fort/fortress.json, entity act4_fort_accent_fireplace_ambeint_point01_01
+    STOCK_LIGHT = {"type": "PointLightDefinitionComponent", "name": "", "color": {"x": 1.0, "y": 0.3529412, "z": 0.0},
+                   "power": 3500.0, "radius": 35.0, "attenuation": 4.0, "lightMask": 1, "isLocalLight": False,
+                   "diffuseContribution": 1.0, "specularContribution": 1.0}
+    STOCK_TRANSFORM = {"type", "name", "position", "orientation", "scale", "inheritOnlyPosition"}
+
+    def test_lamp_entity_matches_the_stock_point_light(self):
+        e = L.add_lamps({"entities": []}, [(98, 48, 8, (255, 100, 100))])[0]
+        t, p = e["components"]
+        self.assertEqual((e["type"], len(e["components"])), ("Entity", 2))
+        self.assertEqual(set(t), self.STOCK_TRANSFORM)
+        self.assertEqual(t["type"], "TransformDefinitionComponent")
+        self.assertEqual(set(p), set(self.STOCK_LIGHT))
+        for k in ("type", "power", "attenuation", "lightMask", "isLocalLight", "diffuseContribution"):
+            self.assertEqual(p[k], self.STOCK_LIGHT[k], k)
+        self.assertEqual(set(p["color"]), {"x", "y", "z"})
+        self.assertEqual((t["position"]["x"], t["position"]["z"]), (98 * 2 + 1.0, 48 * 2 + 1.0))   # 2 world units a sub-tile
+        self.assertTrue(10 <= p["radius"] <= 1000)          # the stock presets' radius range
+
+    def test_stock_rule_keeps_the_stock_light_for_the_same_ambient(self):
+        import sprite_scene as ss
+        vis = {"entities": [
+            {"name": "vis_data", "components": [{"type": "VisualDataComponent", "playerUnitLightPower": 2125.0,
+                                                  "playerUnitLightDistanceScaler": 1.333, "playerUnitLightAttenuation": 5.5}]},
+            {"name": ss.KEY_LIGHT, "components": [{"type": "DirectionalLightDefinitionComponent", "power": 25.0}]}]}
+        rule = L.stock_rule(vis, (140, 255, 255, 255), (140, 255, 255, 255))
+        self.assertEqual((rule["player"], rule["reach"], rule["attenuation"], rule["spec"]), (2125.0, 1.333, 5.5, 0.0))
+        self.assertAlmostEqual(ss.classic_light((140, 255, 255, 255))["power"] * rule["gain"], 25.0, places=3)
+
+
+if __name__ == "__main__":
+    unittest.main()
