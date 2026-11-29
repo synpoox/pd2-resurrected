@@ -6,7 +6,7 @@ from pathlib import Path
 
 import data_tables
 
-MAP_TYPES = {"cmap", "t1m", "t2m", "t3m"}
+MAP_TYPES = {"cmap", "t1m", "t2m", "t3m", "t4m"}
 TABLES = ("magicprefix", "magicsuffix", "rareprefix", "raresuffix")
 
 EXPECTED_ROLLING = {("magicprefix", n) for n in (
@@ -47,7 +47,7 @@ class MapAffixes(unittest.TestCase):
         suffix = [(r, t) for r, t in map_rows("magicsuffix") if r["Name"] == "of Vim"]
         self.assertTrue(suffix)
         for _, types in suffix:
-            self.assertEqual(types, {"t3m"})
+            self.assertEqual(types, {"t3m", "t4m"})  # PD2's third band (#2374)
 
     def test_rolling_set_is_the_expected_103(self):
         """spawnable 1, rare 1, frequency > 0: a dead pool (e.g. a lost `rare` flag) fails here."""
@@ -62,28 +62,45 @@ class MapAffixes(unittest.TestCase):
         self.assertLessEqual(EXPECTED_ROLLING, rolling)
 
     def test_splashing_rows_use_the_splash_mods(self):
-        """#1310: the six Splashing rows roll mon-splash (level 1) or mon-splash2 (level 2), each routed to item_splashonhit at proc_SplashDamage's layer."""
+        """#2374: the six Splashing rows carry PD2's map-mon-splash: param is proc_SplashDamage's skill id, max the splash level."""
+        skill = next(r for r in data_tables.rows("skills") if r["skill"] == "proc_SplashDamage")
         rows = [r for t in ("magicprefix", "magicsuffix") for r in data_tables.rows(t) if r["Name"] == "Splashing"]
         got = sorted(
-            (r["mod1code"], r["mod1min"], r["mod1max"], r["mod2code"], r["mod2min"], r["mod2max"],
+            (r["mod1code"], r["mod1param"], r["mod1min"], r["mod1max"], r["mod2code"], r["mod2min"], r["mod2max"],
              r["mod3code"], r["mod3min"], r["mod3max"], r["itype1"], r["itype2"], r["itype3"], r["spawnable"], r["rare"], r["frequency"])
             for r in rows
         )
+        s = skill["*Id"]
         want = sorted([
-            ("mon-splash", "100", "100", "map-density", "8", "13", "mag%", "5", "10", "t1m", "t2m", "", "1", "1", "20"),
-            ("mon-splash", "100", "100", "map-density", "18", "23", "mag%", "20", "25", "t2m", "t3m", "", "1", "1", "20"),
-            ("mon-splash", "100", "100", "map-density", "23", "25", "mag%", "35", "40", "t3m", "", "", "1", "1", "20"),
-            ("mon-splash2", "150", "150", "map-density", "16", "26", "mag%", "10", "20", "t1m", "t2m", "", "1", "", "120"),
-            ("mon-splash2", "150", "150", "map-density", "36", "46", "mag%", "40", "50", "t2m", "t3m", "", "1", "", "120"),
-            ("mon-splash2", "150", "150", "map-density", "46", "50", "mag%", "70", "80", "t3m", "", "", "1", "", "120"),
+            ("map-mon-splash", s, "100", "1", "map-glob-density", "8", "13", "map-play-mag-gold%", "5", "10", "t1m", "t2m", "", "1", "1", "20"),
+            ("map-mon-splash", s, "100", "1", "map-glob-density", "18", "23", "map-play-mag-gold%", "20", "25", "t2m", "t3m", "", "1", "1", "20"),
+            ("map-mon-splash", s, "100", "1", "map-glob-density", "23", "25", "map-play-mag-gold%", "35", "40", "t3m", "t4m", "", "1", "1", "20"),
+            ("map-mon-splash", s, "150", "2", "map-glob-density", "16", "26", "map-play-mag-gold%", "10", "20", "t1m", "t2m", "", "1", "", "120"),
+            ("map-mon-splash", s, "150", "2", "map-glob-density", "36", "46", "map-play-mag-gold%", "40", "50", "t2m", "t3m", "", "1", "", "120"),
+            ("map-mon-splash", s, "150", "2", "map-glob-density", "46", "50", "map-play-mag-gold%", "70", "80", "t3m", "t4m", "", "1", "", "120"),
         ])
         self.assertEqual(got, want)
-        skill = next(r for r in data_tables.rows("skills") if r["skill"] == "proc_SplashDamage")
-        for level, code in ((1, "mon-splash"), (2, "mon-splash2")):
-            prop = next(r for r in data_tables.rows("properties") if r["code"] == code)
-            route = next(r for r in data_tables.rows("d2rloader/cartographer/statroutes") if r["Stat"] == prop["stat1"])
-            self.assertEqual((route["Target"], route["Apply"]), ("Monster", "item_splashonhit"))
-            self.assertEqual(int(route["Param"]), (int(skill["*Id"]) << 6) | level)  # item_splashonhit's layer: skill << 6 | level
+
+    def test_pd2_map_properties_and_unique_maps(self):
+        """#2374: PD2's map mods are back on the affix and unique rows, and every code is a property on a real stat."""
+        props = {r["code"]: r for r in data_tables.rows("properties")}
+        stats = {r["Stat"] for r in data_tables.rows("itemstatcost")}
+        for code, r in props.items():
+            if code.startswith("map-"):
+                self.assertLessEqual({r[f"stat{n}"] for n in range(1, 8) if r[f"stat{n}"]}, stats, code)
+        for code in ("map-glob-density", "map-mon-hp%", "map-glob-add-mon-doll", "map-play-res-all", "map-force-event-l"):
+            self.assertIn(code, props)
+        mons = {r["Id"] for r in data_tables.rows("monstats")}
+        self.assertIn("bonefetish6", mons)
+        names = ["Zhar the Mad Map", "Warlord of Blood Map", "Fallen Gardens Map", "Imperial Palace Map",
+                 "Outer Void Map", "Ureh City Map", "Djinns Domain Map", "Na-Krul's Abyss Map"]
+        uniques = {r["index"]: r for r in data_tables.rows("uniqueitems")}
+        for n, name in enumerate(names):
+            r = uniques[name]
+            self.assertEqual((r["code"], r["spawnable"], r["disabled"]), (f"m{33 + n}", "1", ""), name)
+            used = [r[f"prop{k}"] for k in range(1, 13) if r[f"prop{k}"]]
+            self.assertGreaterEqual(len(used), 9, name)
+            self.assertLessEqual(set(used), set(props), name)
 
     def test_statroutes_name_real_stats_tcs_and_monsters(self):
         """Each Param-needing mod stat (#1309-#1313) has one route naming a real stat and a real TC or monstats Id."""

@@ -473,3 +473,103 @@ mon-splash	469	1	1	cartographer_map_mon_splash																												monste
 mon-splash2	470	1	1	cartographer_map_mon_splash2																												monster Melee Attacks Deal Splash Damage #					
 item-quantity	471	1	1	item_quantity																												Item Quantity +#%					0
 map-fixed-layout	472	1	1	cartographer_map_fixed_layout																												fixed layout #					
+map-mon-dropclassitems	475	1	8	map_mon_dropclassitems																																	0
+mapdefense	476	1	1	map_defense																																	0
+map-play-fireres	477	1	1	map_play_fireresist																																	0
+map-play-mag-gold%	478	1	1	map_play_magicbonus			3	map_play_goldbonus																													0
+map-glob-density	479	1	1	map_glob_density																																	0
+map-play-addxp	480	1	1	map_play_addexperience																												additional xp gain					0
+map-glob-arealevel	481	1	1	map_glob_arealevel																																	0
+map-glob-monsterrarity	482	1	1	map_glob_monsterrarity																																	0
+map-mon-fire-min	483	1	1	map_mon_firemindam																												Fire Damage					0
+map-mon-fire-max	484	1	1	map_mon_firemaxdam																																	0
+map-mon-ltng-min	485	1	1	map_mon_lightmindam																												Lightning Damage					0
+map-mon-ltng-max	486	1	1	map_mon_lightmaxdam																																	0
+map-mon-mag-min	487	1	1	map_mon_magicmindam																												Magic Damge					0
+map-mon-mag-max	488	1	1	map_mon_magicmaxdam																																	0
+map-mon-dmg-cold	489	1	15	map_mon_coldmindam			16	map_mon_coldmaxdam			17	map_mon_coldlength																				Cold Damage	Length (Frames)	Min	Max		0
+map-mon-dmg-pois	490	1	15	map_mon_poisonmindam			16	map_mon_poisonmaxdam			17	map_mon_poisonlength																				Poison Damage	Length (Frames)	Min	Max		0
+map-mon-extra-fire	491	1	1	map_mon_passive_fire_mastery																																	0
+map-mon-extra-ltng	492	1	1	map_mon_passive_ltng_mastery																																	0
+map-mon-extra-cold	493	1	1	map_mon_passive_cold_mastery																																	0
+map-mon-extra-pois	494	1	1	map_mon_passive_pois_mastery																																	0
+map-mon-att-cast-speed	495	1	8	map_mon_fasterattackrate			8	map_mon_fastercastrate																													0
+map-mon-att-pierce	496	1	1	map_mon_tohit			3	map_mon_pierce																													0
+map-mon-ac%	497	1	1	map_mon_ac%																																	0
+map-mon-abs-fire%	498	1	1	map_mon_absorbcold_percent																																	0
+map-mon-abs-ltng%	499	1	1	map_mon_absorbmagic_percent																																	0
+map-mon-abs-mag%	500	1	1	map_mon_absorblight_percent																																	0
+map-mon-abs-cold%	501	1	1	map_mon_absorbfire_percent																																	0
+map-mon-red-dmg	502	1	1	map_mon_normal_damage_reduction																																	0
+map-mon-velocity%	503	1	1	map_mon_velocitypercent																																	0
+map-mon-regen	504	1	1	map_mon_hpregen																																	0
+map-mon-lifesteal-hp%	505	1	1	map_mon_lifedrainmindam			3	map_mon_maxhp_percent																													0
+map-mon-balance1	506	1	8	map_mon_fastergethitrate																																	0
+map-mon-hp%	507	1	1	map_mon_maxhp_percent																																	0
+map-mon-openwounds	508	1	1	map_mon_openwounds																																	0
+map-mon-crush	509	1	1	map_mon_crushingblow																																	0
+map-mon-curseresist-hp%	510	1	1	map_mon_curse_resistance																																	0
+map-play-ac%	511	1	1	map_play_ac%																																	0
+map-play-balance1	512	1	8	map_play_fastergethitrate																																	0
+map-play-block	513	1	1	map_play_toblock																																	0
+map-play-regen	514	1	1	map_play_hpregen																																	0
+map-mon-pierce-fire	515	1	1	map_mon_passive_fire_pierce																												Negates % of Enemy Cold Resistance		min	max		0
+map-mon-pierce-ltng	516	1	1	map_mon_passive_ltng_pierce																												Negates % of Enemy Fire Resistance		min	max		0
+map-mon-pierce-cold	517	1	1	map_mon_passive_cold_pierce																												Negates % of Enemy Lightning Resistance		min	max		0
+map-mon-pierce-pois	518	1	1	map_mon_passive_pois_pierce																												Negates % of Enemy Poison Resistance		min	max		0
+map-play-res-all	519	1	1	map_play_fireresist			3	map_play_lightresist			3	map_play_coldresist			3	map_play_poisonresist																					0
+map-play-res-all-max	520	1	1	map_play_maxfireresist			3	map_play_maxlightresist			3	map_play_maxcoldresist			3	map_play_maxpoisonresist																					0
+map-mon-ed%	521	1	1	map_mon_ed%																																	0
+map-mon-splash	522	1	11	map_mon_splash	skill/chance/level																											splash	358	100	1		0
+map-mon-phys-as-extra-ltng	523	1	1	map_mon_phys_as_extra_ltng																																	0
+map-mon-phys-as-extra-cold	524	1	1	map_mon_phys_as_extra_cold																																	0
+map-mon-phys-as-extra-fire	525	1	1	map_mon_phys_as_extra_fire																																	0
+map-mon-phys-as-extra-pois	526	1	1	map_mon_phys_as_extra_pois																																	0
+map-mon-phys-as-extra-mag	527	1	1	map_mon_phys_as_extra_mag																																	0
+map-glob-add-mon-doll	528	1	1	map_glob_add_mon_doll																																	0
+map-glob-add-mon-succ	529	1	1	map_glob_add_mon_succ																																	0
+map-glob-add-mon-vamp	530	1	1	map_glob_add_mon_vamp																																	0
+map-glob-add-mon-cow	531	1	1	map_glob_add_mon_cow																																	0
+map-glob-add-mon-horde	532	1	1	map_glob_add_mon_horde																																	0
+map-glob-add-mon-ghost	533	1	1	map_glob_add_mon_ghost																																	0
+map-mon-deadlystrike	534	1	1	map_mon_deadlystrike																																	0
+map-mon-cannotbefrozen	535	1	1	map_mon_cannotbefrozen																																	0
+map-play-fasterattackrate	536	1	8	map_play_fasterattackrate																																	0
+map-play-fastercastrate	537	1	8	map_play_fastercastrate																																	0
+map-mon-skillondeath	538	1	11	map_mon_skillondeath																																	0
+map-play-maxhp-percent	539	1	1	map_play_maxhp_percent																																	0
+map-play-maxmana-percent	540	1	1	map_play_maxmana_percent																																	0
+map-play-damageresist	541	1	1	map_play_damageresist																																	0
+map-play-velocitypercent	542	1	8	map_play_velocitypercent																																	0
+map-mon-pierce-all	543	1	1	map_mon_passive_fire_pierce			1	map_mon_passive_ltng_pierce			1	map_mon_passive_cold_pierce			1	map_mon_passive_pois_pierce																Negates % of Enemy Cold Resistance		min	max		0
+map-mon-nofreeze-hp%	544	1	1	map_mon_cannotbefrozen			1	map_mon_maxhp_percent																													0
+map-play-swing-cast	545	1	8	map_play_fasterattackrate			8	map_play_fastercastrate																													0
+map-play-hp%-mp%	546	1	1	map_play_maxhp_percent			1	map_play_maxmana_percent																													0
+map-play-speed-all	547	1	8	map_play_fasterattackrate			8	map_play_fastercastrate			8	map_play_velocitypercent																									0
+map-play-mag	548	1	1	map_play_magicbonus																																	0
+map-play-gold	549	1	3	map_play_goldbonus																																	0
+map-play-lightradius	550	1	1	map_play_lightradius																																	0
+map-glob-add-mon-souls	551	1	1	map_glob_add_mon_souls																																	0
+map-glob-add-mon-fetish	552	1	1	map_glob_add_mon_fetish																																	0
+map-glob-skirmish-mode	553	1	1	map_glob_skirmish_mode																																	0
+map-mon-dropjewelry	554	1	8	map_mon_dropjewelry																																	0
+map-mon-dropweapons	555	1	8	map_mon_dropweapons																																	0
+map-mon-droparmor	556	1	8	map_mon_droparmor																																	0
+map-mon-dropcrafting	557	1	8	map_mon_dropcrafting																																	0
+map-glob-extra-boss	558	1	1	map_glob_extra_boss																																	0
+map-glob-add-mon-shriek	559	1	1	map_glob_add_mon_shriek																																	0
+map-force-event	560	1	1	map_force_event																																	0
+map-mon-dropcharms	561	1	8	map_mon_dropcharms																																	0
+map-glob-dropcorrupted	562	1	8	map_glob_dropcorrupted																																	0
+map-glob-boss-dropskillers	563	1	1	map_glob_boss_dropskillers																																	0
+map-glob-boss-dropcorruptedunique	564	1	1	map_glob_boss_dropcorruptedunique																																	0
+map-glob-boss-dropfacet	565	1	1	map_glob_boss_dropfacet																																	0
+map-mon-dropjewels	566	1	8	map_mon_dropjewels																																	0
+map-glob-sundermonsters	567	1	1	map_glob_sundermonsters																																	0
+map-glob-boss-dropubermats	568	1	1	map_glob_boss_dropubermats																																	0
+map-glob-boss-droppuzzlebox	569	1	1	map_glob_boss_droppuzzlebox																																	0
+map-glob-dropsocketed	570	1	8	map_glob_dropsocketed																																	0
+map-glob-dropbonus	571	1	8	map_glob_dropbonus																																	0
+map-glob-dropethereal	572	1	8	map_glob_dropethereal																																	0
+map-mon-att	573	1	1	map_mon_att																																	0
+map-glob-bossdropstreasure	574	1	8	map_glob_bossdropstreasure																																	0
