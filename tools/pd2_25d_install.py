@@ -53,10 +53,16 @@ STOCK_DT1 = ("Act2/Sewer/Walls.dt1", "Act2/Sewer/Chamb.dt1", "Act2/Sewer/Items.d
 CISTERN_DT1 = [*STOCK_DT1, "PD2assets/NEW_chamb.dt1", "Act2/BigCliff/CliffLeft.dt1", "PD2assets/oasisWalkable.dt1"]
 MAPS = [dict(name=f"pd2r25d/ruinedcistern{v}.ds1", dt1=CISTERN_DT1, act=2, biome="act2_sewer", level=171, stock_level=47)
         for v in ("", "v2", "v3")]   # PD2 lvlprest 1128 File1-3; stock 47 (Sewer 1 A) is D2R's own level on act2_sewer
+# PD2 lvltypes 15 (Basement), Dt1Mask 1027 here: files 1, 2 and 11 (PD2's file 3). Stock 50 (Harem): D2R's Palace
+# Cellar levels 52-54 follow the day cycle, so the nearest act II indoor level with a fixed ambient (#2364)
+ZHAR_DT1 = ["Act2/Palace/Cellar.dt1", "Act2/Palace/CellFlr.dt1", "PD2assets/SanctuaryYellow.dt1"]
+MAPS.append(dict(name="pd2r25d/zharlibrary.ds1", dt1=ZHAR_DT1, act=2, biome="act2_palace_cells", level=197, stock_level=50))
 D2R_FILES = ("data/hd/model_lod_desc.bin", "data/hd/env/biome/act2_sewer.json", "data/hd/env/vis/act2_sewer_day.json",
              "data/hd/env/vis/act2_sewer_night.json", "data/global/palette/act2/pal.dat",
              *(f"{S.DONOR}_lod{n}.model" for n in range(5)),
-             *(f"data/global/tiles/{r}" for r in STOCK_DT1 + ("Act2/BigCliff/CliffLeft.dt1",)))
+             "data/hd/env/biome/act2_palace_cells.json", "data/hd/env/vis/act2_palace_cells_day.json",
+             "data/hd/env/vis/act2_palace_cells_night.json",
+             *(f"data/global/tiles/{r}" for r in STOCK_DT1 + ("Act2/BigCliff/CliffLeft.dt1", *ZHAR_DT1[:2])))
 
 
 class InstallError(SystemExit):
