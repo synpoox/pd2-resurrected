@@ -58,11 +58,11 @@ output hash). Each 1x folder also has `rows\levels.txt.row` and `rows\lvlprest.t
 
 | Layout | 1x folder, manifest | 1x stats | 4x folder, manifest |
 |---|---|---|---|
-| m08 Arcane | `arcanemap-1x` `3a74bfe492ce54bd14f249fc536e09aadfca0d701053526ee087b137ae39a8c6` | 179 files, 23 MB, 2,127 wall pieces, 24 tiles, 168 models, 9 s | `arcanemap-4x` `ARCANE4X` |
-| m07 River of Blood | `riverofblood-1x` `9025ec92b691e5f91a6292dc92d928589baecce69fa164911f97600f02ead2fd` | 172 files, 25 MB, 52 tiles, 158 models, 8 s | `riverofblood-4x` `ROB4X` |
-| m09 Siege | `siege1-1x` `12aadcd19c858b8a3d2067a7161758f86c1110d84090b3c14ffff4a1d499cfca` | 269 files, 51 MB, 175 tiles, 252 models, 14 s | `siege1-4x` `SIEGE4X` |
-| m06 Lava | `lava1-1x` `915cee05c8945785a4f7fff73770b1fb530094ebc3125a7e093346a10e0e6157` | 329 files, 44 MB, 120 tiles, 312 models, 17 s | `lava1-4x` `LAVA4X` |
-| m21 Ruined Cistern | `ruinedcistern-1x` `402e675e0aac7ee3ed1a76bf254c5436d0ddad5b70c32ee0b84965f0d66754d5` | 171 files, 27 MB, 35 tiles, 155 models, 8 s | `ruinedcistern-4x` `CISTERN4X` |
+| m08 Arcane | `arcanemap-1x` `3a74bfe492ce54bd14f249fc536e09aadfca0d701053526ee087b137ae39a8c6` | 179 files, 23 MB, 2,127 wall pieces, 24 tiles, 168 models, 9 s | `arcanemap-4x` `b906a4d48d14b41d8da4f68f7aac03100e0b52621ffedaa03a33feb3a1a97bd1` (53 MB, 2 atlases, about 1 min) |
+| m07 River of Blood | `riverofblood-1x` `9025ec92b691e5f91a6292dc92d928589baecce69fa164911f97600f02ead2fd` | 172 files, 25 MB, 52 tiles, 158 models, 8 s | `riverofblood-4x` `544a29fb6b1a78564b0774d8f87c8a3c75e2f9cbbd739e66748da8300f822436` (90 MB, 4 atlases) |
+| m09 Siege | `siege1-1x` `12aadcd19c858b8a3d2067a7161758f86c1110d84090b3c14ffff4a1d499cfca` | 269 files, 51 MB, 175 tiles, 252 models, 14 s | **no 4x**: `pd2_25d_upscale` cell check fails on `siege1_floor` (0, 33, 11), "alpha outside its art" |
+| m06 Lava | `lava1-1x` `915cee05c8945785a4f7fff73770b1fb530094ebc3125a7e093346a10e0e6157` | 329 files, 44 MB, 120 tiles, 312 models, 17 s | **no 4x**: the same check fails on 6 `lava1_floor` cells, for example (0, 23, 13) |
+| m21 Ruined Cistern | `ruinedcistern-1x` `402e675e0aac7ee3ed1a76bf254c5436d0ddad5b70c32ee0b84965f0d66754d5` | 171 files, 27 MB, 35 tiles, 155 models, 8 s | `ruinedcistern-4x` `4c1003965c37a315b6400bd62cef6d4f73e3bd68944970ba373108cc015e157d` (133 MB) |
 
 ## Rows (overlay notes, not committed)
 
@@ -90,8 +90,8 @@ No offset lies within 50 tiles of any PD2R Act V level with a fixed offset, or o
 |---|---|---|
 | m08 Arcane | **validated** (offline) | Keys resolve on the stock row, 1x and 4x build and audit clean, deterministic. Visual check pending (main) |
 | m07 River of Blood | **validated** (offline) | as above |
-| m09 Siege | **validated** (offline) | as above; the 1 unresolved key is unresolved in PD2 as well |
-| m06 Lava | **validated** (offline) | as above |
+| m09 Siege | **validated** (offline, 1x only) | Keys, 1x build and audit as above; the 1 unresolved key is unresolved in PD2 as well. 4x is blocked by the cell check (Gaps) |
+| m06 Lava | **validated** (offline, 1x only) | as above; 4x blocked by the cell check (Gaps) |
 | m21 Ruined Cistern | **deferred** (in game); offline build validated | Its tiles need PD2-only DT1. D2R opens every DT1 that `lvltypes` names at start-up, so naming them crashes a plain install without the files (the #2337 crash). A visual check needs the DT1 shipped with an overlay-only row 13, which only main can approve. Playable routing also waits on d2r-tools#593 |
 | m22 Royal Crypts | **deferred** | 118 keys need 13 stock DT1 that D2R's row 3 lacks. Adding them to stock row 3 changes what stock cave presets with wide masks load. Needs its own check before any row |
 | PD2 levels on new level types (for example 175 Ashen Plains, m10; 193 Halls of Torture, m15 and m25) | **excluded** for now | Their `lvltypes` row is past 35. D2R has no automap block there and its act tile loader walks only types 0-35 (#2337). They need a stock type with all their DT1 first |
@@ -131,3 +131,7 @@ the last one's models.
 - No game run (by brief). The four validated layouts still need the visual check above.
 - The variants (File2+) are key-checked but not built.
 - 4x was proved deterministic only for UberDiabloLvl (#2323). Here each 4x layout was built once.
+- **4x cell check fails on Siege and Lava floors** ("alpha outside its art": 4x alpha beyond the classic art grown by 2
+  pixels). The gate works as designed and blocks those overlays; the limit was set on UberDiabloLvl's 25 floor tiles
+  only. Whether these are real halos or the limit is too tight for outdoor floor art needs a look at the cells before
+  any change. The exports for a rerun are in `pd2r-25d-stage\l2329-work\<stem>\export`.
