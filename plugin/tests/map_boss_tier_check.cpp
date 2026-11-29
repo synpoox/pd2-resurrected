@@ -24,10 +24,14 @@ int main() {
 			expect(blood[from - 1], tier, blood[tier - 1]);
 		}
 	}
-	expect("Map Boss T4", 2, nullptr);  // the T4 class is not a map tier
+	for (int tier = 4; tier <= 5; ++tier) {  // PD2 tiers 4-5 (#2383) roll T3's class, in the same family
+		expect("Map Boss T1", tier, "Map Boss T3");
+		expect("Map Boss T2 Blood", tier, "Map Boss T3 Blood");
+	}
+	expect("Map Boss T4", 2, nullptr);  // the T4 class is not swapped
 	expect("Act 5 (H) Good", 2, nullptr);
 	expect("Map Boss T1", 0, nullptr);  // no open map
-	expect("Map Boss T1", 4, nullptr);
+	expect("Map Boss T1", 6, nullptr);
 	expect(nullptr, 1, nullptr);
 	std::puts(bad == 0 ? "map_boss_tier_check: ok" : "map_boss_tier_check: FAILED");
 	return bad == 0 ? 0 : 1;

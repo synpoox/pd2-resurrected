@@ -2,13 +2,14 @@
 // builds on the host. The routing (core-ui/stash_affinity.cpp) and the stash tabs (core-ui/stash_tabs.cpp) read these.
 //
 // Page plan: D2R's 5 shared tabs (0-4), then 10 general Loader extra tabs (5-14), then the reserved pages at fixed
-// indices, so add_shared_tabs must be at least 17: a Classic/LoD character has 3 stock shared pages, not 5, and 3 + 17
-// reaches page 19 (RotW's 5 + 17 leaves 2 spare general pages after it). The indices are the same in every game mode (#1854).
+// indices, so add_shared_tabs must be at least 19: a Classic/LoD character has 3 stock shared pages, not 5, and 3 + 19
+// reaches page 21 (RotW's 5 + 19 leaves 2 spare general pages after it). The indices are the same in every game mode (#1854).
 // A slider set higher adds general tabs after them.
 // Page 15 is the Maps tab, laid out round the Horadric Cube the stash shows at the RotW tabs' spot (grid columns 3-6,
 // rows 6-9): row 0 under the tier buttons and row 1 under the base buttons stay empty, the selected base's maps sit
-// above the cube (MapView), the map currency in fixed cells in two columns each side of it (CurrencyCell). Pages 16-18 store each tier's maps,
-// a row per base; the Maps tab swaps the selected base's maps in and out. Page 19 is the Bossing tab.
+// above the cube (MapView), the map currency in fixed cells in two columns each side of it (CurrencyCell). Pages 16-18 store
+// tiers 1-3's maps and pages 20-21 tiers 4-5's (#2383: after Bossing, so a save's Bossing items stay put), a row per base;
+// the Maps tab swaps the selected base's maps in and out. Page 19 is the Bossing tab.
 // Precedence: Maps, then Map Materials, then Bossing; an item the RotW Materials tab takes (AdvancedStashStackable:
 // Pandemonium keys, organs, essences, Jewel Fragments) stays there, so no Bossing code is one of those.
 #pragma once
@@ -25,25 +26,32 @@ inline constexpr uint32_t VanillaSharedPages = 5;
 inline constexpr uint32_t GeneralExtraPages = 10;
 inline constexpr uint32_t FirstReservedPage = VanillaSharedPages + GeneralExtraPages;
 inline constexpr uint32_t MapsPage = FirstReservedPage;              // the Maps tab: shown maps and the map currency
-inline constexpr uint32_t FirstStoragePage = FirstReservedPage + 1;  // tier 1's stored maps; the other tiers follow
+inline constexpr uint32_t FirstStoragePage = FirstReservedPage + 1;  // tier 1's stored maps; tiers 2-3 follow
 inline constexpr uint32_t BossingPage = FirstReservedPage + 4;
-inline constexpr uint32_t LastReservedPage = BossingPage;
+inline constexpr int32_t Tiers = 5;  // PD2 s14's map tiers (misc.txt type t1m-t5m, #2383)
+// A tier's (0 to Tiers - 1) storage page: tiers 1-3 before Bossing, 4-5 after it
+constexpr auto StoragePage(int32_t tier) noexcept -> uint32_t {
+	return tier < 3 ? FirstStoragePage + static_cast<uint32_t>(tier) : BossingPage + static_cast<uint32_t>(tier) - 2;
+}
+inline constexpr uint32_t LastReservedPage = StoragePage(Tiers - 1);
 inline constexpr uint32_t MinStockSharedPages = 3;  // Classic and LoD (unitDataFlag 1, 2); RotW has VanillaSharedPages
-inline constexpr uint32_t RequiredExtraTabs = LastReservedPage + 1 - MinStockSharedPages;  // 17
-static_assert(MinStockSharedPages + RequiredExtraTabs > BossingPage && VanillaSharedPages + RequiredExtraTabs > BossingPage);
+inline constexpr uint32_t RequiredExtraTabs = LastReservedPage + 1 - MinStockSharedPages;  // 19
+static_assert(MinStockSharedPages + RequiredExtraTabs > LastReservedPage && VanillaSharedPages + RequiredExtraTabs > LastReservedPage);
 inline constexpr int32_t PageWidth = 10;  // inventory.txt Big Bank Page: 10 x 10
 
-// The Cartographer maps by tier (misc.txt type t1m/t2m/t3m; tools/tests/test_stash_affinity.py checks them against the
-// table). A base's row on its tier's page is its place in the list.
-inline constexpr const char* Tier1[] = {"m01", "m04", "m05", "m06", "m12", "m20", "m23", "m24"};
-inline constexpr const char* Tier2[] = {"m02", "m03", "m08", "m10", "m13", "m15", "m16", "m21"};
-inline constexpr const char* Tier3[] = {"m07", "m09", "m11", "m14", "m17", "m18", "m19", "m22", "m25"};
-// The tiers; core-ui's buttons, clicks and glows size from it. A new tier adds: its list here and in BaseOf and BaseCode;
-// a storage page, which moves BossingPage (and RequiredExtraTabs, and the "17" in stash_tabs.cpp's notices) up one, so a
-// save's Bossing items then sit on the new storage page; its @StashMapTier<n> string; and in both stash layouts its tier
-// button and base buttons (pd2rTier<n>, pd2rBase<n>_<i>, each with its glow, and the pad's navigation links).
-// tools/tests/test_stash_glow.py and test_stash_affinity.py check the lists, buttons and glows against Tiers.
-inline constexpr int32_t Tiers = 3;
+// The maps by PD2 tier (misc.txt type t1m-t5m, #2383; tools/tests/test_stash_affinity.py checks them against the table).
+// A base's row on its tier's page is its place in the list. m34, m39 and m40 sit on a PD2-only level type (#2370) and
+// cannot open yet; they stash by their tier like the rest.
+inline constexpr const char* Tier1[] = {"m01", "m03", "m04", "m06", "m13", "m16", "m20", "m23", "m24", "m26"};
+inline constexpr const char* Tier2[] = {"m02", "m05", "m08", "m10", "m15", "m17", "m21", "m25", "m28", "m29"};
+inline constexpr const char* Tier3[] = {"m07", "m09", "m11", "m12", "m14", "m18", "m19", "m22", "m27"};
+inline constexpr const char* Tier4[] = {"m30", "m31", "m32"};
+inline constexpr const char* Tier5[] = {"m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40"};
+// A new tier adds: its list here and in BaseOf and BaseCode; Tiers; a storage page (StoragePage, which moves
+// LastReservedPage, RequiredExtraTabs and the "19" in stash_tabs.cpp's notices up one); its @StashMapTier<n> string; and in
+// both stash layouts its tier button and base buttons (pd2rTier<n>, pd2rBase<n>_<i>, each with its glow, and the pad's
+// navigation links). tools/tests/test_stash_glow.py and test_stash_affinity.py
+// check the lists, buttons and glows against Tiers.
 
 // PD2's map crafting and modification items: orbs, ready orbs, Fortify, Dungeon Scarab, Force Mapevent Shard and the
 // invader ears the map + ear recipes take. Each plain orb is followed by its ready orb, so the two share a row (#1776)
@@ -153,6 +161,12 @@ constexpr auto BaseOf(uint32_t raw) noexcept -> Base {
 	if (const int32_t r = IndexIn(Tier3, code); r >= 0) {
 		return {2, r};
 	}
+	if (const int32_t r = IndexIn(Tier4, code); r >= 0) {
+		return {3, r};
+	}
+	if (const int32_t r = IndexIn(Tier5, code); r >= 0) {
+		return {4, r};
+	}
 	return {};
 }
 
@@ -161,7 +175,7 @@ constexpr auto BaseCode(int32_t tier, int32_t index) noexcept -> uint32_t {
 	const auto in = [index](const auto& list) noexcept -> uint32_t {
 		return index >= 0 && static_cast<size_t>(index) < std::size(list) ? Code(list[index]) : 0;
 	};
-	return tier == 0 ? in(Tier1) : tier == 1 ? in(Tier2) : tier == 2 ? in(Tier3) : 0;
+	return tier == 0 ? in(Tier1) : tier == 1 ? in(Tier2) : tier == 2 ? in(Tier3) : tier == 3 ? in(Tier4) : tier == 4 ? in(Tier5) : 0;
 }
 
 // Whether two of an item merge into one stack: all but the boss maps (map currency and boss parts stack to 50)
@@ -172,7 +186,7 @@ constexpr auto Stacks(uint32_t code) noexcept -> bool {
 constexpr auto HomeOf(uint32_t raw) noexcept -> Home {
 	const uint32_t code = Normal(raw);
 	if (const Base b = BaseOf(code); b.tier >= 0) {
-		return {Category::Maps, FirstStoragePage + static_cast<uint32_t>(b.tier), b.index};
+		return {Category::Maps, StoragePage(b.tier), b.index};
 	}
 	if (const int32_t i = IndexIn(MapMaterials, code); i >= 0) {
 		const Cell c = CurrencyCell(i);
@@ -242,16 +256,37 @@ constexpr auto FreeColumn(uint32_t occupied) noexcept -> int32_t {
 	return -1;
 }
 
-static_assert(RequiredExtraTabs == 17);  // 3 stock pages (Classic/LoD) + 17 = page 19, Bossing (#1854)
+static_assert(RequiredExtraTabs == 19);  // 3 stock pages (Classic/LoD) + 19 = page 21, tier 5's maps (#1854, #2383)
+static_assert(StoragePage(0) == 16 && StoragePage(2) == 18 && StoragePage(3) == 20 && StoragePage(4) == 21 && BossingPage == 19);
 static_assert(std::size(MapMaterials) <= CurrencyCells);  // one cell each beside the cube
 static_assert(Code("m01") == ('m' | ('0' << 8) | ('1' << 16) | (' ' << 24)));
 static_assert(HomeOf(Code("m01")).page == 16 && HomeOf(Code("m01")).row == 0);
-static_assert(HomeOf(Code("m24")).page == 16 && HomeOf(Code("m24")).row == 7);
-static_assert(HomeOf(Code("m02")).page == 17 && HomeOf(Code("m21")).row == 7);
-static_assert(HomeOf(Code("m25")).page == 18 && HomeOf(Code("m25")).row == 8);
+static_assert(HomeOf(Code("m24")).page == 16 && HomeOf(Code("m24")).row == 8);
+static_assert(HomeOf(Code("m02")).page == 17 && HomeOf(Code("m21")).row == 6);
+static_assert(HomeOf(Code("m03")).page == 16 && HomeOf(Code("m05")).page == 17 && HomeOf(Code("m12")).page == 18);  // #2382's re-tiers
+static_assert(HomeOf(Code("m13")).page == 16 && HomeOf(Code("m16")).page == 16 && HomeOf(Code("m17")).page == 17);
+static_assert(HomeOf(Code("m25")).page == 17 && HomeOf(Code("m25")).row == 7);
+static_assert(HomeOf(Code("m26")).page == 16 && HomeOf(Code("m26")).row == 9 && HomeOf(Code("m27")).page == 18);
+static_assert(HomeOf(Code("m30")).page == 20 && HomeOf(Code("m32")).row == 2 && HomeOf(Code("m33")).page == 21);
+static_assert(HomeOf(Code("m40")).page == 21 && HomeOf(Code("m40")).row == 7 && HomeOf(Code("m41")).category == Category::None);
 static_assert(HomeOf('m' | ('0' << 8) | ('7' << 16)).page == 18);  // zero-padded code
-static_assert(BaseCode(Tiers - 1, 0) != 0 && BaseCode(Tiers, 0) == 0 && FirstStoragePage + Tiers <= BossingPage);
-static_assert(BaseCode(2, 8) == Code("m25") && BaseCode(0, 8) == 0);
+static_assert(BaseCode(Tiers - 1, 0) != 0 && BaseCode(Tiers, 0) == 0);
+static_assert(BaseCode(2, 8) == Code("m27") && BaseCode(2, 9) == 0 && BaseCode(0, 9) == Code("m26") && BaseCode(3, 3) == 0);
+static_assert([] {  // every m01-m40 has one home, on its tier's page, and the tiers' pages are reserved and not Maps or Bossing
+	for (int32_t n = 1; n <= 40; ++n) {
+		const char code[4] = {'m', static_cast<char>('0' + n / 10), static_cast<char>('0' + n % 10), 0};
+		const Base b = BaseOf(Code(code));
+		if (b.tier < 0 || BaseCode(b.tier, b.index) != Code(code) || HomeOf(Code(code)).page != StoragePage(b.tier)) {
+			return false;
+		}
+	}
+	for (int32_t t = 0; t < Tiers; ++t) {
+		if (StoragePage(t) <= MapsPage || StoragePage(t) == BossingPage || StoragePage(t) > LastReservedPage) {
+			return false;
+		}
+	}
+	return true;
+}());
 static_assert(HomeOf(Code("imma")).page == 15 && HomeOf(Code("imma")).column == 0 && HomeOf(Code("imma")).row == 4);
 static_assert(HomeOf(Code("ivea")).category == Category::MapMaterials);  // ear: Map Materials before Bossing
 static_assert(HomeOf(Code("ivea")).column == 9 && HomeOf(Code("ivea")).row == 5);  // index 15: the right block
@@ -278,8 +313,9 @@ static_assert([] {  // no map cell is a currency cell
 	}
 	return true;
 }());
-static_assert(AtHome(HomeOf(Code("m04")), Code("m04"), 0, true, 16, 3, 1));
-static_assert(!AtHome(HomeOf(Code("m04")), Code("m04"), 0, true, 16, 3, 2));
+static_assert(AtHome(HomeOf(Code("m04")), Code("m04"), 0, true, 16, 3, 2));
+static_assert(!AtHome(HomeOf(Code("m04")), Code("m04"), 0, true, 16, 3, 1));
+static_assert(AtHome(HomeOf(Code("m33")), Code("m33"), 0, true, 21, 4, 0) && !AtHome(HomeOf(Code("m33")), Code("m33"), 0, true, 19, 4, 0));
 static_assert(AtHome(HomeOf(Code("m04")), Code("m04"), Code("m04"), true, 15, 3, 2));
 static_assert(!AtHome(HomeOf(Code("m04")), Code("m04"), Code("m05"), true, 15, 3, 2));
 static_assert(AtHome(HomeOf(Code("imma")), Code("imma"), 0, true, 15, 0, 4));

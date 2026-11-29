@@ -21,17 +21,18 @@ class StashAffinity(unittest.TestCase):
         D.need(self)
         self.misc = {r["code"]: r for r in D.rows("misc") if r.get("code")}
         self.lists = lists()
-        lines = [ln.split("	") for ln in D.text("global/excel/d2rloader/cartographer/maps.txt").splitlines() if ln.strip()]
-        self.cart = [dict(zip(lines[0], ln)) for ln in lines[1:]]
 
     def tiers(self):
         return sorted(int(n[4:]) for n in self.lists if n[:4] == "Tier" and n[4:].isdigit())
 
-    def test_tiers_are_the_tables_maps(self):
+    def test_tiers_are_the_tables_maps(self):  # #2383: each map stashes by its PD2 tier, its misc.txt type
+        self.assertEqual(self.tiers(), [1, 2, 3, 4, 5])
         for tier in self.tiers():
-            want = sorted(m["Item"] for m in self.cart if m["Level"] == str(86 + tier))  # the Cartographer tier (#2373: an item's type is its PD2 tier)
+            want = sorted(c for c, r in self.misc.items() if r["type"] == f"t{tier}m")
             self.assertEqual(self.lists[f"Tier{tier}"], want)
             self.assertLessEqual(len(want), 10)  # one row per base on a 10 x 10 page
+        stashed = sorted(c for t in self.tiers() for c in self.lists[f"Tier{t}"])
+        self.assertEqual(stashed, [f"m{n:02d}" for n in range(1, 41)])
 
     def test_codes_exist_once(self):
         names = [f"Tier{t}" for t in self.tiers()] + ["MapMaterials", "Bossing"]

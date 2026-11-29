@@ -6,7 +6,7 @@ The Map stash tab ([#1553](https://github.com/synpoox/pd2-resurrected/issues/155
 
 The **Maps** and **Bossing** tabs sit on a row above D2R's five stash tabs; one tab is lit at a time.
 
-- **Maps** shows three tier buttons (Tier I-III), centred, then the selected tier's bases as a centred row of boxes (map
+- **Maps** shows five tier buttons (Tier I-V, PD2's map tiers: each map by its misc `type` `t1m`-`t5m`, #2383), centred, then the selected tier's bases as a centred row of boxes (map
   icons, the name on hover, a gold frame on the selected one). The selected base's maps sit in rows 2-3 above the Horadric
   Cube, which stays usable at its RotW-tab spot; the map currency fills fixed cells in two columns each side of the cube.
   On the left each plain orb has its ready orb beside it, a pair per row, then Scour and Upgrade Map; on the right
@@ -25,13 +25,13 @@ shows them. A tab click switches the stash to Shared through D2R's tab-bar selec
 it), then the stash's page arrows open the page.
 The tab's page is published to the drop filter (`ViewPage`) only once every arrow was sent (proof: the filter follows the open page);
 an arrow that fails is retried for 30 frames, then the page stays unknown (no filter) and a warning is logged. The stash's page count
-is read from `add_shared_tabs` in `[d2rcore.stash]` of the mod's `d2rloader.toml`, else of the game-wide `<game>/d2rloader/config/d2rloader.toml`, else the loader default 0 (pages = n + 3, the fewest stock pages of any mode: Classic/LoD have 3, RotW 5; only when no file can be read is there no limit): with fewer than 20 pages (n below 17) the Bossing tab is hidden (fewer than 16 pages: Maps too) and the log says so.
+is read from `add_shared_tabs` in `[d2rcore.stash]` of the mod's `d2rloader.toml`, else of the game-wide `<game>/d2rloader/config/d2rloader.toml`, else the loader default 0 (pages = n + 3, the fewest stock pages of any mode: Classic/LoD have 3, RotW 5; only when no file can be read is there no limit): with fewer than 20 pages (n below 17) the Bossing tab is hidden (fewer than 16 pages: Maps too) and the log says so; below 19 core-ui writes 19 to the mod's file and asks for a restart.
 The SDK has no read of the shown page, so a page change that sends no arrow is still not seen.
 
 ## Pages
 
 Fixed indices after 10 general Loader tabs, so a bigger `add_shared_tabs` adds general tabs after them and never shifts
-them (Classic and LoD characters have 3 stock shared pages, RotW 5, so 17 gives each the pages up to 19; RotW has two spare general pages after Bossing, #1854). The mod sets `[d2rcore.stash] add_shared_tabs = 17` (the Pyre Stash Search entry's `loader_settings` in
+them (Classic and LoD characters have 3 stock shared pages, RotW 5, so 19 gives each the pages up to 21; RotW has two spare general pages after them, #1854). The mod sets `[d2rcore.stash] add_shared_tabs = 19` (the Pyre Stash Search entry's `loader_settings` in
 `companions/manifest.json`; a player's own value is kept).
 
 | Shared tab (zero-based) | Holds |
@@ -41,6 +41,7 @@ them (Classic and LoD characters have 3 stock shared pages, RotW 5, so 17 gives 
 | 15 | the Maps tab: rows 0-1 under the buttons stay empty; the shown base's maps in rows 2-3; the map currency in columns 0-1 of rows 4-9 and 8-9 of rows 4-8, a fixed cell per item, stacked to 255 (#1763) |
 | 16, 17, 18 | stored maps of tier 1, 2, 3: one row per base (the order in `plugin/common/stash_home.h`) |
 | 19 | Bossing: PD2's uber maps, keys and ingredients the RotW Materials tab does not take (but the Uber Ancients ones), the Torch Fragment; a fixed cell each (`BossingCell` in `stash_home.h`), stackables merged; a second uber map goes back to the inventory |
+| 20, 21 | stored maps of tier 4, 5 (#2383: after Bossing, so a save's Bossing items stay put; while a reserved tab is up, a save's general item there goes back to the inventory and a save's map off its tier or row moves to its own row). m34, m39 and m40 cannot open yet (#2370) and stash on tier 5 like the rest |
 
 Map currency: map orbs and ready orbs, Fortify, Dungeon Scarab, Force Mapevent Shard, invader ears. Precedence: Maps, map
 currency, Bossing; items the RotW Materials tab takes (Pandemonium keys, organs, essences, Jewel Fragments) stay there.

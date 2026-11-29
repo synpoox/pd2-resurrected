@@ -214,7 +214,7 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rTier1",
                     "fields": {
-                        "rect": { "x": 504, "y": 144 },
+                        "rect": { "x": 406, "y": 144 },
                         "filename": "PANEL\\pd2r\\stash_tier_button",
                         "normalFrame": 0,
                         "pressedFrame": 2,
@@ -231,7 +231,7 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rTier1On",
                     "fields": {
-                        "rect": { "x": 504, "y": 144 },
+                        "rect": { "x": 406, "y": 144 },
                         "filename": "PANEL\\pd2r\\stash_tier_button",
                         "normalFrame": 2,
                         "pressedFrame": 2,
@@ -248,7 +248,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rTierGlow1",
                     "fields": {
-                        "rect": { "x": 504, "y": 144, "scale": 0.936 },
+                        "rect": { "x": 406, "y": 144, "scale": 0.936 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -256,7 +256,7 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rTier2",
                     "fields": {
-                        "rect": { "x": 602, "y": 144 },
+                        "rect": { "x": 504, "y": 144 },
                         "filename": "PANEL\\pd2r\\stash_tier_button",
                         "normalFrame": 0,
                         "pressedFrame": 2,
@@ -273,7 +273,7 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rTier2On",
                     "fields": {
-                        "rect": { "x": 602, "y": 144 },
+                        "rect": { "x": 504, "y": 144 },
                         "filename": "PANEL\\pd2r\\stash_tier_button",
                         "normalFrame": 2,
                         "pressedFrame": 2,
@@ -290,7 +290,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rTierGlow2",
                     "fields": {
-                        "rect": { "x": 602, "y": 144, "scale": 0.936 },
+                        "rect": { "x": 504, "y": 144, "scale": 0.936 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -298,14 +298,14 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rTier3",
                     "fields": {
-                        "rect": { "x": 700, "y": 144 },
+                        "rect": { "x": 602, "y": 144 },
                         "filename": "PANEL\\pd2r\\stash_tier_button",
                         "normalFrame": 0,
                         "pressedFrame": 2,
                         "hoveredFrame": 1,
                         "disabledFrame": 0,
                         "visible": false,
-                        "navigation": { "left": { "name": "pd2rTier2" }, "down": { "name": "pd2rBase3_0" } },
+                        "navigation": { "left": { "name": "pd2rTier2" }, "right": { "name": "pd2rTier4" }, "down": { "name": "pd2rBase3_0" } },
                         "textString": "@StashMapTier3",
                         "pointSize": "$MediumFontSize",
                         "textColor": "$TabsInactiveTextColor",
@@ -315,14 +315,14 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rTier3On",
                     "fields": {
-                        "rect": { "x": 700, "y": 144 },
+                        "rect": { "x": 602, "y": 144 },
                         "filename": "PANEL\\pd2r\\stash_tier_button",
                         "normalFrame": 2,
                         "pressedFrame": 2,
                         "hoveredFrame": 2,
                         "disabledFrame": 2,
                         "visible": false,
-                        "navigation": { "left": { "name": "pd2rTier2" }, "down": { "name": "pd2rBase3_0" } },
+                        "navigation": { "left": { "name": "pd2rTier2" }, "right": { "name": "pd2rTier4" }, "down": { "name": "pd2rBase3_0" } },
                         "textString": "@StashMapTier3",
                         "pointSize": "$MediumFontSize",
                         "textColor": "$TabsActiveTextColor",
@@ -332,7 +332,91 @@
                 {
                     "type": "ImageWidget", "name": "pd2rTierGlow3",
                     "fields": {
+                        "rect": { "x": 602, "y": 144, "scale": 0.936 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rTier4",
+                    "fields": {
+                        "rect": { "x": 700, "y": 144 },
+                        "filename": "PANEL\\pd2r\\stash_tier_button",
+                        "normalFrame": 0,
+                        "pressedFrame": 2,
+                        "hoveredFrame": 1,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "left": { "name": "pd2rTier3" }, "right": { "name": "pd2rTier5" }, "down": { "name": "pd2rBase4_0" } },
+                        "textString": "@StashMapTier4",
+                        "pointSize": "$MediumFontSize",
+                        "textColor": "$TabsInactiveTextColor",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTier4"
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rTier4On",
+                    "fields": {
+                        "rect": { "x": 700, "y": 144 },
+                        "filename": "PANEL\\pd2r\\stash_tier_button",
+                        "normalFrame": 2,
+                        "pressedFrame": 2,
+                        "hoveredFrame": 2,
+                        "disabledFrame": 2,
+                        "visible": false,
+                        "navigation": { "left": { "name": "pd2rTier3" }, "right": { "name": "pd2rTier5" }, "down": { "name": "pd2rBase4_0" } },
+                        "textString": "@StashMapTier4",
+                        "pointSize": "$MediumFontSize",
+                        "textColor": "$TabsActiveTextColor",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTier4"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rTierGlow4",
+                    "fields": {
                         "rect": { "x": 700, "y": 144, "scale": 0.936 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rTier5",
+                    "fields": {
+                        "rect": { "x": 798, "y": 144 },
+                        "filename": "PANEL\\pd2r\\stash_tier_button",
+                        "normalFrame": 0,
+                        "pressedFrame": 2,
+                        "hoveredFrame": 1,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "left": { "name": "pd2rTier4" }, "down": { "name": "pd2rBase5_0" } },
+                        "textString": "@StashMapTier5",
+                        "pointSize": "$MediumFontSize",
+                        "textColor": "$TabsInactiveTextColor",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTier5"
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rTier5On",
+                    "fields": {
+                        "rect": { "x": 798, "y": 144 },
+                        "filename": "PANEL\\pd2r\\stash_tier_button",
+                        "normalFrame": 2,
+                        "pressedFrame": 2,
+                        "hoveredFrame": 2,
+                        "disabledFrame": 2,
+                        "visible": false,
+                        "navigation": { "left": { "name": "pd2rTier4" }, "down": { "name": "pd2rBase5_0" } },
+                        "textString": "@StashMapTier5",
+                        "pointSize": "$MediumFontSize",
+                        "textColor": "$TabsActiveTextColor",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashTier5"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rTierGlow5",
+                    "fields": {
+                        "rect": { "x": 798, "y": 144, "scale": 0.936 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -340,7 +424,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox1_0",
                     "fields": {
-                        "rect": { "x": 235, "y": 239 },
+                        "rect": { "x": 158, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -348,7 +432,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel1_0",
                     "fields": {
-                        "rect": { "x": 235, "y": 239 },
+                        "rect": { "x": 158, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -356,7 +440,7 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase1_0",
                     "fields": {
-                        "rect": { "x": 243, "y": 247, "scale": 0.8 },
+                        "rect": { "x": 166, "y": 247, "scale": 0.8 },
                         "filename": "ITEMS\\misc\\pd2\\cartoicon_white_09",
                         "normalFrame": 0,
                         "pressedFrame": 0,
@@ -371,7 +455,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow1_0",
                     "fields": {
-                        "rect": { "x": 235, "y": 239 },
+                        "rect": { "x": 158, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -379,7 +463,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox1_1",
                     "fields": {
-                        "rect": { "x": 339, "y": 239 },
+                        "rect": { "x": 256, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -387,7 +471,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel1_1",
                     "fields": {
-                        "rect": { "x": 339, "y": 239 },
+                        "rect": { "x": 256, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -395,22 +479,22 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase1_1",
                     "fields": {
-                        "rect": { "x": 347, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_10",
+                        "rect": { "x": 264, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_03",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier1On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase1_0" }, "right": { "name": "pd2rBase1_2" } },
-                        "tooltipString": "@m04",
+                        "tooltipString": "@m03",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase1_1"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow1_1",
                     "fields": {
-                        "rect": { "x": 339, "y": 239 },
+                        "rect": { "x": 256, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -418,7 +502,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox1_2",
                     "fields": {
-                        "rect": { "x": 443, "y": 239 },
+                        "rect": { "x": 354, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -426,7 +510,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel1_2",
                     "fields": {
-                        "rect": { "x": 443, "y": 239 },
+                        "rect": { "x": 354, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -434,22 +518,22 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase1_2",
                     "fields": {
-                        "rect": { "x": 451, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_11",
+                        "rect": { "x": 362, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_10",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier1On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase1_1" }, "right": { "name": "pd2rBase1_3" } },
-                        "tooltipString": "@m05",
+                        "tooltipString": "@m04",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase1_2"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow1_2",
                     "fields": {
-                        "rect": { "x": 443, "y": 239 },
+                        "rect": { "x": 354, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -457,7 +541,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox1_3",
                     "fields": {
-                        "rect": { "x": 547, "y": 239 },
+                        "rect": { "x": 452, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -465,7 +549,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel1_3",
                     "fields": {
-                        "rect": { "x": 547, "y": 239 },
+                        "rect": { "x": 452, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -473,7 +557,7 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase1_3",
                     "fields": {
-                        "rect": { "x": 555, "y": 247, "scale": 0.8 },
+                        "rect": { "x": 460, "y": 247, "scale": 0.8 },
                         "filename": "ITEMS\\misc\\pd2\\cartoicon_white_01",
                         "normalFrame": 0,
                         "pressedFrame": 0,
@@ -488,7 +572,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow1_3",
                     "fields": {
-                        "rect": { "x": 547, "y": 239 },
+                        "rect": { "x": 452, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -496,7 +580,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox1_4",
                     "fields": {
-                        "rect": { "x": 651, "y": 239 },
+                        "rect": { "x": 550, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -504,7 +588,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel1_4",
                     "fields": {
-                        "rect": { "x": 651, "y": 239 },
+                        "rect": { "x": 550, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -512,22 +596,22 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase1_4",
                     "fields": {
-                        "rect": { "x": 659, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_02",
+                        "rect": { "x": 558, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_04",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier1On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase1_3" }, "right": { "name": "pd2rBase1_5" } },
-                        "tooltipString": "@m12",
+                        "tooltipString": "@m13",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase1_4"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow1_4",
                     "fields": {
-                        "rect": { "x": 651, "y": 239 },
+                        "rect": { "x": 550, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -535,7 +619,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox1_5",
                     "fields": {
-                        "rect": { "x": 755, "y": 239 },
+                        "rect": { "x": 648, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -543,7 +627,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel1_5",
                     "fields": {
-                        "rect": { "x": 755, "y": 239 },
+                        "rect": { "x": 648, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -551,22 +635,22 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase1_5",
                     "fields": {
-                        "rect": { "x": 763, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_06",
+                        "rect": { "x": 656, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_05",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier1On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase1_4" }, "right": { "name": "pd2rBase1_6" } },
-                        "tooltipString": "@m20",
+                        "tooltipString": "@m16",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase1_5"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow1_5",
                     "fields": {
-                        "rect": { "x": 755, "y": 239 },
+                        "rect": { "x": 648, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -574,7 +658,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox1_6",
                     "fields": {
-                        "rect": { "x": 859, "y": 239 },
+                        "rect": { "x": 746, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -582,7 +666,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel1_6",
                     "fields": {
-                        "rect": { "x": 859, "y": 239 },
+                        "rect": { "x": 746, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -590,22 +674,22 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase1_6",
                     "fields": {
-                        "rect": { "x": 867, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_07",
+                        "rect": { "x": 754, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_06",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier1On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase1_5" }, "right": { "name": "pd2rBase1_7" } },
-                        "tooltipString": "@m23",
+                        "tooltipString": "@m20",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase1_6"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow1_6",
                     "fields": {
-                        "rect": { "x": 859, "y": 239 },
+                        "rect": { "x": 746, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -613,7 +697,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox1_7",
                     "fields": {
-                        "rect": { "x": 963, "y": 239 },
+                        "rect": { "x": 844, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -621,7 +705,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel1_7",
                     "fields": {
-                        "rect": { "x": 963, "y": 239 },
+                        "rect": { "x": 844, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -629,22 +713,100 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase1_7",
                     "fields": {
-                        "rect": { "x": 971, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_08",
+                        "rect": { "x": 852, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_07",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
-                        "navigation": { "up": { "name": "pd2rTier1On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase1_6" } },
-                        "tooltipString": "@m24",
+                        "navigation": { "up": { "name": "pd2rTier1On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase1_6" }, "right": { "name": "pd2rBase1_8" } },
+                        "tooltipString": "@m23",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase1_7"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow1_7",
                     "fields": {
-                        "rect": { "x": 963, "y": 239 },
+                        "rect": { "x": 844, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox1_8",
+                    "fields": {
+                        "rect": { "x": 942, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel1_8",
+                    "fields": {
+                        "rect": { "x": 942, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase1_8",
+                    "fields": {
+                        "rect": { "x": 950, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_08",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier1On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase1_7" }, "right": { "name": "pd2rBase1_9" } },
+                        "tooltipString": "@m24",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase1_8"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow1_8",
+                    "fields": {
+                        "rect": { "x": 942, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox1_9",
+                    "fields": {
+                        "rect": { "x": 1040, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel1_9",
+                    "fields": {
+                        "rect": { "x": 1040, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase1_9",
+                    "fields": {
+                        "rect": { "x": 1048, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_white_12",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier1On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase1_8" } },
+                        "tooltipString": "@m26",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase1_9"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow1_9",
+                    "fields": {
+                        "rect": { "x": 1040, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -652,7 +814,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox2_0",
                     "fields": {
-                        "rect": { "x": 235, "y": 239 },
+                        "rect": { "x": 158, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -660,7 +822,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel2_0",
                     "fields": {
-                        "rect": { "x": 235, "y": 239 },
+                        "rect": { "x": 158, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -668,7 +830,7 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase2_0",
                     "fields": {
-                        "rect": { "x": 243, "y": 247, "scale": 0.8 },
+                        "rect": { "x": 166, "y": 247, "scale": 0.8 },
                         "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_28",
                         "normalFrame": 0,
                         "pressedFrame": 0,
@@ -683,7 +845,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow2_0",
                     "fields": {
-                        "rect": { "x": 235, "y": 239 },
+                        "rect": { "x": 158, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -691,7 +853,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox2_1",
                     "fields": {
-                        "rect": { "x": 339, "y": 239 },
+                        "rect": { "x": 256, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -699,7 +861,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel2_1",
                     "fields": {
-                        "rect": { "x": 339, "y": 239 },
+                        "rect": { "x": 256, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -707,22 +869,22 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase2_1",
                     "fields": {
-                        "rect": { "x": 347, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_29",
+                        "rect": { "x": 264, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_27",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier2On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase2_0" }, "right": { "name": "pd2rBase2_2" } },
-                        "tooltipString": "@m03",
+                        "tooltipString": "@m05",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase2_1"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow2_1",
                     "fields": {
-                        "rect": { "x": 339, "y": 239 },
+                        "rect": { "x": 256, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -730,7 +892,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox2_2",
                     "fields": {
-                        "rect": { "x": 443, "y": 239 },
+                        "rect": { "x": 354, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -738,7 +900,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel2_2",
                     "fields": {
-                        "rect": { "x": 443, "y": 239 },
+                        "rect": { "x": 354, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -746,7 +908,7 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase2_2",
                     "fields": {
-                        "rect": { "x": 451, "y": 247, "scale": 0.8 },
+                        "rect": { "x": 362, "y": 247, "scale": 0.8 },
                         "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_22",
                         "normalFrame": 0,
                         "pressedFrame": 0,
@@ -761,7 +923,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow2_2",
                     "fields": {
-                        "rect": { "x": 443, "y": 239 },
+                        "rect": { "x": 354, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -769,7 +931,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox2_3",
                     "fields": {
-                        "rect": { "x": 547, "y": 239 },
+                        "rect": { "x": 452, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -777,7 +939,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel2_3",
                     "fields": {
-                        "rect": { "x": 547, "y": 239 },
+                        "rect": { "x": 452, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -785,7 +947,7 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase2_3",
                     "fields": {
-                        "rect": { "x": 555, "y": 247, "scale": 0.8 },
+                        "rect": { "x": 460, "y": 247, "scale": 0.8 },
                         "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_23",
                         "normalFrame": 0,
                         "pressedFrame": 0,
@@ -800,7 +962,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow2_3",
                     "fields": {
-                        "rect": { "x": 547, "y": 239 },
+                        "rect": { "x": 452, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -808,7 +970,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox2_4",
                     "fields": {
-                        "rect": { "x": 651, "y": 239 },
+                        "rect": { "x": 550, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -816,7 +978,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel2_4",
                     "fields": {
-                        "rect": { "x": 651, "y": 239 },
+                        "rect": { "x": 550, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -824,22 +986,22 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase2_4",
                     "fields": {
-                        "rect": { "x": 659, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_21",
+                        "rect": { "x": 558, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_25",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier2On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase2_3" }, "right": { "name": "pd2rBase2_5" } },
-                        "tooltipString": "@m13",
+                        "tooltipString": "@m15",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase2_4"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow2_4",
                     "fields": {
-                        "rect": { "x": 651, "y": 239 },
+                        "rect": { "x": 550, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -847,7 +1009,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox2_5",
                     "fields": {
-                        "rect": { "x": 755, "y": 239 },
+                        "rect": { "x": 648, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -855,7 +1017,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel2_5",
                     "fields": {
-                        "rect": { "x": 755, "y": 239 },
+                        "rect": { "x": 648, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -863,22 +1025,22 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase2_5",
                     "fields": {
-                        "rect": { "x": 763, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_25",
+                        "rect": { "x": 656, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_29",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier2On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase2_4" }, "right": { "name": "pd2rBase2_6" } },
-                        "tooltipString": "@m15",
+                        "tooltipString": "@m17",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase2_5"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow2_5",
                     "fields": {
-                        "rect": { "x": 755, "y": 239 },
+                        "rect": { "x": 648, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -886,7 +1048,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox2_6",
                     "fields": {
-                        "rect": { "x": 859, "y": 239 },
+                        "rect": { "x": 746, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -894,7 +1056,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel2_6",
                     "fields": {
-                        "rect": { "x": 859, "y": 239 },
+                        "rect": { "x": 746, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -902,22 +1064,22 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase2_6",
                     "fields": {
-                        "rect": { "x": 867, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_24",
+                        "rect": { "x": 754, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_26",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier2On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase2_5" }, "right": { "name": "pd2rBase2_7" } },
-                        "tooltipString": "@m16",
+                        "tooltipString": "@m21",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase2_6"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow2_6",
                     "fields": {
-                        "rect": { "x": 859, "y": 239 },
+                        "rect": { "x": 746, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -925,7 +1087,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseBox2_7",
                     "fields": {
-                        "rect": { "x": 963, "y": 239 },
+                        "rect": { "x": 844, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_slot",
                         "visible": false
                     }
@@ -933,7 +1095,7 @@
                 {
                     "type": "ImageWidget", "name": "pd2rBaseSel2_7",
                     "fields": {
-                        "rect": { "x": 963, "y": 239 },
+                        "rect": { "x": 844, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_base_select",
                         "visible": false
                     }
@@ -941,22 +1103,100 @@
                 {
                     "type": "ButtonWidget", "name": "pd2rBase2_7",
                     "fields": {
-                        "rect": { "x": 971, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_26",
+                        "rect": { "x": 852, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_21",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
-                        "navigation": { "up": { "name": "pd2rTier2On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase2_6" } },
-                        "tooltipString": "@m21",
+                        "navigation": { "up": { "name": "pd2rTier2On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase2_6" }, "right": { "name": "pd2rBase2_8" } },
+                        "tooltipString": "@m25",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase2_7"
                     }
                 },
                 {
                     "type": "ImageWidget", "name": "pd2rBaseGlow2_7",
                     "fields": {
-                        "rect": { "x": 963, "y": 239 },
+                        "rect": { "x": 844, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox2_8",
+                    "fields": {
+                        "rect": { "x": 942, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel2_8",
+                    "fields": {
+                        "rect": { "x": 942, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase2_8",
+                    "fields": {
+                        "rect": { "x": 950, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_30",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier2On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase2_7" }, "right": { "name": "pd2rBase2_9" } },
+                        "tooltipString": "@m28",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase2_8"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow2_8",
+                    "fields": {
+                        "rect": { "x": 942, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox2_9",
+                    "fields": {
+                        "rect": { "x": 1040, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel2_9",
+                    "fields": {
+                        "rect": { "x": 1040, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase2_9",
+                    "fields": {
+                        "rect": { "x": 1048, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_gold_31",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier2On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase2_8" } },
+                        "tooltipString": "@m29",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase2_9"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow2_9",
+                    "fields": {
+                        "rect": { "x": 1040, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
@@ -1098,14 +1338,14 @@
                     "type": "ButtonWidget", "name": "pd2rBase3_3",
                     "fields": {
                         "rect": { "x": 503, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_47",
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_48",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier3On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase3_2" }, "right": { "name": "pd2rBase3_4" } },
-                        "tooltipString": "@m14",
+                        "tooltipString": "@m12",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase3_3"
                     }
                 },
@@ -1137,14 +1377,14 @@
                     "type": "ButtonWidget", "name": "pd2rBase3_4",
                     "fields": {
                         "rect": { "x": 607, "y": 247, "scale": 0.8 },
-                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_48",
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_47",
                         "normalFrame": 0,
                         "pressedFrame": 0,
                         "hoveredFrame": 0,
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier3On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase3_3" }, "right": { "name": "pd2rBase3_5" } },
-                        "tooltipString": "@m17",
+                        "tooltipString": "@m14",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase3_4"
                     }
                 },
@@ -1300,7 +1540,7 @@
                         "disabledFrame": 0,
                         "visible": false,
                         "navigation": { "up": { "name": "pd2rTier3On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase3_7" } },
-                        "tooltipString": "@m25",
+                        "tooltipString": "@m27",
                         "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase3_8"
                     }
                 },
@@ -1308,6 +1548,435 @@
                     "type": "ImageWidget", "name": "pd2rBaseGlow3_8",
                     "fields": {
                         "rect": { "x": 1015, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox4_0",
+                    "fields": {
+                        "rect": { "x": 495, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel4_0",
+                    "fields": {
+                        "rect": { "x": 495, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase4_0",
+                    "fields": {
+                        "rect": { "x": 503, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_50",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier4On" }, "down": { "name": "grid" }, "right": { "name": "pd2rBase4_1" } },
+                        "tooltipString": "@m30",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase4_0"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow4_0",
+                    "fields": {
+                        "rect": { "x": 495, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox4_1",
+                    "fields": {
+                        "rect": { "x": 599, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel4_1",
+                    "fields": {
+                        "rect": { "x": 599, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase4_1",
+                    "fields": {
+                        "rect": { "x": 607, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_51",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier4On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase4_0" }, "right": { "name": "pd2rBase4_2" } },
+                        "tooltipString": "@m31",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase4_1"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow4_1",
+                    "fields": {
+                        "rect": { "x": 599, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox4_2",
+                    "fields": {
+                        "rect": { "x": 703, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel4_2",
+                    "fields": {
+                        "rect": { "x": 703, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase4_2",
+                    "fields": {
+                        "rect": { "x": 711, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_52",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier4On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase4_1" } },
+                        "tooltipString": "@m32",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase4_2"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow4_2",
+                    "fields": {
+                        "rect": { "x": 703, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox5_0",
+                    "fields": {
+                        "rect": { "x": 235, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel5_0",
+                    "fields": {
+                        "rect": { "x": 235, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase5_0",
+                    "fields": {
+                        "rect": { "x": 243, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_53",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier5On" }, "down": { "name": "grid" }, "right": { "name": "pd2rBase5_1" } },
+                        "tooltipString": "@m33",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase5_0"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow5_0",
+                    "fields": {
+                        "rect": { "x": 235, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox5_1",
+                    "fields": {
+                        "rect": { "x": 339, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel5_1",
+                    "fields": {
+                        "rect": { "x": 339, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase5_1",
+                    "fields": {
+                        "rect": { "x": 347, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_54",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier5On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase5_0" }, "right": { "name": "pd2rBase5_2" } },
+                        "tooltipString": "@m34",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase5_1"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow5_1",
+                    "fields": {
+                        "rect": { "x": 339, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox5_2",
+                    "fields": {
+                        "rect": { "x": 443, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel5_2",
+                    "fields": {
+                        "rect": { "x": 443, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase5_2",
+                    "fields": {
+                        "rect": { "x": 451, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_55",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier5On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase5_1" }, "right": { "name": "pd2rBase5_3" } },
+                        "tooltipString": "@m35",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase5_2"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow5_2",
+                    "fields": {
+                        "rect": { "x": 443, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox5_3",
+                    "fields": {
+                        "rect": { "x": 547, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel5_3",
+                    "fields": {
+                        "rect": { "x": 547, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase5_3",
+                    "fields": {
+                        "rect": { "x": 555, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_56",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier5On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase5_2" }, "right": { "name": "pd2rBase5_4" } },
+                        "tooltipString": "@m36",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase5_3"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow5_3",
+                    "fields": {
+                        "rect": { "x": 547, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox5_4",
+                    "fields": {
+                        "rect": { "x": 651, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel5_4",
+                    "fields": {
+                        "rect": { "x": 651, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase5_4",
+                    "fields": {
+                        "rect": { "x": 659, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_57",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier5On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase5_3" }, "right": { "name": "pd2rBase5_5" } },
+                        "tooltipString": "@m37",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase5_4"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow5_4",
+                    "fields": {
+                        "rect": { "x": 651, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox5_5",
+                    "fields": {
+                        "rect": { "x": 755, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel5_5",
+                    "fields": {
+                        "rect": { "x": 755, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase5_5",
+                    "fields": {
+                        "rect": { "x": 763, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_58",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier5On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase5_4" }, "right": { "name": "pd2rBase5_6" } },
+                        "tooltipString": "@m38",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase5_5"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow5_5",
+                    "fields": {
+                        "rect": { "x": 755, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox5_6",
+                    "fields": {
+                        "rect": { "x": 859, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel5_6",
+                    "fields": {
+                        "rect": { "x": 859, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase5_6",
+                    "fields": {
+                        "rect": { "x": 867, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_59",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier5On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase5_5" }, "right": { "name": "pd2rBase5_7" } },
+                        "tooltipString": "@m39",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase5_6"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow5_6",
+                    "fields": {
+                        "rect": { "x": 859, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_glow",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseBox5_7",
+                    "fields": {
+                        "rect": { "x": 963, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_slot",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseSel5_7",
+                    "fields": {
+                        "rect": { "x": 963, "y": 239 },
+                        "filename": "PANEL\\pd2r\\stash_base_select",
+                        "visible": false
+                    }
+                },
+                {
+                    "type": "ButtonWidget", "name": "pd2rBase5_7",
+                    "fields": {
+                        "rect": { "x": 971, "y": 247, "scale": 0.8 },
+                        "filename": "ITEMS\\misc\\pd2\\cartoicon_red_60",
+                        "normalFrame": 0,
+                        "pressedFrame": 0,
+                        "hoveredFrame": 0,
+                        "disabledFrame": 0,
+                        "visible": false,
+                        "navigation": { "up": { "name": "pd2rTier5On" }, "down": { "name": "grid" }, "left": { "name": "pd2rBase5_6" } },
+                        "tooltipString": "@m40",
+                        "onClickMessage": "PanelManager:OpenPanel:core-ui/StashBase5_7"
+                    }
+                },
+                {
+                    "type": "ImageWidget", "name": "pd2rBaseGlow5_7",
+                    "fields": {
+                        "rect": { "x": 963, "y": 239 },
                         "filename": "PANEL\\pd2r\\stash_glow",
                         "visible": false
                     }
