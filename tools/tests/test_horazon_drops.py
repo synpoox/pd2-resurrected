@@ -18,7 +18,7 @@ class HorazonDrops(unittest.TestCase):
     def test_native_portal_on_native_levels(self):
         self.assertIn("native_map::IsNativeMapLevel(level)", TEXT)
         self.assertIn("native_open::HorazonLevel(", TEXT)
-        self.assertIn("native_open::LevelBuilt(to)", TEXT)
+        self.assertIn("native_open::LevelBuilt)", TEXT)
         self.assertIn("OpenEventPortal(", TEXT)
 
     def test_cartographer_portal_uses_open_extra_service(self):

@@ -129,13 +129,14 @@ constexpr auto TierOf(int32_t level) noexcept -> int32_t {
 }
 
 // Horazon's portal level (PD2 0x377ca0, docs/pd2/map-system-dll.md section 4): a tiered map (T1-T3) of the dying
-// monster's tier or the next, never `current`; the `roll`-th of them (mod their count). 0 when none or tier is not 1-3.
-constexpr auto HorazonLevel(int32_t current, int32_t tier, uint32_t roll) noexcept -> int32_t {
+// monster's tier or the next, never `current`, and `built` (its DS1 is installed); the `roll`-th of them (mod their
+// count). 0 when none or tier is not 1-3.
+constexpr auto HorazonLevel(int32_t current, int32_t tier, uint32_t roll, bool (*built)(int32_t) noexcept) noexcept -> int32_t {
 	if (tier < 1 || tier > 3) {
 		return 0;
 	}
 	const auto fits = [&](int32_t level) {
-		return level != current && TierOf(level) >= tier && TierOf(level) <= std::min(tier + 1, 3);
+		return level != current && TierOf(level) >= tier && TierOf(level) <= std::min(tier + 1, 3) && built(level);
 	};
 	uint32_t count = 0;
 	for (int32_t level = FirstTierLevel; level < FirstTierLevel + TierLevels; ++level) {

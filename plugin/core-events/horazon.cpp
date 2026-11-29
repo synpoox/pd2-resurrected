@@ -84,12 +84,14 @@ auto DropMaps(Game* game, Unit* monster, Unit* player, int32_t tier) noexcept ->
 	return dropped;
 }
 
-// The native portal: a tiered map of this one's tier or the next, at the body; a level with no installed DS1 is refused
+// The native portal: a built tiered map of this one's tier or the next, at the body (a level with no installed DS1
+// would crash D2R's open, so only built levels are drawn)
 auto OpenNativePortal(Game* game, Unit* monster, int32_t level) noexcept -> void {
 	using namespace d2r::rva;
-	const int32_t to = native_open::HorazonLevel(level, native_map::NativeMapTier(level), static_cast<uint32_t>(std::rand()));
-	if (to == 0 || !native_open::LevelBuilt(to)) {
-		plog::Info("horazon: no portal from level %d to level %d (%s)", level, to, to == 0 ? "no tiered map" : "its DS1 is not installed");
+	const int32_t tier = native_map::NativeMapTier(level);
+	const int32_t to = native_open::HorazonLevel(level, tier, static_cast<uint32_t>(std::rand()), native_open::LevelBuilt);
+	if (to == 0) {
+		plog::Info("horazon: no portal from level %d (no built map of tier %d or the next)", level, tier);
 		return;
 	}
 	int32_t xy[2] = {0, 0};
