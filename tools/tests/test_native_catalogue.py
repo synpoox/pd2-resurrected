@@ -28,6 +28,10 @@ def rows(name):
 STRINGS = json.loads((ROOT / "merge/strings.json").read_text("utf-8"))
 
 
+# their native level is a reserved row until C3 (#2370), so the item neither drops nor opens (#2373)
+WAIT = {"m10", "m16", "m19", "m25"}
+
+
 class NativeCatalogueTests(unittest.TestCase):
     def setUp(self):
         data_tables.need(self)
@@ -42,14 +46,14 @@ class NativeCatalogueTests(unittest.TestCase):
 
 
     def test_every_map_item_is_complete_and_unique(self):
-        misc = {r["code"]: r for r in data_tables.rows("misc") if r["type"] in ("t1m", "t2m", "t3m")}
+        codes = [m["Item"] for m in rows("maps.txt")]  # PD2's other maps (m26 up, #2373) have no Cartographer row
+        misc = {r["code"]: r for r in data_tables.rows("misc") if r["code"] in codes}
         names = {k for k, (_, f) in STRINGS["ids"].items() if f == "item-names.json" and k in STRINGS["texts"]}
         hd = {k for e in json.loads(data_tables.text("hd/items/items.json")) for k in e}
-        codes = [m["Item"] for m in rows("maps.txt")]
         assert len(set(codes)) == len(codes) == len(misc)
         for c in codes:  # the contracts' frozen consumer item: a cmap child (t1m-t3m), pSpell 16, useable, no belt
             s = misc[c]
-            assert s["type"] in ("t1m", "t2m", "t3m") and (s["pSpell"], s["useable"], s["belt"], s["compactsave"]) == ("16", "1", "0", "0")
+            assert s["type"] in ("t1m", "t2m", "t3m") and (s["pSpell"], s["useable"], s["belt"], s["compactsave"]) == ("16", "0" if c in WAIT else "1", "0", "0")
             assert c in names and c in hd
 
 

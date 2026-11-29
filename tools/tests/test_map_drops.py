@@ -7,6 +7,11 @@ TIERS = {"t1m": "Map Tier 1", "t2m": "Map Tier 2", "t3m": "Map Tier 3"}
 DROPS = ("T1 Map Drop", "T2 Map Drop", "T3 Map Drop")
 
 
+def cart_maps():
+    lines = [ln.split("	") for ln in data_tables.text("global/excel/d2rloader/cartographer/maps.txt").splitlines() if ln.strip()]
+    return [dict(zip(lines[0], ln)) for ln in lines[1:]]
+
+
 class MapDrops(unittest.TestCase):
     def setUp(self):
         data_tables.need(self)
@@ -17,7 +22,7 @@ class MapDrops(unittest.TestCase):
 
     def test_map_tier_classes_list_each_map_of_the_tier_once(self):
         for typ, name in TIERS.items():
-            want = sorted(r["code"] for r in data_tables.rows("misc") if r["type"] == typ)
+            want = sorted(m["Item"] for m in cart_maps() if m["Level"] == str(86 + int(typ[1])))  # Cartographer tier; C6 (#2376) moves the pools to PD2's
             got = sorted(r[f"Item{n}"] for r in [self.tc[name]] for n in range(1, 11) if r[f"Item{n}"])
             assert want and got == want, name
 
@@ -37,7 +42,8 @@ class MapDrops(unittest.TestCase):
             assert d in [self.tc[name][f"Item{n}"] for n in range(1, 11)], name
 
     def test_maps_stack_to_50(self):
-        maps = [r for r in data_tables.rows("misc") if r["type"] in TIERS]
+        codes = {m["Item"] for m in cart_maps()}
+        maps = [r for r in data_tables.rows("misc") if r["type"] in TIERS and r["code"] in codes]
         assert len(maps) == 25
         for r in maps:
             assert (r["stackable"], r["minstack"], r["maxstack"], r["spawnstack"]) == ("1", "1", "50", "1"), r["code"]
