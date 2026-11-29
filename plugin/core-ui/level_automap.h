@@ -2,8 +2,6 @@
 // (103), which shares its level type, keeps D2R's.
 #pragma once
 
-#include "parts.h"
-
 #include <D2RLPlugin/api.h>
 
 #include <cstddef>
@@ -14,6 +12,6 @@ namespace level_automap {
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 
 // Lookups made in level 170 and cels answered, for the status command.
-void State(const parts::Part& part, char* out, size_t size) noexcept;
+void Counters(char* out, size_t size) noexcept;
 
 }  // namespace level_automap

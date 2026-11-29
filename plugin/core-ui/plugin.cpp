@@ -75,7 +75,7 @@ parts::Part g_parts[] = {
 	{"corrupt", true, corruption_marks::Install},
 	{"menunames", true, menu_names::Install},
 	{"descdam", true, descdam_lines::Install, nullptr, descdam_lines::Uses},
-	{"automap", true, level_automap::Install, level_automap::State},
+	{"automap", true, level_automap::Install},
 };
 
 constexpr D2RL::PluginInfo Info {
@@ -146,6 +146,9 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 	command->plugin->WriteConsoleMessage(line);
 	plog::Info("%s", line);
 	descdam_lines::Counters(line, sizeof(line));
+	command->plugin->WriteConsoleMessage(line);
+	plog::Info("%s", line);
+	level_automap::Counters(line, sizeof(line));
 	command->plugin->WriteConsoleMessage(line);
 	plog::Info("%s", line);
 	return D2RL::ConsoleCommandResult::Handled;

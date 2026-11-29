@@ -111,8 +111,8 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	std::snprintf(report, size, "level %d draws its %zu wall keys on the minimap", TestLevel, std::size(Rows));
 }
 
-void State(const parts::Part&, char* out, size_t size) noexcept {
-	std::snprintf(out, size, "level %d lookups %u, walls drawn %u", TestLevel, g_asked.load(), g_answered.load());
+void Counters(char* out, size_t size) noexcept {
+	std::snprintf(out, size, "level automap: level %d lookups %u, walls drawn %u", TestLevel, g_asked.load(), g_answered.load());
 }
 
 }  // namespace level_automap
