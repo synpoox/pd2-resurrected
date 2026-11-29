@@ -1,3 +1,3 @@
 #### Maps
 
-- Add a test that checks each native map boss against its monstats row. (#2421)
+- Native Tomb Event, Poisoned Well, Dark Temple and Descent maps spawn their own PD2 bosses. (#2421)
