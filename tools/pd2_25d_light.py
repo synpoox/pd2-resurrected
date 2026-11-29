@@ -114,7 +114,8 @@ def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
     UberDiabloLvl it gave 2.7 x stock's key and a screen-wide player pool, so no pool showed (#2336 r1 check)."""
     import sprite_scene as ss
     comp = next(c for e in vis.get("entities", ()) for c in e.get("components", ()) if c.get("type") == "VisualDataComponent")
-    rule = {"gain": round(ss.key_power(vis) / ss.classic_light(stock_ambient)["power"], 6)}
+    # spec 0: the key light's specular greys the black ground and dark art; classic has no specular (#2342 / PR #2347)
+    rule = {"gain": round(ss.key_power(vis) / ss.classic_light(stock_ambient)["power"], 6), "spec": 0.0}
     rule.update({mine: comp[theirs] for mine, theirs in PLAYER_KEYS})
     return rule
 

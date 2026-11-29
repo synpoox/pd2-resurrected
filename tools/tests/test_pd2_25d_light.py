@@ -152,7 +152,7 @@ class MxlLightTests(unittest.TestCase):
                                                   "playerUnitLightDistanceScaler": 1.333, "playerUnitLightAttenuation": 5.5}]},
             {"name": ss.KEY_LIGHT, "components": [{"type": "DirectionalLightDefinitionComponent", "power": 25.0}]}]}
         rule = L.stock_rule(vis, (140, 255, 255, 255), (140, 255, 255, 255))
-        self.assertEqual((rule["player"], rule["reach"], rule["attenuation"]), (2125.0, 1.333, 5.5))
+        self.assertEqual((rule["player"], rule["reach"], rule["attenuation"], rule["spec"]), (2125.0, 1.333, 5.5, 0.0))
         self.assertAlmostEqual(ss.classic_light((140, 255, 255, 255))["power"] * rule["gain"], 25.0, places=3)
 
 
