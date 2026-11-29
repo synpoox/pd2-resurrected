@@ -93,5 +93,65 @@ class CollisionTests(unittest.TestCase):
         self.assertEqual(rep["problems"], ["bad marker cel 1600"])
 
 
+class RemapTests(unittest.TestCase):
+    """Level 170 shares type 26 ('4 Town') with the Pandemonium Fortress (103): its tiles move to keys 103 never draws."""
+    TOWN = [("fl", 12, 4, 4, [1084])]                       # 4 Town's own rows (stairs)
+    MESA = [("fl", 11, 0, 0, [460]), ("fl", 11, 1, 1, [461])]   # the borrow type's rows for the shared floor tiles
+    LEVEL = [(0, 0, "fl", 11, 0), (1, 0, "fl", 11, 1), (2, 0, "fl", 16, 1), (3, 0, "wl", 3, 1), (4, 0, "wl", 3, 0)]
+    FORTRESS = {("fl", 11, 0), ("fl", 16, 1), ("wl", 3, 1), ("wl", 3, 0), ("fl", 12, 4)}   # keys 103 draws
+
+    def plan(self):
+        keys = A.pick_keys(self.LEVEL, self.MESA, stop={(3, 0)})     # (4, 0) is a wall piece you walk through
+        new = A.free_styles({1, 3, 11, 16, 12}, [k[1] for k in keys])
+        added = [("4 Town", "wl", new[3], 1, [21])]                     # MXL's wall row on the moved key
+        built = self.TOWN + [(c, st, sq, sq, cels) for _lt, c, st, sq, cels in
+                             added + A.borrowed_rows(keys, new, self.MESA, "4 Town")]
+        return keys, new, built
+
+    def test_floors_and_walls_of_170_get_rows_and_103_is_unchanged(self):
+        keys, new, built = self.plan()
+        self.assertEqual(keys, {("fl", 11, 0), ("fl", 11, 1), ("wl", 3, 1)})
+        self.assertEqual(new, {3: 63, 11: 62})
+        moved = [(x, y, c, new[st] if (c, st, sq) in keys else st, sq) for x, y, c, st, sq in self.LEVEL]
+        self.assertEqual(A.drawn(moved, built), [(0, 0, "fl", 460), (1, 0, "fl", 461), (3, 0, "wl", 21)])
+        self.assertEqual(A.stock_changes(self.TOWN, built, self.FORTRESS), [])
+        self.assertEqual(A.drawn([(0, 0, c, st, sq) for c, st, sq in sorted(self.FORTRESS)], built),
+                         A.drawn([(0, 0, c, st, sq) for c, st, sq in sorted(self.FORTRESS)], self.TOWN))
+
+    def test_a_row_on_a_shared_key_is_caught(self):
+        self.assertEqual(A.stock_changes(self.TOWN, self.TOWN + [("wl", 3, 1, 1, [21])], self.FORTRESS), ["wl 3 1"])
+
+    def test_the_dword_keeps_everything_but_the_style(self):
+        c = 1 << 31 | 5 << 26 | 3 << 20 | 7 << 14 | 1 << 8 | 0x2A
+        out = A.remap_dword(c, 1, {("wl", 3, 1)}, {3: 63}, ["fl", "wl"])
+        self.assertEqual(out, c & ~(0x3F << 20) | 63 << 20)
+        self.assertEqual(A.remap_dword(c, 1, {("wl", 3, 2)}, {3: 63}, ["fl", "wl"]), c)
+        self.assertEqual(A.remap_dword(0, 0, {("fl", 0, 0)}, {0: 63}, ["fl"]), 0)
+
+    def test_no_free_style_left_fails(self):
+        with self.assertRaises(SystemExit):
+            A.free_styles(set(range(63)), [1, 2])
+
+    def test_appended_rows_keep_crlf_and_read_back(self):
+        text = A.append_rows(automap(("4 Town", "fl", 12, 4, 4, 1084)).replace("\n", "\r\n"),
+                             [("4 Town", "fl", 62, 0, [460, 461])])
+        self.assertTrue(text.endswith("-1\r\n") and "\n" not in text.replace("\r\n", ""))
+        self.assertEqual(A.read_rows(text)["4 Town"][-1], ("fl", 62, 0, 0, [460, 461]))
+
+
+class CommittedTableTests(unittest.TestCase):
+    """files/data's automap.txt: D2R's 19 '4 Town' rows untouched, level 170's rows only on the moved styles 61-63."""
+
+    def test_4_town_rows(self):
+        p = Path(__file__).resolve().parents[2] / "files/data/global/excel/automap.txt"
+        rows = A.read_rows(p.read_text("utf-8"))["4 Town"]
+        stock = [r for r in rows if r[1] < 61]
+        mine = [r for r in rows if r[1] >= 61]
+        self.assertEqual((len(stock), {r[1] for r in stock}), (19, {12}))
+        self.assertEqual({r[0] for r in mine} >= {"fl", "wl", "wr"}, True)
+        self.assertEqual({r[1] for r in mine}, {61, 62, 63})
+        self.assertEqual(A.duplicate_rows(rows) + A.bad_cels(rows), [])
+
+
 if __name__ == "__main__":
     unittest.main()
