@@ -1,5 +1,6 @@
 """pd2_25d_stage (#2321) on synthetic inputs: missing inputs fail clearly, and the LOD check keeps unrelated models."""
 import argparse
+import json
 import os
 import struct
 import sys
@@ -51,11 +52,46 @@ class LodCheckTests(unittest.TestCase):
         sys.path.insert(0, str(Path(os.environ["PD2R_MXL"]) / "tools"))
         import model_lod_desc
         donor, new = "data/hd/a/donor.model", "data/hd/b/new.model"
-        base = table(sorted([(model_lod_desc.fnv(donor), 1.0, [[1]]), (S.fnv("data/hd/c/other.model"), 2.0, [[2], [3]])]))
-        self.assertEqual(model_lod_desc.fnv(new), S.fnv(new))
+        fnv = model_lod_desc.fnv
+        base = table(sorted([(fnv(donor), 1.0, [[1]]), (fnv("data/hd/c/other.model"), 2.0, [[2], [3]])]))
         merged = model_lod_desc.add(base, {new: donor}, {new: ((0, 0, 0), (4, 4, 4))})
-        self.assertEqual(S.lost_entries(base, merged, {S.fnv(new)}), [])
-        self.assertIn(S.fnv(new), S.lod_entries(merged))
+        self.assertEqual(S.lost_entries(base, merged, {fnv(new)}), [])
+        self.assertIn(fnv(new), S.lod_entries(merged))
+
+
+LOCAL = ("PD2R_MXL", "PD2R_DHC", "PD2R_S14", "PD2R_D2R_EXTRACT")
+
+
+@unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "set " + ", ".join(LOCAL) + " to the local inputs")
+class DeterministicBuildTests(unittest.TestCase):
+    """PD2R_S14: pd2-data/s14-alliance with extract/pd2maps (MXL mpq_extract.py); PD2R_D2R_EXTRACT: D2R 93847 extract."""
+
+    def test_two_clean_builds_match(self):
+        s14, d2r = Path(os.environ["PD2R_S14"]), Path(os.environ["PD2R_D2R_EXTRACT"])
+        tiles = d2r / "data/global/tiles"
+        dt1 = [f"act4/{p}.dt1" for p in ("fort/plaza", "fort/interior", "fort/exterior", "fort/foregate", "mesa/floor",
+                                          "mesa/inv_wall", "mesa/stairs")]
+        repo = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = []
+            for n in (1, 2):
+                out = Path(tmp) / f"out{n}"
+                argv = ["build", "--mxl", os.environ["PD2R_MXL"], "--dhc", os.environ["PD2R_DHC"],
+                        "--ds1", str(s14 / "extract/pd2maps/data/global/tiles/expansion/map/UberDiabloLvl.ds1"),
+                        *[x for r in dt1 for x in ("--dt1", f"{r}={tiles / r}")],
+                        "--palette", str(d2r / "data/global/palette/act4/pal.dat"), "--act", "4", "--biome", "act4_fort",
+                        "--name", "pd2r25d/expansion/map/uberdiablolvl.ds1", "--excel", str(s14 / "data/global/excel"),
+                        "--d2r", str(d2r), "--lod-base", str(repo / "files/data/hd/model_lod_desc.bin"),
+                        "--clear-objects", "--out", str(out)]
+                self.assertEqual(S.main(argv), 0)
+                files = {p.relative_to(out).as_posix(): S.sha(p) for p in sorted(out.rglob("*")) if p.is_file()}
+                runs.append(((out / "manifest.json").read_bytes(), files))
+            self.assertEqual(runs[0][0], runs[1][0])
+            self.assertEqual(runs[0][1], runs[1][1])
+            manifest = json.loads(runs[0][0])
+            self.assertEqual({k: v for k, v in runs[0][1].items() if k != "manifest.json"}, manifest["outputs"])
+            self.assertEqual(manifest["audit"]["base_entries_kept"] + manifest["audit"]["models"],
+                             manifest["audit"]["lod_entries"])
 
 
 class InputTests(unittest.TestCase):

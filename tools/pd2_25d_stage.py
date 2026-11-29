@@ -129,12 +129,6 @@ def lost_entries(base: bytes, merged: bytes, new_keys=()) -> list:
     return sorted("%08x" % k for k, v in b.items() if k not in set(new_keys) and m.get(k) != v)
 
 
-def fnv(path: str) -> int:  # FNV-1a of the lower-cased path, the table's key (MXL model_lod_desc.fnv)
-    h = 0x811C9DC5
-    for c in path.lower().encode():
-        h = ((h ^ c) * 0x01000193) & 0xFFFFFFFF
-    return h
-
 
 def models_of(entity: dict) -> list:
     out = []
@@ -146,17 +140,19 @@ def models_of(entity: dict) -> list:
     return out
 
 
-def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path) -> dict:
-    """Every model the scene draws has its LOD files, textures and a model_lod_desc entry with sane bounds; D2R's own
-    base table's entries all survive the merge."""
+def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path) -> dict:
+    """Every model the scene draws has its LOD files, textures and a model_lod_desc entry with sane bounds; the base
+    table's entries all survive the merge."""
+    sys.path.insert(0, str(Path(mxl) / "tools"))
+    from model_lod_desc import fnv  # the table's key: FNV-1a of the lower-cased game path
     doc = json.loads(scene.read_text("utf-8-sig"))
     lod = (out_data / LOD_DESC).read_bytes()
     entries = lod_entries(lod)
-    models = sorted({m for e in doc.get("entities", ()) for m in models_of(e)})
+    models = sorted({m if m.startswith("data/") else "data/" + m for e in doc.get("entities", ()) for m in models_of(e)})
     problems, textures = [], set()
     for m in models:
-        rel = m[len("data/"):] if m.startswith("data/") else m
-        e = entries.get(fnv(m if m.startswith("data/") else "data/" + m))
+        rel = m[len("data/"):]
+        e = entries.get(fnv(m))
         if e is None:
             problems.append(f"no model_lod_desc entry: {m}")
             continue
@@ -241,7 +237,7 @@ def build(a) -> dict:
     tiles.write_bytes(data)
     scene = out_data / "hd/env/preset" / (name[:-len(".ds1")] + ".json")
     need(scene, "the scene sprite_scene should have written")
-    check = audit(out_data, Path(a.d2r), scene, Path(a.lod_base))
+    check = audit(out_data, Path(a.d2r), scene, Path(a.lod_base), Path(a.mxl))
     if check["problems"]:
         raise StageError("the overlay does not resolve:\n  " + "\n  ".join(check["problems"][:40]))
     s = stats.get(name, next(v for k, v in stats.items() if k != "_all"))
