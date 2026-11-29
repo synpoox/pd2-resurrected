@@ -111,9 +111,10 @@ plain install at startup (#2337). So **no table row is committed**, and the over
 - `lvlprest.txt` 1096-1098: PD2's flags, `File1 pd2r25d/<name>.ds1`, `Dt1Mask` 639, 2047 and 8191. Black
   Abyss uses 2047 because D2R's row 28 holds only files 1-11, and this DS1 uses none of PD2's files 12-19.
 - `lvltypes.txt` 36 `PD2R25D Djinns Domain`: PD2 type 43's 13 files, with the 3 PD2-only ones at `pd2r25d/`.
-- Keep every mod path short: stock `File1` names stop at 40 characters and `lvltypes` names at 34. At
-  `pd2r25d/expansion/map/` the 48- and 42-character Imperial and Djinn paths failed `hnd->IsValid()` in game (#2348),
-  while the 36-character Black Abyss path loaded.
+- Keep every mod path short. The cap is inferred from the game result, not read from code: at `pd2r25d/expansion/map/`
+  the 42- and 48-character Djinn and Imperial `File1` paths failed `hnd->IsValid()` (#2348), while the 36-character
+  Black Abyss path loaded, and so does level 170's 39-character `pd2r25d/expansion/map/uberdiablolvl.ds1`. Stock
+  `File1` names stop at 40 characters. Every mod path is now at most 34 characters, as a safety margin.
 
 Copying the overlay replaces those three installed tables with the branch copies recorded in its manifest. Install it
 only on an install of that commit. Without the overlay, nothing changes. #2343's runtime fallback (a key goes to 170
