@@ -37,6 +37,19 @@ constexpr auto Plus(int32_t v) noexcept -> float {
 	return static_cast<float>(v) / 100.0f + 1.0f;
 }
 
+// A level's monster region takes the map's area stats once per game (#2414): a second map, or Horazon's portal, to a
+// level that already has them would stack density, packs and groups. 'NMA' and the level is the game counter that marks
+// it (native_stats.cpp's lists use 'NM' + m/p/r/M/P/R, native_map.h 'NMLV'/'NMTR'/'NMOW').
+constexpr auto AreaDoneKey(int32_t level) noexcept -> uint32_t {
+	return 0x4e4d4100u | static_cast<uint32_t>(level & 0xff);
+}
+// True the first time, and marks the counter
+constexpr auto FirstArea(int32_t& mark) noexcept -> bool {
+	const bool first = mark == 0;
+	mark = 1;
+	return first;
+}
+
 // --- The boss swap (map_bosses.cpp, PD2 0x1038b990 and 0x1038bfc0's own branches) -----------------------------------
 
 inline constexpr int32_t PlaceholderA = 755, PlaceholderB = 756, PlaceholderC = 757;  // lesserhydra1-3 (PD2 0x2e2-0x2e4)

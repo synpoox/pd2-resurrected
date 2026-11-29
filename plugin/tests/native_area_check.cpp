@@ -29,6 +29,26 @@ int main() {
 	check("unique packs +100% truncate", Scaled(5, Plus(100)) == 10 && Scaled(5, Plus(30)) == 6);
 	check("fortify 50% of the density", Scaled(1000, 50 / 100.0f) == 500);
 
+	// #2414: the map opens 171, then Horazon's portal goes to 171 again in the same game; a new game starts unmarked
+	{
+		int32_t marks[256] = {};
+		uint32_t den = 1000;
+		for (int open = 0; open < 2; ++open) {
+			if (FirstArea(marks[AreaDoneKey(171) & 0xff])) {
+				den = Scaled(den, Plus(50));
+			}
+		}
+		check("a level takes the area stats once per game", den == 1500);
+		int32_t fresh = 0;
+		check("a new game's level takes them again", FirstArea(fresh));
+	}
+	bool keysOwn = true;
+	for (int32_t l = 171; l <= 223; ++l) {
+		const uint32_t k = AreaDoneKey(l);
+		keysOwn = keysOwn && k >> 8 == 0x4e4d41u && (k & 0xff) == static_cast<uint32_t>(l);
+	}
+	check("every native level has its own 'NMA' key", keysOwn);
+
 	bool inBlock = true;
 	for (const Swap& s : Swaps) {
 		inBlock = inBlock && native_map::IsNativeMapLevel(s.level);
