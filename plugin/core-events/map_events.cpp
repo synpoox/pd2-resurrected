@@ -182,8 +182,8 @@ auto Set(Game* game, uint32_t key, int32_t value) noexcept -> void {
 	}
 }
 
-// The Cartographer slots (docs/cartographer/contracts.md, merge/ids-levels.tsv): every native map is one of these levels
-constexpr int32_t NativeFirst = 138, NativeLast = 144;
+// The Cartographer slot levels (cartographer/slots.txt, tools/tests/test_map_event_levels.py): every map m01-m25 opens one
+constexpr int32_t SlotLevels[][2] = {{138, 144}, {152, 169}};
 // Cartographer publishes no room count (event-link RoomProgress), so a native map's progress divides by the room
 // count of its built level (RealRooms); NativeTier.rooms (PD2's default 200) serves until it is read.
 // For game checks only: PD2R_MAP_ROOMS=<n> in the game's environment replaces the count.
@@ -206,8 +206,13 @@ auto RealRooms(void* room) noexcept -> int32_t {
 
 // Only the native maps roll an event and count rooms (PD2's tiered and unique maps are cut, #964)
 auto Tier(int32_t level) noexcept -> const Tiered* {
-	constexpr int32_t FixedCistern = 171;  // PD2's Ruined Cistern, opened by Cartographer's fixed_layout route (#2326)
-	return (level >= NativeFirst && level <= NativeLast) || level == FixedCistern ? &NativeTier : nullptr;
+	constexpr int32_t NativeCistern = 171;  // PD2's Ruined Cistern, opened natively (#2360); B4 widens this to 171-223 (#2362)
+	for (const auto& [first, last] : SlotLevels) {
+		if (level >= first && level <= last) {
+			return &NativeTier;
+		}
+	}
+	return level == NativeCistern ? &NativeTier : nullptr;
 }
 
 // PD2 rolls with the CRT's rand(), whose state is per thread and starts at seed 1: seed each thread once
