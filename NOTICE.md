@@ -16,6 +16,9 @@ It does **not** cover, and grants no rights to:
 - **The bundled companion plugins** below. Each belongs to its author and is under its own license (the four Pyre-Flies/D2R-Mods plugins remain under PyreFly's proprietary license; all rights stay with PyreFly); the release package
   only redistributes the builds pinned in [`companions/manifest.json`](companions/manifest.json).
 - **D2RLoader** and its PluginSDK (MIT, D2RLoader contributors), which plugins here are built with.
+- **MXL2012-D2R** tools ([Nugwa628/mxl2012-d2r](https://github.com/Nugwa628/mxl2012-d2r), MIT, Copyright (c) 2026
+  mxl2012-d2r contributors): `tools/pd2_25d_stage.py` runs them and reads `model_lod_desc.bin` by the layout of their
+  `tools/model_lod_desc.py`. No Median XL content is used.
 
 | Companion | Source | Author | License |
 |---|---|---|---|

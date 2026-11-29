@@ -42,10 +42,25 @@ All files are local, authorized copies. They are read only and never redistribut
 | `act4/mesa/floor.dt1` | same | `a93e65f2288cc58a607f97c3507232c817068dc498bd58dc4520c8a82817ad01` |
 | `act4/mesa/inv_wall.dt1` | same | `e417f5f302bad044399179bcf5e9e077872a1e1d8ab582bb2db0d0043651ef28` |
 | `act4/mesa/stairs.dt1` | same | `cbe93246960489155024a725610442e3f3b0a025e608e7e79aa661d631a09af7` |
-| `expansion/map/uberdiablolvl.ds1`, PD2 `foregate.dt1` | inside the MPQs | **pending #2321** (gap 1) |
-| Palette `data/global/palette/act4/pal.dat` | D2R CASC | **pending #2321** (the toolkit cache holds only act1) |
+| `expansion/map/UberDiabloLvl.ds1` (v18, 48x24) | `pd2maps.mpq` | `4d51c26470d5c6d5beb48028be7834d59f6acebc42cc0eaab198bfeddf612880` |
+| `act4/fort/foregate.dt1` (PD2's) | `pd2assets.mpq` | `ac542592be5d31bc3a5760f1a2371718a92f6cde487fc313ddc02c0aac55f9f6` |
+| Palette `data/global/palette/act4/pal.dat` | D2R 93847 CASC | `4f179e231870ec49b242752fc388d0a307d9f8bab2c9c2157a31665e22c41bf7` |
 
-#2321 writes the pending hashes into its PR body, and #2322 reports against them.
+#2321 filled in the last three (MXL `mpq_extract.py --any-mpq`, `casc_extract.py`); #2322 reports against them.
+
+**#2321 results.** ForeGate gate: with D2R's `foregate.dt1` every one of the DS1's 59 cell keys still resolves (ds1-hd-compiler
+`resolver.py`); only key 7/3/0 has a different candidate list, so D2R's file stays and no `lvltypes` row is added. Objects:
+the DS1 holds 47, among them `uberdiablonew`, five `ubertrappedsoul*` and `WaypointOutsideAct4`, so the installed copy has
+an empty object list (`--clear-objects`; MXL `ds1_remap.py --check`: 0 changes). Build: `tools/pd2_25d_stage.py build`
+(the command line is in its PR); two clean builds gave the same 39 files byte for byte.
+
+**#2322 alignment fails, r2.** Void: the 236 void cells (floor 0/18/7) carry the DS1 hidden bit (31), which classic never
+draws; MXL `sprite_scene.py` ignores the bit and painted them, so the stage now feeds it a copy with hidden dwords blanked
+(the game keeps the real DS1). Cliff: the plateau's cliff faces are lower walls 16-18 (`mesa/inv_wall.dt1`, 38 cells along
+row 15, row 16 x 19-21 and column 31). MXL draws them only as flat paint (`lower_mesh`, 0.02 over the black ground, no
+flag changes it); r1 had all 38 with the cliff pixels in the atlas, and the game showed no cliff. MXL's own docs judge
+that paint on viewer crops only. An upright face would sit under the ground plane: that needs generated terrain (MXL
+method option E, new 3D models). Unless the r2 check shows the cliff, that is a no-go input for #2331.
 
 ## Rights and provenance
 
