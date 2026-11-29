@@ -30,6 +30,20 @@ class MapDrops(unittest.TestCase):
             assert want and got == want, name
             assert all(self.tc[name][f"Prob{n}"] == "1" for n in range(1, 11) if self.tc[name][f"Item{n}"]), name
 
+    def test_t4_t5_maps_drop_from_no_class_but_open_by_cube(self):
+        # PD2 s14's treasureclassex names no T4/T5 map; T4 dungeons roll from the t4me cube outputs (spawnable maps) and T5 maps are cube-made uniques (#2402)
+        levels = {r["Id"]: r for r in data_tables.rows("levels")}
+        maps = [r for r in data_tables.rows("misc") if r["type"] in ("t4m", "t5m") and r["code"] not in RESERVED and levels[r["len"]]["LevelType"] != "0"]
+        assert {r["type"] for r in maps} == {"t4m", "t5m"}
+        listed = {self.tc[n][f"Item{i}"] for n in self.tc for i in range(1, 11)}
+        outs = {r["output"].strip(chr(34)) for r in data_tables.rows("cubemain")}
+        for r in maps:
+            assert r["code"] not in listed, r["code"]
+            if r["type"] == "t4m":
+                assert r["spawnable"] == "1" and "t4me,rar" in outs, r["code"]
+            else:
+                assert f"{r['code']},uni" in outs, r["code"]
+
     def test_odds_only_classes_are_back(self):
         for name in ("Unique Map Monsters", "Unique Map MapBoss", "Map Miniboss t3", "Corrupted Zone T1 Maps"):
             assert name in self.tc, name
