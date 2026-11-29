@@ -41,6 +41,10 @@ The scaling goes through MXL's own per-map override (`CLASSIC_LIGHT`, a `gain` p
 `write_classic_biome` still writes the files. The biome copy (`mxl2012_classic_<map>`) points all six time-of-day slots
 at the one visual data file, so the light does not follow the day. That matches classic: Intensity > 0 is a fixed light.
 
+A stock day file with no key light (act2_sewer under 171) would give a key of 0. Such a level takes the act4_fort scale
+above for its own row instead (`REF_KEY`: 25 at 140 white). The light step fails when a key light is 0 or under a quarter
+of that scale for its row (#2397).
+
 **Why the rule changed (#2336 r1 check, FAIL).**
 - Light format: stock D2R presets hold 2,373 `PointLightDefinitionComponent` lights (toolkit `d2r-data/93847`, 461
   presets). Their component and field set is the same as MXL `point_entity`'s, and the lights are read from the preset

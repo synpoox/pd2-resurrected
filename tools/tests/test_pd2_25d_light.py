@@ -98,6 +98,77 @@ class ZFightTests(unittest.TestCase):
         self.assertEqual(L.duplicate_ids({"entities": [{"id": 1}, {"id": 2}]}), [])
 
 
+LEVELS = Path(__file__).resolve().parents[2] / "files/data/global/excel/levels.txt"
+NATIVE_MAPS = range(171, 224)   # the native map rows (#2353)
+KNOWN_25D = (170, 171)          # the 2.5D builds so far: UberDiabloLvl (#2324), Ruined Cistern (#2390)
+
+
+def map_ambients() -> dict:
+    """{level id: (Intensity, Red, Green, Blue)} of every native map row and 2.5D level; each must have a fixed ambient."""
+    import csv
+    with LEVELS.open(encoding="latin-1", newline="") as f:
+        rows = {int(r["Id"]): r for r in csv.DictReader(f, delimiter="	") if (r.get("Id") or "").isdigit()}
+    ids = set(NATIVE_MAPS) | set(KNOWN_25D)
+    out = {i: tuple(int(rows[i][k] or 0) for k in ("Intensity", "Red", "Green", "Blue")) for i in sorted(ids)}
+    dark = [i for i, a in out.items() if a[0] <= 0]
+    if dark:
+        raise AssertionError(f"levels.txt rows with Intensity 0 (no fixed ambient): {dark}")
+    return out
+
+
+DARK_VIS = {"entities": [{"name": "vis_data", "components": [
+    {"type": "VisualDataComponent", "playerUnitLightPower": 2125.0, "playerUnitLightDistanceScaler": 1.333,
+     "playerUnitLightAttenuation": 5.5}]}]}   # act2_sewer's day file: no key light
+
+
+class FakeSpriteScene:
+    """MXL sprite_scene as stock_rule reads it, for CI (no MXL): no stock key light, MXL's key 250 per linear unit."""
+    @staticmethod
+    def key_power(vis):
+        return 0.0
+
+    @staticmethod
+    def classic_light(ambient):
+        return {"power": 250.0 * L.linear_top(ambient)}
+
+
+class KeyLightFloorTests(unittest.TestCase):
+    def test_stock_rule_lights_every_map_level_without_a_stock_key_light(self):
+        from unittest import mock
+        with mock.patch.dict(sys.modules, {"sprite_scene": FakeSpriteScene}):
+            for level, a in map_ambients().items():
+                power = FakeSpriteScene.classic_light(a)["power"] * L.stock_rule(DARK_VIS, a, (8, 255, 255, 255))["gain"]
+                self.assertGreater(power, 0, level)
+                L.check_key(level, power, a)
+
+    def test_a_row_without_a_fixed_ambient_is_not_dropped(self):
+        global KNOWN_25D
+        old, KNOWN_25D = KNOWN_25D, (137,)   # ColossalSummit: Intensity 0
+        try:
+            with self.assertRaises(AssertionError):
+                map_ambients()
+        finally:
+            KNOWN_25D = old
+
+    def test_every_map_level_gets_a_key_light_in_line_with_its_row(self):
+        amb = map_ambients()
+        self.assertIn(171, amb)
+        for level, a in amb.items():
+            power = L.row_key(a)
+            self.assertGreater(power, 0, level)
+            L.check_key(level, power, a)      # the no-stock-key fallback passes its own floor
+        # 171 (80, 255, 255, 220) is lit at the reference's scale, not the stock sewer's 0
+        self.assertAlmostEqual(L.row_key(amb[171]), 25.0 * (80 / 140) ** 2.2, places=3)
+        self.assertAlmostEqual(L.row_key(L.REF_KEY[1]), 25.0)
+
+    def test_a_dark_key_light_fails_the_build(self):
+        a = (80, 255, 255, 220)
+        for power in (0.0, -1.0, L.row_key(a) * L.MIN_SHARE * 0.99):
+            with self.assertRaises(SystemExit):
+                L.check_key(171, power, a)
+        L.check_key(171, L.row_key(a) * L.MIN_SHARE, a)
+
+
 @unittest.skipUnless(os.environ.get("PD2R_MXL"), "set PD2R_MXL to an MXL2012-D2R checkout")
 class MxlLightTests(unittest.TestCase):
     def setUp(self):
@@ -154,6 +225,22 @@ class MxlLightTests(unittest.TestCase):
         rule = L.stock_rule(vis, (140, 255, 255, 255), (140, 255, 255, 255))
         self.assertEqual((rule["player"], rule["reach"], rule["attenuation"], rule["spec"]), (2125.0, 1.333, 5.5, 0.0))
         self.assertAlmostEqual(ss.classic_light((140, 255, 255, 255))["power"] * rule["gain"], 25.0, places=3)
+
+
+    def test_no_stock_key_light_takes_the_row_for_every_map_level(self):
+        import sprite_scene as ss
+        for level, a in map_ambients().items():
+            power = ss.classic_light(a)["power"] * L.stock_rule(DARK_VIS, a, (8, 255, 255, 255))["gain"]
+            self.assertAlmostEqual(power, L.row_key(a), delta=1e-3 * L.row_key(a) + 1e-6)
+            L.check_key(level, power, a)
+
+    def test_a_stock_key_light_keeps_its_scale(self):
+        import sprite_scene as ss
+        vis = {"entities": [
+            {"name": "vis_data", "components": [{"type": "VisualDataComponent", "playerUnitLightPower": 2125.0,
+                                                  "playerUnitLightDistanceScaler": 1.333, "playerUnitLightAttenuation": 5.5}]},
+            {"name": ss.KEY_LIGHT, "components": [{"type": "DirectionalLightDefinitionComponent", "power": 25.0}]}]}
+        self.assertEqual(L.stock_rule(vis, (140, 255, 255, 255), (140, 255, 255, 255))["gain"], 0.37403)   # #2324's
 
 
 if __name__ == "__main__":
