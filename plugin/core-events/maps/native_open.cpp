@@ -18,6 +18,7 @@
 #include "native_open.h"
 
 #include "native_map.h"
+#include "native_stats.h"
 #include "part_registry.h"
 
 #include "log.h"
@@ -204,6 +205,7 @@ auto SpellUse(Game* game, Unit* player, Unit* item, Unit* target) noexcept -> ui
 			*counter = value;  // fetched each time: an insert may move the others
 		}
 	}
+	native_stats::RouteMapStats(game, item, level);  // B2 (#2361): the map's stats, while the item is still here
 	plog::Info("native map: red portal to level %d (tier %d), %u opened", level, native_open::TierOf(level), ++g_opened);
 	return native_open::UseConsumeRemove;
 }
