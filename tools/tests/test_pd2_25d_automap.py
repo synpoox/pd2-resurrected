@@ -93,64 +93,66 @@ class CollisionTests(unittest.TestCase):
         self.assertEqual(rep["problems"], ["bad marker cel 1600"])
 
 
-class RemapTests(unittest.TestCase):
-    """Level 170 shares type 26 ('4 Town') with the Pandemonium Fortress (103): its tiles move to keys 103 never draws."""
+class OwnKeyTests(unittest.TestCase):
+    """Level 170 shares type 26 ('4 Town') with the Pandemonium Fortress (103): rows go only on keys 103 never draws."""
     TOWN = [("fl", 12, 4, 4, [1084])]                       # 4 Town's own rows (stairs)
-    MESA = [("fl", 11, 0, 0, [460]), ("fl", 11, 1, 1, [461])]   # the borrow type's rows for the shared floor tiles
-    LEVEL = [(0, 0, "fl", 11, 0), (1, 0, "fl", 11, 1), (2, 0, "fl", 16, 1), (3, 0, "wl", 3, 1), (4, 0, "wl", 3, 0)]
-    FORTRESS = {("fl", 11, 0), ("fl", 16, 1), ("wl", 3, 1), ("wl", 3, 0), ("fl", 12, 4)}   # keys 103 draws
+    MESA = [("fl", 11, 0, 0, [460]), ("fl", 11, 1, 1, [461])]   # the borrow type's rows for the same floor tiles
+    LEVEL = [(0, 0, "fl", 11, 0), (1, 0, "fl", 11, 1), (2, 0, "fl", 16, 1), (3, 0, "wl", 3, 1)]
+    FORTRESS = {("fl", 11, 0), ("fl", 16, 1), ("wl", 3, 1), ("fl", 12, 4)}   # keys 103 draws
 
-    def plan(self):
-        keys = A.pick_keys(self.LEVEL, self.MESA, stop={(3, 0)})     # (4, 0) is a wall piece you walk through
-        new = A.free_styles({1, 3, 11, 16, 12}, [k[1] for k in keys])
-        added = [("4 Town", "wl", new[3], 1, [21])]                     # MXL's wall row on the moved key
-        built = self.TOWN + [(c, st, sq, sq, cels) for _lt, c, st, sq, cels in
-                             added + A.borrowed_rows(keys, new, self.MESA, "4 Town")]
-        return keys, new, built
+    def built(self):
+        keys = A.free_keys(self.LEVEL, self.FORTRESS, self.MESA)
+        return keys, self.TOWN + [(c, st, sq, sq, cels) for _lt, c, st, sq, cels in
+                                  A.borrowed_rows(keys, self.MESA, "4 Town")]
 
-    def test_floors_and_walls_of_170_get_rows_and_103_is_unchanged(self):
-        keys, new, built = self.plan()
-        self.assertEqual(keys, {("fl", 11, 0), ("fl", 11, 1), ("wl", 3, 1)})
-        self.assertEqual(new, {3: 63, 11: 62})
-        moved = [(x, y, c, new[st] if (c, st, sq) in keys else st, sq) for x, y, c, st, sq in self.LEVEL]
-        self.assertEqual(A.drawn(moved, built), [(0, 0, "fl", 460), (1, 0, "fl", 461), (3, 0, "wl", 21)])
+    def test_170s_own_floor_gets_a_row_and_103_is_unchanged(self):
+        keys, built = self.built()
+        self.assertEqual(keys, {("fl", 11, 1)})            # fl 11 0 and the wall are 103's keys too: no row
+        self.assertEqual(A.drawn(self.LEVEL, built), [(1, 0, "fl", 461)])
         self.assertEqual(A.stock_changes(self.TOWN, built, self.FORTRESS), [])
-        self.assertEqual(A.drawn([(0, 0, c, st, sq) for c, st, sq in sorted(self.FORTRESS)], built),
-                         A.drawn([(0, 0, c, st, sq) for c, st, sq in sorted(self.FORTRESS)], self.TOWN))
+        fort = [(0, 0, c, st, sq) for c, st, sq in sorted(self.FORTRESS)]
+        self.assertEqual(A.drawn(fort, built), A.drawn(fort, self.TOWN))
 
     def test_a_row_on_a_shared_key_is_caught(self):
         self.assertEqual(A.stock_changes(self.TOWN, self.TOWN + [("wl", 3, 1, 1, [21])], self.FORTRESS), ["wl 3 1"])
 
-    def test_the_dword_keeps_everything_but_the_style(self):
-        c = 1 << 31 | 5 << 26 | 3 << 20 | 7 << 14 | 1 << 8 | 0x2A
-        out = A.remap_dword(c, 1, {("wl", 3, 1)}, {3: 63}, ["fl", "wl"])
-        self.assertEqual(out, c & ~(0x3F << 20) | 63 << 20)
-        self.assertEqual(A.remap_dword(c, 1, {("wl", 3, 2)}, {3: 63}, ["fl", "wl"]), c)
-        self.assertEqual(A.remap_dword(0, 0, {("fl", 0, 0)}, {0: 63}, ["fl"]), 0)
-
-    def test_no_free_style_left_fails(self):
-        with self.assertRaises(SystemExit):
-            A.free_styles(set(range(63)), [1, 2])
-
     def test_appended_rows_keep_crlf_and_read_back(self):
         text = A.append_rows(automap(("4 Town", "fl", 12, 4, 4, 1084)).replace("\n", "\r\n"),
-                             [("4 Town", "fl", 62, 0, [460, 461])])
+                             [("4 Town", "fl", 11, 1, [461])])
         self.assertTrue(text.endswith("-1\r\n") and "\n" not in text.replace("\r\n", ""))
-        self.assertEqual(A.read_rows(text)["4 Town"][-1], ("fl", 62, 0, 0, [460, 461]))
+        self.assertEqual(A.read_rows(text)["4 Town"][-1], ("fl", 11, 1, 1, [461]))
+
+
+ROOT = Path(__file__).resolve().parents[2]
+# the build's own keys of level 170 (pd2_25d_automap build: no stock 4 Town map draws them; 4 Mesa's rows)
+OWN_ROWS = {("fl", 11, 1, 1, (461,)), ("fl", 11, 5, 5, (465,)), ("fl", 11, 7, 7, (467,)), ("fl", 11, 9, 9, (468,)),
+            ("fl", 15, 19, 19, (1100,)), ("fl", 15, 20, 20, (1101,))}
 
 
 class CommittedTableTests(unittest.TestCase):
-    """files/data's automap.txt: D2R's 19 '4 Town' rows untouched, level 170's rows only on the moved styles 61-63."""
+    """files/data: D2R's 19 '4 Town' rows untouched plus level 170's own-key rows; lvltypes lists only shipped DT1s."""
 
     def test_4_town_rows(self):
-        p = Path(__file__).resolve().parents[2] / "files/data/global/excel/automap.txt"
-        rows = A.read_rows(p.read_text("utf-8"))["4 Town"]
-        stock = [r for r in rows if r[1] < 61]
-        mine = [r for r in rows if r[1] >= 61]
-        self.assertEqual((len(stock), {r[1] for r in stock}), (19, {12}))
-        self.assertEqual({r[0] for r in mine} >= {"fl", "wl", "wr"}, True)
-        self.assertEqual({r[1] for r in mine}, {61, 62, 63})
+        rows = A.read_rows((ROOT / "files/data/global/excel/automap.txt").read_text("utf-8"))["4 Town"]
+        self.assertEqual(rows[:19], [r for r in rows if r[1] == 12])
+        self.assertEqual({(c, st, a, b, tuple(cel)) for c, st, a, b, cel in rows[19:]}, OWN_ROWS)
         self.assertEqual(A.duplicate_rows(rows) + A.bad_cels(rows), [])
+
+    def test_every_lvltypes_dt1_ships_or_is_d2rs(self):
+        import pd2_table
+        stock_table = pd2_table.D2R_DATA / "global/excel/lvltypes.txt"
+        if not stock_table.is_file():
+            self.skipTest(f"no D2R tables at {stock_table}")
+        tiles = ROOT / "files/data/global/tiles"
+        shipped = {q.relative_to(tiles).as_posix().lower() for q in tiles.rglob("*.dt1")} if tiles.is_dir() else set()
+
+        def files(path):
+            return {(r.get("Name", ""), v.strip().replace("\\", "/").lower()) for r in A.table(path)
+                    for k, v in r.items() if k.startswith("File ") and v.strip() not in ("", "0")}
+        stock = {f for _n, f in files(stock_table)}
+        missing = sorted(f"{n}: {f}" for n, f in files(ROOT / "files/data/global/excel/lvltypes.txt")
+                         if f not in stock and f not in shipped)
+        self.assertEqual(missing, [], "a lvltypes DT1 that neither ships nor is D2R's crashes the game at start")
 
 
 if __name__ == "__main__":

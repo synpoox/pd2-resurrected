@@ -6,75 +6,79 @@ No game was run here; main routes the game check. Nothing generated is in Git.
 ## Problem
 
 Level 170 uses level type 26 `Act 4 - Town`, the same as the Pandemonium Fortress (103). D2R matches automap.txt rows to
-its 36 built-in level types and looks each revealed tile up by its level's type, with no level check (Ghidra: the tile
-add `0xd5160` calls `0x32bdf0`). The `4 Town` block has 19 rows, all `fl` style 12 (mesa stairs). Every wall and
-lower-wall key of level 170, and most of its floor keys, are also drawn by D2R's `act4/fort/fortress.ds1`. So a `4 Town`
-row for any of them would also draw on level 103, on top of its town picture. Unchanged, level 170 draws nothing.
+its 36 built-in level types and looks each revealed tile up by its level's type, with no level check (Ghidra: the room
+reveal `0xd6550`, called from `AutoMapUpdate` `0xd4310` and `0xd2240`, adds every tile through `0xd5160`, which calls
+`0x32bdf0`). The `4 Town` block has 19 rows, all `fl` style 12 (mesa stairs). Level 170 draws 57 keys: 42
+of them, including every wall and lower-wall key, are also drawn by D2R's `act4/fort/fortress.ds1` (level 103's only
+preset). A `4 Town` row on any of those would also draw on level 103, on top of its town picture.
 
 The town picture (`AutoMapAddTown`, `0xd22f0`) is hard-coded to level ids 40, 103 and 109; any other id asserts and
-returns. Level 170 gets no picture. A new level type cannot have an automap block (`knowledge/engine-limits.md`: 36
-types).
+returns. Level 170 gets no picture.
 
-## Fix: PD2R-owned keys in type 26
+## What does not work (fix cycle 2)
 
-- `lvltypes` row 26 gets File 8 `pd2r25d/act4/uberdiablolvl.dt1`. `lvlprest` 1095 (level 170) gets `Dt1Mask` 255.
-  Level 103's row 797 keeps 127, so it never loads File 8. The type, its other files and #2324's per-level lighting are
-  unchanged.
-- That DT1 (local, generated) holds copies of the moved tiles under a new main index (style): 3 -> 63, 11 -> 62,
-  15 -> 61. Those are the highest indexes no type-26 DT1 uses. Tile data, collision flags and rarities are byte-identical
-  (26 of 26 tiles checked). The installed DS1 (local) has the same cells with those styles moved. Hidden bits,
-  sequences and every other field are kept, and the tool checks that the tiles match one for one.
-- Moved keys: every wall key (MXL `automap_rows.py` gives each a row, since no stock tile set or stock map has the new
-  key), except `wl 3 0` at (20, 12). That wall piece has no blocked subtile, so a line there would mark a wall you can
-  walk through. Also moved: every floor key that `4 Mesa` has a row for (same `act4/mesa/floor.dt1` tiles, D2R's own
-  cels).
-- Rows: 13 wall rows (MXL; template cels 20-25 of `1 Catacombs`, see below) and 10 floor rows (`4 Mesa`'s), appended to
-  D2R's table as `files/data/global/excel/automap.txt`. D2R's 19 `4 Town` rows are untouched.
+The first fix (game check of 96412083) moved level 170's tiles to new keys in a PD2R DT1 listed as lvltypes row 26
+File 8. It failed:
+
+- **Start-up crash without the overlay.** D2R opens every DT1 that lvltypes names while it loads the tables, before
+  any level is built: a missing one asserts `hnd->IsValid()` (D2CMP `TileProjects.cpp:133`) and then reads null. The DT1
+  was generated, not shipped. `CommittedTableTests.test_every_lvltypes_dt1_ships_or_is_d2rs` now fails any lvltypes
+  File that neither ships under `files/data/global/tiles` nor is in D2R's own lvltypes.
+- **Its own level type is not possible in data.** A lvltypes row past 35 gets no automap block (`knowledge/engine-limits.md`:
+  AutoMap rows match 36 built-in names, and `0x32bdf0` indexes a 36-entry array unchecked). The act tile loader
+  (`0x86bc0`) also walks only types 0-35. Every type 1-35 has stock levels, and changing one's file list changes those
+  levels' tile sets, so row 26 and every other stock row stay as D2R has them.
+
+`BC_ASSERT: totalTiles == foundTiles` (D2Client `automap.cpp:671`) seen on the first Act 4 entry is not from this
+change: it is raised in the automap art loader (`0xd4570`), which counts the cels of a tile-sheet set and compares
+the count with the other graphics mode's. The same assert is in the loader logs of Slot2, Slot3 and lane 1562
+(2026-11-21), installs without any of this work.
+
+## Fix: rows only on level 170's own keys
+
+No lvltypes or lvlprest change, no remap and no extra DT1. Of the 15 keys of level 170 that no stock `4 Town` map draws, the 6
+that `4 Mesa` has a row for (the same `act4/mesa/floor.dt1` tiles, D2R's own cels) get those rows: `fl 11`
+sequences 1, 5, 7, 9 and `fl 15` sequences 19, 20. MXL's `automap_rows.py`, run as it is, adds no wall row, because every
+wall key is a stock key.
 
 | Check | Result |
 |---|---|
 | D2R maps of `4 Town` | `fortress.ds1`: 252 keys, all with the same lookup as before (MXL stock check and `stock_changes`) |
-| Drawn on level 170 | 50 floor cels, 33 wall cels (wl 10, wr 10, wbr 9, wtlr 1, wtr 1, wbl 1) |
-| Not drawn | fortress floors (style 1, no stock row anywhere), mesa styles 16/17 and cliffs `ld/rd/fd` 10 (no `4 Mesa` row: D2R draws none either) |
-| Collision | 3,720 walkable subtiles: one area of 3,563 plus five closed pockets. 72 boundary tiles, 28 with a line, 0 lines on open tiles |
-| Cels, duplicates, alignment | 0..1498, no overlapping rows, no stacked lines, each wall row on its code's template cel |
+| Drawn on level 170 | 33 floor cells (6 keys) |
+| Not drawn | every wall and lower-wall key (42 shared keys), fortress floors (style 1), mesa styles 16/17, cliffs |
+| Collision | 3,720 walkable subtiles; 72 boundary tiles, none with a line (no wall rows) |
+| Cels, duplicates | 0..1498, no overlapping rows, no stacked lines |
 | Layer | 98, shared with level 131 (3000,1000 40x52); no overlap with (3000,1300 47x23) |
 | Markers | 0 in PD2's DS1 (its objects have objects.txt `AutoMap` 0, the waypoint included), 0 in the installed copy |
-| Determinism | two builds give the same manifest byte for byte |
 
-Gaps against MXL (why there is new code): MXL adds rows for wall codes only, so floors come from `--borrow`. MXL has no
-key remap and no alignment, collision, layer or duplicate-line checks, and its map list reads Median's tree. `automap_rows.py --map` runs
-unchanged. One more change: `4 Town` reads dim in legacy (ink ratio 0.50), so MXL picks bright copies (cels 1176-1181)
-that need its `automap_art.py` sheets. The tool keeps MXL's template cels instead. Legacy walls are thinner than HD ones;
-no art files are shipped.
+What is left for walls: a per-level lookup (a plugin hook on `0x32bdf0` that answers level 170's rows) or a shipped DT1
+on a level type no stock level uses. Neither is a data-only change.
 
 ## Build
 
 ```
-py -3 tools/pd2_25d_automap.py build --mxl <mxl2012-d2r-71a8403> --dhc <ds1-hd-compiler worktree>
+py -3 tools/pd2_25d_automap.py build --mxl <mxl2012-d2r-71a8403>
   --ds1 <stage>/uberdiablolvl-1x-r2/data/global/tiles/pd2r25d/expansion/map/uberdiablolvl.ds1
   --source-ds1 <pd2-data>/s14-alliance/extract/pd2maps/data/global/tiles/expansion/map/UberDiabloLvl.ds1
-  --name pd2r25d/expansion/map/uberdiablolvl.ds1 --dt1 pd2r25d/act4/uberdiablolvl.dt1 --level 170 --borrow "4 Mesa"
+  --name pd2r25d/expansion/map/uberdiablolvl.ds1 --level 170 --borrow "4 Mesa"
   --excel files/data/global/excel --d2r <d2r-extract> --out <stage>/uberdiablolvl-automap
 ```
 
-Output and manifest: `pd2r-25d-stage/uberdiablolvl-automap`. `data/global/tiles/` holds the remapped DS1 and the new DT1,
-and `data/global/excel/automap.txt` equals files/data's. The D2R extract needed the automap art
-(`data/global/ui/automap`, `data/hd/global/ui/automap`, 49 files), read from the game's CASC. A later DS1 build (#2323's
-4x) must go through this tool again, or level 170 loses its rows.
-
-**Missing DT1 risk.** A slot without the overlay still has File 8 listed. Level 103 does not load it (mask 127), but
-the game check confirms that.
+Output and manifest: `pd2r-25d-stage/uberdiablolvl-automap`. Its `automap.txt` equals files/data's; there are no tile
+files. The D2R extract needed the automap art (`data/global/ui/automap`, `data/hd/global/ui/automap`, 49 files), read
+from the game's CASC. A later DS1 of level 170 (#2323's 4x) must go through this tool again.
 
 ## In-game proof (main routes it)
 
-1. Before the overlay (files/data only): enter the Pandemonium Fortress. It loads and its minimap is the stock picture.
-2. With the overlay: `cheat goto 170,15117,6557`. On arrival, nothing is revealed beyond the player's surroundings and
-   there is no Pandemonium picture. Walking reveals mesa floor cels and the gate walls (HD and legacy minimap, Tab).
-3. Leave by town portal and come back: the explored part is still there, nothing new is revealed, and the Throne of
-   Destruction's map does not show.
-4. Pandemonium Fortress spot check after visiting 170: its minimap is unchanged, with no extra wall lines on the picture.
+1. Install without any overlay: the game reaches the menu. Enter the Pandemonium Fortress: its minimap is the stock
+   picture, with no extra lines.
+2. Copy the 1x overlay (`uberdiablolvl-1x-r2`), then `cheat goto 170,15117,6557`. On arrival, nothing is revealed
+   beyond the player's surroundings and there is no Pandemonium picture. Walking over the mesa ledge reveals a few floor
+   cels (HD and legacy minimap, Tab). No wall lines are expected.
+3. Leave by town portal and come back: the explored part is still there, and the Throne of Destruction's map does not
+   show.
+4. Pandemonium Fortress spot check after visiting 170: its minimap is unchanged.
 
 ## Rollback
 
-Revert `automap.txt`, lvltypes row 26 File 8 and lvlprest 1095 `Dt1Mask`, then reinstall the 1x DS1.
+Revert `files/data/global/excel/automap.txt`.

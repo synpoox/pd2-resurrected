@@ -1,18 +1,16 @@
 """Automap (minimap) rows and checks for a staged PD2 fixed preset (#2325, 2.5D phase 2C).
 
-    py -3 tools/pd2_25d_automap.py build --mxl MXL --dhc DHC --ds1 INSTALLED_DS1 --source-ds1 PD2_DS1 --name REL
-        --dt1 REL --level ID --excel PD2R_EXCEL --d2r D2R_EXTRACT [--borrow "4 Mesa" ...] --out NEW_DIR
+    py -3 tools/pd2_25d_automap.py build --mxl MXL --ds1 INSTALLED_DS1 --source-ds1 PD2_DS1 --name REL --level ID
+        --excel PD2R_EXCEL --d2r D2R_EXTRACT [--borrow "4 Mesa" ...] --out NEW_DIR
 
-D2R matches automap.txt rows to its 36 built-in level types and looks every revealed tile up by its level's type, so a
-fixed level shares its type's rows with the stock levels of that type (level 170 with the Pandemonium Fortress). To get
-rows of its own, the level's tiles move to keys nobody else draws: every wall key, and every floor or lower-wall key a
---borrow type has a row for, gets a free main index (style) of the type's DT1s. --dt1 is the PD2R tile set that holds
-copies of those tiles under the new keys (tile data and collision unchanged); the level type lists it (lvltypes File N)
-and only this level's lvlprest Dt1Mask loads it. OUT/data holds the remapped DS1 and that DT1 (both local, never in Git).
-Rows: walls from MXL2012-D2R `tools/automap_rows.py`, run as it is on the remapped map; floors and lower walls are the
---borrow type's own rows for the same tile (MXL adds wall rows only), with the style moved. OUT/data/global/excel/
-automap.txt is the base table plus those rows: it is files/data's automap.txt. A D2R map of the type whose lookup
-changes fails the build. Then this checks, on the remapped DS1 and its DT1 flags:
+D2R matches automap.txt rows to its 36 built-in level types and looks every revealed tile up by its level's type, with no
+level check, so a fixed level shares its type's rows with the stock levels of that type (level 170 with the Pandemonium
+Fortress). A key a stock map of the type draws cannot get a row without drawing there too, and a new level type has no
+automap block (36 types). So rows go only on the level's own keys: MXL2012-D2R `tools/automap_rows.py`, run as it is,
+adds wall rows where no stock map draws the key; the other keys no stock map draws get the --borrow type's row for the
+same tile (MXL adds wall rows only). Nothing is remapped and no tile file is added (lvltypes lists only shipped DT1s).
+OUT/data/global/excel/automap.txt is the base table plus those rows: it is files/data's automap.txt. A D2R map of the
+type whose lookup changes fails the build. Then this checks, on the installed DS1 and its DT1 flags:
 
   cels        every cel of the level type's rows is 0..CEL_MAX (D2R's atlas; a higher one hangs the map save)
   duplicates  no two rows of one (type, code, style) overlap in sequence (the game takes the first: the other is dead);
@@ -37,7 +35,6 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
-from dataclasses import replace
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # the MXL checkout stays read-only
@@ -189,40 +186,19 @@ def check(tiles, rows: list, added: list, plan_type: dict, walk: set, blocked: s
     return rep
 
 
-# ---- the remap (plain data; same tests) -------------------------------------------------------------------------------
-STYLE = (20, 0x3F)      # a DS1 floor/wall dword: main index (style) at bits 20-25, sequence at 8-13, bit 31 hidden
+# ---- the rows (plain data; same tests) ---------------------------------------------------------------------------------
 WALL_CODES = ("wl", "wr", "wtlr", "wtll", "wtr", "wbl", "wbr", "wld", "wrd", "wle", "wre", "co")   # MXL automap_rows
 
 
-def pick_keys(tiles, borrow: list, stop: set) -> set:
-    """(code, style, seq) keys to move: wall keys whose every tile blocks a subtile (stop: tiles (x, y) that do; a wall
-    piece you walk through gets no line), and the other keys a borrow row covers."""
-    open_walls = {(c, st, sq) for x, y, c, st, sq in tiles if c in WALL_CODES and (x, y) not in stop}
+def free_keys(tiles, stock: set, borrow: list) -> set:
+    """(code, style, seq) keys of the level that no stock map of its type draws and a borrow row covers (not walls)."""
     return {(c, st, sq) for _x, _y, c, st, sq in tiles
-            if (c in WALL_CODES and (c, st, sq) not in open_walls) or (c not in WALL_CODES and lookup(borrow, c, st, sq))}
+            if c not in WALL_CODES and (c, st, sq) not in stock and lookup(borrow, c, st, sq)}
 
 
-def free_styles(used: set, styles) -> dict:
-    """{style: new main index}: the highest main indexes (0..63) no tile of the type's DT1s uses, in style order."""
-    free = [m for m in range(STYLE[1], -1, -1) if m not in used]
-    styles = sorted(set(styles))
-    if len(free) < len(styles):
-        raise AutomapError(f"only {len(free)} free main indexes for {len(styles)} styles")
-    return dict(zip(styles, free))
-
-
-def remap_dword(c: int, orient: int, keys: set, new: dict, codes) -> int:
-    st, sq = c >> STYLE[0] & STYLE[1], c >> 8 & 0x3F
-    code = codes[orient] if orient < len(codes) else None
-    if not c & 0xFF or (code, st, sq) not in keys:
-        return c
-    return c & ~(STYLE[1] << STYLE[0]) | new[st] << STYLE[0]
-
-
-def borrowed_rows(keys: set, new: dict, borrow: list, level: str) -> list:
-    """[(level, code, new style, seq, [cels])]: the borrow type's row for each moved floor or lower-wall key."""
-    return [(level, c, new[st], sq, lookup(borrow, c, st, sq)) for c, st, sq in sorted(keys)
-            if c not in WALL_CODES and lookup(borrow, c, st, sq)]
+def borrowed_rows(keys: set, borrow: list, level: str) -> list:
+    """[(level, code, style, seq, [cels])]: the borrow type's row for each of these keys."""
+    return [(level, c, st, sq, lookup(borrow, c, st, sq)) for c, st, sq in sorted(keys)]
 
 
 def stock_changes(base: list, built: list, stock_keys) -> list:
@@ -319,28 +295,14 @@ def _walk(src) -> tuple:
     return walk, blocked
 
 
-def _new_dt1(dt1, picked: list) -> bytes:
-    """A DT1 of these ds1-hd-compiler tiles (main already moved), laid out gap-free."""
-    out, cur = [], dt1.HEADER_SIZE + dt1.TILE_SIZE * len(picked)
-    for i, t in enumerate(picked):
-        off, blocks = len(t.blocks) * dt1.BLOCK_SIZE, []
-        for b in t.blocks:
-            blocks.append(replace(b, data_offset=off))
-            off += len(b.data)
-        out.append(replace(t, record_index=i, block_headers_offset=cur, block_data_length=off, blocks=tuple(blocks)))
-        cur += off
-    return dt1.encode(dt1.Dt1("", bytes(260), dt1.HEADER_SIZE, tuple(out)))
-
-
 def _rev(repo) -> str:
     r = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True)
     return r.stdout.strip() or "unknown"
 
 
 def build(a) -> dict:
-    mxl, dhc = need(Path(a.mxl), "--mxl"), need(Path(a.dhc), "--dhc")
+    mxl = need(Path(a.mxl), "--mxl")
     need(mxl / "tools" / "automap_rows.py", "--mxl (an MXL2012-D2R checkout)")
-    need(dhc / "compiler" / "legacy" / "dt1.py", "--dhc (a ds1-hd-compiler checkout)")
     d2r = Path(a.d2r).resolve()
     base = need(Path(a.base) if a.base else d2r / "data/global/excel/automap.txt", "the base automap.txt")
     need(d2r / "data/global/ui/automap/maximap.dc6", "D2R's automap art in --d2r (global/ui/automap, hd/global/ui/automap)")
@@ -348,33 +310,18 @@ def build(a) -> dict:
     out = Path(a.out)
     if out.exists() and any(out.iterdir()):
         raise AutomapError(f"--out {out} is not empty; a clean build needs a new folder")
-    name, dt1_rel = a.name.replace("\\", "/").lower(), a.dt1.replace("\\", "/").lower()
+    name = a.name.replace("\\", "/").lower()
     key = name[:-len(".ds1")] if name.endswith(".ds1") else name
-    sys.path.insert(0, str(dhc))
-    from compiler.legacy import ds1 as dhc_ds1, dt1 as dhc_dt1
     base_rows = read_rows(base.read_bytes().decode("utf-8", errors="replace"))
     borrow = [r for b in a.borrow for r in base_rows.get(b, [])]
     with tempfile.TemporaryDirectory(prefix="pd2_25d_am_") as tmp:
-        _stage(Path(tmp) / "a", excel, d2r, {key + ".ds1": ds1.read_bytes()})
+        _stage(Path(tmp), excel, d2r, {key + ".ds1": ds1.read_bytes()})
         src, ar = _open(mxl, key)
         lt = ar.level_type_name(src.levels[0]["level_type"])
-        if dt1_rel not in [r.lower() for r, _p in src.files]:
-            raise AutomapError(f"--dt1 {dt1_rel} is not a tile set the level loads (lvltypes File N, lvlprest Dt1Mask)")
+        import automap_rows as amr
+        stock = set().union(*[amr._d2r_map_keys(k) for k, lts in amr.d2r_maps().items() if lt in lts])
         tiles = _tiles(src, ar)
-        _w, stop = _walk(src)
-        keys = pick_keys(tiles, borrow, {(x // 5, y // 5) for x, y in stop})
-        lib = {r: dhc_dt1.decode(Path(p).read_bytes(), r) for r, p in src.files if p is not None and r != dt1_rel}
-        new = free_styles({t.main for d in lib.values() for t in d.tiles}, [k[1] for k in keys])
-        picked = []
-        for code, st, sq in sorted(keys):
-            o = ar.CODES.index(code)
-            picked += [replace(t, main=new[st]) for t in lib[src.lib.file_of[(o, st, sq)]].tiles if t.key == (o, st, sq)]
-        ir = dhc_ds1.decode(ds1.read_bytes())
-        ir.floors = [[remap_dword(c, 0, keys, new, ar.CODES) for c in f] for f in ir.floors]
-        for w in ir.walls:
-            w.tiles = [remap_dword(c, o & 0xFF, keys, new, ar.CODES) for c, o in zip(w.tiles, w.orientations)]
-        moved = {key + ".ds1": dhc_ds1.encode(ir), dt1_rel: _new_dt1(dhc_dt1, picked)}
-        _stage(Path(tmp) / "b", excel, d2r, moved)
+        keys = free_keys(tiles, stock, borrow)
         am = out / "data/global/excel/automap.txt"
         r = subprocess.run([sys.executable, str(mxl / "tools/automap_rows.py"), str(am), "--plan",
                             str(out / "automap_plan.json"), "--map", key, "--base", str(base), "--d2r", str(d2r)],
@@ -386,35 +333,23 @@ def build(a) -> dict:
         tpl = plan["types"].get(lt, {}).get("template", {})
         # shortcut: MXL's bright cels (a dim type's walls) need its automap_art sheets; the template cels need no art
         added = [(r[0], r[1], r[2], r[3], tpl.get(r[1], r[4])) for r in plan["rows"]]
-        lent = borrowed_rows(keys, new, borrow, lt)
+        lent = borrowed_rows(keys, borrow, lt)
         am.write_bytes(append_rows(base.read_bytes().decode("utf-8"), [(lt_, c, st, sq, [cel]) for lt_, c, st, sq, cel
                                                                        in added] + lent).encode("utf-8"))
-        src, ar = _open(mxl, key)
-        tiles2 = _tiles(src, ar)
-        if sorted((x, y, c, new[st] if (c, st, sq) in keys else st, sq) for x, y, c, st, sq in tiles) != sorted(tiles2):
-            raise AutomapError("the remapped DS1 does not hold the same tiles under the new keys")
         walk, blocked = _walk(src)
         old, _ = _open(mxl, key, src_ds1)
         markers = {"source": len(ar.object_cells(old)), "installed_cels": [c for _x, _y, c in ar.object_cells(src)]}
         markers["installed"] = len(markers["installed_cels"])
-        import automap_rows as amr
-        stock = set().union(*[amr._d2r_map_keys(k) for k, lts in amr.d2r_maps().items() if lt in lts])
-    for rel, data in moved.items():
-        p = out / "data/global/tiles" / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(data)
     rows = read_rows(am.read_text("utf-8", errors="replace")).get(lt, [])
-    rep = check(tiles2, rows, added, plan["types"].get(lt, {}), walk, blocked, table(excel / "levels.txt"), a.level,
+    rep = check(tiles, rows, added, plan["types"].get(lt, {}), walk, blocked, table(excel / "levels.txt"), a.level,
                 markers)
     rep["problems"] += ["stock key changes: " + p for p in stock_changes(base_rows.get(lt, []), rows, stock)]
-    rep["problems"] += ["moved key without a row: %s %d %d" % (c, new[st], sq) for c, st, sq in sorted(keys)
-                        if not lookup(rows, c, new[st], sq)]
-    rep.update(level=a.level, level_type=lt, name=name, dt1=dt1_rel, styles_moved=new, keys_moved=len(keys),
-               tiles_in_dt1=len(picked), rows_borrowed=len(lent), stock_keys_checked=len(stock))
-    manifest = {"schema": "pd2r.25d-automap/2", "report": rep, "borrow": a.borrow,
+    rep.update(level=a.level, level_type=lt, name=name, own_keys_with_rows=len(keys), rows_borrowed=len(lent),
+               stock_keys_checked=len(stock), shared_keys=len({(c, st, sq) for _x, _y, c, st, sq in tiles} & stock))
+    manifest = {"schema": "pd2r.25d-automap/3", "report": rep, "borrow": a.borrow,
                 "inputs": {"ds1": sha(ds1), "source_ds1": sha(src_ds1), "base_automap": sha(base),
                            **{f: sha(excel / (f + ".txt")) for f in ("levels", "lvlprest", "lvltypes")}},
-                "tools": {"mxl": _rev(mxl), "ds1_hd_compiler": _rev(dhc)},
+                "tools": {"mxl": _rev(mxl)},
                 "outputs": {p.relative_to(out).as_posix(): sha(p) for p in sorted(out.rglob("*")) if p.is_file()}}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return rep
@@ -424,7 +359,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
-    for k in ("mxl", "dhc", "ds1", "source_ds1", "name", "dt1", "excel", "d2r", "out"):
+    for k in ("mxl", "ds1", "source_ds1", "name", "excel", "d2r", "out"):
         b.add_argument("--" + k.replace("_", "-"), required=True)
     b.add_argument("--level", type=int, required=True)
     b.add_argument("--borrow", action="append", default=[], help="an automap LevelName whose floor rows to reuse")

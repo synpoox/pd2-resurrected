@@ -3286,26 +3286,9 @@ Expansion
 5 Lava	wl	40	1	1	chariot1 40 1	1489		-1		-1		-1
 5 Lava	wl	40	3	3	chariot2 40 3	1490		-1		-1		-1
 5 Lava	wl	40	5	5	chariot2 40 5	1491		-1		-1		-1
-4 Town	wbl	63	1	1	pd2r25d wbl	22		-1		-1		-1
-4 Town	wbr	63	0	0	pd2r25d wbr	25		-1		-1		-1
-4 Town	wl	63	1	1	pd2r25d wl	21		-1		-1		-1
-4 Town	wl	63	8	8	pd2r25d wl	21		-1		-1		-1
-4 Town	wl	63	10	10	pd2r25d wl	21		-1		-1		-1
-4 Town	wl	63	12	12	pd2r25d wl	21		-1		-1		-1
-4 Town	wl	63	13	13	pd2r25d wl	21		-1		-1		-1
-4 Town	wr	63	0	0	pd2r25d wr	20		-1		-1		-1
-4 Town	wr	63	3	3	pd2r25d wr	20		-1		-1		-1
-4 Town	wr	63	4	4	pd2r25d wr	20		-1		-1		-1
-4 Town	wr	63	5	5	pd2r25d wr	20		-1		-1		-1
-4 Town	wtlr	63	1	1	pd2r25d wtlr	24		-1		-1		-1
-4 Town	wtr	63	1	1	pd2r25d wtr	23		-1		-1		-1
-4 Town	fl	62	0	0	pd2r25d fl	460		-1		-1		-1
-4 Town	fl	62	1	1	pd2r25d fl	461		-1		-1		-1
-4 Town	fl	62	2	2	pd2r25d fl	462		-1		-1		-1
-4 Town	fl	62	4	4	pd2r25d fl	464		-1		-1		-1
-4 Town	fl	62	5	5	pd2r25d fl	465		-1		-1		-1
-4 Town	fl	62	6	6	pd2r25d fl	466		-1		-1		-1
-4 Town	fl	62	7	7	pd2r25d fl	467		-1		-1		-1
-4 Town	fl	62	9	9	pd2r25d fl	468		-1		-1		-1
-4 Town	fl	61	19	19	pd2r25d fl	1100		-1		-1		-1
-4 Town	fl	61	20	20	pd2r25d fl	1101		-1		-1		-1
+4 Town	fl	11	1	1	pd2r25d fl	461		-1		-1		-1
+4 Town	fl	11	5	5	pd2r25d fl	465		-1		-1		-1
+4 Town	fl	11	7	7	pd2r25d fl	467		-1		-1		-1
+4 Town	fl	11	9	9	pd2r25d fl	468		-1		-1		-1
+4 Town	fl	15	19	19	pd2r25d fl	1100		-1		-1		-1
+4 Town	fl	15	20	20	pd2r25d fl	1101		-1		-1		-1
