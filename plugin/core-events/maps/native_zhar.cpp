@@ -308,10 +308,13 @@ auto OperateZhar(ObjectOperate* args) noexcept -> int32_t {
 	if (game == nullptr || player == nullptr || object == nullptr) {
 		return 0;
 	}
+	const int32_t row = At<int32_t>(object, UnitClassId);
+	if (row != Tome && row != BluePortal && row != RedPortal) {
+		return 0;  // D2R's own operate 64 user (objects `Ancient Statue 2`) keeps the empty slot's nothing
+	}
 	if (native_unique::OpenMap(game) != native_unique::Map::Zhar) {
 		return Refuse(player);
 	}
-	const int32_t row = At<int32_t>(object, UnitClassId);
 	if (row == Tome) {
 		return ReadTome(game, player, object);
 	}

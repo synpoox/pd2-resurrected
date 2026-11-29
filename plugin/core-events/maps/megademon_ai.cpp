@@ -114,15 +114,9 @@ auto Cast(const Tick& t, int slot, Unit* target, int32_t x = 0, int32_t y = 0, b
 	using namespace d2r::rva;
 	const int32_t skill = At<int16_t>(t.rec, MonSkills + 2 * (slot - 1));
 	const int32_t mode = At<uint8_t>(t.rec, MonSkillModes + slot - 1);
-	const int32_t ok = d2r::Engine<int32_t (*)(Game*, Unit*, uint8_t, int32_t, Unit*, int32_t, int32_t, uint8_t) noexcept>(
+	d2r::Engine<int32_t (*)(Game*, Unit*, uint8_t, int32_t, Unit*, int32_t, int32_t, uint8_t) noexcept>(
 		d2r::sig::AiUseSkill)(t.game, t.unit, static_cast<uint8_t>(mode), skill, target, x, y, 0);
-	const int32_t classId = At<int32_t>(t.unit, UnitClassId);
-	if (summon) {
-		plog::Info("map boss ai: class %d casts skill %d (Skill%d) -> %d (%u so far)", classId, skill, slot, ok,
-		           ++g_summons);
-	} else if (plog::Sample(g_bossCasts)) {
-		plog::Info("map boss ai: class %d casts Skill%d -> %d (%u so far)", classId, slot, ok, g_bossCasts.load());
-	}
+	++(summon ? g_summons : g_bossCasts);  // counters only (the status command): no per-cast log line
 }
 // PD2 0x103a1910
 auto Delay(const Tick& t, int32_t frames) noexcept -> void {
