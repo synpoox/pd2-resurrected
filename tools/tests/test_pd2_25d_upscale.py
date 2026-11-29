@@ -145,6 +145,24 @@ class CacheTests(unittest.TestCase):
         self.assertEqual(self.run_once("c"), cold)
         self.assertEqual(self.calls, 2)
 
+    def test_shared_tiles_make_no_new_esrgan_call(self):
+        sent = []
+
+        def exe(rgbs, _model, _esrgan):
+            sent.append(len(rgbs))
+            return [up4(r) for r in rgbs]
+        run = U.tile_cache(self.root / "cache", {"pins": {}}, exe)
+        a, b, c = (np.full((5, 7, 3), v, np.uint8) for v in (10, 20, 30))
+        first = run([a, b], "m", None)
+        second = run([b, c, a], "m", None)          # a second atlas: two tiles shared, one new
+        self.assertEqual(sent, [2, 1])
+        self.assertTrue(np.array_equal(second[0], first[1]) and np.array_equal(second[2], first[0]))
+        run([a, b, c], "m", None)
+        self.assertEqual(sent, [2, 1])
+        self.assertEqual(run.stats, {"tiles": 8, "drawn": 3})
+        U.tile_cache(self.root / "cache", {"pins": {"x": "y"}}, exe)([a], "m", None)   # other pins: drawn again
+        self.assertEqual(sent, [2, 1, 1])
+
     def test_a_used_out_folder_is_refused(self):
         self.run_once("a")
         with self.assertRaisesRegex(SystemExit, "not empty"):
