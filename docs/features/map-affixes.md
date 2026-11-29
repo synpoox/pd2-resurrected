@@ -15,7 +15,7 @@ PD2's absorb properties point at another element's stat (fire at cold, and so on
 
 ## Unique maps
 
-The eight PD2 unique maps are the `uniqueitems` rows named `Zhar the Mad Map` to `Na-Krul's Abyss Map`, with PD2's level, rarity and mods, on the items `m33`-`m40`. Warlord of Blood, Djinn's Domain and Na-Krul's Abyss sit on reserved level types (#2370) and stay disabled, as their base items do.
+The eight PD2 unique maps are the `uniqueitems` rows named `Zhar the Mad Map` to `Na-Krul's Abyss Map`, with PD2's level, rarity and mods, on the items `m33`-`m40`. Warlord of Blood, Djinn's Domain and Na-Krul's Abyss are on PD2's own level types, which ship since #2370.
 
 ## Neutral rows
 

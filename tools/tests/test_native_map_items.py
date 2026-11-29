@@ -48,7 +48,7 @@ MAPS = {
     "m39": ("t5m", "215"),
     "m40": ("t5m", "218"),
 }
-RESERVED = {192, 196, 202, 203, 206, 207, 209, 211, 215, 216, 217, 218, 219, 221, 222, 223}  # PD2-only level types (C3, #2370)
+RESERVED: set[int] = set()  # none since #2370 (the 16 levels on PD2-only level types open)
 
 PD2 = Path(__file__).resolve().parents[2] / "pd2-data" / "data" / "global" / "excel"
 

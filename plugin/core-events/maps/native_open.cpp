@@ -21,10 +21,12 @@
 #include "native_stats.h"
 #include "part_registry.h"
 
+#include "level_types_v1.h"
 #include "log.h"
 #include "property_ids.h"
 
 #include <D2RLPlugin/mutations.h>
+#include <D2RLPlugin/plugin_communication.h>
 
 #include <atomic>
 #include <cstdio>
@@ -58,7 +60,7 @@ std::atomic<uint32_t> g_checks {0}, g_opened {0}, g_failed {0}, g_kept {0};
 std::atomic<uint32_t> g_refused[8] {};  // by Refusal
 constexpr const char* RefusalText[] = {"", "no map level", "not Hell", "character level under 80",
                                        "Rite of Passage not done in Hell", "not in Harrogath",
-                                       "a map or uber area is already open in this game", "its DS1 is not installed"};
+                                       "a map or uber area is already open in this game", "its DS1 or level type is not installed"};
 
 // Each map level's lvlprest DS1 names (read once at install) and whether they are on disk: 0 not looked yet, 1 yes, 2 no.
 // Every map DS1 is a mod path (pd2r25d/...), never in D2R's storage, so the mod folder is the whole answer. Looked up
@@ -66,6 +68,24 @@ constexpr const char* RefusalText[] = {"", "no map level", "not Hell", "characte
 std::vector<std::string> g_ds1Files[native_open::TierLevels];
 std::atomic<uint8_t> g_ds1State[native_open::TierLevels] {};
 std::vector<std::wstring> g_tileRoots;  // <mod folder>\<mod>.mpq\data\global\tiles\ and <mod folder>\data\global\tiles\
+
+// core-ui's automap hook answers lvltypes 36+ (pd2r.level-types.v1). Leased lazily: core-ui may load after core-events;
+// a miss is retried on the next check.
+const D2RL::PluginContext* g_context = nullptr;
+D2RL::PluginCommunication::ServiceLease<pd2r::LevelTypesServiceV1> g_typesLease;
+
+auto LevelTypesReady() noexcept -> bool {
+	if (!g_typesLease && g_context != nullptr) {
+		const D2RL::PluginCommunicationService* communication = nullptr;
+		if (g_context->QueryService(&communication) != D2RL::ServiceQueryResult::Success ||
+		    !D2RL::HasPluginCommunicationServiceField(communication, D2RL::PluginCommunicationServiceRequiredSize)) {
+			return false;
+		}
+		D2RL::PluginCommunication::Acquire(g_context, communication, pd2r::LevelTypesProvider, pd2r::LevelTypesName,
+		                                   pd2r::LevelTypesVersion, sizeof(pd2r::LevelTypesServiceV1), &g_typesLease);
+	}
+	return g_typesLease.Get() != nullptr;
+}
 
 auto Ds1Installed(int32_t level) noexcept -> bool {
 	const int32_t i = level - native_open::FirstTierLevel;
@@ -157,7 +177,7 @@ auto RefusalFor(Game* game, Unit* player, int32_t level) noexcept -> Refusal {
 		.riteDone = RiteDone(player),
 		.where = PlayerLevelId(player),
 		.openings = CounterValue(game, OpenKey),
-		.ds1Installed = Ds1Installed(level),
+		.ds1Installed = native_open::LevelBuilt(level),
 	});
 }
 
@@ -250,6 +270,7 @@ void InstallNativeOpenPart(const D2RL::PluginContext* context, char* report, siz
 	if (native_map::NativeMapsOff(context, report, size)) {
 		return;
 	}
+	g_context = context;
 	using sigscan::State;
 	if (d2r::sig::ItemSpellCheck.state != State::Ok || d2r::sig::ItemSpellUse.state != State::Ok ||
 	    d2r::sig::OpenRedPortal.state != State::Ok || d2r::sig::GameCounter.state != State::Ok) {
@@ -303,5 +324,5 @@ auto NativeMapTier(int32_t level) noexcept -> int32_t {
 }  // namespace native_map
 
 auto native_open::LevelBuilt(int32_t level) noexcept -> bool {
-	return Ds1Installed(level);
+	return Ds1Installed(level) && (!native_open::OnMapType(level) || LevelTypesReady());
 }

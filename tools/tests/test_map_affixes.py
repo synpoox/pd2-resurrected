@@ -97,8 +97,7 @@ class MapAffixes(unittest.TestCase):
         uniques = {r["index"]: r for r in data_tables.rows("uniqueitems")}
         for n, name in enumerate(names):
             r = uniques[name]
-            reserved = name in ("Warlord of Blood Map", "Djinns Domain Map", "Na-Krul's Abyss Map")  # reserved level types (#2370)
-            self.assertEqual((r["code"], r["spawnable"], r["disabled"]), (f"m{33 + n}", "0", "1") if reserved else (f"m{33 + n}", "1", ""), name)
+            self.assertEqual((r["code"], r["spawnable"], r["disabled"]), (f"m{33 + n}", "1", ""), name)
             used = [r[f"prop{k}"] for k in range(1, 13) if r[f"prop{k}"]]
             self.assertGreaterEqual(len(used), 9, name)
             self.assertLessEqual(set(used), set(props), name)

@@ -4,7 +4,7 @@ import unittest
 import data_tables
 
 TIERS = {"t1m": "Map Tier 1", "t2m": "Map Tier 2", "t3m": "Map Tier 3"}
-RESERVED = ("m34", "m39", "m40")  # reserved level types (#2370)
+RESERVED = ()  # none since #2370: every map level has its PD2 level type
 DROPS = ("T1 Map Drop", "T2 Map Drop", "T3 Map Drop")
 
 
@@ -76,7 +76,7 @@ class MapDrops(unittest.TestCase):
         levels = {r["Id"]: r for r in data_tables.rows("levels")}
         reserved = {r["code"] for r in data_tables.rows("misc")
                     if r["pSpell"] == "16" and (r["code"] in RESERVED or levels.get(r["len"], {}).get("LevelType", "0") == "0")}
-        assert {"m10", "m16", "m19", "m25"} <= reserved
+        assert not reserved, sorted(reserved)  # #2370 gave the last 16 reserved levels their PD2 level types
         named = {(n, self.tc[n][f"Item{i}"]) for n in self.tc for i in range(1, 11) if self.tc[n][f"Item{i}"] in reserved}
         assert not named, sorted(named)
 
