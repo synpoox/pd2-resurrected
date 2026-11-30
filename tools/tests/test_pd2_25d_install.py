@@ -194,6 +194,31 @@ class MergeTests(unittest.TestCase):
             self.assertEqual(I.jobs(), 14)
 
 
+class ReferenceTests(unittest.TestCase):
+    def test_a_populated_base_may_hold_every_rebuilt_maps_older_entries(self):
+        import struct
+        from unittest import mock
+
+        def table(*entries):   # model_lod_desc.bin with entries of no LODs: {key: bounds byte}
+            return struct.pack("<6i", len(entries), 20, 0, 0, 0, 0) + b"".join(
+                struct.pack("<I", k) + bytes([b]) * 28 + struct.pack("<3I", 0, 0, 32) for k, b in entries)
+        base = table((1, 0), (2, 0), (9, 0))      # stock 9; maps A (model 1) and B (model 2) from an older build
+        merged = table((1, 1), (2, 1), (9, 0))
+        self.assertEqual(I.S.lost_entries(base, merged, {1}), ["00000002"])   # A's own keys alone: B's flags
+        self.assertEqual(I.S.lost_entries(base, merged, {1, 2}), [])
+        self.assertEqual(I.S.lost_entries(base, table((1, 1), (2, 1), (9, 1)), {1, 2}), ["00000009"])
+        with tempfile.TemporaryDirectory() as tmp:
+            out, mxl = Path(tmp) / "out", Path(tmp) / "mxl"
+            put(mxl, {"tools/model_lod_desc.py": b"def fnv(p):\n    return len(p)\n"})
+            for n, model in (("a", "data/x.model"), ("b", "data/yy.model")):
+                put(out, {f"hd/env/preset/pd2r25d/{n}.json": b'{"entities": [{"components": [{"filename": "%s"}]}]}' % model.encode()})
+            maps = [{"name": "pd2r25d/a.ds1"}, {"name": "pd2r25d/b.ds1"}]
+            got = {"models": 1, "textures": 0, "problems": []}
+            with mock.patch.object(I.S, "audit", return_value=got) as audit:
+                I.check_references(out, Path(tmp), Path(tmp) / "base.bin", mxl, maps)
+            self.assertEqual([c.args[5] for c in audit.call_args_list], [{12, 13}, {12, 13}])   # both maps' keys, each audit
+
+
 class PruneTests(unittest.TestCase):
     def test_keeps_every_finished_entry_drops_old_tmp_and_del(self):
         import os

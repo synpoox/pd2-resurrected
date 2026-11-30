@@ -170,15 +170,21 @@ def models_of(entity: dict) -> list:
     return out
 
 
-def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path) -> dict:
+def scene_models(scene: Path) -> list:
+    """The data/... .model paths a scene's entities draw."""
+    doc = json.loads(scene.read_text("utf-8-sig"))
+    return sorted({m if m.startswith("data/") else "data/" + m for e in doc.get("entities", ()) for m in models_of(e)})
+
+
+def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path, replaced=()) -> dict:
     """Every model the scene draws has its LOD files, textures and a model_lod_desc entry with sane bounds; the base
-    table's entries all survive the merge."""
+    table's entries all survive the merge, but for this scene's models and the `replaced` keys (the other maps built
+    with it, whose older entries a populated base still holds, #2463)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     from model_lod_desc import fnv  # the table's key: FNV-1a of the lower-cased game path
-    doc = json.loads(scene.read_text("utf-8-sig"))
     lod = (out_data / LOD_DESC).read_bytes()
     entries = lod_entries(lod)
-    models = sorted({m if m.startswith("data/") else "data/" + m for e in doc.get("entities", ()) for m in models_of(e)})
+    models = scene_models(scene)
     problems, textures = [], set()
     for m in models:
         rel = m[len("data/"):]
@@ -200,7 +206,7 @@ def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path) -> 
         if not (out_data / t_rel).exists() and not (d2r / "data" / t_rel).exists():
             problems.append(f"missing texture: {t}")
     base = Path(lod_base).read_bytes()
-    lost = lost_entries(base, lod, {fnv(m) for m in models})
+    lost = lost_entries(base, lod, {fnv(m) for m in models} | set(replaced))
     problems += [f"model_lod_desc entry of the base changed or dropped: {k}" for k in lost]
     return {"models": len(models), "textures": len(textures), "lod_entries": len(entries),
             "base_entries_kept": len(lod_entries(base)) - len(lost),

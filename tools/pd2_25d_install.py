@@ -363,10 +363,12 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
     k1 = map_key(m, data, d2r_sha, env)
     hits = []
     s1 = cached_step(store, k1, w / "s1", lambda o: run(stage, "build", *common, "--out", o / "1x", "--export", o / "export"), hits)
-    run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan, "--export", s1 / "export",
-        "--cache", cache / "esrgan", "--out", w / "4x")   # its own tile cache: a hit only reads
-    k4 = step_key(step="stage 4x", stage1=k1, out1=tree_sha(s1 / "1x"), atlas=tree_sha(w / "4x"))
-    s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", w / "4x", "--out", o), hits)
+    ku = step_key(step="upscale", export=tree_sha(s1 / "export"), code=code_of("pd2_25d_upscale.py"), mxl=MXL_REV,
+                  esrgan=U.PINS, env=env)   # a hit skips the upscale's GPU lock, which a tile-cache hit still takes
+    up = cached_step(store, ku, w / "4x", lambda o: run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan,
+                     "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o), hits)
+    k4 = step_key(step="stage 4x", stage1=k1, out1=tree_sha(s1 / "1x"), atlas=tree_sha(up))
+    s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", up, "--out", o), hits)
 
     def lit(o):
         run(light, "light", "--mxl", mxl, "--stage", s4, "--ds1", ds1, "--levels", data / "global/excel/levels.txt",
@@ -403,9 +405,12 @@ def check_references(out_data: Path, d2r: Path, lod_base: Path, mxl: Path, MAPS:
     """Every path a map's preset, its .model files and model_lod_desc.bin name exists in the build output (or in D2R's
     own files), and the base table's entries are unchanged."""
     problems, models, textures = [], 0, 0
-    for m in MAPS:
-        scene = out_data / "hd/env/preset" / (m["name"][:-len(".ds1")] + ".json")
-        r = S.audit(out_data, d2r, scene, lod_base, mxl)
+    scenes = [out_data / "hd/env/preset" / (m["name"][:-len(".ds1")] + ".json") for m in MAPS]
+    sys.path.insert(0, str(Path(mxl) / "tools"))
+    from model_lod_desc import fnv
+    rebuilt = {fnv(p) for s in scenes for p in S.scene_models(s)}   # a populated base holds their older entries
+    for m, scene in zip(MAPS, scenes):
+        r = S.audit(out_data, d2r, scene, lod_base, mxl, rebuilt)
         models += r["models"]
         textures += r["textures"]
         problems += [f"{m['name']}: {x}" for x in r["problems"]]
