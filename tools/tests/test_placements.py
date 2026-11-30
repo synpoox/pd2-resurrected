@@ -105,8 +105,8 @@ class PlacementsTests(unittest.TestCase):
 
 
     def test_no_consumer_hard_codes_a_bound_level_id(self):
-        """A bound level number (133-136, 145-151) in code that is not a placements lookup fails."""
-        bound = {133, 134, 135, 136, 145, 146, 147, 148, 149, 150, 151}
+        """A bound level number (133-136, 145-151, the native uber levels 170, 220, 224-228) in code that is not a placements lookup fails."""
+        bound = {133, 134, 135, 136, 145, 146, 147, 148, 149, 150, 151, 170, 220, 224, 225, 226, 227, 228}
         # Lines naming these numbers for another reason: table data keyed by other ids, comments, stat/skill/AI rows.
         allowed = {("map_bosses.cpp", "{159, PlaceholderA"), ("map_events.cpp", "{144, 200}"), ("map_stats.cpp", "{460, Route"),
                    ("map_stats.cpp", "{177, {178}}"), ("map_stats.cpp", "{179, {180}}"), ("map_stats.cpp", "MapState = 244"),
@@ -114,7 +114,7 @@ class PlacementsTests(unittest.TestCase):
                    ("prime_minions.cpp", "AiRows"), ("prime_minions.cpp", "AI rows"), ("uber_entry.cpp", "StatUberTier"),
                    ("uber_entry.cpp", "133, 134, 135, 136, 137, 176"),
                    ("lucion_ai.cpp", "StateInvis = 146"), ("map_events.cpp", "GheedMonster = 147"), ("gheed_store.cpp", "GheedClass = 147"),
-                   ("uber_entry.cpp", "14,  151, 158"), ("uber_scaling.cpp", "AllSkills = 127"),
+                   ("uber_entry.cpp", "14,  151, 158"), ("uber_entry.cpp", "no level 170 DS1 installed"), ("uber_scaling.cpp", "AllSkills = 127"),
                    ("megademon_ai.cpp", "StateArmageddon = 145"), ("native_unique.cpp", "BossesC, std::size(BossesC), 150")}
         bad = []
         for f in (PLUGIN / "core-events").rglob("*.cpp"):
