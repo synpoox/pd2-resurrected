@@ -222,14 +222,16 @@ class MergeTests(unittest.TestCase):
             for stem in ("hole", "dclone"):
                 src = tmp / stem
                 for rel, body in ((f"{T}_alb.texture", stem), (f"{T}-b0_alb.texture", stem),
-                                  ("hd/env/texture/pd2r25d/wallsprite/flat_nrm.texture", "same"),
+                                  ("hd/env/texture/pd2r25d/wallsprite/flat_nrm.texture", "same"), (P[len("data/"):], stem),
                                   (f"hd/env/preset/pd2r25d/{stem}.json", json.dumps({"model": P}))):
                     (src / "data" / rel).parent.mkdir(parents=True, exist_ok=True)
                     (src / "data" / rel).write_text(body, "utf-8")
                 (src / I.S.LOD_ADD).write_text(json.dumps([[[P, "donor", []]], None]), "utf-8")
                 maps[stem] = src
-            laid, dest = {}, tmp / "all"
-            adds = {s: I.lay_map(src, dest, s, None, laid) for s, src in maps.items()}
+            laid, dest, models = {}, tmp / "all", []
+            adds = {s: I.lay_map(src, dest, s, models, laid) for s, src in maps.items()}
+            self.assertEqual([(o.relative_to(dest).as_posix(), s) for _f, o, s in models],   # own_model's, in workers
+                             [(P[len("data/"):].replace("a4/", f"a4-{s}/"), s) for s in maps])
             for s in maps:
                 self.assertEqual((dest / f"{T}-{s}_alb.texture").read_text("utf-8"), s)
                 self.assertEqual((dest / f"{T}-b0-{s}_alb.texture").read_text("utf-8"), s)
@@ -244,7 +246,7 @@ class MergeTests(unittest.TestCase):
             (pit / "data/hd/env/texture/pd2r25d/wallsprite/flat_nrm.texture").write_text("other", "utf-8")
             (pit / I.S.LOD_ADD).write_text("[[], null]", "utf-8")
             with self.assertRaises(I.InstallError):   # two maps, two files, one path
-                I.lay_map(pit, dest, "pit", None, laid)
+                I.lay_map(pit, dest, "pit", [], laid)
 
     def test_a_wall_model_names_its_own_maps_atlas_and_a_stale_name_fails(self):
         import types
@@ -293,9 +295,32 @@ class ReferenceTests(unittest.TestCase):
                 put(out, {f"hd/env/preset/pd2r25d/{n}.json": b'{"entities": [{"components": [{"filename": "%s"}]}]}' % model.encode()})
             maps = [{"name": "pd2r25d/a.ds1"}, {"name": "pd2r25d/b.ds1"}]
             got = {"models": 1, "textures": 0, "problems": []}
+            put(Path(tmp), {"base.bin": table((12, 0), (13, 0), (9, 0))})   # fnv is len: both maps' older entries, stock 9
+            put(out, {I.S.LOD_DESC: table((12, 1), (13, 1), (9, 0))})
             with mock.patch.object(I.S, "audit", return_value=got) as audit,                     mock.patch.object(I, "ProcessPoolExecutor", I.ThreadPoolExecutor):   # a mock does not pickle
                 I.check_references(out, Path(tmp), Path(tmp) / "base.bin", mxl, maps)
-            self.assertEqual([c.args[5] for c in audit.call_args_list], [{12, 13}, {12, 13}])   # both maps' keys, each audit
+                self.assertEqual([c.args[5] for c in audit.call_args_list], [{12, 13}, {12, 13}])   # both maps' keys, each audit
+                put(out, {I.S.LOD_DESC: table((12, 1), (13, 1), (9, 1))})
+                with self.assertRaisesRegex(I.InstallError, "00000009"):   # the base check runs once, in install (#2500)
+                    I.check_references(out, Path(tmp), Path(tmp) / "base.bin", mxl, maps)
+
+
+class KeptShaTests(unittest.TestCase):
+    def test_a_finished_entry_keeps_its_tree_sha_and_a_work_folder_is_hashed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            entry, work = Path(tmp) / "key", Path(tmp) / "work"
+            for root in (entry / "out", work / "s1"):
+                put(root, {"1x/a.bin": b"a", "export/b.bin": b"b"})
+            (entry / ".done").write_text("key", "utf-8")
+            want = I.tree_sha(entry / "out" / "1x")
+            self.assertEqual(I.kept_sha(entry / "out", "1x"), want)
+            self.assertEqual((entry / ".sha-1x").read_text("utf-8"), want)
+            (entry / "out/1x/a.bin").write_bytes(b"changed")   # never happens to an entry: shows the kept sha is read
+            self.assertEqual(I.kept_sha(entry / "out", "1x"), want)
+            self.assertEqual(I.kept_sha(work / "s1", "1x"), want)   # a miss's work folder: hashed, nothing kept
+            self.assertFalse(list(work.glob(".sha*")))
+            self.assertEqual(I.kept_sha(entry / "out"), I.tree_sha(entry / "out"))
+            self.assertTrue((entry / ".sha").exists())
 
 
 class PruneTests(unittest.TestCase):
