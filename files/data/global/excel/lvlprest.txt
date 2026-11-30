@@ -1108,10 +1108,10 @@ Desert Map	1104	179	1	0	1	0	1	1	0	0	0	1	3	5	1	pd2r25d/market2.ds1	0	0	0	0	0	4194
 Jungle Map	1105	180	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/jungle1.ds1	0	0	0	0	0	15078
 Fortress Map	1106	181	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/fortress1.ds1	0	0	0	0	0	134217727
 Throne Map	1107	182	1	0	0	0	1	1	0	0	0	1	0	0	3	pd2r25d/throne1.ds1	pd2r25d/throne2.ds1	pd2r25d/throne3.ds1	0	0	0	95
-Tomb Map	1108	183	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/tomb1.ds1	0	0	0	0	0	2047
-Graveyard Map	1109	184	1	0	1	0	0	1	0	0	0	1	2	-4	1	pd2r25d/tristmap.ds1	0	0	0	0	0	268435199
+Tomb Map	1108	183	1	0	0	0	1	1	0	0	0	1	0	0	4	pd2r25d/tomb1.ds1	pd2r25d/tomb2.ds1	pd2r25d/tomb3.ds1	pd2r25d/tomb4.ds1	0	0	2047
+Graveyard Map	1109	184	1	0	1	0	0	1	0	0	0	1	2	-4	3	pd2r25d/tristmap.ds1	pd2r25d/tristmapv2.ds1	pd2r25d/tristmapv3.ds1	0	0	0	268435199
 Caldeum Map	1110	185	1	1	1	0	0	1	0	0	0	1	2	-4	1	pd2r25d/caldeum.ds1	0	0	0	0	0	32767
-Pandemonium Map	1111	186	1	0	1	0	0	1	0	0	0	1	2	-4	1	pd2r25d/pandemonium.ds1	0	0	0	0	0	8191
+Pandemonium Map	1111	186	1	0	1	0	0	1	0	0	0	1	2	-4	3	pd2r25d/pandemonium.ds1	pd2r25d/pandemonium2.ds1	pd2r25d/pandemonium3.ds1	0	0	0	8191
 Spider Map	1112	187	1	1	1	1	1	1	0	0	0	1	0	-4	1	pd2r25d/spider_dungeon1.ds1	0	0	0	0	0	3
 Frozen Forest Map	1113	188	1	0	0	0	1	1	0	0	0	1	0	-4	3	pd2r25d/frozenforestv1.ds1	pd2r25d/frozenforestv2.ds1	pd2r25d/frozenforestv3.ds1	0	0	0	268435455
 Realm Of Torment	1114	189	1	0	0	0	1	1	0	0	0	1	0	-4	1	pd2r25d/realmoftorment1.ds1	0	0	0	0	0	24575
