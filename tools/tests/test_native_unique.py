@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER = (ROOT / "plugin/core-events/maps/native_unique.h").read_text("utf-8")
 ZHAR = (ROOT / "plugin/core-events/maps/native_zhar.cpp").read_text("utf-8")
 ZHAR_DS1 = {"Hub": "zharlibrary", "FirstWing": "zharrivers", "FirstWing + 1": "zharice", "FirstWing + 2": "zharkurast"}
+UNIQUE = (ROOT / "plugin/core-events/maps/native_unique.cpp").read_text("utf-8")
 NAME_COLUMN = {"monstats": "Id", "objects": "Name", "levels": "Name"}
 
 
@@ -50,6 +51,16 @@ class ZharPlaceholders(unittest.TestCase):
                 k = (letter == "B") + int(plus or 0)
                 first.setdefault(level, ids[0] - k)
                 self.assertEqual(ids[0], first[level] + k)
+
+
+class VoidPlaceholders(unittest.TestCase):
+    def test_spots_are_the_ds1s_placeholders(self):
+        # native_unique.cpp's VoidPlaceholders (#2477): A-C are voideventmap.ds1's objects -310, -309, -308
+        body = re.search(r"VoidPlaceholders\[\]\[2\] = \{(.*?)\};", UNIQUE).group(1)
+        spots = [(int(x), int(y)) for x, y in re.findall(r"\{(\d+), (\d+)\}", body)]
+        objects = ds1_objects(ROOT / "files/data/global/tiles/pd2r25d/voideventmap.ds1")
+        placeholders = [(x, y) for i in (-310, -309, -308) for t, oid, x, y in objects if t == 2 and oid == i]
+        self.assertEqual(spots, placeholders)
 
 
 class NativeUniqueIds(unittest.TestCase):
