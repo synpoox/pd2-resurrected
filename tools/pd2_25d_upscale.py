@@ -393,6 +393,16 @@ def gpu_lock(cache: Path):
                 fcntl.flock(f, fcntl.LOCK_UN)
 
 
+def esrgan_env(a) -> dict:
+    """The tile key's env. --devices (the caller's one probe per build, #2467) skips the probe run, so a fully cached
+    upscale starts no Real-ESRGAN process."""
+    mxl = Path(a.mxl)
+    probed = getattr(a, "devices", None)
+    return {"pins": check_pins(Path(a.esrgan)), "method": METHOD, "scale": SCALE, "runtime": runtime(),
+            "devices": json.loads(probed) if probed else devices(Path(a.esrgan)),
+            "mxl": {rel: sha(mxl / rel) for rel in MXL_CODE}}
+
+
 # ---- commands ----------------------------------------------------------------------------------------------------------
 def atlas(a, upscale=None, redraw=None) -> dict:
     """upscale(png, table) -> 4x rgba: MXL maps_upscale.upscale_atlas by default (tests pass their own); redraw(px) ->
@@ -404,10 +414,8 @@ def atlas(a, upscale=None, redraw=None) -> dict:
     if not tables:
         raise UpscaleError(f"--export {exp} has no <name>_atlas.json (pd2_25d_stage.py build --export)")
     if upscale is None:
-        pins = check_pins(Path(a.esrgan))
         mxl = Path(a.mxl)
-        env = {"pins": pins, "method": METHOD, "scale": SCALE, "runtime": runtime(), "devices": devices(Path(a.esrgan)),
-               "mxl": {rel: sha(mxl / rel) for rel in MXL_CODE}}
+        env = esrgan_env(a)
         work = cache / "tmp"
         work.mkdir(parents=True, exist_ok=True)
         # MXL projtemp, on import, points this process's temp folder into the MXL checkout (or MXL_TMP): undo it after;
@@ -496,6 +504,7 @@ def main(argv=None) -> int:
     u = sub.add_parser("atlas")
     for k in ("mxl", "esrgan", "export", "cache", "out"):
         u.add_argument("--" + k, required=True)
+    u.add_argument("--devices", help="JSON list from devices(): the caller's probe, run once per build (#2467)")
     c = sub.add_parser("check")
     c.add_argument("--export", required=True)
     c.add_argument("--up", required=True)

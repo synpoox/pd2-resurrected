@@ -367,7 +367,8 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
     ku = step_key(step="upscale", export=tree_sha(s1 / "export"), code=code_of("pd2_25d_upscale.py"), mxl=MXL_REV,
                   esrgan=U.PINS, env=env)   # a hit skips the upscale's GPU lock, which a tile-cache hit still takes
     up = cached_step(store, ku, w / "4x", lambda o: run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan,
-                     "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o), hits)
+                     "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o,
+                     "--devices", json.dumps(env["devices"])), hits)
     k4 = step_key(step="stage 4x", stage1=k1, out1=tree_sha(s1 / "1x"), atlas=tree_sha(up))
     s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", up, "--out", o), hits)
 
