@@ -22,6 +22,7 @@ def rows(name):
 class NoPd2MapArt(unittest.TestCase):
     def test_removed_names_stay_gone(self):
         files = subprocess.check_output(["git", "ls-files", "files", "merge/art"], cwd=ROOT, text=True).splitlines()
+        files = [f for f in files if not f.startswith(("files/data/global/tiles/", "files/data/hd/env/"))]  # map DS1s and presets share names
         back = [f for f in files if f.rsplit("/", 1)[-1].split(".")[0].split("-")[0] in REMOVED]
         self.assertEqual(back, [])
         for name in ("misc.txt", "uniqueitems.txt"):
