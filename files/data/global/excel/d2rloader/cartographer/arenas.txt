@@ -1,7 +1,3 @@
 Name	Level	Tileset	Width	Height	Fill	Entry
 Diablo Clone	145	Wilderness	1	1	Swamp	0,0
-Lucion	149	Desert	1	1	Desert	0,0
 Temple of the Triune	150	Desert	1	1	Desert	0,0
-Rathma 1	146	Mesa	1	1	Mesa1	0,0
-Rathma 2	147	Mesa	1	1	Mesa1	0,0
-Rathma 3	148	Mesa	1	1	Mesa1	0,0

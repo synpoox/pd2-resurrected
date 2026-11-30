@@ -65,24 +65,24 @@ class PlacementsTests(unittest.TestCase):
                 assert (enc, pid) in places, (f.name, enc, pid)
 
 
-    def test_rathma_places_follow_the_arena_spots(self):
-        _, places = parse()
-        cart = ROOT / "files/data/global/excel/d2rloader/cartographer"
-        spots = {(r[0], r[1]): (int(r[2]), int(r[3])) for r in (ln.split("\t") for ln in
-                 (cart / "arenaspots.txt").read_text(encoding="utf-8").splitlines()[1:]) if r[0]}
-        offy = {1: 4500, 2: 4800, 3: 5100}
+    def test_rathma_places_are_pd2s_spots_on_the_native_levels(self):
+        """#2369: Rathma's levels are PD2's 161-163 at PD2's offsets, so the places are PD2's own world subtiles (port #525)."""
+        bindings, places = parse()
+        assert [bindings[f"rathma{n}"][:3] for n in (1, 2, 3)] == [(224, 224, "Vanilla"), (225, 225, "Vanilla"), (226, 226, "Vanilla")]
         text = (PLUGIN / "placements/rathma.cpp").read_text(encoding="utf-8")
-        pl = {(e, i): (int(x), int(y)) for e, i, x, y in
-              re.findall(r'\{"(rathma\d)", "(\w+)", (\d+), (\d+), ', text)}
-        for n in (1, 2, 3):
-            assert f"Rathma {n}\t{145 + n}\tMesa\t1\t1\tMesa1" in (cart / "arenas.txt").read_text(encoding="utf-8")
-            for (arena, name), (tx, ty) in spots.items():
-                if arena == f"Rathma {n}":
-                    assert pl[(f"rathma{n}", name)] == ((6000 + 8 + tx) * 5 + 2, (offy[n] + 8 + ty) * 5 + 2), (n, name)
-            for boss in ("boss0", "boss1"):
-                if (f"rathma{n}", boss) in pl:
-                    ax, ay = pl[(f"rathma{n}", "arena")]
-                    assert abs(pl[(f"rathma{n}", boss)][0] - ax) <= 3 and pl[(f"rathma{n}", boss)][1] == ay
+        pl = {(e, i): (int(x), int(y)) for e, i, x, y in re.findall(r'\{"(rathma\d)", "(\w+)", (\d+), (\d+), ', text)}
+        assert pl[("rathma1", "boss0")] == (0x476c, 0x35bf) and pl[("rathma2", "boss0")] == (0x47d3, 0x394b)
+        assert pl[("rathma3", "boss0")] == (0x4e97, 0x1403) and pl[("rathma3", "boss1")] == (0x4e9d, 0x1403)
+        assert pl[("rathma1", "next")] == (18284, 13759) and pl[("rathma2", "next")] == (18387, 14667)  # death portals
+        rows = {r.split("	")[2]: r.split("	") for r in (ROOT / "files/data/global/excel/levels.txt").read_text(
+            encoding="latin-1").splitlines()[1:] if r}
+        head = (ROOT / "files/data/global/excel/levels.txt").read_text(encoding="latin-1").splitlines()[0].split("	")
+        for n, level in ((1, 224), (2, 225), (3, 226)):
+            r = dict(zip(head, rows[str(level)]))
+            x0, y0 = int(r["OffsetX"]) * 5, int(r["OffsetY"]) * 5
+            for (e, _i), (x, y) in pl.items():
+                if e == f"rathma{n}":
+                    assert x0 <= x < x0 + int(r["SizeX"]) * 5 and y0 <= y < y0 + int(r["SizeY"]) * 5, (e, _i)
         assert ("rathma3", "portal2") in places and ("rathma1", "portal1") not in places
 
 

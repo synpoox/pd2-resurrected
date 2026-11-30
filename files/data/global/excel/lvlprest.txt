@@ -1149,3 +1149,8 @@ TombEventMap	1145	220	1	1	0	0	1	1	0	0	0	1	2	0	1	pd2r25d/bitterdepths.ds1	0	0	0	0
 Poisoned Well Map	1146	221	1	1	0	1	0	1	0	0	0	1	0	0	1	pd2r25d/poisonedwell.ds1	0	0	0	0	0	511
 Dark Temple Map	1147	222	1	0	0	1	0	1	0	0	0	1	1	-5	1	pd2r25d/darktemple.ds1	0	0	0	0	0	4194303
 Descent Map	1148	223	1	0	0	0	0	1	0	0	0	1	0	0	1	pd2r25d/descend.ds1	0	0	0	0	0	268435455
+Necropolis Jungle	1149	224	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_2.ds1	0	0	0	0	0	262140
+Necropolis Swamp	1150	225	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_1.ds1	0	0	0	0	0	262140
+Necropolis Void	1151	226	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_3.ds1	0	0	0	0	0	16383
+LucionArena	1152	227	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/lucionarena.ds1	0	0	0	0	0	32767
+LucionVault	1153	228	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/lucionvault.ds1	0	0	0	0	0	806354943

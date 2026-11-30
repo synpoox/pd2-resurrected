@@ -1122,9 +1122,9 @@ Caldeum Map	1110	Caldeum Map
 Pandemonium Map	1111	Pandemonium Map
 Spider Map	1112	Spider Map
 Frozen Forest Map	1113	Frozen Forest Map
-Necropolis Jungle	-	cut: PD2's map and uber levels (#1231)
-Necropolis Swamp	-	cut: PD2's map and uber levels (#1231)
-Necropolis Void	-	cut: PD2's map and uber levels (#1231)
+Necropolis Jungle	1149	Necropolis Jungle
+Necropolis Swamp	1150	Necropolis Swamp
+Necropolis Void	1151	Necropolis Void
 Realm Of Torment	1114	Realm Of Torment
 Pit Of Despair	1115	Pit Of Despair
 Library Map	1116	Library Map
@@ -1147,8 +1147,8 @@ DiamondGates	1130	DiamondGates
 PD2 - Pandemonium Finale	-	cut: PD2's map and uber levels (#1231)
 Kanemith Outside	1131	Kanemith Outside
 Kanemith Dungeon	1132	Kanemith Dungeon
-LucionArena	-	cut: PD2's map and uber levels (#1231)
-LucionVault	-	cut: PD2's map and uber levels (#1231)
+LucionArena	1152	LucionArena
+LucionVault	1153	LucionVault
 Skovos Stronghold Map	1133	Skovos Stronghold Map
 Demon Road Map	1134	Demon Road Map
 Imperial Palace	1135	Imperial Palace
