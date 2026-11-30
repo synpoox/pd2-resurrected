@@ -59,7 +59,7 @@ and `docs/research/pd2-original-maps-25d/`.
 | Tools | `map_immunities.py` (reads `maps.txt`), `pd2_cutmaps.py` (cuts PD2 map rows, #964), `pd2_merge.py`, `pd2_port.py`, `pd2_25d_automap.py` | `pd2_cutmaps.py`: Lane C narrows or retires the cut; the rest follow their tables |
 | Game-check scripts | `tests/game/core_events_checks.py` (Dclone at 145) | The Phase 3 uber lane points it at the native arena |
 | Docs | ADR 0006, `docs/cartographer/contracts.md`, `docs/features/map-*.md`, `event-link.md`, `core-rules.md`, `console-commands.md`, `deviations.md`, `agents/game-slots.md`, research notes | A superseding ADR in B0; each feature doc updated by the lane that changes it. Release notes stay as history |
-| Code comments only | `leech.cpp`, `quest_drop_game.cpp`, `melee_reach.cpp`, `running_defense.cpp`, `sheet_to_hit.cpp`, `map_items.cpp`, `quantity_drops.cpp`, `map_boss_tc.cpp`, `megademon_ai.cpp`, `property_ids.h` | No change: they avoid Cartographer's hook sites and keep working without it |
+| Code comments only | `leech.cpp`, `quest_drop_game.cpp`, `melee_reach.cpp`, `running_defense.cpp`, `sheet_to_hit.cpp`, `map_items.cpp`, `quantity_drops.cpp`, `megademon_ai.cpp`, `property_ids.h` | No change: they avoid Cartographer's hook sites and keep working without it |
 
 ## 2. Per feature: source and decision
 

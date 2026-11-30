@@ -8,7 +8,6 @@
 #include "horazon.h"
 #include "invader_art.h"
 #include "invaders.h"
-#include "map_boss_tc.h"
 #include "map_events.h"
 #include "megademon_ai.h"
 #include "ormus_ring.h"
@@ -92,13 +91,6 @@ void InstallGheedStorePart(const D2RL::PluginContext* context, char* report, siz
 	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
 }
 
-// Map boss loot by map tier (#1423): the TC drop it wraps and the TC lookups it makes
-void InstallMapBossTcPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallMapBossTc(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
 // Lieutenant of Sin's cooldown casts (#1871)
 void InstallMegademonAiPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	char rules[200] = "";
@@ -113,8 +105,6 @@ void InstallOrmusRingPart(const D2RL::PluginContext* context, char* report, size
 	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
 }
 
-sigscan::Entry* const MapBossTcUses[] = {&d2r::sig::TcDrop, &d2r::sig::TcIndexByName, &d2r::sig::TcRecord, &d2r::sig::DataTables};
-
 sigscan::Entry* const AnyamapsUses[] = {&d2r::sig::FindUnit, &d2r::sig::ItemRecord};
 sigscan::Entry* const OrmusRingUses[] = {&d2r::sig::FindUnit, &d2r::sig::ItemPage, &d2r::sig::UnitPackedXY};
 
@@ -125,7 +115,6 @@ PartReg r170(170, "wanderer", InstallWandererPart, WandererUses);
 PartReg r180(180, "treasurefallen", InstallTreasureFallenPart);
 PartReg r190(190, "invaders", InstallInvadersPart);
 PartReg r195(195, "invaderart", InstallInvaderartPart);
-PartReg r250(250, "mapbosstc", InstallMapBossTcPart, MapBossTcUses);
 PartReg r260(260, "gheedstore", InstallGheedStorePart);
 PartReg r270(270, "megademonai", InstallMegademonAiPart);
 PartReg r280(280, "ormusring", InstallOrmusRingPart, OrmusRingUses);
@@ -136,7 +125,6 @@ CountersReg c210(210, WandererCounters);
 CountersReg c220(220, TreasureFallenCounters);
 CountersReg c230(230, InvadersCounters);
 CountersReg c235(235, InvaderArtCounters);
-CountersReg c250(250, MapBossTcCounters);
 CountersReg c260(260, GheedStoreCounters);
 CountersReg c270(270, MegademonAiCounters);
 CountersReg c280(280, OrmusRingCounters);
