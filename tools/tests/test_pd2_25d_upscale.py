@@ -105,6 +105,33 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(U.check_atlas(small, big, table, 4)[0], [])
         self.assertTrue((U.art_alpha(full, full[::4, ::4] > 0, 4) == full).all())   # a full diamond keeps its alpha
 
+    def test_a_redraw_that_still_fails_is_drawn_with_its_own_rim(self):
+        # #2435: Act 4 lava, a bright crack on one edge only; the repeating canvas puts it on the opposite rim
+        small, table = fixture()
+        big = up4(small)
+        region(big, FLOOR)[..., :3] //= 3                       # fails the halo check: MXL's picture
+        calls = []
+
+        def redraw(px, own=False):
+            calls.append(own)
+            b = up4(px)
+            if not own:
+                b[:8, :, :3] = 255                              # the first redraw: a bright halo along the top rim
+            return b
+        self.assertEqual(U.repair(small, big, table, 4, redraw), ["floor"])
+        self.assertEqual(calls, [False, True])
+        self.assertEqual(U.check_atlas(small, big, table, 4)[0], [])
+
+    def test_the_own_canvas_keeps_the_tile_art_in_its_centre(self):
+        small, _ = fixture()
+        px = small[0:79, 0:160].copy()
+        px[0:40, 0:80, :3] = 250                                # an edge that does not continue into the next copy
+        px[..., 3] = U._grow(px[..., 3] > 0, U.FLOOR_GROWN) * 255   # a map floor atlas: alpha grown past the art
+        op = px[..., 3] > 0
+        centre = np.s_[79:158, 160:320]
+        self.assertTrue((U.floor_canvas(px, own=True)[centre][op] == px[op]).all())
+        self.assertFalse((U.floor_canvas(px)[centre][op] == px[op]).all())   # the repeating order replaces its rim
+
     def test_a_wrong_size_is_refused(self):
         small, table = fixture()
         self.assertIn("not 4 x", U.check_atlas(small, up4(small)[:-4], table, 4)[0][0])
