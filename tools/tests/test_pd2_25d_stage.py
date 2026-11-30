@@ -262,6 +262,49 @@ class TextureLimitTests(unittest.TestCase):
             y0 = starts[of[k]]
             self.assertTrue(y0 <= y - pad and y + 32 + pad <= y0 + band <= height)
 
+    def test_a_split_wall_atlas_stays_under_the_limit_with_its_uvs(self):
+        import types
+        import numpy as np
+        from PIL import Image
+        scale, W, H = 4, 8, 4096   # #2482: 1x wall atlas 8 x 4096, picture 32 x 16384: two bands of 2048 rows
+        keys = [(1, 0, k) for k in range(H // 40 - 1)]
+        places = {"wall_%d_%d_%d" % k: (2, 4 + 40 * i) for i, k in enumerate(keys)}
+        rects = {n: (0, 0, 4, 32) for n in places}
+        px = np.random.default_rng(0).integers(0, 255, (H * scale, W * scale, 4), dtype=np.uint8)
+        wrote, meshes, passed = {}, [], []
+
+        def write_texture(dest, a, s):
+            wrote[dest.name] = a
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"t")
+        handle = types.SimpleNamespace(by_file={"w.dt1": {k: [types.SimpleNamespace(pixels=[(0, 0, 1)])] for k in keys}},
+                                       group=lambda p: "g-a5", palette=None, name="m")
+        ss = types.SimpleNamespace(
+            ws=types.SimpleNamespace(PAD=4, FLAT_NRM="n", FLAT_ORM="o"), ATLAS="data/t/%s_alb.texture", MODEL="%s/%s/%d_%d_%d",
+            CLASS_OF={1: "wall"}, WALL="wall", existing_tiles=lambda out, g: set(), tile_name=lambda key, n: "wall_%d_%d_%d" % key,
+            albedo_file=lambda albedo, name: Path(albedo) if name == "g-a5" else None,
+            make_atlas=lambda pixels, pal: (px[::scale, ::scale], places, rects), fill_pinholes=lambda rgba: rgba,
+            texture_pixels=lambda rgba, name, opts: (px, scale), write_texture=write_texture,
+            mesh_of=lambda v, r, uv, light, skirt: (uv, [0]))
+        models = types.SimpleNamespace(write=lambda path, verts, tris, tex: meshes.append((path, verts, tex)))
+        with tempfile.TemporaryDirectory() as tmp:
+            art = Path(tmp) / "g-a5_atlas.png"
+            Image.new("RGBA", (W * scale, H * scale)).save(art)
+            opts = types.SimpleNamespace(albedo=str(art), export=None, black_fill="keep")
+            needed = {"g-a5": {(k, 0) for k in keys}, "small-a5": set()}
+            stats = S.split_write_groups(ss, lambda out, hs, nd, m, o: passed.append(sorted(nd)) or {})(
+                Path(tmp), [handle], needed, models, opts)
+        self.assertEqual(passed, [["small-a5"]])           # a group under the limit goes to MXL's own write_groups
+        self.assertEqual(sorted(wrote), ["g-a5-b0_alb.texture", "g-a5-b1_alb.texture"])
+        self.assertTrue(all(max(a.shape[:2]) <= S.TEX_MAX_SIDE for a in wrote.values()))
+        self.assertEqual((stats["g-a5"]["tiles"], len(meshes)), (len(keys), len(keys)))
+        for path, (u0, v0, u1, v1), tex in meshes:
+            band = wrote[tex["alb"].rsplit("/", 1)[-1]]
+            bh, bw = band.shape[:2]
+            x, y = places["wall_" + path.rsplit("/", 1)[-1]]
+            got = band[round(v0 * bh):round(v1 * bh), round(u0 * bw):round(u1 * bw)]
+            self.assertTrue(np.array_equal(got, px[y * scale:(y + 32) * scale, x * scale:(x + 4) * scale]))
+
     def test_a_wall_tile_without_a_pixel_is_not_drawn(self):
         import types
         full, empty = types.SimpleNamespace(pixels=[(0, 0, 5)]), types.SimpleNamespace(pixels=[])
