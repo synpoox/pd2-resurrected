@@ -3378,3 +3378,83 @@ Expansion
 4 Town	fl	11	9	9	pd2r25d fl	468		-1		-1		-1
 4 Town	fl	15	19	19	pd2r25d fl	1100		-1		-1		-1
 4 Town	fl	15	20	20	pd2r25d fl	1101		-1		-1		-1
+1 Crypt	wr	32	-1	-1	P_WR	183		-1		-1		-1
+1 Crypt	wl	32	-1	-1	P_WL	184		-1		-1		-1
+1 Crypt	wtlr	32	-1	-1	P_WTLL	187		-1		-1		-1
+1 Crypt	wtll	32	-1	-1	P_WTLL	187		-1		-1		-1
+1 Crypt	wbr	32	-1	-1	P_WBR	188		-1		-1		-1
+1 Crypt	wtr	32	-1	-1	P_WTR	186		-1		-1		-1
+1 Crypt	wbl	32	-1	-1	P_WBL	185		-1		-1		-1
+1 Crypt	wr	33	-1	-1	P_WR	183		-1		-1		-1
+1 Crypt	wl	33	-1	-1	P_WL	184		-1		-1		-1
+1 Crypt	wtlr	33	-1	-1	P_WTLL	187		-1		-1		-1
+1 Crypt	wtll	33	-1	-1	P_WTLL	187		-1		-1		-1
+1 Crypt	wbr	33	-1	-1	P_WBR	188		-1		-1		-1
+1 Crypt	wtr	33	-1	-1	P_WTR	186		-1		-1		-1
+1 Crypt	wbl	33	-1	-1	P_WBL	185		-1		-1		-1
+1 Crypt	wr	53	-1	-1	WR A	20	WR B	38		-1		-1
+1 Crypt	wl	53	-1	-1	WL A	21	WL B	39		-1		-1
+1 Crypt	wtlr	53	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wtll	53	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wbr	53	-1	-1	WBR	25		-1		-1		-1
+1 Crypt	wtr	53	-1	-1	WTR	23		-1		-1		-1
+1 Crypt	wbl	53	-1	-1	WBL	22		-1		-1		-1
+1 Crypt	wrd	53	0	0	WR A	20		-1		-1		-1
+1 Crypt	wrd	53	1	1	WRD 1	34		-1		-1		-1
+1 Crypt	wld	53	1	1	WL A	21		-1		-1		-1
+1 Crypt	wld	53	0	0	WLD 1	35		-1		-1		-1
+1 Crypt	wr	55	-1	-1	WR A	20	WR B	38		-1		-1
+1 Crypt	wl	55	-1	-1	WL A	21	WL B	39		-1		-1
+1 Crypt	wtlr	55	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wtll	55	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wbr	55	-1	-1	WBR	25		-1		-1		-1
+1 Crypt	wtr	55	-1	-1	WTR	23		-1		-1		-1
+1 Crypt	wbl	55	-1	-1	WBL	22		-1		-1		-1
+1 Crypt	wrd	55	0	0	WR A	20		-1		-1		-1
+1 Crypt	wrd	55	1	1	WRD 1	34		-1		-1		-1
+1 Crypt	wld	55	1	1	WL A	21		-1		-1		-1
+1 Crypt	wld	55	0	0	WLD 1	35		-1		-1		-1
+1 Crypt	wr	35	-1	-1	WR A	20	WR B	38		-1		-1
+1 Crypt	wl	35	-1	-1	WL A	21	WL B	39		-1		-1
+2 Town	wld	40	42	43	PD2 Door// RD_arch wr	275		-1		-1		-1
+2 Town	wrd	40	42	43	PD2 Door// RD_arch wl	274		-1		-1		-1
+2 Town	wld	40	48	49	PD2 TallDoor// RD_arch wr	275		-1		-1		-1
+2 Town	wrd	40	48	49	PD2 TallDoor// RD_arch wl	274		-1		-1		-1
+2 Town	wr	40	10	11	PD2 Wall// RD_WR A	100		-1		-1		-1
+2 Town	wl	40	62	63	PD2 Wall// RD_WL A	101		-1		-1		-1
+2 Town	wr	40	62	63	PD2 InvisWall// RD_WR A	100		-1		-1		-1
+2 Town	wr	40	34	40	PD2 TopPillars// RD_WR A	100		-1		-1		-1
+2 Town	wl	40	35	41	PD2 TopPillars// RD_WL A	101		-1		-1		-1
+2 Town	wr	40	60	61	PD2 LockedGates// RD_WR A	100		-1		-1		-1
+2 Town	wl	40	60	61	PD2 LockedGates// RD_WL A	101		-1		-1		-1
+2 Town	fl	11	18	18	PD2 - A2/Palace.dt1// StrL	670		-1		-1		-1
+2 Town	fl	40	0	0	PD2 - AerPalace // StrL	670		-1		-1		-1
+2 Town	fl	40	59	59	PD2 - InvisFlWalkBlock // ArcaneFloor	337	Arcane_flb	338		-1		-1
+2 Town	fl	40	62	62	PD2 - InvisFlFullBlock // ArcaneFloor	337	Arcane_flb	338		-1		-1
+3 Kurast	fl	21	52	52	PD2 Ureh Tomb 1	1449		-1		-1		-1
+3 Kurast	fl	21	45	45	PD2 Ureh Tomb 2	1450		-1		-1		-1
+3 Kurast	fl	21	46	46	PD2 Ureh Tomb 3	1451		-1		-1		-1
+3 Dungeon	wl	22	10	10	Act3_SL_WTR	603		-1		-1		-1
+3 Dungeon	wr	22	11	11	Act3_SL_WTLL	604		-1		-1		-1
+3 Dungeon	wr	22	12	-1	Act3_SL_WR A	600		-1		-1		-1
+3 Dungeon	wl	22	12	-1	Act3_SL_WL A	601		-1		-1		-1
+3 Dungeon	co	22	-1	-1	Act3_SL_WBL	602		-1		-1		-1
+3 Dungeon	wre	22	0	0	Act3_SL_WRE A	610		-1		-1		-1
+3 Dungeon	wre	22	1	1	Act3_SL_WRE B	611		-1		-1		-1
+4 Mesa	wl	4	5	5	PD2 - Archway Wall V2	1213		-1		-1		-1
+4 Mesa	wl	4	3	3	PD2 - Archway V1	1201		-1		-1		-1
+4 Mesa	wl	4	4	4	PD2 - Archway V2	1201		-1		-1		-1
+4 Mesa	wtr	3	3	3	PD2 - High Wall Left	1213		-1		-1		-1
+4 Mesa	fl	0	48	48	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	50	50	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	51	51	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	52	52	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	53	53	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	55	55	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	57	57	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	58	58	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	59	59	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	60	60	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	51	0	37	PD2 Void Floor	1469	temple floor	1470	temple floor	1471		-1
+4 Mesa	fl	54	4	4	PD2 Heaven	338		-1		-1		-1
+5 Barricade	tr	40	0	0	PD2 - Tree Graphic	1414		-1		-1		-1
