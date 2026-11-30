@@ -64,6 +64,22 @@ class NativeOpenTiers(unittest.TestCase):
             tier = int(r["type"][1])
             self.assertEqual(table[level], 0 if types[level] == 0 else tier, f"{code} -> level {level}")
 
+    def test_each_legacy_map_level_has_its_ds1s(self):
+        """B7 (#2365): the runtime refuses a level whose lvlprest DS1s are not installed (native_open.cpp Ds1Installed,
+        first row of the level, File1..File<Files>), so every m01-m25 level needs them committed to open."""
+        tiles = ROOT / "files" / "data" / "global" / "tiles"
+        with (ROOT / "files" / "data" / "global" / "excel" / "lvlprest.txt").open(encoding="latin-1", newline="") as f:
+            first = {}
+            for r in csv.DictReader(f, delimiter="\t"):
+                first.setdefault(r["LevelId"], r)
+        for code, level in legacy_pairs().items():
+            row = first.get(str(level))
+            self.assertIsNotNone(row, f"{code} -> level {level}: no lvlprest row")
+            names = [row[f"File{i}"] for i in range(1, min(int(row["Files"] or 0), 6) + 1)]
+            self.assertTrue(names, f"{code} -> level {level}: no DS1")
+            for name in names:
+                self.assertTrue((tiles / name.replace("\\", "/")).is_file(), f"{code} -> level {level}: {name}")
+
 
 if __name__ == "__main__":
     unittest.main()
