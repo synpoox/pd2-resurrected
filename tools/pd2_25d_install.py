@@ -14,7 +14,9 @@ check) and verifies the overlay. The DS1 is read, never edited.
 Every output that git also holds must come out equal to git's copy (model_lod_desc.bin: every entry resolves the same),
 so the images on the player's machine are the ones built from the tested scene; else nothing is copied and it fails.
 The images land in files/data; files there that the build did not write go. A rebuild with the same inputs (these
-tools, the pins, the D2R files, the map files and tables in git) reuses CACHE/out/<key> and only copies.
+tools, the pins, the D2R files, the map files and tables in git) reuses CACHE/out/<key> and only copies; else each map
+whose own inputs are unchanged (map_key) reuses its finished lit/data from CACHE/maps/<key> and only new or changed
+maps, and the maps after them in the LOD chain, rebuild (#2459).
 
 Tools come from the cache: MXL2012-D2R at MXL_REV (PD2R_MXL: a checkout instead) and Real-ESRGAN (PD2R_ESRGAN: its exe
 instead), downloaded once. MXL2012-D2R (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md) does the drawing.
@@ -28,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -48,6 +51,7 @@ ESRGAN_ZIP = ("https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0
 LAMPS = TOOLS / "data" / "pd2_25d_lamps"
 DEFAULT_CACHE = r"C:\pd2r-cache\25d"   # shared by every checkout and lane: one Real-ESRGAN pass per atlas
 KEEP_BUILDS = 3
+KEEP_MAP_BUILDS = 3   # CACHE/maps/ keeps 3 entries per map of the build (this one's and the newest others)
 IMAGES = ("hd/env/model/pd2r25d", "hd/env/texture/pd2r25d")   # below files/data: built here, gitignored
 # Regular tiered PD2 maps built here (#2329): every level whose lvlprest File1-File6 DS1 is shipped in
 # files/data/global/tiles/pd2r25d/, its DT1s from the lvltypes row by the preset's Dt1Mask, in that order. Per level
@@ -214,17 +218,88 @@ def cache_key(d2r: dict, data: Path, mxl_rev: str, esrgan: str, MAPS: list) -> s
     return sha_bytes(blob.encode("utf-8"))[:24]
 
 
+# The tables map_key takes only the map's own rows of (the rows a map batch adds); every other excel table is hashed
+# whole. Stage reads these only through MXL sprite_scene, whose file-DS1 path (MapHandle.from_file) never reads their
+# rows (they feed maps_hd.plan, which that path skips); light reads the map's levels.txt row (its ambient), and maps()
+# turns the rows into the map dict.
+MAP_ROWS = {"levels.txt": ("Id", "level"), "lvlprest.txt": ("LevelId", "level"), "lvltypes.txt": ("Id", "type")}
+
+
+def map_env(mxl: Path, esrgan: Path) -> dict:
+    """What every map_key shares beyond the files: the MXL drawing code as run (PD2R_MXL may point at any checkout),
+    the upscale runtime and the Vulkan devices, as pd2_25d_upscale keys its own cache."""
+    return {"mxl_code": {f.relative_to(mxl).as_posix(): sha_bytes(f.read_bytes()) for f in sorted((mxl / "tools").rglob("*.py"))},
+            "runtime": U.runtime(), "devices": U.devices(esrgan)}
+
+
+def map_key(m: dict, data: Path, d2r: dict, lod_base: Path, env: dict) -> str:
+    """The key of one map's finished lit/data (#2459): everything its stage, upscale, light and verify read. lod_base
+    is the table it merges onto (the previous map's output), so a change re-keys this map and every map after it."""
+    ex = data / "global/excel"
+    level = next(r for r in read_table(ex / "levels.txt") if r["Id"] == str(m["level"]))
+    want = {"level": str(m["level"]), "type": level["LevelType"]}
+    excel = {}
+    for f in sorted(ex.glob("*.txt")):
+        if f.name.lower() in MAP_ROWS:
+            col, which = MAP_ROWS[f.name.lower()]
+            excel[f.name] = [r for r in read_table(f) if r.get(col) == want[which]]   # the dicts carry the header
+        else:
+            excel[f.name] = sha_bytes(f.read_bytes())
+    mine = set(d2r_files([m]))
+    blob = json.dumps({
+        "map": m, "ds1": sha_bytes((data / "global/tiles" / m["name"]).read_bytes()),
+        "dt1": {r: sha_bytes((data / "global/tiles" / r).read_bytes()) for r in m["dt1"] if r.lower().startswith("pd2assets/")},
+        "lod_base": sha_bytes(lod_base.read_bytes()), "excel": excel,
+        "lamps": {f.name: sha_bytes(f.read_bytes()) for f in sorted(LAMPS.glob("*.txt"))},
+        # the map's own D2R files (stock DT1s, palette, biome, LOD donor), every D2R table and the CASC name list
+        "d2r": {k: v for k, v in d2r.items() if k in mine or k == "filelist.txt" or k.startswith("data/global/excel/")},
+        "code": {f.name: sha_bytes(f.read_bytes()) for f in sorted(TOOLS.glob("pd2_25d_*.py"))},
+        "mxl": MXL_REV, "esrgan": U.PINS, "env": env}, sort_keys=True)
+    return sha_bytes(blob.encode("utf-8"))[:24]
+
+
 def run(*cmd):
     r = subprocess.run([sys.executable, *map(str, cmd)], capture_output=True, text=True)
     if r.returncode:
         raise InstallError(f"{Path(str(cmd[0])).name} {cmd[1]} failed:\n" + (r.stdout + r.stderr)[-4000:])
 
 
-def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, esrgan_cache: Path, work: Path, MAPS: list) -> Path:
-    """Every map of MAPS through stage 1x, upscale, stage 4x, light, verify -> WORK/all/data, the maps laid in order."""
+def prune_maps(store: Path, used: set, keep: int, now: float = None):
+    """Keep `keep` entries of CACHE/maps: those in `used` and the newest others by last use. An entry goes by a rename
+    to <entry>.del first, so a lane copying it fails on the move (Windows) or sees no key, never a part entry; a .tmp
+    (a copy in progress) goes only once it is an hour old (its lane died)."""
+    now = time.time() if now is None else now
+    for o in store.iterdir():
+        if o.suffix == ".del" or o.suffix == ".tmp" and now - o.stat().st_mtime > 3600:
+            shutil.rmtree(o, ignore_errors=True)
+    olds = sorted((o for o in store.iterdir() if o.suffix not in (".del", ".tmp") and o.name not in used),
+                  key=lambda o: o.stat().st_mtime)
+    for old in olds[:max(0, len(olds) + len(used) - keep)]:
+        gone = old.with_name(old.name + ".del")
+        try:
+            old.rename(gone)
+        except OSError:
+            continue   # in use by another lane: the next build prunes it
+        shutil.rmtree(gone, ignore_errors=True)
+
+
+def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Path, MAPS: list, d2r_sha: dict) -> Path:
+    """Every map of MAPS through stage 1x, upscale, stage 4x, light, verify -> WORK/all/data, the maps laid in order.
+    A map whose map_key is in CACHE/maps/ reuses that lit/data instead."""
     lod = data / S.LOD_DESC
-    merged = work / "all"
+    merged, store, used = work / "all", cache / "maps", set()
+    store.mkdir(parents=True, exist_ok=True)
+    env = map_env(mxl, esrgan) if MAPS else {}
     for i, m in enumerate(MAPS):
+        key = map_key(m, data, d2r_sha, lod, env)
+        hit = store / key
+        used.add(key)
+        if (hit / ".done").exists():
+            os.utime(hit)   # the pruning below goes by last use
+            shutil.copytree(hit / "data", merged / "data", dirs_exist_ok=True)
+            lod = hit / "data" / S.LOD_DESC
+            print(f"cached {m['name']} ({key})")
+            continue
         w = work / str(i)
         ds1 = data / "global/tiles" / m["name"]
         common = ["--mxl", mxl, "--ds1", ds1, "--palette", d2r / f"data/global/palette/act{m['act']}/pal.dat",
@@ -236,7 +311,7 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, esrgan_cache: Path, wo
         stage = TOOLS / "pd2_25d_stage.py"
         run(stage, "build", *common, "--out", w / "1x", "--export", w / "export")
         run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan, "--export", w / "export",
-            "--cache", esrgan_cache, "--out", w / "4x")
+            "--cache", cache / "esrgan", "--out", w / "4x")
         run(stage, "build", *common, "--albedo", w / "4x", "--out", w / "stage")
         light = TOOLS / "pd2_25d_light.py"
         run(light, "light", "--mxl", mxl, "--stage", w / "stage", "--ds1", ds1, "--levels", data / "global/excel/levels.txt",
@@ -245,7 +320,16 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, esrgan_cache: Path, wo
         run(light, "verify", "--mxl", mxl, "--d2r", d2r, w / "lit")
         shutil.copytree(w / "lit/data", merged / "data", dirs_exist_ok=True)
         lod = w / "lit/data" / S.LOD_DESC   # the next map merges onto this one's table
-        print(f"built {m['name']}")
+        tmp = store / f"{key}.{os.getpid()}.tmp"   # another lane may build the same key: only a whole copy gets .done
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.copytree(w / "lit/data", tmp / "data")
+        (tmp / ".done").write_text(key + "\n", encoding="utf-8")
+        try:
+            tmp.rename(hit)
+        except OSError:
+            shutil.rmtree(tmp, ignore_errors=True)
+        print(f"built {m['name']} ({key})")
+    prune_maps(store, used, KEEP_MAP_BUILDS * len(MAPS))
     check_references(merged / "data", d2r, data / S.LOD_DESC, mxl, MAPS)
     return merged / "data"
 
@@ -336,11 +420,11 @@ def main(argv=None) -> int:
     with tempfile.TemporaryDirectory(prefix="pd2_25d_install_") as tmp:
         d2r = Path(tmp) / "d2r"
         todo = maps(data)
-        key = cache_key(d2r_extract(Path(a.game), Path(a.toolkit) if a.toolkit else None, d2r, d2r_files(todo)), data,
-                        MXL_REV, json.dumps(U.PINS, sort_keys=True), todo)
+        d2r_sha = d2r_extract(Path(a.game), Path(a.toolkit) if a.toolkit else None, d2r, d2r_files(todo))
+        key = cache_key(d2r_sha, data, MXL_REV, json.dumps(U.PINS, sort_keys=True), todo)
         out = cache / "out" / key
         if not (out / ".done").exists():
-            built = build(data, d2r, mxl, esrgan, cache / "esrgan", Path(tmp) / "work", todo)
+            built = build(data, d2r, mxl, esrgan, cache, Path(tmp) / "work", todo, d2r_sha)
             images = check_against_git(built, data, cache / "mismatch")
             shutil.rmtree(out, ignore_errors=True)
             for rel in images:
