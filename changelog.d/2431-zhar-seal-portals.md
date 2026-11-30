@@ -1,1 +1,3 @@
-Zhar's Sanctum's seal portals and tomes appear again in the hub and its three wings.
+#### Maps
+
+- Place the seal portals and tomes again in Zhar's Sanctum and its three wings. (#2431)
