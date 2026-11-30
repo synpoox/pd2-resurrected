@@ -60,3 +60,24 @@ class NamesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MapsTests(unittest.TestCase):
+    def test_pd2_only_type_takes_its_biome_and_the_stock_level_of_its_like_type(self):
+        def table(*rows):
+            return ("\r\n".join("\t".join(r) for r in rows) + "\r\n").encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            put(data, {
+                "global/tiles/pd2r25d/d.ds1": b"x",
+                "global/excel/levels.txt": table(("Id", "Pal", "LevelType"), ("14", "1", "14"), ("15", "1", "28"), ("16", "1", "30"), ("17", "1", "34"), ("300", "1", "42")),
+                "global/excel/lvlprest.txt": table(("LevelId", "Files", "File1", "Dt1Mask"), ("300", "1", "pd2r25d/d.ds1", "1")),
+                "global/excel/lvltypes.txt": table(("Id", "File 1"), ("42", "ACT2/Palace/harem.dt1")),
+            })
+            old = I.FIRST_MOD_LEVEL
+            I.FIRST_MOD_LEVEL = 170
+            try:
+                (m,) = I.maps(data)
+            finally:
+                I.FIRST_MOD_LEVEL = old
+            self.assertEqual((m["biome"], m["stock_level"]), ("act2_palace", 14))
