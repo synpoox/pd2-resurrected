@@ -1,5 +1,5 @@
-// PD2's map events (ProjectDiablo.dll; docs/pd2/map-system-dll.md, section 4), kept for the native Cartographer
-// maps (PD2's own tiered and unique maps are cut, #964). The first room of a native map rolls
+// PD2's map events (ProjectDiablo.dll; docs/pd2/map-system-dll.md, section 4) on PD2's native map levels (171-223,
+// maps/native_map.h). The first room of a native map rolls
 // one event for the game (0x10383060): rare and better 34%, magic 17%, normal 11%, always with `map_force_event`
 // (a Catalyst Shard); then up to 40 draws of 12, the first naming an event wins (Altar of the Catalyst never when
 // forced). The event spawns as the map's rooms activate (0x1036fef0), once the level's progress, rooms activated x
@@ -32,7 +32,6 @@
 #include "rathma.h"
 #include "test_kill.h"
 
-#include "cartographer_room_populate_v1.h"
 #include "event_link.h"
 #include "event_roll.h"
 
@@ -45,7 +44,6 @@
 #include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/localization.h>
 #include <D2RLPlugin/threads.h>
-#include <D2RLPlugin/plugin_communication.h>
 
 #include <intrin.h>
 
@@ -110,12 +108,6 @@ struct Tiered {
 };
 using PopulateFn = void (*)(Game* game, void* room) noexcept;
 PopulateFn g_populateOriginal = nullptr;
-PopulateFn g_activateOriginal = nullptr;
-// 0x48f190 (game, room): the room's preset loop (pd2_engine.h PresetSpawn), the first of four calls (0x48f190, 0x503790, 0x510f00, RoomPopulate) both RoomPopulate callers
-// (the per-frame room loop 0x408670 and the activation 0x4042a0) make for a room that is not active yet (0x2f0600 == 0).
-// Decompiled for #950 (Ghidra, D2R.gpr); entry bytes push rbp; push rsi; push r14; mov rbp,rsp.
-constexpr uint64_t RoomActivate = 0x48f190;
-constexpr uint8_t RoomActivateEntry[] = {0x40, 0x55, 0x56, 0x41, 0x56, 0x48, 0x8b, 0xec};
 
 std::atomic<uint32_t> g_rolls {0};
 std::atomic<uint32_t> g_rolled[12] {};  // by event - 10
@@ -183,10 +175,7 @@ auto Set(Game* game, uint32_t key, int32_t value) noexcept -> void {
 	}
 }
 
-// The Cartographer slot levels (cartographer/slots.txt, tools/tests/test_map_event_levels.py): every map m01-m25 opens one
-constexpr int32_t SlotLevels[][2] = {{138, 144}, {152, 169}};
-// Cartographer publishes no room count (event-link RoomProgress), so a native map's progress divides by the room
-// count of its built level (RealRooms); NativeTier.rooms (PD2's default 200) serves until it is read.
+// A native map's progress divides by the room count of its built level (RealRooms); NativeTier.rooms (PD2's default 200) serves until it is read.
 // For game checks only: PD2R_MAP_ROOMS=<n> in the game's environment replaces the count.
 bool g_roomsOverride = false;
 Tiered NativeTier = {0, 200};
@@ -205,14 +194,9 @@ auto RealRooms(void* room) noexcept -> int32_t {
 	return n;
 }
 
-// Only the map levels roll an event and count rooms: the Cartographer slots, and PD2's tiered maps in the native block
-// 171-223 (#2362). PD2 skips its dungeon (T4) and unique-map (T5) sets, and the reserved rows open from no item (tier 0).
+// Only the map levels roll an event and count rooms: PD2's tiered maps in the native block 171-223 (#2362). PD2 skips
+// its dungeon (T4) and unique-map (T5) sets, and the reserved rows open from no item (tier 0).
 auto Tier(int32_t level) noexcept -> const Tiered* {
-	for (const auto& [first, last] : SlotLevels) {
-		if (level >= first && level <= last) {
-			return &NativeTier;
-		}
-	}
 	const int32_t tier = native_map::NativeMapTier(level);
 	return tier >= 1 && tier <= 3 ? &NativeTier : nullptr;
 }
@@ -497,12 +481,12 @@ auto RollEvent(Game* game, int32_t level, int32_t quality, bool forced) noexcept
 	}
 }
 
-// A native map's first room: the game has no event yet (Cartographer allows one map per game), so roll it from the map
-// item the player used. Cartographer takes the item inside its open call, before the first room activates, and the
+// A native map's first room: the game has no event yet (one map per game), so roll it from the map
+// item the player used. The open takes the item inside its spell call, before the first room activates, and the
 // item interaction listener never fired for a right-click (almanac.cpp), so the use-item handler's entry keeps the
 // item's quality and forcing marker (0x4f40c0 (game, player, packet): the packet holds the item's id at +10, the same
-// message Cartographer's spell 16 answers). Without a map use (a map opened another way) it rolls as a normal map.
-// A native map is any item of the Cartographer map type cmap (merge/ids-itemtypes.tsv, docs/cartographer/contracts.md)
+// message spell 16 answers). Without a map use (a map opened another way) it rolls as a normal map.
+// A map item is any item of the map type cmap (merge/ids-itemtypes.tsv)
 constexpr int32_t MapItemType = 245;
 std::atomic<int32_t> g_usedQuality {0};  // 0 none; else the D2R quality of the map item used last
 std::atomic<bool> g_usedForced {false};
@@ -741,69 +725,6 @@ auto OnRoomPopulate(Game* game, void* room) noexcept -> void {
 	}
 }
 
-// Cartographer's room-populate service (d2r-tools docs/cartographer/room-populate-service.md) runs these for every room
-// instead of OnRoomPopulate, which cannot hook RoomPopulate beside Cartographer.
-D2RL::PluginCommunication::ServiceLease<carto::RoomPopulateServiceV1> g_populateLease;
-uint32_t g_subscription = 0;
-std::atomic<bool> g_subscribed {false};
-std::atomic<bool> g_subscribeTried {false};
-
-auto __cdecl ServiceBefore(void* game, void* room, int32_t level, void*) noexcept -> uint32_t {
-	const Tiered* tier = Tier(level);
-	BeforeRoom(static_cast<Game*>(game), room, level, tier);
-	return RathmaRoom(static_cast<Game*>(game), room, level) || native_unique::WarlordArenaRoom(static_cast<Game*>(game), room, level)
-	           ? carto::RoomPopulateSkipNative
-	           : 0;  // PD2 0x1036fef0
-}
-
-auto __cdecl ServiceAfter(void* game, void*, int32_t level, bool, void*) noexcept -> void {
-	if (const Tiered* tier = Tier(level); tier != nullptr) {
-		AfterRoom(static_cast<Game*>(game), level, tier);
-	}
-}
-
-// Once, at the first room activation (never at load: Cartographer may load after core-events). A miss keeps OnRoomActivate's own events.
-auto SubscribeRoomPopulate() noexcept -> void {
-	const D2RL::PluginCommunicationService* communication = nullptr;
-	static const carto::RoomPopulateCallbacksV1 Callbacks = {sizeof(carto::RoomPopulateCallbacksV1), ServiceBefore, ServiceAfter};
-	if (g_context != nullptr && g_context->QueryService(&communication) == D2RL::ServiceQueryResult::Success &&
-	    D2RL::HasPluginCommunicationServiceField(communication, D2RL::PluginCommunicationServiceRequiredSize) &&
-	    D2RL::PluginCommunication::Acquire(g_context, communication, carto::RoomPopulateServiceProvider,
-	                                       carto::RoomPopulateServiceName, carto::RoomPopulateServiceVersion,
-	                                       sizeof(carto::RoomPopulateServiceV1), &g_populateLease) ==
-	        D2RL::PluginCommunication::Result::Success &&
-	    g_populateLease->subscribe("core-maps", &Callbacks, nullptr, &g_subscription)) {
-		g_subscribed = true;
-		plog::Info("map events: subscribed to %s (handle %u)", carto::RoomPopulateServiceName, g_subscription);
-		return;
-	}
-	plog::Warn("map events: %s not available: map events run from the room activation, the Rathma arena-room skip is off",
-	           carto::RoomPopulateServiceName);
-}
-
-// The first step of a room's first activation, hooked only while Cartographer holds RoomPopulate
-auto OnRoomActivate(Game* game, void* room) noexcept -> void {
-	if (!g_subscribeTried.exchange(true)) {
-		SubscribeRoomPopulate();
-	}
-	if (g_subscribed) {
-		g_activateOriginal(game, room);
-		return;
-	}
-	const int32_t level = game != nullptr && room != nullptr
-		? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::rva::RoomLevelId)(room)
-		: -1;
-	const Tiered* tier = Tier(level);
-	const bool first = tier == &NativeTier;
-	if (first) {
-		BeforeRoom(game, room, level, tier);
-	}
-	g_activateOriginal(game, room);
-	if (first) {
-		AfterRoom(game, level, tier);
-	}
-}
-
 }  // namespace
 
 // PD2's 0x10389c20 (#530): a breadth-first search over a 20 x 20 grid of 4-subtile cells around x/y (cells 10 +-
@@ -855,7 +776,7 @@ auto MapEvent(Game* game) noexcept -> int32_t {
 	return game != nullptr ? Get(game, EventKey) : 0;
 }
 
-// A native map's tier is its level's (PD2's tier sets, native_open.h); else the used map item's (Cartographer)
+// A native map's tier is its level's (PD2's tier sets, native_open.h); else the used map item's
 auto MapTier(Game* game) noexcept -> int32_t {
 	const int32_t native = game != nullptr ? native_map::NativeMapTier(native_map::NativeMapLevel(game)) : 0;
 	return native != 0 ? native : game != nullptr ? Get(game, MapTierKey) : 0;
@@ -984,19 +905,8 @@ auto InstallMapEvents(const D2RL::PluginContext* context, char* report, size_t r
 	    !D2RL::HasLocalizationServiceField(g_strings, D2RL::LocalizationServiceRequiredSize)) {
 		g_strings = nullptr;  // the events still spawn, without their chat line
 	}
-	// Cartographer's hook changes the entry bytes: skip the install then, as its failed attempt is what the loader logs.
-	const bool held = d2r::imageBase != 0 && std::memcmp(d2r::Engine<const void*>(RoomPopulate), RoomPopulateEntry,
-	                                                     sizeof(RoomPopulateEntry)) != 0;
-	const bool rooms = !held && context->InstallInlineHook(RoomPopulate, RoomPopulateEntry, sizeof(RoomPopulateEntry),
-	                                                       OnRoomPopulate, &g_populateOriginal);
-	bool activate = false;
-	if (!rooms) {
-		// Cartographer hooks RoomPopulate's entry too (its own events) and loads first; the loader's hook engine cannot
-		// hook one address twice. Hook the call both of RoomPopulate's callers make just before it (rva 0x48f190): its first run
-		// subscribes to Cartographer's room-populate service, which then gives every room (and the Rathma arena-room skip).
-		activate = context->InstallInlineHook(RoomActivate, RoomActivateEntry, sizeof(RoomActivateEntry), OnRoomActivate,
-		                                      &g_activateOriginal);
-	}
+	const bool rooms = context->InstallInlineHook(RoomPopulate, RoomPopulateEntry, sizeof(RoomPopulateEntry),
+	                                              OnRoomPopulate, &g_populateOriginal);
 	const bool uses = context->InstallInlineHook(UseItem, UseItemEntry, sizeof(UseItemEntry), OnUseItem, &g_useOriginal);
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	const D2RL::Lifecycle::GameplayEventListener ready {.structSize = D2RL::Lifecycle::GameplayEventListenerSize,
@@ -1021,13 +931,11 @@ auto InstallMapEvents(const D2RL::PluginContext* context, char* report, size_t r
 	const bool altars = context->PatchWriteU64(ObjectOperateTable + static_cast<uint64_t>(ObjectOperateFree35) * 8, Empty,
 	                                           sizeof(Empty), reinterpret_cast<uint64_t>(static_cast<OperateFn>(OperateAltar)));
 	std::snprintf(report, reportSize, "room activation%s, map use %s%s, altar operate %d%s%s",
-	              rooms      ? ""
-	              : activate ? " (through 0x48f190 until Cartographer's room-populate service is found)"
-	                         : " FAILED (bytes differ)",
+	              rooms ? "" : " FAILED (bytes differ)",
 	              uses ? "on" : "FAILED (native maps roll as normal)",
 	              stacks ? " (one map of a stack)" : " (map stacks refused: an SDK item, inventory or lifecycle service is missing)", ObjectOperateFree35, altars ? "" : " FAILED (slot not empty)",
 	              g_strings != nullptr ? "" : ", no notify (no localization service)");
-	return rooms || activate ? 1 : 0;
+	return rooms ? 1 : 0;
 }
 
 auto MapEventsCounters(char* out, size_t size) noexcept -> void {
@@ -1038,12 +946,6 @@ auto MapEventsCounters(char* out, size_t size) noexcept -> void {
 	if (n > 0 && static_cast<size_t>(n) < size) {
 		std::snprintf(out + n, size - n, "), %u rooms activated, %u spawned, %u without a spot, %u notified, %u map stack uses (%u refused)",
 		              g_rooms.load(), g_spawned.load(), g_noSpot.load(), g_notified.load(), g_stackUses.load(), g_stackRefused.load());
-	}
-}
-
-auto UnsubscribeRoomPopulate() noexcept -> void {
-	if (g_subscribed.exchange(false) && g_populateLease) {
-		g_populateLease->unsubscribe(g_subscription);
 	}
 }
 

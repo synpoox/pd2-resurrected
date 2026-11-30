@@ -365,9 +365,6 @@ void __cdecl ReadUniqueBases(const D2RL::PluginContext* context, const D2RL::Lif
 }
 
 void InstallNativeUniquePart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	if (native_map::NativeMapsOff(context, report, size)) {
-		return;
-	}
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	D2RL::Lifecycle::ListenerHandle handle = D2RL::Lifecycle::InvalidHandle;
 	const D2RL::Lifecycle::DataTablesLoadedListener listener {.structSize = D2RL::Lifecycle::DataTablesLoadedListenerSize,

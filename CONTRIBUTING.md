@@ -79,7 +79,7 @@ section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <ve
 
 ```bash
 python tools/release_precheck.py   # refuses an out/data with the retired converter's output
-python <toolkit>/release/stage.py --game DIR   # Cartographer ships as a pinned companion (companions/manifest.json)
+python <toolkit>/release/stage.py --game DIR   # ships the pinned companions (companions/manifest.json)
 ```
 
 The `release` workflow (Actions > release > Run workflow) runs the whole build and this script, then publishes a GitHub
@@ -95,7 +95,7 @@ workflow to run on this runner. Read a fork PR's workflow changes before approvi
 
 ## Plugins
 
-`plugin/` builds the D2RLoader plugins (ADR 0004); `core-rules` holds PD2's engine rules, `core-events` PD2's map events and uber fights (maps are Cartographer's), `core-ui` the item pictures, quantity and stack-split screens. Shared code (log, guards, the `d2r::api` binding and engine addresses other projects use) comes from d2rAI-toolkit's `shared/plugin-common`, found by the toolkit finder (`D2R_TOOLKIT` or `-DD2R_TOOLKIT=<checkout>`, else a walk up), together with the PluginSDK in its `third_party/PluginSDK` (this repo has no PluginSDK copy of its own); the addresses only PD2 uses live in `plugin/common/pd2_engine.h`.
+`plugin/` builds the D2RLoader plugins (ADR 0004); `core-rules` holds PD2's engine rules, `core-events` PD2's native maps, map events and uber fights, `core-ui` the item pictures, quantity and stack-split screens. Shared code (log, guards, the `d2r::api` binding and engine addresses other projects use) comes from d2rAI-toolkit's `shared/plugin-common`, found by the toolkit finder (`D2R_TOOLKIT` or `-DD2R_TOOLKIT=<checkout>`, else a walk up), together with the PluginSDK in its `third_party/PluginSDK` (this repo has no PluginSDK copy of its own); the addresses only PD2 uses live in `plugin/common/pd2_engine.h`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File plugin\build.ps1

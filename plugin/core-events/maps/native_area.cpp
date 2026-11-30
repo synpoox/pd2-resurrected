@@ -202,9 +202,6 @@ auto Tc(Game* game, const char* name) noexcept -> const uint8_t* {
 }
 
 void InstallNativeAreaPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	if (native_map::NativeMapsOff(context, report, size)) {
-		return;
-	}
 	using namespace d2r::rva;
 	const bool level = context->InstallInlineHook(AreaMonsterLevel.rva, AreaMonsterLevelEntry, sizeof(AreaMonsterLevelEntry),
 	                                              AreaMonsterLevelHook, &g_areaLevelOriginal);

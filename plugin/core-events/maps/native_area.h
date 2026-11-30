@@ -224,7 +224,7 @@ namespace native_area {
 
 using PresetSpawnFn = void (*)(d2r::Game* game, void* room, const uint8_t* preset) noexcept;
 
-// native_area.cpp; each does nothing while Cartographer is loaded (the nativearea part is off).
+// Defined in native_area.cpp.
 // map_open.cpp's OnPresetSpawn, before the spawn: a native map's boss placeholder becomes its boss. True when the
 // preset is done (dropped, or spawned here).
 auto MapBossPreset(d2r::Game* game, void* room, uint8_t* preset, PresetSpawnFn spawn) noexcept -> bool;

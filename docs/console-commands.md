@@ -6,8 +6,7 @@ registers one command named after itself; `core-events` takes sub-commands, the 
 A test fails when a plugin command or a `core-events event` word is missing from this page
 (`tools/tests/test_console_commands_doc.py`).
 
-Not here: Cartographer's commands (the map plugin, built in d2r-tools: see its docs there) and D2RLoader's own
-`cheat ...` commands (toolkit `knowledge/cheat-commands.md`).
+Not here: D2RLoader's own `cheat ...` commands (toolkit `knowledge/cheat-commands.md`).
 
 Log lines go to the plugin's log (`core-maps.log` for core-events, whose plugin id is `core-maps`).
 

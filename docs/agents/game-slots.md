@@ -52,10 +52,10 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
    or merge; main still has known validation errors). modkit install refuses a slot, so `install.ps1` installs a slot's data through
    the toolkit's `testing/slot_install.py`, which keeps the slot's own savepath and needs the lock held by `MODKIT_RUN`. `install.ps1` checks the lock first (`game_slots.py check <N> $MODKIT_RUN`) and writes nothing, failing, when `MODKIT_RUN` is unset or does not hold it (#1241).
    `install.ps1` installs our plugins (`core-rules.dll`, `core-events.dll`, `core-ui.dll`) mod-scoped, in
-   `<slot>\mods\PD2Resurrected\d2rloader\plugins`, beside the companions (#1180). Cartographer is a pinned companion in
-   `companions/manifest.json`, so a slot gets the pinned release like every install: `install.ps1` fetches the companions and, for a slot
-   (modkit install refuses one), lays them into the slot's mod folder with the toolkit's `release/companions.py` `overlay()`. To test a
-   cartographer branch build, pass `-Cartographer <path to cartographer.dll>`; it is copied after the companions. It leaves only the test harness
+   `<slot>\mods\PD2Resurrected\d2rloader\plugins`, beside the companions (#1180). A slot gets the pinned companions
+   (`companions/manifest.json`) like every install: `install.ps1` fetches them and, for a slot
+   (modkit install refuses one), lays them into the slot's mod folder with the toolkit's `release/companions.py` `overlay()`. Cartographer
+   is retired (#2367): an old `cartographer.dll` in the mod folder is moved to the backups, and `-NoCartographer` is a no-op. It leaves only the test harness
    (`test-harness.dll`, `d2r-testharness-console.txt`) in the game-wide `<slot>\d2rloader\plugins`: it moves anything else there,
    our old game-wide copies included, to `C:\D2RTestSlots\backups\stray-plugins-<date>\Slot<N>\` and lists it. Pass `-KeepExtras` to keep third-party plugins in the game-wide folder (our old copies still go).
    Our plugin logs and `<plugin>-off.txt` files are now in the mod's `d2rloader\logs` and `d2rloader\config`.

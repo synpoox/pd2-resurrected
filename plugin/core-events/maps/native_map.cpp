@@ -1,47 +1,11 @@
-// Native PD2 maps, B0 (#2359): the Cartographer switch and the signatures the native parts read (native_map.h).
+// Native PD2 maps, B0 (#2359): the signatures the native parts read (native_map.h).
 // Hooks nothing: the nativemaps part resolves the entries, proves each matches once, and logs them.
 #include "native_map.h"
 
 #include "part_registry.h"
 
-#include <windows.h>
-
 #include <cstdio>
-#include <cwchar>
 #include <iterator>
-
-namespace native_map {
-
-auto CartographerLoaded(const D2RL::PluginContext* context) noexcept -> bool {
-	static const bool loaded = [context] {
-		if (GetModuleHandleW(L"cartographer.dll") != nullptr) {
-			return true;
-		}
-		// The loader runs the mod's plugins in file-name order; a cartographer.dll beside us that loads later counts too
-		const wchar_t* self = context != nullptr ? D2RL::GetPluginPath(context) : nullptr;
-		if (self == nullptr) {
-			return false;
-		}
-		wchar_t path[MAX_PATH];
-		std::swprintf(path, MAX_PATH, L"%ls", self);
-		wchar_t* slash = std::wcsrchr(path, L'\\');
-		if (slash == nullptr || std::swprintf(slash + 1, MAX_PATH - (slash + 1 - path), L"cartographer.dll") < 0) {
-			return false;
-		}
-		return GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
-	}();
-	return loaded;
-}
-
-auto NativeMapsOff(const D2RL::PluginContext* context, char* report, size_t size) noexcept -> bool {
-	if (!CartographerLoaded(context)) {
-		return false;
-	}
-	std::snprintf(report, size, "native maps: off (Cartographer loaded)");
-	return true;
-}
-
-}  // namespace native_map
 
 namespace {
 
@@ -61,11 +25,8 @@ auto Describe(const D2RL::PluginContext* context, const sigscan::Entry& e, char*
 }
 
 void InstallNativeMapsPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	if (native_map::NativeMapsOff(context, report, size)) {
-		return;  // Cartographer's hooks change these entries' bytes; nothing to resolve or show
-	}
 	int ok = 0;
-	size_t used = static_cast<size_t>(std::snprintf(report, size, "native maps: on (Cartographer absent), signatures"));
+	size_t used = static_cast<size_t>(std::snprintf(report, size, "native maps: on, signatures"));
 	for (const sigscan::Entry* e : Entries) {
 		char one[96];
 		ok += Describe(context, *e, one, sizeof(one)) ? 1 : 0;

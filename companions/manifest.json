@@ -136,16 +136,6 @@
       }
     },
     {
-      "name": "Cartographer",
-      "repo": "synpoox/d2r-tools",
-      "tag": "release-2026.11.29.1",
-      "asset": "cartographer-0.1.3.zip",
-      "sha256": "3a0a3b3b4585f61be002384bf701ea5fcf073bc098633181cead682efba5898f",
-      "files": {
-        "cartographer.dll": "d2rloader/plugins/cartographer.dll"
-      }
-    },
-    {
       "name": "DPS Counter",
       "repo": "synpoox/d2r-tools",
       "tag": "release-2026.11.24.1",

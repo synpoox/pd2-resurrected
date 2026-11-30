@@ -144,7 +144,7 @@ struct Unit;
 
 namespace native_stats {
 
-// native_stats.cpp. Both do nothing while Cartographer is loaded (the nativestats part is off).
+// Defined in native_stats.cpp.
 // native_open.cpp, once its red portal opened: routes the map item's stats into this game's lists (before the item goes)
 void RouteMapStats(d2r::Game* game, d2r::Unit* item, int32_t level) noexcept;
 // map_open.cpp's OnSpawnCore: a hostile monster spawning in a native map level gets the monster list

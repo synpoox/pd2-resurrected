@@ -1,7 +1,10 @@
-# Event link: PD2 events beside a standalone Cartographer (#944)
+# Event link: the Catalyst marker contract (#944)
 
 Part of the Cartographer migration ([#942](https://github.com/synpoox/pd2-resurrected/issues/942)).
-Code: `plugin/common/event_link.h`. Check: `plugin/tests/event_link_check.cpp`. Horazon is the first open-extra consumer (`cartographer.open-extra.v1`, #1028).
+Code: `plugin/common/event_link.h`. Check: `plugin/tests/event_link_check.cpp`.
+
+Cartographer is retired (#2367): its open-extra and room-populate consumers and the check's Cartographer half are gone.
+The Catalyst marker contract (stat 553, layer 1) stays; the native runtime reads it itself. The rest is history.
 
 ## Rule
 
@@ -31,9 +34,9 @@ there), so there is nothing to consume yet; the consumer runs observe-only.
 ## Check
 
 ```
-cmake -S plugin -B plugin/build-checks -A x64 -DCARTOGRAPHER_SRC=<d2r-tools>/plugins/cartographer/src
+cmake -S plugin -B plugin/build-checks -A x64
 cmake --build plugin/build-checks --config Release --target event_link_check
 plugin/build-checks/Release/event_link_check.exe
 ```
 
-Without `CARTOGRAPHER_SRC` the Cartographer checks print `SKIPPED` and the summary line counts them (`12 passed, 0 failed, 7 skipped`; with Cartographer `19 passed, 0 failed, 0 skipped`).
+The summary line reads `12 passed, 0 failed`.

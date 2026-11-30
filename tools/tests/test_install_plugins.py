@@ -16,10 +16,14 @@ class KnownPlugins(unittest.TestCase):
             self.assertIn(name, ours)
         self.assertIn("(& $isOurs $_.Name) -or -not $KeepExtras", SCRIPT)
 
-    def test_cartographer_comes_from_the_companions(self):  # a test slot gets them too, through overlay()
+    def test_companions_reach_a_test_slot(self):  # through overlay()
         self.assertIn(r"generated\data would override", SCRIPT)
         self.assertIn("release.companions import overlay", SCRIPT)
-        self.assertNotIn("check_cartographer", SCRIPT)
+
+    def test_cartographer_is_retired(self):  # #2367: no override, an old copy in the mod folder always moves out
+        self.assertNotIn("[string]$Cartographer", SCRIPT)
+        self.assertIn('$carto = Join-Path $plugins "cartographer.dll"', SCRIPT)
+        self.assertNotIn("if ($NoCartographer)", SCRIPT)
 
 
 if __name__ == "__main__":

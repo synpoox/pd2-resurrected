@@ -62,7 +62,8 @@ static_assert(std::size(StrippedStates) == 37);
 constexpr int32_t PetTypes = 31, KeptPetType = 3;
 
 
-// The uber keys' own item spell (#951): Cartographer owns the item spell dispatchers and the map spell 16, and a key
+// The uber keys' own item spell (#951): the map open owns the item spell dispatchers and the map spell 16 (Cartographer
+// then, maps/native_open.cpp now), and a key
 // that took 16 reached no handler, so the keys (misc pSpell 19 in misc.txt) use D2R's free entry 19
 // {check 0, use 0, keep 0}. Both of its handler indexes are slot 0, D2R's `mov al,1; ret` stub in the check table and
 // the use table; the slots are written here (no hook), and every other item that reaches slot 0 passes (it did before).
@@ -213,9 +214,7 @@ auto PlaceAtArrival(Game* game, Unit* player, int32_t level) noexcept -> void {
 	const placements::Binding* bound = placements::BindingAt(level);
 	placements::Spot at{0, 0};
 	void* near = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(player);
-	// a Private level needs its Cartographer arena; a native fixed level (#2328) has its own placement
-	if (bound == nullptr || near == nullptr || (bound->source == placements::Source::Private && !ArenaReady(level)) ||
-	    !ArenaSpotAt(level, "arrival", &at)) {
+	if (bound == nullptr || near == nullptr || !ArenaSpotAt(level, "arrival", &at)) {
 		return;
 	}
 	int32_t before[2] = {};
@@ -348,8 +347,8 @@ auto KeyRefusal(Game* game, Unit* player, int32_t level, char* why, size_t size)
 	const int32_t where = PlayerLevelId(player);
 	if (!placements::IsUberLevel(level)) {
 		std::snprintf(why, size, "level %d is not a finished uber area", level);
-	} else if (placements::BindingAt(level)->source == placements::Source::Private && !ArenaReady(level)) {
-		std::snprintf(why, size, "level %d: Cartographer did not build its arena (no cartographer.arena.v1 or no arenas.txt row)", level);
+	} else if (placements::BindingAt(level)->source == placements::Source::Private) {
+		std::snprintf(why, size, "level %d has no arena (Cartographer's, retired #2367)", level);
 	} else if (At<uint8_t>(game, d2r::rva::GameDifficulty) != Hell) {
 		std::snprintf(why, size, "not Hell");
 	} else if (charLevel < MinCharLevel) {
@@ -366,8 +365,8 @@ auto KeyRefusal(Game* game, Unit* player, int32_t level, char* why, size_t size)
 	return true;
 }
 
-// The Dclone key's `len` (145) opens PD2's own layout (dclonefort, 170) only when its DS1 is installed (#2328); a plain
-// install has none, so 145 stays the key's level, as is 170 refused, when the DS1 is missing.
+// The Dclone key's `len` (145) opens PD2's own layout (dclonefort, 170) only when its DS1 is installed (#2328); without
+// it the key keeps 145, which has no arena since Cartographer's retirement (#2367), so the key is refused and kept.
 constexpr auto KeyDestination(int32_t len, int32_t dclone, int32_t fort, bool fortReady) noexcept -> int32_t {
 	return len == dclone && fortReady ? fort : len == fort && !fortReady ? dclone : len;
 }
@@ -425,7 +424,7 @@ auto InstallUberKey(const D2RL::PluginContext* context, char* report, size_t rep
 }
 
 auto InstallDcloneFort(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> void {
-	// The mod folder from the loader's context, both layouts probed as property_ids.h's ReadExcel (and Cartographer) do
+	// The mod folder from the loader's context, both layouts probed as property_ids.h's ReadExcel does
 	std::wstring dir = context->modDirectory != nullptr ? context->modDirectory : L"";
 	std::wstring mod;
 	for (const char* c = context->activeMod != nullptr ? context->activeMod : ""; *c != '\0'; ++c) {

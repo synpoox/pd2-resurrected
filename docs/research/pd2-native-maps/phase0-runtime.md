@@ -107,6 +107,9 @@ same owner, with its notice). Keep = today's PD2R code.
   keys.
 - **Mode:** at load, the native parts check for `cartographer.dll` in the process. Loaded: every native part stays off
   and logs `native maps: off (Cartographer loaded)`. Not loaded: they install. One owner per site at any time.
+  **B8 (#2367) removed the switch:** Cartographer is retired, so the native parts always install and the "Cartographer
+  loaded" column below is history. Its room-activate fallback and room-populate, open-extra and arena services are gone;
+  level 145 (Private) is refused.
 - Plugins keep the ADR 0004 image check. No per-event disk logging.
 
 ### Hook ownership (one owner per site)
@@ -187,7 +190,7 @@ Lane A (2.5D assets: DS1/DT1, HD art, lighting, collision, automap, performance)
 | B5 | Unique maps and their bosses | Recover `unique_maps.cpp`, `zhar.cpp`, `map_boss_ai.cpp` (merged with `megademon_ai.cpp`) | One unique map (not Imperial Boss: #2350) runs its boss death rule | `maps/native_unique.*`, `maps/megademon_ai.cpp` | B3; Lane C unique rows; Lane A layout | Parallel with B7 |
 | B7 | Cartographer map items open on original PD2 maps | Every m01-m25 gets a PD2 map's `len`; rework the ones with no distinct PD2 match; saved stats translate | A save with m01-m25 items loads with Cartographer unloaded, and each one opens its PD2 map | `maps/native_stats.*` translation, misc m01-m25 rows (with Lane C) | B2 | Parallel with B5 |
 | B6 | Lifecycle, cleanup and TCP/IP gate | Open, re-entry, leave, new game, second game on the host, client entry; automap check | The epic's gate list passes on one map with Cartographer unloaded | tests and docs only (fixes go back to the owning lane) | B3, B4 | Serial |
-| B8 | Retire Cartographer | Remove the pin, install flag, headers, Cartographer-only tests and docs | Clean install with no `cartographer.dll`; every retained encounter passes | `companions/manifest.json`, `install.ps1`, `plugin/common/cartographer_*`, tests, docs | B6, B5, B7, the Phase 3 uber lane (arenas) | **Serial, last** |
+| B8 | Retire Cartographer | Remove the pin, install flag, headers, Cartographer-only tests and docs (#2367: code side; the table data and its tests go in #2377) | Clean install with no `cartographer.dll`; every retained encounter passes | `companions/manifest.json`, `install.ps1`, `plugin/common/cartographer_*`, tests, docs | B6, B5, B7, the Phase 3 uber lane (arenas) | **Serial, last** |
 
 Shared checkpoints: `native_map.h` and `test_hook_owners.py` change only in B0 (or by a checkpoint PR); `map_events.cpp`
 only in B4; `map_open.cpp` (`OnSpawnCore`, `OnPresetSpawn`) only in B2 and then B3; the route table only in B2 and then B3.
