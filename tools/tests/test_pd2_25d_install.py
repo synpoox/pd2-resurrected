@@ -131,7 +131,8 @@ class StepKeyTests(unittest.TestCase):
         from unittest import mock
         with tempfile.TemporaryDirectory() as tmp:
             tools, data, lod = Path(tmp) / "tools", Path(tmp) / "data", Path(tmp) / "lod.bin"
-            code = {"pd2_25d_stage.py": b"s", "pd2_25d_light.py": b"l", "pd2_25d_upscale.py": b"u", "pd2_25d_install.py": b"i"}
+            code = {"pd2_25d_stage.py": b"from pd2_25d_helper import x", "pd2_25d_light.py": b"l", "pd2_25d_upscale.py": b"u",
+                    "pd2_25d_install.py": b"i", "pd2_25d_helper.py": b"import pd2_25d_deep", "pd2_25d_deep.py": b"d"}
             put(tools, code)
             put(data, {"global/tiles/pd2r25d/a.ds1": b"a", "global/excel/levels.txt": b"Id\tLevelType\r\n300\t28\r\n"})
             lod.write_bytes(b"base")
@@ -147,10 +148,17 @@ class StepKeyTests(unittest.TestCase):
                 self.assertEqual(keys()[0], stage1)
                 self.assertNotEqual(keys()[1], lit)
                 lit = keys()[1]
-                put(tools, {"pd2_25d_stage.py": b"s2"})   # light goes by the stage's output, not its code
+                put(tools, {"pd2_25d_stage.py": b"from pd2_25d_helper import y"})   # light goes by the stage's output, not its code
                 self.assertEqual(keys()[1], lit)
                 self.assertNotEqual(keys()[0], stage1)
+                stage1 = keys()[0]
+                put(tools, {"pd2_25d_deep.py": b"d2"})   # a module the stage imports, through another, re-keys it
+                self.assertNotEqual(keys()[0], stage1)
+                self.assertEqual(keys()[1], lit)
                 self.assertNotEqual(I.light_key(A, data, {}, "other output", {}), lit)
+
+    def test_every_step_key_holds_the_pd2_25d_modules_its_tool_imports(self):
+        self.assertIn("pd2_25d_light.py", I.code_of("pd2_25d_stage.py"))   # stack_flat's model_class
 
 
 class MergeTests(unittest.TestCase):

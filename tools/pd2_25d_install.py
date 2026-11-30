@@ -24,6 +24,7 @@ Tools come from the cache: MXL2012-D2R at MXL_REV (PD2R_MXL: a checkout instead)
 instead), downloaded once. MXL2012-D2R (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md) does the drawing.
 """
 import argparse
+import ast
 import hashlib
 import io
 import json
@@ -264,8 +265,19 @@ def map_key(m: dict, data: Path, d2r: dict, lod_base: Path, env: dict) -> str:
 
 
 def code_of(name: str) -> dict:
-    """The one tool file a step runs (#2463): an edit elsewhere, install's own orchestration included, re-keys nothing."""
-    return {name: sha_bytes((TOOLS / name).read_bytes())}
+    """The tool file a step runs and every pd2_25d_* module it imports, transitively (#2463): an edit elsewhere,
+    install's own orchestration included, re-keys nothing."""
+    out, todo = {}, [name]
+    while todo:
+        n = todo.pop()
+        if n in out:
+            continue
+        src = (TOOLS / n).read_bytes()
+        out[n] = sha_bytes(src)
+        for node in ast.walk(ast.parse(src)):
+            mods = [a.name for a in node.names] if isinstance(node, ast.Import) else                 [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level else []
+            todo += [f"{m}.py" for m in mods if m.startswith("pd2_25d_") and (TOOLS / f"{m}.py").exists()]
+    return out
 
 
 def tree_sha(root: Path) -> str:
@@ -325,11 +337,12 @@ def merge_lod(base: bytes, adds: list, add) -> bytes:
     return base
 
 
-def cached_step(store: Path, key: str, out: Path, make, used: set) -> Path:
+def cached_step(store: Path, key: str, out: Path, make, used: set, hits: list) -> Path:
     """CACHE/maps/<key>/out: one map step's output folder (#2463); make(out) builds it on a miss. -> the folder to read."""
     used.add(key)
     hit = store / key
     if (hit / ".done").exists():
+        hits.append(out.name)
         os.utime(hit)   # the pruning goes by last use
         return hit / "out"
     make(out)
@@ -358,18 +371,19 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
         common += ["--dt1", f"{rel.lower()}={src}"]
     stage, light = TOOLS / "pd2_25d_stage.py", TOOLS / "pd2_25d_light.py"
     k1 = map_key(m, data, d2r_sha, data / S.LOD_DESC, env)
-    s1 = cached_step(store, k1, w / "s1", lambda o: run(stage, "build", *common, "--out", o / "1x", "--export", o / "export"), used)
+    hits = []
+    s1 = cached_step(store, k1, w / "s1", lambda o: run(stage, "build", *common, "--out", o / "1x", "--export", o / "export"), used, hits)
     run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan, "--export", s1 / "export",
         "--cache", cache / "esrgan", "--out", w / "4x")   # its own tile cache: a hit only reads
     k4 = step_key(step="stage 4x", stage1=k1, out1=tree_sha(s1 / "1x"), atlas=tree_sha(w / "4x"))
-    s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", w / "4x", "--out", o), used)
+    s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", w / "4x", "--out", o), used, hits)
 
     def lit(o):
         run(light, "light", "--mxl", mxl, "--stage", s4, "--ds1", ds1, "--levels", data / "global/excel/levels.txt",
             "--level", m["level"], "--stock-level", m["stock_level"], "--excel", LAMPS, "--d2r", d2r, "--out", o)
         run(light, "verify", "--mxl", mxl, "--d2r", d2r, o)
-    out = cached_step(store, light_key(m, data, d2r_sha, tree_sha(s4), env), w / "lit", lit, used)
-    print(f"{m['name']}: {'cached' if out.parent.parent == store else 'built'}", flush=True)
+    out = cached_step(store, light_key(m, data, d2r_sha, tree_sha(s4), env), w / "lit", lit, used, hits)
+    print(f"{m['name']}: cached {hits or 'none'}", flush=True)   # s1 = stage 1x, stage = stage 4x, lit = light
     return out
 
 
