@@ -541,6 +541,19 @@ def publish(built: Path, images: list, shared: Path):
         shutil.rmtree(tmp, onexc=writable)
 
 
+def pid_running(pid: int) -> bool:
+    """Whether process PID runs (never signals it: os.kill on Windows terminates)."""
+    import ctypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    h = k.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return ctypes.get_last_error() == 5   # access denied: it runs, as another user
+    code = ctypes.c_ulong()
+    k.GetExitCodeProcess(h, ctypes.byref(code))
+    k.CloseHandle(h)
+    return code.value == 259   # STILL_ACTIVE
+
+
 def prune_installed(root: Path, keep: str):
     """Keep KEEP and the newest others of CACHE/installed (a use touches its tree); an older tree goes by rename first,
     so a tree a running game holds open stays whole, and a junction to a removed one is re-pointed at the next install."""
@@ -554,6 +567,12 @@ def prune_installed(root: Path, keep: str):
             shutil.rmtree(gone, onexc=writable)
         except OSError:
             pass   # a file still open: the next prune takes the rest
+    for tmp in root.glob("*.*.tmp"):   # <key>.<pid>.tmp of a publish whose process died
+        if tmp.name.split(".")[1].isdigit() and not pid_running(int(tmp.name.split(".")[1])):
+            try:
+                shutil.rmtree(tmp, onexc=writable)
+            except OSError:
+                pass
 
 
 def main(argv=None) -> int:

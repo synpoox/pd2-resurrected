@@ -270,8 +270,33 @@ class SharedTests(unittest.TestCase):
                 os.chmod(root / n / "f", 0o444)
                 os.utime(root / n, (1000 + i, 1000 + (0 if n == "cur" else i)))
             (root / "x.del").mkdir()
+            put(root / f"k.{os.getpid()}.tmp", {"f": b"a publish in progress"})
+            put(root / "k.999999999.tmp", {"f": b"its process died"})
+            os.chmod(root / "k.999999999.tmp" / "f", 0o444)
             I.prune_installed(root, "cur")
-            self.assertEqual(sorted(o.name for o in root.iterdir()), ["c", "cur", "d", "e"])
+            self.assertEqual(sorted(o.name for o in root.iterdir()), ["c", "cur", "d", "e", f"k.{os.getpid()}.tmp"])
+
+    def test_main_builds_and_checks_a_key_once_then_only_points_the_junctions(self):
+        import os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            put(tmp / "game", {".build.info": b"v1"})
+            put(tmp / "built", {top + "/f": b"img" for top in I.IMAGES})
+            key, made = ["k1"], []
+            args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache"),
+                    "--link", str(tmp / "mod")]
+            with mock.patch.dict(os.environ, {"PD2R_MXL": str(tmp), "PD2R_ESRGAN": str(tmp / "x.exe")}),                     mock.patch.object(I, "maps", return_value=[]),                     mock.patch.object(I, "cache_key", side_effect=lambda *a: key[0]),                     mock.patch.object(I, "pd2r_names", side_effect=lambda m, d: m),                     mock.patch.object(I, "d2r_extract", return_value={}) as extract,                     mock.patch.object(I, "build", return_value=tmp / "built") as build,                     mock.patch.object(I, "check_against_git", return_value=[t + "/f" for t in I.IMAGES]) as git,                     mock.patch.object(I, "point", side_effect=lambda *a, f=I.point: made.append(f(*a)) or made[-1]):
+                I.main(args)
+                I.main(args)   # the same key: no build, no check, no CASC read, the junctions current
+                self.assertEqual((build.call_count, git.call_count, extract.call_count), (1, 1, 1))
+                self.assertEqual(made, [2, 0])
+                key[0] = "k2"
+                I.main(args)
+                self.assertEqual((build.call_count, git.call_count, made[-1]), (2, 2, 2))   # re-pointed
+            self.assertEqual(os.path.realpath(tmp / "mod" / I.IMAGES[0]), os.path.realpath(tmp / "cache/installed/k2" / I.IMAGES[0]))
+            for top in I.IMAGES:
+                I.unlink(tmp / "mod" / top)
 
     def test_point_junctions_each_image_folder_and_unlink_keeps_the_target(self):
         with tempfile.TemporaryDirectory() as tmp:
