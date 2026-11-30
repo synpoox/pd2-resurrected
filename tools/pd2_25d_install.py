@@ -240,11 +240,49 @@ MAP_ROWS = {"levels.txt": ("Id", "level"), "lvlprest.txt": ("LevelId", "level"),
             "lvlmaze.txt": ("Level", "level")}
 
 
-def map_env(mxl: Path, esrgan: Path) -> dict:
+def map_env(mxl: Path, dev: "Devices") -> dict:
     """What every map_key shares beyond the files: the MXL drawing code as run (PD2R_MXL may point at any checkout),
-    the upscale runtime and the Vulkan devices, as pd2_25d_upscale keys its own cache."""
+    the upscale runtime and the Vulkan devices (dev's stored probe), as pd2_25d_upscale keys its own cache."""
     return {"mxl_code": {f.relative_to(mxl).as_posix(): sha_bytes(f.read_bytes()) for f in sorted((mxl / "tools").rglob("*.py"))},
-            "runtime": U.runtime(), "devices": U.devices(esrgan)}
+            "runtime": U.runtime(), "devices": dev.stored()}
+
+
+class DevicesChanged(Exception):
+    """The live probe found other devices than the stored one the keys were made with: key the build again."""
+
+
+class Devices:
+    """The Vulkan devices probe (U.devices starts Real-ESRGAN on a 4 x 4 picture), stored in CACHE/devices.json per pins
+    and runtime. The stored answer keys the steps; the live probe runs once per build, on its first step miss (#2492), so
+    a build whose steps are all cached starts no Real-ESRGAN process."""
+    def __init__(self, cache: Path, esrgan: Path):
+        self.file, self.esrgan, self.lock, self.live = cache / "devices.json", esrgan, threading.Lock(), None
+        self.of = {"esrgan": U.PINS, "runtime": U.runtime()}
+
+    def stored(self) -> list:
+        if self.live is not None:
+            return self.live
+        try:
+            rec = json.loads(self.file.read_text("utf-8"))
+            if rec["of"] == self.of:
+                return rec["devices"]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        return self.probe()
+
+    def probe(self) -> list:
+        with self.lock:
+            if self.live is None:
+                self.live = U.devices(self.esrgan)
+                tmp = self.file.with_name(f"devices.{os.getpid()}.tmp")
+                tmp.write_text(json.dumps({"of": self.of, "devices": self.live}), encoding="utf-8")
+                os.replace(tmp, self.file)
+        return self.live
+
+    def check(self, env: dict):
+        """Before a step's miss builds: the keys' devices must be the live ones."""
+        if self.probe() != env["devices"]:
+            raise DevicesChanged()
 
 
 def map_key(m: dict, data: Path, d2r: dict, env: dict) -> str:
@@ -347,12 +385,15 @@ def merge_lod(base: bytes, adds: list, add) -> bytes:
     return base
 
 
-def cached_step(store: Path, key: str, out: Path, make, hits: list) -> Path:
-    """CACHE/maps/<key>/out: one map step's output folder (#2463); make(out) builds it on a miss. -> the folder to read."""
+def cached_step(store: Path, key: str, out: Path, make, hits: list, miss=None) -> Path:
+    """CACHE/maps/<key>/out: one map step's output folder (#2463); make(out) builds it on a miss, after miss().
+    -> the folder to read."""
     hit = store / key
     if (hit / ".done").exists():
         hits.append(out.name)
         return hit / "out"
+    if miss:
+        miss()
     make(out)
     tmp = store / f"{key}.{os.getpid()}.{threading.get_ident()}.tmp"   # another lane may build the same key: only a whole copy gets .done
     shutil.rmtree(tmp, ignore_errors=True)
@@ -366,7 +407,7 @@ def cached_step(store: Path, key: str, out: Path, make, hits: list) -> Path:
 
 
 def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, esrgan: Path, cache: Path, work: Path,
-              env: dict) -> Path:
+              env: dict, dev: Devices) -> Path:
     """One map through stage 1x, upscale, stage 4x, light + verify, onto D2R's LOD table, each step cached by its own
     key in CACHE/maps/ -> the lit folder (its data/ and LOD_ADD)."""
     store, w = cache / "maps", work / str(i)
@@ -379,21 +420,21 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
         common += ["--dt1", f"{rel.lower()}={src}"]
     stage, light = TOOLS / "pd2_25d_stage.py", TOOLS / "pd2_25d_light.py"
     k1 = map_key(m, data, d2r_sha, env)
-    hits = []
-    s1 = cached_step(store, k1, w / "s1", lambda o: run(stage, "build", *common, "--out", o / "1x", "--export", o / "export"), hits)
+    hits, miss = [], lambda: dev.check(env)
+    s1 = cached_step(store, k1, w / "s1", lambda o: run(stage, "build", *common, "--out", o / "1x", "--export", o / "export"), hits, miss)
     ku = step_key(step="upscale", export=tree_sha(s1 / "export"), code=code_of("pd2_25d_upscale.py"), mxl=MXL_REV,
                   esrgan=U.PINS, env=env)   # a hit skips the upscale's GPU lock, which a tile-cache hit still takes
     up = cached_step(store, ku, w / "4x", lambda o: run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan,
                      "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o,
-                     "--devices", json.dumps(env["devices"])), hits)
+                     "--devices", json.dumps(env["devices"])), hits, miss)
     k4 = step_key(step="stage 4x", stage1=k1, out1=tree_sha(s1 / "1x"), atlas=tree_sha(up))
-    s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", up, "--out", o), hits)
+    s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", up, "--out", o), hits, miss)
 
     def lit(o):
         run(light, "light", "--mxl", mxl, "--stage", s4, "--ds1", ds1, "--levels", data / "global/excel/levels.txt",
             "--level", m["level"], "--stock-level", m["stock_level"], "--excel", LAMPS, "--d2r", d2r, "--out", o)
         run(light, "verify", "--mxl", mxl, "--d2r", d2r, o)
-    out = cached_step(store, light_key(m, data, d2r_sha, tree_sha(s4), env), w / "lit", lit, hits)
+    out = cached_step(store, light_key(m, data, d2r_sha, tree_sha(s4), env), w / "lit", lit, hits, miss)
     print(f"{m['name']}: cached {hits or 'none'}", flush=True)   # s1 = stage 1x, stage = stage 4x, lit = light
     return out
 
@@ -468,10 +509,16 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
     laid in order and their LOD entries merged in order, as a serial chain of them lays it (#2463)."""
     merged, store = work / "all", cache / "maps"
     store.mkdir(parents=True, exist_ok=True)
-    env = map_env(mxl, esrgan) if MAPS else {}
-    with ThreadPoolExecutor(jobs()) as pool:   # each step is its own process: threads only wait on them
-        built = list(pool.map(lambda i: build_map(i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env),
-                              range(len(MAPS))))
+    dev = Devices(cache, esrgan)
+    while True:
+        env = map_env(mxl, dev) if MAPS else {}
+        try:
+            with ThreadPoolExecutor(jobs()) as pool:   # each step is its own process: threads only wait on them
+                built = list(pool.map(lambda i: build_map(i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env, dev),
+                                      range(len(MAPS))))
+            break
+        except DevicesChanged:   # the stored probe was stale: stored() is now the live answer, so this runs once
+            print("Vulkan devices changed since the stored probe: keying the maps again", flush=True)
     adds, laid = [], {}
     if MAPS:
         sys.path.insert(0, str(mxl / "tools"))
