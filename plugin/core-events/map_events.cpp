@@ -734,6 +734,7 @@ auto OnRoomPopulate(Game* game, void* room) noexcept -> void {
 	BeforeRoom(game, room, level, tier);
 	native_unique::ZharRoom(game, room, level);
 	native_unique::VoidRoom(game, room, level);
+	TempleRoom(game, room, level);
 	if (RathmaRoom(game, room, level) || native_unique::WarlordArenaRoom(game, room, level)) {
 		return;  // PD2 0x1036fef0: an arena room spawns none of its own monsters
 	}

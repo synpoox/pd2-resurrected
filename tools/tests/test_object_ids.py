@@ -9,6 +9,8 @@ CASES = [  # (source, constant, objects.txt Class), one entry per file that name
     ("plugin/core-events/lucion.cpp", "DarkPortal", "xactdarkportal_grey"),
     ("plugin/core-events/lucion_chests.cpp", "LucionChest", "LucionChest"),
     ("plugin/core-events/map_events.cpp", "SacrificeAltar", "Sacrifice Altar"),
+    ("plugin/core-events/map_open.cpp", "LucionChest", "LucionChest"),
+    ("plugin/core-events/map_open.cpp", "SacrificeAltar", "Sacrifice Altar"),
     ("plugin/core-events/map_events.cpp", "ShardAltar", "ForceShardAltar"),
     ("plugin/core-events/map_events.cpp", "EventMarker", "empty_eventmarker"),
     ("plugin/core-events/map_events.cpp", "SpireAltar", "TaintedSunMapEventAltar"),
