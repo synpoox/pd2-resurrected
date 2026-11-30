@@ -15,6 +15,7 @@
 //   placeholder monsters, at 200/175/150% max life with state `mapevent`'s list, and a red portal on each placeholder
 //   object, linked to a spot deeper in the level. A death from the next list steps the level (0x10379170): twice a
 //   ghostly portal deeper, then the gold portal; each step drops one of nine uber keys and parts.
+//   D2R drops the DS1's placeholder objects (negative ids), so the room populate hook (map_events.cpp) places them (#2477).
 // A portal to a level whose DS1 is not installed is not made (native_open::LevelBuilt): it would crash on entry.
 // The trigger is the SDK's monster-death listener (key_drops.cpp); the portal, drop and kill are engine calls, as no SDK
 // service makes them at a dead monster. The uniques' bases are read from DataTableService after each table load.
@@ -84,6 +85,10 @@ constexpr uint32_t StepDrops[] = {
 	D2RL::Items::MakeItemCode("dcho"), D2RL::Items::MakeItemCode("dcso"), D2RL::Items::MakeItemCode("dcbl"),
 	D2RL::Items::MakeItemCode("rtmv"), D2RL::Items::MakeItemCode("rtmo"), D2RL::Items::MakeItemCode("cm2f"),
 	D2RL::Items::MakeItemCode("lucb"), D2RL::Items::MakeItemCode("lucc"), D2RL::Items::MakeItemCode("lucd")};
+// The placeholder objects' spots in voideventmap.ds1 (subtiles from the level's origin), A-C. The DS1 gives them PD2's
+// negative ids -310/-309/-308, which D2R drops (#2456), so each room places its own from here (#2477).
+// tools/tests/test_native_unique.py checks them against the DS1.
+constexpr int32_t VoidPlaceholders[][2] = {{102, 107}, {107, 642}, {634, 198}};
 constexpr uint32_t StepKey = 0x4e4d5653;  // 'NMVS': PD2's game +0x2628 in the Outer Void, 0-3
 constexpr uint32_t LinkKey = 0x4e4d6200;  // 'NMb' + link: the linked portal's unit id + 1
 constexpr int MaxSpawned = 64;
@@ -484,6 +489,32 @@ auto UniquePreset(Game* game, void* room, uint8_t* preset, PresetSpawnFn spawn) 
 		return OuterVoidPreset(game, room, preset, spawn);
 	}
 	return map == Map::Zhar && ZharPreset(game, room, preset);
+}
+
+auto VoidRoom(Game* game, void* room, int32_t level) noexcept -> void {
+	using namespace d2r::rva;
+	if (level != OuterVoid || room == nullptr || OpenMap(game) != Map::OuterVoid) {
+		return;
+	}
+	void* drlgRoom = At<void*>(room, RoomDrlg);
+	void* drlgLevel = drlgRoom != nullptr ? At<void*>(drlgRoom, DrlgRoomLevel) : nullptr;
+	if (drlgLevel == nullptr) {
+		return;
+	}
+	for (int i = 0; i < static_cast<int>(std::size(VoidPlaceholders)); ++i) {
+		const int32_t dx = At<int32_t>(drlgLevel, LevelTileX) * 5 + VoidPlaceholders[i][0] - At<int32_t>(room, RoomX);
+		const int32_t dy = At<int32_t>(drlgLevel, LevelTileY) * 5 + VoidPlaceholders[i][1] - At<int32_t>(room, RoomY);
+		if (dx < 0 || dy < 0 || dx >= At<int32_t>(room, RoomWidth) || dy >= At<int32_t>(room, RoomHeight)) {
+			continue;
+		}
+		// The preset the DS1 would have given the room: only the fields OuterVoidPreset's object branch reads
+		alignas(int32_t) uint8_t preset[PresetY + sizeof(int32_t)] = {};
+		*reinterpret_cast<int32_t*>(preset + PresetType) = UnitObject;
+		*reinterpret_cast<int32_t*>(preset + PresetId) = PlaceholderObjA + i;
+		*reinterpret_cast<int32_t*>(preset + PresetX) = dx;
+		*reinterpret_cast<int32_t*>(preset + PresetY) = dy;
+		OuterVoidPreset(game, room, preset, nullptr);  // the object branch never spawns
+	}
 }
 
 auto OuterVoidWarp(Game* game, Unit* player, Unit* portal) noexcept -> bool {

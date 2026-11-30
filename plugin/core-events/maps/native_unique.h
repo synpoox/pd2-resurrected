@@ -79,6 +79,8 @@ void UniqueMapDeath(d2r::Game* game, d2r::Unit* monster) noexcept;
 using PresetSpawnFn = void (*)(d2r::Game* game, void* room, const uint8_t* preset) noexcept;
 // PD2 0x1038bfc0 for the Outer Void and Zhar's Sanctum, from map_open.cpp's OnPresetSpawn. True when it took the preset.
 auto UniquePreset(d2r::Game* game, void* room, uint8_t* preset, PresetSpawnFn spawn) noexcept -> bool;
+// The Outer Void's DS1 placeholders, which D2R drops (#2477), from map_events.cpp's room populate
+auto VoidRoom(d2r::Game* game, void* room, int32_t level) noexcept -> void;
 // An Outer Void portal's link, from the portal operate (map_open.cpp). True when it moved the player.
 auto OuterVoidWarp(d2r::Game* game, d2r::Unit* player, d2r::Unit* portal) noexcept -> bool;
 // PD2 0x1036fef0: in the Warlord of Blood's map, a Hellcave Fortress room over his arena spawns no monsters.
