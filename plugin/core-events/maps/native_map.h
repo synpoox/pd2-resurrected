@@ -1,7 +1,6 @@
 // Native PD2 maps (#2353): what the native map parts share (docs/research/pd2-native-maps/phase0-runtime.md, section 3).
 // Laid by B0 (#2359) and frozen: a change here is a checkpoint PR. Each declaration names the lane file that defines it.
-// The parts run only when cartographer.dll is not loaded (ADR 0008): every native part's install opens with
-// NativeMapsOff(), and test_hook_owners.py holds the one-owner-per-site table.
+// Cartographer is retired (#2367): the native parts always install; test_hook_owners.py holds the one-owner-per-site table.
 #pragma once
 
 #include "open_gate.h"  // OpenKey: the shared 'MAPS' counter (one map per game)
@@ -15,14 +14,6 @@
 namespace native_map {
 
 using d2r::Game;
-
-// --- Mode (native_map.cpp, B0) ---------------------------------------------------------------------------------------
-
-// True when Cartographer is in the process (or beside core-events, to load after it): then the native parts stay off.
-auto CartographerLoaded(const D2RL::PluginContext* context) noexcept -> bool;
-// A native part's install gate: with Cartographer loaded it writes "native maps: off (Cartographer loaded)" into the
-// part's report and returns true, so the part installs nothing. Call it first in every native_*.cpp install.
-auto NativeMapsOff(const D2RL::PluginContext* context, char* report, size_t size) noexcept -> bool;
 
 // --- Signatures (B0) -------------------------------------------------------------------------------------------------
 // Toolkit entries (d2r::sig, resolved by d2r::Bind): ItemSpellCheck, ItemSpellUse (the dispatchers B1 hooks),
@@ -56,7 +47,7 @@ inline constexpr int32_t CartoFixedLayoutStat = 653;  // inert, row kept
 inline constexpr int32_t MapState = 244;  // state `map`: the map stat list's state
 
 // --- Game counter keys (D2R's per-game counters, d2r::sig::GameCounter) ----------------------------------------------
-// Map context is per game, never per process (finding 4). 'MAPS' is open_gate.h's OpenKey, shared with Cartographer;
+// Map context is per game, never per process (finding 4). 'MAPS' is open_gate.h's OpenKey (one map per game);
 // new keys spell NM + two letters and are listed only here.
 
 inline constexpr uint32_t LevelKey = 0x4e4d4c56;  // 'NMLV': the open map's level, 0 for none

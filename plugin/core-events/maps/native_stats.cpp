@@ -56,7 +56,7 @@ constexpr auto Upper(char list) noexcept -> char {
 	return static_cast<char>(list - 'a' + 'A');
 }
 
-std::atomic<bool> g_on {false};  // the part installed (Cartographer absent)
+std::atomic<bool> g_on {false};  // the part installed
 // Status counters (the game check's proof, read on the status command only)
 std::atomic<uint32_t> g_routed {0}, g_monsters {0}, g_playersOn {0}, g_playersOff {0};
 std::atomic<int32_t> g_lastLevel {0}, g_lastCounts[3] {};  // the last routed map: its level and m/p/r entry counts
@@ -193,9 +193,6 @@ auto PlayerTick(Game* game, Unit* player) noexcept -> uint64_t {
 }
 
 void InstallNativeStatsPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	if (native_map::NativeMapsOff(context, report, size)) {
-		return;
-	}
 	if (d2r::sig::PlayerTick.state != sigscan::State::Ok || d2r::sig::GameCounter.state != sigscan::State::Ok) {
 		std::snprintf(report, size, "FAILED (a signature is unresolved), no map stats");
 		return;

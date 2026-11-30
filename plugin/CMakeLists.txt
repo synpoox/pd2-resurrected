@@ -183,17 +183,10 @@ modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 )
 target_link_libraries(plugin_aa_settings_host PRIVATE core_common)
 
-# Host self-check of common/event_link.h (#944): not shipped, not in `all`. With CARTOGRAPHER_SRC (a d2r-tools
-# plugins/cartographer/src checkout, read-only) it also checks Cartographer's own stat code.
-set(CARTOGRAPHER_SRC "" CACHE PATH "Cartographer src/ folder for event_link_check (optional)")
+# Host self-check of common/event_link.h (#944): not shipped, not in `all`.
 add_executable(event_link_check EXCLUDE_FROM_ALL tests/event_link_check.cpp)
 target_include_directories(event_link_check PRIVATE common)
 target_compile_features(event_link_check PRIVATE cxx_std_20)
-if(CARTOGRAPHER_SRC)
-	target_sources(event_link_check PRIVATE "${CARTOGRAPHER_SRC}/statplan/statplan.cpp")
-	target_include_directories(event_link_check PRIVATE "${CARTOGRAPHER_SRC}/statplan")
-	target_compile_definitions(event_link_check PRIVATE CARTOGRAPHER_CHECK)
-endif()
 core_options(event_link_check)
 add_executable(event_roll_check EXCLUDE_FROM_ALL tests/event_roll_check.cpp)
 target_include_directories(event_roll_check PRIVATE common)

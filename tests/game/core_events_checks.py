@@ -4,8 +4,8 @@ uber-scaling (#347, docs/pd2/uber-bosses-dll.md section 4) reads <slot>/mods/<mo
 Environment for every command here (docs/agents/game-slots.md): MODKIT_PROJECT=pd2-resurrected, MODKIT_TESTING_CONFIG=C:/D2RTestSlots/modkit-testing-pd2.toml, MODKIT_RUN=<lock owner>; the toolkit refuses to run without a config.
 
 Setup: tools/install.ps1 on the merged data, a level 90+ character in Hell. In game: `debug_mode`, then `cheat goto 109,5074,5114` (the Blood
-Fountain), `cheat spawn dcma,inv 0` and right-click the key there: it opens Diablo Clone's arena (level 145, Cartographer's
-arena; PD2's level 138 is gone, #1231). Tier 0 is that first open, so the counters read 0; for tiers 1-2 cube the key alone
+Fountain), `cheat spawn dcma,inv 0` and right-click the key there: it opens Diablo Clone's arena (level 170, PD2's
+Pandemonium Fortress, #2328; Cartographer's 145 is retired, #2367). Tier 0 is that first open, so the counters read 0; for tiers 1-2 cube the key alone
 once per tier before each right-click),
 then `cheat mspawn uberdiablonew`, `cheat mspawn dcloneskele,3` and a monster outside the fight set, `cheat mspawn
 zombie1`. Then:

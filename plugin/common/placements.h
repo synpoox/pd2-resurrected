@@ -11,7 +11,7 @@
 namespace placements {
 
 // Where an encounter's level comes from. Vanilla and D2RTristram are D2R's own areas and are never replaced (no arena
-// is reserved for them).
+// is reserved for them). Private: a reserved id whose arena Cartographer built; retired (#2367), so its fight is refused.
 enum class Source : uint8_t { Vanilla, D2RTristram, Private };
 
 struct Binding {

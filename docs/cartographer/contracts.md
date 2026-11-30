@@ -1,6 +1,9 @@
 # Cartographer in PD2R: data base and contracts
 
-What PD2R adds on top of Cartographer, a pinned companion (0.1.2, #2197). The generic parts (map item shape, one map per game, how to check a map catalogue in game) are Cartographer's: [d2r-tools `docs/cartographer`](https://github.com/synpoox/d2r-tools/tree/main/docs/cartographer) ([first-map](https://github.com/synpoox/d2r-tools/blob/main/docs/cartographer/first-map.md), [testing](https://github.com/synpoox/d2r-tools/blob/main/docs/cartographer/testing.md)). A change to anything below is a shared change: it needs a checkpoint.
+> **Cartographer is retired (#2367, ADR 0008).** The mod ships no `cartographer.dll`; its table data below stays until
+> #2377 removes it, and the saved stats and item rows stay for saves. The encounter placements section is still in force.
+
+What PD2R added on top of Cartographer, a pinned companion (0.1.2, #2197) until #2367. The generic parts (map item shape, one map per game, how to check a map catalogue in game) are Cartographer's: [d2r-tools `docs/cartographer`](https://github.com/synpoox/d2r-tools/tree/main/docs/cartographer) ([first-map](https://github.com/synpoox/d2r-tools/blob/main/docs/cartographer/first-map.md), [testing](https://github.com/synpoox/d2r-tools/blob/main/docs/cartographer/testing.md)). A change to anything below is a shared change: it needs a checkpoint.
 
 ## What PD2R ships
 

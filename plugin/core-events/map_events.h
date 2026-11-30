@@ -15,7 +15,7 @@ auto MapTier(d2r::Game* game) noexcept -> int32_t;
 auto MapEventSpawns(d2r::Game* game) noexcept -> int32_t;
 // Sets it (the map Gheed's stock build marks 2, as PD2 does).
 auto SetMapEventSpawns(d2r::Game* game, int32_t spawns) noexcept -> void;
-// A Cartographer native map level (PD2's map-level test 0x1037c510).
+// A native map level (PD2's map-level test 0x1037c510).
 auto IsMapLevel(int32_t level) noexcept -> bool;
 // Sends the localization string `key` (e.g. "d2r:MapEventNotifyInvadersAmazon") to every player as the event's red chat
 // line; `event` is only for the log.
@@ -30,8 +30,6 @@ auto SpireShadowDied(d2r::Game* game, d2r::Unit* monster, int32_t level, uint32_
 auto FindEventSpot(void*& room, int32_t xy[2], int32_t size, uint16_t mask, int32_t reach, bool shift) noexcept -> bool;
 // Installs the room activation hook that spawns the events; `report` gets one entry. Returns 1 when installed.
 auto InstallMapEvents(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int;
-// Drops the room-populate subscription (plugin unload).
-auto UnsubscribeRoomPopulate() noexcept -> void;
 // Live counters for the status command.
 auto MapEventsCounters(char* out, size_t size) noexcept -> void;
 // Test aid (#998): the next map event rolled is `name` (wanderer, mendeln, treasure, gheed, invaders; off clears it). False for an unknown name.

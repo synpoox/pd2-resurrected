@@ -267,9 +267,6 @@ auto PatchUseConsume(const D2RL::PluginContext* context) noexcept -> bool {
 }
 
 void InstallNativeOpenPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	if (native_map::NativeMapsOff(context, report, size)) {
-		return;
-	}
 	g_context = context;
 	using sigscan::State;
 	if (d2r::sig::ItemSpellCheck.state != State::Ok || d2r::sig::ItemSpellUse.state != State::Ok ||

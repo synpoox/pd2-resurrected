@@ -1,5 +1,5 @@
 ---
-status: accepted; map ownership superseded by ADR 0008
+status: accepted; map ownership superseded by ADR 0008; Cartographer retired (#2367)
 ---
 
 # Cartographer owns native maps; core-events preserves PD2 encounters

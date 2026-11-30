@@ -5,9 +5,8 @@
 
 namespace {
 using placements::Source;
-// Diablo Clone (#958): level 145 is Cartographer's 1x1 Wilderness (Swamp) arena (arenas.txt). Its
-// spots (centre, the souls) are named in arenaspots.txt and read through cartographer.arena.v1 (core-events arena_spots.h),
-// so it holds no places here.
+// Diablo Clone (#958): level 145 was Cartographer's arena (retired, #2367): the key's `len` 145 opens dclonefort when
+// its DS1 is installed, else it is refused (uber_entry.cpp). No places here.
 // dclonefort (#2328): level 170, PD2's own Pandemonium Fortress (UberDiabloLvl.ds1, PD2 level 137) as a native level
 // from PD2R's tables (levels.txt, lvlprest.txt), no Cartographer arena, so it is not Private: these places own its spots.
 // Its fight units (uberdiablonew and nine ubertrappedsoul1-5) are the DS1's own monster presets (#2369, Act IV monpreset

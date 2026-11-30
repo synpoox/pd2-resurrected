@@ -2,7 +2,7 @@
 //
 // PD2's map opening (item spell 12, moved to D2R's spell 16: a right-click on a PD2 map in Harrogath opened a red portal
 // to the level its misc `len` names, with the area rules, stat routing and event roll of the open map) is cut with PD2's
-// maps (#964): no PD2 map item is left, and Cartographer owns the item spell dispatchers for the native maps (#945).
+// maps (#964); the native maps open through maps/native_open.cpp, which owns the item spell dispatchers (#2360).
 // The uber keys open through item spell 19 (uber_entry.cpp's use slot patches), not through this file.
 //
 // What stays here is PD2's portal operate (77 in PD2, D2R's free operate slot 60 here), which the uber areas' grey portals

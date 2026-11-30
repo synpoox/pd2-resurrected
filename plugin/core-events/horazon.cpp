@@ -2,22 +2,20 @@
 // dies while the game's event is Horazon's, once per game, it drops six maps from PD2's `Map Tier 1`-`3` pools by the
 // map's tier (#2362) and opens a red portal to a second map. On a native map (171-223) the portal is D2R's red portal
 // pair at the body to a tiered map of the same or the next tier (native_open.h HorazonLevel); a level whose DS1 is not
-// installed is refused, as its open would crash. On a Cartographer map it is Cartographer's cartographer.open-extra.v1
-// service (#1028, d2r-tools#485). The second map gets the open map's area stats (native_map.h ApplyMapArea, #2363).
+// installed is refused, as its open would crash; off a native map no portal opens (#2367). The second map gets the
+// open map's area stats (native_map.h ApplyMapArea, #2363).
 // The trigger is the SDK's monster-death listener; the TC drop is an engine call, as no SDK service rolls a TC. The
 // listener also hands the Altar of the Catalyst's guardian to map_events.cpp.
 #include "horazon.h"
 
 #include "event_portals.h"
 
-#include "cartographer_open_extra_v1.h"
 #include "log.h"
 #include "map_events.h"
 #include "maps/native_map.h"
 #include "maps/native_open.h"
 
 #include <D2RLPlugin/lifecycle_events.h>
-#include <D2RLPlugin/plugin_communication.h>
 
 #include <atomic>
 #include <cstdio>
@@ -40,23 +38,6 @@ constexpr uint32_t HorazonKey = 0x48525a4e;  // 'HRZN'
 
 std::atomic<uint32_t> g_deaths {0};
 std::atomic<uint32_t> g_drops {0};
-const D2RL::PluginContext* g_context = nullptr;
-D2RL::PluginCommunication::ServiceLease<carto::OpenExtraServiceV1> g_openLease;
-
-// Leased lazily on the death, never at load (Cartographer may load after core-events); a miss is retried next time.
-auto OpenExtra() noexcept -> const carto::OpenExtraServiceV1* {
-	if (!g_openLease && g_context != nullptr) {
-		const D2RL::PluginCommunicationService* communication = nullptr;
-		if (g_context->QueryService(&communication) != D2RL::ServiceQueryResult::Success ||
-		    !D2RL::HasPluginCommunicationServiceField(communication, D2RL::PluginCommunicationServiceRequiredSize)) {
-			return nullptr;
-		}
-		D2RL::PluginCommunication::Acquire(g_context, communication, carto::OpenExtraServiceProvider,
-		                                   carto::OpenExtraServiceName, carto::OpenExtraServiceVersion,
-		                                   sizeof(carto::OpenExtraServiceV1), &g_openLease);
-	}
-	return g_openLease.Get();
-}
 
 // The tier's picks from the three pools (a tier outside 1-3 drops as T1). `player` is the quality roll's player (its magic find).
 auto DropMaps(Game* game, Unit* monster, Unit* player, int32_t tier) noexcept -> int32_t {
@@ -152,17 +133,9 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	*opened() += 1;
 	// The portal beside Horazon's body: `killer` is the player the portal opens for, `monster` the unit it opens beside.
 	const auto level = static_cast<int32_t>(event->levelId);
-	const bool native = native_map::IsNativeMapLevel(level);  // only reachable with Cartographer off (native_open.cpp)
+	const bool native = native_map::IsNativeMapLevel(level);
 	if (native) {
 		OpenNativePortal(game, monster, level);
-	} else if (const carto::OpenExtraServiceV1* service = OpenExtra(); service == nullptr) {
-		plog::Warn("horazon: no open-extra service, no portal");
-	} else {
-		carto::OpenExtraResultV1 result {};
-		result.structSize = sizeof(result);
-		if (!service->openExtra(game, killer, monster, level, &result)) {
-			plog::Info("horazon: no portal: %s", result.why);
-		}
 	}
 	const int32_t dropped = DropMaps(game, monster, killer, native ? native_map::NativeMapTier(level) : MapTier(game));
 	g_drops += static_cast<uint32_t>(dropped);
@@ -188,7 +161,6 @@ auto InstallEventPortals(const D2RL::PluginContext* context, char* report, size_
 		std::snprintf(report, reportSize, "off: monster-death listener refused");
 		return 0;
 	}
-	g_context = context;
 	std::snprintf(report, reportSize, "Horazon's map drops and portal on summonerMap's death");
 	return 1;
 }
