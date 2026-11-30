@@ -30,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -224,7 +225,14 @@ def cache_key(d2r: dict, data: Path, mxl_rev: str, esrgan: str, MAPS: list) -> s
 MAP_ROWS = {"levels.txt": ("Id", "level"), "lvlprest.txt": ("LevelId", "level"), "lvltypes.txt": ("Id", "type")}
 
 
-def map_key(m: dict, data: Path, d2r: dict, lod_base: Path) -> str:
+def map_env(mxl: Path, esrgan: Path) -> dict:
+    """What every map_key shares beyond the files: the MXL drawing code as run (PD2R_MXL may point at any checkout),
+    the upscale runtime and the Vulkan devices, as pd2_25d_upscale keys its own cache."""
+    return {"mxl_code": {f.relative_to(mxl).as_posix(): sha_bytes(f.read_bytes()) for f in sorted((mxl / "tools").rglob("*.py"))},
+            "runtime": U.runtime(), "devices": U.devices(esrgan)}
+
+
+def map_key(m: dict, data: Path, d2r: dict, lod_base: Path, env: dict) -> str:
     """The key of one map's finished lit/data (#2459): everything its stage, upscale, light and verify read. lod_base
     is the table it merges onto (the previous map's output), so a change re-keys this map and every map after it."""
     ex = data / "global/excel"
@@ -246,7 +254,7 @@ def map_key(m: dict, data: Path, d2r: dict, lod_base: Path) -> str:
         # the map's own D2R files (stock DT1s, palette, biome, LOD donor), every D2R table and the CASC name list
         "d2r": {k: v for k, v in d2r.items() if k in mine or k == "filelist.txt" or k.startswith("data/global/excel/")},
         "code": {f.name: sha_bytes(f.read_bytes()) for f in sorted(TOOLS.glob("pd2_25d_*.py"))},
-        "mxl": MXL_REV, "esrgan": U.PINS}, sort_keys=True)
+        "mxl": MXL_REV, "esrgan": U.PINS, "env": env}, sort_keys=True)
     return sha_bytes(blob.encode("utf-8"))[:24]
 
 
@@ -256,14 +264,34 @@ def run(*cmd):
         raise InstallError(f"{Path(str(cmd[0])).name} {cmd[1]} failed:\n" + (r.stdout + r.stderr)[-4000:])
 
 
+def prune_maps(store: Path, used: set, keep: int, now: float = None):
+    """Keep `keep` entries of CACHE/maps: those in `used` and the newest others by last use. An entry goes by a rename
+    to <entry>.del first, so a lane copying it fails on the move (Windows) or sees no key, never a part entry; a .tmp
+    (a copy in progress) goes only once it is an hour old (its lane died)."""
+    now = time.time() if now is None else now
+    for o in store.iterdir():
+        if o.suffix == ".del" or o.suffix == ".tmp" and now - o.stat().st_mtime > 3600:
+            shutil.rmtree(o, ignore_errors=True)
+    olds = sorted((o for o in store.iterdir() if o.suffix not in (".del", ".tmp") and o.name not in used),
+                  key=lambda o: o.stat().st_mtime)
+    for old in olds[:max(0, len(olds) + len(used) - keep)]:
+        gone = old.with_name(old.name + ".del")
+        try:
+            old.rename(gone)
+        except OSError:
+            continue   # in use by another lane: the next build prunes it
+        shutil.rmtree(gone, ignore_errors=True)
+
+
 def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Path, MAPS: list, d2r_sha: dict) -> Path:
     """Every map of MAPS through stage 1x, upscale, stage 4x, light, verify -> WORK/all/data, the maps laid in order.
     A map whose map_key is in CACHE/maps/ reuses that lit/data instead."""
     lod = data / S.LOD_DESC
     merged, store, used = work / "all", cache / "maps", set()
     store.mkdir(parents=True, exist_ok=True)
+    env = map_env(mxl, esrgan) if MAPS else {}
     for i, m in enumerate(MAPS):
-        key = map_key(m, data, d2r_sha, lod)
+        key = map_key(m, data, d2r_sha, lod, env)
         hit = store / key
         used.add(key)
         if (hit / ".done").exists():
@@ -293,6 +321,7 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
         shutil.copytree(w / "lit/data", merged / "data", dirs_exist_ok=True)
         lod = w / "lit/data" / S.LOD_DESC   # the next map merges onto this one's table
         tmp = store / f"{key}.{os.getpid()}.tmp"   # another lane may build the same key: only a whole copy gets .done
+        shutil.rmtree(tmp, ignore_errors=True)
         shutil.copytree(w / "lit/data", tmp / "data")
         (tmp / ".done").write_text(key + "\n", encoding="utf-8")
         try:
@@ -300,9 +329,7 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
         except OSError:
             shutil.rmtree(tmp, ignore_errors=True)
         print(f"built {m['name']} ({key})")
-    olds = sorted((o for o in store.iterdir() if o.name not in used), key=lambda o: o.stat().st_mtime)
-    for old in olds[:max(0, len(olds) + len(used) - KEEP_MAP_BUILDS * len(MAPS))]:
-        shutil.rmtree(old, ignore_errors=True)
+    prune_maps(store, used, KEEP_MAP_BUILDS * len(MAPS))
     check_references(merged / "data", d2r, data / S.LOD_DESC, mxl, MAPS)
     return merged / "data"
 

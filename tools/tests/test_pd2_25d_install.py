@@ -101,7 +101,7 @@ class MapKeyTests(unittest.TestCase):
             A = dict(name="pd2r25d/a.ds1", dt1=["ACT4/Lava/lavay.dt1"], act=4, biome="act4_lava", level=300, stock_level=104)
             B = dict(A, name="pd2r25d/b.ds1", level=301)
             d2r = {"data/global/excel/levels.txt": "1", "data/global/tiles/ACT4/Lava/lavay.dt1": "2", "filelist.txt": "3"}
-            key = lambda m, base=lod, d=d2r: I.map_key(m, data, d, base)   # noqa: E731
+            key = lambda m, base=lod, d=d2r: I.map_key(m, data, d, base, {})   # noqa: E731
             a, b = key(A), key(B)
             # another map's rows and D2R files (a batch adding level 302) leave both keys alone
             put(data, {"global/excel/levels.txt": table(lv, ("300", "1", "28"), ("301", "1", "28"), ("302", "1", "29")),
@@ -124,3 +124,16 @@ class MapKeyTests(unittest.TestCase):
             self.assertNotEqual(key(B, d=dict(d2r, **{"data/global/excel/levels.txt": "9"})), b)
             put(data, {"global/excel/objects.txt": table(("Id",), ("1",))})
             self.assertNotEqual(key(B), b)
+
+
+class PruneTests(unittest.TestCase):
+    def test_keeps_used_and_newest_drops_old_tmp_and_del(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+            for i, n in enumerate(("old", "mid", "new", "used", "k.1.tmp", "k.2.tmp", "x.del")):
+                (store / n).mkdir()
+                os.utime(store / n, (1000 + i, 1000 + i))
+            os.utime(store / "k.2.tmp")   # a copy in progress now
+            I.prune_maps(store, {"used"}, 3)
+            self.assertEqual(sorted(o.name for o in store.iterdir()), ["k.2.tmp", "mid", "new", "used"])
