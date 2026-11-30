@@ -8,9 +8,18 @@ import tempfile
 import tomllib
 
 
-def prepare(root: Path) -> Path:
+LEGACY_MIN_LAUNCHER = "0.1.9"   # schema 3, one 7z: the launcher before packs (#2427)
+
+
+def prepare(root: Path, packs: bool = True) -> Path:
     version = json.loads((root / "mod.json").read_text("utf-8"))["version"]
     config = (root / "release.toml").read_text("utf-8")
+    if not packs:   # until the first pack release ships: schema 3, which every launcher since 0.1.9 installs
+        config, n = re.subn(r'^fallback = "[^"]*"', 'fallback = ""', config, flags=re.M)
+        config, m = re.subn(r'^min_launcher_version = "[^"]*"', f'min_launcher_version = "{LEGACY_MIN_LAUNCHER}"',
+                            config, flags=re.M)
+        if (n, m) != (1, 1):
+            raise ValueError("release.toml must set one packs.fallback and one catalog.min_launcher_version")
     repos = tomllib.loads(config)["repos"]
     changelog = (root / repos["changelog"]).read_text("utf-8")
     heading = f"### {version} ({date.today().isoformat()})\n\n"
@@ -37,4 +46,5 @@ def prepare(root: Path) -> Path:
 
 
 if __name__ == "__main__":
-    print(prepare(Path(__file__).resolve().parents[1]))
+    import sys
+    print(prepare(Path(__file__).resolve().parents[1], packs="--no-packs" not in sys.argv[1:]))

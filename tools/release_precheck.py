@@ -1,24 +1,65 @@
-"""Run before the toolkit's release/stage.py: refuse an out/data that still holds the retired converter's output (#965).
+"""Run before the toolkit's release/stage.py: refuse an out/data that still holds the retired converter's output (#965),
+and a pack release (schema 4) before a launcher that reads it is out (#2427).
 
-    python tools/release_precheck.py [--root DIR]
+    python tools/release_precheck.py [--root DIR] [--config dist/release-stage.toml]
 
 The release stages from out/data, which `modkit build` fills from files/data but never cleans, so a checkout built
-before the converter was retired can still carry its folders into the 7z.
+before the converter was retired can still carry its folders into the 7z. With --config in pack mode (packs.fallback
+set) the launcher's latest release (catalog.feed_repo, releases/latest) must be at least catalog.min_launcher_version:
+older launchers only say "update the launcher" for a schema-4 product. Off: prepare_release.py --no-packs.
 """
 import argparse
+import json
+import os
+import re
 import sys
+import tomllib
+import urllib.request
 from pathlib import Path
 
 import pd2_merge
 
 
+def version(text: str) -> tuple:
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)$", text)
+    if not m:
+        raise ValueError(f"no MAJOR.MINOR.PATCH at the end of {text!r}")
+    return tuple(int(x) for x in m.groups())
+
+
+def latest_launcher(repo: str) -> str:
+    """The tag of `repo`'s latest (public, non-pre-release) release, e.g. launcher-v0.1.9."""
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest",
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "pd2r-release-precheck"})
+    if token := os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"):
+        req.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())["tag_name"]
+
+
+def launcher_problem(cfg: dict, latest=latest_launcher) -> str:
+    """Why a release with this staging config would reach launchers that cannot install it ("" when fine)."""
+    if not cfg.get("packs", {}).get("fallback"):
+        return ""
+    cat = cfg["catalog"]
+    tag = latest(cat["feed_repo"])
+    if version(tag) < version(cat["min_launcher_version"]):
+        return (f"pack mode needs launcher {cat['min_launcher_version']}, the latest released is {tag}: "
+                "wait for it, or run the release with packs off (prepare_release.py --no-packs)")
+    return ""
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, default=pd2_merge.ROOT)
+    ap.add_argument("--config", type=Path, help="the staging config (prepare_release.py's dist/release-stage.toml)")
     a = ap.parse_args(argv)
     if old := pd2_merge.legacy_output(a.root / "out" / "data"):
         print(f"release: out/data holds the retired converter's output {old}: rebuild from a clean out/ and generated/",
               file=sys.stderr)
+        return 1
+    if a.config and (why := launcher_problem(tomllib.loads(a.config.read_text("utf-8")))):
+        print(f"release: {why}", file=sys.stderr)
         return 1
     return 0
 

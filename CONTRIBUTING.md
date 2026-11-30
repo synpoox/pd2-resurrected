@@ -78,9 +78,24 @@ section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <ve
 `CHANGELOG.md` for mod.json's version: rename `### Unreleased` on release day.
 
 ```bash
-python tools/release_precheck.py   # refuses an out/data with the retired converter's output
-python <toolkit>/release/stage.py --game DIR   # ships the pinned companions (companions/manifest.json)
+python tools/prepare_release.py [--no-packs]   # dist/release-stage.toml (and the changelog seed)
+python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output; packs before launcher 0.1.10
+python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --previous-manifest <last release's release-manifest.json URL> [--dry-run]
+python tools/release_validate.py dist   # the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set
 ```
+
+**Packs (#2427).** `release.toml` `[packs]` splits the release into content-addressed packs (manifest schema 4,
+toolkit `docs/release.md` "Content-addressed packs"): `core` (tables, strings, plugins, loader config: everything no
+group matches), `layouts` (2.5D DS1s, presets, biome and vis JSON), `pd2-tiles` (PD2 DT1s), `shared-art`
+(`model_lod_desc.bin` and the textures every 2.5D map uses), one `art-<act>-<tileset>` group per D2R tileset,
+`art-pd2assets`, `art-floors` (per-map floors), `art-other` (a tileset not listed yet) and `hd-ui`. A group over 1 GiB
+unpacked splits into `.1`, `.2`, ... A release uploads only the packs whose files changed; the others stay on the
+release that first published them, so **never delete a published release**. `--dry-run` prints each pack, its size and
+whether it is new or reused. Packs need launcher 0.1.10 (`min_launcher_version`); until it is released the precheck
+refuses pack mode: run the workflow with `packs` off (`prepare_release.py --no-packs`), which makes the old single 7z
+(schema 3, launcher 0.1.9). `complete_archive = true` in `[packs]` would also ship the complete 7z for manual installs
+(owner choice; off). The build job needs the `RESURRECTED_VALIDATE_RELEASE` variable: the launcher's validator, built
+in its `src-tauri` with `cargo build --locked --release --example validate-release` (target/release/examples/).
 
 The `release` workflow (Actions > release > Run workflow) runs the whole build and this script, then publishes a GitHub
 release `v<version>` with the 7z, the notes and `SHA256SUMS`, marked Latest (a pre-release would not show on the

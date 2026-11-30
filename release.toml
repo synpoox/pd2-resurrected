@@ -35,14 +35,15 @@ notes = "release/notes/{version}.md"   # launcher copy without issue numbers; or
 [package]
 preserve = ["d2rloader/config/d2rloader.toml", "d2rloader/config/pyre-lootfilter.toml"]
 
-# Schema 3 release-manifest.json for the Resurrected launcher; each release is merged into the shared feed below (pass the tested D2R.exe with --game-exe).
+# release-manifest.json for the Resurrected launcher (schema 4 with [packs] below, schema 3 without); each release is
+# merged into the shared feed below (pass the tested D2R.exe with --game-exe).
 [catalog]
 product_id = "pd2r"
 # The launcher reads this shared feed (the catalog release of the launcher repo).
 feed_url = "https://github.com/synpoox/resurrected-launcher/releases/download/catalog/feed.json"
 feed_repo = "synpoox/resurrected-launcher"
 feed_tag = "catalog"
-min_launcher_version = "0.1.9"   # the first launcher that reads save_format_version (launcher #290)
+min_launcher_version = "0.1.10"  # the first launcher that reads schema 4 packs (launcher #295); 0.1.9 read save_format_version
 loader_versions = ["1.3.1-beta"]
 required_settings = [{file = "d2rloader/config/d2rloader.toml", key = "d2rcore.save_format.mode", value = "extended"}]
 save_breaking = false
@@ -52,3 +53,64 @@ save_breaking = false
 save_format_version = 1
 unnumbered_compatible_versions = ["0.2.5-alpha", "0.2.6-alpha"]
 upcoming = ["project-09", "project-forever"]
+
+# Schema 4: content-addressed packs (toolkit docs/release.md "Content-addressed packs", launcher docs/specs/release-packs.md).
+# Each file joins the first group with a matching pattern, else core; a group over budget splits into name.1, name.2, ...
+# An unchanged pack is reused by URL from the release that first published it, so routine updates move only the packs
+# that changed. Keep the names and the order stable: a file that moves group changes both packs. Groups follow the
+# staged tree (#2427): layouts (DS1, presets, biome and vis JSON) and the PD2 DT1 tiles stay apart from the generated
+# 2.5D art, which is grouped per D2R tileset (t/<act>-<tileset>-...), per-map floors (m/), PD2 tilesets, and shared-art.
+# A new tileset with no row lands in art-other, never in core. complete_archive = true also ships the full 7z for manual
+# installs (owner choice, off). Without packs.fallback (prepare_release.py --no-packs) the release is schema 3 again.
+[packs]
+fallback = "core"                  # tables, strings, plugins, loader config, HD character/item/sound files
+budget = 1073741824                # 1 GiB unpacked per pack
+max_archive_size = 1073741824      # a built pack 7z must stay below this
+complete_archive = false
+groups = [
+  {name = "layouts", paths = ["PD2Resurrected.mpq/data/global/tiles/pd2r25d/", "PD2Resurrected.mpq/data/hd/env/preset/pd2r25d/",
+                              "PD2Resurrected.mpq/data/hd/env/biome/pd2r25d_*", "PD2Resurrected.mpq/data/hd/env/vis/pd2r25d_*"]},
+  {name = "pd2-tiles", paths = ["PD2Resurrected.mpq/data/global/tiles/PD2assets/"]},
+  # every map's LOD entries and the textures all 2.5D maps draw with
+  {name = "shared-art", paths = ["PD2Resurrected.mpq/data/hd/model_lod_desc.bin",
+                                 "PD2Resurrected.mpq/data/hd/env/texture/pd2r25d/wallsprite/black_*",
+                                 "PD2Resurrected.mpq/data/hd/env/texture/pd2r25d/wallsprite/flat_*"]},
+  {name = "art-act1-barracks", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-barracks-*"]},
+  {name = "art-act1-catacomb", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-catacomb-*"]},
+  {name = "art-act1-cathedrl", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-cathedrl-*"]},
+  {name = "art-act1-caves", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-caves-*"]},
+  {name = "art-act1-court", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-court-*"]},
+  {name = "art-act1-crypt", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-crypt-*"]},
+  {name = "art-act1-graveyard", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-graveyard-*"]},
+  {name = "art-act1-monastry", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-monastry-*"]},
+  {name = "art-act1-outdoors", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-outdoors-*"]},
+  {name = "art-act1-town", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-town-*"]},
+  {name = "art-act1-tristram", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act1-tristram-*"]},
+  {name = "art-act2-arcane", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-arcane-*"]},
+  {name = "art-act2-maggot", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-maggot-*"]},
+  {name = "art-act2-outdoors", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-outdoors-*"]},
+  {name = "art-act2-palace", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-palace-*"]},
+  {name = "art-act2-ruin", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-ruin-*"]},
+  {name = "art-act2-sewer", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-sewer-*"]},
+  {name = "art-act2-tomb", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-tomb-*"]},
+  {name = "art-act2-town", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act2-town-*"]},
+  {name = "art-act3-docktown", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-docktown-*"]},
+  {name = "art-act3-jungle", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-jungle-*"]},
+  {name = "art-act3-kurast", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-kurast-*"]},
+  {name = "art-act3-sewer", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-sewer-*"]},
+  {name = "art-act3-travincal", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-travincal-*"]},
+  {name = "art-act4-diab", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-diab-*"]},
+  {name = "art-act4-fort", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-fort-*"]},
+  {name = "art-act4-lava", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-lava-*"]},
+  {name = "art-act4-mesa", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-mesa-*"]},
+  {name = "art-expansion-baallair", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-baallair-*"]},
+  {name = "art-expansion-icecave", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-icecave-*"]},
+  {name = "art-expansion-ruins", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-ruins-*"]},
+  {name = "art-expansion-siege", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-siege-*"]},
+  {name = "art-expansion-town", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-town-*"]},
+  {name = "art-expansion-wildtemple", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-wildtemple-*"]},
+  {name = "art-pd2assets", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/t/pd2assets-*"]},
+  {name = "art-floors", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/m/*"]},
+  {name = "art-other", paths = ["PD2Resurrected.mpq/data/hd/env/texture/pd2r25d/", "PD2Resurrected.mpq/data/hd/env/model/pd2r25d/"]},
+  {name = "hd-ui", paths = ["PD2Resurrected.mpq/data/hd/global/ui/"]},
+]
