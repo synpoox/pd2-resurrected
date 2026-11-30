@@ -36,6 +36,10 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # the MXL checkout stays read-only
 LOD_DESC = "hd/model_lod_desc.bin"
+# The mod tables MXL sprite_scene's imports name (ds1_remap, maps_hd, fxpaths, idmap, sprite_scene): the stage hands it
+# only these, so a row added to any other table (automap, lvlwarp, lvlsub ...) cannot change a map (#2463).
+EXCEL_READ = ("itemtypes.txt", "levels.txt", "lvlmaze.txt", "lvlprest.txt", "lvltypes.txt", "missiles.txt", "monpreset.txt",
+              "monstats.txt", "monstats2.txt", "objects.txt", "objpreset.txt", "overlay.txt", "skills.txt", "states.txt")
 LOD_ADD = "lod_add.json"   # OUT/: this map's model_lod_desc.add() arguments (#2463)
 DONOR = "data/hd/env/model/global/prop/objects/wood/wood_burning06"   # MXL walls_sprite.DONOR, 5 LODs
 SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES",
@@ -437,7 +441,7 @@ def build(a) -> dict:
         excel = stage / "data/global/excel"
         excel.mkdir(parents=True)
         for f in sorted(Path(a.excel).iterdir()):
-            if f.suffix.lower() == ".txt":
+            if f.name.lower() in EXCEL_READ:
                 shutil.copyfile(f, excel / f.name.lower())
         rels = []
         for spec in a.dt1:

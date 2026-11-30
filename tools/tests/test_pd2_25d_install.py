@@ -90,18 +90,17 @@ class MapKeyTests(unittest.TestCase):
         lv = ("Id", "Pal", "LevelType")
         pr = ("LevelId", "Files", "File1", "Dt1Mask")
         with tempfile.TemporaryDirectory() as tmp:
-            data, lod = Path(tmp) / "data", Path(tmp) / "lod.bin"
+            data = Path(tmp) / "data"
             put(data, {"global/tiles/pd2r25d/a.ds1": b"a", "global/tiles/pd2r25d/b.ds1": b"b",
                        "global/excel/levels.txt": table(lv, ("300", "1", "28"), ("301", "1", "28")),
                        "global/excel/lvlprest.txt": table(pr, ("300", "1", "pd2r25d/a.ds1", "1"),
                                                           ("301", "1", "pd2r25d/b.ds1", "1")),
                        "global/excel/lvltypes.txt": table(("Id", "File 1"), ("28", "ACT4/Lava/lavay.dt1")),
-                       "global/excel/objects.txt": table(("Id",), ("0",))})
-            lod.write_bytes(b"base")
+                       "global/excel/objects.txt": table(("Id",), ("0",)), "global/excel/lvlmaze.txt": table(("Name", "Level"))})
             A = dict(name="pd2r25d/a.ds1", dt1=["ACT4/Lava/lavay.dt1"], act=4, biome="act4_lava", level=300, stock_level=104)
             B = dict(A, name="pd2r25d/b.ds1", level=301)
             d2r = {"data/global/excel/levels.txt": "1", "data/global/tiles/ACT4/Lava/lavay.dt1": "2", "filelist.txt": "3"}
-            key = lambda m, base=lod, d=d2r: I.map_key(m, data, d, base, {})   # noqa: E731
+            key = lambda m, d=d2r: I.map_key(m, data, d, {})   # noqa: E731
             a, b = key(A), key(B)
             # another map's rows and D2R files (a batch adding level 302) leave both keys alone
             put(data, {"global/excel/levels.txt": table(lv, ("300", "1", "28"), ("301", "1", "28"), ("302", "1", "29")),
@@ -109,14 +108,11 @@ class MapKeyTests(unittest.TestCase):
                                                           ("301", "1", "pd2r25d/b.ds1", "1"),
                                                           ("302", "1", "pd2r25d/c.ds1", "1"))})
             self.assertEqual((key(A), key(B, d=dict(d2r, **{"data/global/tiles/ACT5/x.dt1": "4"}))), (a, b))
-            # A's own row re-keys A only; the mod's own LOD table (every map's --lod-base) re-keys every map
+            # A's own row re-keys A only
             put(data, {"global/excel/lvlprest.txt": table(pr, ("300", "1", "pd2r25d/a.ds1", "3"),
                                                           ("301", "1", "pd2r25d/b.ds1", "1"))})
             self.assertNotEqual(key(A), a)
             self.assertEqual(key(B), b)
-            lod2 = Path(tmp) / "lod2.bin"
-            lod2.write_bytes(b"a's table")
-            self.assertNotEqual(key(B, base=lod2), b)
             put(data, {"global/tiles/pd2r25d/b.ds1": b"b2"})
             self.assertNotEqual(key(B), b)
             # a table read whole re-keys every map; so do the D2R tables
@@ -124,22 +120,34 @@ class MapKeyTests(unittest.TestCase):
             self.assertNotEqual(key(B, d=dict(d2r, **{"data/global/excel/levels.txt": "9"})), b)
             put(data, {"global/excel/objects.txt": table(("Id",), ("1",))})
             self.assertNotEqual(key(B), b)
+            # (a) the mod's model_lod_desc.bin, which every build rewrites, keys no map (D2R's own table does, in d2r)
+            a, b = key(A), key(B)
+            put(data, {"hd/model_lod_desc.bin": b"a build's merged table"})
+            self.assertEqual((key(A), key(B)), (a, b))
+            self.assertNotEqual(key(A, d=dict(d2r, **{"data/hd/model_lod_desc.bin": "5"})), a)
+            # (b) rows in tables the stage never reads (automap, lvlwarp, lvlsub) key no map; another level's lvlmaze row neither
+            put(data, {"global/excel/automap.txt": table(("LevelName",), ("x",)), "global/excel/lvlwarp.txt": table(("Id",), ("9",)),
+                       "global/excel/lvlsub.txt": table(("Type",), ("1",)),
+                       "global/excel/lvlmaze.txt": table(("Name", "Level"), ("c", "302"))})
+            self.assertEqual((key(A), key(B)), (a, b))
+            put(data, {"global/excel/lvlmaze.txt": table(("Name", "Level"), ("c", "302"), ("a", "300"))})
+            self.assertEqual(key(B), b)
+            self.assertNotEqual(key(A), a)
 
 
 class StepKeyTests(unittest.TestCase):
     def test_a_tool_file_rekeys_only_its_own_step_and_install_rekeys_none(self):
         from unittest import mock
         with tempfile.TemporaryDirectory() as tmp:
-            tools, data, lod = Path(tmp) / "tools", Path(tmp) / "data", Path(tmp) / "lod.bin"
+            tools, data = Path(tmp) / "tools", Path(tmp) / "data"
             code = {"pd2_25d_stage.py": b"from pd2_25d_helper import x", "pd2_25d_light.py": b"l", "pd2_25d_upscale.py": b"u",
                     "pd2_25d_install.py": b"i", "pd2_25d_helper.py": b"import pd2_25d_deep", "pd2_25d_deep.py": b"d"}
             put(tools, code)
             put(data, {"global/tiles/pd2r25d/a.ds1": b"a", "global/excel/levels.txt": b"Id\tLevelType\r\n300\t28\r\n"})
-            lod.write_bytes(b"base")
             A = dict(name="pd2r25d/a.ds1", dt1=[], act=4, biome="act4_lava", level=300, stock_level=104)
 
             def keys():
-                return I.map_key(A, data, {}, lod, {}), I.light_key(A, data, {}, "stage output", {})
+                return I.map_key(A, data, {}, {}), I.light_key(A, data, {}, "stage output", {})
             with mock.patch.object(I, "TOOLS", tools):
                 stage1, lit = keys()
                 put(tools, {"pd2_25d_install.py": b"i2", "pd2_25d_upscale.py": b"u2"})
@@ -187,7 +195,7 @@ class MergeTests(unittest.TestCase):
 
 
 class PruneTests(unittest.TestCase):
-    def test_keeps_used_and_newest_drops_old_tmp_and_del(self):
+    def test_keeps_every_finished_entry_drops_old_tmp_and_del(self):
         import os
         with tempfile.TemporaryDirectory() as tmp:
             store = Path(tmp)
@@ -195,5 +203,5 @@ class PruneTests(unittest.TestCase):
                 (store / n).mkdir()
                 os.utime(store / n, (1000 + i, 1000 + i))
             os.utime(store / "k.2.tmp")   # a copy in progress now
-            I.prune_maps(store, {"used"}, 3)
-            self.assertEqual(sorted(o.name for o in store.iterdir()), ["k.2.tmp", "mid", "new", "used"])
+            I.prune_maps(store)   # (c) a 1-map build keeps the other maps' entries, however old
+            self.assertEqual(sorted(o.name for o in store.iterdir()), ["k.2.tmp", "mid", "new", "old", "used"])
