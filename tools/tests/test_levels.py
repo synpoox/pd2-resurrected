@@ -19,7 +19,7 @@ class MonPresetTests(unittest.TestCase):
             d2r = {"1": ["gheed"], "5": ["larzuk", "place_nothing"]}
             lines = L.seed_monpreset(pd2, d2r, [])
             self.assertEqual(lines, [("1/gheed", 0, "gheed"), ("1/New1", 1, "New1"), ("5/larzuk", 0, "larzuk"),
-                                     ("5/Boss", 2, "Boss"), ("5/Boss#2", 3, "Boss")])
+                                     ("5/Boss", 1, "Boss"), ("5/Boss#2", 2, "Boss")])
             L.check_monpreset(lines, pd2, d2r)
             self.assertEqual(L.seed_monpreset(pd2, d2r, lines), [])
             with self.assertRaisesRegex(I.IdError, "not a PD2 row"):  # monpreset rows can't be left out
@@ -27,8 +27,8 @@ class MonPresetTests(unittest.TestCase):
             with self.assertRaisesRegex(I.IdError, "no index"):
                 L.check_monpreset(lines[:-1], pd2, d2r)
             merged = L.merge_monpreset(table("Act|Place\n1|gheed\n5|larzuk\n5|place_nothing\n"), lines)
-            self.assertEqual(merged.rows, [["1", "gheed"], ["1", "New1"], ["5", "larzuk"], ["5", "place_nothing"],
-                                           ["5", "Boss"], ["5", "Boss"]])
+            self.assertEqual(merged.rows, [["1", "gheed"], ["1", "New1"], ["5", "larzuk"], ["5", "Boss"],
+                                           ["5", "Boss"], ["5", "place_nothing"]])  # D2R's own row goes last
         finally:
             L.MONPRESET_VANILLA.clear()
             L.MONPRESET_VANILLA.update(vanilla)
