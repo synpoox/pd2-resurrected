@@ -14,7 +14,8 @@
 // (native_open::LevelBuilt): it would crash on entry.
 //
 // No PluginSDK service places preset objects, operates objects or moves a player between levels, so these are the
-// preset spawn hook (map_open.cpp, which then skips the placeholder), one operate table slot (a MutationService byte
+// preset spawn hook (map_open.cpp, which then skips the placeholder) and the room populate hook (map_events.cpp, for
+// the DS1s' placeholders D2R drops), one operate table slot (a MutationService byte
 // patch) and engine calls, as the uber portals' (map_open.cpp).
 #include "native_unique.h"
 
@@ -62,6 +63,20 @@ constexpr uint32_t RedWingKey = 0x4e4d5a52;  // 'NMZR'
 constexpr uint32_t LinkKey = 0x4e4d6100;  // 'NMa' + (link << 2 | field)
 constexpr int Links = 3 * Wings;
 constexpr int HubLink = 0, EntryLink = Wings, ExitLink = 2 * Wings;
+
+// The placeholders' spots in the hub's and wings' DS1s (subtiles from the level's origin; A-C in the hub, A-B in a wing).
+// The DS1s give them PD2's negative object ids, which D2R drops (#2456), so the preset spawn never sees them and each
+// room places its own from here (#2431). tools/tests/test_native_unique.py checks them against the DS1s.
+struct Spot {
+	int32_t level, id, x, y;
+};
+constexpr Spot Placeholders[] = {
+	{Hub, PlaceholderA, 38, 78},           {Hub, PlaceholderA + 1, 38, 38},           {Hub, PlaceholderA + 2, 78, 38},
+	{FirstWing, PlaceholderA, 303, 811},   {FirstWing, PlaceholderB, 305, 822},
+	{FirstWing + 1, PlaceholderA, 157, 152}, {FirstWing + 1, PlaceholderB, 165, 160},
+	{FirstWing + 2, PlaceholderA, 90, 670},  {FirstWing + 2, PlaceholderB, 73, 669},
+};
+constexpr int32_t SubtilesPerTile = 5;
 
 std::atomic<uint32_t> g_portals {0};
 std::atomic<uint32_t> g_tomes {0};
@@ -373,6 +388,33 @@ auto ZharPreset(Game* game, void* room, const uint8_t* preset) noexcept -> bool 
 		plog::Info("zhar: level %d's tome at (%d, %d)", level, x, y);
 	}
 	return true;
+}
+
+auto ZharRoom(Game* game, void* room, int32_t level) noexcept -> void {
+	using namespace d2r::rva;
+	if (level < Hub || level >= FirstWing + Wings || room == nullptr || OpenMap(game) != Map::Zhar) {
+		return;
+	}
+	void* drlgRoom = At<void*>(room, RoomDrlg);
+	void* drlgLevel = drlgRoom != nullptr ? At<void*>(drlgRoom, DrlgRoomLevel) : nullptr;
+	if (drlgLevel == nullptr) {
+		return;
+	}
+	for (const Spot& spot : Placeholders) {
+		const int32_t dx = At<int32_t>(drlgLevel, LevelTileX) * SubtilesPerTile + spot.x - At<int32_t>(room, RoomX);
+		const int32_t dy = At<int32_t>(drlgLevel, LevelTileY) * SubtilesPerTile + spot.y - At<int32_t>(room, RoomY);
+		if (spot.level != level || dx < 0 || dy < 0 || dx >= At<int32_t>(room, RoomWidth) ||
+		    dy >= At<int32_t>(room, RoomHeight)) {
+			continue;
+		}
+		// The preset the DS1 would have given the room: only the fields ZharPreset reads
+		alignas(int32_t) uint8_t preset[PresetY + sizeof(int32_t)] = {};
+		*reinterpret_cast<int32_t*>(preset + PresetType) = UnitObject;
+		*reinterpret_cast<int32_t*>(preset + PresetId) = spot.id;
+		*reinterpret_cast<int32_t*>(preset + PresetX) = dx;
+		*reinterpret_cast<int32_t*>(preset + PresetY) = dy;
+		ZharPreset(game, room, preset);
+	}
 }
 
 auto InstallZhar(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
