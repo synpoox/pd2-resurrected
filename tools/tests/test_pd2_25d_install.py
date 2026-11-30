@@ -70,7 +70,7 @@ class MapsTests(unittest.TestCase):
             data = Path(tmp)
             put(data, {
                 "global/tiles/pd2r25d/d.ds1": b"x",
-                "global/excel/levels.txt": table(("Id", "Pal", "LevelType"), ("14", "1", "14"), ("15", "1", "28"), ("16", "1", "30"), ("17", "1", "34"), ("300", "1", "42")),
+                "global/excel/levels.txt": table(("Id", "Pal", "LevelType"), ("14", "1", "14"), ("15", "1", "28"), ("16", "1", "30"), ("17", "1", "34"), ("18", "1", "31"), ("300", "1", "42")),
                 "global/excel/lvlprest.txt": table(("LevelId", "Files", "File1", "Dt1Mask"), ("300", "1", "pd2r25d/d.ds1", "1")),
                 "global/excel/lvltypes.txt": table(("Id", "File 1"), ("42", "ACT2/Palace/harem.dt1")),
             })
