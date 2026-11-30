@@ -303,12 +303,6 @@ Act	Place
 5	chicken
 5	place_champion
 5	evilhut
-5	place_nothing
-5	place_nothing
-5	place_nothing
-5	place_nothing
-5	place_nothing
-5	horse
 5	BastionBoss
 5	ThroneBoss
 5	SiegeBoss
@@ -329,3 +323,9 @@ Act	Place
 5	dcloneskmage_cold
 5	dcloneskmage_pois
 5	place_nothing
+5	place_nothing
+5	place_nothing
+5	place_nothing
+5	place_nothing
+5	place_nothing
+5	horse
