@@ -74,7 +74,7 @@ std::atomic<uint32_t> g_keyChecks {0};
 std::atomic<uint32_t> g_keyRefused {0};
 std::atomic<uint32_t> g_keyUses {0};
 // Level 170's DS1, lvlprest.txt row 1095's File1 under data/global/tiles (#2321); set once at load
-constexpr wchar_t FortDs1[] = L"\\data\\global\\tiles\\pd2r25d\\expansion\\map\\uberdiablolvl.ds1";
+constexpr wchar_t FortDs1[] = L"\\data\\global\\tiles\\pd2r25d\\uberdiablolvl.ds1";
 bool g_fortReady = false;
 
 std::atomic<uint32_t> g_ubers {0};

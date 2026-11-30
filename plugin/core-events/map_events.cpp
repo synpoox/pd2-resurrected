@@ -22,7 +22,6 @@
 // starts without them.
 #include "map_events.h"
 
-#include "dclone_ai.h"
 #include "event_portals.h"
 #include "level_fx.h"
 #include "log.h"
@@ -733,7 +732,6 @@ auto OnRoomPopulate(Game* game, void* room) noexcept -> void {
 		: -1;
 	const Tiered* tier = Tier(level);
 	BeforeRoom(game, room, level, tier);
-	DcloneRoom(game, room, level);
 	if (RathmaRoom(game, room, level) || native_unique::WarlordArenaRoom(game, room, level)) {
 		return;  // PD2 0x1036fef0: an arena room spawns none of its own monsters
 	}
@@ -753,7 +751,6 @@ std::atomic<bool> g_subscribeTried {false};
 auto __cdecl ServiceBefore(void* game, void* room, int32_t level, void*) noexcept -> uint32_t {
 	const Tiered* tier = Tier(level);
 	BeforeRoom(static_cast<Game*>(game), room, level, tier);
-	DcloneRoom(static_cast<Game*>(game), room, level);
 	return RathmaRoom(static_cast<Game*>(game), room, level) || native_unique::WarlordArenaRoom(static_cast<Game*>(game), room, level)
 	           ? carto::RoomPopulateSkipNative
 	           : 0;  // PD2 0x1036fef0
