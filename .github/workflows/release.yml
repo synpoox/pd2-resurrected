@@ -48,10 +48,15 @@ jobs:
       - name: Plugins
         run: powershell -ExecutionPolicy Bypass -File plugin\build.ps1
       - name: Companions and build
+        env:
+          EXTRA_GAME_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
         run: |
           py -3 "$env:D2R_TOOLKIT\release\companions.py" fetch; if ($LASTEXITCODE) { throw "companions fetch failed" }
           # the 2.5D maps' models and textures (gitignored) go into the package: players never build them (#2418)
-          py -3 tools/pd2_25d_install.py --game "$env:MODKIT_GAME" --toolkit "$env:D2R_TOOLKIT"; if ($LASTEXITCODE) { throw "2.5D images failed" }
+          # the shared 2.5D cache was built on D2R 3.4, so the map keys only hit against 3.4 (#2503)
+          $game34 = foreach ($g in @($env:MODKIT_GAME, (Split-Path $env:EXTRA_GAME_EXE))) { $bi = Join-Path $g ".build.info"; if (Test-Path $bi) { $l = Get-Content $bi; $c = ($l[0] -split "\|") | ForEach-Object { $_ -replace "!.*" }; if ((($l[1] -split "\|")[[array]::IndexOf($c, "Version")]) -like "3.4.*") { $g; break } } }
+          if (-not $game34) { throw "neither D2R_GAME nor D2R_GAME_EXTRA_EXE is a 3.4 build (#2503)" }
+          py -3 tools/pd2_25d_install.py --game "$game34" --toolkit "$env:D2R_TOOLKIT"; if ($LASTEXITCODE) { throw "2.5D images failed" }
           py -3 -m modkit build . --no-validate; if ($LASTEXITCODE) { throw "modkit build failed" }
           py -3 tools/mirror_base_bank.py; if ($LASTEXITCODE) { throw "mirror_base_bank failed" }
       - name: Validation (known errors, #171; does not block the release)
