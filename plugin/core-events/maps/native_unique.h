@@ -86,6 +86,8 @@ auto WarlordArenaRoom(d2r::Game* game, void* room, int32_t level) noexcept -> bo
 
 // native_zhar.cpp: the hub's and wings' placeholder objects (true when taken) and the seal operate's install
 auto ZharPreset(d2r::Game* game, void* room, const uint8_t* preset) noexcept -> bool;
+// The same for a room's DS1 placeholders, which D2R drops (#2431), from map_events.cpp's room populate
+auto ZharRoom(d2r::Game* game, void* room, int32_t level) noexcept -> void;
 auto InstallZhar(const D2RL::PluginContext* context, char* report, size_t size) noexcept -> bool;
 void ZharCounters(char* out, size_t size) noexcept;
 

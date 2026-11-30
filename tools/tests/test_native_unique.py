@@ -1,12 +1,16 @@
 """plugin/core-events/maps/native_unique.h's ids (#2364): each `// <table> <name>` constant is that row of the port's
 tables. A row id counts the data rows without the `Expansion` divider, as the game loads them."""
 import re
+import struct
 import unittest
 from pathlib import Path
 
 import data_tables
 
-HEADER = (Path(__file__).resolve().parents[2] / "plugin/core-events/maps/native_unique.h").read_text("utf-8")
+ROOT = Path(__file__).resolve().parents[2]
+HEADER = (ROOT / "plugin/core-events/maps/native_unique.h").read_text("utf-8")
+ZHAR = (ROOT / "plugin/core-events/maps/native_zhar.cpp").read_text("utf-8")
+ZHAR_DS1 = {"Hub": "zharlibrary", "FirstWing": "zharrivers", "FirstWing + 1": "zharice", "FirstWing + 2": "zharkurast"}
 NAME_COLUMN = {"monstats": "Id", "objects": "Name", "levels": "Name"}
 
 
@@ -16,6 +20,36 @@ def ids(table):
     # the divider row names itself in its first column (`Class` in objects)
     rows = [r[NAME_COLUMN[table]] for r in data_tables.rows(table) if next(iter(r.values())) != "Expansion"]
     return dict(enumerate(rows))
+
+
+def ds1_objects(path):
+    """A DS1's (type, id, x, y) objects (version 18, as the pd2r25d ones are)."""
+    data = path.read_bytes()
+    ver, w, h, _act, tag, files = struct.unpack_from("<6i", data)
+    assert ver == 18, ver
+    pos = 24
+    for _ in range(files):
+        pos = data.index(b"\0", pos) + 1
+    walls, floors = struct.unpack_from("<2i", data, pos)
+    pos += 8 + (walls * 2 + floors + 1 + (tag in (1, 2))) * (w + 1) * (h + 1) * 4
+    count = struct.unpack_from("<i", data, pos)[0]
+    return [struct.unpack_from("<4i", data, pos + 4 + i * 20) for i in range(count)]
+
+
+class ZharPlaceholders(unittest.TestCase):
+    def test_spots_are_the_ds1s_placeholders(self):
+        # native_zhar.cpp's Placeholders (#2431): each is a negative-id object of its level's DS1, A-C consecutive ids
+        spots = re.findall(r"\{(Hub|FirstWing(?: \+ \d)?), Placeholder(A|B)(?: \+ (\d))?, (\d+), (\d+)\}", ZHAR)
+        self.assertEqual(len(spots), 9)
+        first = {}
+        for level, letter, plus, x, y in spots:
+            with self.subTest(level=level, x=x, y=y):
+                objects = ds1_objects(ROOT / f"files/data/global/tiles/pd2r25d/{ZHAR_DS1[level]}.ds1")
+                ids = [i for t, i, ox, oy in objects if t == 2 and i < 0 and (ox, oy) == (int(x), int(y))]
+                self.assertEqual(len(ids), 1)
+                k = (letter == "B") + int(plus or 0)
+                first.setdefault(level, ids[0] - k)
+                self.assertEqual(ids[0], first[level] + k)
 
 
 class NativeUniqueIds(unittest.TestCase):
