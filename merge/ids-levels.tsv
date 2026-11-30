@@ -147,9 +147,9 @@ Act 5 - Pandemonium 2	134	Act 5 - Pandemonium 2
 Act 5 - Pandemonium 3	135	Act 5 - Pandemonium 3
 Act 5 - Pandemonium Finale	136	Act 5 - Pandemonium Finale
 UberDiabloLvl	170	PD2R25D UberDiabloLvl
-Mesa	-	cut: PD2's map and uber levels (#1231)
+Mesa	229	Mesa
 Siege Map	172	Siege Map
-Palace	-	cut: PD2's map and uber levels (#1231)
+Palace	230	Palace
 Sewers	173	Sewers
 Arcane	174	Arcane
 Kurast	175	Kurast
@@ -161,7 +161,7 @@ Jungle Map	180	Jungle Map
 Fortress Map	181	Fortress Map
 Throne Map	182	Throne Map
 Tomb Map	183	Tomb Map
-Monastery Map	-	cut: PD2's map and uber levels (#1231)
+Monastery Map	231	Monastery Map
 Monastery Map Basement	-	cut: PD2's map and uber levels (#1231)
 Graveyard Map	184	Graveyard Map
 Caldeum Map	185	Caldeum Map

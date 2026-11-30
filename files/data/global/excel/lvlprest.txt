@@ -1121,7 +1121,7 @@ Westmarch Map	1117	192	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/shadowsofwestmarchv1.d
 Crypts Map	1118	193	1	1	0	0	1	1	0	0	0	1	0	0	3	pd2r25d/royalcrypts.ds1	pd2r25d/royalcryptsv2.ds1	pd2r25d/royalcryptsv3.ds1	0	0	0	16383
 Sanctuary of Sin Map	1119	194	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/sanctuaryofsin.ds1	pd2r25d/sanctuaryofsinv2.ds1	pd2r25d/sanctuaryofsinv3.ds1	0	0	0	524287
 Black Abyss Map	1120	195	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/blackabyss.ds1	0	0	0	0	0	524287
-Ashen Plains Map	1121	196	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/ashenplains1.ds1	0	0	0	0	0	8191
+Ashen Plains Map	1121	196	1	1	1	0	1	1	0	0	0	1	2	-4	3	pd2r25d/ashenplains1.ds1	pd2r25d/ashenplains2.ds1	pd2r25d/ashenplains3.ds1	0	0	0	8191
 Zhar Main	1122	197	1	1	0	0	0	1	0	0	0	1	0	-4	1	pd2r25d/zharlibrary.ds1	0	0	0	0	0	1027
 Zhar 1 - Rivers	1123	198	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/zharrivers.ds1	0	0	0	0	0	1048575
 Zhar 2 - Ice	1124	199	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/zharice.ds1	0	0	0	0	0	63
@@ -1147,10 +1147,13 @@ Na-Krul's Abyss Map	1143	218	1	0	0	1	0	1	0	0	0	1	0	0	2	pd2r25d/nakrulabyss1.ds1	
 Kyovoshad Map	1144	219	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/kyovoshad1.ds1	0	0	0	0	0	1023
 TombEventMap	1145	220	1	1	0	0	1	1	0	0	0	1	2	0	1	pd2r25d/bitterdepths.ds1	0	0	0	0	0	2047
 Poisoned Well Map	1146	221	1	1	0	1	0	1	0	0	0	1	0	0	1	pd2r25d/poisonedwell.ds1	0	0	0	0	0	511
-Dark Temple Map	1147	222	1	0	0	1	0	1	0	0	0	1	1	-5	1	pd2r25d/darktemple.ds1	0	0	0	0	0	4194303
+Dark Temple Map	1147	222	1	0	0	1	0	1	0	0	0	1	1	-5	3	pd2r25d/darktemple.ds1	pd2r25d/darktemplev2.ds1	pd2r25d/darktemplev3.ds1	0	0	0	4194303
 Descent Map	1148	223	1	0	0	0	0	1	0	0	0	1	0	0	1	pd2r25d/descend.ds1	0	0	0	0	0	268435455
 Necropolis Jungle	1149	224	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_2.ds1	0	0	0	0	0	262140
 Necropolis Swamp	1150	225	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_1.ds1	0	0	0	0	0	262140
 Necropolis Void	1151	226	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_3.ds1	0	0	0	0	0	16383
 LucionArena	1152	227	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/lucionarena.ds1	0	0	0	0	0	32767
 LucionVault	1153	228	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/lucionvault.ds1	0	0	0	0	0	806354943
+Mesa	1154	229	1	0	1	0	1	1	0	0	0	1	0	-4	6	pd2r25d/mesa1.ds1	pd2r25d/mesa2.ds1	pd2r25d/mesa3.ds1	pd2r25d/mesa4.ds1	pd2r25d/mesa5.ds1	pd2r25d/mesa6.ds1	511
+Palace	1155	230	1	0	0	0	1	1	0	0	0	1	0	-4	6	pd2r25d/palace1.ds1	pd2r25d/palace2.ds1	pd2r25d/palace3.ds1	pd2r25d/palace4.ds1	pd2r25d/palace5.ds1	pd2r25d/palace6.ds1	19
+Monastery Map	1156	231	1	1	0	0	0	1	0	0	0	1	0	-4	1	pd2r25d/monastery.ds1	0	0	0	0	0	2097151

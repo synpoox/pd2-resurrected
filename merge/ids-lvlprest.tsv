@@ -1101,9 +1101,9 @@ Act 5 - Temple Entrance	1088	Act 5 - Temple Entrance
 Act 5 - Baal Entrance	1089	Act 5 - Baal Entrance
 Act 5 - Pandemonium Finale	1090	Act 5 - Pandemonium Finale
 UberDiabloLvl	1095	PD2R25D UberDiabloLvl
-Mesa	-	cut: PD2's map and uber levels (#1231)
+Mesa	1154	Mesa
 Siege Map	1097	Siege Map
-Palace	-	cut: PD2's map and uber levels (#1231)
+Palace	1155	Palace
 Sewers	1098	Sewers
 Arcane	1099	Arcane
 Kurast	1100	Kurast
@@ -1115,7 +1115,7 @@ Jungle Map	1105	Jungle Map
 Fortress Map	1106	Fortress Map
 Throne Map	1107	Throne Map
 Tomb Map	1108	Tomb Map
-Monastery Map	-	cut: PD2's map and uber levels (#1231)
+Monastery Map	1156	Monastery Map
 Monastery Map Basement	-	cut: PD2's map and uber levels (#1231)
 Graveyard Map	1109	Graveyard Map
 Caldeum Map	1110	Caldeum Map
