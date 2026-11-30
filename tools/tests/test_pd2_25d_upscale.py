@@ -128,9 +128,9 @@ class CheckTests(unittest.TestCase):
         px[0:40, 0:80, :3] = 250                                # an edge that does not continue into the next copy
         px[..., 3] = U._grow(px[..., 3] > 0, U.FLOOR_GROWN) * 255   # a map floor atlas: alpha grown past the art
         op = px[..., 3] > 0
-        centre = lambda c: c[79:158, 160:320]
-        self.assertTrue((centre(U.floor_canvas(px, own=True))[op] == px[op]).all())
-        self.assertFalse((centre(U.floor_canvas(px))[op] == px[op]).all())   # the repeating order replaces its rim
+        centre = np.s_[79:158, 160:320]
+        self.assertTrue((U.floor_canvas(px, own=True)[centre][op] == px[op]).all())
+        self.assertFalse((U.floor_canvas(px)[centre][op] == px[op]).all())   # the repeating order replaces its rim
 
     def test_a_wrong_size_is_refused(self):
         small, table = fixture()
