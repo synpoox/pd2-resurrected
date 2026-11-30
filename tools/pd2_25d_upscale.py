@@ -149,7 +149,26 @@ def art_alpha(alpha: np.ndarray, op: np.ndarray, scale: int) -> np.ndarray:
     return np.minimum(alpha, np.kron(_grow(op, 1), np.ones((scale, scale), bool)) * np.uint8(255))
 
 
-def floor_cell(px: np.ndarray, scale: int, M, up) -> np.ndarray:
+def floor_canvas(px: np.ndarray, own: bool = False) -> np.ndarray:
+    """The tile in a lattice of itself on the floor grid, out to the canvas corners (no image edge in it), overlaps kept
+    by the first copy in one fixed order: the canvas repeats on the floor grid, so its 4x does too. `own` puts the centre
+    copy first (#2435): a tile whose edges do not continue into each other (Act 4 lava, a bright crack on one edge only)
+    has its rim replaced by its neighbour's art in the repeating order, a bright or dark halo against its own art."""
+    h, w = px.shape[:2]
+    can = np.zeros((h * 3, w * 3, 4), np.uint8)
+    order = [(a, b) for a in range(-4, 5) for b in range(-4, 5)]
+    for a, b in sorted(order, key=lambda t: t != (0, 0)) if own else order:
+        ox, oy = w + (a + b) * (FLOOR_W // 2), h + (a - b) * (FLOOR_H // 2)
+        x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + w, w * 3), min(oy + h, h * 3)
+        if x0 >= x1 or y0 >= y1:
+            continue
+        src, dst = px[y0 - oy:y1 - oy, x0 - ox:x1 - ox], can[y0:y1, x0:x1]
+        m = (src[..., 3] > 0) & (dst[..., 3] == 0)
+        dst[m] = src[m]
+    return can
+
+
+def floor_cell(px: np.ndarray, scale: int, M, up, own: bool = False) -> np.ndarray:
     """A floor cell that fails its check at 4x, drawn again: MXL maps_upscale's floor treatment (`M`, the module;
     `up(rgba)` its colour upscaler) with its causes fixed. MXL lays the lattice by the tile's own height (79 rows, so the
     neighbours sit 39 rows off, not the floor grid's 40) and back-projects the colour over the atlas, where only the
@@ -158,22 +177,11 @@ def floor_cell(px: np.ndarray, scale: int, M, up) -> np.ndarray:
     every overlap, so the canvas does not repeat. Here the lattice is the floor grid (lattice()), fills the canvas and
     repeats on it, and the colour is back-projected in it, where the rim is the neighbour's art. Flat art (a classic join step under the seam floor, 0.5) is low-passed
     by one 4x pixel first: Real-ESRGAN draws a grain of about 0.8 levels a pixel on it that the art does not have.
-    Alpha: MXL's, held to the art (art_alpha)."""
+    Alpha: MXL's, held to the art (art_alpha). `own` (#2435): the centre copy owns its pixels (floor_canvas)."""
     from PIL import Image, ImageFilter
     h, w = px.shape[:2]
 
-    # the tile in a lattice of itself on the floor grid, out to the canvas corners (no image edge in it), overlaps kept
-    # by the first copy in one fixed order: the canvas repeats on the floor grid, so its 4x does too
-    can = np.zeros((h * 3, w * 3, 4), np.uint8)
-    for a in range(-4, 5):
-        for b in range(-4, 5):
-            ox, oy = w + (a + b) * (FLOOR_W // 2), h + (a - b) * (FLOOR_H // 2)
-            x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + w, w * 3), min(oy + h, h * 3)
-            if x0 >= x1 or y0 >= y1:
-                continue
-            src, dst = px[y0 - oy:y1 - oy, x0 - ox:x1 - ox], can[y0:y1, x0:x1]
-            m = (src[..., 3] > 0) & (dst[..., 3] == 0)
-            dst[m] = src[m]
+    can = floor_canvas(px, own)
     rgb = up(can)[..., :3]
     if cross_step(px, 1) < 0.5:
         rgb = np.asarray(Image.fromarray(rgb).filter(ImageFilter.GaussianBlur(1)))
@@ -184,7 +192,8 @@ def floor_cell(px: np.ndarray, scale: int, M, up) -> np.ndarray:
 
 
 def repair(small: np.ndarray, big: np.ndarray, table: dict, scale: int, redraw) -> list:
-    """Floor cells of `big` that fail check_cell, drawn again by redraw(classic rgba) in place -> their names."""
+    """Floor cells of `big` that fail check_cell, drawn again by redraw(classic rgba) in place -> their names. A cell the
+    redraw still fails is drawn once more by redraw(rgba, own=True); every cell that passes after the first keeps it."""
     grown = FLOOR_GROWN if table.get("atlas", "").endswith("_floor") else 0
     done = []
     for tile, ax, ay, w, h in cells(table):
@@ -192,6 +201,8 @@ def repair(small: np.ndarray, big: np.ndarray, table: dict, scale: int, redraw) 
         B = big[ay * scale:(ay + h) * scale, ax * scale:(ax + w) * scale]
         if is_floor(S) and check_cell(tile, S, B, scale, grown)[0]:
             B[...] = redraw(S)
+            if check_cell(tile, S, B, scale, grown)[0]:      # #2435: still failing, so draw it with its own rim
+                B[...] = redraw(S, own=True)
             done.append(tile)
     return done
 
@@ -385,7 +396,7 @@ def gpu_lock(cache: Path):
 # ---- commands ----------------------------------------------------------------------------------------------------------
 def atlas(a, upscale=None, redraw=None) -> dict:
     """upscale(png, table) -> 4x rgba: MXL maps_upscale.upscale_atlas by default (tests pass their own); redraw(px) ->
-    a floor cell that fails its check drawn again (floor_cell by default; tests: none, or their own)."""
+    a floor cell that fails its check drawn again (floor_cell by default; tests: none, or their own; own=True: #2435)."""
     exp, out, cache = Path(a.export), Path(a.out), Path(a.cache)
     if out.exists() and any(out.iterdir()):
         raise UpscaleError(f"--out {out} is not empty; a clean run needs a new folder")
@@ -420,8 +431,8 @@ def atlas(a, upscale=None, redraw=None) -> dict:
         def upscale(png, table):
             return maps_upscale.upscale_atlas(png, table, SCALE, METHOD, esr, log=lambda *_: None)
 
-        def redraw(px):
-            return floor_cell(px, SCALE, maps_upscale, lambda c: maps_upscale.mu.upscale([c], SCALE, METHOD, esr)[0])
+        def redraw(px, own=False):
+            return floor_cell(px, SCALE, maps_upscale, lambda c: maps_upscale.mu.upscale([c], SCALE, METHOD, esr)[0], own)
     else:
         env = {"pins": {}, "method": "test", "scale": SCALE}
         tiles = None
