@@ -17,7 +17,7 @@ using d2r::Unit;
 constexpr int32_t CloakOfShadows = 264;
 constexpr int32_t SrvDoCloakSlot = 47;
 constexpr int32_t RestrictedLevels[] = {
-    145,  // Dclone Arena
+    145, 170,  // Dclone Arena: Cartographer's, and PD2's fortress (#2369)
     146, 147, 148,  // Rathma Stages 1–3
     149, 150,  // Lucion Arena and Temple of the Triune
 };
@@ -36,6 +36,7 @@ constexpr auto RefusesCloak(int32_t skillId, int32_t levelId) noexcept -> bool {
 
 static_assert(RefusesCloak(264, 145) && RefusesCloak(264, 146) && RefusesCloak(264, 147));
 static_assert(RefusesCloak(264, 148) && RefusesCloak(264, 149) && RefusesCloak(264, 150));
+static_assert(RefusesCloak(264, 170) && !RefusesCloak(264, 169) && !RefusesCloak(264, 220));
 static_assert(!RefusesCloak(264, 144) && !RefusesCloak(264, 151) && !RefusesCloak(264, 0));
 static_assert(!RefusesCloak(612, 145) && !RefusesCloak(253, 145));  // ZharCloak and Psychic Hammer
 
