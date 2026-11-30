@@ -1,6 +1,5 @@
 """#948 (lane A): the small verified native catalogue, its one pool and its deterministic table generation."""
 import unittest
-import csv
 import json
 from pathlib import Path
 
