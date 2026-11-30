@@ -62,7 +62,7 @@ Reserved levels (appended in `merge/ids-levels.tsv`, so no later PR appends ther
 | 145 | `dclone` | D #958 | 138 (the fallback when PD2's DS1 is missing, else the key opens PD2's fortress 170, #2369; built: Cartographer's 1x1 Wilderness (Swamp) arena from `arenas.txt`, #958; its spots are `arenaspots.txt` rows read through `cartographer.arena.v1`, `plugin/core-events/arena_spots.cpp`, not `plugin/placements/`) |
 | 146, 147, 148 | `rathma1`, `rathma2`, `rathma3` | D #961 | retired: Rathma is PD2's own levels 224-226 with PD2's DS1s (#2369); the ids stay reserved |
 | 149 | `lucion` | D #962 | retired: Lucion is PD2's own level 227 with PD2's DS1 (#2369); 149 stays reserved |
-| 150 | `temple` | D #962 | 185 (built: Cartographer's 1x1 Desert Temple from `arenas.txt`, #962; the altar and chests are `arenaspots.txt` `Object` rows) |
+| 150 | `temple` | D #962 | retired: the Temple is PD2's own level 228 with PD2's DS1, its chests and altar not placed yet ([#2456](https://github.com/synpoox/pd2-resurrected/issues/2456)); 150 stays reserved |
 | 151 | `bitterdepths` | C #960 | retired: Bitter Depths is PD2's own level 220 with PD2's DS1 (#2369); 151 stays reserved |
 
 No bridge is justified (Horazon's #959 needs a second Cartographer map, which a fixed D2R level cannot be: d2r-tools#485; next free id 152). Frozen without a replacement arena: `miniuber1-3` = D2R levels 133-135 (vanilla, `miniubers.cpp`, bindings only), and `tristram` = D2R's Uber Tristram arena 136 with PD2's bosses (`Source::D2RTristram`, target 136; Tristram is now level 136 with no places (#957)). `harrogath` (109) holds the Blood Fountain and the three grey re-entry portals.
