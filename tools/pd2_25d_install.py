@@ -1,6 +1,7 @@
 """Build the 2.5D maps' floor and wall images at install (#2418), from the player's D2R files and the PD2 tiles in git.
 
-    py -3 tools/pd2_25d_install.py --game D2R_DIR [--data PROJECT] [--cache DIR]
+    py -3 tools/pd2_25d_install.py --game D2R_DIR [--data PROJECT] [--cache DIR] [--link MOD_DATA]
+    py -3 tools/pd2_25d_install.py --unlink MOD_DATA
 
 Git keeps each 2.5D map's DS1, preset, biome and light files, the PD2 tile files and model_lod_desc.bin. The models and
 textures they draw with (files/data/hd/env/model/pd2r25d/ and texture/pd2r25d/, gitignored) are built here, the way MXL2012-D2R
@@ -15,10 +16,13 @@ which gives the table a serial chain of them writes (#2463). The DS1 is read, ne
 
 Every output that git also holds must come out equal to git's copy (model_lod_desc.bin: every entry resolves the same),
 so the images on the player's machine are the ones built from the tested scene; else nothing is copied and it fails.
-The images land in files/data; files there that the build did not write go. A rebuild with the same inputs (these
-tools, the pins, the D2R files, the map files and tables in git) reuses CACHE/out/<key> and only copies; else each map
-step whose own inputs are unchanged (stage 1x, stage 4x, light) reuses its output from CACHE/maps/<key>, and only
-the steps of new or changed maps run (#2459, #2463).
+The checked images go once per build key (these tools, the pins, the D2R build, the map files and tables in git) into
+CACHE/installed/<key>, read only (#2489; the newest KEEP_INSTALLED stay). The release lays a copy
+of them in files/data (files there that the build did not write go); a dev install (--link, tools/install.ps1) points
+the mod's image folders at that tree with directory junctions instead, so a repeat install writes nothing. --unlink
+removes those junctions (never what they point at) before modkit's sync, which would walk into them. A new key reuses
+each map step whose own inputs are unchanged (stage 1x, stage 4x, light) from CACHE/maps/<key>, and only the steps of
+new or changed maps run (#2459, #2463).
 
 Tools come from the cache: MXL2012-D2R at MXL_REV (PD2R_MXL: a checkout instead) and Real-ESRGAN (PD2R_ESRGAN: its exe
 instead), downloaded once. MXL2012-D2R (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md) does the drawing.
@@ -30,6 +34,7 @@ import io
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -37,7 +42,7 @@ import threading
 import time
 import urllib.request
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -55,7 +60,7 @@ ESRGAN_ZIP = ("https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0
 # files/data tables carry D2R's column names and some of D2R's lamp values, so the classic light reads these
 LAMPS = TOOLS / "data" / "pd2_25d_lamps"
 DEFAULT_CACHE = r"C:\pd2r-cache\25d"   # shared by every checkout and lane: one Real-ESRGAN pass per atlas
-KEEP_BUILDS = 3
+KEEP_INSTALLED = 4   # CACHE/installed/<key> trees, ~13 GB each
 IMAGES = ("hd/env/model/pd2r25d", "hd/env/texture/pd2r25d")   # below files/data: built here, gitignored
 # Regular tiered PD2 maps built here (#2329): every level whose lvlprest File1-File6 DS1 is shipped in
 # files/data/global/tiles/pd2r25d/, its DT1s from the lvltypes row by the preset's Dt1Mask, in that order. Per level
@@ -302,6 +307,17 @@ def light_key(m: dict, data: Path, d2r: dict, stage_sha: str, env: dict) -> str:
                     code=code_of("pd2_25d_light.py"), mxl=MXL_REV, esrgan=U.PINS, env=env)
 
 
+def link_or_copy(src, dst):
+    """copytree's copy function: a hard link to the cached file when the volume allows (nothing is written), else a
+    copy. A file already at dst is unlinked first, so a write never goes through a link into the cache."""
+    if os.path.lexists(dst):
+        os.unlink(dst)
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copy2(src, dst)
+
+
 def run(*cmd):
     r = subprocess.run([sys.executable, *map(str, cmd)], capture_output=True, text=True)
     if r.returncode:
@@ -392,11 +408,12 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
                               range(len(MAPS))))
     adds = []
     for src in built:
-        shutil.copytree(src / "data", merged / "data", dirs_exist_ok=True)
+        shutil.copytree(src / "data", merged / "data", dirs_exist_ok=True, copy_function=link_or_copy)
         adds.append(json.loads((src / S.LOD_ADD).read_text("utf-8")))
     if MAPS:
         sys.path.insert(0, str(mxl / "tools"))
         from model_lod_desc import add   # the add() sprite_scene ran
+        (merged / "data" / S.LOD_DESC).unlink()   # a link to a map's cached table: write a new file
         (merged / "data" / S.LOD_DESC).write_bytes(merge_lod((data / S.LOD_DESC).read_bytes(), adds, add))
     prune_maps(store)
     check_references(merged / "data", d2r, data / S.LOD_DESC, mxl, MAPS)
@@ -411,8 +428,10 @@ def check_references(out_data: Path, d2r: Path, lod_base: Path, mxl: Path, MAPS:
     sys.path.insert(0, str(Path(mxl) / "tools"))
     from model_lod_desc import fnv
     rebuilt = {fnv(p) for s in scenes for p in S.scene_models(s)}   # a populated base holds their older entries
-    for m, scene in zip(MAPS, scenes):
-        r = S.audit(out_data, d2r, scene, lod_base, mxl, rebuilt)
+    n = len(MAPS)
+    with ProcessPoolExecutor(jobs()) as pool:   # pure Python, one core each: a map per worker (#2489, as #803 found)
+        audits = list(pool.map(S.audit, [out_data] * n, [d2r] * n, scenes, [lod_base] * n, [mxl] * n, [rebuilt] * n))
+    for m, scene, r in zip(MAPS, scenes, audits):
         models += r["models"]
         textures += r["textures"]
         problems += [f"{m['name']}: {x}" for x in r["problems"]]
@@ -474,41 +493,133 @@ def lay(out: Path, data: Path) -> tuple:
     return copied, kept, removed
 
 
+def unlink(folder: Path):
+    """Remove FOLDER: a junction as a link only (never what it points at), a real folder (an older copied install) whole."""
+    if folder.is_junction():
+        os.rmdir(folder)
+    elif folder.exists():
+        shutil.rmtree(folder)   # Python 3.8+ unlinks a junction inside without entering it
+
+
+def point(shared: Path, mod_data: Path) -> int:
+    """Each IMAGES folder of MOD_DATA a directory junction to SHARED's (#2489). -> the junctions made (0: all current)."""
+    made = 0
+    for top in IMAGES:
+        j, target = mod_data / top, shared / top
+        if j.is_junction() and os.path.realpath(j) == os.path.realpath(target):
+            continue
+        unlink(j)
+        j.parent.mkdir(parents=True, exist_ok=True)
+        r = subprocess.run(["cmd", "/c", "mklink", "/J", str(j), str(target)], capture_output=True, text=True)
+        if r.returncode:
+            raise InstallError(f"mklink /J {j} failed: {r.stdout}{r.stderr}")
+        made += 1
+    return made
+
+
+def writable(_f, path, _e):
+    os.chmod(path, stat.S_IWRITE)
+    os.unlink(path)
+
+
+def publish(built: Path, images: list, shared: Path):
+    """The checked images into SHARED, whole or not at all (another lane may publish the same key). Copies, not links
+    into CACHE/maps, and read only: an older install's sync, which walks into a junction, fails instead of writing."""
+    tmp = shared.with_name(f"{shared.name}.{os.getpid()}.tmp")
+    shutil.rmtree(tmp, onexc=writable) if tmp.exists() else None
+    for top in IMAGES:
+        (tmp / top).mkdir(parents=True)
+    for rel in images:
+        (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(built / rel, tmp / rel)
+        os.chmod(tmp / rel, stat.S_IREAD)
+    try:
+        tmp.rename(shared)
+    except OSError:
+        if not shared.is_dir():
+            raise
+        shutil.rmtree(tmp, onexc=writable)
+
+
+def pid_running(pid: int) -> bool:
+    """Whether process PID runs (never signals it: os.kill on Windows terminates)."""
+    import ctypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    h = k.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return ctypes.get_last_error() == 5   # access denied: it runs, as another user
+    code = ctypes.c_ulong()
+    k.GetExitCodeProcess(h, ctypes.byref(code))
+    k.CloseHandle(h)
+    return code.value == 259   # STILL_ACTIVE
+
+
+def prune_installed(root: Path, keep: str):
+    """Keep KEEP and the newest others of CACHE/installed (a use touches its tree); an older tree goes by rename first,
+    so a tree a running game holds open stays whole, and a junction to a removed one is re-pointed at the next install."""
+    trees = sorted((o for o in root.iterdir() if "." not in o.name and o.name != keep), key=lambda o: o.stat().st_mtime)
+    for old in trees[:max(0, len(trees) + 1 - KEEP_INSTALLED)] + [o for o in root.iterdir() if o.suffix == ".del"]:
+        try:
+            gone = old if old.suffix == ".del" else old.rename(old.with_name(old.name + ".del"))
+        except OSError:
+            continue
+        try:
+            shutil.rmtree(gone, onexc=writable)
+        except OSError:
+            pass   # a file still open: the next prune takes the rest
+    for tmp in root.glob("*.*.tmp"):   # <key>.<pid>.tmp of a publish whose process died
+        if tmp.name.split(".")[1].isdigit() and not pid_running(int(tmp.name.split(".")[1])):
+            try:
+                shutil.rmtree(tmp, onexc=writable)
+            except OSError:
+                pass
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--game", required=True, help="the D2R folder whose CASC is read (never written)")
+    ap.add_argument("--game", help="the D2R folder whose CASC is read (never written)")
     ap.add_argument("--data", default=str(ROOT), help="the project (its files/data gets the images)")
     ap.add_argument("--cache", default=os.environ.get("PD2R_25D_CACHE") or DEFAULT_CACHE)
     ap.add_argument("--toolkit", help="the toolkit checkout with modkit (default: modkit importable)")
+    ap.add_argument("--link", metavar="MOD_DATA", help="junction MOD_DATA's image folders to the shared tree instead")
+    ap.add_argument("--unlink", metavar="MOD_DATA", help="only remove the image folders of MOD_DATA (junctions: the link) and files/data")
     a = ap.parse_args(argv)
-    data, cache = Path(a.data).resolve() / "files" / "data", Path(a.cache)
+    data = Path(a.data).resolve() / "files" / "data"
+    if a.unlink:   # files/data's older copies would reach the mod through modkit build too
+        for top in IMAGES:
+            unlink(Path(a.unlink) / top)
+            unlink(data / top)
+        return 0
+    if not a.game:
+        ap.error("--game is required")
+    cache, game = Path(a.cache), Path(a.game)
     cache.mkdir(parents=True, exist_ok=True)
-    mxl = Path(os.environ["PD2R_MXL"]) if os.environ.get("PD2R_MXL") else fetch_zip(MXL_ZIP, cache / f"mxl-{MXL_REV[:12]}")
-    mxl = pd2r_names(mxl, cache / f"pd2r25d-{MXL_REV[:12]}")
-    if os.environ.get("PD2R_ESRGAN"):
-        esrgan = Path(os.environ["PD2R_ESRGAN"])
+    todo = maps(data)
+    # the D2R build stands for its files, so a current key reads no CASC; the map steps key the files themselves
+    key = cache_key({".build.info": sha_bytes((game / ".build.info").read_bytes())}, data, MXL_REV,
+                    json.dumps(U.PINS, sort_keys=True), todo)
+    shared = cache / "installed" / key
+    if shared.is_dir():
+        print(f"2.5D images cached ({key})")
     else:
-        esrgan = fetch_zip(ESRGAN_ZIP[0], cache / "realesrgan-v0.2.5.0", ESRGAN_ZIP[1]) / "realesrgan-ncnn-vulkan.exe"
-    with tempfile.TemporaryDirectory(prefix="pd2_25d_install_") as tmp:
-        d2r = Path(tmp) / "d2r"
-        todo = maps(data)
-        d2r_sha = d2r_extract(Path(a.game), Path(a.toolkit) if a.toolkit else None, d2r, d2r_files(todo))
-        key = cache_key(d2r_sha, data, MXL_REV, json.dumps(U.PINS, sort_keys=True), todo)
-        out = cache / "out" / key
-        if not (out / ".done").exists():
-            built = build(data, d2r, mxl, esrgan, cache, Path(tmp) / "work", todo, d2r_sha)
-            images = check_against_git(built, data, cache / "mismatch")
-            shutil.rmtree(out, ignore_errors=True)
-            for rel in images:
-                (out / rel).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(built / rel, out / rel)
-            (out / ".done").write_text(key + "\n", encoding="utf-8")
-            olds = sorted((o for o in (cache / "out").iterdir() if o.name != key), key=lambda o: o.stat().st_mtime)
-            for old in olds[:max(0, len(olds) + 1 - KEEP_BUILDS)]:   # keep this build and the newest others
-                shutil.rmtree(old, ignore_errors=True)
+        mxl = Path(os.environ["PD2R_MXL"]) if os.environ.get("PD2R_MXL") else fetch_zip(MXL_ZIP, cache / f"mxl-{MXL_REV[:12]}")
+        mxl = pd2r_names(mxl, cache / f"pd2r25d-{MXL_REV[:12]}")
+        if os.environ.get("PD2R_ESRGAN"):
+            esrgan = Path(os.environ["PD2R_ESRGAN"])
         else:
-            print(f"2.5D images cached ({key})")
-    copied, kept, removed = lay(out, data)
+            esrgan = fetch_zip(ESRGAN_ZIP[0], cache / "realesrgan-v0.2.5.0", ESRGAN_ZIP[1]) / "realesrgan-ncnn-vulkan.exe"
+        with tempfile.TemporaryDirectory(prefix="pd2_25d_install_") as tmp:
+            d2r = Path(tmp) / "d2r"
+            d2r_sha = d2r_extract(game, Path(a.toolkit) if a.toolkit else None, d2r, d2r_files(todo))
+            built = build(data, d2r, mxl, esrgan, cache, Path(tmp) / "work", todo, d2r_sha)
+            publish(built, check_against_git(built, data, cache / "mismatch"), shared)
+    os.utime(shared)
+    prune_installed(shared.parent, key)
+    if a.link:
+        made = point(shared, Path(a.link))
+        print(f"2.5D images: {f'{made} junctions made' if made else 'junctions current'} -> {shared}")
+        return 0
+    copied, kept, removed = lay(shared, data)
     print(f"2.5D images: {copied} copied, {kept} unchanged, {removed} removed -> {data}")
     return 0
 

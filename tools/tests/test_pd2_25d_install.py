@@ -214,7 +214,7 @@ class ReferenceTests(unittest.TestCase):
                 put(out, {f"hd/env/preset/pd2r25d/{n}.json": b'{"entities": [{"components": [{"filename": "%s"}]}]}' % model.encode()})
             maps = [{"name": "pd2r25d/a.ds1"}, {"name": "pd2r25d/b.ds1"}]
             got = {"models": 1, "textures": 0, "problems": []}
-            with mock.patch.object(I.S, "audit", return_value=got) as audit:
+            with mock.patch.object(I.S, "audit", return_value=got) as audit,                     mock.patch.object(I, "ProcessPoolExecutor", I.ThreadPoolExecutor):   # a mock does not pickle
                 I.check_references(out, Path(tmp), Path(tmp) / "base.bin", mxl, maps)
             self.assertEqual([c.args[5] for c in audit.call_args_list], [{12, 13}, {12, 13}])   # both maps' keys, each audit
 
@@ -230,3 +230,87 @@ class PruneTests(unittest.TestCase):
             os.utime(store / "k.2.tmp")   # a copy in progress now
             I.prune_maps(store)   # (c) a 1-map build keeps the other maps' entries, however old
             self.assertEqual(sorted(o.name for o in store.iterdir()), ["k.2.tmp", "mid", "new", "old", "used"])
+
+
+class SharedTests(unittest.TestCase):
+    """#2489: one read-only tree per build key, junctioned into each mod; nothing writes through a link."""
+
+    def test_publish_is_a_read_only_copy_and_the_first_of_a_key_stays(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            built, shared = Path(tmp) / "built", Path(tmp) / "installed" / "k"
+            put(built, {"hd/env/model/pd2r25d/a.model": b"m", "hd/env/texture/pd2r25d/t.texture": b"t"})
+            I.publish(built, ["hd/env/model/pd2r25d/a.model"], shared)
+            f = shared / "hd/env/model/pd2r25d/a.model"
+            self.assertNotEqual(f.stat().st_ino, (built / "hd/env/model/pd2r25d/a.model").stat().st_ino)
+            with self.assertRaises(PermissionError):   # what an older install's sync through a junction would do
+                f.write_bytes(b"through the link")
+            self.assertTrue((shared / "hd/env/texture/pd2r25d").is_dir())   # every junction has its target
+            put(built, {"hd/env/model/pd2r25d/a.model": b"other"})
+            I.publish(built, ["hd/env/model/pd2r25d/a.model"], shared)   # another lane's publish of the same key
+            self.assertEqual(f.read_bytes(), b"m")
+            self.assertEqual([p.name for p in shared.parent.iterdir()], ["k"])
+            os.chmod(f, 0o666)
+
+    def test_a_linked_file_is_unlinked_before_it_is_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache, merged = Path(tmp) / "cache", Path(tmp) / "merged"
+            put(cache, {"a": b"map a", "b": b"map b"})
+            merged.mkdir()
+            I.link_or_copy(cache / "a", merged / "x")
+            I.link_or_copy(cache / "b", merged / "x")   # a later map's file of the same path
+            self.assertEqual(((cache / "a").read_bytes(), (merged / "x").read_bytes()), (b"map a", b"map b"))
+
+    def test_prune_keeps_the_newest_and_the_current_tree(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i, n in enumerate(["cur", "a", "b", "c", "d", "e"]):
+                put(root / n, {"f": n.encode()})
+                os.chmod(root / n / "f", 0o444)
+                os.utime(root / n, (1000 + i, 1000 + (0 if n == "cur" else i)))
+            (root / "x.del").mkdir()
+            put(root / f"k.{os.getpid()}.tmp", {"f": b"a publish in progress"})
+            put(root / "k.999999999.tmp", {"f": b"its process died"})
+            os.chmod(root / "k.999999999.tmp" / "f", 0o444)
+            I.prune_installed(root, "cur")
+            self.assertEqual(sorted(o.name for o in root.iterdir()), ["c", "cur", "d", "e", f"k.{os.getpid()}.tmp"])
+
+    def test_main_builds_and_checks_a_key_once_then_only_points_the_junctions(self):
+        import os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            put(tmp / "game", {".build.info": b"v1"})
+            put(tmp / "built", {top + "/f": b"img" for top in I.IMAGES})
+            key, made = ["k1"], []
+            args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache"),
+                    "--link", str(tmp / "mod")]
+            with mock.patch.dict(os.environ, {"PD2R_MXL": str(tmp), "PD2R_ESRGAN": str(tmp / "x.exe")}),                     mock.patch.object(I, "maps", return_value=[]),                     mock.patch.object(I, "cache_key", side_effect=lambda *a: key[0]),                     mock.patch.object(I, "pd2r_names", side_effect=lambda m, d: m),                     mock.patch.object(I, "d2r_extract", return_value={}) as extract,                     mock.patch.object(I, "build", return_value=tmp / "built") as build,                     mock.patch.object(I, "check_against_git", return_value=[t + "/f" for t in I.IMAGES]) as git,                     mock.patch.object(I, "point", side_effect=lambda *a, f=I.point: made.append(f(*a)) or made[-1]):
+                I.main(args)
+                I.main(args)   # the same key: no build, no check, no CASC read, the junctions current
+                self.assertEqual((build.call_count, git.call_count, extract.call_count), (1, 1, 1))
+                self.assertEqual(made, [2, 0])
+                key[0] = "k2"
+                I.main(args)
+                self.assertEqual((build.call_count, git.call_count, made[-1]), (2, 2, 2))   # re-pointed
+            self.assertEqual(os.path.realpath(tmp / "mod" / I.IMAGES[0]), os.path.realpath(tmp / "cache/installed/k2" / I.IMAGES[0]))
+            for top in I.IMAGES:
+                I.unlink(tmp / "mod" / top)
+
+    def test_point_junctions_each_image_folder_and_unlink_keeps_the_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b, mod = Path(tmp) / "a", Path(tmp) / "b", Path(tmp) / "mod"
+            for s in (a, b):
+                put(s, {top + "/f": s.name.encode() for top in I.IMAGES})
+            put(mod, {"hd/env/model/pd2r25d/old_copy": b"x"})   # an older install's real folder
+            self.assertEqual(I.point(a, mod), 2)
+            self.assertEqual(I.point(a, mod), 0)   # current: nothing to do
+            self.assertTrue((mod / I.IMAGES[0]).is_junction())
+            self.assertEqual((mod / I.IMAGES[0] / "f").read_bytes(), b"a")
+            self.assertEqual(I.point(b, mod), 2)
+            self.assertEqual((mod / I.IMAGES[1] / "f").read_bytes(), b"b")
+            for top in I.IMAGES:
+                I.unlink(mod / top)
+                self.assertFalse((mod / top).exists())
+                self.assertEqual((b / top / "f").read_bytes(), b"b")
