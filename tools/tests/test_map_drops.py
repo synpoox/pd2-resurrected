@@ -8,11 +8,6 @@ RESERVED = ()  # none since #2370: every map level has its PD2 level type
 DROPS = ("T1 Map Drop", "T2 Map Drop", "T3 Map Drop")
 
 
-def cart_maps():
-    lines = [ln.split("	") for ln in data_tables.text("global/excel/d2rloader/cartographer/maps.txt").splitlines() if ln.strip()]
-    return [dict(zip(lines[0], ln)) for ln in lines[1:]]
-
-
 class MapDrops(unittest.TestCase):
     def setUp(self):
         data_tables.need(self)
@@ -65,7 +60,7 @@ class MapDrops(unittest.TestCase):
             assert d in [self.tc[name][f"Item{n}"] for n in range(1, 11)], name
 
     def test_maps_stack_to_50(self):
-        codes = {m["Item"] for m in cart_maps()}
+        codes = {f"m{n:02d}" for n in range(1, 26)}
         maps = [r for r in data_tables.rows("misc") if r["type"] in TIERS and r["code"] in codes]
         assert len(maps) == 25
         for r in maps:

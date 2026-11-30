@@ -885,10 +885,6 @@ Map Boss T1		85	5	983	983	983	1024		Act 5 (H) Equip C	58	Act 5 (H) Good	4	T1 Map
 Map Boss T2		85	5	983	983	983	1024		Act 5 (H) Equip C	58	Act 5 (H) Good	4	T2 Map Drop	3																								
 Map Boss T3		85	5	983	983	983	1024		Act 5 (H) Equip C	58	Act 5 (H) Good	4	T3 Map Drop	3																								
 Map Boss T4		85	5	983	983	983	1024		Act 5 (H) Equip C	58	Act 5 (H) Good	4	T3 Map Drop	3																								
-Map Blood Drop			1					8	dcbl	1																												
-Map Boss T1 Blood		85	-2						Map Boss T1	1	Map Blood Drop	1																										
-Map Boss T2 Blood		85	-2						Map Boss T2	1	Map Blood Drop	1																										
-Map Boss T3 Blood		85	-2						Map Boss T3	1	Map Blood Drop	1																										
 Cow King			5	850	983	983	1024	0	Act 1 Uitem C	1	Act 1 Melee B	2																										0
 Cow King (N)			5	850	983	983	1024	0	Act 1 (H) Uitem C	1	Act 1 (N) Melee B	2																										0
 Cow King (H)			5	850	983	983	1024	0	Act 1 (H) Uitem C	1	Act 1 (H) Melee B	2																										0

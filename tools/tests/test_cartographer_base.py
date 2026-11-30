@@ -1,18 +1,10 @@
-"""The #946 native-map data base: maps.txt names real items and slots, the ids are gapless (docs/cartographer/contracts.md)."""
+"""The port's added ids stay gapless (docs/cartographer/contracts.md); Cartographer's maps.txt and slots.txt are gone (#2377)."""
 import unittest
-import csv
 from pathlib import Path
 
 import data_tables
 
 ROOT = Path(__file__).resolve().parents[2]
-CART = ROOT / "files/data/global/excel/d2rloader/cartographer"
-
-
-def table(name):
-    with open(CART / name, newline="") as f:
-        return list(csv.DictReader(f, delimiter="\t"))
-
 
 def ids(table_name, plus=None):
     """Ids of the list's lines: all, or only the port's `+` lines (plus=True) or only PD2/D2R rows (plus=False)."""
@@ -29,16 +21,7 @@ class CartographerBaseTests(unittest.TestCase):
     def setUp(self):
         data_tables.need(self)
 
-    def test_every_map_names_a_cmap_misc_item(self):
-        items = {r["code"] for r in data_tables.rows("misc") if r["type"] in ("t1m", "t2m", "t3m")}
-        for m in table("maps.txt"):
-            assert m["Item"] in items, m["Name"]
-
-
-    def test_every_slot_is_a_level_and_ids_are_gapless(self):
-        levels = set(ids("levels"))
-        for s in table("slots.txt"):
-            assert int(s["Level"]) in levels, s["Slot"]
+    def test_ids_are_gapless(self):
         for t in ("levels", "itemstatcost", "itemtypes", "magicprefix", "magicsuffix", "rareprefix", "raresuffix"):
             added = ids(t, plus=True)
             first = 138 if t == "levels" else max(ids(t, plus=False)) + 1  # levels: D2R's own rows end at 137, which the list does not name (#1231)

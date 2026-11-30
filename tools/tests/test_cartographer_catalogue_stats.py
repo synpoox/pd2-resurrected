@@ -83,12 +83,10 @@ class CartographerCatalogueStatsTests(unittest.TestCase):
     def test_64_stats_at_573_onward(self):
         assert len(CATALOGUE) == 64 and [c[2] for c in CATALOGUE] == list(range(573, 637))
 
-    def test_every_catalogue_stat_has_a_row_at_its_id_and_a_property(self):
+    def test_every_catalogue_stat_has_a_row_at_its_id(self):
         stats = data_tables.rows("itemstatcost")
-        props = {r["code"]: r for r in data_tables.rows("properties")}
         for stat, prop, sid in CATALOGUE:
             assert stats[sid]["Stat"] == stat and stats[sid]["*ID"] == str(sid), stat
-            assert props[prop]["stat1"] == stat, prop
             assert stats[sid]["descstrpos"] == stat, stat  # PD2R's own string, so -NoCartographer starts (#2388)
 
     def test_ids_list_pins_them(self):

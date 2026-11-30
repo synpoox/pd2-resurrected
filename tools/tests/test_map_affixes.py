@@ -102,32 +102,6 @@ class MapAffixes(unittest.TestCase):
             self.assertGreaterEqual(len(used), 9, name)
             self.assertLessEqual(set(used), set(props), name)
 
-    def test_statroutes_name_real_stats_tcs_and_monsters(self):
-        """Each Param-needing mod stat (#1309-#1313) has one route naming a real stat and a real TC or monstats Id."""
-        stats = {r["Stat"]: int(r["*ID"]) for r in data_tables.rows("itemstatcost")}
-        tcs = {r["Treasure Class"] for r in data_tables.rows("treasureclassex")}
-        mons = {r["Id"] for r in data_tables.rows("monstats")}
-        routes = [r for r in data_tables.rows("d2rloader/cartographer/statroutes") if r["Target"] == "Behaviour"]
-        fixed = [r for r in routes if r["Apply"] == "fixed_layout"]  # #2326: Param is a preset levels Id
-        presets = {r["Id"] for r in data_tables.rows("levels") if r["DrlgType"] == "2"}
-        self.assertEqual([(r["Stat"], r["Param"] in presets) for r in fixed], [("cartographer_map_fixed_layout", True)])
-        routes = [r for r in routes if r not in fixed]
-        self.assertEqual(len({r["Stat"] for r in routes}), 13)
-        for r in routes:
-            self.assertIn(r["Stat"], stats)
-            if r["Apply"] == "drop_tc":
-                self.assertIn(r["Param"], tcs)
-            else:
-                self.assertEqual(r["Apply"], "extra_groups")
-                self.assertIn(r["Param"], mons)
-        self.assertEqual(sorted(stats[r["Stat"]] for r in routes), list(range(637, 650)))
-
-    def test_corruption_stats_hidden_from_panel(self):
-        """The corrupted and corruptor marks route to None so the map panel's Players have list skips them (#1349)."""
-        none = {r["Stat"] for r in data_tables.rows("d2rloader/cartographer/statroutes") if r["Target"] == "None"}
-        self.assertEqual(none, {"corrupted", "corruptor"})
-        self.assertLessEqual(none, {r["Stat"] for r in data_tables.rows("itemstatcost")})
-
     def test_spawnable_affix_names_have_text_in_hd_and_legacy(self):
         """A magic affix that can spawn (spawnable 1) needs its Name key with text in both string sets (#1384, #1395), or its name shows empty."""
         lng = Path(__file__).resolve().parents[2] / "files" / "data" / "local" / "lng"

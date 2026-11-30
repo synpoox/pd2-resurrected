@@ -87,14 +87,9 @@ class PlacementsTests(unittest.TestCase):
 
 
     def test_each_dclone_level_has_one_placement_owner(self):
-        """#2328: Cartographer places level 145's units (arenaspots.txt), placements/dclone.cpp level 170's; never both."""
+        """#2328: placements/dclone.cpp places level 170's units, and no placements lookup owns level 145 (Cartographer's arena, retired #2377)."""
         _, places = parse()
-        cart = ROOT / "files/data/global/excel/d2rloader/cartographer"
-        arenas = [r.split("\t") for r in (cart / "arenas.txt").read_text(encoding="utf-8").splitlines()[1:] if r]
-        assert ["Diablo Clone", "145"] in [r[:2] for r in arenas] and "170" not in [r[1] for r in arenas]
-        spots = [r.split("\t") for r in (cart / "arenaspots.txt").read_text(encoding="utf-8").splitlines()[1:] if r]
-        assert "uberdiablonew" in {r[4] for r in spots if r[0] == "Diablo Clone" and len(r) > 4}
-        assert not [k for k in places if k[0] == "dclone"]  # 145's spots are Cartographer's only
+        assert not [k for k in places if k[0] == "dclone"]
         text = (PLUGIN / "placements/dclone.cpp").read_text(encoding="utf-8")
         fort = {i: (int(x), int(y), int(a)) for i, x, y, a in
                 re.findall(r'\{"dclonefort", "(\w+)", (\d+), (\d+), 0, 0, (\d+)\}', text)}
