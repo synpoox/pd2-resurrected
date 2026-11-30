@@ -33,6 +33,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -397,6 +398,71 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
     return out
 
 
+WALL_GROUPS = "/pd2r25d/wallsprite/t/"   # MXL's shared wall atlas groups: t/<group>/*.model and t/<group>[-b<n>]_alb.texture
+
+
+def own_group(rel: str, stem: str) -> str:
+    """`rel` (a path below data/ or a game path) with its wall atlas group t/<group> renamed t/<group>-<stem> (#2494)."""
+    i = rel.find(WALL_GROUPS)
+    if i < 0:
+        return rel
+    j = i + len(WALL_GROUPS)
+    seg, sep, rest = rel[j:].partition("/")
+    if sep:
+        return f"{rel[:j]}{seg}-{stem}/{rest}"
+    if not seg.endswith("_alb.texture"):
+        raise InstallError(f"{rel}: a wall atlas file of no kind this install renames")
+    return f"{rel[:j]}{seg[:-len('_alb.texture')]}-{stem}_alb.texture"
+
+
+def own_groups_text(text: str, stem: str) -> str:
+    """Every quoted wall group path in a JSON text through own_group."""
+    return re.sub(r'[^"]*' + re.escape(WALL_GROUPS) + r'[^"]*', lambda m: own_group(m.group(0), stem), text)
+
+
+def retexture(blob: bytes, stem: str, dm) -> bytes:
+    """A .model with each wall atlas texture it names through own_group, written by MXL's own GR2 writer (d2r_model `dm`;
+    it rebuilds the file byte for byte, so only the names change)."""
+    gr2 = dm.Gr2File.read(blob)
+    tree = dm.parse_tree(gr2)
+    texs = list(tree["Textures"]) + [m["Texture"] for m in tree["Materials"] if m.get("Texture") is not None]
+    for tex in {id(t): t for t in texs}.values():   # a material's texture is often one of tree["Textures"]: rename once
+        tex["FromFileName"] = own_group(tex["FromFileName"], stem)
+    out = dm.Writer(gr2).build(tree).write()
+    left = [r for r in S._texture_refs(out) if WALL_GROUPS.encode() in r and not r.endswith(f"-{stem}_alb.texture".encode())]
+    if left:
+        raise InstallError(f"a {stem} model still names {left[0].decode()}")
+    return out
+
+
+def lay_map(src: Path, dest: Path, stem: str, dm, laid: dict) -> list:
+    """One built map (its data/ and LOD_ADD) into DEST with its wall atlas groups as its own (own_group): each map builds
+    alone, so MXL's shared groups held a different atlas per map at one path, and the last map laid won (#2494). Renamed
+    files are new files at DEST; the rest are link_or_copy's links. laid: {rel: map} of the files laid so far; two maps
+    may lay one file only when it is the same. -> the map's LOD_ADD, renamed."""
+    for f in sorted(p for p in (src / "data").rglob("*") if p.is_file()):
+        rel = f.relative_to(src / "data").as_posix()
+        new = own_group(rel, stem)
+        out = dest / new
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if new != rel and rel.endswith(".model"):
+            blob = retexture(f.read_bytes(), stem, dm)
+        elif rel.endswith(".json") and WALL_GROUPS.encode() in f.read_bytes():
+            blob = own_groups_text(f.read_text("utf-8"), stem).encode("utf-8")
+        else:
+            blob = None
+        if rel != S.LOD_DESC and new in laid and out.read_bytes() != (f.read_bytes() if blob is None else blob):
+            raise InstallError(f"{new}: {laid[new]} and {stem} built different files at one path")
+        laid.setdefault(new, stem)
+        if blob is None:
+            link_or_copy(f, out)
+        else:
+            if os.path.lexists(out):
+                os.unlink(out)   # never write through a link into the cache
+            out.write_bytes(blob)
+    return json.loads(own_groups_text((src / S.LOD_ADD).read_text("utf-8"), stem))
+
+
 def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Path, MAPS: list, d2r_sha: dict) -> Path:
     """Every map of MAPS built at once (jobs() workers, each map on the mod's own LOD table) -> WORK/all/data: the maps
     laid in order and their LOD entries merged in order, as a serial chain of them lays it (#2463)."""
@@ -406,12 +472,13 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
     with ThreadPoolExecutor(jobs()) as pool:   # each step is its own process: threads only wait on them
         built = list(pool.map(lambda i: build_map(i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env),
                               range(len(MAPS))))
-    adds = []
-    for src in built:
-        shutil.copytree(src / "data", merged / "data", dirs_exist_ok=True, copy_function=link_or_copy)
-        adds.append(json.loads((src / S.LOD_ADD).read_text("utf-8")))
+    adds, laid = [], {}
     if MAPS:
         sys.path.insert(0, str(mxl / "tools"))
+        import d2r_model   # the GR2 reader and writer sprite_scene wrote the models with
+    for m, src in zip(MAPS, built):
+        adds.append(lay_map(src, merged / "data", Path(m["name"]).stem, d2r_model, laid))
+    if MAPS:
         from model_lod_desc import add   # the add() sprite_scene ran
         (merged / "data" / S.LOD_DESC).unlink()   # a link to a map's cached table: write a new file
         (merged / "data" / S.LOD_DESC).write_bytes(merge_lod((data / S.LOD_DESC).read_bytes(), adds, add))
@@ -460,10 +527,8 @@ def check_against_git(built: Path, data: Path, keep: Path) -> list:
         mine = data / rel
         if not mine.exists():
             problems.append(f"{rel}: built, but not in files/data")
-        elif rel == S.LOD_DESC:
-            if S.lod_entries(f.read_bytes()) != S.lod_entries(mine.read_bytes()):
-                problems.append(f"{rel}: its entries differ from files/data's")
-        elif f.read_bytes() != mine.read_bytes():
+        elif (S.lod_entries(f.read_bytes()) != S.lod_entries(mine.read_bytes()) if rel == S.LOD_DESC
+              else f.read_bytes() != mine.read_bytes()):
             problems.append(f"{rel}: differs from files/data's")
             (keep / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, keep / rel)
