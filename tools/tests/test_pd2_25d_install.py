@@ -81,3 +81,46 @@ class MapsTests(unittest.TestCase):
             finally:
                 I.FIRST_MOD_LEVEL = old
             self.assertEqual((m["biome"], m["stock_level"]), ("act2_palace", 14))
+
+
+class MapKeyTests(unittest.TestCase):
+    def test_a_map_input_rekeys_that_map_and_the_chain_after_it_and_other_rows_do_not(self):
+        def table(*rows):
+            return ("\r\n".join("\t".join(r) for r in rows) + "\r\n").encode()
+        lv = ("Id", "Pal", "LevelType")
+        pr = ("LevelId", "Files", "File1", "Dt1Mask")
+        with tempfile.TemporaryDirectory() as tmp:
+            data, lod = Path(tmp) / "data", Path(tmp) / "lod.bin"
+            put(data, {"global/tiles/pd2r25d/a.ds1": b"a", "global/tiles/pd2r25d/b.ds1": b"b",
+                       "global/excel/levels.txt": table(lv, ("300", "1", "28"), ("301", "1", "28")),
+                       "global/excel/lvlprest.txt": table(pr, ("300", "1", "pd2r25d/a.ds1", "1"),
+                                                          ("301", "1", "pd2r25d/b.ds1", "1")),
+                       "global/excel/lvltypes.txt": table(("Id", "File 1"), ("28", "ACT4/Lava/lavay.dt1")),
+                       "global/excel/objects.txt": table(("Id",), ("0",))})
+            lod.write_bytes(b"base")
+            A = dict(name="pd2r25d/a.ds1", dt1=["ACT4/Lava/lavay.dt1"], act=4, biome="act4_lava", level=300, stock_level=104)
+            B = dict(A, name="pd2r25d/b.ds1", level=301)
+            d2r = {"data/global/excel/levels.txt": "1", "data/global/tiles/ACT4/Lava/lavay.dt1": "2", "filelist.txt": "3"}
+            key = lambda m, base=lod, d=d2r: I.map_key(m, data, d, base)   # noqa: E731
+            a, b = key(A), key(B)
+            # another map's rows and D2R files (a batch adding level 302) leave both keys alone
+            put(data, {"global/excel/levels.txt": table(lv, ("300", "1", "28"), ("301", "1", "28"), ("302", "1", "29")),
+                       "global/excel/lvlprest.txt": table(pr, ("300", "1", "pd2r25d/a.ds1", "1"),
+                                                          ("301", "1", "pd2r25d/b.ds1", "1"),
+                                                          ("302", "1", "pd2r25d/c.ds1", "1"))})
+            self.assertEqual((key(A), key(B, d=dict(d2r, **{"data/global/tiles/ACT5/x.dt1": "4"}))), (a, b))
+            # A's own row re-keys A only; B re-keys when A's output table (its --lod-base) changes
+            put(data, {"global/excel/lvlprest.txt": table(pr, ("300", "1", "pd2r25d/a.ds1", "3"),
+                                                          ("301", "1", "pd2r25d/b.ds1", "1"))})
+            self.assertNotEqual(key(A), a)
+            self.assertEqual(key(B), b)
+            lod2 = Path(tmp) / "lod2.bin"
+            lod2.write_bytes(b"a's table")
+            self.assertNotEqual(key(B, base=lod2), b)
+            put(data, {"global/tiles/pd2r25d/b.ds1": b"b2"})
+            self.assertNotEqual(key(B), b)
+            # a table read whole re-keys every map; so do the D2R tables
+            b = key(B)
+            self.assertNotEqual(key(B, d=dict(d2r, **{"data/global/excel/levels.txt": "9"})), b)
+            put(data, {"global/excel/objects.txt": table(("Id",), ("1",))})
+            self.assertNotEqual(key(B), b)
