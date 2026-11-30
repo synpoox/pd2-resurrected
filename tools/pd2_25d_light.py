@@ -143,6 +143,8 @@ def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
     stock = ss.key_power(vis)
     gain = (stock / ss.classic_light(stock_ambient)["power"] if stock > 0 and stock_ambient
             else row_key(ambient) / ss.classic_light(ambient)["power"])   # no stock key light: the row's own (#2397)
+    if gain * ss.classic_light(ambient)["power"] < MIN_SHARE * row_key(ambient):   # a dim stock one (act4_lava's 2) too (#2330)
+        gain = row_key(ambient) / ss.classic_light(ambient)["power"]
     rule = {"gain": round(gain, 6), "spec": 0.0}
     rule.update({mine: comp[theirs] for mine, theirs in PLAYER_KEYS})
     return rule
