@@ -295,7 +295,8 @@ def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
         scale = w // table["size"][0]
         scales.add(scale)
         tex = out_data / (ATLAS_TEX % ("m" if name.endswith("_floor") else "t", name))
-        bands = [] if tex.is_file() else sorted(tex.parent.glob(name + "[0-9]*_alb.texture"))   # split_write_floor's
+        cut = name + ("[0-9]*" if name.endswith("_floor") else "-b[0-9]*")   # split_write_floor's, split_write_groups'
+        bands = [] if tex.is_file() else sorted(tex.parent.glob(cut + "_alb.texture"))
         if not tex.is_file() and not bands:
             problems.append(f"atlas {name}: no texture {tex.relative_to(out_data).as_posix()}")
             continue
@@ -388,6 +389,72 @@ def split_write_floor(ss, original):
     return write_floor
 
 
+def split_write_groups(ss, original):
+    """MXL sprite_scene.write_groups, with a wall atlas picture over TEX_MAX_SIDE cut into floor_bands (#2482): one
+    texture per band, each tile model's UVs in its band. Other groups go to `original` unchanged. The body follows MXL
+    write_groups (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
+    import numpy as np
+    from PIL import Image
+    ws = ss.ws
+
+    def over(opts, group):
+        art = ss.albedo_file(getattr(opts, "albedo", None), group)
+        if art is None:   # shortcut: a 1x or --scale build is never cut; upgrade if one goes over the limit
+            return False
+        with Image.open(art) as im:
+            return max(im.size) > TEX_MAX_SIDE
+
+    def write_groups(out, handles, needed, models, opts):
+        big = {g for g in needed if over(opts, g)}
+        stats = original(out, handles, {g: t for g, t in needed.items() if g not in big}, models, opts)
+        tex_base = {"nrm": ws.FLAT_NRM, "orm": ws.FLAT_ORM}
+        for group in sorted(big):
+            h, variants = next((h, t) for h in handles for p, t in h.by_file.items() if h.group(p) == group)
+            tiles = {}
+            for key, n in needed[group] | ss.existing_tiles(out, group):
+                vs = variants.get(key)
+                if vs and n < len(vs):
+                    px = vs[n].pixels
+                    if opts.black_fill == "cut" and ss.CLASS_OF[key[0]] == ss.WALL:
+                        px = ss.cut_black(px, h.palette) or px
+                    tiles[(key, n)] = px
+            rgba, places, rects = ss.make_atlas({ss.tile_name(*t): px for t, px in tiles.items()}, h.palette)
+            if getattr(opts, "pinholes", "fill") == "fill":
+                rgba = ss.fill_pinholes(rgba)
+            if opts.export:
+                Path(opts.export).mkdir(parents=True, exist_ok=True)
+                (Path(opts.export) / (group + "_atlas.json")).write_text(json.dumps(
+                    {"atlas": group, "size": [rgba.shape[1], rgba.shape[0]], "maps": sorted(x.name for x in handles),
+                     "tiles": {k: {"atlas_xy": places[k], "sprite_rect": rects[k]} for k in sorted(places)}}, indent=0),
+                    encoding="utf-8")
+            px, scale = ss.texture_pixels(rgba, group, opts)
+            H, W = rgba.shape[:2]
+            if W * scale > TEX_MAX_SIDE:
+                raise SystemExit(f"pd2_25d_stage: wall atlas {group} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
+            band = TEX_MAX_SIDE // scale
+            starts, of = floor_bands(places, rects, H, band, ws.PAD)
+            albs, size = [], 0
+            for i, y0 in enumerate(starts):
+                alb = ss.ATLAS % f"{group}-b{i}"
+                dest = Path(out) / alb[len("data/"):]
+                ss.write_texture(dest, np.ascontiguousarray(px[y0 * scale:(y0 + band) * scale]), scale)
+                albs.append(alb)
+                size += dest.stat().st_size
+            for (key, n) in sorted(tiles):
+                name = ss.tile_name(key, n)
+                (ax, ay), r = places[name], rects[name]
+                y = ay - starts[of[name]]
+                uv = (ax / W, y / band, (ax + r[2] - r[0]) / W, (y + r[3] - r[1]) / band)
+                verts, tris = ss.mesh_of(variants[key][n], r, uv, getattr(opts, "light", "up"),
+                                         getattr(opts, "classic", False) and getattr(opts, "skirt", "on") == "on")
+                if tris:
+                    models.write(ss.MODEL % ((group, name.split("_")[0]) + key), verts, tris,
+                                 dict(tex_base, alb=albs[of[name]]))
+            stats[group] = {"atlas": size, "tiles": len(tiles), "size": [px.shape[1], band * scale], "scale": scale}
+        return stats
+    return write_groups
+
+
 def drawn_walls(walls):
     """MXL MapHandle.walls without the cells whose tile has no pixel (#2452). MXL keeps a tile whose blocks hold bytes
     (_has_pixels) even when they decode to index 0 only (Caldeum's town walls), and its atlas has no rect for it
@@ -398,11 +465,12 @@ def drawn_walls(walls):
 
 
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor in place of its write_floor and drawn_walls around its walls (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, and drawn_walls around its walls (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
     ss.write_floor = split_write_floor(ss, ss.write_floor)
+    ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss.MapHandle.walls)
     write_index = ss.Models.write_index
 
