@@ -190,6 +190,12 @@ class CacheTests(unittest.TestCase):
         U.tile_cache(self.root / "cache", {"pins": {"x": "y"}}, exe)([a], "m", None)   # other pins: drawn again
         self.assertEqual(sent, [2, 1, 1])
 
+    def test_passed_devices_start_no_esrgan_process(self):
+        from unittest import mock
+        a = argparse.Namespace(mxl=self.root, esrgan=self.root / "x.exe", devices='["0 GPU"]')
+        with mock.patch.object(U, "check_pins", return_value={}), mock.patch.object(U, "sha", return_value=""),                 mock.patch.object(U.subprocess, "run", side_effect=AssertionError("Real-ESRGAN started")):
+            self.assertEqual(U.esrgan_env(a)["devices"], ["0 GPU"])   # tile hits then draw nothing (test above)
+
     def test_a_used_out_folder_is_refused(self):
         self.run_once("a")
         with self.assertRaisesRegex(SystemExit, "not empty"):

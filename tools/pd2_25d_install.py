@@ -117,7 +117,8 @@ def d2r_files(maps_: list) -> tuple:
     files = ["data/hd/model_lod_desc.bin", *(f"{S.DONOR}_lod{n}.model" for n in range(5))]
     # MXL map_tint / floor_biomes read these for any map with new floor tiles (its fxpaths.CACHED_FILES)
     files += ["data/hd/env/tilemasks/tile_masks.json", *(f"data/hd/env/{k}/{b}.json" for k, b in (("biome", "act3_docktown"),
-              ("biome", "act4_fort"), ("biome", "act4_mesa"), ("vis", "act3_docktown_day"), ("vis", "act4_fort_day"), ("vis", "act4_mesa_day")))]
+              ("biome", "act4_fort"), ("biome", "act4_mesa"), ("vis", "act3_docktown_day"), ("vis", "act4_fort_day"), ("vis", "act4_mesa_day"),
+              ("vis", "expansion_baallair_throneroom_day")))]   # walls_hd reads it for the type-41/43 Baal-lair maps (#2462)
     for m in maps_:
         files += [f"data/hd/env/biome/{m['biome']}.json", f"data/hd/env/vis/{m['biome']}_day.json",
                   f"data/hd/env/vis/{m['biome']}_night.json", f"data/global/palette/act{m['act']}/pal.dat",
@@ -366,7 +367,8 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
     ku = step_key(step="upscale", export=tree_sha(s1 / "export"), code=code_of("pd2_25d_upscale.py"), mxl=MXL_REV,
                   esrgan=U.PINS, env=env)   # a hit skips the upscale's GPU lock, which a tile-cache hit still takes
     up = cached_step(store, ku, w / "4x", lambda o: run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan,
-                     "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o), hits)
+                     "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o,
+                     "--devices", json.dumps(env["devices"])), hits)
     k4 = step_key(step="stage 4x", stage1=k1, out1=tree_sha(s1 / "1x"), atlas=tree_sha(up))
     s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", up, "--out", o), hits)
 
