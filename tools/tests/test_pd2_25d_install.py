@@ -84,7 +84,7 @@ class MapsTests(unittest.TestCase):
 
 
 class MapKeyTests(unittest.TestCase):
-    def test_a_map_input_rekeys_that_map_and_the_chain_after_it_and_other_rows_do_not(self):
+    def test_a_map_input_rekeys_that_map_only_and_other_rows_do_not(self):
         def table(*rows):
             return ("\r\n".join("\t".join(r) for r in rows) + "\r\n").encode()
         lv = ("Id", "Pal", "LevelType")
@@ -109,7 +109,7 @@ class MapKeyTests(unittest.TestCase):
                                                           ("301", "1", "pd2r25d/b.ds1", "1"),
                                                           ("302", "1", "pd2r25d/c.ds1", "1"))})
             self.assertEqual((key(A), key(B, d=dict(d2r, **{"data/global/tiles/ACT5/x.dt1": "4"}))), (a, b))
-            # A's own row re-keys A only; B re-keys when A's output table (its --lod-base) changes
+            # A's own row re-keys A only; the mod's own LOD table (every map's --lod-base) re-keys every map
             put(data, {"global/excel/lvlprest.txt": table(pr, ("300", "1", "pd2r25d/a.ds1", "3"),
                                                           ("301", "1", "pd2r25d/b.ds1", "1"))})
             self.assertNotEqual(key(A), a)
@@ -124,6 +124,58 @@ class MapKeyTests(unittest.TestCase):
             self.assertNotEqual(key(B, d=dict(d2r, **{"data/global/excel/levels.txt": "9"})), b)
             put(data, {"global/excel/objects.txt": table(("Id",), ("1",))})
             self.assertNotEqual(key(B), b)
+
+
+class StepKeyTests(unittest.TestCase):
+    def test_a_tool_file_rekeys_only_its_own_step_and_install_rekeys_none(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            tools, data, lod = Path(tmp) / "tools", Path(tmp) / "data", Path(tmp) / "lod.bin"
+            code = {"pd2_25d_stage.py": b"s", "pd2_25d_light.py": b"l", "pd2_25d_upscale.py": b"u", "pd2_25d_install.py": b"i"}
+            put(tools, code)
+            put(data, {"global/tiles/pd2r25d/a.ds1": b"a", "global/excel/levels.txt": b"Id\tLevelType\r\n300\t28\r\n"})
+            lod.write_bytes(b"base")
+            A = dict(name="pd2r25d/a.ds1", dt1=[], act=4, biome="act4_lava", level=300, stock_level=104)
+
+            def keys():
+                return I.map_key(A, data, {}, lod, {}), I.light_key(A, data, {}, "stage output", {})
+            with mock.patch.object(I, "TOOLS", tools):
+                stage1, lit = keys()
+                put(tools, {"pd2_25d_install.py": b"i2", "pd2_25d_upscale.py": b"u2"})
+                self.assertEqual(keys(), (stage1, lit))
+                put(tools, {"pd2_25d_light.py": b"l2"})
+                self.assertEqual(keys()[0], stage1)
+                self.assertNotEqual(keys()[1], lit)
+                lit = keys()[1]
+                put(tools, {"pd2_25d_stage.py": b"s2"})   # light goes by the stage's output, not its code
+                self.assertEqual(keys()[1], lit)
+                self.assertNotEqual(keys()[0], stage1)
+                self.assertNotEqual(I.light_key(A, data, {}, "other output", {}), lit)
+
+
+class MergeTests(unittest.TestCase):
+    def test_lod_merge_replays_each_maps_add_in_map_order_onto_the_one_before(self):
+        calls = []
+
+        def add(table, new_to_donor, bounds, own):
+            calls.append((table, new_to_donor, bounds, own))
+            return table + b"+" + ",".join(new_to_donor).encode()
+        A = [[["a1", "donor", [[0, 0, 0], [1, 1, 1]]], ["a2", "donor", [[0, 0, 0], [2, 2, 2]]]], {"a1": [[[[0, 0, 0], [1, 1, 1]]]]}]
+        B = [[["b1", "donor", [[0, 0, 0], [3, 3, 3]]]], None]
+        self.assertEqual(I.merge_lod(b"base", [A, B], add), b"base+a1,a2+b1")
+        self.assertEqual(calls[0], (b"base", {"a1": "donor", "a2": "donor"},
+                                    {"a1": [[0, 0, 0], [1, 1, 1]], "a2": [[0, 0, 0], [2, 2, 2]]}, A[1]))
+        self.assertEqual(calls[1][0], b"base+a1,a2")   # B goes onto A's table, as in a serial chain
+        self.assertEqual(I.merge_lod(b"base", [B, A], add), b"base+b1+a1,a2")
+        self.assertEqual(I.merge_lod(b"base", [], add), b"base")
+
+    def test_jobs_default_every_core_but_two_and_the_env_overrides(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"PD2R_25D_JOBS": "3"}):
+            self.assertEqual(I.jobs(), 3)
+        with mock.patch.dict(os.environ, {"PD2R_25D_JOBS": ""}), mock.patch("os.cpu_count", return_value=16):
+            self.assertEqual(I.jobs(), 14)
 
 
 class PruneTests(unittest.TestCase):

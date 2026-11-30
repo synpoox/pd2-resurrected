@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # the MXL checkout stays read-only
 LOD_DESC = "hd/model_lod_desc.bin"
+LOD_ADD = "lod_add.json"   # OUT/: this map's model_lod_desc.add() arguments (#2463)
 DONOR = "data/hd/env/model/global/prop/objects/wood/wood_burning06"   # MXL walls_sprite.DONOR, 5 LODs
 SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES",
              "MXL2012_SPRITE_ALBEDO", "MXL_ESRGAN", "MXL_TMP")
@@ -382,6 +383,12 @@ def sprite_scene(mxl: str, argv: list) -> int:
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
     ss.write_floor = split_write_floor(ss, ss.write_floor)
+    write_index = ss.Models.write_index
+
+    def recorded(self, base):   # the add() arguments, so install replays the maps onto one table in map order (#2463)
+        Path(LOD_ADD).write_text(json.dumps([self.entries, self.own or None], default=float), encoding="utf-8")
+        return write_index(self, base)
+    ss.Models.write_index = recorded
     return ss.main(argv)
 
 
@@ -456,6 +463,7 @@ def build(a) -> dict:
         if r.returncode:
             raise StageError("sprite_scene failed:\n" + (r.stdout + r.stderr)[-4000:])
         stats = json.loads(report.read_text("utf-8"))
+        shutil.copyfile(stage / LOD_ADD, out / LOD_ADD)
         tex = atlas_textures(out_data, albedo, export) if albedo else None
     tiles = out_data / "global/tiles" / name
     tiles.parent.mkdir(parents=True, exist_ok=True)

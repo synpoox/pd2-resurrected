@@ -6,17 +6,19 @@ Git keeps each 2.5D map's DS1, preset, biome and light files, the PD2 tile files
 textures they draw with (files/data/hd/env/model/pd2r25d/ and texture/pd2r25d/, gitignored) are built here, the way MXL2012-D2R
 builds its maps (docs/maps-hd.md there): from the D2R install's own files, read through CascLib (read only), never
 committed. It runs before modkit build in dev installs (tools/install.ps1 -Data) and in the release workflow, which
-packs the images into the release 7z: players get them from the package and never run this or Real-ESRGAN. Per map of MAPS, in order: pd2_25d_stage.py builds the 1x
+packs the images into the release 7z: players get them from the package and never run this or Real-ESRGAN. Per map of MAPS, PD2R_25D_JOBS maps at once (default: every core but two), each onto the
+mod's own model_lod_desc.bin: pd2_25d_stage.py builds the 1x
 scene and exports its atlases, pd2_25d_upscale.py makes them 4x (pinned Real-ESRGAN, its own content cache),
 pd2_25d_stage.py builds the 4x scene, pd2_25d_light.py gives it the level's classic light (with its key-light floor
-check) and verifies the overlay. The DS1 is read, never edited.
+check) and verifies the overlay. The maps' files are then laid in map order and their LOD entries merged in map order,
+which gives the table a serial chain of them writes (#2463). The DS1 is read, never edited.
 
 Every output that git also holds must come out equal to git's copy (model_lod_desc.bin: every entry resolves the same),
 so the images on the player's machine are the ones built from the tested scene; else nothing is copied and it fails.
 The images land in files/data; files there that the build did not write go. A rebuild with the same inputs (these
 tools, the pins, the D2R files, the map files and tables in git) reuses CACHE/out/<key> and only copies; else each map
 whose own inputs are unchanged (map_key) reuses its finished lit/data from CACHE/maps/<key> and only new or changed
-maps, and the maps after them in the LOD chain, rebuild (#2459).
+maps rebuild (#2459).
 
 Tools come from the cache: MXL2012-D2R at MXL_REV (PD2R_MXL: a checkout instead) and Real-ESRGAN (PD2R_ESRGAN: its exe
 instead), downloaded once. MXL2012-D2R (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md) does the drawing.
@@ -30,9 +32,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -51,7 +55,7 @@ ESRGAN_ZIP = ("https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0
 LAMPS = TOOLS / "data" / "pd2_25d_lamps"
 DEFAULT_CACHE = r"C:\pd2r-cache\25d"   # shared by every checkout and lane: one Real-ESRGAN pass per atlas
 KEEP_BUILDS = 3
-KEEP_MAP_BUILDS = 3   # CACHE/maps/ keeps 3 entries per map of the build (this one's and the newest others)
+KEEP_MAP_BUILDS = 3   # CACHE/maps/ keeps 3 entries per map step of the build (this one's and the newest others)
 IMAGES = ("hd/env/model/pd2r25d", "hd/env/texture/pd2r25d")   # below files/data: built here, gitignored
 # Regular tiered PD2 maps built here (#2329): every level whose lvlprest File1-File6 DS1 is shipped in
 # files/data/global/tiles/pd2r25d/, its DT1s from the lvltypes row by the preset's Dt1Mask, in that order. Per level
@@ -236,8 +240,8 @@ def map_env(mxl: Path, esrgan: Path) -> dict:
 
 
 def map_key(m: dict, data: Path, d2r: dict, lod_base: Path, env: dict) -> str:
-    """The key of one map's finished lit/data (#2459): everything its stage, upscale, light and verify read. lod_base
-    is the table it merges onto (the previous map's output), so a change re-keys this map and every map after it."""
+    """The key of one map's stage 1x step (#2459): everything pd2_25d_stage reads, and its code alone. lod_base is the
+    mod's own table: every map builds onto it alone (#2463), so a map re-keys only on its own inputs."""
     ex = data / "global/excel"
     level = next(r for r in read_table(ex / "levels.txt") if r["Id"] == str(m["level"]))
     want = {"level": str(m["level"]), "type": level["LevelType"]}
@@ -253,12 +257,34 @@ def map_key(m: dict, data: Path, d2r: dict, lod_base: Path, env: dict) -> str:
         "map": m, "ds1": sha_bytes((data / "global/tiles" / m["name"]).read_bytes()),
         "dt1": {r: sha_bytes((data / "global/tiles" / r).read_bytes()) for r in m["dt1"] if r.lower().startswith("pd2assets/")},
         "lod_base": sha_bytes(lod_base.read_bytes()), "excel": excel,
-        "lamps": {f.name: sha_bytes(f.read_bytes()) for f in sorted(LAMPS.glob("*.txt"))},
         # the map's own D2R files (stock DT1s, palette, biome, LOD donor), every D2R table and the CASC name list
         "d2r": {k: v for k, v in d2r.items() if k in mine or k == "filelist.txt" or k.startswith("data/global/excel/")},
-        "code": {f.name: sha_bytes(f.read_bytes()) for f in sorted(TOOLS.glob("pd2_25d_*.py"))},
-        "mxl": MXL_REV, "esrgan": U.PINS, "env": env}, sort_keys=True)
+        "code": code_of("pd2_25d_stage.py"), "mxl": MXL_REV, "esrgan": U.PINS, "env": env}, sort_keys=True)
     return sha_bytes(blob.encode("utf-8"))[:24]
+
+
+def code_of(name: str) -> dict:
+    """The one tool file a step runs (#2463): an edit elsewhere, install's own orchestration included, re-keys nothing."""
+    return {name: sha_bytes((TOOLS / name).read_bytes())}
+
+
+def tree_sha(root: Path) -> str:
+    return sha_bytes(json.dumps({f.relative_to(root).as_posix(): sha_bytes(f.read_bytes())
+                                 for f in sorted(root.rglob("*")) if f.is_file()}, sort_keys=True).encode("utf-8"))
+
+
+def step_key(**parts) -> str:
+    return sha_bytes(json.dumps(parts, sort_keys=True).encode("utf-8"))[:24]
+
+
+def light_key(m: dict, data: Path, d2r: dict, stage_sha: str, env: dict) -> str:
+    """The key of one map's light + verify step: the 4x stage's output, the map's levels.txt row, the lamp tables, the D2R
+    files it reads and pd2_25d_light.py (verify is the same file, so a cached light output is a verified one)."""
+    level = [r for r in read_table(data / "global/excel/levels.txt") if r["Id"] == str(m["level"])]
+    return step_key(step="light", map=m, stage=stage_sha, level=level, ds1=sha_bytes((data / "global/tiles" / m["name"]).read_bytes()),
+                    lamps={f.name: sha_bytes(f.read_bytes()) for f in sorted(LAMPS.glob("*.txt"))},
+                    d2r={k: v for k, v in d2r.items() if k in set(d2r_files([m])) or k.startswith("data/global/excel/")},
+                    code=code_of("pd2_25d_light.py"), mxl=MXL_REV, esrgan=U.PINS, env=env)
 
 
 def run(*cmd):
@@ -286,53 +312,86 @@ def prune_maps(store: Path, used: set, keep: int, now: float = None):
         shutil.rmtree(gone, ignore_errors=True)
 
 
+def jobs() -> int:
+    """Maps built at once: PD2R_25D_JOBS, else every core but two."""
+    return max(1, int(os.environ.get("PD2R_25D_JOBS") or (os.cpu_count() or 3) - 2))
+
+
+def merge_lod(base: bytes, adds: list, add) -> bytes:
+    """One model_lod_desc.bin: each map's recorded add() arguments ([entries, own], pd2_25d_stage LOD_ADD) replayed onto
+    the table before it, in map order, so the table is the one a serial chain of the maps writes (#2463)."""
+    for entries, own in adds:
+        base = add(base, {p: d for p, d, _b in entries}, {p: b for p, _d, b in entries}, own)
+    return base
+
+
+def cached_step(store: Path, key: str, out: Path, make, used: set) -> Path:
+    """CACHE/maps/<key>/out: one map step's output folder (#2463); make(out) builds it on a miss. -> the folder to read."""
+    used.add(key)
+    hit = store / key
+    if (hit / ".done").exists():
+        os.utime(hit)   # the pruning goes by last use
+        return hit / "out"
+    make(out)
+    tmp = store / f"{key}.{os.getpid()}.{threading.get_ident()}.tmp"   # another lane may build the same key: only a whole copy gets .done
+    shutil.rmtree(tmp, ignore_errors=True)
+    shutil.copytree(out, tmp / "out")
+    (tmp / ".done").write_text(key + "\n", encoding="utf-8")
+    try:
+        tmp.rename(hit)
+    except OSError:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return out
+
+
+def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, esrgan: Path, cache: Path, work: Path,
+              env: dict, used: set) -> Path:
+    """One map through stage 1x, upscale, stage 4x, light + verify, onto the mod's own LOD table, each step cached by its
+    own key in CACHE/maps/ -> the lit folder (its data/ and LOD_ADD)."""
+    store, w = cache / "maps", work / str(i)
+    ds1 = data / "global/tiles" / m["name"]
+    common = ["--mxl", mxl, "--ds1", ds1, "--palette", d2r / f"data/global/palette/act{m['act']}/pal.dat",
+              "--act", m["act"], "--biome", m["biome"], "--name", m["name"], "--excel", data / "global/excel",
+              "--d2r", d2r, "--lod-base", data / S.LOD_DESC]
+    for rel in m["dt1"]:
+        src = data / "global/tiles" / rel if rel.lower().startswith("pd2assets/") else d2r / "data/global/tiles" / rel
+        common += ["--dt1", f"{rel.lower()}={src}"]
+    stage, light = TOOLS / "pd2_25d_stage.py", TOOLS / "pd2_25d_light.py"
+    k1 = map_key(m, data, d2r_sha, data / S.LOD_DESC, env)
+    s1 = cached_step(store, k1, w / "s1", lambda o: run(stage, "build", *common, "--out", o / "1x", "--export", o / "export"), used)
+    run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan, "--export", s1 / "export",
+        "--cache", cache / "esrgan", "--out", w / "4x")   # its own tile cache: a hit only reads
+    k4 = step_key(step="stage 4x", stage1=k1, out1=tree_sha(s1 / "1x"), atlas=tree_sha(w / "4x"))
+    s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", w / "4x", "--out", o), used)
+
+    def lit(o):
+        run(light, "light", "--mxl", mxl, "--stage", s4, "--ds1", ds1, "--levels", data / "global/excel/levels.txt",
+            "--level", m["level"], "--stock-level", m["stock_level"], "--excel", LAMPS, "--d2r", d2r, "--out", o)
+        run(light, "verify", "--mxl", mxl, "--d2r", d2r, o)
+    out = cached_step(store, light_key(m, data, d2r_sha, tree_sha(s4), env), w / "lit", lit, used)
+    print(f"{m['name']}: {'cached' if out.parent.parent == store else 'built'}", flush=True)
+    return out
+
+
 def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Path, MAPS: list, d2r_sha: dict) -> Path:
-    """Every map of MAPS through stage 1x, upscale, stage 4x, light, verify -> WORK/all/data, the maps laid in order.
-    A map whose map_key is in CACHE/maps/ reuses that lit/data instead."""
-    lod = data / S.LOD_DESC
-    merged, store, used = work / "all", cache / "maps", set()
+    """Every map of MAPS built at once (jobs() workers, each map on the mod's own LOD table) -> WORK/all/data: the maps
+    laid in order and their LOD entries merged in order, as a serial chain of them lays it (#2463)."""
+    merged, store = work / "all", cache / "maps"
     store.mkdir(parents=True, exist_ok=True)
     env = map_env(mxl, esrgan) if MAPS else {}
-    for i, m in enumerate(MAPS):
-        key = map_key(m, data, d2r_sha, lod, env)
-        hit = store / key
-        used.add(key)
-        if (hit / ".done").exists():
-            os.utime(hit)   # the pruning below goes by last use
-            shutil.copytree(hit / "data", merged / "data", dirs_exist_ok=True)
-            lod = hit / "data" / S.LOD_DESC
-            print(f"cached {m['name']} ({key})")
-            continue
-        w = work / str(i)
-        ds1 = data / "global/tiles" / m["name"]
-        common = ["--mxl", mxl, "--ds1", ds1, "--palette", d2r / f"data/global/palette/act{m['act']}/pal.dat",
-                  "--act", m["act"], "--biome", m["biome"], "--name", m["name"], "--excel", data / "global/excel",
-                  "--d2r", d2r, "--lod-base", lod]
-        for rel in m["dt1"]:
-            src = data / "global/tiles" / rel if rel.lower().startswith("pd2assets/") else d2r / "data/global/tiles" / rel
-            common += ["--dt1", f"{rel.lower()}={src}"]
-        stage = TOOLS / "pd2_25d_stage.py"
-        run(stage, "build", *common, "--out", w / "1x", "--export", w / "export")
-        run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan, "--export", w / "export",
-            "--cache", cache / "esrgan", "--out", w / "4x")
-        run(stage, "build", *common, "--albedo", w / "4x", "--out", w / "stage")
-        light = TOOLS / "pd2_25d_light.py"
-        run(light, "light", "--mxl", mxl, "--stage", w / "stage", "--ds1", ds1, "--levels", data / "global/excel/levels.txt",
-            "--level", m["level"], "--stock-level", m["stock_level"], "--excel", LAMPS, "--d2r", d2r,
-            "--out", w / "lit")
-        run(light, "verify", "--mxl", mxl, "--d2r", d2r, w / "lit")
-        shutil.copytree(w / "lit/data", merged / "data", dirs_exist_ok=True)
-        lod = w / "lit/data" / S.LOD_DESC   # the next map merges onto this one's table
-        tmp = store / f"{key}.{os.getpid()}.tmp"   # another lane may build the same key: only a whole copy gets .done
-        shutil.rmtree(tmp, ignore_errors=True)
-        shutil.copytree(w / "lit/data", tmp / "data")
-        (tmp / ".done").write_text(key + "\n", encoding="utf-8")
-        try:
-            tmp.rename(hit)
-        except OSError:
-            shutil.rmtree(tmp, ignore_errors=True)
-        print(f"built {m['name']} ({key})")
-    prune_maps(store, used, KEEP_MAP_BUILDS * len(MAPS))
+    used = set()
+    with ThreadPoolExecutor(jobs()) as pool:   # each step is its own process: threads only wait on them
+        built = list(pool.map(lambda i: build_map(i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env, used),
+                              range(len(MAPS))))
+    adds = []
+    for src in built:
+        shutil.copytree(src / "data", merged / "data", dirs_exist_ok=True)
+        adds.append(json.loads((src / S.LOD_ADD).read_text("utf-8")))
+    if MAPS:
+        sys.path.insert(0, str(mxl / "tools"))
+        from model_lod_desc import add   # the add() sprite_scene ran
+        (merged / "data" / S.LOD_DESC).write_bytes(merge_lod((data / S.LOD_DESC).read_bytes(), adds, add))
+    prune_maps(store, used, KEEP_MAP_BUILDS * len(used))
     check_references(merged / "data", d2r, data / S.LOD_DESC, mxl, MAPS)
     return merged / "data"
 
