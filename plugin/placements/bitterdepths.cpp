@@ -5,9 +5,9 @@
 
 namespace {
 using placements::Source;
-// Bitter Depths (#960): level 151 is Cartographer's square Mesa arena (arenas.txt),
-// the Void/Tomb event's area. Its monsters are the level row's own mon* columns (PD2's Tomb Event Map 198), and its
-// spots are none: the portal lands at the arrival. So this file holds no places.
-const placements::Binding bindings[] = {{"bitterdepths", 151, 151, Source::Private, false, false}};
+// Bitter Depths: level 220, PD2's own Tomb Event Map (PD2 207, BitterDepths.ds1) as a native level (#2369), the Void/Tomb
+// event's area. Its monsters are the level row's own mon* columns and the DS1's presets, and its spots are none: the
+// portal lands at the arrival. So this file holds no places.
+const placements::Binding bindings[] = {{"bitterdepths", 220, 220, Source::Vanilla, false, false}};
 const placements::Reg reg(bindings, std::size(bindings));
 }  // namespace

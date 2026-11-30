@@ -71,7 +71,7 @@ BIOME = {1: "act1_outdoors", 2: "act1_outdoors", 3: "act1_caves", 4: "act1_crypt
          38: "act4_lava", 39: "expansion_siege", 41: "expansion_baallair", 42: "act2_palace", 43: "expansion_baallair"}   # PD2-only types (#2330)
 STOCK_LIKE = {38: 28, 39: 30, 41: 34, 42: 14, 43: 34}   # a PD2-only type has no stock level: take the stock type it looks like
 STOCK_OVERRIDE = {15: 50}   # D2R's Cellar levels 52-54 (type 15) follow the day cycle (#2364); level 50 is fixed
-FIRST_MOD_LEVEL = 170       # levels.txt rows after this are ours, not D2R's (170 is the Dclone test row)
+FIRST_MOD_LEVEL = 170       # levels.txt rows from this one are ours, not D2R's (170: the Dclone fortress, #2369)
 
 
 def read_table(path: Path) -> list:
@@ -97,7 +97,7 @@ def maps(data: Path) -> list:
         lv = int(pr["LevelId"])
         shipped = [f for f in dict.fromkeys(pr[f"File{k}"] for k in range(1, int(pr["Files"] or 0) + 1))
                    if f.lower().startswith("pd2r25d/") and (data / "global/tiles" / f).is_file()]
-        if lv <= FIRST_MOD_LEVEL or not shipped:
+        if lv < FIRST_MOD_LEVEL or not shipped:
             continue
         lr = levels[str(lv)]
         t = int(lr["LevelType"])

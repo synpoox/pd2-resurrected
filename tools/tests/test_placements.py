@@ -51,7 +51,8 @@ class PlacementsTests(unittest.TestCase):
     def test_private_levels_are_reserved_once(self):
         bindings, _ = parse()
         private = [t for (_l, t, s, _f) in bindings.values() if s in ("Private",)]
-        assert len(private) == len(set(private)) == 7 and sorted(private) == list(range(145, 152))
+        # 145-151 are Cartographer's arenas; an encounter that moved to its native level (#2369) leaves its id unused
+        assert len(private) == len(set(private)) and set(private) <= set(range(145, 152))
 
 
     def test_every_consumer_lookup_has_a_placement(self):
@@ -97,14 +98,10 @@ class PlacementsTests(unittest.TestCase):
         text = (PLUGIN / "placements/dclone.cpp").read_text(encoding="utf-8")
         fort = {i: (int(x), int(y), int(a)) for i, x, y, a in
                 re.findall(r'\{"dclonefort", "(\w+)", (\d+), (\d+), 0, 0, (\d+)\}', text)}
-        assert fort["centre"] == (15129, 6548, 806)  # PD2's arena centre (uber-bosses-dll.md section 5)
-        souls = sorted(a for i, (_x, _y, a) in fort.items() if i.startswith("soul"))
-        assert souls == [807, 808, 808, 808, 808, 808, 809, 810, 811]  # the DS1's ubertrappedsoul1-5 presets
-        assert fort["arrival"][2] == 0
-        # The spawner walks exactly the places that carry a monster
-        ai = (ROOT / "plugin/core-events/dclone_ai.cpp").read_text(encoding="utf-8")
-        listed = re.search(r"FortSpots\[\] = \{([^}]*)\}", ai).group(1)
-        assert sorted(re.findall(r'"(\w+)"', listed)) == sorted(i for i, v in fort.items() if v[2])
+        assert fort["centre"][:2] == (15129, 6548) and not any(v[2] for v in fort.values())
+        # #2369: the fight units are the shipped DS1's own presets (Act IV monpreset 29-34), so no place spawns one
+        assert "DcloneRoom" not in (ROOT / "plugin/core-events/map_events.cpp").read_text(encoding="utf-8")
+        assert (ROOT / "files/data/global/tiles/pd2r25d/uberdiablolvl.ds1").is_file()
 
 
     def test_no_consumer_hard_codes_a_bound_level_id(self):
