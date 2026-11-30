@@ -15,7 +15,8 @@
 //   placeholder monsters, at 200/175/150% max life with state `mapevent`'s list, and a red portal on each placeholder
 //   object, linked to a spot deeper in the level. A death from the next list steps the level (0x10379170): twice a
 //   ghostly portal deeper, then the gold portal; each step drops one of nine uber keys and parts.
-//   D2R drops the DS1's placeholder objects (negative ids), so the room populate hook (map_events.cpp) places them (#2477).
+//   D2R drops the DS1's placeholder objects (negative ids), so the room populate hook (map_events.cpp) places them (#2477),
+//   and its ripple, water rocks and bubbles around the bosses (#2479).
 // A portal to a level whose DS1 is not installed is not made (native_open::LevelBuilt): it would crash on entry.
 // The trigger is the SDK's monster-death listener (key_drops.cpp); the portal, drop and kill are engine calls, as no SDK
 // service makes them at a dead monster. The uniques' bases are read from DataTableService after each table load.
@@ -89,6 +90,16 @@ constexpr uint32_t StepDrops[] = {
 // negative ids -310/-309/-308, which D2R drops (#2456), so each room places its own from here (#2477).
 // tools/tests/test_native_unique.py checks them against the DS1.
 constexpr int32_t VoidPlaceholders[][2] = {{102, 107}, {107, 642}, {634, 198}};
+// The DS1's other negative-id objects (#2479), which 0x1038bfc0 leaves as they are: 1.13c reads a DS1 object at preset
+// table slot 150 x act + id (D2Common +0x9e2c8), so in this act IV DS1 -436 is ripple (70), -130 water rocks (214),
+// -129 water rocks girl (215) and -64 bubbles (212), around the three bosses. {objects row, x, y}, checked by the test.
+constexpr int32_t VoidDecorRows[] = {70, 214, 215, 212};
+constexpr int32_t VoidDecor[][3] = {
+	{70, 324, 691}, {70, 293, 679}, {70, 325, 643}, {70, 351, 684}, {70, 813, 192}, {70, 843, 240}, {70, 865, 236},
+	{70, 804, 204}, {70, 817, 249}, {214, 352, 675}, {214, 288, 664}, {214, 81, 327}, {214, 141, 342}, {214, 860, 215},
+	{214, 798, 203}, {215, 315, 632}, {215, 114, 362}, {215, 319, 694}, {215, 825, 181}, {215, 825, 237}, {212, 298, 652},
+	{212, 351, 676}, {212, 314, 633}, {212, 339, 692}, {212, 110, 366}, {212, 104, 311}, {212, 88, 325}, {212, 137, 323},
+	{212, 834, 241}, {212, 864, 226}, {212, 854, 184}};
 constexpr uint32_t StepKey = 0x4e4d5653;  // 'NMVS': PD2's game +0x2628 in the Outer Void, 0-3
 constexpr uint32_t LinkKey = 0x4e4d6200;  // 'NMb' + link: the linked portal's unit id + 1
 constexpr int MaxSpawned = 64;
@@ -111,6 +122,7 @@ std::atomic<bool> g_on {false};
 
 std::atomic<uint32_t> g_deaths {0}, g_portals {0}, g_unbuilt {0}, g_drops {0}, g_pillars {0}, g_voidBosses {0},
 	g_voidWarps {0}, g_arenaRooms {0};
+std::atomic<uint32_t> g_voidDecor[std::size(VoidDecorRows)] {};
 
 auto Counter(Game* game, uint32_t key) noexcept -> int32_t* {
 	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
@@ -395,9 +407,11 @@ void NativeUniqueCounters(char* out, size_t size) noexcept {
 	ZharCounters(zhar, sizeof(zhar));
 	std::snprintf(out, size,
 	              "unique maps: %u boss deaths, %u portals (%u to unbuilt levels refused), %u drops, %u pillars killed, %d "
-	              "random unique bases, %u Outer Void bosses, %u warps, %u Warlord arena rooms; %s",
+	              "random unique bases, %u Outer Void bosses, %u warps, decor ripple/rocks/rocks girl/bubbles %u/%u/%u/%u, "
+	              "%u Warlord arena rooms; %s",
 	              g_deaths.load(), g_portals.load(), g_unbuilt.load(), g_drops.load(), g_pillars.load(), g_anyCount.load(),
-	              g_voidBosses.load(), g_voidWarps.load(), g_arenaRooms.load(), zhar);
+	              g_voidBosses.load(), g_voidWarps.load(), g_voidDecor[0].load(), g_voidDecor[1].load(),
+	              g_voidDecor[2].load(), g_voidDecor[3].load(), g_arenaRooms.load(), zhar);
 }
 
 // every engine entry this file and native_zhar.cpp call
@@ -514,6 +528,20 @@ auto VoidRoom(Game* game, void* room, int32_t level) noexcept -> void {
 		*reinterpret_cast<int32_t*>(preset + PresetX) = dx;
 		*reinterpret_cast<int32_t*>(preset + PresetY) = dy;
 		OuterVoidPreset(game, room, preset, nullptr);  // the object branch never spawns
+	}
+	using SpawnFn = Unit* (*)(int32_t, int32_t, int32_t, int32_t, Game*, void*, int32_t, int32_t, int32_t, int32_t) noexcept;
+	for (const auto& d : VoidDecor) {
+		const int32_t x = At<int32_t>(drlgLevel, LevelTileX) * 5 + d[1], y = At<int32_t>(drlgLevel, LevelTileY) * 5 + d[2];
+		if (x < At<int32_t>(room, RoomX) || y < At<int32_t>(room, RoomY) ||
+		    x >= At<int32_t>(room, RoomX) + At<int32_t>(room, RoomWidth) ||
+		    y >= At<int32_t>(room, RoomY) + At<int32_t>(room, RoomHeight)) {
+			continue;
+		}
+		// a preset object in mode 0, as SpawnObjectAt (map_events.cpp) spawns one
+		if (d2r::Engine<SpawnFn>(d2r::sig::SpawnUnit)(UnitObject, d[0], x, y, game, room, 1, 0, 0, 0) != nullptr) {
+			const auto* kind = std::find(std::begin(VoidDecorRows), std::end(VoidDecorRows), d[0]);
+			++g_voidDecor[kind - std::begin(VoidDecorRows)];
+		}
 	}
 }
 

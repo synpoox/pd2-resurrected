@@ -62,6 +62,18 @@ class VoidPlaceholders(unittest.TestCase):
         placeholders = [(x, y) for i in (-310, -309, -308) for t, oid, x, y in objects if t == 2 and oid == i]
         self.assertEqual(spots, placeholders)
 
+    def test_decor_is_the_ds1s_other_negative_ids(self):
+        # native_unique.cpp's VoidDecor (#2479): act IV DS1, so id -> preset slot 450 + id -> objects row
+        rows = {-436: 70, -130: 214, -129: 215, -64: 212}
+        body = re.search(r"VoidDecor\[\]\[3\] = \{(.*?)\};", UNIQUE, re.S).group(1)
+        decor = sorted(tuple(map(int, t)) for t in re.findall(r"\{(\d+), (\d+), (\d+)\}", body))
+        objects = ds1_objects(ROOT / "files/data/global/tiles/pd2r25d/voideventmap.ds1")
+        negative = {oid for t, oid, _x, _y in objects if t == 2 and oid < 0}
+        self.assertEqual(negative - set(rows), {-310, -309, -308})  # no negative id left unplaced
+        self.assertEqual(decor, sorted((rows[oid], x, y) for t, oid, x, y in objects if t == 2 and oid in rows))
+        kinds = re.search(r"VoidDecorRows\[\] = \{(.*?)\};", UNIQUE).group(1)
+        self.assertEqual(sorted(map(int, kinds.split(","))), sorted(rows.values()))
+
 
 class NativeUniqueIds(unittest.TestCase):
     def setUp(self):
