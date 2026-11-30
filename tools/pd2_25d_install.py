@@ -332,6 +332,23 @@ def tree_sha(root: Path) -> str:
                                  for f in sorted(root.rglob("*")) if f.is_file()}, sort_keys=True).encode("utf-8"))
 
 
+def kept_sha(out: Path, sub: str = "") -> str:
+    """tree_sha(OUT/SUB) of a step's output; a finished cache entry (CACHE/maps/<key>/out) keeps it in .sha[-SUB] once
+    hashed, as its files never change: hashing every cached map's 40 GB again took ~40 s of a new key's install (#2500)."""
+    if not (out.parent / ".done").exists():
+        return tree_sha(out / sub)
+    kept = out.parent / (f".sha-{sub}" if sub else ".sha")
+    try:
+        return kept.read_text("utf-8").strip()
+    except OSError:
+        pass
+    sha = tree_sha(out / sub)
+    tmp = kept.with_name(f"{kept.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(sha, "utf-8")
+    os.replace(tmp, kept)   # another lane may write the same sha: whole or not at all
+    return sha
+
+
 def step_key(**parts) -> str:
     return sha_bytes(json.dumps(parts, sort_keys=True).encode("utf-8"))[:24]
 
@@ -422,19 +439,19 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
     k1 = map_key(m, data, d2r_sha, env)
     hits, miss = [], lambda: dev.check(env)
     s1 = cached_step(store, k1, w / "s1", lambda o: run(stage, "build", *common, "--out", o / "1x", "--export", o / "export"), hits, miss)
-    ku = step_key(step="upscale", export=tree_sha(s1 / "export"), code=code_of("pd2_25d_upscale.py"), mxl=MXL_REV,
+    ku = step_key(step="upscale", export=kept_sha(s1, "export"), code=code_of("pd2_25d_upscale.py"), mxl=MXL_REV,
                   esrgan=U.PINS, env=env)   # a hit skips the upscale's GPU lock, which a tile-cache hit still takes
     up = cached_step(store, ku, w / "4x", lambda o: run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan,
                      "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o,
                      "--devices", json.dumps(env["devices"])), hits, miss)
-    k4 = step_key(step="stage 4x", stage1=k1, out1=tree_sha(s1 / "1x"), atlas=tree_sha(up))
+    k4 = step_key(step="stage 4x", stage1=k1, out1=kept_sha(s1, "1x"), atlas=kept_sha(up))
     s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", up, "--out", o), hits, miss)
 
     def lit(o):
         run(light, "light", "--mxl", mxl, "--stage", s4, "--ds1", ds1, "--levels", data / "global/excel/levels.txt",
             "--level", m["level"], "--stock-level", m["stock_level"], "--excel", LAMPS, "--d2r", d2r, "--out", o)
         run(light, "verify", "--mxl", mxl, "--d2r", d2r, o)
-    out = cached_step(store, light_key(m, data, d2r_sha, tree_sha(s4), env), w / "lit", lit, hits, miss)
+    out = cached_step(store, light_key(m, data, d2r_sha, kept_sha(s4), env), w / "lit", lit, hits, miss)
     print(f"{m['name']}: cached {hits or 'none'}", flush=True)   # s1 = stage 1x, stage = stage 4x, lit = light
     return out
 
@@ -476,18 +493,33 @@ def retexture(blob: bytes, stem: str, dm) -> bytes:
     return out
 
 
-def lay_map(src: Path, dest: Path, stem: str, dm, laid: dict) -> list:
+def own_model(src: Path, out: Path, stem: str, mxl: Path):
+    """One renamed wall .model through retexture into OUT, in a worker process: 16k models were one core's 77 s (#2500)."""
+    sys.path.insert(0, str(mxl / "tools"))
+    import d2r_model   # the GR2 reader and writer sprite_scene wrote the models with
+    blob = retexture(src.read_bytes(), stem, d2r_model)
+    if os.path.lexists(out):
+        os.unlink(out)   # never write through a link into the cache
+    out.write_bytes(blob)
+
+
+def lay_map(src: Path, dest: Path, stem: str, models: list, laid: dict) -> list:
     """One built map (its data/ and LOD_ADD) into DEST with its wall atlas groups as its own (own_group): each map builds
     alone, so MXL's shared groups held a different atlas per map at one path, and the last map laid won (#2494). Renamed
-    files are new files at DEST; the rest are link_or_copy's links. laid: {rel: map} of the files laid so far; two maps
-    may lay one file only when it is the same. -> the map's LOD_ADD, renamed."""
+    files are new files at DEST; the rest are link_or_copy's links. A renamed .model goes on MODELS as own_model's
+    (src, out, stem): its path names its map, so no other map lays it. laid: {rel: map} of the files laid so far; two
+    maps may lay one file only when it is the same. -> the map's LOD_ADD, renamed."""
     for f in sorted(p for p in (src / "data").rglob("*") if p.is_file()):
         rel = f.relative_to(src / "data").as_posix()
         new = own_group(rel, stem)
         out = dest / new
         out.parent.mkdir(parents=True, exist_ok=True)
         if new != rel and rel.endswith(".model"):
-            blob = retexture(f.read_bytes(), stem, dm)
+            if new in laid:   # its path names its map: only two maps of one stem get here
+                raise InstallError(f"{new}: {laid[new]} and {stem} built different files at one path")
+            models.append((f, out, stem))
+            laid.setdefault(new, stem)
+            continue
         elif rel.endswith(".json") and WALL_GROUPS.encode() in f.read_bytes():
             blob = own_groups_text(f.read_text("utf-8"), stem).encode("utf-8")
         else:
@@ -519,16 +551,17 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
             break
         except DevicesChanged:   # the stored probe was stale: stored() is now the live answer, so this runs once
             print("Vulkan devices changed since the stored probe: keying the maps again", flush=True)
-    adds, laid = [], {}
+    adds, laid, models = [], {}, []
+    for m, src in zip(MAPS, built):
+        adds.append(lay_map(src, merged / "data", Path(m["name"]).stem, models, laid))
     if MAPS:
         sys.path.insert(0, str(mxl / "tools"))
-        import d2r_model   # the GR2 reader and writer sprite_scene wrote the models with
-    for m, src in zip(MAPS, built):
-        adds.append(lay_map(src, merged / "data", Path(m["name"]).stem, d2r_model, laid))
-    if MAPS:
         from model_lod_desc import add   # the add() sprite_scene ran
-        (merged / "data" / S.LOD_DESC).unlink()   # a link to a map's cached table: write a new file
-        (merged / "data" / S.LOD_DESC).write_bytes(merge_lod((data / S.LOD_DESC).read_bytes(), adds, add))
+        with ProcessPoolExecutor(jobs()) as pool:   # the models in workers while this process merges the LOD table
+            done = pool.map(own_model, *zip(*models), [mxl] * len(models), chunksize=64) if models else ()
+            (merged / "data" / S.LOD_DESC).unlink()   # a link to a map's cached table: write a new file
+            (merged / "data" / S.LOD_DESC).write_bytes(merge_lod((data / S.LOD_DESC).read_bytes(), adds, add))
+            list(done)   # a worker's error raises here
     prune_maps(store)
     check_references(merged / "data", d2r, data / S.LOD_DESC, mxl, MAPS)
     return merged / "data"
@@ -543,8 +576,16 @@ def check_references(out_data: Path, d2r: Path, lod_base: Path, mxl: Path, MAPS:
     from model_lod_desc import fnv
     rebuilt = {fnv(p) for s in scenes for p in S.scene_models(s)}   # a populated base holds their older entries
     n = len(MAPS)
-    with ProcessPoolExecutor(jobs()) as pool:   # pure Python, one core each: a map per worker (#2489, as #803 found)
-        audits = list(pool.map(S.audit, [out_data] * n, [d2r] * n, scenes, [lod_base] * n, [mxl] * n, [rebuilt] * n))
+    # Every audit's base check is this one (each scene's models are in rebuilt), and stage's lost_entries rebuilds its
+    # key set per base entry: 132 maps took 290 s (#2500). Stage's code keys its steps, so install runs it once here.
+    base, merged = (S.lod_entries(Path(lod_base).read_bytes()), S.lod_entries((out_data / S.LOD_DESC).read_bytes())) \
+        if n else ({}, {})   # no map: no table was built
+    problems += [f"model_lod_desc entry of the base changed or dropped: {k:08x}"
+                 for k, v in sorted(base.items()) if k not in rebuilt and merged.get(k) != v]
+    with tempfile.TemporaryDirectory() as tmp, ProcessPoolExecutor(jobs()) as pool:   # pure Python: a map per worker (#2489)
+        none = Path(tmp) / "none.bin"
+        none.write_bytes(bytes(8))   # an empty base table: the audits check the rest
+        audits = list(pool.map(S.audit, [out_data] * n, [d2r] * n, scenes, [none] * n, [mxl] * n, [rebuilt] * n))
     for m, scene, r in zip(MAPS, scenes, audits):
         models += r["models"]
         textures += r["textures"]
