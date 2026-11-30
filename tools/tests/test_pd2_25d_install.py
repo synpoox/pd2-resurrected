@@ -170,6 +170,34 @@ class StepKeyTests(unittest.TestCase):
         self.assertIn("pd2_25d_light.py", I.code_of("pd2_25d_stage.py"))   # stack_flat's model_class
 
 
+class DevicesTests(unittest.TestCase):
+    def test_a_cached_step_starts_no_probe_and_a_miss_probes_once(self):
+        """#2492: the stored probe keys the steps; Real-ESRGAN starts only on a miss, and a stale store re-keys."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            I.Devices(cache, cache / "x.exe")   # writes nothing
+            with mock.patch.object(I.U, "devices", return_value=["0 GPU"]) as probe:
+                self.assertEqual(I.Devices(cache, cache / "x.exe").stored(), ["0 GPU"])   # no store yet: probed
+                self.assertEqual(probe.call_count, 1)
+                dev = I.Devices(cache, cache / "x.exe")   # the next build
+                env = {"devices": dev.stored()}
+                (cache / "hit" / "out").mkdir(parents=True)
+                (cache / "hit" / ".done").write_text("hit")
+                made, hits = [], []
+                got = I.cached_step(cache, "hit", cache / "w" / "s1", made.append, hits, lambda: dev.check(env))
+                self.assertEqual((got, made, hits, probe.call_count), (cache / "hit" / "out", [], ["s1"], 1))
+                I.cached_step(cache, "miss", cache / "w" / "4x", lambda o: o.mkdir(parents=True), hits, lambda: dev.check(env))
+                I.cached_step(cache, "miss2", cache / "w" / "lit", lambda o: o.mkdir(parents=True), hits, lambda: dev.check(env))
+                self.assertEqual(probe.call_count, 2)   # one live probe per build, on its first miss
+                probe.return_value = ["1 Other GPU"]
+                dev = I.Devices(cache, cache / "x.exe")
+                with self.assertRaises(I.DevicesChanged):
+                    I.cached_step(cache, "miss3", cache / "w" / "x", made.append, hits, lambda: dev.check({"devices": ["0 GPU"]}))
+                self.assertEqual((made, dev.stored(), I.Devices(cache, cache / "x.exe").stored()),
+                                 ([], ["1 Other GPU"], ["1 Other GPU"]))   # the miss never built; the store took the live answer
+
+
 class MergeTests(unittest.TestCase):
     def test_lod_merge_replays_each_maps_add_in_map_order_onto_the_one_before(self):
         calls = []
