@@ -388,11 +388,22 @@ def split_write_floor(ss, original):
     return write_floor
 
 
+def drawn_walls(walls):
+    """MXL MapHandle.walls without the cells whose tile has no pixel (#2452). MXL keeps a tile whose blocks hold bytes
+    (_has_pixels) even when they decode to index 0 only (Caldeum's town walls), and its atlas has no rect for it
+    (walls_sprite.rect_of: min() of nothing); classic draws nothing there."""
+    def wrapped(self, *args, **kwargs):
+        return [w for w in walls(self, *args, **kwargs) if w[3].pixels]
+    return wrapped
+
+
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor in place of its write_floor (the checkout is not touched)."""
+    """MXL `sprite_scene.py` ARGV with split_write_floor in place of its write_floor and drawn_walls around its walls (the
+    checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
     ss.write_floor = split_write_floor(ss, ss.write_floor)
+    ss.MapHandle.walls = drawn_walls(ss.MapHandle.walls)
     write_index = ss.Models.write_index
 
     def recorded(self, base):   # the add() arguments, so install replays the maps onto one table in map order (#2463)
