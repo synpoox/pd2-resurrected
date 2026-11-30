@@ -2,10 +2,16 @@
 The engine reads a DS1 monster through the monpreset rows of the DS1's own act (its header), so acts 1-4 keep theirs."""
 import os
 import struct
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 import data_tables
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pd2_levels  # noqa: E402
+import pd2_table  # noqa: E402
 from test_native_unique import ROOT
 
 # PD2 s14-alliance's raw MonPreset, act 5 rows 51-70: the rows D2R lacks (its own 51-56 now sit at 71-76)
@@ -64,6 +70,16 @@ class Act5MonPreset(unittest.TestCase):
                     self.assertEqual(self.ours[i], pd2[i])
                 checked += i >= 51
         self.assertGreater(checked, 40)
+
+    def test_reimport_reproduces_monpreset(self):
+        """The import's monpreset step writes the merged file byte for byte (#2496)."""
+        pd2, d2r = ROOT / "pd2-data/data", pd2_table.D2R_DATA
+        if not ((pd2 / "global/excel").is_dir() and (d2r / "global/excel").is_dir()):
+            self.skipTest("needs pd2-data and D2R's stock tables")
+        with tempfile.TemporaryDirectory() as out:
+            pd2_levels.apply_monpreset(ROOT / "merge/ids-monpreset.tsv", pd2, d2r, Path(out))
+            got = next(Path(out).rglob("monpreset.txt")).read_bytes()
+        self.assertEqual(got, (data_tables.DATA / "global/excel/monpreset.txt").read_bytes())
 
 
 if __name__ == "__main__":
