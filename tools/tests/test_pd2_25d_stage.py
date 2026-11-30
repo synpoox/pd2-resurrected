@@ -262,6 +262,12 @@ class TextureLimitTests(unittest.TestCase):
             y0 = starts[of[k]]
             self.assertTrue(y0 <= y - pad and y + 32 + pad <= y0 + band <= height)
 
+    def test_a_wall_tile_without_a_pixel_is_not_drawn(self):
+        import types
+        full, empty = types.SimpleNamespace(pixels=[(0, 0, 5)]), types.SimpleNamespace(pixels=[])
+        walls = S.drawn_walls(lambda self, orients: [(0, 0, 0, full), (1, 0, 0, empty), (2, 0, 1, full)])
+        self.assertEqual([w[0] for w in walls(None, "o")], [0, 2])
+
     def test_a_split_floor_keeps_every_pixel_and_its_uvs(self):
         import types
         import numpy as np
