@@ -75,8 +75,10 @@ MIN_TABLES = 70
 
 
 # What the retired PD2 DT1/DS1 converter wrote (#965): PD2's DS1 and DT1 under global/tiles, and the HD presets it
-# generated. The mod ships none of them: its levels are D2R's own and Cartographer's.
+# generated. The mod ships none of them: its levels are native PD2 maps (Cartographer is retired), and those live in
+# the NATIVE_MAP_DIRS folders under the same parents, which are not legacy.
 LEGACY_OUTPUT = ("global/tiles", "hd/env/preset")
+NATIVE_MAP_DIRS = ("pd2r25d", "pd2assets")
 
 
 MergeError = mg.MergeError
@@ -84,7 +86,8 @@ MergeError = mg.MergeError
 
 def legacy_output(data: Path) -> list[str]:
     """The retired converter's output folders data (generated/data or out/data) still holds, empty when it is clean."""
-    return [d for d in LEGACY_OUTPUT if (data / d).exists()]
+    return [d for d in LEGACY_OUTPUT if (data / d).is_dir()
+            and any(e.name.lower() not in NATIVE_MAP_DIRS for e in (data / d).iterdir())]
 
 
 def merge(root: Path, d2r: Path = D2R_DATA, rule_cache: Path | None = None, slots_home: Path | None = None,

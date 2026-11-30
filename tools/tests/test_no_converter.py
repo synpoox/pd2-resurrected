@@ -35,8 +35,12 @@ class NoConverterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp)
             self.assertEqual(pd2_merge.legacy_output(data), [])
-            (data / "global" / "tiles").mkdir(parents=True)
-            (data / "hd" / "env" / "preset").mkdir(parents=True)
+            (data / "global" / "tiles" / "pd2r25d").mkdir(parents=True)
+            (data / "global" / "tiles" / "PD2assets").mkdir()
+            (data / "hd" / "env" / "preset" / "pd2r25d").mkdir(parents=True)
+            self.assertEqual(pd2_merge.legacy_output(data), [])
+            (data / "global" / "tiles" / "act1").mkdir()
+            (data / "hd" / "env" / "preset" / "act1.json").touch()
             self.assertEqual(pd2_merge.legacy_output(data), ["global/tiles", "hd/env/preset"])
 
 
@@ -51,5 +55,7 @@ class PrecheckTests(unittest.TestCase):
             data = Path(tmp) / "out" / "data"
             data.mkdir(parents=True)
             self.assertEqual(release_precheck.main(["--root", tmp]), 0)
-            (data / "global" / "tiles").mkdir(parents=True)
+            (data / "global" / "tiles" / "pd2r25d").mkdir(parents=True)
+            self.assertEqual(release_precheck.main(["--root", tmp]), 0)
+            (data / "global" / "tiles" / "act1").mkdir()
             self.assertEqual(release_precheck.main(["--root", tmp]), 1)
