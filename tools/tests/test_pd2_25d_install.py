@@ -248,6 +248,39 @@ class MergeTests(unittest.TestCase):
             with self.assertRaises(I.InstallError):   # two maps, two files, one path
                 I.lay_map(pit, dest, "pit", [], laid)
 
+    def test_two_maps_of_one_stem_laying_one_wall_model_fail(self):
+        rel = "hd/env/model/pd2r25d/wallsprite/t/act4-fort-a4/wall_1_3_0.model"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp, laid, models = Path(tmp), {}, []
+            for d in ("one", "two"):
+                put(tmp / d, {f"data/{rel}": d.encode(), I.S.LOD_ADD: b"[[], null]"})
+            I.lay_map(tmp / "one", tmp / "all", "pit", models, laid)
+            with self.assertRaisesRegex(I.InstallError, "pit and pit built different files"):
+                I.lay_map(tmp / "two", tmp / "all", "pit", models, laid)
+            self.assertEqual(len(models), 1)
+
+    def test_own_model_writes_what_the_serial_retexture_wrote(self):
+        import sys
+        fake = (b"import json, types\n"
+                b"Gr2File = types.SimpleNamespace(read=lambda b: b)\n"
+                b"parse_tree = json.loads\n"
+                b"Writer = lambda g: types.SimpleNamespace(build=lambda t: types.SimpleNamespace(write=lambda: json.dumps(t).encode()))\n")
+        alb = "data/hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4_alb.texture"
+        blob = json.dumps({"Textures": [{"FromFileName": alb}], "Materials": [{"Texture": {"FromFileName": alb}}]}).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            put(tmp, {"mxl/tools/d2r_model.py": fake, "src.model": blob, "out.model": b"stale"})
+            sys.modules.pop("d2r_model", None)
+            try:
+                I.own_model(tmp / "src.model", tmp / "out.model", "dclone", tmp / "mxl")
+                import d2r_model
+                want = I.retexture(blob, "dclone", d2r_model)   # the serial path before #2500
+            finally:
+                sys.modules.pop("d2r_model", None)
+                sys.path.remove(str(tmp / "mxl/tools"))
+            self.assertEqual((tmp / "out.model").read_bytes(), want)
+            self.assertIn(b"act4-fort-a4-dclone_alb.texture", want)
+
     def test_a_wall_model_names_its_own_maps_atlas_and_a_stale_name_fails(self):
         import types
         alb = "data/hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4_alb.texture"

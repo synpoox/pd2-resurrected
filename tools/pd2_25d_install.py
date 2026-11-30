@@ -515,6 +515,8 @@ def lay_map(src: Path, dest: Path, stem: str, models: list, laid: dict) -> list:
         out = dest / new
         out.parent.mkdir(parents=True, exist_ok=True)
         if new != rel and rel.endswith(".model"):
+            if new in laid:   # its path names its map: only two maps of one stem get here
+                raise InstallError(f"{new}: {laid[new]} and {stem} built different files at one path")
             models.append((f, out, stem))
             laid.setdefault(new, stem)
             continue
