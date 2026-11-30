@@ -36,6 +36,11 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # the MXL checkout stays read-only
 LOD_DESC = "hd/model_lod_desc.bin"
+# The mod tables MXL sprite_scene's imports name (ds1_remap, maps_hd, fxpaths, idmap, sprite_scene): the stage hands it
+# only these, so a row added to any other table (automap, lvlwarp, lvlsub ...) cannot change a map (#2463).
+EXCEL_READ = ("itemtypes.txt", "levels.txt", "lvlmaze.txt", "lvlprest.txt", "lvltypes.txt", "missiles.txt", "monpreset.txt",
+              "monstats.txt", "monstats2.txt", "objects.txt", "objpreset.txt", "overlay.txt", "skills.txt", "states.txt")
+LOD_ADD = "lod_add.json"   # OUT/: this map's model_lod_desc.add() arguments (#2463)
 DONOR = "data/hd/env/model/global/prop/objects/wood/wood_burning06"   # MXL walls_sprite.DONOR, 5 LODs
 SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES",
              "MXL2012_SPRITE_ALBEDO", "MXL_ESRGAN", "MXL_TMP")
@@ -165,15 +170,21 @@ def models_of(entity: dict) -> list:
     return out
 
 
-def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path) -> dict:
+def scene_models(scene: Path) -> list:
+    """The data/... .model paths a scene's entities draw."""
+    doc = json.loads(scene.read_text("utf-8-sig"))
+    return sorted({m if m.startswith("data/") else "data/" + m for e in doc.get("entities", ()) for m in models_of(e)})
+
+
+def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path, replaced=()) -> dict:
     """Every model the scene draws has its LOD files, textures and a model_lod_desc entry with sane bounds; the base
-    table's entries all survive the merge."""
+    table's entries all survive the merge, but for this scene's models and the `replaced` keys (the other maps built
+    with it, whose older entries a populated base still holds, #2463)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     from model_lod_desc import fnv  # the table's key: FNV-1a of the lower-cased game path
-    doc = json.loads(scene.read_text("utf-8-sig"))
     lod = (out_data / LOD_DESC).read_bytes()
     entries = lod_entries(lod)
-    models = sorted({m if m.startswith("data/") else "data/" + m for e in doc.get("entities", ()) for m in models_of(e)})
+    models = scene_models(scene)
     problems, textures = [], set()
     for m in models:
         rel = m[len("data/"):]
@@ -195,7 +206,7 @@ def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path) -> 
         if not (out_data / t_rel).exists() and not (d2r / "data" / t_rel).exists():
             problems.append(f"missing texture: {t}")
     base = Path(lod_base).read_bytes()
-    lost = lost_entries(base, lod, {fnv(m) for m in models})
+    lost = lost_entries(base, lod, {fnv(m) for m in models} | set(replaced))
     problems += [f"model_lod_desc entry of the base changed or dropped: {k}" for k in lost]
     return {"models": len(models), "textures": len(textures), "lod_entries": len(entries),
             "base_entries_kept": len(lod_entries(base)) - len(lost),
@@ -382,6 +393,12 @@ def sprite_scene(mxl: str, argv: list) -> int:
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
     ss.write_floor = split_write_floor(ss, ss.write_floor)
+    write_index = ss.Models.write_index
+
+    def recorded(self, base):   # the add() arguments, so install replays the maps onto one table in map order (#2463)
+        Path(LOD_ADD).write_text(json.dumps([self.entries, self.own or None], default=float), encoding="utf-8")
+        return write_index(self, base)
+    ss.Models.write_index = recorded
     return ss.main(argv)
 
 
@@ -430,7 +447,7 @@ def build(a) -> dict:
         excel = stage / "data/global/excel"
         excel.mkdir(parents=True)
         for f in sorted(Path(a.excel).iterdir()):
-            if f.suffix.lower() == ".txt":
+            if f.name.lower() in EXCEL_READ:
                 shutil.copyfile(f, excel / f.name.lower())
         rels = []
         for spec in a.dt1:
@@ -456,6 +473,7 @@ def build(a) -> dict:
         if r.returncode:
             raise StageError("sprite_scene failed:\n" + (r.stdout + r.stderr)[-4000:])
         stats = json.loads(report.read_text("utf-8"))
+        shutil.copyfile(stage / LOD_ADD, out / LOD_ADD)
         tex = atlas_textures(out_data, albedo, export) if albedo else None
     tiles = out_data / "global/tiles" / name
     tiles.parent.mkdir(parents=True, exist_ok=True)
