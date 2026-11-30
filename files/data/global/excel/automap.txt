@@ -3728,6 +3728,7 @@ Expansion
 3 Dungeon	fl	12	48	48	PD2 RB_WL _T	523		-1		-1		-1
 3 Dungeon	fl	13	13	13	PD2 RB_WTLL_TW	536		-1		-1		-1
 3 Dungeon	fl	13	28	28	PD2 RB_WTLL_TW	536		-1		-1		-1
+3 Dungeon	fl	13	28	30	PD2 RB_WR_T	524		-1		-1		-1
 3 Dungeon	fl	13	31	34	PD2 RB_WR_B	532		-1		-1		-1
 3 Dungeon	fl	13	47	47	PD2 RB_WR_B	532		-1		-1		-1
 3 Dungeon	fl	13	54	54	PD2 RB_WL_B	531		-1		-1		-1
