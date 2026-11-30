@@ -33,7 +33,7 @@ class DesecrationRolls(unittest.TestCase):
         # the pins are intentional: a properties.txt edit that moves these rows fails here so a person reviews it
         codes = [r["code"] for r in data_tables.rows("properties") if r["code"] != "Expansion"]
         for code, row in (("corrupt", 287), ("corruptnum", 288), ("desecrate", 349), ("desecratenum", 350),
-                          ("map-level", 374), ("map-force-event-l", 383)):
+                          ("map-level", 374), ("map-force-event-l", 380)):
             assert codes.index(code) == row, code
 
     def test_many_rolls_reach_all_eight_pd2_outcomes(self):

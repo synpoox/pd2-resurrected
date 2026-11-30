@@ -1,2 +1,0 @@
-Name	Level	Tileset	Width	Height	Fill	Entry
-Diablo Clone	145	Wilderness	1	1	Swamp	0,0

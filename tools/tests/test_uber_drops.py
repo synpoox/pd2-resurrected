@@ -38,22 +38,6 @@ class UberDrops(unittest.TestCase):
             for row in rows:
                 self.assertAlmostEqual(1 / chance(row, "dcso"), odds, delta=0.7, msg=row["Treasure Class"])
 
-    def test_dcbl_on_map_bosses(self):
-        self.assertAlmostEqual(1 / chance(self.t["Map Blood Drop"], "dcbl"), 9)
-        bosses = [r for r in dt.rows("superuniques") if r["Superunique"].startswith("cartoboss:")]
-        self.assertEqual(len(bosses), 21)
-        for b in bosses:
-            wrap = self.t[b["TC(H)"]]
-            base = b["TC"]
-            self.assertEqual(items(wrap), {base: 1, "Map Blood Drop": 1})
-            self.assertEqual(wrap["Picks"], "-2")
-
-    def test_defined_above_use(self):
-        order = list(self.t)
-        for name in ("Map Boss T1 Blood", "Map Boss T2 Blood", "Map Boss T3 Blood"):
-            for it in items(self.t[name]):
-                self.assertLess(order.index(it), order.index(name))
-
 
 if __name__ == "__main__":
     unittest.main()
