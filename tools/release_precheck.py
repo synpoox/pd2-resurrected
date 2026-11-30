@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pd2_merge
 
-FIRST_PACK_LAUNCHER = "0.1.10"   # the first launcher that reads schema 4 (resurrected-launcher #295)
+FIRST_PACK_LAUNCHER = "0.2.0"   # the first launcher that reads schema 4 (resurrected-launcher #295)
 
 def version(text: str) -> tuple:
     m = re.search(r"(\d+)\.(\d+)\.(\d+)$", text)

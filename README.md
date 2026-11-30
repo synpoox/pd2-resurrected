@@ -29,7 +29,7 @@ Choose Reign of the Warlock at character creation for the PD2 gameplay port.
 <details>
 <summary>Manual installation and updates</summary>
 
-1. Unpack `PD2Resurrected-<version>.7z` into `<D2R folder>\mods\`, so that
+1. Unpack `PD2Resurrected-<version>.7z` (from the release's assets; the `pack-*.7z` files are the launcher's) into `<D2R folder>\mods\`, so that
    `mods\PD2Resurrected\PD2Resurrected.mpq\modinfo.json` exists.
 2. Make `PD2Resurrected` D2RLoader's default mod (once): in D2RLoader's settings, or with
    `default_mod = "PD2Resurrected"` in `<D2R folder>\d2rloader\config\d2rloader.toml`.

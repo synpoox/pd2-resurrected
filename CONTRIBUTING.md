@@ -79,9 +79,9 @@ section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <ve
 
 ```bash
 python tools/prepare_release.py [--no-packs]   # dist/release-stage.toml (and the changelog seed)
-python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output; packs before launcher 0.1.10
+python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output; packs before launcher 0.2.0
 python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --previous-manifest <last release's release-manifest.json URL> [--dry-run]
-python tools/release_validate.py dist   # packs only: the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set
+python tools/release_validate.py dist   # packs only: warns on a manifest over 8 MiB, then runs the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set
 ```
 
 **Packs (#2427).** `release.toml` `[packs]` splits the release into content-addressed packs (manifest schema 4,
@@ -93,14 +93,17 @@ unpacked splits into `.1`, `.2`, ... A release uploads only the packs whose file
 release that first published them, so **never delete a published release**. Packs are content-addressed: a pack's URL
 may be on any earlier release, and the launcher fetches only the packs that hold files it is missing or that changed,
 so a player who skipped versions still downloads only what differs. `--dry-run` prints each pack, its size and
-whether it is new or reused. Packs need launcher 0.1.10 (`min_launcher_version`, never below 0.1.10 in the precheck);
+whether it is new or reused. Packs need launcher 0.2.0 (`min_launcher_version`, never below 0.2.0 in the precheck);
 until it is released the precheck refuses pack mode: run the workflow with `packs` off (`prepare_release.py --no-packs`
 drops `[packs]`), which makes the old single 7z (schema 3, launcher 0.1.9) exactly as before #2427. A packs-off
 release leaves `changelog.d/2427-content-packs.md` out of its notes and in the folder for the first pack release.
-`complete_archive = true` in `[packs]` would also ship the complete 7z for manual installs (owner choice; off).
+`complete_archive = true` in `[packs]` (owner choice) makes every pack release also ship the complete
+`PD2Resurrected-<version>.7z` that the README's manual install unpacks: one more ~1.3 GB upload per release, which the
+launcher never downloads. A manifest over 8 MiB is allowed (launcher 0.2.0 reads up to 64 MiB); `release_validate.py`
+only warns, since launchers 0.1.9 and older then show a refresh error for every product until they self-update.
 
 **Before the first pack release (owner):** set the repository variable `RESURRECTED_VALIDATE_RELEASE` to the
-launcher's validator. Build it from launcher tag `launcher-v0.1.10` or later (an older build refuses schema-4
+launcher's validator. Build it from launcher tag `launcher-v0.2.0` or later (an older build refuses schema-4
 manifests), in that checkout's `src-tauri` with `cargo build --locked --release --example validate-release`, and point
 the variable at `src-tauri/target/release/examples/validate-release.exe` in that checkout. Keep the checkout: use the
 exe where it was built rather than a copy, unless the launcher documents it as relocatable. Packs-off runs do not use it.

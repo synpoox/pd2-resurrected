@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       packs:
-        description: "Content-addressed packs (schema 4, needs launcher 0.1.10 released); off = one 7z, schema 3"
+        description: "Content-addressed packs (schema 4, needs launcher 0.2.0 released); off = one 7z, schema 3"
         type: boolean
         default: true
 
@@ -86,7 +86,7 @@ jobs:
             py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE"
             if ($LASTEXITCODE) { throw "stage.py failed" }
           } else {
-            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.1.10 or later, at the path CONTRIBUTING.md (Release) names; or run with packs off" }
+            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.0 or later, at the path CONTRIBUTING.md (Release) names; or run with packs off" }
             py -3 tools/prepare_release.py; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
             py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or packs before the launcher that reads them)" }
             # the last published manifest: its packs (and those it reused) are reused, not uploaded again; schema 3 has none
@@ -143,7 +143,7 @@ jobs:
           $sums = Get-ChildItem release-files -Recurse -Filter SHA256SUMS | Select-Object -First 1
           if (-not $sums) { throw "no SHA256SUMS in the build artifact" }
           $d = $sums.DirectoryName
-          # draft, upload the 7z or the new packs + release-manifest.json + SHA256SUMS, verify, then public and Latest (the shared feed is not a release asset).
+          # draft, upload the new packs (with packs) + the complete 7z + release-manifest.json + SHA256SUMS, verify, then public and Latest (the shared feed is not a release asset).
           # Packs: every reused pack is checked on its earlier release before anything is uploaded, the new ones after; only then
           # is the release made public, and only once it is public does the feed point at it (packs first, feed last).
           # --skip-launcher-validation: the build job ran the launcher's validate-release on the whole set (new packs + --reused);

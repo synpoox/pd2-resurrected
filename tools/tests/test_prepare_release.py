@@ -49,7 +49,8 @@ class PrepareRelease(unittest.TestCase):
             (root / "changelog.d/2427-content-packs.md").write_text("- Packs.\n")
             (root / "changelog.d/1-fix.md").write_text("- Fix.\n")
             packs = release_config.load(prepare(root))
-            self.assertEqual((packs["packs"]["fallback"], packs["catalog"]["min_launcher_version"]), ("core", "0.1.10"))
+            self.assertEqual((packs["packs"]["fallback"], packs["catalog"]["min_launcher_version"]), ("core", "0.2.0"))
+            self.assertIs(packs["packs"]["complete_archive"], True)   # the README's manual install
             self.assertIn("2427-content-packs.md", [f.name for f in (root / packs["repos"]["fragments"]).iterdir()])
             legacy = release_config.load(prepare(root, packs=False))
             self.assertEqual((legacy["packs"]["fallback"], legacy["packs"]["groups"]), ("", []))
