@@ -60,8 +60,8 @@ Reserved levels (appended in `merge/ids-levels.tsv`, so no later PR appends ther
 | Level | Encounter (binding) | Lane / ticket | Replaces |
 |---|---|---|---|
 | 145 | `dclone` | D #958 | 138 (the fallback when PD2's DS1 is missing, else the key opens PD2's fortress 170, #2369; built: Cartographer's 1x1 Wilderness (Swamp) arena from `arenas.txt`, #958; its spots are `arenaspots.txt` rows read through `cartographer.arena.v1`, `plugin/core-events/arena_spots.cpp`, not `plugin/placements/`) |
-| 146, 147, 148 | `rathma1`, `rathma2`, `rathma3` | D #961 | 160, 161, 162 (built: Cartographer's Mesa arenas from `arenas.txt`, #961; places in `plugin/placements/rathma.cpp` follow the `arenaspots.txt` spots) |
-| 149 | `lucion` | D #962 | 184 (built: Cartographer's 1x1 Desert arena from `arenas.txt`, #962; its spots are `arenaspots.txt` rows read through `cartographer.arena.v1`) |
+| 146, 147, 148 | `rathma1`, `rathma2`, `rathma3` | D #961 | retired: Rathma is PD2's own levels 224-226 with PD2's DS1s (#2369); the ids stay reserved |
+| 149 | `lucion` | D #962 | retired: Lucion is PD2's own level 227 with PD2's DS1 (#2369); 149 stays reserved |
 | 150 | `temple` | D #962 | 185 (built: Cartographer's 1x1 Desert Temple from `arenas.txt`, #962; the altar and chests are `arenaspots.txt` `Object` rows) |
 | 151 | `bitterdepths` | C #960 | retired: Bitter Depths is PD2's own level 220 with PD2's DS1 (#2369); 151 stays reserved |
 

@@ -1,3 +1,3 @@
 #### Maps
 
-- The Diablo Clone and Bitter Depths fights now use their original PD2 maps. (#2369)
+- The Rathma, Lucion, Diablo Clone and Bitter Depths fights now use their original PD2 maps. (#2369)

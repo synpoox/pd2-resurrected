@@ -24,8 +24,8 @@ class UberAccessTests(unittest.TestCase):
         keys = {n: misc[n] for n in ("Uber Map", "Rathma Map", "Lucion Map")}
         assert all(r["pSpell"] == "19" for r in keys.values())
         assert keys["Uber Map"]["len"] == "145"  # Diablo Clone's arena 145 (#958); 170 only at runtime (#2328)
-        assert keys["Rathma Map"]["len"] == "146"  # Rathma's first stage 146 (#961)
-        assert keys["Lucion Map"]["len"] == "149"  # Lucion's arena 149 (#962)
+        assert keys["Rathma Map"]["len"] == "224"  # Rathma's first stage, native 224 (PD2 161, #2369)
+        assert keys["Lucion Map"]["len"] == "227"  # Lucion's arena, native 227 (PD2 188, #2369)
         src = (ROOT / "plugin/core-events/uber_entry.cpp").read_text(encoding="utf-8")
         assert "UberKeySpell = 19" in src and "IsUberLevel" in src
 
@@ -67,7 +67,7 @@ class UberAccessTests(unittest.TestCase):
     def test_every_uber_level_is_a_known_destination(self):
         for enc, (level, target, src, uber, _nw) in bindings().items():
             if uber:
-                assert src in ("Private", "D2RTristram") or enc == "dclonefort", enc  # 170: native (#2328)
+                assert src in ("Private", "D2RTristram") or level in (170, 224, 227), enc  # native (#2328, #2369)
                 assert target >= 145 or src == "D2RTristram", enc
 
 

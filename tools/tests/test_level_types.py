@@ -32,8 +32,10 @@ class LevelTypes(unittest.TestCase):
             self.assertTrue(all(0 <= int(r[f"Cel{i}"]) <= CEL_MAX for i in range(1, n + 1)), r)
 
     def test_core_events_gates_exactly_the_map_type_levels(self):
-        # native_open.h's MapTypeLevels stay closed without core-ui's automap hook: it must list every level on 36+
-        on_types = {int(r["Id"]) for r in rows(EXCEL / "levels.txt") if r["Id"].isdigit() and int(r["LevelType"] or 0) >= 36}
+        # native_open.h's MapTypeLevels stay closed without core-ui's automap hook: it must list every map level on 36+.
+        # The uber levels (224 up, #2369) open from their key (uber_entry.cpp), never through native_open
+        on_types = {int(r["Id"]) for r in rows(EXCEL / "levels.txt")
+                    if r["Id"].isdigit() and int(r["LevelType"] or 0) >= 36 and int(r["Id"]) < 224}
         header = (ROOT / "plugin" / "core-events" / "maps" / "native_open.h").read_text()
         listed = re.search(r"MapTypeLevels\[\] = \{([^}]*)\}", header).group(1)
         self.assertEqual({int(x) for x in listed.split(",")}, on_types)

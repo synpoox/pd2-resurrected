@@ -74,7 +74,9 @@ class ArenaTests(unittest.TestCase):
         arena_at = {int(a["Level"]): a["Name"] for a in self.arenas}
         for f in (ROOT / "plugin/core-events").rglob("*.cpp"):
             for enc, spot in re.findall(r'ArenaSpotOf\("(\w+)", "(\w+)"', f.read_text(encoding="utf-8")):
-                level = self.bindings[enc][0]
+                level, _t, source, _f = self.bindings[enc]
+                if source != "Private":
+                    continue  # a native level's spots are its placements (test_placements), not an arena's (#2369)
                 assert level in arena_at, (f.name, enc)
                 assert (arena_at[level], spot) in spots, (f.name, enc, spot)
 
