@@ -105,11 +105,14 @@ if ($Data) {
                 if ($LASTEXITCODE -ne 0) { throw "companions fetch failed ($LASTEXITCODE)" }
             } finally { Pop-Location }
         }
-        # The 2.5D maps' models and textures are built from this D2R's own files, not kept in git (#2418)
+        # The 2.5D maps' models and textures are built from this D2R's own files, not kept in git (#2418), once per
+        # build key into the shared cache; the mod's image folders are junctions to it (#2489). Modkit's sync walks into
+        # a junction and would delete the shared images through it, so they go first and come back after the install.
         $maps25d = Join-Path $Data "tools\pd2_25d_install.py"
+        $modData = Join-Path $root "$mod.mpq\data"
         if (Test-Path $maps25d) {
-            py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit
-            if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install failed ($LASTEXITCODE)" }
+            py -3 $maps25d --unlink $modData --data $Data
+            if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install --unlink failed ($LASTEXITCODE)" }
         }
         if ($NoValidate) { py -3 -m modkit build $Data --no-validate } else { py -3 -m modkit build $Data }
         if ($LASTEXITCODE -ne 0) { throw "modkit build failed ($LASTEXITCODE)" }
@@ -142,6 +145,10 @@ if ($Data) {
                     $companionsInstalled = $true
                 } finally { Pop-Location }
             }
+        }
+        if (Test-Path $maps25d) {
+            py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit --link $modData
+            if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install failed ($LASTEXITCODE)" }
         }
     } finally { Pop-Location }
     foreach ($f in $saved.Keys) {
