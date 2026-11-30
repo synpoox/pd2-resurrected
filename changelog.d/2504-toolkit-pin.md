@@ -1,1 +1,1 @@
-Pin d2rAI-toolkit to the PlayerTick signature commit (ad2da25).
+- Pin the toolkit to the PlayerTick signature commit. (#2504)
