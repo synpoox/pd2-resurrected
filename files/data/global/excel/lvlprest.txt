@@ -1099,8 +1099,8 @@ PD2R25D UberDiabloLvl	1095	170	1	1	1	0	1	1	0	0	0	1	1	-5	1	pd2r25d/expansion/map/
 PD2R25D RuinedCistern	1096	171	1	1	1	1	1	1	0	0	0	1	0	-4	3	pd2r25d/ruinedcistern.ds1	pd2r25d/ruinedcisternv2.ds1	pd2r25d/ruinedcisternv3.ds1	0	0	0	65159183
 Siege Map	1097	172	1	1	1	1	1	1	0	0	0	1	0	-4	1	pd2r25d/siege1.ds1	0	0	0	0	0	2047
 Sewers	1098	173	1	1	0	0	1	1	0	0	0	1	0	-4	3	pd2r25d/sewermap1.ds1	pd2r25d/sewermap2.ds1	pd2r25d/sewermap3.ds1	0	0	0	7
-Arcane	1099	174	1	0	0	0	1	1	0	0	0	1	0	-4	1	pd2r25d/arcanemap.ds1	0	0	0	0	0	3
-Kurast	1100	175	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/kurastopenwide.ds1	0	0	0	0	0	16383
+Arcane	1099	174	1	0	0	0	1	1	0	0	0	1	0	-4	2	pd2r25d/arcanemap.ds1	pd2r25d/arcanemap2.ds1	0	0	0	0	3
+Kurast	1100	175	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/kurastopenwide.ds1	pd2r25d/kurastopenwide2.ds1	pd2r25d/kurastopenwide3.ds1	0	0	0	16383
 River Of Blood	1101	176	1	0	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/riverofblood.ds1	0	0	0	0	0	53256
 Lava	1102	177	1	1	1	1	1	1	0	0	0	1	0	-4	1	pd2r25d/lava1.ds1	0	0	0	0	0	2047
 Ice Map	1103	178	1	0	0	0	1	1	0	0	0	1	0	-4	1	pd2r25d/frozenriver1.ds1	0	0	0	0	0	1
@@ -1113,7 +1113,7 @@ Graveyard Map	1109	184	1	0	1	0	0	1	0	0	0	1	2	-4	1	pd2r25d/tristmap.ds1	0	0	0	0	0
 Caldeum Map	1110	185	1	1	1	0	0	1	0	0	0	1	2	-4	1	pd2r25d/caldeum.ds1	0	0	0	0	0	32767
 Pandemonium Map	1111	186	1	0	1	0	0	1	0	0	0	1	2	-4	1	pd2r25d/pandemonium.ds1	0	0	0	0	0	8191
 Spider Map	1112	187	1	1	1	1	1	1	0	0	0	1	0	-4	1	pd2r25d/spider_dungeon1.ds1	0	0	0	0	0	3
-Frozen Forest Map	1113	188	1	0	0	0	1	1	0	0	0	1	0	-4	1	pd2r25d/frozenforestv1.ds1	0	0	0	0	0	268435455
+Frozen Forest Map	1113	188	1	0	0	0	1	1	0	0	0	1	0	-4	3	pd2r25d/frozenforestv1.ds1	pd2r25d/frozenforestv2.ds1	pd2r25d/frozenforestv3.ds1	0	0	0	268435455
 Realm Of Torment	1114	189	1	0	0	0	1	1	0	0	0	1	0	-4	1	pd2r25d/realmoftorment1.ds1	0	0	0	0	0	24575
 Pit Of Despair	1115	190	1	0	0	0	1	1	0	0	0	1	0	-4	1	pd2r25d/holeofterror.ds1	0	0	0	0	0	24575
 Library Map	1116	191	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/library.ds1	0	0	0	0	0	262143
