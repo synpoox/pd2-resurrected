@@ -57,6 +57,8 @@ constexpr uint32_t PrimesKey = 0x55425442;  // 'UBTB'
 
 // The Temple of the Triune (PD2 189, #2456): 0x1038bfc0 turns lucionvault.ds1's `chest` presets (397) into LucionChest
 // (623) and spawns the Sacrifice Altar (621) on its preset_placeholder_A (PD2 601, the port's 604)
+// shortcut: D2R drops the DS1's negative-id objects (PD2's "-id = objects row") and passes only its 12 braziers and fog,
+// none of them a chest or placeholder, so this places nothing yet; find where PD2 puts the chests and altar (#2456)
 constexpr int32_t UnitObject = 2, TempleChest = 397, LucionChest = 623, SacrificeAltar = 621;
 std::atomic<uint32_t> g_templeChests {0};
 std::atomic<uint32_t> g_templeAltars {0};
