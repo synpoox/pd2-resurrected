@@ -90,7 +90,8 @@ group matches), `layouts` (2.5D DS1s, presets, biome and vis JSON), `pd2-tiles` 
 (`model_lod_desc.bin` and the textures every 2.5D map uses), one `art-<act>-<tileset>` group per D2R tileset,
 `art-pd2assets`, `art-floors` (per-map floors), `art-other` (a tileset not listed yet) and `hd-ui`. A group over 1 GiB
 unpacked splits into `.1`, `.2`, ... A release uploads only the packs whose files changed; the others stay on the
-release that first published them, so **never delete a published release**. `--dry-run` prints each pack, its size and
+release that first published them, so **never delete a published release**. The launcher plans an update from the
+manifest it recorded at install (launcher #300), so a skipped version still fetches only what changed. `--dry-run` prints each pack, its size and
 whether it is new or reused. Packs need launcher 0.1.10 (`min_launcher_version`); until it is released the precheck
 refuses pack mode: run the workflow with `packs` off (`prepare_release.py --no-packs`), which makes the old single 7z
 (schema 3, launcher 0.1.9). `complete_archive = true` in `[packs]` would also ship the complete 7z for manual installs

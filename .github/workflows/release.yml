@@ -35,7 +35,6 @@ jobs:
     env:
       MODKIT_CACHE: ${{ vars.D2R_TOOLKIT }}\d2r-data
       MODKIT_GAME: ${{ vars.D2R_GAME }}
-      GH_TOKEN: ${{ github.token }}  # read-only: packs check earlier releases' assets through the release API
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,6 +74,7 @@ jobs:
           # a second D2R.exe (another build): with two exes each manifest entry is labelled from its own .build.info, not release.toml (#1796)
           EXTRA_GAME_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
           PACKS: ${{ inputs.packs }}
+          GH_TOKEN: ${{ github.token }}  # read-only: packs check earlier releases' assets through the release API
           # the launcher's validate-release (resurrected-launcher src-tauri: cargo build --locked --release --example validate-release)
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
