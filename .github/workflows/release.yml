@@ -75,19 +75,27 @@ jobs:
           EXTRA_GAME_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
           PACKS: ${{ inputs.packs }}
           GH_TOKEN: ${{ github.token }}  # read-only: packs check earlier releases' assets through the release API
-          # the launcher's validate-release (resurrected-launcher src-tauri: cargo build --locked --release --example validate-release)
+          # packs on only: the launcher's validate-release.exe (CONTRIBUTING.md, Release)
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
           if (-not $env:EXTRA_GAME_EXE -or -not (Test-Path $env:EXTRA_GAME_EXE)) { throw "set the D2R_GAME_EXTRA_EXE variable to another build's D2R.exe (#1796)" }
-          if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "set the RESURRECTED_VALIDATE_RELEASE variable to the launcher's validate-release.exe (#2427)" }
-          py -3 tools/prepare_release.py $(if ($env:PACKS -ne 'true') { '--no-packs' }); if ($LASTEXITCODE) { throw "release changelog preparation failed" }
-          py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or packs before the launcher that reads them)" }
-          # the last published manifest: its packs (and those it reused) are reused, not uploaded again; schema 3 has none
-          $last = gh release view -R $env:GITHUB_REPOSITORY --json tagName -q .tagName; if ($LASTEXITCODE -or -not $last) { throw "no latest release of $env:GITHUB_REPOSITORY" }
-          py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE" --previous-manifest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$last/release-manifest.json"
-          if ($LASTEXITCODE) { throw "stage.py failed" }
-          # every pack the manifest names: the new ones from dist/, the reused ones declared (packaging checked them on their releases)
-          py -3 tools/release_validate.py dist; if ($LASTEXITCODE) { throw "the launcher's validate-release refused dist/" }
+          if ($env:PACKS -ne 'true') {
+            # packs off: the release as before #2427 (one 7z, schema 3); --no-packs drops release.toml's [packs] table
+            py -3 tools/release_precheck.py; if ($LASTEXITCODE) { throw "out/data holds retired converter output" }
+            py -3 tools/prepare_release.py --no-packs; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
+            py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE"
+            if ($LASTEXITCODE) { throw "stage.py failed" }
+          } else {
+            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.1.10 or later, at the path CONTRIBUTING.md (Release) names; or run with packs off" }
+            py -3 tools/prepare_release.py; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
+            py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or packs before the launcher that reads them)" }
+            # the last published manifest: its packs (and those it reused) are reused, not uploaded again; schema 3 has none
+            $last = gh release view -R $env:GITHUB_REPOSITORY --json tagName -q .tagName; if ($LASTEXITCODE -or -not $last) { throw "no latest release of $env:GITHUB_REPOSITORY" }
+            py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE" --previous-manifest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$last/release-manifest.json"
+            if ($LASTEXITCODE) { throw "stage.py failed" }
+            # every pack the manifest names: the new ones from dist/, the reused ones declared (packaging checked them on their releases)
+            py -3 tools/release_validate.py dist; if ($LASTEXITCODE) { throw "the launcher's validate-release refused dist/" }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: release

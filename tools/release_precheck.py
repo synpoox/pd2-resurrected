@@ -10,7 +10,6 @@ older launchers only say "update the launcher" for a schema-4 product. Off: prep
 """
 import argparse
 import json
-import os
 import re
 import sys
 import tomllib
@@ -19,6 +18,7 @@ from pathlib import Path
 
 import pd2_merge
 
+FIRST_PACK_LAUNCHER = "0.1.10"   # the first launcher that reads schema 4 (resurrected-launcher #295)
 
 def version(text: str) -> tuple:
     m = re.search(r"(\d+)\.(\d+)\.(\d+)$", text)
@@ -28,11 +28,9 @@ def version(text: str) -> tuple:
 
 
 def latest_launcher(repo: str) -> str:
-    """The tag of `repo`'s latest (public, non-pre-release) release, e.g. launcher-v0.1.9."""
+    """The tag of `repo`'s latest (public, non-pre-release) release, e.g. launcher-v0.1.9. No token: the launcher repo is public."""
     req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest",
                                  headers={"Accept": "application/vnd.github+json", "User-Agent": "pd2r-release-precheck"})
-    if token := os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"):
-        req.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())["tag_name"]
 
@@ -42,9 +40,10 @@ def launcher_problem(cfg: dict, latest=latest_launcher) -> str:
     if not cfg.get("packs", {}).get("fallback"):
         return ""
     cat = cfg["catalog"]
+    need = max(cat["min_launcher_version"], FIRST_PACK_LAUNCHER, key=version)   # never below the first reader
     tag = latest(cat["feed_repo"])
-    if version(tag) < version(cat["min_launcher_version"]):
-        return (f"pack mode needs launcher {cat['min_launcher_version']}, the latest released is {tag}: "
+    if version(tag) < version(need):
+        return (f"pack mode needs launcher {need}, the latest released is {tag}: "
                 "wait for it, or run the release with packs off (prepare_release.py --no-packs)")
     return ""
 

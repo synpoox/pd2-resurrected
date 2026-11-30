@@ -17,6 +17,10 @@ class LauncherGate(unittest.TestCase):
         self.assertEqual(launcher_problem(self.cfg, lambda repo: "launcher-v0.1.10"), "")
         self.assertEqual(launcher_problem(self.cfg, lambda repo: "launcher-v0.2.0"), "")
 
+    def test_a_lowered_min_launcher_still_waits_for_the_first_reader(self):
+        cfg = {**self.cfg, "catalog": {**self.cfg["catalog"], "min_launcher_version": "0.1.9"}}
+        self.assertIn("0.1.10", launcher_problem(cfg, lambda repo: "launcher-v0.1.9"))
+
     def test_schema_3_never_asks(self):
         cfg = {**self.cfg, "packs": {"fallback": ""}}
         self.assertEqual(launcher_problem(cfg, lambda repo: self.fail("no lookup without packs")), "")
