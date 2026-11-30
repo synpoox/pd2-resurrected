@@ -56,18 +56,24 @@ constexpr Prime Primes[] = {{704, 2}, {705, 4}, {709, 8}};  // ubermephisto, ube
 constexpr uint32_t PrimesKey = 0x55425442;  // 'UBTB'
 
 // The Temple of the Triune (PD2 189, #2456): 0x1038bfc0 turns lucionvault.ds1's `chest` presets (397) into LucionChest
-// (623) and spawns the Sacrifice Altar (621) on its preset_placeholder_A (PD2 601, the port's 604)
-// shortcut: D2R drops the DS1's negative-id objects (PD2's "-id = objects row") and passes only its 12 braziers and fog,
-// none of them a chest or placeholder, so this places nothing yet; find where PD2 puts the chests and altar (#2456)
-constexpr int32_t UnitObject = 2, TempleChest = 397, LucionChest = 623, SacrificeAltar = 621;
+// (623) and spawns the Sacrifice Altar (621) on its preset_placeholder_A (PD2 601). The DS1 holds both as PD2's negative
+// ids: 1.13c reads a DS1 object through its preset table at 150 x act + id (D2Common +0x9e2c8), so in this act III DS1
+// -189 is act I slot 111 (ConsolationChest, 397) and -160 act I slot 140 (PD2's patched preset_placeholder_A). D2R drops
+// negative ids, so each room places its own from here. tools/tests/test_map_open.py checks them against the DS1.
+constexpr int32_t UnitObject = 2;
+constexpr int32_t LucionChest = 623;     // objects.txt row (pinned by test_object_ids)
+constexpr int32_t SacrificeAltar = 621;  // objects.txt row (pinned by test_object_ids)
+constexpr int32_t SubtilesPerTile = 5;
+struct TempleSpot {
+	int32_t object, x, y;  // subtiles from the level's origin
+};
+constexpr TempleSpot TempleSpots[] = {
+	{LucionChest, 93, 79},    {LucionChest, 99, 79},  {LucionChest, 88, 79},  {LucionChest, 96, 75},
+	{LucionChest, 90, 75},    {LucionChest, 127, 80}, {LucionChest, 133, 80}, {LucionChest, 122, 80},
+	{LucionChest, 130, 76},   {LucionChest, 124, 76}, {SacrificeAltar, 110, 90},
+};
 std::atomic<uint32_t> g_templeChests {0};
 std::atomic<uint32_t> g_templeAltars {0};
-
-// The object the Temple spawns for a preset, or 0 to spawn it as it is
-constexpr auto TempleObject(int32_t id) noexcept -> int32_t {
-	return id == TempleChest ? LucionChest : id == native_unique::PlaceholderObjA ? SacrificeAltar : 0;
-}
-static_assert(TempleObject(397) == 623 && TempleObject(604) == 621 && TempleObject(605) == 0 && TempleObject(623) == 0);
 
 // Uber Tristram (0xb9), with the game's area 0x29: lesserhydra1 rolls 1 in 20 for each prime not yet placed, in order, and
 // lesserhydra2 takes the first one not placed. Returns the prime, 0 when the preset is no placeholder, -1 to drop it.
@@ -101,18 +107,6 @@ auto OnPresetSpawn(d2r::Game* game, void* room, const uint8_t* preset) noexcept 
 	}
 	if (NoUberWaypoint(game, room, preset)) {
 		return;
-	}
-	if (d2r::At<int32_t>(preset, PresetType) == UnitObject &&
-	    d2r::Engine<int32_t (*)(void*) noexcept>(RoomLevelId)(room) == placements::LevelOf("temple")) {
-		const int32_t id = d2r::At<int32_t>(preset, PresetId);
-		if (const int32_t object = TempleObject(id); object != 0) {
-			auto* presetId = reinterpret_cast<int32_t*>(const_cast<uint8_t*>(preset) + PresetId);
-			*presetId = object;
-			g_presetSpawnOriginal(game, room, preset);
-			*presetId = id;
-			(object == LucionChest ? g_templeChests : g_templeAltars).fetch_add(1, std::memory_order_relaxed);
-			return;
-		}
 	}
 	if (d2r::At<int32_t>(preset, PresetType) == UnitMonster) {
 		const int32_t level = d2r::Engine<int32_t (*)(void*) noexcept>(RoomLevelId)(room);
@@ -171,6 +165,32 @@ auto OnSpawnCore(void* params) noexcept -> d2r::Unit* {
 }
 
 }  // namespace
+
+// The Temple's chests and altar in this room (map_events.cpp's room populate). No PluginSDK service places objects, so
+// this calls D2R's unit spawn (rva::SpawnUnit, argument 8 the mode: 0, as the altar needs to be selectable).
+auto TempleRoom(d2r::Game* game, void* room, int32_t level) noexcept -> void {
+	using namespace d2r::rva;
+	using SpawnFn = d2r::Unit* (*)(int32_t, int32_t, int32_t, int32_t, d2r::Game*, void*, int32_t, int32_t, int32_t,
+	                               int32_t) noexcept;
+	if (game == nullptr || room == nullptr || level != placements::LevelOf("temple")) {
+		return;
+	}
+	void* drlgRoom = d2r::At<void*>(room, RoomDrlg);
+	void* drlgLevel = drlgRoom != nullptr ? d2r::At<void*>(drlgRoom, DrlgRoomLevel) : nullptr;
+	if (drlgLevel == nullptr) {
+		return;
+	}
+	const int32_t x0 = d2r::At<int32_t>(room, RoomX), y0 = d2r::At<int32_t>(room, RoomY);
+	for (const TempleSpot& spot : TempleSpots) {
+		const int32_t x = d2r::At<int32_t>(drlgLevel, LevelTileX) * SubtilesPerTile + spot.x;
+		const int32_t y = d2r::At<int32_t>(drlgLevel, LevelTileY) * SubtilesPerTile + spot.y;
+		if (x < x0 || y < y0 || x >= x0 + d2r::At<int32_t>(room, RoomWidth) || y >= y0 + d2r::At<int32_t>(room, RoomHeight) ||
+		    d2r::Engine<SpawnFn>(SpawnUnit)(UnitObject, spot.object, x, y, game, room, 1, 0, 0, 0) == nullptr) {
+			continue;
+		}
+		(spot.object == LucionChest ? g_templeChests : g_templeAltars).fetch_add(1, std::memory_order_relaxed);
+	}
+}
 
 auto InstallMapOpen(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	using namespace d2r::rva;
