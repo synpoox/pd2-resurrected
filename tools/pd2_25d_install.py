@@ -64,8 +64,8 @@ BIOME = {1: "act1_outdoors", 2: "act1_outdoors", 3: "act1_caves", 4: "act1_crypt
          23: "act3_spider", 24: "act3_jungle_dungeon", 25: "act3_sewer", 26: "act4_fort", 27: "act4_mesa",
          28: "act4_lava", 29: "expansion_town", 30: "expansion_siege", 31: "expansion_mountaintop",
          32: "expansion_wildtemple", 33: "expansion_icecave", 34: "expansion_baallair", 35: "act4_lava",
-         38: "act4_lava", 39: "expansion_siege", 41: "act2_palace", 42: "act2_palace", 43: "expansion_baallair"}   # PD2-only types (#2330)
-STOCK_LIKE = {38: 28, 39: 30, 41: 14, 42: 14, 43: 34}   # a PD2-only type has no stock level: take the stock type it looks like
+         38: "act4_lava", 39: "expansion_siege", 41: "expansion_baallair", 42: "act2_palace", 43: "expansion_baallair"}   # PD2-only types (#2330)
+STOCK_LIKE = {38: 28, 39: 30, 41: 34, 42: 14, 43: 34}   # a PD2-only type has no stock level: take the stock type it looks like
 STOCK_OVERRIDE = {15: 50}   # D2R's Cellar levels 52-54 (type 15) follow the day cycle (#2364); level 50 is fixed
 FIRST_MOD_LEVEL = 170       # levels.txt rows after this are ours, not D2R's (170 is the Dclone test row)
 
