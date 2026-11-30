@@ -1,4 +1,5 @@
 """pd2_25d_install (#2418): only images leave the build unchecked, and laying them keeps files/data in step."""
+import json
 import sys
 import tempfile
 import unittest
@@ -184,6 +185,56 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(calls[1][0], b"base+a1,a2")   # B goes onto A's table, as in a serial chain
         self.assertEqual(I.merge_lod(b"base", [B, A], add), b"base+b1+a1,a2")
         self.assertEqual(I.merge_lod(b"base", [], add), b"base")
+
+    def test_two_maps_of_one_wall_group_lay_their_own_atlases_and_names(self):
+        T = "hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4"
+        P = "data/hd/env/model/pd2r25d/wallsprite/t/act4-fort-a4/wall_1_3_0.model"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp, maps = Path(tmp), {}
+            for stem in ("hole", "dclone"):
+                src = tmp / stem
+                for rel, body in ((f"{T}_alb.texture", stem), (f"{T}-b0_alb.texture", stem),
+                                  ("hd/env/texture/pd2r25d/wallsprite/flat_nrm.texture", "same"),
+                                  (f"hd/env/preset/pd2r25d/{stem}.json", json.dumps({"model": P}))):
+                    (src / "data" / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (src / "data" / rel).write_text(body, "utf-8")
+                (src / I.S.LOD_ADD).write_text(json.dumps([[[P, "donor", []]], None]), "utf-8")
+                maps[stem] = src
+            laid, dest = {}, tmp / "all"
+            adds = {s: I.lay_map(src, dest, s, None, laid) for s, src in maps.items()}
+            for s in maps:
+                self.assertEqual((dest / f"{T}-{s}_alb.texture").read_text("utf-8"), s)
+                self.assertEqual((dest / f"{T}-b0-{s}_alb.texture").read_text("utf-8"), s)
+                want = P.replace("act4-fort-a4/", f"act4-fort-a4-{s}/")
+                self.assertEqual(json.loads((dest / f"hd/env/preset/pd2r25d/{s}.json").read_text("utf-8")), {"model": want})
+                self.assertEqual(adds[s][0][0][0], want)
+            self.assertFalse((dest / f"{T}_alb.texture").exists())
+            textures = [r for r in laid if r.endswith(".texture")]
+            self.assertEqual(len(textures), len(set(textures)))
+            pit = tmp / "pit"
+            (pit / "data/hd/env/texture/pd2r25d/wallsprite").mkdir(parents=True)
+            (pit / "data/hd/env/texture/pd2r25d/wallsprite/flat_nrm.texture").write_text("other", "utf-8")
+            (pit / I.S.LOD_ADD).write_text("[[], null]", "utf-8")
+            with self.assertRaises(I.InstallError):   # two maps, two files, one path
+                I.lay_map(pit, dest, "pit", None, laid)
+
+    def test_a_wall_model_names_its_own_maps_atlas_and_a_stale_name_fails(self):
+        import types
+        alb = "data/hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4_alb.texture"
+        nrm = "data/hd/env/texture/pd2r25d/wallsprite/flat_nrm.texture"
+
+        def fake(write):   # d2r_model's read / parse / write, the tree as plain dicts
+            return types.SimpleNamespace(Gr2File=types.SimpleNamespace(read=lambda b: b), parse_tree=lambda g: json.loads(g),
+                                         Writer=lambda g: types.SimpleNamespace(build=lambda t: types.SimpleNamespace(
+                                             write=lambda: write(t))))
+        shared = {"FromFileName": alb}
+        blob = json.dumps({"Textures": [{"FromFileName": nrm}, shared], "Materials": [{"Texture": shared}, {}]}).encode()
+        dm = fake(lambda t: json.dumps(t).encode())
+        out = json.loads(I.retexture(blob, "dclone", dm))
+        self.assertEqual([t["FromFileName"] for t in out["Textures"]],
+                         [nrm, "data/hd/env/texture/pd2r25d/wallsprite/t/act4-fort-a4-dclone_alb.texture"])
+        with self.assertRaises(I.InstallError):   # a writer that kept the shared name
+            I.retexture(blob, "dclone", fake(lambda t: blob))
 
     def test_jobs_default_every_core_but_two_and_the_env_overrides(self):
         import os
