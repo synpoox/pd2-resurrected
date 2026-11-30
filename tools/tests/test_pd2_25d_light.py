@@ -141,6 +141,17 @@ class KeyLightFloorTests(unittest.TestCase):
                 self.assertGreater(power, 0, level)
                 L.check_key(level, power, a)
 
+    def test_a_dim_stock_key_light_takes_the_row_too(self):
+        from unittest import mock
+
+        class Dim(FakeSpriteScene):
+            key_power = staticmethod(lambda vis: 2.0)   # act4_lava's day key light (#2330)
+        a = (120, 255, 230, 230)
+        with mock.patch.dict(sys.modules, {"sprite_scene": Dim}):
+            power = Dim.classic_light(a)["power"] * L.stock_rule(DARK_VIS, a, a)["gain"]
+        self.assertAlmostEqual(power, L.row_key(a), places=3)
+        L.check_key(194, power, a)
+
     def test_a_row_without_a_fixed_ambient_is_not_dropped(self):
         global KNOWN_25D
         old, KNOWN_25D = KNOWN_25D, (137,)   # ColossalSummit: Intensity 0

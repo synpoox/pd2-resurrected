@@ -111,6 +111,9 @@ def maps(data: Path) -> list:
 def d2r_files(maps_: list) -> tuple:
     """The D2R files the maps read: LOD table and donor, each act's palette, each biome's lights, each stock DT1."""
     files = ["data/hd/model_lod_desc.bin", *(f"{S.DONOR}_lod{n}.model" for n in range(5))]
+    # MXL map_tint / floor_biomes read these for any map with new floor tiles (its fxpaths.CACHED_FILES)
+    files += ["data/hd/env/tilemasks/tile_masks.json", *(f"data/hd/env/{k}/{b}.json" for k, b in (("biome", "act3_docktown"),
+              ("biome", "act4_fort"), ("biome", "act4_mesa"), ("vis", "act3_docktown_day"), ("vis", "act4_fort_day"), ("vis", "act4_mesa_day")))]
     for m in maps_:
         files += [f"data/hd/env/biome/{m['biome']}.json", f"data/hd/env/vis/{m['biome']}_day.json",
                   f"data/hd/env/vis/{m['biome']}_night.json", f"data/global/palette/act{m['act']}/pal.dat",

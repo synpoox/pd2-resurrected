@@ -1114,12 +1114,12 @@ Caldeum Map	1110	185	1	1	1	0	0	1	0	0	0	1	2	-4	1	pd2r25d/caldeum.ds1	0	0	0	0	0	32
 Pandemonium Map	1111	186	1	0	1	0	0	1	0	0	0	1	2	-4	3	pd2r25d/pandemonium.ds1	pd2r25d/pandemonium2.ds1	pd2r25d/pandemonium3.ds1	0	0	0	8191
 Spider Map	1112	187	1	1	1	1	1	1	0	0	0	1	0	-4	1	pd2r25d/spider_dungeon1.ds1	0	0	0	0	0	3
 Frozen Forest Map	1113	188	1	0	0	0	1	1	0	0	0	1	0	-4	3	pd2r25d/frozenforestv1.ds1	pd2r25d/frozenforestv2.ds1	pd2r25d/frozenforestv3.ds1	0	0	0	268435455
-Realm Of Torment	1114	189	1	0	0	0	1	1	0	0	0	1	0	-4	1	pd2r25d/realmoftorment1.ds1	0	0	0	0	0	24575
+Realm Of Torment	1114	189	1	0	0	0	1	1	0	0	0	1	0	-4	3	pd2r25d/realmoftorment1.ds1	pd2r25d/realmoftorment2.ds1	pd2r25d/realmoftorment3.ds1	0	0	0	24575
 Pit Of Despair	1115	190	1	0	0	0	1	1	0	0	0	1	0	-4	1	pd2r25d/holeofterror.ds1	0	0	0	0	0	24575
 Library Map	1116	191	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/library.ds1	0	0	0	0	0	262143
 Westmarch Map	1117	192	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/shadowsofwestmarchv1.ds1	0	0	0	0	0	2097151
 Crypts Map	1118	193	1	1	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/royalcrypts.ds1	0	0	0	0	0	16383
-Sanctuary of Sin Map	1119	194	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/sanctuaryofsin.ds1	0	0	0	0	0	524287
+Sanctuary of Sin Map	1119	194	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/sanctuaryofsin.ds1	pd2r25d/sanctuaryofsinv2.ds1	pd2r25d/sanctuaryofsinv3.ds1	0	0	0	524287
 Black Abyss Map	1120	195	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/blackabyss.ds1	0	0	0	0	0	524287
 Ashen Plains Map	1121	196	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/ashenplains1.ds1	0	0	0	0	0	8191
 Zhar Main	1122	197	1	1	0	0	0	1	0	0	0	1	0	-4	1	pd2r25d/zharlibrary.ds1	0	0	0	0	0	1027
@@ -1143,7 +1143,7 @@ Nemyr Monastery	1139	214	1	1	0	0	1	1	0	0	0	1	2	-4	1	pd2r25d/nemyrmonastery.ds1	0
 Djinns Domain Map	1140	215	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomain.ds1	0	0	0	0	0	8191
 Djinns Domain Red Map	1141	216	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomainred.ds1	0	0	0	0	0	8191
 Djinns Domain Boss Map	1142	217	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomainboss.ds1	0	0	0	0	0	8191
-Na-Krul's Abyss Map	1143	218	1	0	0	1	0	1	0	0	0	1	0	0	1	pd2r25d/nakrulabyss1.ds1	0	0	0	0	0	7
+Na-Krul's Abyss Map	1143	218	1	0	0	1	0	1	0	0	0	1	0	0	2	pd2r25d/nakrulabyss1.ds1	pd2r25d/nakrulabyss2.ds1	0	0	0	0	7
 Kyovoshad Map	1144	219	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/kyovoshad1.ds1	0	0	0	0	0	1023
 TombEventMap	1145	220	1	1	0	0	1	1	0	0	0	1	2	0	1	pd2r25d/bitterdepths.ds1	0	0	0	0	0	2047
 Poisoned Well Map	1146	221	1	1	0	1	0	1	0	0	0	1	0	0	1	pd2r25d/poisonedwell.ds1	0	0	0	0	0	511
