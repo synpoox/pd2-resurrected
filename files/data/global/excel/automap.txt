@@ -3378,6 +3378,143 @@ Expansion
 4 Town	fl	11	9	9	pd2r25d fl	468		-1		-1		-1
 4 Town	fl	15	19	19	pd2r25d fl	1100		-1		-1		-1
 4 Town	fl	15	20	20	pd2r25d fl	1101		-1		-1		-1
+1 Wilderness	wle	0	1	1	WLE A	32		-1		-1		-1
+1 Wilderness	wle	1	1	1	WLE B	33		-1		-1		-1
+1 Wilderness	wl	2	-1	-1	WL A	21	WL B	39		-1		-1
+1 Wilderness	wl	4	-1	-1	WL A	21	WL B	39		-1		-1
+1 Catacombs	wre	1	1	1	WRE B	31		-1		-1		-1
+1 Catacombs	wre	1	0	0	WRE A	30		-1		-1		-1
+1 Catacombs	wle	0	1	1	WLE B	33		-1		-1		-1
+1 Catacombs	wle	0	0	0	WLE A	32		-1		-1		-1
+1 Catacombs	wr	4	-1	-1	WR A	20		-1		-1		-1
+1 Catacombs	wl	4	-1	-1	WL A	21		-1		-1		-1
+1 Catacombs	wtlr	4	-1	-1	WTLL	24		-1		-1		-1
+1 Catacombs	wtll	4	-1	-1	WTLL	24		-1		-1		-1
+1 Catacombs	wbr	4	-1	-1	WBR	25		-1		-1		-1
+1 Catacombs	wtr	4	-1	-1	WTR	23		-1		-1		-1
+1 Catacombs	wbl	4	-1	-1	WBL	22		-1		-1		-1
+1 Catacombs	co	4	-1	-1	WBR	25		-1		-1		-1
+1 Catacombs	wrd	4	-1	-1	WRD B	27		-1		-1		-1
+1 Catacombs	wld	4	-1	-1	WLD B	29		-1		-1		-1
+1 Catacombs	wrd	5	0	0	WRD B	27		-1		-1		-1
+1 Catacombs	wrd	5	1	1	WRD A	26		-1		-1		-1
+1 Catacombs	wld	5	1	1	WLD B	29		-1		-1		-1
+1 Catacombs	wld	5	0	0	WLD A	28		-1		-1		-1
+1 Catacombs	wld	5	2	2	WL A	21		-1		-1		-1
+1 Catacombs	wr	5	-1	-1	WR A	20		-1		-1		-1
+1 Catacombs	wl	5	-1	-1	WL A	21		-1		-1		-1
+1 Catacombs	wtlr	5	-1	-1	WTLL	24		-1		-1		-1
+1 Catacombs	wtll	5	-1	-1	WTLL	24		-1		-1		-1
+1 Catacombs	wbr	5	-1	-1	WBR	25		-1		-1		-1
+1 Catacombs	wtr	5	-1	-1	WTR	23		-1		-1		-1
+1 Catacombs	wbl	5	-1	-1	WBL	22		-1		-1		-1
+1 Catacombs	co	5	-1	-1	WBR	25		-1		-1		-1
+1 Catacombs	wr	7	-1	-1	WR A	20		-1		-1		-1
+1 Catacombs	wl	7	-1	-1	WL A	21		-1		-1		-1
+1 Catacombs	wtlr	7	-1	-1	WTLL	24		-1		-1		-1
+1 Catacombs	wtll	7	-1	-1	WTLL	24		-1		-1		-1
+1 Catacombs	wbr	7	-1	-1	WBR	25		-1		-1		-1
+1 Catacombs	wtr	7	-1	-1	WTR	23		-1		-1		-1
+1 Catacombs	wbl	7	-1	-1	WBL	22		-1		-1		-1
+1 Catacombs	wrd	7	0	0	WRD A	26		-1		-1		-1
+1 Catacombs	wrd	7	1	1	WRD B	27		-1		-1		-1
+1 Catacombs	wld	7	1	1	WLD A	28		-1		-1		-1
+1 Catacombs	wld	7	0	0	WLD B	29		-1		-1		-1
+1 Catacombs	wr	10	7	7	Crypt_11	436		-1		-1		-1
+1 Catacombs	wr	10	9	9	Crypt_12	437		-1		-1		-1
+1 Catacombs	wr	10	12	12	Crypt_21	438		-1		-1		-1
+1 Catacombs	wl	10	13	13	Crypt_22	439		-1		-1		-1
+1 Catacombs	wr	10	2	2	WBL	22		-1		-1		-1
+1 Catacombs	wr	10	0	1	WR A	20		-1		-1		-1
+1 Catacombs	wr	10	3	6	WR A	20		-1		-1		-1
+1 Catacombs	wr	10	13	-1	WR A	20		-1		-1		-1
+1 Catacombs	wl	10	2	2	WTR	23		-1		-1		-1
+1 Catacombs	wl	10	0	1	WL A	21		-1		-1		-1
+1 Catacombs	wl	10	3	12	WL A	21		-1		-1		-1
+1 Catacombs	wl	10	14	-1	WL A	21		-1		-1		-1
+1 Catacombs	wtlr	10	-1	-1	WTLL	24		-1		-1		-1
+1 Catacombs	wtll	10	-1	-1	WTLL	24		-1		-1		-1
+1 Catacombs	wbr	10	-1	-1	WBR	25		-1		-1		-1
+1 Catacombs	wtr	10	-1	-1	WTR	23		-1		-1		-1
+1 Catacombs	wbl	10	-1	-1	WBL	22		-1		-1		-1
+1 Catacombs	wrd	10	0	0	WBR	25		-1		-1		-1
+1 Catacombs	wld	10	1	1	WLE B	33		-1		-1		-1
+1 Catacombs	wld	10	0	0	WLE A	32		-1		-1		-1
+1 Catacombs	wre	10	1	1	Cave M BCT	159		-1		-1		-1
+1 Catacombs	wre	10	3	3	Cave M RWS D	158		-1		-1		-1
+1 Catacombs	wre	10	0	0	G_WLE A BROKE	86		-1		-1		-1
+1 Catacombs	wre	10	2	2	G_WLE B - PD2 END	87		-1		-1		-1
+1 Crypt	wre	0	3	3	WRE B	31		-1		-1		-1
+1 Crypt	wle	0	2	2	WLE B	33		-1		-1		-1
+1 Crypt	fl	5	6	6	Mona_ALTER A	118		-1		-1		-1
+1 Crypt	fl	5	8	8	Mona_ALTER A	118		-1		-1		-1
+1 Crypt	wr	1	0	3	WR A	20	WR B	38		-1		-1
+1 Crypt	wl	1	-1	-1	WL A	21	WL B	39		-1		-1
+1 Crypt	wtlr	1	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wtll	1	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wbr	1	-1	-1	WBR	25		-1		-1		-1
+1 Crypt	wtr	1	-1	-1	WTR	23		-1		-1		-1
+1 Crypt	wbl	1	-1	-1	WBL	22		-1		-1		-1
+1 Crypt	wrd	1	2	2	WRD 1	34		-1		-1		-1
+1 Crypt	wld	1	2	2	WLD 1	35		-1		-1		-1
+1 Crypt	wld	1	0	0	WLD A	28		-1		-1		-1
+1 Crypt	wld	1	1	1	WLD B	29		-1		-1		-1
+1 Crypt	wre	1	0	0	WRE A	30		-1		-1		-1
+1 Crypt	wre	1	1	1	WRE B	31		-1		-1		-1
+1 Crypt	fl	4	28	28	Waypoint	307		-1		-1		-1
+1 Crypt	wr	4	-1	-1	WR A	20	WR B	38		-1		-1
+1 Crypt	wl	4	-1	-1	WL A	21	WL B	39		-1		-1
+1 Crypt	wtlr	4	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wtll	4	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wbr	4	-1	-1	WBR	25		-1		-1		-1
+1 Crypt	wtr	4	-1	-1	WTR	23		-1		-1		-1
+1 Crypt	wbl	4	-1	-1	WBL	22		-1		-1		-1
+1 Crypt	wrd	4	2	2	WR A	20		-1		-1		-1
+1 Crypt	wrd	4	5	5	WRD A	26		-1		-1		-1
+1 Crypt	wrd	4	4	4	WR A	20		-1		-1		-1
+1 Crypt	wrd	4	3	3	WRD B	27		-1		-1		-1
+1 Crypt	wr	14	-1	-1	WR A	20	WR B	38		-1		-1
+1 Crypt	wl	14	-1	-1	WL A	21	WL B	39		-1		-1
+1 Crypt	wtlr	14	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wtll	14	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wbr	14	-1	-1	WBR	25		-1		-1		-1
+1 Crypt	wtr	14	-1	-1	WTR	23		-1		-1		-1
+1 Crypt	wbl	14	-1	-1	WBL	22		-1		-1		-1
+1 Crypt	fl	0	54	54	Waypoint	307		-1		-1		-1
+1 Crypt	wr	1	-1	-1	WR A	20	WR B	38		-1		-1
+1 Crypt	wr	2	0	3	Stn_WR a	11	Stn_WR b	12		-1		-1
+1 Crypt	wr	2	4	4	Stn_L R E	18		-1		-1		-1
+1 Crypt	wl	2	0	3	Stn_WL a	13	Stn_WL b	14		-1		-1
+1 Crypt	wl	2	4	4	Stn_L L E	17		-1		-1		-1
+1 Crypt	wtr	2	0	4	Stn_WL a	13	Stn_WL b	14		-1		-1
+1 Crypt	wtlr	2	0	4	Stn_X	16		-1		-1		-1
+1 Crypt	wtll	2	0	4	Stn_X	16		-1		-1		-1
+1 Crypt	wbl	2	0	4	Stn_WR a	11	Stn_WR b	12		-1		-1
+1 Crypt	wrd	4	0	0	WRD B	27		-1		-1		-1
+1 Crypt	wrd	4	1	1	WRD A	26		-1		-1		-1
+1 Crypt	wld	4	1	1	WLD B	29		-1		-1		-1
+1 Crypt	wld	4	0	0	WLD A	28		-1		-1		-1
+1 Crypt	wr	6	-1	-1	WR A	20	WR B	38		-1		-1
+1 Crypt	wl	6	-1	-1	WL A	21	WL B	39		-1		-1
+1 Crypt	wtlr	6	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wtll	6	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wbr	6	-1	-1	WBR	25		-1		-1		-1
+1 Crypt	wtr	6	-1	-1	WTR	23		-1		-1		-1
+1 Crypt	wbl	6	-1	-1	WBL	22		-1		-1		-1
+1 Crypt	wrd	1	0	0	WR A	20		-1		-1		-1
+1 Crypt	wrd	1	1	1	WRD 1	34		-1		-1		-1
+1 Crypt	wrd	2	0	0	WRD B	27		-1		-1		-1
+1 Crypt	wrd	2	1	1	WRD A	26		-1		-1		-1
+1 Crypt	wld	2	1	1	WLD B	29		-1		-1		-1
+1 Crypt	wld	2	0	0	WLD A	28		-1		-1		-1
+1 Crypt	wrd	6	0	0	WRE A	30		-1		-1		-1
+1 Crypt	wrd	6	1	1	WRE B	31		-1		-1		-1
+1 Crypt	fl	4	23	23	Fountn_01	433		-1		-1		-1
+1 Crypt	fl	4	15	15	Fountn_02	434		-1		-1		-1
+1 Crypt	fl	21	0	0	FLE 0 T	41		-1		-1		-1
+1 Crypt	fl	21	1	1	FLE 1 R	42		-1		-1		-1
+1 Crypt	fl	21	2	2	FLE 2 L	40		-1		-1		-1
+1 Crypt	fl	21	3	3	FLE 3 B	43		-1		-1		-1
 1 Crypt	wr	32	-1	-1	P_WR	183		-1		-1		-1
 1 Crypt	wl	32	-1	-1	P_WL	184		-1		-1		-1
 1 Crypt	wtlr	32	-1	-1	P_WTLL	187		-1		-1		-1
@@ -3416,6 +3553,30 @@ Expansion
 1 Crypt	wld	55	0	0	WLD 1	35		-1		-1		-1
 1 Crypt	wr	35	-1	-1	WR A	20	WR B	38		-1		-1
 1 Crypt	wl	35	-1	-1	WL A	21	WL B	39		-1		-1
+1 Crypt	wr	45	-1	-1	WR A	20		-1		-1		-1
+1 Crypt	wl	45	0	4	WL A	21		-1		-1		-1
+1 Crypt	wl	45	5	6	WBR	25		-1		-1		-1
+1 Crypt	wl	45	7	-1	WL A	21		-1		-1		-1
+1 Crypt	wtlr	45	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wtll	45	-1	-1	WTLL	24		-1		-1		-1
+1 Crypt	wbr	45	2	2	WBR	25		-1		-1		-1
+1 Crypt	wbr	45	-1	-1	WBR	25		-1		-1		-1
+1 Crypt	wtr	45	0	2	WTR	23		-1		-1		-1
+1 Crypt	wtr	45	3	3	WBR	25		-1		-1		-1
+1 Crypt	wtr	45	-1	-1	WTR	23		-1		-1		-1
+1 Crypt	wbl	45	-1	-1	WBL	22		-1		-1		-1
+1 Crypt	wrd	45	-1	-1	WRD 1	34		-1		-1		-1
+1 Crypt	wld	45	-1	-1	WLD 1	35		-1		-1		-1
+2 Town	fl	39	2	7	PD2// D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Town	fl	39	10	12	PD2// D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Town	fl	39	14	17	PD2// D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Town	fl	39	20	21	PD2// D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Town	fl	39	25	25	PD2// D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Town	fl	8	24	24	PD2 FullWater// D_Oasis_a	266	D_Oasis_b	267		-1		-1
+2 Town	fl	39	13	13	PD2// bridgeLt	568	bridgeLb	569		-1		-1
+2 Town	fl	39	18	19	PD2// bridgeLt	568	bridgeLb	569		-1		-1
+2 Town	fl	39	22	22	PD2// bridgeLt	568	bridgeLb	569		-1		-1
+2 Town	fl	39	24	24	PD2// bridgeLt	568	bridgeLb	569		-1		-1
 2 Town	wld	40	42	43	PD2 Door// RD_arch wr	275		-1		-1		-1
 2 Town	wrd	40	42	43	PD2 Door// RD_arch wl	274		-1		-1		-1
 2 Town	wld	40	48	49	PD2 TallDoor// RD_arch wr	275		-1		-1		-1
@@ -3423,33 +3584,197 @@ Expansion
 2 Town	wr	40	10	11	PD2 Wall// RD_WR A	100		-1		-1		-1
 2 Town	wl	40	62	63	PD2 Wall// RD_WL A	101		-1		-1		-1
 2 Town	wr	40	62	63	PD2 InvisWall// RD_WR A	100		-1		-1		-1
+2 Town	wl	40	10	11	PD2 InvisWall// RD_WL A	101		-1		-1		-1
 2 Town	wr	40	34	40	PD2 TopPillars// RD_WR A	100		-1		-1		-1
 2 Town	wl	40	35	41	PD2 TopPillars// RD_WL A	101		-1		-1		-1
 2 Town	wr	40	60	61	PD2 LockedGates// RD_WR A	100		-1		-1		-1
 2 Town	wl	40	60	61	PD2 LockedGates// RD_WL A	101		-1		-1		-1
 2 Town	fl	11	18	18	PD2 - A2/Palace.dt1// StrL	670		-1		-1		-1
+2 Town	fl	11	19	19	PD2 - A2/Palace.dt1// StrL	670		-1		-1		-1
 2 Town	fl	40	0	0	PD2 - AerPalace // StrL	670		-1		-1		-1
+2 Town	fl	40	2	5	PD2 - AerPalace // StrR	667		-1		-1		-1
 2 Town	fl	40	59	59	PD2 - InvisFlWalkBlock // ArcaneFloor	337	Arcane_flb	338		-1		-1
 2 Town	fl	40	62	62	PD2 - InvisFlFullBlock // ArcaneFloor	337	Arcane_flb	338		-1		-1
 3 Kurast	fl	21	52	52	PD2 Ureh Tomb 1	1449		-1		-1		-1
 3 Kurast	fl	21	45	45	PD2 Ureh Tomb 2	1450		-1		-1		-1
 3 Kurast	fl	21	46	46	PD2 Ureh Tomb 3	1451		-1		-1		-1
+3 Dungeon	wr	22	0	9	Act3_SL_WR A	600		-1		-1		-1
+3 Dungeon	wl	22	0	9	Act3_SL_WL A	601		-1		-1		-1
+3 Dungeon	wr	22	10	10	Act3_SL_WBL	602		-1		-1		-1
 3 Dungeon	wl	22	10	10	Act3_SL_WTR	603		-1		-1		-1
 3 Dungeon	wr	22	11	11	Act3_SL_WTLL	604		-1		-1		-1
 3 Dungeon	wr	22	12	-1	Act3_SL_WR A	600		-1		-1		-1
 3 Dungeon	wl	22	12	-1	Act3_SL_WL A	601		-1		-1		-1
+3 Dungeon	wtlr	22	-1	-1	Act3_SL_WTLL	604		-1		-1		-1
+3 Dungeon	wtll	22	-1	-1	Act3_SL_WTLL	604		-1		-1		-1
+3 Dungeon	wbr	22	-1	-1	Act3_SL_WBR	605		-1		-1		-1
+3 Dungeon	wtr	22	-1	-1	Act3_SL_WTR	603		-1		-1		-1
+3 Dungeon	wbl	22	-1	-1	Act3_SL_WBL	602		-1		-1		-1
 3 Dungeon	co	22	-1	-1	Act3_SL_WBL	602		-1		-1		-1
+3 Dungeon	wr	22	-1	-1	Act3_SL_WR A	600		-1		-1		-1
+3 Dungeon	wl	22	-1	-1	Act3_SL_WL A	601		-1		-1		-1
 3 Dungeon	wre	22	0	0	Act3_SL_WRE A	610		-1		-1		-1
 3 Dungeon	wre	22	1	1	Act3_SL_WRE B	611		-1		-1		-1
+3 Dungeon	fl	4	53	61	PD2 River_A	520	River_B	521	River_C	522		-1
+3 Dungeon	fl	6	0	0	PD2 T3_RC	391		-1		-1		-1
+3 Dungeon	fl	6	1	1	PD2 T3_WTR	384		-1		-1		-1
+3 Dungeon	fl	6	2	2	PD2 T3_WR2	387		-1		-1		-1
+3 Dungeon	fl	6	3	3	PD2 T3_WBR2	389		-1		-1		-1
+3 Dungeon	fl	6	4	4	PD2 T3_WR2	387		-1		-1		-1
+3 Dungeon	fl	6	5	5	PD2 T3_WL2	386		-1		-1		-1
+3 Dungeon	fl	6	7	7	PD2 T3_WTLL	382		-1		-1		-1
+3 Dungeon	fl	6	8	8	T3_WR	381		-1		-1		-1
+3 Dungeon	fl	6	9	9	T3_WBR	383		-1		-1		-1
+3 Dungeon	fl	6	13	13	T3_WBR	383		-1		-1		-1
+3 Dungeon	fl	6	10	10	T3_WL	380		-1		-1		-1
+3 Dungeon	fl	6	15	15	T3_WL2	386		-1		-1		-1
+3 Dungeon	fl	6	18	18	T3_WL	380		-1		-1		-1
+3 Dungeon	fl	6	20	20	T3_WL	380		-1		-1		-1
+3 Dungeon	fl	6	22	22	T3_WL	380		-1		-1		-1
+3 Dungeon	fl	6	24	26	T3_WR	381		-1		-1		-1
+3 Dungeon	fl	6	29	31	T3_WR2	387		-1		-1		-1
+3 Dungeon	fl	6	32	33	T3_WL2	386		-1		-1		-1
+3 Dungeon	fl	6	14	14	T3_WR	381		-1		-1		-1
+3 Dungeon	fl	6	16	16	T3_WR	381		-1		-1		-1
+3 Dungeon	fl	7	0	6	T3_WR	381		-1		-1		-1
+3 Dungeon	fl	7	23	23	T3_WBL	385		-1		-1		-1
+3 Dungeon	wl	7	0	6	G_WLE 2	99		-1		-1		-1
+3 Dungeon	wl	7	23	23	G_WLE 2	99		-1		-1		-1
+3 Dungeon	fl	7	34	34	T3_WL	380		-1		-1		-1
+3 Dungeon	fl	7	32	32	T3_WL	380		-1		-1		-1
+3 Dungeon	fl	7	29	29	T3_WL	380		-1		-1		-1
+3 Dungeon	wl	7	53	53	wl_walkway	280		-1		-1		-1
+3 Dungeon	wl	7	55	55	wl_walkway	280		-1		-1		-1
+3 Dungeon	wl	7	57	57	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	7	53	53	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	7	54	54	T3_WR	381		-1		-1		-1
+3 Dungeon	fl	7	55	55	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	7	57	57	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	0	0	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	2	2	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	4	4	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	6	6	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	8	8	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	12	12	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	14	14	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	16	16	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	18	18	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	20	20	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	25	25	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	26	26	T3_WL	380		-1		-1		-1
+3 Dungeon	fl	8	27	27	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	30	30	G_WLE 2	99		-1		-1		-1
+3 Dungeon	fl	8	31	31	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	32	32	T3_WR	381		-1		-1		-1
+3 Dungeon	fl	8	33	33	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	36	36	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	38	38	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	39	39	T3_WR2	387		-1		-1		-1
+3 Dungeon	fl	8	40	40	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	42	42	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	43	43	T3_WL2	386		-1		-1		-1
+3 Dungeon	fl	8	48	48	filler	282		-1		-1		-1
+3 Dungeon	fl	8	49	49	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	50	50	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	8	52	52	wr_walkway	281		-1		-1		-1
+3 Dungeon	fl	8	56	56	wl_walkway	280		-1		-1		-1
+3 Dungeon	fl	10	0	0	PD2 River_A	520	River_B	521	River_C	522		-1
+3 Dungeon	fl	10	37	37	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	10	41	41	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	10	45	45	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	10	46	48	PD2 RB_WR_T	524		-1		-1		-1
+3 Dungeon	fl	10	49	49	PD2 RB_WBR_TB	526		-1		-1		-1
+3 Dungeon	fl	10	18	18	PD2 RB_WBR_BW	527		-1		-1		-1
+3 Dungeon	fl	10	4	4	PD2 RB_WTR_X	528		-1		-1		-1
+3 Dungeon	fl	10	42	42	PD2 RB_WBL_X	530		-1		-1		-1
+3 Dungeon	fl	10	56	56	PD2 RB_WBL_X	530		-1		-1		-1
+3 Dungeon	fl	10	59	59	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	10	1	3	PD2 RB_WR_B	532		-1		-1		-1
+3 Dungeon	wr	10	0	7	PD2  tree01	472	tree02	473	tree03	474	tree04	475
+3 Dungeon	wl	10	0	7	PD2  tree01	472	tree02	473	tree03	474	tree04	475
+3 Dungeon	wl	10	13	13	PD2  tree01	472	tree02	473	tree03	474	tree04	475
+3 Dungeon	wtr	10	0	2	PD2  tree01	472	tree02	473	tree03	474	tree04	475
+3 Dungeon	wbl	10	0	2	PD2  tree01	472	tree02	473	tree03	474	tree04	475
+3 Dungeon	fl	11	42	42	PD2 RB_WTLL_TW	536		-1		-1		-1
+3 Dungeon	fl	11	31	31	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	11	35	35	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	11	39	39	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	11	47	47	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	11	51	51	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	11	55	55	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	11	59	59	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	11	20	20	PD2 RB_WTR_X	528		-1		-1		-1
+3 Dungeon	fl	11	3	3	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	11	7	7	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	11	11	11	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	11	15	15	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	12	27	27	PD2 RB_WTLL_TW	536		-1		-1		-1
+3 Dungeon	fl	12	44	44	PD2 RB_WTLL_TW	536		-1		-1		-1
+3 Dungeon	fl	12	49	49	PD2 RB_WTLL_TB	537		-1		-1		-1
+3 Dungeon	fl	12	52	52	PD2 RB_WTLL_TB	537		-1		-1		-1
+3 Dungeon	fl	12	0	1	PD2 RB_WR_B	532		-1		-1		-1
+3 Dungeon	fl	12	5	5	PD2 RB_WR_B	532		-1		-1		-1
+3 Dungeon	fl	12	50	50	PD2 RB_WR_B	532		-1		-1		-1
+3 Dungeon	fl	12	56	56	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	12	60	60	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	12	24	24	PD2 RB_WBL_X	530		-1		-1		-1
+3 Dungeon	fl	12	51	51	PD2 RB_WTR_X	528		-1		-1		-1
+3 Dungeon	fl	12	6	6	PD2 RB_WTR	529		-1		-1		-1
+3 Dungeon	fl	12	29	31	PD2 RB_WR_T	524		-1		-1		-1
+3 Dungeon	fl	12	28	28	PD2 RB_WBL	525		-1		-1		-1
+3 Dungeon	fl	12	2	2	PD2 River_A	520	River_B	521	River_C	522		-1
+3 Dungeon	fl	12	10	10	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	12	14	14	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	12	48	48	PD2 RB_WL _T	523		-1		-1		-1
+3 Dungeon	fl	13	13	13	PD2 RB_WTLL_TW	536		-1		-1		-1
+3 Dungeon	fl	13	28	28	PD2 RB_WTLL_TW	536		-1		-1		-1
+3 Dungeon	fl	13	31	34	PD2 RB_WR_B	532		-1		-1		-1
+3 Dungeon	fl	13	47	47	PD2 RB_WR_B	532		-1		-1		-1
+3 Dungeon	fl	13	54	54	PD2 RB_WL_B	531		-1		-1		-1
+3 Dungeon	fl	13	10	10	PD2 RB_WBL_X	530		-1		-1		-1
+3 Dungeon	fl	13	27	27	PD2 RB_WBL_X	530		-1		-1		-1
+3 Dungeon	fl	13	17	17	PD2 RB_WBR_TB	526		-1		-1		-1
+3 Dungeon	fl	13	53	53	PD2 RB_WR_T	524		-1		-1		-1
+3 Dungeon	fl	13	15	16	PD2 RB_WR_T	524		-1		-1		-1
+3 Dungeon	fl	13	14	14	PD2 RB_WBL	525		-1		-1		-1
+4 Mesa	wl	0	1	1	PD2 - Low Wall Left	1213		-1		-1		-1
+4 Mesa	wl	0	0	0	PD2 - Low WL with Spire	1213		-1		-1		-1
+4 Mesa	wl	0	2	2	PD2 - Low WL with Spire(R)	1213		-1		-1		-1
+4 Mesa	wl	3	3	3	PD2 - High WL 	1213		-1		-1		-1
+4 Mesa	wl	3	2	2	PD2 - WL Corner Piece	1213		-1		-1		-1
+4 Mesa	wl	4	1	1	PD2 - Archway Wall	1213		-1		-1		-1
 4 Mesa	wl	4	5	5	PD2 - Archway Wall V2	1213		-1		-1		-1
 4 Mesa	wl	4	3	3	PD2 - Archway V1	1201		-1		-1		-1
 4 Mesa	wl	4	4	4	PD2 - Archway V2	1201		-1		-1		-1
+4 Mesa	wl	4	2	2	PD2 - Archway V3	1201		-1		-1		-1
+4 Mesa	wl	3	1	1	PD2 - Archway V4	1201		-1		-1		-1
 4 Mesa	wtr	3	3	3	PD2 - High Wall Left	1213		-1		-1		-1
+4 Mesa	wl	3	4	4	PD2 - High Wall Left V2	1213		-1		-1		-1
+4 Mesa	wtlr	4	0	0	PD2 - Corner Piece	1226		-1		-1		-1
+4 Mesa	wr	3	8	8	PD2 - Low WR	1212		-1		-1		-1
+4 Mesa	wr	3	2	2	PD2 - Low WR OutFacing	1212		-1		-1		-1
+4 Mesa	wr	4	0	0	PD2 WR High to Low	1212		-1		-1		-1
+4 Mesa	wbl	3	2	2	PD2 WL End Post	1212		-1		-1		-1
+4 Mesa	wr	3	7	7	PD2 WR High to Low V2	1212		-1		-1		-1
+4 Mesa	fl	0	36	36	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	37	37	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	38	38	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	39	39	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	40	40	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	41	41	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	42	42	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	43	43	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	44	44	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	45	45	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	46	46	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	47	47	PD2 Stairs	1101		1101		1101		1101
 4 Mesa	fl	0	48	48	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	49	49	PD2 Stairs	1101		1101		1101		1101
 4 Mesa	fl	0	50	50	PD2 Stairs	1101		1101		1101		1101
 4 Mesa	fl	0	51	51	PD2 Stairs	1101		1101		1101		1101
 4 Mesa	fl	0	52	52	PD2 Stairs	1101		1101		1101		1101
 4 Mesa	fl	0	53	53	PD2 Stairs	1101		1101		1101		1101
+4 Mesa	fl	0	54	54	PD2 Stairs	1101		1101		1101		1101
 4 Mesa	fl	0	55	55	PD2 Stairs	1101		1101		1101		1101
 4 Mesa	fl	0	57	57	PD2 Stairs	1101		1101		1101		1101
 4 Mesa	fl	0	58	58	PD2 Stairs	1101		1101		1101		1101
@@ -3457,4 +3782,17 @@ Expansion
 4 Mesa	fl	0	60	60	PD2 Stairs	1101		1101		1101		1101
 4 Mesa	fl	51	0	37	PD2 Void Floor	1469	temple floor	1470	temple floor	1471		-1
 4 Mesa	fl	54	4	4	PD2 Heaven	338		-1		-1		-1
+4 Mesa	fl	3	36	60	PD2 Heaven	1138		-1		-1		-1
+4 Lava	wr	6	8	8	PD2 SoS - Wall right	1212		-1		-1		-1
+4 Lava	wl	6	8	8	PD2 SoS - Wall left	1213		-1		-1		-1
+4 Lava	fl	10	48	48	PD2 SoS - Wall right (pathways)	1213		-1		-1		-1
+4 Lava	fl	10	42	42	PD2 SoS - Wall right (pathways)	1213		-1		-1		-1
+5 Siege	wr	11	-1	-1	WR A	20		-1		-1		-1
+5 Siege	wl	11	0	10	WL A	21		-1		-1		-1
+5 Siege	wl	11	12	30	WL A	21		-1		-1		-1
+5 Siege	wtlr	11	-1	-1	WTLL	24		-1		-1		-1
+5 Siege	wtll	11	-1	-1	WTLL	24		-1		-1		-1
+5 Siege	wbr	11	-1	-1	WBR	25		-1		-1		-1
+5 Siege	wtr	11	-1	-1	WTR	23		-1		-1		-1
+5 Siege	wbl	11	-1	-1	WBL	22		-1		-1		-1
 5 Barricade	tr	40	0	0	PD2 - Tree Graphic	1414		-1		-1		-1
