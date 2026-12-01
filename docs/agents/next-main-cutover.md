@@ -42,7 +42,7 @@ The cutover baseline is the main head once lanes drain, re-recorded in #2449 on 
 | `.github/workflows/tests.yml` | `push: branches: [main]` | add `next` | #2446 |
 | `.github/workflows/gate-control.yml` | comments name main's ruleset | wording only | #2446 |
 | `.github/workflows/release.yml` | runs only from `default_branch`; `publish` reads repo secret `LAUNCHER_FEED_TOKEN` | **Before the flip**: pin to `main` and bind `publish` to the `release` environment (see Publish lockdown); add the promotion trigger | #2448 (workflow), #2449 (settings) |
-| `.github/workflows/hosted.yml` | dispatch only | pull requests and dispatch; required-check activation ([fork-validation.md](fork-validation.md) S4) | #2525 |
+| `.github/workflows/hosted.yml` | dispatch only | pull requests and dispatch; not required ([fork-validation.md](fork-validation.md), S4 dropped) | #2525 |
 | `AGENTS.md` | research findings fold "on main" | "on the development branch" | #2446 |
 | `CONTRIBUTING.md` | "branch from `main`" (2x) | `next` | #2446 |
 | `docs/agents/game-slots.md`, `maintainer.md` | "main" as the integrated branch | `next` where it means development | #2446 |
@@ -111,9 +111,8 @@ for every ruleset, and `gh api repos/synpoox/pd2-resurrected --jq '{allow_merge_
 3b. Repository: rebase-merge off (`allow_rebase_merge: false`); no flow uses it, and it would drop promotion ancestry.
 4. Delete or retarget the inert `Rule` ruleset.
 5. The `release` environment, the secret move and the `v*` tag ruleset (Publish lockdown).
-6. Fork-PR required checks and exact-SHA trusted validation: #2525, after this cutover. Settings S1-S4 and the `next`
-   ruleset JSON (which includes proposal 2) are in [fork-validation.md](fork-validation.md); S2, the runner guard hook,
-   can go on before the window.
+6. Fork-PR exact-SHA trusted validation: #2525, after this cutover. Settings S1-S4 are in [fork-validation.md](fork-validation.md);
+   S2, the runner guard hook, is active; S4 (required hosted checks on `next`) was dropped by the owner.
 
 ## Runbook (#2449, one maintenance window)
 

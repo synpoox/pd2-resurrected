@@ -115,7 +115,7 @@ the disk, GPU and time budget in Machine prerequisites. Never install into the D
 | 6.1 | Review each PR | Comments reach the tester; the tester pushes a fix |
 | 6.2 | Trusted exact-SHA validation **[after #2525]** | The maintainer runs [fork-validation.md](fork-validation.md) steps 1-5 on the reviewed head SHA; `table-diff` and `unit` pass for that SHA only, and the PR's required checks turn green |
 | 6.3 | New-SHA case **[after #2525]** | The tester pushes one more commit after 6.2: the earlier validation no longer counts and the PR is blocked until a fresh review and validation |
-| 6.4 | Failure case **[after #2525]**, or in the tester's fork by dispatching `hosted` as in 4.b | A deliberately broken push (a failing tool test, or a planted personal path) turns the matching hosted check red and blocks merge; revert it |
+| 6.4 | Failure case **[after #2525]**, or in the tester's fork by dispatching `hosted` as in 4.b | A deliberately broken push (a failing tool test, or a planted personal path) turns the matching hosted check red (hosted checks are not required, so the maintainer holds the merge); revert it |
 | 6.5 | Skip case | A hosted log shows `trusted-tier:` skips, and the PR still waits on the trusted checks; no skipped or pending required check lets it merge |
 | 6.6 | Squash-merge into `<dev>` | The tester is the commit author; the fragment line keeps `thanks @<handle>` |
 | 6.7 | No publishing **[after #2448, #2449]** | The merge triggers no release, GitHub Release or launcher-feed update; no `v*` tag is created; a `release` dispatch from `<dev>` cannot reach the `release` environment (cutover runbook step 7). Today `release.yml` guards on `default_branch`, which becomes `next` at cutover, so this check means nothing before #2448 |
@@ -165,9 +165,8 @@ Time taken: <h> (setup <h>, checks <h>, install <h>)
 |---|---|---|
 | PRs target `next` | #2449 | `next` does not exist yet; until then PRs target `main` |
 | 4.b hosted checks on fork PRs | #2525 merged | `hosted.yml` runs on pull requests from that merge on |
-| 4.d, 6.2, 6.3 exact-SHA trusted validation | #2525 merged, ruleset S4 | The dispatch path is in code; the `next` ruleset requiring the checks is applied after #2449 ([fork-validation.md](fork-validation.md)) |
+| 4.d, 6.2, 6.3 exact-SHA trusted validation | #2525 merged | The dispatch path is in code; `next` requires `table-diff` + `unit` only ([fork-validation.md](fork-validation.md); S4 dropped) |
 | 6.7 no-publish check | #2448, #2449 | Publish lockdown (`release` environment, `v*` tag ruleset) lands with the cutover ([next-main-cutover.md](next-main-cutover.md)) |
 | 5.3 without `-NoValidate` | #171 | Merged data still has modkit validation errors |
 | 6.2 for the 4.3 plugin PR | Never (by design, #2587) | Code PRs get no trusted dispatch: after owner approval they are imported ([fork-validation.md](fork-validation.md), owner approval gate); run 6.2-6.3 on the 4.2 data PR |
-| Hard guard against fork PRs reaching the owner's runner | Owner: runner hook S2 | Until each runner's `.env` sets the hook, only the approval setting and the maintainer's read (4.a2) stop it |
 | Public recruitment | Owner | Only after a passing run |

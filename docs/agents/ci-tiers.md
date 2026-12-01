@@ -20,7 +20,7 @@ game data matches PD2; a green hosted tier never does.
 - `hosted.yml` pins the toolkit's `hosted-mod.yml` by commit, apart from `toolkit.version`: bump the two together
   (`test_hosted_workflow` checks that `toolkit.version` is an ancestor of the `uses:` commit).
 - `hosted.yml` runs on every pull request (fork PRs included) and on dispatch; in a fork's own Actions, dispatch it.
-  Making the `hosted` checks required is ruleset proposal S4 in [fork-validation.md](fork-validation.md) (after #2449).
+  The `hosted` checks are not required (S4 dropped by the owner, [fork-validation.md](fork-validation.md)).
 - Only a run in this repository that is not a fork PR reaches the self-hosted runner; a fork PR gets `table-diff` and
   `unit` from a maintainer's dispatch of its reviewed SHA ([fork-validation.md](fork-validation.md), #2525).
 
