@@ -46,6 +46,8 @@ When your toolkit checkout is not at `toolkit.version`, the doctor prints the tw
 
 The tool tests and plugin builds need no game install and no PD2 data. `plugin\build.ps1` stops at once when the toolkit it finds is off the pin and prints the same worktree commands.
 
+Building and installing the mod into a game needs D2R:
+
 ```bash
 py -3 <toolkit>/release/companions.py fetch
 py -3 -m modkit build .
