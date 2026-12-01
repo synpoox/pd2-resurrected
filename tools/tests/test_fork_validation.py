@@ -25,6 +25,10 @@ class PrivilegedJobs(unittest.TestCase):
     def check(self, name, job):
         text = code(name)
         self.assertIn("\n  workflow_dispatch:", text)  # the maintainer's trusted run of a reviewed SHA
+        # the trusted run holds a read-only token and no secrets
+        self.assertIn("contents: read", text)
+        for banned in (": write", "secrets.", "pull_request_target"):
+            self.assertNotIn(banned, text)
         body = text.split(f"\n  {job}:\n", 1)[1]
         # an allowlist: only this repository and not a fork PR reaches the runner; anything else lands on ubuntu (#2579)
         self.assertIn(f"runs-on: ${{{{ ({TRUST}) && {SELF_HOSTED} || fromJSON('[\"ubuntu-latest\"]') }}}}", body)
