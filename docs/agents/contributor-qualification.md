@@ -169,6 +169,6 @@ Time taken: <h> (setup <h>, checks <h>, install <h>)
 | 6.7 no-publish check | #2448, #2449 | Publish lockdown (`release` environment, `v*` tag ruleset) lands with the cutover ([next-main-cutover.md](next-main-cutover.md)) |
 | 3.1 without a manual `pip install` | #2582 | No CONTRIBUTING step installs numpy/Pillow; `test_pd2_25d_upscale` imports numpy, so discovery errors |
 | 5.3 without `-NoValidate` | #171 | Merged data still has modkit validation errors |
-| 6.2 for the 4.3 plugin PR | Owner: isolated `pd2r-fork` runner | Trusted dispatch on the shared runners is allowed only for PRs confined to `files/data/`, `docs/`, `changelog.d/` ([fork-validation.md](fork-validation.md), step 2); run 6.2-6.3 on the 4.2 data PR |
+| 6.2 for the 4.3 plugin PR | Never (by design, #2587) | Code PRs get no trusted dispatch: after owner approval they are imported ([fork-validation.md](fork-validation.md), owner approval gate); run 6.2-6.3 on the 4.2 data PR |
 | Hard guard against fork PRs reaching the owner's runner | Owner: runner hook S2 | Until each runner's `.env` sets the hook, only the approval setting and the maintainer's read (4.a2) stop it |
 | Public recruitment | Owner | Only after a passing run |
