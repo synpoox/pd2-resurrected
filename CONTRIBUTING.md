@@ -85,10 +85,11 @@ python tools/release_validate.py dist   # packs only: the launcher's validate-re
 ```
 
 **Packs (#2427).** `release.toml` `[packs]` splits the release into content-addressed packs (manifest schema 4,
-toolkit `docs/release.md` "Content-addressed packs"): `core` (tables, strings, plugins, loader config: everything no
+toolkit `docs/release.md` "Content-addressed packs"): `core` (tables, strings, companion plugins, loader config: everything no
 group matches), `layouts` (2.5D DS1s, presets, biome and vis JSON), `pd2-tiles` (PD2 DT1s), `shared-art`
 (`model_lod_desc.bin` and the textures every 2.5D map uses), one `art-<act>-<tileset>` group per D2R tileset,
-`art-pd2assets`, `art-floors` (per-map floors), `art-other` (a tileset not listed yet) and `hd-ui`. A group over 1 GiB
+`art-pd2assets`, `art-floors` (per-map floors), `art-other` (a tileset not listed yet), `hd-ui`, `release-meta` (`d2rloader/metadata.json`, which carries the
+version) and `plugins` (the four DLLs this repo builds, not byte-reproducible). A group over 1 GiB
 unpacked splits into `.1`, `.2`, ... A release uploads only the packs whose files changed; the others stay on the
 release that first published them, so **never delete a published release**. Packs are content-addressed: a pack's URL
 may be on any earlier release, and the launcher fetches only the packs that hold files it is missing or that changed,

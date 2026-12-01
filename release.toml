@@ -63,7 +63,7 @@ upcoming = ["project-09", "project-forever"]
 # A new tileset with no row lands in art-other, never in core. complete_archive: every pack release also ships
 # PD2Resurrected-<version>.7z for the README's manual install (owner choice); the launcher never uses it. Without packs.fallback (prepare_release.py --no-packs) the release is schema 3 again.
 [packs]
-fallback = "core"                  # tables, strings, plugins, loader config, HD character/item/sound files
+fallback = "core"                  # tables, strings, companion plugins, loader config, HD character/item/sound files
 budget = 1073741824                # 1 GiB unpacked per pack
 max_archive_size = 1073741824      # a built pack 7z must stay below this
 complete_archive = true
@@ -113,4 +113,9 @@ groups = [
   {name = "art-floors", paths = ["PD2Resurrected.mpq/data/hd/env/*/pd2r25d/wallsprite/m/*"]},
   {name = "art-other", paths = ["PD2Resurrected.mpq/data/hd/env/texture/pd2r25d/", "PD2Resurrected.mpq/data/hd/env/model/pd2r25d/"]},
   {name = "hd-ui", paths = ["PD2Resurrected.mpq/data/hd/global/ui/"]},
+  # stage.py writes modVersion here, so a version-only release changes only this tiny pack
+  {name = "release-meta", paths = ["d2rloader/metadata.json"]},
+  # the [stage] plugins this repo builds: not byte-reproducible, so a rebuild moves only this pack (companions stay in core)
+  {name = "plugins", paths = ["d2rloader/plugins/aa-settings-host.dll", "d2rloader/plugins/core-events.dll",
+                              "d2rloader/plugins/core-rules.dll", "d2rloader/plugins/core-ui.dll"]},
 ]
