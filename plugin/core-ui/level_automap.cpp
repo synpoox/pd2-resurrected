@@ -17,8 +17,8 @@
 // Level types 36+ (#2370, as #212 did): D2R's automap knows 36 level types and the lookup indexes its 36-entry tables
 // unchecked, so PD2's map types (lvltypes 36-47) answer here from core-ui's custom table
 // data/global/excel/d2rloader/core-ui/automap.txt (PD2's AutoMap.txt rows of those types, numbers only), matched the
-// way the decompiled lookup matches D2R's rows. Cels past D2R's atlas (PD2's own, 1499+) are left out of the table: a
-// higher cel in a character's map memory hangs the next save (#212).
+// way the decompiled lookup matches D2R's rows. PD2's own cels 1499-1575 draw from HD strips Default14/15 (#1601, #2564);
+// the map memory rejects a cel at or past the strips' summed frames, so a cel past them would hang the next save (#212).
 #include "level_automap.h"
 
 #include "level_types_v1.h"
