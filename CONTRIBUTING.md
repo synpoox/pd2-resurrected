@@ -56,9 +56,10 @@ py -3 <toolkit>/release/companions.py install --game DIR
 
 `<toolkit>` is the toolkit checkout. Run `modkit` and the last command with it on `PYTHONPATH`. `companions.py fetch` downloads the pinned companion plugins in `companions/manifest.json` (SHA-256 checked, never committed); `install` is `modkit install` plus the companions, plugin settings (`companions/config/`) and the vanilla tables the loot filter needs. The data is already committed, so no extract or merge runs per build. Only maintainers bump the toolkit pin.
 
-Run the tool tests before you push (no PD2 data needed):
+Run the tool tests before you push (no PD2 data needed). The first line installs their dependencies at the CI pins (`.github/workflows/hosted.yml`):
 
 ```bash
+py -3 -m pip install numpy==2.5.4 Pillow==13.0.0
 py -3 -m unittest discover -s tools/tests
 ```
 

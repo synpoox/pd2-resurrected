@@ -65,7 +65,7 @@ Pass: the doctor alone gets the tester to a pinned toolkit, with no step that ne
 
 | # | Step | Evidence |
 |---|---|---|
-| 3.1 | `py -3 -m unittest discover -s tools/tests`. CONTRIBUTING installs no test dependencies yet (#2582): run it once as written and record the error, then `py -3 -m pip install numpy==2.5.4 Pillow==13.0.0` (the hosted pins in `.github/workflows/hosted.yml`) and rerun | Final `OK` line with counts. Every skip reads `trusted-tier:`, `windows-only:` or `no toolkit:` ([ci-tiers.md](ci-tiers.md)); any other failure or skip is a finding |
+| 3.1 | The CONTRIBUTING tool-test block: `py -3 -m pip install numpy==2.5.4 Pillow==13.0.0`, then `py -3 -m unittest discover -s tools/tests` | Final `OK` line with counts. Every skip reads `trusted-tier:`, `windows-only:` or `no toolkit:` ([ci-tiers.md](ci-tiers.md)); any other failure or skip is a finding |
 | 3.2 | Plugin path: `powershell -ExecutionPolicy Bypass -File plugin\build.ps1` | Build succeeds; the three `core-*.dll` files are produced |
 | 3.3 | Data path (needed for Phase 5; needs D2R for the vanilla cache and the `data` capability's CascLib build): `companions.py fetch`, then `py -3 -m modkit build .` with the toolkit on `PYTHONPATH` (CONTRIBUTING, Setup) | Build completes; `companions.py` reports SHA-256 OK |
 
@@ -167,7 +167,6 @@ Time taken: <h> (setup <h>, checks <h>, install <h>)
 | 4.b hosted checks on fork PRs | #2525 merged | `hosted.yml` runs on pull requests from that merge on |
 | 4.d, 6.2, 6.3 exact-SHA trusted validation | #2525 merged, ruleset S4 | The dispatch path is in code; the `next` ruleset requiring the checks is applied after #2449 ([fork-validation.md](fork-validation.md)) |
 | 6.7 no-publish check | #2448, #2449 | Publish lockdown (`release` environment, `v*` tag ruleset) lands with the cutover ([next-main-cutover.md](next-main-cutover.md)) |
-| 3.1 without a manual `pip install` | #2582 | No CONTRIBUTING step installs numpy/Pillow; `test_pd2_25d_upscale` imports numpy, so discovery errors |
 | 5.3 without `-NoValidate` | #171 | Merged data still has modkit validation errors |
 | 6.2 for the 4.3 plugin PR | Owner: isolated `pd2r-fork` runner | Trusted dispatch on the shared runners is allowed only for PRs confined to `files/data/`, `docs/`, `changelog.d/` ([fork-validation.md](fork-validation.md), step 2); run 6.2-6.3 on the 4.2 data PR |
 | Hard guard against fork PRs reaching the owner's runner | Owner: runner hook S2 | Until each runner's `.env` sets the hook, only the approval setting and the maintainer's read (4.a2) stop it |
