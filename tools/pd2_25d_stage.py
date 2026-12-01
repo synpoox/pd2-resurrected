@@ -473,6 +473,7 @@ def pooled_variants(ss, init):
     the others are never drawn, so a key without them keeps MXL's variants and its output."""
     def wrapped(self, *args, **kwargs):
         init(self, *args, **kwargs)
+        pooled = {}
         for k, src in self.source.items():
             more = [v for p, t in self.by_file.items() if p != src for v in t.get(k, ()) if v.rarity > 0]
             if not more:
@@ -480,8 +481,9 @@ def pooled_variants(ss, init):
             vs = self.variants[k]
             pool = vs + [ss.Variant(k, len(vs) + i, v.rarity, v._pixels, v.roof, v.blocked, v.animated, raw=v._raw)
                          for i, v in enumerate(more)]
-            self.variants[k] = pool
-            self.by_file[src] = {**self.by_file[src], k: pool}   # write_groups reads pixels here; file_tiles' dicts are shared
+            self.variants[k] = pooled.setdefault(src, {})[k] = pool
+        for src, keys in pooled.items():   # write_groups reads pixels here; file_tiles' dicts are shared, so copy
+            self.by_file[src] = {**self.by_file[src], **keys}
     return wrapped
 
 

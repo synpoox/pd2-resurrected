@@ -319,10 +319,10 @@ class TextureLimitTests(unittest.TestCase):
                 self.key, self.n, self.rarity, self._pixels, self._raw = key, n, rarity, pixels, raw
                 self.roof, self.blocked, self.animated = roof, blocked, animated
 
-        a, b, c = (0, 1, 0), (0, 2, 0), (0, 3, 0)
-        files = {"first.dt1": {a: [Variant(a, 0, 0, "ice?")], b: [Variant(b, 0, 4, "b0")]},
+        a, b, c, d = (0, 1, 0), (0, 2, 0), (0, 3, 0), (0, 4, 0)
+        files = {"first.dt1": {a: [Variant(a, 0, 0, "ice?")], b: [Variant(b, 0, 4, "b0")], d: [Variant(d, 0, 0, "d0")]},
                  "later.dt1": {a: [Variant(a, 0, 0, "dead"), Variant(a, 1, 7, "ice")], b: [Variant(b, 0, 0, "x")],
-                               c: [Variant(c, 0, 2, "c")]}}
+                               c: [Variant(c, 0, 2, "c")], d: [Variant(d, 0, 0, "d1")]}}
         shared = files["first.dt1"]
 
         def init(self):  # MXL MapHandle.__init__: the first file with a key wins
@@ -337,6 +337,7 @@ class TextureLimitTests(unittest.TestCase):
         S.pooled_variants(types.SimpleNamespace(Variant=Variant), init)(h)
         self.assertEqual([(v.n, v.rarity, v._pixels) for v in h.variants[a]], [(0, 0, "ice?"), (1, 7, "ice")])
         self.assertIs(h.variants[b], shared[b])            # a later rarity-0 tile is never drawn: the key is untouched
+        self.assertIs(h.variants[d], shared[d])            # rarity 0 in every file: the first tile, as the engine draws
         self.assertIs(h.by_file["first.dt1"][a], h.variants[a])   # write_groups finds the pooled tile by its number
         self.assertEqual(len(shared[a]), 1)                 # file_tiles' shared lists are not changed
         if os.environ.get("PD2R_MXL"):                      # MXL's own pick: the pooled rarity-0 tile is never drawn
