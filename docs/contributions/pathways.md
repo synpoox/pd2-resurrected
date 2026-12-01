@@ -4,7 +4,7 @@ One section per way to help, each with a first task, how to check it, and how yo
 the validation tiers are in [CONTRIBUTING.md](../../CONTRIBUTING.md); this page does not repeat them. Only the native
 plugin pathway needs C++. None of it needs an AI tool.
 
-Where setup is still manual (reproducible setup [#2522](https://github.com/synpoox/pd2-resurrected/issues/2522), configurable
+Where setup is still manual (configurable
 test installs [#2523](https://github.com/synpoox/pd2-resurrected/issues/2523), portable fork CI
 [#2524](https://github.com/synpoox/pd2-resurrected/issues/2524)), this page says what works today and links the issue.
 
@@ -73,7 +73,7 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 
 ### Data-table edits
 
-- **Needs**: git, Python 3.13 and a clone of the public [d2rAI-toolkit](https://github.com/synpoox/d2rAI-toolkit) at the pin ([CONTRIBUTING.md](../../CONTRIBUTING.md#setup); guided setup is [#2522](https://github.com/synpoox/pd2-resurrected/issues/2522)).
+- **Needs**: git, Python 3.13 and a clone of the public [d2rAI-toolkit](https://github.com/synpoox/d2rAI-toolkit) at the pin; the doctor in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup) checks it (`--capability data`).
 - **First task**: correct one value in a table under `files/data/` that [docs/deviations.md](../deviations.md) or an issue says is wrong. Edit the table; never add a patch.
 - **Validate**: `py -3 -m unittest discover -s tools/tests`. For parity work, `py -3 tools/pd2_diff.py --scope P2` needs a PD2 install; say in the PR if you could not run it and a maintainer will. A deliberate difference from PD2 needs a deviations row. JSON keys are case-sensitive.
 - **Credit**: git history and the changelog line.
@@ -81,7 +81,7 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 
 ### Native plugins (C++)
 
-- **Needs**: CMake, Visual Studio, D2R and the data setup (including the toolkit clone above). Read [ADR 0004](../adr/0004-plugins-split-by-multiplayer-scope.md) and the plugin rules in [AGENTS.md](../../AGENTS.md).
+- **Needs**: CMake, Visual Studio and the toolkit clone above (doctor `--capability plugin`); D2R only for the in-game check. Read [ADR 0004](../adr/0004-plugins-split-by-multiplayer-scope.md) and the plugin rules in [AGENTS.md](../../AGENTS.md).
 - **First task**: ask in an issue first. A small start is one new rule, `plugin/core-rules/skill/<rule>.cpp`: one `.cpp` file with its install function and `PD2R_RULE` line; copy a neighbour in the same folder.
 - **Validate**: `plugin\build.ps1` builds clean, the tool tests pass (`py -3 -m unittest discover -s tools/tests`), and a brief in-game check (Hell, level 99). A maintainer can run the check for you; say what you tested. No per-event disk logging.
 - **Credit**: git history and the changelog line.

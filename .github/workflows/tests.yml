@@ -1,6 +1,6 @@
 name: tests
 
-# Tool unit tests and ruff on the owner's self-hosted runner, as the gate: the tools find d2rAI-toolkit (private) through its
+# Tool unit tests and ruff on the owner's self-hosted runner, as the gate: the tools find d2rAI-toolkit (public) through its
 # finder, so the tests run against the commit toolkit.version pins (tools/ci_toolkit.ps1); the committed tables in files/data
 # are read directly (ADR 0007). A fork PR never reaches the runner: its job runs on a hosted runner and fails at once, because
 # a skipped required check counts as passing (the gate does the same, #901).
@@ -27,7 +27,7 @@ jobs:
         if: ${{ env.FORK == 'true' }}
         shell: bash
         run: |
-          echo "::error::unit does not run for PRs from forks: the tests need the owner's runner (the toolkit is private), which only builds this repository's branches. Push the branch to synpoox/pd2-resurrected and open the PR from there."
+          echo "::error::unit does not run for PRs from forks: the tests need the owner's self-hosted runner, which only builds this repository's branches. Push the branch to synpoox/pd2-resurrected and open the PR from there."
           exit 1
       - name: Drop cache junction
         if: ${{ env.FORK != 'true' }}

@@ -13,7 +13,7 @@ Security problems: do not open a public issue; see [SECURITY.md](SECURITY.md).
 | Change data tables (items, skills, monsters, strings) | git, Python 3.13 (`py`), the [d2rAI-toolkit](#setup) | [Data tables](#data-tables) |
 | Contribute art (icons, HD assets) | Same as data tables, plus [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases) only if you upscale PD2 frames | [Art](#art) |
 | Test in game, report bugs | D2R and the released mod ([README](README.md)) | [QA](#qa-and-game-testing) |
-| Change native plugins (C++) | Data-table setup, CMake, Visual Studio, D2R | [Plugins](#native-plugins) |
+| Change native plugins (C++) | git, Python, the [d2rAI-toolkit](#setup), CMake, Visual Studio; D2R only for in-game checks | [Plugins](#native-plugins) |
 
 None of this needs the owner's drives, test slots, CI runners or any AI tool.
 
@@ -26,11 +26,25 @@ None of this needs the owner's drives, test slots, CI runners or any AI tool.
 
 ## Setup
 
-Reproducible setup and a diagnostics command are planned ([#2522](https://github.com/synpoox/pd2-resurrected/issues/2522)). Until then, setup is manual:
-
 1. Fork and clone this repository; branch from `main`.
-2. Check out the d2rAI-toolkit at the commit in `toolkit.version`. The tools find it through `D2R_TOOLKIT`, else the nearest `d2rAI-toolkit` folder up the tree, and warn when its HEAD differs from the pin.
-3. Install D2R (needed for build, install and in-game checks, not for docs).
+2. Clone the public [d2rAI-toolkit](https://github.com/synpoox/d2rAI-toolkit) beside it (or anywhere, and set `D2R_TOOLKIT` to it).
+3. From the mod root, run the toolkit's doctor for the work you will do. `--install` fetches the pin and initialises the submodules that work needs; it never moves your toolkit checkout or touches a game install:
+
+```bash
+py -3 ..\d2rAI-toolkit\tools\doctor.py --capability <docs|data|plugin|game|re> [--install]
+```
+
+When your toolkit checkout is not at `toolkit.version`, the doctor prints the two commands for a detached worktree at the pin and the `D2R_TOOLKIT` setting; run them and rerun it. Its output (`OK`, `MISSING` with the fix, `OPTIONAL`) and the full list are in the toolkit's [docs/doctor.md](https://github.com/synpoox/d2rAI-toolkit/blob/931c80737554126348529f3b3635b18e58a39cc5/docs/doctor.md). In short, every capability needs Python 3.12+ (3.13 recommended), Git and the toolkit at the pin, and:
+
+| Capability | Work | Also needs |
+|---|---|---|
+| `docs` | docs, issues, reviews | nothing |
+| `data` | table builds (`modkit build`) | the toolkit's CascLib submodule and a built CascLib (or `MODKIT_CASCLIB`), and a vanilla data cache (`MODKIT_CACHE`) or a D2R install to fill it |
+| `plugin` | `plugin\build.ps1` | the toolkit's PluginSDK submodule, CMake, Visual Studio (MSVC x64 C++ tools). No game install |
+| `game` | in-game checks | D2R and a testing config (see [QA](#qa-and-game-testing)) |
+| `re` | reverse engineering | Ghidra (`MODKIT_GHIDRA`), an analysed D2R project, CascLib |
+
+The tool tests and plugin builds need no game install and no PD2 data. `plugin\build.ps1` stops at once when the toolkit it finds is off the pin and prints the same worktree commands.
 
 ```bash
 py -3 <toolkit>/release/companions.py fetch
