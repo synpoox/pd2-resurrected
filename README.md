@@ -4,7 +4,7 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 
 [Discord](https://discord.com/invite/KWGqVxmpDR) | [Launcher](https://github.com/synpoox/resurrected-launcher)
 
-**Status: alpha 0.2.8** · Single-player and TCP/IP co-op (beta) playable
+**Status: alpha 0.3.0** · Single-player and TCP/IP co-op (beta) playable
 
 [Install](#install) · [Roadmap](#roadmap) · [Upcoming content](#upcoming-content) · [Changelog](CHANGELOG.md) · [Known differences](docs/deviations.md)
 
@@ -15,6 +15,7 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 - Windows and Diablo II: Resurrected 3.4.0 or 3.3.0 with Reign of the Warlock. One
   release runs on both: D2RLoader runs its own 3.3 engine image with the installed game's data.
 - [D2RLoader](https://d2rloader.net/) 1.3.1-beta.
+- Disk space: the mod takes about 24.5 GB, and a launcher install needs about 26 GB more free during the first install.
 
 Classic and Lord of Destruction characters use the mod's inventory layout with their native class and act rules.
 Choose Reign of the Warlock at character creation for the PD2 gameplay port.
@@ -35,7 +36,7 @@ Choose Reign of the Warlock at character creation for the PD2 gameplay port.
    `default_mod = "PD2Resurrected"` in `<D2R folder>\d2rloader\config\d2rloader.toml`.
 3. Start `D2RLoader.exe`. Characters are saved in `Saved Games\Diablo II Resurrected\mods\PD2Resurrected\`.
 
-To update, delete `mods\PD2Resurrected\PD2Resurrected.mpq\data` first, also delete `mods\PD2Resurrected\d2rloader\plugins\core-maps.dll` if it is there (the old name of `core-events.dll`; both loaded together would hook the game twice), then unpack the new release the same way.
+To update, delete `mods\PD2Resurrected\PD2Resurrected.mpq\data` first, also delete `core-maps.dll` (the old name of `core-events.dll`) and `cartographer.dll` (retired in 0.3.0) from `mods\PD2Resurrected\d2rloader\plugins\` if they are there (either would hook the game twice), then unpack the new release the same way.
 
 </details>
 
