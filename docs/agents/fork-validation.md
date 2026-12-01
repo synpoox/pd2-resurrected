@@ -2,9 +2,8 @@
 
 How a pull request from a fork gets real required checks without its code ever running unreviewed on the owner's
 self-hosted runners ([#2525](https://github.com/synpoox/pd2-resurrected/issues/2525), epic
-[#2520](https://github.com/synpoox/pd2-resurrected/issues/2520)). The code half is live once its PR merges; every
-setting below is an owner proposal, applied in the cutover window ([#2449](https://github.com/synpoox/pd2-resurrected/issues/2449))
-or after it. Tiers and check names: [ci-tiers.md](ci-tiers.md).
+[#2520](https://github.com/synpoox/pd2-resurrected/issues/2520)). The code half is live; of the owner settings below,
+S1-S3 are live and S4 was dropped by the owner. Tiers and check names: [ci-tiers.md](ci-tiers.md).
 
 ## Threat
 
@@ -51,8 +50,9 @@ Residual risk: the check-suite time is when GitHub first saw the SHA in this rep
 another PR keeps its older time, so step 3's `--sha` (the commit the review read) is required, not optional.
 
 Residual risk: agents run `gh` as the owner account, so the label proves the owner *account* acted, not that a human
-did. The rule that agents never touch the label is a procedure, not a technical control. The real fix is a separate
-agent identity (a GitHub App or machine user) that cannot add the label, tracked in [#2592](https://github.com/synpoox/pd2-resurrected/issues/2592).
+did. A separate agent identity (a GitHub App or machine user) that cannot add the label is not planned
+([#2592](https://github.com/synpoox/pd2-resurrected/issues/2592) closed); the control is the AGENTS.md rule that agents
+never add, remove or re-add `owner-approved`.
 
 ## Trusted validation of a fork PR (exact SHA)
 
