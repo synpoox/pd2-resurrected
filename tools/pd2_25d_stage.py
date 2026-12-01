@@ -464,14 +464,36 @@ def drawn_walls(walls):
     return wrapped
 
 
+def pooled_variants(ss, init):
+    """MXL MapHandle.__init__, with each key's tiles pooled across the map's tile files as the engine pools them (#2565).
+    MXL draws a key from the first file that has it. D2Common takes every tile of the key in the room's tile library (all
+    the level type's DT1s, up to 40) and rolls by their summed rarity, so a rarity-0 tile is drawn only when no tile of
+    the key has a rarity: 1.13c FUN_6fdb8b90 (rva 0x68b90; D2CMP 10059 gets the tiles, 10027 their rarity), 1.09d
+    FUN_6fd791e0 (rva 0x391e0; D2CMP 10088, 10081). Only later files' tiles with a rarity join:
+    the others are never drawn, so a key without them keeps MXL's variants and its output."""
+    def wrapped(self, *args, **kwargs):
+        init(self, *args, **kwargs)
+        for k, src in self.source.items():
+            more = [v for p, t in self.by_file.items() if p != src for v in t.get(k, ()) if v.rarity > 0]
+            if not more:
+                continue
+            vs = self.variants[k]
+            pool = vs + [ss.Variant(k, len(vs) + i, v.rarity, v._pixels, v.roof, v.blocked, v.animated, raw=v._raw)
+                         for i, v in enumerate(more)]
+            self.variants[k] = pool
+            self.by_file[src] = {**self.by_file[src], k: pool}   # write_groups reads pixels here; file_tiles' dicts are shared
+    return wrapped
+
+
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, and drawn_walls around its walls (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls and pooled_variants around MapHandle.__init__ (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
     ss.write_floor = split_write_floor(ss, ss.write_floor)
     ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss.MapHandle.walls)
+    ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
     write_index = ss.Models.write_index
 
     def recorded(self, base):   # the add() arguments, so install replays the maps onto one table in map order (#2463)

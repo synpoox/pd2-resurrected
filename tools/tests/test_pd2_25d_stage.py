@@ -311,6 +311,39 @@ class TextureLimitTests(unittest.TestCase):
         walls = S.drawn_walls(lambda self, orients: [(0, 0, 0, full), (1, 0, 0, empty), (2, 0, 1, full)])
         self.assertEqual([w[0] for w in walls(None, "o")], [0, 2])
 
+    def test_a_key_pools_the_later_files_tiles_with_a_rarity(self):
+        import types
+
+        class Variant:  # MXL sprite_scene.Variant's constructor
+            def __init__(self, key, n, rarity, pixels=None, roof=0, blocked=0, animated=False, raw=None):
+                self.key, self.n, self.rarity, self._pixels, self._raw = key, n, rarity, pixels, raw
+                self.roof, self.blocked, self.animated = roof, blocked, animated
+
+        a, b, c = (0, 1, 0), (0, 2, 0), (0, 3, 0)
+        files = {"first.dt1": {a: [Variant(a, 0, 0, "ice?")], b: [Variant(b, 0, 4, "b0")]},
+                 "later.dt1": {a: [Variant(a, 0, 0, "dead"), Variant(a, 1, 7, "ice")], b: [Variant(b, 0, 0, "x")],
+                               c: [Variant(c, 0, 2, "c")]}}
+        shared = files["first.dt1"]
+
+        def init(self):  # MXL MapHandle.__init__: the first file with a key wins
+            self.variants, self.source, self.by_file = {}, {}, {}
+            for p, t in files.items():
+                self.by_file[p] = t
+                for k, vs in t.items():
+                    self.variants.setdefault(k, vs)
+                    self.source.setdefault(k, p)
+
+        h = types.SimpleNamespace()
+        S.pooled_variants(types.SimpleNamespace(Variant=Variant), init)(h)
+        self.assertEqual([(v.n, v.rarity, v._pixels) for v in h.variants[a]], [(0, 0, "ice?"), (1, 7, "ice")])
+        self.assertIs(h.variants[b], shared[b])            # a later rarity-0 tile is never drawn: the key is untouched
+        self.assertIs(h.by_file["first.dt1"][a], h.variants[a])   # write_groups finds the pooled tile by its number
+        self.assertEqual(len(shared[a]), 1)                 # file_tiles' shared lists are not changed
+        if os.environ.get("PD2R_MXL"):                      # MXL's own pick: the pooled rarity-0 tile is never drawn
+            sys.path.insert(0, str(Path(os.environ["PD2R_MXL"]) / "tools"))
+            import sprite_scene as ss
+            self.assertEqual({ss.pick(h.variants[a], x, 0, 0)._pixels for x in range(50)}, {"ice"})
+
     def test_a_split_floor_keeps_every_pixel_and_its_uvs(self):
         import types
         import numpy as np

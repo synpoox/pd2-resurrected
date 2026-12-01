@@ -1,0 +1,1 @@
+- PD2 map levels draw the right floor and wall tiles where several tile files share a tile.
