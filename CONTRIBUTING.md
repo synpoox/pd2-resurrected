@@ -96,3 +96,4 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 ## Maintainers and agents
 
 Release, PD2 import, runners, game slots and AI-lane rules are not needed to contribute: [docs/process/maintainer-release.md](docs/process/maintainer-release.md), [docs/agents/maintainer.md](docs/agents/maintainer.md), [AGENTS.md](AGENTS.md).
+
