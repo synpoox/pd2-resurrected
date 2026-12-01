@@ -43,10 +43,12 @@ the PR supplies only data.
    `hosted / *` and `hosted-portability` checks finish green.
 2. Allowlist: dispatch only if every changed path is under `files/data/`, `docs/` or `changelog.d/`.
    `git fetch origin <dev> pull/<n>/head`, then
-   `git diff --name-only origin/<dev> <sha> | grep -vE '^(files/data|docs|changelog\.d)/'` must print nothing.
+   `git diff --quiet --no-renames origin/<dev> <sha> -- . ':(exclude)files/data/' ':(exclude)docs/' ':(exclude)changelog.d/'`
+   must exit 0 (it works in PowerShell too). Exit 1 means a path outside the allowlist changed and 128 is a git error:
+   both refuse. Also refuse symlinks: `git diff --no-renames --raw origin/<dev> <sha>` must show no `120000` mode entry.
    Any other path (`tools/`, `plugin/`, CMake files, tests, scripts, `.github/`, `toolkit.version`, root files, or
    anything else) means no dispatch on the shared runners: the PR waits for an isolated `pd2r-fork` runner (owner
-   decision below, not built yet), or a maintainer rewrites the change as their own PR. A PR based on an older base
+   decision below, not built yet), or a maintainer rewrites the change in their own PR; the fork's commits are never pushed to this repo. A PR based on an older base
    lists the base's newer files too, so it fails this check until the author rebases (fail closed).
    Residual risk: the base's own parsers (`pd2_diff.py`, `modkit`, the table readers) read the PR's data files, so a
    file crafted to exploit a parser bug would still run on the runner. Read changed data files for anything that is
