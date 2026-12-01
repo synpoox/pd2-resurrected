@@ -46,7 +46,8 @@ $gate = @(py -3 (Join-Path $PSScriptRoot "install_target.py") --game $Game --too
 if ($LASTEXITCODE -ne 0) { throw (($gate -join "`n") + "`nnothing written") }
 $slot = ($gate | Where-Object { $_ -like 'slot=*' }) -replace '^slot=', ''
 $backup = ($gate | Where-Object { $_ -like 'backup=*' }) -replace '^backup=', ''
-Write-Output $(if ($slot) { "test slot $slot of $env:MODKIT_TESTING_CONFIG, locked by $env:MODKIT_RUN" } else { "manual development install (not a test slot)" })
+$config = ($gate | Where-Object { $_ -like 'config=*' }) -replace '^config=', ''
+Write-Output $(if ($slot) { "test slot $slot of $config, locked by $env:MODKIT_RUN" } else { "manual development install (not a test slot)" })
 if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Game, 'OrdinalIgnoreCase') }) {
     throw "the game is running from ${Game}: close it first"
 }
@@ -60,14 +61,17 @@ $dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings
     if (-not (Test-Path $dll) -and -not $DryRun) { throw "$dll missing: run plugin\build.ps1 first" }
     $dll
 }
-# The game-wide folder: our old copies there (core-*, cartographer, the removed Charm Inventory) would load a second
+# The game-wide folder: our old copies there (core-*, aa-settings-host, cartographer, the removed Charm Inventory, and the
+# companions pre-#1180 installs put game-wide; names from this repo's companions/manifest.json) would load a second
 # copy, so they always go; other strays (third-party plugins) would make the test run on an unclean install unless
 # -KeepExtras; a manual development install keeps them (unrelated plugins stay). The removed Charm Inventory and the retired
 # Cartographer (#2367: it would hook the native maps' sites) also go from the mod folder. Move, never delete.
 $keepOthers = $KeepExtras -or -not $slot
 $gamePlugins = Join-Path $Game "d2rloader\plugins"
 $harness = @("test-harness.dll", "d2r-testharness-console.txt")  # the toolkit's test harness stays game-wide
-$isOurs = { param($n) $n -like "core-*.dll" -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
+$companionDlls = @((Get-Content (Join-Path $PSScriptRoot "..\companions\manifest.json") -Raw | ConvertFrom-Json).companions |
+    ForEach-Object { $_.files.PSObject.Properties.Value } | Where-Object { $_ -like "d2rloader/plugins/*.dll" } | ForEach-Object { Split-Path $_ -Leaf })
+$isOurs = { param($n) $n -like "core-*.dll" -or $n -eq "aa-settings-host.dll" -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
 $moved = @(Get-ChildItem $gamePlugins -Force -ErrorAction SilentlyContinue | Where-Object {
     $harness -notcontains $_.Name -and ((& $isOurs $_.Name) -or -not $keepOthers) })
 $moved += @(Get-ChildItem $plugins -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "d2rl-charm-inv.*" -or $_.Name -eq "cartographer.dll" })

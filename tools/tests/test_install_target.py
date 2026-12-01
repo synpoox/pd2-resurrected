@@ -81,6 +81,11 @@ class Gate(Slots):
         with self.assertRaisesRegex(it.Refused, "no testing config names it"):
             self.resolve(other, run="lane")
 
+    def test_config_without_install_dir_is_refused(self):
+        self.config.write_text('[game]\nslots_dir = "x"\n', encoding="utf-8")
+        with self.assertRaisesRegex(it.Refused, "install_dir"):
+            self.resolve(self.tmp, run="lane")
+
     def test_shared_save_folder_config_is_refused(self):  # toolkit #367: one slot's run must not touch another's saves
         self.write_config('slot_name = "same"\nslot1_name = "same"\n')
         with self.assertRaisesRegex(it.Refused, "does not load"):
@@ -119,7 +124,7 @@ class DryRun(Slots):
     def strays(self, game):
         g = game / "d2rloader" / "plugins"
         g.mkdir(parents=True)
-        for n in ("core-rules.dll", "third-party.dll", "test-harness.dll"):
+        for n in ("core-rules.dll", "pyre-lootfilter.dll", "third-party.dll", "test-harness.dll"):
             (g / n).write_bytes(b"x")
         return sorted(p.name for p in g.iterdir())
 
@@ -130,6 +135,7 @@ class DryRun(Slots):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("manual development install", r.stdout)
         self.assertIn("core-rules.dll ->", r.stdout.split("would move", 1)[1])
+        self.assertIn("pyre-lootfilter.dll ->", r.stdout)  # a pre-#1180 game-wide companion would load twice
         self.assertNotIn("third-party.dll ->", r.stdout)
         self.assertIn("dry run: nothing written", r.stdout)
         self.assertEqual(sorted(p.name for p in (dev / "d2rloader" / "plugins").iterdir()), before)

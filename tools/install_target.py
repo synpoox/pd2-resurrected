@@ -55,9 +55,9 @@ def resolve(game: str, toolkit: str, backup_dir: str = "", config: str | None = 
     if cfg:
         try:
             source = cfg.install_dir
-        except tc.ConfigError:
-            source = ""
-        if source and (_within(game, source) or _within(source, game)):
+        except tc.ConfigError as e:  # without it the source game cannot be told apart from a manual install
+            raise Refused(f"the testing config {path}: {e}") from None
+        if _within(game, source) or _within(source, game):
             raise Refused(f"{game} is the source game (install_dir of {path}): it is never written")
         slot = cfg.slot_of_dir(game)
         for n in range(2, cfg.slot_count + 1):  # a slot named through a junction, or its junction's target
@@ -96,7 +96,9 @@ def main(argv: list[str] | None = None) -> int:
     except Refused as e:
         print(f"refused: {e}")
         return 2
+    import testing_config as tc  # on sys.path since resolve()
     print(f"slot={slot or ''}")
+    print(f"config={tc.find_config_path(a.config) or ''}")
     print(f"backup={backup}")
     return 0
 
