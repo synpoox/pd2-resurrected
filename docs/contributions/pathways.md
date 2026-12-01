@@ -59,7 +59,7 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 ### Translations
 
 - **Needs**: a text editor. Strings live in `files/data/local/lng/strings/*.json`, one entry per key with a column per language (`deDE`, `frFR`, ...).
-- **First task**: fill empty or still-English cells in one language's column of one file, such as `ui.json`, for keys this mod added. Edit only your language's column, for an empty or still-English cell; never change `id`, `Key` or `enUS`. Keep colour codes, line breaks and `%d`/`%s` placeholders as in `enUS` ([strings-inventory.md](../pd2/strings-inventory.md) lists the markup).
+- **First task**: fill empty or still-English cells in one language's column of one file, such as `ui.json`, for keys this mod added. Edit only your language's column; never change `id`, `Key` or `enUS`. Keep colour codes, line breaks and `%d`/`%s` placeholders as in `enUS` ([strings-inventory.md](../pd2/strings-inventory.md) lists the markup).
 - **Validate**: the file is still valid JSON in the same layout; running `py -3 -m unittest discover -s tools/tests` is optional (a maintainer runs it if you can't). In game, set the language and open the screen if you can.
 - **Credit**: git history; ask for a line in the release notes if you translated a whole language.
 - **Open**: which locales are accepted, and how translators are listed, are the owner's call. Do not copy PD2's text.
@@ -82,6 +82,6 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 ### Native plugins (C++)
 
 - **Needs**: CMake, Visual Studio, D2R and the data setup (including the toolkit clone above). Read [ADR 0004](../adr/0004-plugins-split-by-multiplayer-scope.md) and the plugin rules in [AGENTS.md](../../AGENTS.md).
-- **First task**: ask in an issue first. A small start is one new rule in `plugin/core-rules/`: one `.cpp` file with its install function and `PD2R_RULE` line; copy a neighbour in the same folder.
+- **First task**: ask in an issue first. A small start is one new rule, `plugin/core-rules/skill/<rule>.cpp`: one `.cpp` file with its install function and `PD2R_RULE` line; copy a neighbour in the same folder.
 - **Validate**: `plugin\build.ps1` builds clean, the tool tests pass (`py -3 -m unittest discover -s tools/tests`), and a brief in-game check (Hell, level 99). A maintainer can run the check for you; say what you tested. No per-event disk logging.
 - **Credit**: git history and the changelog line.
