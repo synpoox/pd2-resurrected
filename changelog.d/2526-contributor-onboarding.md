@@ -1,1 +1,1 @@
-- CONTRIBUTING.md is now one entry point by contribution type, and maintainer rules moved to docs/agents.
+- CONTRIBUTING.md is now a single entry point for contributors.

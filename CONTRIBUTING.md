@@ -30,9 +30,9 @@ Reproducible setup and a diagnostics command are planned ([#2522](https://github
 3. Install D2R (needed for build, install and in-game checks, not for docs).
 
 ```bash
-python <toolkit>/release/companions.py fetch
-python -m modkit build .
-python <toolkit>/release/companions.py install --game DIR
+py -3 <toolkit>/release/companions.py fetch
+py -3 -m modkit build .
+py -3 <toolkit>/release/companions.py install --game DIR
 ```
 
 `<toolkit>` is the toolkit checkout. Run `modkit` and the last command with it on `PYTHONPATH`. `companions.py fetch` downloads the pinned companion plugins in `companions/manifest.json` (SHA-256 checked, never committed); `install` is `modkit install` plus the companions, plugin settings (`companions/config/`) and the vanilla tables the loot filter needs. The data is already committed, so no extract or merge runs per build. Only maintainers bump the toolkit pin.
@@ -40,7 +40,7 @@ python <toolkit>/release/companions.py install --game DIR
 Run the tool tests before you push (no PD2 data needed):
 
 ```bash
-python -m unittest discover -s tools/tests
+py -3 -m unittest discover -s tools/tests
 ```
 
 ## Docs
@@ -52,7 +52,7 @@ Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`,
 Edit the table or JSON in `files/data/`; never add a JSON patch. D2R JSON keys are case-sensitive (see [AGENTS.md](AGENTS.md), "Mod data"). Anything that deliberately differs from PD2 gets a row in [docs/deviations.md](docs/deviations.md), which is the table-diff gate's input. Check your change with the tool tests and, for a work item's scope, paste the output into the PR:
 
 ```bash
-python tools/pd2_diff.py --scope P2
+py -3 tools/pd2_diff.py --scope P2
 ```
 
 The gate needs a PD2 install (`pd2-baseline.json`), which most contributors do not have: say so in the PR and a maintainer runs it.
@@ -63,30 +63,25 @@ Put HD assets where the existing ones live (`art/`, `merge/art/`, `files/`); ask
 
 ## QA and game testing
 
-Report bugs with the issue form and the steps to reproduce. Manual regression checks: [docs/testing/TESTING.md](docs/testing/TESTING.md). Console commands: [docs/console-commands.md](docs/console-commands.md). Use your own D2R install and a copy of your saves; configurable test installs are tracked in [#2523](https://github.com/synpoox/pd2-resurrected/issues/2523).
+Open an issue with the steps to reproduce. Manual regression checks: [docs/testing/TESTING.md](docs/testing/TESTING.md). Console commands: [docs/console-commands.md](docs/console-commands.md). Use your own D2R install and a copy of your saves; configurable test installs are tracked in [#2523](https://github.com/synpoox/pd2-resurrected/issues/2523).
 
 ## Native plugins
 
-`plugin/` builds the D2RLoader plugins (ADR 0004); `core-rules` holds PD2's engine rules, `core-events` PD2's native maps, map events and uber fights, `core-ui` the item pictures, quantity and stack-split screens. Shared code (log, guards, the `d2r::api` binding and engine addresses other projects use) comes from d2rAI-toolkit's `shared/plugin-common`, found by the toolkit finder (`D2R_TOOLKIT` or `-DD2R_TOOLKIT=<checkout>`, else a walk up), together with the PluginSDK in its `third_party/PluginSDK` (this repo has no PluginSDK copy of its own); the addresses only PD2 uses live in `plugin/common/pd2_engine.h`.
+Plugin layout is above. Shared code (log, guards, the `d2r::api` binding and engine addresses other projects use) comes from d2rAI-toolkit's `shared/plugin-common`, found by the toolkit finder (`D2R_TOOLKIT` or `-DD2R_TOOLKIT=<checkout>`, else a walk up), together with the PluginSDK in its `third_party/PluginSDK` (this repo has no PluginSDK copy of its own); the addresses only PD2 uses live in `plugin/common/pd2_engine.h`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File plugin\build.ps1
 powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <D2R folder> [-Data <modkit project>]
 ```
 
-Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin code". Game checks for d2rAI-toolkit's `game_checks.py` are in `tests/game/`.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File pluginuild.ps1
-powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <D2R folder> [-Data <modkit project>]
-```
+Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin code". Game checks for d2rAI-toolkit's `game_checks.py` are in `tests/game/` (setup and run in `core_rules_checks.py`).
 
 ## Pull requests
 
 - Branch from `main`. A next/main branch split is planned ([#2444](https://github.com/synpoox/pd2-resurrected/issues/2444)) and is not live.
 - The PR body opens with `Closes #<n>` (or `Part of #<n>`); open an issue first if there is none.
 - Add `changelog.d/<issue>-<slug>.md`, one plain sentence, for anything a player would notice. Never edit `CHANGELOG.md`.
-- Validation has two tiers. Anyone can run the tool tests locally. The `table-diff` gate and `unit` checks run on a self-hosted runner, which pull requests from forks cannot use; a maintainer runs them for your PR. Portable fork CI is tracked in [#2524](https://github.com/synpoox/pd2-resurrected/issues/2524).
+- Validation has two tiers. Anyone can run the tool tests locally. The `table-diff` gate and `unit` checks run on a self-hosted runner, which pull requests from forks cannot use: they show `table-diff` and `unit` red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)), and a maintainer re-runs them from a branch in this repository. Portable fork CI is tracked in [#2524](https://github.com/synpoox/pd2-resurrected/issues/2524).
 - Data-only changes (tables and JSON in `files/data/`) merge on review plus the gate; no game check. Any other code change gets a brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you; say in the PR what you tested.
 
 ## Maintainers and agents

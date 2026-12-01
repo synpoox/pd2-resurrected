@@ -2,7 +2,7 @@ name: release
 # The full build and the release 7z (issue #109). Runs only on the owner's self-hosted runner: it needs a D2R install,
 # which never goes to GitHub (ADR 0007). Run it by hand (Actions > release > Run
 # workflow). A green build publishes a GitHub release v<mod.json version>, marked Latest so the repo page shows it, with
-# the 7z, release-manifest.json and SHA256SUMS (the toolkit's github_release.py --assets), which then merges it into the shared launcher feed, and keeps them as a workflow artifact too. The publish step needs the LAUNCHER_FEED_TOKEN secret. Runner setup: CONTRIBUTING.md.
+# the 7z, release-manifest.json and SHA256SUMS (the toolkit's github_release.py --assets), which then merges it into the shared launcher feed, and keeps them as a workflow artifact too. The publish step needs the LAUNCHER_FEED_TOKEN secret. Runner setup: docs/process/maintainer-release.md.
 # With packs (release.toml [packs], schema 4, #2427) the release carries only the content-addressed packs that changed
 # (pack-<content_id>.7z) and reuses the others by URL from the earlier releases that published them: never delete one.
 # Two jobs, as the toolkit's template: "build" has a read-only token; only "publish" (needs build) may write.
@@ -75,7 +75,7 @@ jobs:
           EXTRA_GAME_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
           PACKS: ${{ inputs.packs }}
           GH_TOKEN: ${{ github.token }}  # read-only: packs check earlier releases' assets through the release API
-          # packs on only: the launcher's validate-release.exe (CONTRIBUTING.md, Release)
+          # packs on only: the launcher's validate-release.exe (docs/process/maintainer-release.md, Release)
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
           if (-not $env:EXTRA_GAME_EXE -or -not (Test-Path $env:EXTRA_GAME_EXE)) { throw "set the D2R_GAME_EXTRA_EXE variable to another build's D2R.exe (#1796)" }
@@ -86,7 +86,7 @@ jobs:
             py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE"
             if ($LASTEXITCODE) { throw "stage.py failed" }
           } else {
-            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.0 or later, at the path CONTRIBUTING.md (Release) names; or run with packs off" }
+            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.0 or later, at the path docs/process/maintainer-release.md (Release) names; or run with packs off" }
             py -3 tools/prepare_release.py; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
             py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or packs before the launcher that reads them)" }
             # the last published manifest: its packs (and those it reused) are reused, not uploaded again; schema 3 has none
@@ -154,7 +154,7 @@ jobs:
           # before the artifact upload. Packs off: as before #2427, no launcher validator on the runner.
           # The release is made from this commit, as before.
           if ($env:PACKS -eq 'true') {
-            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (CONTRIBUTING.md, Release)" }
+            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (docs/process/maintainer-release.md, Release)" }
             py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA
           } else {
             py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA --skip-launcher-validation

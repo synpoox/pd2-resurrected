@@ -26,7 +26,7 @@ Rules that need the owner's machine, game slots, runners or AI orchestration. Mo
 
 ## Game checks
 
-Pre-approved: run them without asking. Only when a check is due (see Merge gate), run the toolkit `d2r-in-game-testing`
+Pre-approved: run them without asking. Only when a check is due (see AGENTS.md Merge gate), run the toolkit `d2r-in-game-testing`
 skill plus `docs/agents/game-check.md` (this repo's differences). Grep `docs/console-commands.md` and toolkit
 `knowledge/cheat-commands.md` for the command you need; don't read them whole.
 Toolkit `knowledge/cheat-commands-all.md` holds commands the slim list lacks: never read it whole,

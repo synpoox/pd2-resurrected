@@ -1,6 +1,10 @@
 # Maintainer build, import and release
 
-Moved out of `CONTRIBUTING.md` (#2526): these steps need the owner's PD2 install, self-hosted runner, tokens or launcher feed. Contributors do not need them; see [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Moved out of `CONTRIBUTING.md` (#2526; the pin note is condensed): these steps need the owner's PD2 install, self-hosted runner, tokens or launcher feed. Contributors do not need them; see [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+## Toolkit pin
+
+Bump the pin on purpose, in a commit named `chore: pin d2rAI-toolkit to <sha>`. `D2R_TOOLKIT_STRICT=1` makes a toolkit HEAD that differs from the pin an error (otherwise a warning).
 
 ## Importing a new PD2 version
 
