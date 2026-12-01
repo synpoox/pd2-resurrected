@@ -19,9 +19,8 @@ Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_p
 
 ## Merge gate
 
-- Docs-only PRs (`.md`, docs, `changelog.d/`, but not `docs/deviations.md`) need no CI, but `table-diff` never runs on them,
-  so only the owner can merge them (admin). Don't delete their branch first. Owner-side steps: [docs/agents/maintainer.md](docs/agents/maintainer.md).
-- Every other PR: CI `table-diff` and `unit` green on the final head, and MERGEABLE.
+- Every PR: CI `table-diff` and `unit` green on the final head, and MERGEABLE. On a docs-only PR (`.md`, docs, `changelog.d/`,
+  but not `docs/deviations.md`) `table-diff` passes in seconds. Owner-side steps: [docs/agents/maintainer.md](docs/agents/maintainer.md).
   Runners offline: run `tools/pd2_diff.py` locally and paste the report for the final commit.
 - Order: push, open the PR, then review (Opus) and game check in parallel, then fixes, then squash-merge.
 - Data-only edits (tables/JSON in `files/data/`) merge on review + CI. No game check, even if a reviewer asks.

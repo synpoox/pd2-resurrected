@@ -68,7 +68,7 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 
 - **Needs**: a text editor and git.
 - **First task**: fix a wrong, missing or dead link in a page under `docs/`, or add a missing entry to [GLOSSARY.md](../../GLOSSARY.md).
-- **Validate**: every relative link resolves; no personal paths in the text. Docs-only PRs skip `table-diff` but `unit` still runs and shows red on a fork PR by design (below); a maintainer merges them.
+- **Validate**: every relative link resolves; no personal paths in the text. Docs-only PRs get a fast `table-diff` pass, but on a fork PR `table-diff` and `unit` show red by design (below); a maintainer merges them.
 - **Credit**: git history. Docs-only changes need no changelog fragment.
 
 ### Data-table edits

@@ -48,7 +48,7 @@ py -3 -m unittest discover -s tools/tests
 
 ## Docs
 
-Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`, but not `docs/deviations.md`) skip `table-diff`, but `unit` still runs on every PR and shows red on a fork PR by design; a maintainer merges them.
+Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`, but not `docs/deviations.md`) get a fast `table-diff` pass, but on a fork PR `table-diff` and `unit` show red by design; a maintainer merges them.
 
 ## Data tables
 

@@ -4,7 +4,8 @@ name: gate
 # and D2R's tables, which never go to GitHub (ADR 0007; the mod's tables are the committed files/data), so it runs on the owner's self-hosted runner, as the release does; docs/process/maintainer-release.md (Release) has
 # the runner setup. PRs from forks never reach the runner (it only builds this repository's own branches): their
 # table-diff job runs on a hosted runner and fails at once (#901), because a skipped check counts as passing.
-# Docs-only changes start no run (paths:), except the gate inputs docs/deviations.md.
+# Docs-only pushes to main start no run (paths:), except the gate inputs docs/deviations.md. Every PR runs the job, so the
+# required check always reports; a docs-only PR passes at its first step (#2551, tools/gate_docs_only.py).
 # Only a real gate run may carry a check named table-diff (#897): main's ruleset requires it and GitHub counts a skipped
 # check as passing, so no event may start a run of this workflow whose job is skipped. Close events go to
 # gate-control.yml, which cancels the PR's gate run (#847) from a job with another name.
@@ -14,7 +15,6 @@ on:
     paths: ['**', '!**/*.md', '!docs/**', '!changelog.d/**', 'docs/deviations.md']
   pull_request:
     types: [opened, synchronize, reopened]
-    paths: ['**', '!**/*.md', '!docs/**', '!changelog.d/**', 'docs/deviations.md']
 
 # One gate per PR: a push cancels the run on the old head (#801). push: one group for main, so a newer main commit cancels
 # the older one's run (#903).
@@ -45,10 +45,30 @@ jobs:
         run: if (Test-Path pd2-data) { cmd /c rmdir pd2-data }
         continue-on-error: true
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the PR merge commit and its base parent, for the docs-only check
+      - name: Docs-only check
+        # #2551: HEAD is the PR merge commit; its diff to the base parent is the PR's change. Anything unexpected (no
+        # merge commit, head moved, git error, empty diff) leaves docs_only unset, so the full gate runs.
+        id: docs
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          $parent = git rev-parse HEAD^2
+          if ($LASTEXITCODE -or $parent -ne $env:HEAD_SHA) { Write-Host "no PR merge commit for $env:HEAD_SHA: full gate"; exit 0 }
+          $files = git diff --name-only HEAD^1 HEAD
+          if ($LASTEXITCODE) { Write-Host "git diff failed: full gate"; exit 0 }
+          $result = $files | py -3 tools/gate_docs_only.py
+          if ($LASTEXITCODE) { Write-Host "classifier failed: full gate"; exit 0 }
+          Write-Host "docs-only: $result"
+          "docs_only=$result" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Pin the toolkit
+        if: ${{ steps.docs.outputs.docs_only != 'true' }}
         # the commit toolkit.version names, in its own worktree (tools/ci_toolkit.ps1): the runner's shared checkout is never moved
         run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
       - name: PD2 baseline
+        if: ${{ steps.docs.outputs.docs_only != 'true' }}
         run: |
           # one folder per baseline: extract() rmtrees a stale out (#1237)
           $root = "C:\pd2r-cache\pd2-extract"
@@ -61,4 +81,5 @@ jobs:
           py -3 tools/pd2_extract.py --out $cache; if ($LASTEXITCODE) { throw "pd2_extract failed" }
           py -3 -m modkit fetch --prefix data/global/animdata.d2 --prefix data/hd/model_lod_desc.bin; if ($LASTEXITCODE) { throw "modkit fetch failed" }
       - name: Table-diff gate
+        if: ${{ steps.docs.outputs.docs_only != 'true' }}
         run: py -3 tools/pd2_diff.py --scope alpha
