@@ -35,25 +35,28 @@ What a dispatch does: it runs every executable file in the PR at `<sha>` (`tools
 the `modkit` calls, everything under `tools/tests`, the plugin build and its ctest checks) as the runner service account
 on the owner's persistent machine. Code there can read the runner's credentials, impersonate the runner to pick up later
 `release.yml` jobs that hold `LAUNCHER_FEED_TOKEN`, poison the shared caches or the toolkit checkout, or leave processes
-running. The job's token permissions do not limit any of that. A dispatch is therefore as dangerous as running the PR
-on the owner's PC by hand, and only a full read makes it acceptable.
+running. The job's token permissions do not limit any of that. So the shared `pd2r` runners take a trusted dispatch
+only for a PR that changes no executable file at all: then every script that runs is the base branch's own bytes, and
+the PR supplies only data.
 
-1. Read, at head SHA `<sha>` (`gh pr view <n> --json headRefOid`), every changed file that anything executes: Python,
-   PowerShell, C++ and CMake, test files, and anything they import or load. If you cannot read it all, or do not
-   understand it all, do not dispatch: the PR waits or is closed. Approve the hosted run (layer 3) and let the
+1. Read the PR at head SHA `<sha>` (`gh pr view <n> --json headRefOid`). Approve the hosted run (layer 3) and let the
    `hosted / *` and `hosted-portability` checks finish green.
-2. Refuse unless the CI infrastructure at `<sha>` is byte-identical to the base branch `<dev>`:
-   `git fetch origin <dev> pull/<n>/head` then
-   `git diff --quiet origin/<dev> <sha> -- .github tools/ci_* toolkit.version` (exit 0, or stop). That covers both
-   workflow files and everything they run before the tests start (`tools/ci_toolkit.ps1`, the toolkit commit it pins).
-   A PR that changes any of them, or is based on an older base where they differ, is not dispatched: the author
-   rebases, or a maintainer lands the infrastructure change as their own PR first.
+2. Allowlist: dispatch only if every changed path is under `files/data/`, `docs/` or `changelog.d/`.
+   `git fetch origin <dev> pull/<n>/head`, then
+   `git diff --name-only origin/<dev> <sha> | grep -vE '^(files/data|docs|changelog\.d)/'` must print nothing.
+   Any other path (`tools/`, `plugin/`, CMake files, tests, scripts, `.github/`, `toolkit.version`, root files, or
+   anything else) means no dispatch on the shared runners: the PR waits for an isolated `pd2r-fork` runner (owner
+   decision below, not built yet), or a maintainer rewrites the change as their own PR. A PR based on an older base
+   lists the base's newer files too, so it fails this check until the author rebases (fail closed).
+   Residual risk: the base's own parsers (`pd2_diff.py`, `modkit`, the table readers) read the PR's data files, so a
+   file crafted to exploit a parser bug would still run on the runner. Read changed data files for anything that is
+   not plain table or JSON content (huge sizes, odd encodings, binary blobs) before dispatching.
 3. Put exactly that commit on a trusted branch: `git push origin +<sha>:refs/heads/trusted/pr-<n>`.
 4. Dispatch both trusted checks on it: `gh workflow run gate.yml --ref trusted/pr-<n>` and
    `gh workflow run tests.yml --ref trusted/pr-<n>`. They run on the self-hosted runner (layer 2 allows a dispatch),
    at `<sha>`, so their `table-diff` and `unit` check runs land on the PR head and supersede the refused ones.
    Both jobs hold only `contents: read` and read no secrets (`test_fork_validation` checks it). That limits only the
-   GitHub token; it does not make the PR's code safe on the runner (see above): step 1 is the safeguard.
+   GitHub token; it does not make a PR's code safe on the runner (see above): step 2's allowlist is the safeguard.
 5. Before merging, prove the green checks are the trusted ones. List every `table-diff` and `unit` check run on the commit:
    `gh api "repos/synpoox/pd2-resurrected/commits/<sha>/check-runs?per_page=100" --jq '.check_runs[] | select(.name == "table-diff" or .name == "unit") | [.name, .conclusion, .started_at, .details_url] | @tsv'`
    and the runs: `gh run list --commit <sha> --json databaseId,workflowName,event,headBranch,conclusion,createdAt`.
@@ -67,8 +70,7 @@ Why not dispatch the base branch's workflow with the SHA as an input: a dispatch
 dispatched ref's head commit, not to the PR head, so they could never satisfy the PR's required checks. Reporting them
 onto the PR head would need a `statuses: write` or `checks: write` token, more permission on the trusted run, and the
 result would carry the same name and app id a faked check can. Step 2 makes the workflow definitions and pre-test
-scripts at `<sha>` the base's own bytes. Neither approach changes what the tests execute: the PR's own tools, tests and
-plugin code still run on the runner, so step 1's full read is required either way.
+scripts at `<sha>` the base's own bytes, and the same holds for every other executable file, so only reviewed data differs.
 
 A new push makes a new head SHA. Its only `table-diff` and `unit` runs are the fork's refused ones, so the PR is
 blocked again until steps 1-6 run for the new SHA. Closing and reopening at the same SHA adds a newer refused run,
@@ -77,8 +79,8 @@ steps 6.2-6.3 ([contributor-qualification.md](contributor-qualification.md)) pro
 
 Owner decisions that would shrink this risk:
 
-- A separate, isolated runner for trusted fork runs (a VM, or a separate low-privilege account, ideally ephemeral and
-  rebuilt after each run) with its own label, so a dispatched fork commit never shares a machine, account or cache with
+- A separate, isolated `pd2r-fork` runner for trusted runs of fork PRs that change code (a VM, or a separate
+  low-privilege account, ideally ephemeral and rebuilt after each run) with its own label, so a dispatched fork commit never shares a machine, account or cache with
   the owner's runners.
 - A release-only runner label (for `release.yml`) kept off every CI runner, so a compromised CI runner cannot pick up a
   job that holds `LAUNCHER_FEED_TOKEN`.
