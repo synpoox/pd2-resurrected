@@ -127,7 +127,7 @@ First check the [deviation list](docs/deviations.md): what is on it is known and
 
 ## Contributing
 
-Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md), or pick a [good first issue](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [help wanted](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) task.
 
 ## License
 

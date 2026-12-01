@@ -84,6 +84,12 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 - Validation has two tiers. Anyone can run the tool tests locally. The `table-diff` gate and `unit` checks run on a self-hosted runner, which pull requests from forks cannot use: they show `table-diff` and `unit` red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)), and a maintainer re-runs them from a branch in this repository. Portable fork CI is tracked in [#2524](https://github.com/synpoox/pd2-resurrected/issues/2524).
 - Data-only changes (tables and JSON in `files/data/`) merge on review plus the gate; no game check. Any other code change gets a brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you; say in the PR what you tested.
 
+## Finding a task and getting credit
+
+- Pick an issue labelled [`good first issue`](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22); `area:*` labels show the kind of work.
+- Claim it by commenting; a maintainer assigns you. Agents skip assigned and labelled issues. Details: [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
+- Credit: a squash merge keeps you as the commit author, so you appear in the repository history and contributor list. For a player-visible change, add a `changelog.d/<issue>-<slug>.md` fragment; the maintainer adds a "Thanks to @you" line to the release notes. The fragment format has no author field, so nothing is automated.
+
 ## Maintainers and agents
 
 Release, PD2 import, runners, game slots and AI-lane rules are not needed to contribute: [docs/process/maintainer-release.md](docs/process/maintainer-release.md), [docs/agents/maintainer.md](docs/agents/maintainer.md), [AGENTS.md](AGENTS.md).

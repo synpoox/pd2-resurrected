@@ -14,6 +14,7 @@ Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_p
 - `docs/roadmap.md`'s Issue column links the issue and is never rewritten after a merge (no PR links).
 - File side findings as issues (state + bug/enhancement labels, real sub-issue/blocked_by links). Restate owner reports neutrally.
 - Controller PRs update `docs/controller.md`; binds mirror PD2 or D2R native binds, never invented.
+- Claims: skip any issue assigned to a human or labelled `good first issue`/`help wanted` unless the owner hands it out. See `docs/agents/triage-labels.md`.
 - Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
 
 ## Merge gate
