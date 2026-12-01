@@ -1,0 +1,1 @@
+- Warp corridor walls such as Kanemith Dungeon's ice cliff now draw in the HD view instead of black.
