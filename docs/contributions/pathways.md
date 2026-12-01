@@ -12,7 +12,7 @@ test installs [#2523](https://github.com/synpoox/pd2-resurrected/issues/2523), p
 
 - A merged PR is squash-merged under your name: git history is the credit record.
 - A player-visible change adds a `changelog.d/<issue>-<slug>.md` line; release notes carry no issue numbers.
-- Art you made gets an attribution table in a page under [`docs/contributions/`](../contributions/ascendant-assets.md) (the model to copy).
+- Art you made gets an attribution table in a page under `docs/contributions/`; copy only the attribution table format of [ascendant-assets.md](ascendant-assets.md). Its Blizzard-derived assets were an owner-approved exception, not a precedent.
 - Third-party work you rely on keeps its own credit: [NOTICE.md](../../NOTICE.md).
 - Say in the PR if you want a different name or none.
 
@@ -52,15 +52,15 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 ### Original art
 
 - **Needs**: your own work and its source files; the data-table setup only to test it in game.
-- **First task**: an icon or HUD portrait made from scratch, laid out like the existing sprites (see [ascendant-assets.md](../contributions/ascendant-assets.md) for paths and sizes). Discuss in an issue before starting a large set.
-- **Validate**: tool tests pass; install and look at it in game yourself. State in the PR that you made it and license it MIT.
-- **Credit**: an attribution table in `docs/contributions/<name>.md`, as in the example. No Blizzard or PD2 art; upscaling is a maintainer-side pipeline.
+- **First task**: an icon or HUD portrait made from scratch, laid out like the existing sprites (see [ascendant-assets.md](ascendant-assets.md) for the table format and file layout only). Discuss in an issue before starting a large set.
+- **Validate**: running the tool tests is optional (a maintainer runs them if you can't); install and look at it in game yourself. State in the PR that you made it and license it MIT.
+- **Credit**: an attribution table in `docs/contributions/<name>.md`, as in that example. No Blizzard or PD2 art; for upscaled PD2 frames see Art in [CONTRIBUTING.md](../../CONTRIBUTING.md#art).
 
 ### Translations
 
 - **Needs**: a text editor. Strings live in `files/data/local/lng/strings/*.json`, one entry per key with a column per language (`deDE`, `frFR`, ...).
-- **First task**: fill an empty locale column for one file, such as `ui.json`, for keys this mod added. Edit only your language's column; never change `id`, `Key` or `enUS`. Keep colour codes, line breaks and `%d`/`%s` placeholders as in `enUS` ([strings-inventory.md](../pd2/strings-inventory.md) lists the markup).
-- **Validate**: the file is still valid JSON in the same layout; run `python -m unittest discover -s tools/tests`. In game, set the language and open the screen if you can.
+- **First task**: fill empty or still-English cells in one language's column of one file, such as `ui.json`, for keys this mod added. Edit only your language's column, for an empty or still-English cell; never change `id`, `Key` or `enUS`. Keep colour codes, line breaks and `%d`/`%s` placeholders as in `enUS` ([strings-inventory.md](../pd2/strings-inventory.md) lists the markup).
+- **Validate**: the file is still valid JSON in the same layout; running `py -3 -m unittest discover -s tools/tests` is optional (a maintainer runs it if you can't). In game, set the language and open the screen if you can.
 - **Credit**: git history; ask for a line in the release notes if you translated a whole language.
 - **Open**: which locales are accepted, and how translators are listed, are the owner's call. Do not copy PD2's text.
 
@@ -68,20 +68,20 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 
 - **Needs**: a text editor and git.
 - **First task**: fix a wrong, missing or dead link in a page under `docs/`, or add a missing entry to [GLOSSARY.md](../../GLOSSARY.md).
-- **Validate**: every relative link resolves; no personal paths in the text. Docs-only PRs start no CI run; a maintainer merges them.
+- **Validate**: every relative link resolves; no personal paths in the text. Docs-only PRs skip `table-diff` but `unit` still runs and shows red on a fork PR by design (below); a maintainer merges them.
 - **Credit**: git history. Docs-only changes need no changelog fragment.
 
 ### Data-table edits
 
-- **Needs**: git, Python and the toolkit pin from [CONTRIBUTING.md](../../CONTRIBUTING.md#setup).
+- **Needs**: git, Python 3.13 and a clone of the public [d2rAI-toolkit](https://github.com/synpoox/d2rAI-toolkit) at the pin ([CONTRIBUTING.md](../../CONTRIBUTING.md#setup); guided setup is [#2522](https://github.com/synpoox/pd2-resurrected/issues/2522)).
 - **First task**: correct one value in a table under `files/data/` that [docs/deviations.md](../deviations.md) or an issue says is wrong. Edit the table; never add a patch.
-- **Validate**: `python -m unittest discover -s tools/tests`. For parity work, `python tools/pd2_diff.py --scope P2` needs a PD2 install; say in the PR if you could not run it and a maintainer will. A deliberate difference from PD2 needs a deviations row. JSON keys are case-sensitive.
+- **Validate**: `py -3 -m unittest discover -s tools/tests`. For parity work, `py -3 tools/pd2_diff.py --scope P2` needs a PD2 install; say in the PR if you could not run it and a maintainer will. A deliberate difference from PD2 needs a deviations row. JSON keys are case-sensitive.
 - **Credit**: git history and the changelog line.
-- **Today**: fork PRs cannot use the self-hosted gate; portable fork CI is [#2524](https://github.com/synpoox/pd2-resurrected/issues/2524).
+- **Today**: on a fork PR both `table-diff` and `unit` show red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)); it is not your fault. A maintainer runs `unit` and `pd2_diff` for you. Portable fork CI is [#2524](https://github.com/synpoox/pd2-resurrected/issues/2524).
 
 ### Native plugins (C++)
 
-- **Needs**: CMake, Visual Studio, D2R and the data setup. Read [ADR 0004](../adr/0004-plugins-split-by-multiplayer-scope.md) and the plugin rules in [AGENTS.md](../../AGENTS.md).
+- **Needs**: CMake, Visual Studio, D2R and the data setup (including the toolkit clone above). Read [ADR 0004](../adr/0004-plugins-split-by-multiplayer-scope.md) and the plugin rules in [AGENTS.md](../../AGENTS.md).
 - **First task**: ask in an issue first. A small start is one new rule in `plugin/core-rules/`: one `.cpp` file with its install function and `PD2R_RULE` line; copy a neighbour in the same folder.
-- **Validate**: `plugin\build.ps1` builds clean, the tool tests pass, and a brief in-game check (Hell, level 99). A maintainer can run the check for you; say what you tested. No per-event disk logging.
+- **Validate**: `plugin\build.ps1` builds clean, the tool tests pass (`py -3 -m unittest discover -s tools/tests`), and a brief in-game check (Hell, level 99). A maintainer can run the check for you; say what you tested. No per-event disk logging.
 - **Credit**: git history and the changelog line.
