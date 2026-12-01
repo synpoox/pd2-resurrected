@@ -1,16 +1,12 @@
-import contextlib
-import io
 import json
-import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from release_precheck import launcher_problem
-from release_validate import OLD_LAUNCHER_MANIFEST, main, validator_args
+from release_validate import validator_args
 
 
 class LauncherGate(unittest.TestCase):
@@ -50,18 +46,6 @@ class ValidatorArgs(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = self.dist(tmp, [{"content_id": "aa"}], ["PD2Resurrected-alpha.7z", "pack-aa.7z", "release-manifest.json"])
             self.assertEqual([Path(a).name for a in validator_args(d)[2:]], ["PD2Resurrected-alpha.7z", "pack-aa.7z"])
-
-    def test_a_manifest_over_8_mib_only_warns(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            d = self.dist(tmp, [{"content_id": "aa"}], ["pack-aa.7z"])
-            with open(d / "release-manifest.json", "ab") as f:
-                f.write(b" " * OLD_LAUNCHER_MANIFEST)
-            with mock.patch.dict(os.environ, {"RESURRECTED_VALIDATE_RELEASE": "validate.exe"}), \
-                    mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)) as run, \
-                    contextlib.redirect_stderr(io.StringIO()) as err:
-                self.assertEqual(main([str(d)]), 0)
-            run.assert_called_once()
-            self.assertIn("0.1.9 and older", err.getvalue())
 
     def test_schema_3_gives_its_archive(self):
         with tempfile.TemporaryDirectory() as tmp:

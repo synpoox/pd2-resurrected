@@ -9,16 +9,12 @@ Passes release-manifest.json, feed.json, every 7z this release uploads (SHA256SU
 schema-3 archive), and --reused for each pack of the manifest it does not upload: those stay on the earlier release
 that published them, which packaging checked through the release API. The launcher then requires every pack to be
 exactly one of the two, each given 7z to list exactly its members, and the feed to recommend this manifest. The complete
-PD2Resurrected-<version>.7z ([packs] complete_archive) is given too and checked as the complete archive. A
-release-manifest.json over 8 MiB only warns: pack releases need launcher 0.2.0, which reads up to 64 MiB.
-"""
+PD2Resurrected-<version>.7z ([packs] complete_archive) is given too and checked as the complete archive."""
 import json
 import os
 import subprocess
 import sys
 from pathlib import Path
-
-OLD_LAUNCHER_MANIFEST = 8 << 20   # the read limit of launchers up to 0.1.9 (0.2.0 reads 64 MiB): warn only
 
 
 def validator_args(dist: Path) -> list:
@@ -36,9 +32,6 @@ def main(argv=None) -> int:
     if len(argv) != 1 or not exe:
         print(__doc__, file=sys.stderr)
         return 2
-    if (size := (Path(argv[0]) / "release-manifest.json").stat().st_size) > OLD_LAUNCHER_MANIFEST:
-        print(f"warning: release-manifest.json is {size} B, over 8 MiB: launchers 0.1.9 and older will show a generic "
-              "refresh error for every product until they self-update", file=sys.stderr)
     return subprocess.run([exe, *validator_args(Path(argv[0]))]).returncode
 
 

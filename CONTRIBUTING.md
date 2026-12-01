@@ -81,7 +81,7 @@ section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <ve
 python tools/prepare_release.py [--no-packs]   # dist/release-stage.toml (and the changelog seed)
 python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output; packs before launcher 0.2.0
 python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --previous-manifest <last release's release-manifest.json URL> [--dry-run]
-python tools/release_validate.py dist   # packs only: warns on a manifest over 8 MiB, then runs the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set; github_release.py --assets runs it again at publish
+python tools/release_validate.py dist   # packs only: the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set; github_release.py --assets runs it again at publish
 ```
 
 **Packs (#2427).** `release.toml` `[packs]` splits the release into content-addressed packs (manifest schema 4,
@@ -99,7 +99,7 @@ drops `[packs]`), which makes the old single 7z (schema 3, launcher 0.1.9) exact
 release leaves `changelog.d/2427-content-packs.md` out of its notes and in the folder for the first pack release.
 `complete_archive = true` in `[packs]` (owner choice) makes every pack release also ship the complete
 `PD2Resurrected-<version>.7z` that the README's manual install unpacks: one more ~1.3 GB upload per release, which the
-launcher never downloads. A manifest over 8 MiB is allowed (launcher 0.2.0 reads up to 64 MiB); `release_validate.py`
+launcher never downloads. A manifest over 8 MiB is allowed (launcher 0.2.0 reads up to 64 MiB); the toolkit's packaging
 only warns, since launchers 0.1.9 and older then show a refresh error for every product until they self-update.
 
 **Before the first pack release (owner):** set the repository variable `RESURRECTED_VALIDATE_RELEASE` to the
