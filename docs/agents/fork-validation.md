@@ -33,19 +33,36 @@ job ever checks out PR code: both run with this repository's token and secrets.
 
 1. Review the PR at its head SHA `<sha>` (`gh pr view <n> --json headRefOid`), including layer 4's files. Approve the
    hosted run (layer 3) and let the `hosted / *` and `hosted-portability` checks finish green.
-2. Put exactly that commit on a trusted branch:
-   `git fetch origin pull/<n>/head` then `git push origin +<sha>:refs/heads/trusted/pr-<n>`.
-3. Dispatch both trusted checks on it: `gh workflow run gate.yml --ref trusted/pr-<n>` and
+2. Refuse unless the CI infrastructure at `<sha>` is byte-identical to the base branch `<dev>`:
+   `git fetch origin <dev> pull/<n>/head` then
+   `git diff --quiet origin/<dev> <sha> -- .github tools/ci_* toolkit.version` (exit 0, or stop). That covers both
+   workflow files and everything they run before the tests start (`tools/ci_toolkit.ps1`, the toolkit commit it pins).
+   A PR that changes any of them, or is based on an older base where they differ, is not dispatched: the author
+   rebases, or a maintainer lands the infrastructure change as their own PR first.
+3. Put exactly that commit on a trusted branch: `git push origin +<sha>:refs/heads/trusted/pr-<n>`.
+4. Dispatch both trusted checks on it: `gh workflow run gate.yml --ref trusted/pr-<n>` and
    `gh workflow run tests.yml --ref trusted/pr-<n>`. They run on the self-hosted runner (layer 2 allows a dispatch),
    at `<sha>`, so their `table-diff` and `unit` check runs land on the PR head and supersede the refused ones.
-4. Before merging, confirm the passing runs are the trusted ones:
-   `gh run list --commit <sha> --json workflowName,event,headBranch,conclusion` lists `gate` and `tests` with
-   `event: workflow_dispatch`, `headBranch: trusted/pr-<n>`, `conclusion: success`.
+   Both jobs hold only `contents: read` and read no secrets (`test_fork_validation` checks it).
+5. Before merging, prove the green checks are the trusted ones. List every `table-diff` and `unit` check run on the commit:
+   `gh api "repos/synpoox/pd2-resurrected/commits/<sha>/check-runs?per_page=100" --jq '.check_runs[] | select(.name == "table-diff" or .name == "unit") | [.name, .conclusion, .started_at, .details_url] | @tsv'`
+   and the runs: `gh run list --commit <sha> --json databaseId,workflowName,event,headBranch,conclusion,createdAt`.
+   Pass only if, for each name, the newest check run is `success` and its `details_url` run id is a `workflow_dispatch`
+   run of `gate` (or `tests`) on `trusted/pr-<n>`, and every other check run of that name is `failure` or `cancelled`.
+   A `success` from any `pull_request` run, or from any other workflow, is a faked check: close the PR.
+6. Merge only that SHA: `gh pr merge <n> --squash --match-head-commit <sha>`. Then
+   `git push origin :refs/heads/trusted/pr-<n>`.
+
+Why not dispatch the base branch's workflow with the SHA as an input: a dispatched run's checks attach to the
+dispatched ref's head commit, not to the PR head, so they could never satisfy the PR's required checks. Reporting them
+onto the PR head would need a `statuses: write` or `checks: write` token, more permission on the trusted run, and the
+result would carry the same name and app id a faked check can. Step 2 gets the same effect: at `<sha>` the workflow
+definitions and pre-test scripts are the base's own bytes, so only the reviewed test inputs differ.
 5. Merge only that SHA: `gh pr merge <n> --squash --match-head-commit <sha>`. Then
    `git push origin :refs/heads/trusted/pr-<n>`.
 
 A new push makes a new head SHA. Its only `table-diff` and `unit` runs are the fork's refused ones, so the PR is
-blocked again until steps 1-5 run for the new SHA. Closing and reopening at the same SHA adds a newer refused run,
+blocked again until steps 1-6 run for the new SHA. Closing and reopening at the same SHA adds a newer refused run,
 which also blocks it until a fresh dispatch. A dispatch from any other branch never lands on the PR head. Qualification
 steps 6.2-6.3 ([contributor-qualification.md](contributor-qualification.md)) prove both cases live.
 
@@ -61,7 +78,7 @@ and the ruleset exports of the cutover runbook, step 0.
 | # | Setting | Steps | Rollback |
 |---|---|---|---|
 | S1 | Keep fork approval on "Require approval for all external contributors" (live value `all_external_contributors`) | Settings > Actions > General > "Approval for running fork pull request workflows from contributors". API check: `gh api repos/synpoox/pd2-resurrected/actions/permissions/fork-pr-contributor-approval` | `gh api -X PUT repos/synpoox/pd2-resurrected/actions/permissions/fork-pr-contributor-approval -f approval_policy=all_external_contributors` |
-| S2 | Runner guard hook on every runner (`pd2r-2` to `pd2r-6`, `synpoox`) | Copy `tools/ci_runner_guard.ps1` from `main` (the merged commit) to a folder outside every runner's `_work` folder that the runner service account can read but not write. Add `ACTIONS_RUNNER_HOOK_JOB_STARTED=<that folder>\ci_runner_guard.ps1` to each runner's `.env` and restart its service. Verify: a `gate` run's "Set up runner" step shows the job-started hook, and a dispatch of `tests.yml` still passes | Remove the line from `.env`, restart the service |
+| S2 | Runner guard hook on every runner (`pd2r-2` to `pd2r-6`, `synpoox`) | Copy `tools/ci_runner_guard.ps1` from `main` (the merged commit) to a folder outside every runner's `_work` folder that the runner service account can read but not write. Add `ACTIONS_RUNNER_HOOK_JOB_STARTED=<that folder>\ci_runner_guard.ps1` to each runner's `.env` and restart its service. Verify allow: a dispatch of `tests.yml` still passes, and its "Set up runner" step shows the hook ran (the hook's output and exit code are in that step's log; the runner's `_diag\Worker_*.log` records it too). Verify refuse, on the runner machine: write `{"pull_request":{"head":{"repo":{"full_name":"someone/pd2-resurrected"}}}}` to a file, set `GITHUB_REPOSITORY=synpoox/pd2-resurrected`, `GITHUB_EVENT_NAME=pull_request` and `GITHUB_EVENT_PATH=<that file>`, run `powershell -NoProfile -File <that folder>\ci_runner_guard.ps1`: it prints `::error::runner guard: pull request from 'someone/pd2-resurrected' (a fork)` and exits 1 | Remove the line from `.env`, restart the service |
 | S3 | Keep default workflow permissions read-only and "Allow GitHub Actions to create and approve pull requests" off (live: `read`, `false`) | Settings > Actions > General > Workflow permissions | `gh api -X PUT repos/synpoox/pd2-resurrected/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false` |
 | S4 | Required hosted + trusted checks on `next` (ruleset `table diff`, JSON below). It also carries cutover proposal 2 (pull-request rule, squash and merge) | After the default-branch flip (runbook step 5), with this file's PR on `next` so every PR runs `hosted`: `gh api -X PUT repos/synpoox/pd2-resurrected/rulesets/27018002 --input ruleset-next.json`. Check a dry PR into `next` lists all seven checks as required | `gh api -X PUT repos/synpoox/pd2-resurrected/rulesets/27018002 --input ruleset-27018002.json` (the step 0 export) |
 

@@ -113,7 +113,7 @@ the disk, GPU and time budget in Machine prerequisites. Never install into the D
 | # | Step | Expected |
 |---|---|---|
 | 6.1 | Review each PR | Comments reach the tester; the tester pushes a fix |
-| 6.2 | Trusted exact-SHA validation **[after #2525]** | The maintainer runs [fork-validation.md](fork-validation.md) steps 1-4 on the reviewed head SHA; `table-diff` and `unit` pass for that SHA only, and the PR's required checks turn green |
+| 6.2 | Trusted exact-SHA validation **[after #2525]** | The maintainer runs [fork-validation.md](fork-validation.md) steps 1-5 on the reviewed head SHA; `table-diff` and `unit` pass for that SHA only, and the PR's required checks turn green |
 | 6.3 | New-SHA case **[after #2525]** | The tester pushes one more commit after 6.2: the earlier validation no longer counts and the PR is blocked until a fresh review and validation |
 | 6.4 | Failure case **[after #2525]**, or in the tester's fork by dispatching `hosted` as in 4.b | A deliberately broken push (a failing tool test, or a planted personal path) turns the matching hosted check red and blocks merge; revert it |
 | 6.5 | Skip case | A hosted log shows `trusted-tier:` skips, and the PR still waits on the trusted checks; no skipped or pending required check lets it merge |

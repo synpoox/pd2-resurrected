@@ -20,7 +20,7 @@ $eventName = $env:GITHUB_EVENT_NAME
 if ($Repos -notcontains $repo) { Deny-Run "repository '$repo' is not allowed" }
 if ($eventName -in 'push', 'workflow_dispatch') { exit 0 }
 if ($eventName -ne 'pull_request') { Deny-Run "event '$eventName' is not allowed" }
-try { $payload = Get-Content -Raw -LiteralPath $env:GITHUB_EVENT_PATH | ConvertFrom-Json } catch { Deny-Run 'no readable event payload' }
+try { $payload = Get-Content -Raw -Encoding UTF8 -LiteralPath $env:GITHUB_EVENT_PATH | ConvertFrom-Json } catch { Deny-Run 'no readable event payload' }
 $head = $payload.pull_request.head.repo.full_name
 if ($head -ne $repo) { Deny-Run "pull request from '$head' (a fork)" }
 exit 0
