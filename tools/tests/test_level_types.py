@@ -31,6 +31,12 @@ class LevelTypes(unittest.TestCase):
             self.assertIn(n, range(5), r)
             self.assertTrue(all(0 <= int(r[f"Cel{i}"]) <= CEL_MAX for i in range(1, n + 1)), r)
 
+    def test_automap_rows_of_a_level_type_are_contiguous(self):
+        # D2R's loader keeps only a type's last run of rows (#2561): a second block cuts the first off.
+        names = [r["LevelName"] for r in rows(EXCEL / "automap.txt")]
+        runs = [n for i, n in enumerate(names) if i == 0 or names[i - 1] != n]
+        self.assertEqual(len(runs), len(set(runs)), [n for n in set(runs) if runs.count(n) > 1])
+
     def test_core_events_gates_exactly_the_map_type_levels(self):
         # native_open.h's MapTypeLevels stay closed without core-ui's automap hook: it must list every map level on 36+.
         # The uber levels (224 up, #2369) open from their key (uber_entry.cpp), never through native_open
