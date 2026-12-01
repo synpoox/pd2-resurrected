@@ -3,10 +3,10 @@
 No plugin: D2R's own hit functions 5/4 match PD2's (docs/research/skills/nova-orb-hits.md), so the check counts the client
 missiles one Thunder Storm bolt leaves behind, read from game memory (testing/unit_probe.py).
 
-Environment for every command here (docs/agents/game-slots.md): MODKIT_PROJECT=pd2-resurrected, MODKIT_TESTING_CONFIG=C:/D2RTestSlots/modkit-testing-pd2.toml, MODKIT_RUN=<lock owner>; the toolkit refuses to run without a config.
+Environment for every command here (docs/agents/game-slots.md): MODKIT_PROJECT=pd2-resurrected, MODKIT_TESTING_CONFIG=<your testing config>, MODKIT_RUN=<lock owner>; the toolkit refuses to run without a config.
 
 Setup (Slot2-5 per the toolkit's slot registry, game closed): build and install the mod's data (install.ps1 puts the savepaths back)
-  powershell -File tools/install.ps1 -Game C:/D2RTestSlots/SlotN -Data .
+  powershell -File tools/install.ps1 -Game <slot folder> -Data .
   a Sorceress with Thunder Storm (class skill slot 21) and mana to spare, e.g.
   modkit save-set <save> level=30 maxmana=800 mana=800 --skill 21=20 --project .
 Run: in the Blood Moor next to monsters, Thunder Storm on the right button, then

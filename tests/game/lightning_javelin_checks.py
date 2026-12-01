@@ -4,11 +4,11 @@ No plugin: PD2's 188/117 only create srvmissilea / cltmissilea, which D2R's do d
 cltmissile after any do function, so the merge moves the missile there (docs/research/skills/lightning-javelins.md). The check
 counts the client missiles one cast makes, read from game memory (testing/unit_probe.py).
 
-Environment for every command here (docs/agents/game-slots.md): MODKIT_PROJECT=pd2-resurrected, MODKIT_TESTING_CONFIG=C:/D2RTestSlots/modkit-testing-pd2.toml, MODKIT_RUN=<lock owner>; the toolkit refuses to run without a config.
+Environment for every command here (docs/agents/game-slots.md): MODKIT_PROJECT=pd2-resurrected, MODKIT_TESTING_CONFIG=<your testing config>, MODKIT_RUN=<lock owner>; the toolkit refuses to run without a config.
 
 Setup (Slot2-5 per the toolkit's slot registry, game closed): install the fixture, the merged rows' function and missile columns on D2R's own tables,
 cast in town allowed (the full merged data does not pass modkit validation yet); install.ps1 puts the savepaths back
-  powershell -File tools/install.ps1 -Game C:/D2RTestSlots/SlotN -Data tests/game/fixtures/lightning-javelin
+  powershell -File tools/install.ps1 -Game <slot folder> -Data tests/game/fixtures/lightning-javelin
   an Amazon holding javelins with Lightning Bolt (class skill slot 14) and Lightning Fury (slot 29), e.g.
   modkit save-set <save> level=30 --skill 14=1 --skill 29=1 --project tests/game/fixtures/lightning-javelin
 Run: in town, Lightning Bolt (then Lightning Fury) on the right button, then

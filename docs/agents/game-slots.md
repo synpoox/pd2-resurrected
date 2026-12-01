@@ -57,7 +57,7 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
    (modkit install refuses one), lays them into the slot's mod folder with the toolkit's `release/companions.py` `overlay()`. Cartographer
    is retired (#2367): an old `cartographer.dll` in the mod folder is moved to the backups, and `-NoCartographer` is a no-op. It leaves only the test harness
    (`test-harness.dll`, `d2r-testharness-console.txt`) in the game-wide `<slot>\d2rloader\plugins`: it moves anything else there,
-   our old game-wide copies included, to `C:\D2RTestSlots\backups\stray-plugins-<date>\Slot<N>\` and lists it. Pass `-KeepExtras` to keep third-party plugins in the game-wide folder (our old copies still go).
+   our old game-wide copies included, to `C:\D2RTestSlots\backups\stray-plugins-<date>\Slot<N>\` (the `backups` folder beside the testing config; `-BackupDir` or `MODKIT_BACKUPS` overrides) and lists it. `-DryRun` lists what it would copy and move and writes nothing. A slot is whatever the testing config names, at any path (#2523): `install.ps1` refuses the config's `install_dir` and a folder with a `D2RLoader-s<N>.exe` the config does not name. Pass `-KeepExtras` to keep third-party plugins in the game-wide folder (our old copies still go).
    Our plugin logs and `<plugin>-off.txt` files are now in the mod's `d2rloader\logs` and `d2rloader\config`.
 4. Check the installed data holds the change (the table row in `out/data`).
 5. For a hand test, write the slot, its lock owner and the unlock command into the game-check issue.

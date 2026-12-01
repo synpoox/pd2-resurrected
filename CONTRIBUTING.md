@@ -24,7 +24,7 @@ None of this needs the owner's drives, test slots, CI runners or any AI tool.
 
 ## Setup
 
-Reproducible setup and a diagnostics command are planned ([#2522](https://github.com/synpoox/pd2-resurrected/issues/2522)), as are safe configurable test installs ([#2523](https://github.com/synpoox/pd2-resurrected/issues/2523)). Until they land, setup is manual:
+Reproducible setup and a diagnostics command are planned ([#2522](https://github.com/synpoox/pd2-resurrected/issues/2522)). Until then, setup is manual:
 
 1. Fork and clone this repository; branch from `main`.
 2. Check out the d2rAI-toolkit at the commit in `toolkit.version`. The tools find it through `D2R_TOOLKIT`, else the nearest `d2rAI-toolkit` folder up the tree, and warn when its HEAD differs from the pin.
@@ -64,7 +64,11 @@ Put HD assets where the existing ones live (`art/`, `merge/art/`, `files/`); ask
 
 ## QA and game testing
 
-Open an issue with the steps to reproduce. Manual regression checks: [docs/testing/TESTING.md](docs/testing/TESTING.md). Console commands: [docs/console-commands.md](docs/console-commands.md). Use your own D2R install and a copy of your saves; configurable test installs are tracked in [#2523](https://github.com/synpoox/pd2-resurrected/issues/2523).
+Open an issue with the steps to reproduce. Manual regression checks: [docs/testing/TESTING.md](docs/testing/TESTING.md). Console commands: [docs/console-commands.md](docs/console-commands.md). Never install into your own game: test in a copy of D2R.
+
+- **Manual development install:** `tools\install.ps1 -Game <your D2R copy> -Data .` into any D2R folder that is not a test slot. It keeps the copy's savepath and leaves unrelated plugins in its game-wide `d2rloader\plugins`; only our old copies move out.
+- **Test slots, at any path:** a slot is whatever your toolkit testing config names (`game.slots_dir`/`slot_dirs`; copy the toolkit's [`testing/testing.example.toml`](https://github.com/synpoox/d2rAI-toolkit/blob/1b8680805a4d1cff7843ac78faeceada9428d932/testing/testing.example.toml), see its `testing/README.md`). Set `MODKIT_TESTING_CONFIG` to it, lock the slot (`testing/game_slots.py lock <N> <you>`) and set `MODKIT_RUN=<you>`: `install.ps1` refuses an unlocked slot, the config's `install_dir` (your source game) and a slot of another config before writing anything, and installs into the slot's own save folder.
+- `-DryRun` prints what would be copied and moved and writes nothing. Moved plugins go to `-BackupDir`, else `MODKIT_BACKUPS`, else `backups\` beside the testing config, else `~\.d2r-modkit\backups` (never inside the game folder).
 
 ## Native plugins
 

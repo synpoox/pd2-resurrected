@@ -14,7 +14,8 @@ class KnownPlugins(unittest.TestCase):
         ours = re.search(r"^\$isOurs = \{(.*)\}", SCRIPT, re.M).group(1)
         for name in ('"core-*.dll"', '"cartographer.dll"', '"d2rl-charm-inv.*"'):
             self.assertIn(name, ours)
-        self.assertIn("(& $isOurs $_.Name) -or -not $KeepExtras", SCRIPT)
+        self.assertIn("(& $isOurs $_.Name) -or -not $keepOthers", SCRIPT)
+        self.assertIn("$keepOthers = $KeepExtras -or -not $slot", SCRIPT)  # #2523: a manual install keeps unrelated plugins
 
     def test_companions_reach_a_test_slot(self):  # through overlay()
         self.assertIn(r"generated\data would override", SCRIPT)
@@ -22,7 +23,7 @@ class KnownPlugins(unittest.TestCase):
 
     def test_cartographer_is_retired(self):  # #2367: no override, an old copy in the mod folder always moves out
         self.assertNotIn("[string]$Cartographer", SCRIPT)
-        self.assertIn('$carto = Join-Path $plugins "cartographer.dll"', SCRIPT)
+        self.assertIn('$_.Name -eq "cartographer.dll"', SCRIPT)
         self.assertNotIn("if ($NoCartographer)", SCRIPT)
 
 

@@ -2,10 +2,10 @@
 
 Each check reads the plugin log, <slot>/mods/<mod>/d2rloader/logs/core-rules.log; expected values come from PD2's data.
 
-Environment for every command here (docs/agents/game-slots.md): MODKIT_PROJECT=pd2-resurrected, MODKIT_TESTING_CONFIG=C:/D2RTestSlots/modkit-testing-pd2.toml, MODKIT_RUN=<lock owner>; the toolkit refuses to run without a config.
+Environment for every command here (docs/agents/game-slots.md): MODKIT_PROJECT=pd2-resurrected, MODKIT_TESTING_CONFIG=<your testing config>, MODKIT_RUN=<lock owner>; the toolkit refuses to run without a config.
 
 Setup (Slot2-5 per the toolkit's slot registry, game closed):
-  powershell -File tools/install.ps1 -Game C:/D2RTestSlots/Slot4 -Data tests/game/fixtures/split-throw
+  powershell -File tools/install.ps1 -Game <slot folder> -Data tests/game/fixtures/split-throw
   (or -Data tests/game/fixtures/leap and a Barbarian with Leap and Leap Attack, for the leap checks: cast both in
   town, then Leap Attack into monsters out of town)
   a Barbarian test save with Double Throw (class skill slot 14) at level 10 in that slot's save folder
@@ -22,7 +22,7 @@ Run:
   270, attackrate 100 -> 110 -> 100 over one buff, ten casts with no crash.
 
 W10 checks (tag core-rules-w10) run on the committed data, which has PD2's rows and states:
-  powershell -File tools/install.ps1 -Game C:/D2RTestSlots/SlotN -Data .
+  powershell -File tools/install.ps1 -Game <slot folder> -Data .
   a Barbarian with Bash, Find Potion and Frenzy (two one-handed weapons for Frenzy)
   py testing/game_checks.py run core-rules-w10 --slot N --path <repo>/tests/game --module core_rules_checks
 then out of town: Bash monsters 30+ times, Frenzy a few times in a row, Find Potion on a corpse, and run again.

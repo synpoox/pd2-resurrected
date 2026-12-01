@@ -1,8 +1,13 @@
 # Installs the built plugins into a D2R folder (a test slot or a frozen install copy), and optionally a modkit
 # project's data into its mods folder. The game must be closed.
-#   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game C:\D2RTestSlots\Slot4
-#   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game C:\D2RTestSlots\Slot4 -Data tests\game\fixtures\split-throw
-#   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game C:\D2RTestSlots\Slot4 -Data . -NoValidate
+#   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <slot or D2R copy>
+#   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <slot> -Data tests\game\fixtures\split-throw
+#   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <slot> -Data . -NoValidate [-DryRun]
+#
+# Which folders are test slots comes from the toolkit's testing config (MODKIT_TESTING_CONFIG), never from the path, so a
+# slot may live anywhere (#2523). tools\install_target.py decides before anything is written: a slot needs its lock held
+# by MODKIT_RUN; the config's install_dir (the source game), a slot of another config and a backup inside -Game are
+# refused. Any other D2R folder is a manual development install. -DryRun prints what would be copied and moved and stops.
 #
 # Plugins are mod-scoped (#1180): <Game>\mods\<mod>\d2rloader\plugins\. -Data runs `modkit build` and `modkit install` and then
 # puts back each modinfo.json savepath, because modkit install resets it (a slot would otherwise play other saves).
@@ -17,7 +22,9 @@ param(
     [string]$Toolkit = "",  # d2rAI-toolkit checkout (default: the toolkit's finder: D2R_TOOLKIT, else a walk up, so worktrees find it)
     [switch]$NoCartographer,  # no-op since Cartographer's retirement (#2367); kept so older lane briefs still run
     [switch]$NoValidate,
-    [switch]$KeepExtras  # keep third-party plugins in <Game>\d2rloader\plugins (a slot set up on purpose)
+    [switch]$KeepExtras,  # keep third-party plugins in <Game>\d2rloader\plugins on a slot (a manual install always keeps them)
+    [string]$BackupDir = "",  # where moved plugins go (default: MODKIT_BACKUPS, else <testing config folder>\backups, else ~\.d2r-modkit\backups)
+    [switch]$DryRun  # print what would be installed and moved; write nothing
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Toolkit) {
@@ -34,12 +41,12 @@ if (-not $Toolkit) {
 }
 $Game = (Resolve-Path $Game).Path.TrimEnd('\')
 if (-not (Test-Path (Join-Path $Game "D2R.exe"))) { throw "$Game is not a D2R folder" }
-# A test slot belongs to one run: refuse before writing anything unless MODKIT_RUN holds its lock (#1241)
-if ($Game -match '^[A-Z]:\\D2RTestSlots\\Slot(\d+)\\?$') {
-    if (-not $env:MODKIT_RUN) { throw "$Game is a test slot: set MODKIT_RUN to the owner of its lock (testing\game_slots.py lock $($Matches[1]) <owner>)" }
-    py -3 (Join-Path $Toolkit "testing\game_slots.py") check $Matches[1] $env:MODKIT_RUN
-    if ($LASTEXITCODE -ne 0) { throw "run $env:MODKIT_RUN does not hold the lock of ${Game}: nothing written" }
-}
+# A test slot belongs to one run: refuse before writing anything unless MODKIT_RUN holds its lock (#1241, #2523)
+$gate = @(py -3 (Join-Path $PSScriptRoot "install_target.py") --game $Game --toolkit $Toolkit "--backup-dir=$BackupDir")
+if ($LASTEXITCODE -ne 0) { throw (($gate -join "`n") + "`nnothing written") }
+$slot = ($gate | Where-Object { $_ -like 'slot=*' }) -replace '^slot=', ''
+$backup = ($gate | Where-Object { $_ -like 'backup=*' }) -replace '^backup=', ''
+Write-Output $(if ($slot) { "test slot $slot of $env:MODKIT_TESTING_CONFIG, locked by $env:MODKIT_RUN" } else { "manual development install (not a test slot)" })
 if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Game, 'OrdinalIgnoreCase') }) {
     throw "the game is running from ${Game}: close it first"
 }
@@ -48,24 +55,35 @@ if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_
 # runs core-rules before Cast Triggers (d2rl-ruffneckk-cast-triggers.dll) with no load_order.
 $repoMod = (Get-Content (Join-Path $PSScriptRoot "..\mod.json") -Raw | ConvertFrom-Json).name
 $plugins = Join-Path $Game "mods\$repoMod\d2rloader\plugins"
-New-Item -ItemType Directory -Force $plugins | Out-Null
-foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host")) {
+$dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host")) {
     $dll = Join-Path $PSScriptRoot "..\plugin\build\Release\$name.dll"
-    if (-not (Test-Path $dll)) { throw "$dll missing: run plugin\build.ps1 first" }
-    Copy-Item $dll $plugins -Force
-    Write-Output "installed $name.dll -> $plugins"
+    if (-not (Test-Path $dll) -and -not $DryRun) { throw "$dll missing: run plugin\build.ps1 first" }
+    $dll
 }
 # The game-wide folder: our old copies there (core-*, cartographer, the removed Charm Inventory) would load a second
 # copy, so they always go; other strays (third-party plugins) would make the test run on an unclean install unless
-# -KeepExtras. The removed Charm Inventory also goes from the mod folder. Move, never delete.
+# -KeepExtras; a manual development install keeps them (unrelated plugins stay). The removed Charm Inventory and the retired
+# Cartographer (#2367: it would hook the native maps' sites) also go from the mod folder. Move, never delete.
+$keepOthers = $KeepExtras -or -not $slot
 $gamePlugins = Join-Path $Game "d2rloader\plugins"
 $harness = @("test-harness.dll", "d2r-testharness-console.txt")  # the toolkit's test harness stays game-wide
 $isOurs = { param($n) $n -like "core-*.dll" -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
 $moved = @(Get-ChildItem $gamePlugins -Force -ErrorAction SilentlyContinue | Where-Object {
-    $harness -notcontains $_.Name -and ((& $isOurs $_.Name) -or -not $KeepExtras) })
-$moved += @(Get-ChildItem $plugins -Filter "d2rl-charm-inv.*" -Force)
+    $harness -notcontains $_.Name -and ((& $isOurs $_.Name) -or -not $keepOthers) })
+$moved += @(Get-ChildItem $plugins -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "d2rl-charm-inv.*" -or $_.Name -eq "cartographer.dll" })
+if ($DryRun) {
+    foreach ($dll in $dlls) { Write-Output "would install $(Split-Path $dll -Leaf) -> $plugins$(if (-not (Test-Path $dll)) { ' (missing: run plugin\build.ps1 first)' })" }
+    foreach ($f in $moved) { Write-Output "would move $($f.FullName) -> $backup" }
+    if ($Data) { Write-Output "would build $Data and install it $(if ($slot) { "with testing\slot_install.py --slot $slot (the slot's own savepath)" } else { 'with modkit install (savepath kept)' })" }
+    Write-Output "dry run: nothing written"
+    return
+}
+New-Item -ItemType Directory -Force $plugins | Out-Null
+foreach ($dll in $dlls) {
+    Copy-Item $dll $plugins -Force
+    Write-Output "installed $(Split-Path $dll -Leaf) -> $plugins"
+}
 if ($moved) {
-    $backup = Join-Path "C:\D2RTestSlots\backups\stray-plugins-$(Get-Date -Format yyyy-MM-dd)" (Split-Path $Game -Leaf)
     New-Item -ItemType Directory -Force $backup | Out-Null
     foreach ($f in $moved) {
         $dest = Join-Path $backup $f.Name
@@ -91,10 +109,8 @@ if ($Data) {
     $companions = (Test-Path (Join-Path $Data "companions\manifest.json"))
     Push-Location $Toolkit
     try {
-        # modkit install refuses a test slot of the testing config (MODKIT_TESTING_CONFIG), so a slot goes through the
-        # toolkit's slot_install.py, which sets the slot's own savepath and needs the slot lock held by MODKIT_RUN (#602).
-        $slot = py -3 -c "import sys; from pathlib import Path; from modkit.install import configured_slot; print(configured_slot(Path(sys.argv[1])) or '')" $Game
-        if ($LASTEXITCODE -ne 0) { throw "reading the testing config failed ($LASTEXITCODE)" }
+        # modkit install refuses a test slot of the testing config (MODKIT_TESTING_CONFIG), so a slot ($slot, from the gate)
+        # goes through the toolkit's slot_install.py, which sets the slot's own savepath and needs the lock held by MODKIT_RUN (#602).
         if ($companions) {
             Push-Location $Data
             try {
@@ -160,15 +176,6 @@ if ($companionsInstalled -and -not $KeepExtras) {
     # Companions the manifest dropped but the toolkit's recorded-file prune never knew (#1920): move, never delete.
     . (Join-Path $PSScriptRoot "stray_companions.ps1")
     Move-UnlistedCompanions -Plugins $plugins -Manifest (Join-Path $Data "companions\manifest.json") `
-        -Backup (Join-Path "C:\D2RTestSlots\backups\stray-plugins-$(Get-Date -Format yyyy-MM-dd)" (Split-Path $Game -Leaf))
+        -Backup $backup
 }
 if (-not $companionsInstalled) { Write-Warning "companions were not installed or updated: pass -Data <project with companions/manifest.json>" }
-# Cartographer is retired (#2367): an old cartographer.dll in the mod folder would hook the native maps' sites, so it
-# always goes, even on a plugins-only install (no -Data, so no companion prune). Move, never delete.
-$carto = Join-Path $plugins "cartographer.dll"
-if (Test-Path $carto) {
-    $backup = Join-Path "C:\D2RTestSlots\backups\stray-plugins-$(Get-Date -Format yyyy-MM-dd)" (Split-Path $Game -Leaf)
-    New-Item -ItemType Directory -Force $backup | Out-Null
-    Move-Item -LiteralPath $carto (Join-Path $backup "cartographer-$(Get-Date -Format HHmmss).dll")
-    Write-Output "moved cartographer.dll -> $backup (retired, #2367)"
-}
