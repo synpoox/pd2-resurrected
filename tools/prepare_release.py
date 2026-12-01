@@ -154,8 +154,9 @@ def toolkit_changelog(root: Path):
 
 
 def prepare_pr(root: Path, bump: str, day: str, packs: bool = True, dry_run: bool = False,
-               is_published=published) -> dict:
+               is_published=None) -> dict:
     """Bump, fold and draft the notes in the working tree (see the module doc); the plan, also for a dry run."""
+    is_published = is_published or (lambda v: published(v, root))
     current = json.loads((root / "mod.json").read_text("utf-8"))["version"]
     if not is_published(current):   # an unpublished candidate: a rerun keeps it
         if bump not in ("major", "minor", "patch", current):
@@ -180,6 +181,8 @@ def prepare_pr(root: Path, bump: str, day: str, packs: bool = True, dry_run: boo
     draft = player_notes(section)
     for path in (notes, DOC_NOTES.format(version=version)):
         if not (root / path).is_file():
+            if NOTES_LEAK.search(draft):   # a reference the draft could not strip, such as a bare "#12b"
+                raise ValueError(f"the drafted {path} still has an issue number or link: fix the fragment")
             writes[path] = draft
         elif path == notes and NOTES_LEAK.search((root / path).read_text("utf-8")):   # the launcher's copy
             raise ValueError(f"{path} has an issue number or link: player notes carry neither")
@@ -198,8 +201,9 @@ def git_show(ref: str, path: str, root: Path) -> str | None:
     return r.stdout.decode("utf-8") if r.returncode == 0 else None
 
 
-def release_version(root: Path, base: str, head: str = "HEAD") -> str:
-    """The version head releases against base; ValueError saying why it is not a release."""
+def release_version(root: Path, base: str, head: str = "HEAD", is_published=None) -> str:
+    """The version head releases against base; ValueError saying why it is not a release (also when origin already
+    has its tag v<version>)."""
     def read(path):
         text = git_show(head, path, root)
         if text is None:
@@ -211,6 +215,8 @@ def release_version(root: Path, base: str, head: str = "HEAD") -> str:
         raise ValueError(f"{base} has no mod.json")
     if json.loads(old)["version"] == version:
         raise ValueError(f"mod.json's version {version} is the same on {base}")
+    if (is_published or (lambda v: published(v, root)))(version):
+        raise ValueError(f"v{version} is already published")
     for path, found in site_versions(read).items():
         if found - {version, version.split("-")[0]}:
             raise ValueError(f"{path} has version {sorted(found)}, not {version}")

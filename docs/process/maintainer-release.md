@@ -35,9 +35,10 @@ A keyword bumps the last published version (tag `v<version>` on origin); while `
 unpublished, a rerun keeps it and folds newer fragments into the same section, so reruns are safe. A version that is
 already tagged is refused. It also stages `dist/release-stage.toml` to check the package inputs.
 
-The `release-pr` workflow (Actions > release-pr > Run workflow; `dry_run` is on by default) runs the same on a
-`release/<version>` branch rebuilt from `base` (`main` today, `next` after the cutover), force-pushes it and opens the
-PR. A PR opened by the default `GITHUB_TOKEN` starts no CI: set the `RELEASE_PR_TOKEN` secret (a fine-grained token,
+The `release-pr` workflow (Actions > release-pr > Run workflow; `dry_run` is on by default) plans it in a read-only
+job, then (not on a dry run) runs it on a `release/<version>` branch from `base` (`main` today, `next` after the
+cutover) and opens the PR. A rerun while that branch exists merges `base` into it and folds only the new fragments, so
+edits made on the branch stay; it never force-pushes. A PR opened by the default `GITHUB_TOKEN` starts no CI: set the `RELEASE_PR_TOKEN` secret (a fine-grained token,
 Contents and Pull requests: write on this repository) or close and reopen the PR. Add the release issue to its body.
 
 **Release PR shape** (what #2448 detects): the release commit changes `mod.json`'s version to one with no tag yet, all
@@ -45,7 +46,9 @@ version sites agree with it, `CHANGELOG.md` has its `### <version> (` section, `
 `release/notes/<version>.md` exists without issue numbers or links. Its title is `chore(release): prepare PD2R
 <version>` and the commit carries a `Release-Version: <version>` trailer, but detection reads the tree, not the
 message: `python tools/prepare_release.py --detect <base> [--head <ref>]` prints the version or says why it is not a
-release (exit 1). On a promotion merge into `main`, use `--detect HEAD^1`. A ticket merged after the preparation
+release (exit 1), also when origin already has the tag `v<version>`. #2448 runs it only on `main` pushes, as
+`--detect HEAD^1` on the promotion merge (checkout `fetch-depth: 2`, so the first parent is there; the tag check needs
+`origin`). Its arguments and exit code stay as they are. A ticket merged after the preparation
 leaves a fragment, so the promotion stops being a release until the PR is prepared again.
 
 **Promotion (after the cutover).** The release PR squash-merges into `next`; the promotion PR `next` -> `main` merges

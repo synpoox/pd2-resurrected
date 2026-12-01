@@ -140,27 +140,45 @@ class ReleasePr(unittest.TestCase):
             self.bump()
 
     def test_detect(self):
-        self.git("init", "-q")
+        detect = lambda base, **kw: prepare_release.release_version(  # noqa: E731
+            self.root, base, is_published=lambda v: v == self.old, **kw)
+        self.git("init", "-q", "-b", "main")
         self.git("add", "-A")
         self.git("commit", "-qm", "base")
         with self.assertRaises(ValueError):
-            prepare_release.release_version(self.root, "HEAD")   # nothing bumped
+            detect("HEAD")   # nothing bumped
+        self.git("switch", "-qc", "next")
         self.fragment("1-fix.md", "- Fixed it (#1).\n")
         v = self.bump()["version"]
         shutil.rmtree(self.root / "dist")
         self.git("add", "-A")
         self.git("commit", "-qm", f"chore(release): prepare PD2R {v}")
-        self.assertEqual(prepare_release.release_version(self.root, "HEAD~1"), v)
+        self.assertEqual(detect("HEAD~1"), v)
+        # the promotion: a merge commit on main, detected against its first parent
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge next", "next")
+        self.assertEqual(detect("HEAD^1"), v)
+        with self.assertRaisesRegex(ValueError, "already published"):   # its tag exists: never again
+            prepare_release.release_version(self.root, "HEAD^1", is_published=lambda _: True)
+        self.git("switch", "-q", "next")
         self.fragment("2-late.md", "- Late (#2).\n")
         self.git("add", "-A")
         self.git("commit", "-qm", "late ticket")
         with self.assertRaisesRegex(ValueError, "unreleased fragments"):   # stale: prepare again
-            prepare_release.release_version(self.root, "HEAD~2")
+            detect("HEAD~2")
+
+    def test_draft_notes_refuse_what_they_cannot_strip(self):
+        self.fragment("1-fix.md", "- Fixed bug #12b.\n")
+        with self.assertRaisesRegex(ValueError, "drafted"):
+            self.bump()
+        self.assertTrue((self.root / "changelog.d/1-fix.md").is_file())   # nothing written
 
     def test_release_pr_workflow_never_publishes(self):
         text = (self.repo / ".github/workflows/release-pr.yml").read_text("utf-8")
         for word in ("gh release", "git tag", "github_release.py", "stage.py", "LAUNCHER_FEED_TOKEN"):
             self.assertNotIn(word, text)
+        self.assertNotIn("--force", text)   # a rerun keeps the release branch's hand edits
+        self.assertIn("shell: bash", text)   # pipefail: a refused preparation fails the job
 
 
 if __name__ == "__main__":
