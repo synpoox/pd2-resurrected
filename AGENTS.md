@@ -15,7 +15,7 @@ Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_p
 - File side findings as issues (state + bug/enhancement labels, real sub-issue/blocked_by links). Restate owner reports neutrally.
 - Controller PRs update `docs/controller.md`; binds mirror PD2 or D2R native binds, never invented.
 - Claims: skip any issue assigned to anyone other than the owner (`synpoox`) or labelled `good first issue`/`help wanted` unless the owner hands it out. See `docs/agents/triage-labels.md`.
-- Fork PRs: no import, `trusted/pr-<n>` push or dispatch until `py -3 tools/fork_owner_approval.py <n> --sha <reviewed sha>` exits 0 (owner's `owner-approved` label). See `docs/agents/fork-validation.md`.
+- Fork PRs: no import, `trusted/pr-<n>` push or dispatch until `py -3 tools/fork_owner_approval.py <n> --sha <reviewed sha>` exits 0 (owner's `owner-approved` label). Agents never add, remove or re-add `owner-approved`. See `docs/agents/fork-validation.md`.
 - Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
 
 ## Merge gate
