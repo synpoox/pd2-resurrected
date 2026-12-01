@@ -1,0 +1,75 @@
+name: release-auto
+# Automatic stable publication (#2448): a push to main whose HEAD is a promotion merge commit that is a release runs
+# release.yml on exactly that commit. Inert until the owner sets the repository variable PD2R_AUTO_PUBLISH:
+#   unset (or any other value): nothing runs;  dry-run: detect, build, package, validate, no publish;  1: publish.
+# Off switch: unset the variable, or `gh workflow disable release-auto.yml`; release.yml keeps its manual dispatch.
+# docs/process/maintainer-release.md, "Automatic publication".
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-auto
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    # main by name (not the default branch), push only, and only once the owner turned it on
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (vars.PD2R_AUTO_PUBLISH == '1' || vars.PD2R_AUTO_PUBLISH == 'dry-run')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      release: ${{ steps.detect.outputs.release }}
+      version: ${{ steps.detect.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # HEAD and both parents
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Detect
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ] || fail "checked out $(git rev-parse HEAD), not $GITHUB_SHA"
+          # a ticket squash merge or direct push has one parent: not a promotion, nothing to publish (green)
+          if [ "$(git rev-list --parents -n 1 HEAD | wc -w)" -ne 3 ]; then
+            echo "::notice::$GITHUB_SHA is not a two-parent promotion merge: nothing to publish"
+            echo "release=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # every merge into main is a release or hotfix promotion: one that is not a valid release fails red
+          v=$(python tools/prepare_release.py --detect HEAD^1) || fail "promotion merge $GITHUB_SHA is not a release (reason above)"
+          # exactly the validated next commit: the merge adds nothing to its second parent
+          [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse 'HEAD^2^{tree}')" ] || fail "the merge tree differs from its second parent's"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" > /dev/null; then fail "tag v$v already exists"; fi
+          # required CI ran on the promotion PR's head (the second parent), whose tree this commit has
+          head2=$(git rev-parse HEAD^2)
+          for check in table-diff unit; do
+            ok=$(gh api "repos/$GITHUB_REPOSITORY/commits/$head2/check-runs?check_name=$check" \
+              --jq '[.check_runs[].conclusion] | length > 0 and all(. == "success")')
+            [ "$ok" = true ] || fail "$check is not green on the second parent $head2"
+          done
+          echo "::notice::release $v from $GITHUB_SHA (dry run: ${{ vars.PD2R_AUTO_PUBLISH != '1' }})"
+          { echo "release=true"; echo "version=$v"; } >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: detect
+    if: needs.detect.outputs.release == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      packs: true
+      dry_run: ${{ vars.PD2R_AUTO_PUBLISH != '1' }}
+    secrets: inherit

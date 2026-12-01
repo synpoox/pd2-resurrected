@@ -97,7 +97,8 @@ the variable at `src-tauri/target/release/examples/validate-release.exe` in that
 exe where it was built rather than a copy, unless the launcher documents it as relocatable. With packs on, the build job (`release_validate.py`) and the publish job
 (`github_release.py --assets`) both run it; packs-off runs do not use it.
 
-The `release` workflow (Actions > release > Run workflow) runs the whole build and this script, then publishes a GitHub
+The `release` workflow (Actions > release > Run workflow, from `main` only; untick `dry_run`, on by default, to
+publish) runs the whole build and this script, then publishes a GitHub
 release `v<version>` with the 7z, the notes and `SHA256SUMS`, marked Latest (a pre-release would not show on the
 repository page). It fails if that version already has a release. It needs the PD2 install and D2R, so it runs
 only on a self-hosted Windows runner with the labels `self-hosted, windows, pd2r` (Settings > Actions > Runners > New self-hosted runner;
@@ -112,3 +113,41 @@ workflow to run on this runner. Read a fork PR's workflow changes before approvi
 The release workflow also updates the shared launcher feed (synpoox/resurrected-launcher, release `catalog`): add the repository secret `LAUNCHER_FEED_TOKEN` (Settings > Secrets and variables > Actions > Secrets), a fine-grained token with Contents: read and write on this repository and on synpoox/resurrected-launcher. The release job uses it for both the release and the feed; if the feed step fails, the release is already public: rerun `github_release.py <version> --feed <dist>` (toolkit `docs/release.md`, Shared catalog feed).
 
 `D2R_GAME_EXTRA_EXE`: a D2R.exe of the other supported build (3.4 if D2R_GAME is 3.3); the launcher manifest lists both (#1796). The release builds the 2.5D maps against whichever of the two is 3.4, because the shared cache is keyed on 3.4 (#2503).
+
+## Automatic publication
+
+`release-auto.yml` (#2448) publishes a promotion without a click: on a push to `refs/heads/main` (named, not the
+default branch, so `next` as default cannot release) its `detect` job (GitHub-hosted, read-only) passes only when
+
+- the pushed commit is a two-parent merge (a ticket squash merge or direct push is green and publishes nothing),
+- `prepare_release.py --detect HEAD^1` accepts it (Release PR shape above; a merge into `main` that is not a release fails red),
+- its tree equals its second parent's (exactly the validated `next` commit, nothing added by the merge),
+- tag `v<version>` does not exist on origin, and
+- `table-diff` and `unit` are green on the second parent. That is the promotion PR's head, where the `main release`
+  ruleset requires them; `table-diff` does not run on a `main` push of the same tree, so the merge commit itself is not used.
+
+Then it calls `release.yml` on that exact commit (`github.sha` of the push): build, package and validate, and only if
+all pass the `publish` job tags, releases (draft, verify, public) and merges the launcher feed last. `publish` runs in
+the `release` environment; `build` never sees `LAUNCHER_FEED_TOKEN`. Both workflows share the `release` concurrency
+group, so one release runs at a time.
+
+**Switch** (repository variable `PD2R_AUTO_PUBLISH`, Settings > Secrets and variables > Actions > Variables):
+unset or any other value, nothing runs (as shipped); `dry-run`, detect, build, package and validate a real promotion
+but never publish; `1`, publish. **Off:** delete the variable (or set it to `dry-run`), or
+`gh workflow disable release-auto.yml`. Either leaves `release.yml`'s manual dispatch as the recovery path.
+
+**Activation (owner, #2449; nothing here changes settings):**
+
+1. Create the `release` environment before this workflow first runs (a job naming a missing environment makes an
+   unprotected one): deployment branches "Selected branches and tags", branch `main`, no tag pattern; required reviewer
+   the owner, with "prevent self-review" off (one account runs and approves). Copy `LAUNCHER_FEED_TOKEN` into it.
+2. Dispatch `release` by hand from `main` with `dry_run` on: build and package pass, `publish` is skipped. Dispatch it
+   from `next`: `build` is skipped.
+3. Set `PD2R_AUTO_PUBLISH=dry-run`; on the next promotion merge the run detects the version and builds, `publish` is
+   skipped. A squash merge into `main` (before the `main release` ruleset) shows `detect` green with "nothing to publish".
+4. Set `PD2R_AUTO_PUBLISH=1` for the first real promotion (#2450), then delete the repo-level secret per the cutover plan.
+
+**Retry and partial publication.** Nothing is tagged before `build` passes, so a failed build or validation is rerun
+with "Re-run all jobs". A failed `publish` before the release is public leaves a draft and no tag: "Re-run failed jobs"
+reuses the draft. Once public, the tag exists and every rerun refuses it; if only the feed merge failed, run
+`github_release.py <version> --feed <dist>` (Release, above). Never rerun with a bumped version to get past a refused tag.

@@ -6,11 +6,28 @@ name: release
 # With packs (release.toml [packs], schema 4, #2427) the release carries only the content-addressed packs that changed
 # (pack-<content_id>.7z) and reuses the others by URL from the earlier releases that published them: never delete one.
 # Two jobs, as the toolkit's template: "build" has a read-only token; only "publish" (needs build) may write.
+# Runs only from refs/heads/main (pinned by name, not the default branch, so the flip to next cannot release from next):
+# by hand (workflow_dispatch, the recovery path) or called by release-auto.yml on a promotion merge into main (#2448).
+# dry_run (the default by hand) builds, packages and validates, then skips the publish job: no tag, release or feed.
+# publish runs in the release environment (main only, owner reviewer, LAUNCHER_FEED_TOKEN): create it before the first
+# run, or GitHub makes an unprotected one (docs/process/maintainer-release.md, Automatic publication).
 on:
   workflow_dispatch:
     inputs:
       packs:
         description: "Content-addressed packs (schema 4, needs launcher 0.2.0 released); off = one 7z, schema 3"
+        type: boolean
+        default: true
+      dry_run:
+        description: "Build, package and validate only: no tag, GitHub release or launcher feed"
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      packs:
+        type: boolean
+        default: true
+      dry_run:
         type: boolean
         default: true
 
@@ -25,8 +42,8 @@ concurrency:
 
 jobs:
   build:
-    # the toolkit template's guard: a release is made from the default branch only
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    # main only, by name: by hand, or the push of a promotion merge that release-auto.yml validated
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     runs-on: [self-hosted, windows, pd2r]
     permissions:
       contents: read
@@ -111,6 +128,8 @@ jobs:
 
   publish:
     needs: build
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    environment: release
     runs-on: [self-hosted, windows, pd2r]
     permissions:
       contents: write
