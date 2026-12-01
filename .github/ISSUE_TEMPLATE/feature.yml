@@ -24,12 +24,8 @@ body:
     attributes:
       label: Mod version
       description: From the release file name, e.g. 0.3.0-alpha, or the commit if built from source.
-    validations:
-      required: false
   - type: input
     id: d2r-version
     attributes:
       label: D2R version
       description: The build number shown on the D2R main menu.
-    validations:
-      required: false

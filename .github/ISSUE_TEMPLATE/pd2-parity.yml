@@ -6,6 +6,10 @@ body:
     attributes:
       value: |
         Before attaching logs or screenshots, remove your Windows username and personal paths. Never attach game files (MPQ, CASC, save or data files).
+  - type: markdown
+    attributes:
+      value: |
+        Check `docs/deviations.md` first: deliberate differences from PD2 are not parity gaps.
   - type: input
     id: mod-version
     attributes:
@@ -45,3 +49,9 @@ body:
     attributes:
       label: Evidence
       description: Screenshots, video, numbers or log excerpts (paths and usernames removed).
+  - type: checkboxes
+    id: live-pd2
+    attributes:
+      label: PD2 origin
+      options:
+        - label: This also happens on live PD2
