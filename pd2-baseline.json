@@ -1,6 +1,5 @@
 {
-  "note": "The PD2 baseline (GLOSSARY.md): SHA-256 of the install the port is measured against. tools/pd2_extract.py refuses any other archives; the DLLs are for reference only. Changing archives or dlls is a re-baseline (ADR 0002). extract names the files pd2_extract takes from each archive (lower-case path patterns); changing it only extracts again.",
-  "install": "C:\\Games\\PD2\\ProjectD2",
+  "note": "The PD2 baseline (GLOSSARY.md): SHA-256 of the install the port is measured against, never where it is (pd2_extract --install, else PD2R_PD2_INSTALL), so this file and its stamp are the same on every machine. tools/pd2_extract.py refuses any other archives; the DLLs are for reference only. Changing archives or dlls is a re-baseline (ADR 0002). extract names the files pd2_extract takes from each archive (lower-case path patterns); changing it only extracts again.",
   "archives": {
     "pd2data.mpq": "7e41718ef7b737464d13ee82f4e7093c63bc3797eed6f76953e1c7b406e08d09",
     "pd2assets.mpq": "6945dc862f2360df61ce9d21652a5587b4637b1251ae51d0d1e2ce1713588cd9",

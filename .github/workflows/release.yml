@@ -35,6 +35,7 @@ jobs:
     env:
       MODKIT_CACHE: ${{ vars.D2R_TOOLKIT }}\d2r-data
       MODKIT_GAME: ${{ vars.D2R_GAME }}
+      PD2R_CACHE: ${{ vars.PD2R_CACHE }}  # the runner's cache folder, a repository variable (#2521)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -119,6 +120,7 @@ jobs:
       # If the feed merge fails after the release is public, rerun: github_release.py <v> --feed <dist>
       GH_TOKEN: ${{ secrets.LAUNCHER_FEED_TOKEN }}
       VERSION: ${{ needs.build.outputs.version }}
+      PD2R_CACHE: ${{ vars.PD2R_CACHE }}  # the runner's cache folder, a repository variable (#2521)
     steps:
       - uses: actions/checkout@v4
         with:

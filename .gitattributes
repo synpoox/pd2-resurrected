@@ -3,3 +3,6 @@
 
 # Keep the hashed Ascendant registration payloads stable on every checkout.
 /art/ascendants/*.json -text
+
+# Its bytes are the extract stamp and the gate cache key: the same on every checkout and machine (#2521).
+/pd2-baseline.json -text

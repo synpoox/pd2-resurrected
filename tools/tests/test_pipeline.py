@@ -2,6 +2,8 @@
 d2rAI-toolkit's (shared/classic_import, tested there); these test pd2's own part: its baseline, rules and wiring."""
 import io
 import json
+import os
+import re
 import sys
 import tempfile
 import threading
@@ -11,6 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pd2_extract  # noqa: E402
 import pd2_merge  # noqa: E402
 import pd2_table  # noqa: E402  (first of the toolkit's imports: puts it on sys.path)
 from shared.classic_import import cache, extract  # noqa: E402
@@ -30,6 +33,51 @@ class BaselineTests(unittest.TestCase):
         baseline = json.loads((ROOT / "pd2-baseline.json").read_text("utf-8"))
         self.assertEqual(set(baseline["extract"]) - set(baseline["archives"]), set())
         self.assertEqual(baseline["extract"]["pd2data.mpq"], ["*"])
+
+    def test_baseline_names_no_machine_path(self):
+        # its bytes are the extract's stamp and the gate's cache key: a path in it would key them by machine (#2521)
+        raw = (ROOT / "pd2-baseline.json").read_text("utf-8", newline="")
+        self.assertNotIn("\r", raw)  # -text in .gitattributes: no checkout turns it into CRLF, which would rekey it
+        self.assertNotIn("install", json.loads(raw))
+        self.assertIsNone(re.search(r"[A-Za-z]:[\\/]|\\\\|/Users/|/home/", raw))
+
+
+class ExtractInstallTests(unittest.TestCase):
+    """pd2_extract finds the install from --install or PD2R_PD2_INSTALL, and the shared extract it fills is keyed by
+    the baseline alone, so installs on other drives or paths share one cache key (#2521). No archive is read."""
+
+    def run_extract(self, cache_root: Path, argv: list[str], env: dict) -> list:
+        toolkit_or_skip(self)
+        calls = []
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(extract, "extract", lambda install, out, _b: calls.append((install, out)) or 0), \
+                mock.patch.object(cache, "point", lambda *_: None), mock.patch.object(cache, "root", lambda: cache_root), \
+                redirect_stdout(io.StringIO()):
+            if not env.get("PD2R_PD2_INSTALL"):
+                os.environ.pop("PD2R_PD2_INSTALL", None)
+            self.assertEqual(pd2_extract.main(argv), 0)
+        return calls
+
+    def test_installs_on_other_drives_share_one_extract_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = self.run_extract(Path(tmp), ["--install", "Q:/PD2"], {})
+            b = self.run_extract(Path(tmp), [], {"PD2R_PD2_INSTALL": r"Z:\games\ProjectD2"})
+        self.assertEqual([i for i, _ in a + b], [Path("Q:/PD2"), Path(r"Z:\games\ProjectD2")])
+        self.assertEqual(a[0][1], b[0][1])
+        self.assertEqual(a[0][1].parent, Path(tmp) / "extract")
+
+    def test_install_flag_beats_the_environment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = self.run_extract(Path(tmp), ["--install", "Q:/a"], {"PD2R_PD2_INSTALL": "Z:/b"})
+        self.assertEqual(calls[0][0], Path("Q:/a"))
+
+    def test_no_install_is_an_error_that_names_both_ways(self):
+        toolkit_or_skip(self)
+        err = io.StringIO()
+        with mock.patch.dict(os.environ), redirect_stderr(err), self.assertRaises(SystemExit):
+            os.environ.pop("PD2R_PD2_INSTALL", None)
+            pd2_extract.main([])
+        self.assertIn("PD2R_PD2_INSTALL", err.getvalue())
 
 
 class MergeTests(unittest.TestCase):

@@ -65,9 +65,9 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
 
 ## Shared cache
 
-`C:\pd2r-cache` (or `PD2R_CACHE`) holds what every worktree would otherwise rebuild (d2rAI-toolkit's `shared/classic_import/cache.py`, #440; the toolkit is found as `toolkit_path.py` prints it):
+The folder `PD2R_CACHE` names (opt-in: unset, every worktree works alone; the owner's is `C:\pd2r-cache`) holds what every worktree would otherwise rebuild (d2rAI-toolkit's `shared/classic_import/cache.py`, #440; the toolkit is found as `toolkit_path.py` prints it):
 
-- `pd2_extract.py` (no `--out`; only the gate and `pd2_import.py` run it) extracts once per extract stamp into `extract\<key>\` and makes the worktree's
+- `pd2_extract.py` (no `--out`; only the gate and `pd2_import.py` run it) reads the PD2 install from `--install` or `PD2R_PD2_INSTALL` and extracts once per extract stamp into `extract\<key>\` and makes the worktree's
   `pd2-data` a junction to it. A lock (`extract.lock`) lets one extract run at a time; the others wait, then skip. A worktree whose
   `pd2-data` is still a real folder keeps using it: delete that folder to share the cache.
 - `install.ps1` (modkit install) writes only the `out\data` files that differ from the slot's and touches nothing outside

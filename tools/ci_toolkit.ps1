@@ -2,7 +2,11 @@
 # the job at it (D2R_TOOLKIT, PYTHONPATH, strict pin check). The runner's shared checkout (the D2R_TOOLKIT variable) is only
 # fetched, never moved, so a pull or a checked-out branch there cannot change what a job builds against.
 #   powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main <the runner's toolkit checkout>
-param([Parameter(Mandatory)] [string]$Main, [string]$Base = "C:\pd2r-cache\toolkit")
+# -Base (the worktrees' parent) defaults to <PD2R_CACHE>\toolkit, else the runner's tool cache: no machine path is assumed.
+param([Parameter(Mandatory)] [string]$Main, [string]$Base)
+if (-not $Base) {
+    $Base = if ($env:PD2R_CACHE) { Join-Path $env:PD2R_CACHE "toolkit" } elseif ($env:RUNNER_TOOL_CACHE) { Join-Path $env:RUNNER_TOOL_CACHE "pd2r-toolkit" } else { throw "pass -Base or set PD2R_CACHE" }
+}
 $ErrorActionPreference = 'Continue'  # native stderr is progress here; every git call's exit code is checked
 $pin = @(Get-Content (Join-Path $PSScriptRoot "..\toolkit.version") | ForEach-Object { "$_".Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })[0]
 if ($pin -notmatch '^[0-9a-fA-F]{7,40}$') { throw "toolkit.version: the first non-comment line must be a commit SHA" }

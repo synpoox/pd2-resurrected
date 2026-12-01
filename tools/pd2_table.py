@@ -49,15 +49,13 @@ except ImportError:
 from shared.classic_import import cache  # noqa: E402
 from shared.classic_import.ids import KEY, IdError, Table, excel, ident, load, read_list, write  # noqa: E402,F401
 
-# The toolkit's cache reads MODKIT_*; this project's PD2R_* names (agents' and the runner's settings) map onto them, and
-# the machine-wide folder is the default cache root, as it was before the toolkit's cache.
+# The toolkit's cache reads MODKIT_*; this project's PD2R_* names (agents' and the runner's settings) map onto them. The
+# shared cache is opt-in, as in the toolkit: no machine folder is assumed (set PD2R_CACHE to share one, #2521).
 for _new, _old in (("MODKIT_SHARED_CACHE", "PD2R_CACHE"), ("MODKIT_CI_SCOPE", "PD2R_CI_SCOPE"),
                    ("MODKIT_MERGE_SLOTS", "PD2R_MERGE_SLOTS"), ("MODKIT_CI_RESERVED", "PD2R_CI_RESERVED"),
                    ("MODKIT_CACHE_GB", "PD2R_CACHE_GB")):
     if _old in os.environ:
         os.environ.setdefault(_new, os.environ[_old])
-if Path(r"C:\pd2r-cache").is_dir():
-    os.environ.setdefault("MODKIT_SHARED_CACHE", r"C:\pd2r-cache")
 # what a rule reads that is not its code: the extract and the tools folder's other files are not in a rule's key
 cache.NOT_TRACED = ("pd2-data", "tools")
 

@@ -61,9 +61,9 @@ The `release` workflow (Actions > release > Run workflow) runs the whole build a
 release `v<version>` with the 7z, the notes and `SHA256SUMS`, marked Latest (a pre-release would not show on the
 repository page). It fails if that version already has a release. It needs the PD2 install and D2R, so it runs
 only on a self-hosted Windows runner with the labels `self-hosted, windows, pd2r` (Settings > Actions > Runners > New self-hosted runner;
-add the `pd2r` label when `config.cmd` asks). That machine needs the PD2 install named in `pd2-baseline.json`, Python
-3.13 with `py`, CMake and Visual Studio, and 7-Zip. Set two repository variables (Settings > Secrets and variables >
-Actions > Variables): `D2R_TOOLKIT`, the d2rAI-toolkit checkout (its `d2r-data/` cache is reused; each job runs against the commit `toolkit.version` pins, in its own worktree under `C:\pd2r-cache\toolkit`, made by `tools/ci_toolkit.ps1`, so the checkout itself is only fetched, never moved; the toolkit tests and the gate, `tests` and `release` workflows all run on this runner), and `D2R_GAME`, the
+add the `pd2r` label when `config.cmd` asks). That machine needs the PD2 install `pd2-baseline.json` pins, Python
+3.13 with `py`, CMake and Visual Studio, and 7-Zip. Set these repository variables (Settings > Secrets and variables >
+Actions > Variables): `PD2R_PD2_INSTALL`, the PD2 folder the gate extracts from; `PD2R_CACHE`, the runner's cache folder (the gate's extracts and the toolkit worktrees; unset, the runner's tool cache is used); `D2R_TOOLKIT`, the d2rAI-toolkit checkout (its `d2r-data/` cache is reused; each job runs against the commit `toolkit.version` pins, in its own worktree under `<PD2R_CACHE>\toolkit`, made by `tools/ci_toolkit.ps1`, so the checkout itself is only fetched, never moved; the toolkit tests and the gate, `tests` and `release` workflows all run on this runner), and `D2R_GAME`, the
 D2R folder. The repository is public, so Settings > Actions > General > "Fork pull request workflows from outside
 collaborators" must stay on "Require approval for all external contributors": a fork's PR could otherwise edit a
 workflow to run on this runner. Read a fork PR's workflow changes before approving its run.

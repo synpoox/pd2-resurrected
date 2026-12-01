@@ -22,6 +22,7 @@ jobs:
     env:
       FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
       MODKIT_CACHE: ${{ vars.D2R_TOOLKIT }}\d2r-data
+      PD2R_CACHE: ${{ vars.PD2R_CACHE }}  # the runner's cache folder, a repository variable (#2521)
     steps:
       - name: Refuse fork PRs
         if: ${{ env.FORK == 'true' }}
