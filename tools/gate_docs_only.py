@@ -9,7 +9,7 @@ import sys
 def docs_only(paths):
     paths = [p.strip().replace("\\", "/") for p in paths if p.strip()]
     return bool(paths) and all(
-        p != "docs/deviations.md" and (p.endswith(".md") or p.startswith(("docs/", "changelog.d/"))) for p in paths
+        p.lower() != "docs/deviations.md" and (p.endswith(".md") or p.startswith(("docs/", "changelog.d/"))) for p in paths
     )
 
 

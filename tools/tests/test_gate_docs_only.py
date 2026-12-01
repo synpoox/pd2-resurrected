@@ -13,7 +13,8 @@ class DocsOnly(unittest.TestCase):
 
     def test_gate_inputs_run_the_gate(self):
         for paths in (["files/data/x"], ["docs/deviations.md"], ["tools/x.py"], ["plugin/x.cpp"], [".github/x.yml"],
-                      ["README.md", "tools/x.py"], ["docs/a.md", "docs/deviations.md"]):
+                      ["README.md", "tools/x.py"], ["docs/a.md", "docs/deviations.md"], ["Docs/Deviations.MD"],
+                      ["docs/x.txt", "files/data/x.txt"]):  # a rename, as git diff --no-renames lists it
             with self.subTest(paths):
                 self.assertFalse(docs_only(paths))
 
