@@ -15,7 +15,7 @@ game data matches PD2; a green hosted tier never does.
   never count as passing (#897, #901): fork PRs fail them on purpose.
 - A tool test that needs game data or a local input skips with a reason that starts `trusted-tier:` (it runs on the
   owner's runner or machine only). In a hosted log, every `skipped 'trusted-tier: ...'` line is a check that did not
-  run there, not a pass. A skip that starts `no toolkit:` means the toolkit, or a toolkit commit a test needs, is
+  run there, not a pass. A skip that starts `windows-only:` needs a Windows junction or kernel32 call and skips on the Ubuntu hosted job. A skip that starts `no toolkit:` means the toolkit, or a toolkit commit a test needs, is
   missing: on the hosted tier only the pin-ancestry check skips this way (its toolkit clone is shallow).
 - `hosted.yml` pins the toolkit's `hosted-mod.yml` by commit, apart from `toolkit.version`: bump the two together
   (`test_hosted_workflow` checks that `toolkit.version` is an ancestor of the `uses:` commit).

@@ -1,5 +1,6 @@
 """pd2_25d_install (#2418): only images leave the build unchecked, and laying them keeps files/data in step."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -398,6 +399,7 @@ class SharedTests(unittest.TestCase):
             I.link_or_copy(cache / "b", merged / "x")   # a later map's file of the same path
             self.assertEqual(((cache / "a").read_bytes(), (merged / "x").read_bytes()), (b"map a", b"map b"))
 
+    @unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink) and kernel32")
     def test_prune_keeps_the_newest_and_the_current_tree(self):
         import os
         with tempfile.TemporaryDirectory() as tmp:
@@ -413,6 +415,7 @@ class SharedTests(unittest.TestCase):
             I.prune_installed(root, "cur")
             self.assertEqual(sorted(o.name for o in root.iterdir()), ["c", "cur", "d", "e", f"k.{os.getpid()}.tmp"])
 
+    @unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink) and kernel32")
     def test_main_builds_and_checks_a_key_once_then_only_points_the_junctions(self):
         import os
         from unittest import mock
@@ -435,6 +438,7 @@ class SharedTests(unittest.TestCase):
             for top in I.IMAGES:
                 I.unlink(tmp / "mod" / top)
 
+    @unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink) and kernel32")
     def test_point_junctions_each_image_folder_and_unlink_keeps_the_target(self):
         with tempfile.TemporaryDirectory() as tmp:
             a, b, mod = Path(tmp) / "a", Path(tmp) / "b", Path(tmp) / "mod"
