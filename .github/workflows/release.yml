@@ -130,6 +130,9 @@ jobs:
       - name: Pin the toolkit
         run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
       - name: GitHub release
+        env:
+          PACKS: ${{ inputs.packs }}
+          RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
           $v = $env:VERSION
           if (-not $env:GH_TOKEN) { throw "set the LAUNCHER_FEED_TOKEN secret (contents: write on this repo and on synpoox/resurrected-launcher)" }
@@ -146,8 +149,14 @@ jobs:
           # draft, upload the new packs (with packs) + the complete 7z + release-manifest.json + SHA256SUMS, verify, then public and Latest (the shared feed is not a release asset).
           # Packs: every reused pack is checked on its earlier release before anything is uploaded, the new ones after; only then
           # is the release made public, and only once it is public does the feed point at it (packs first, feed last).
-          # --skip-launcher-validation: the build job ran the launcher's validate-release on the whole set (new packs + --reused);
-          # the toolkit's own call passes one archive at a time, which a multi-pack manifest fails. The toolkit's own checks still run.
+          # Packs on: the toolkit runs the launcher's validate-release once on the whole set (new packs, the complete 7z,
+          # --reused for the rest) before the upload and again on what it downloads back; the build job checked the same set
+          # before the artifact upload. Packs off: as before #2427, no launcher validator on the runner.
           # The release is made from this commit, as before.
-          py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA --skip-launcher-validation
+          if ($env:PACKS -eq 'true') {
+            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (CONTRIBUTING.md, Release)" }
+            py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA
+          } else {
+            py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA --skip-launcher-validation
+          }
           if ($LASTEXITCODE) { throw "github_release.py --assets failed (a failed run leaves a draft or, after public, an unmerged feed: see the GH_TOKEN comment)" }

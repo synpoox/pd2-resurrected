@@ -81,7 +81,7 @@ section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <ve
 python tools/prepare_release.py [--no-packs]   # dist/release-stage.toml (and the changelog seed)
 python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output; packs before launcher 0.2.0
 python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --previous-manifest <last release's release-manifest.json URL> [--dry-run]
-python tools/release_validate.py dist   # packs only: warns on a manifest over 8 MiB, then runs the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set
+python tools/release_validate.py dist   # packs only: warns on a manifest over 8 MiB, then runs the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set; github_release.py --assets runs it again at publish
 ```
 
 **Packs (#2427).** `release.toml` `[packs]` splits the release into content-addressed packs (manifest schema 4,
@@ -106,7 +106,8 @@ only warns, since launchers 0.1.9 and older then show a refresh error for every 
 launcher's validator. Build it from launcher tag `launcher-v0.2.0` or later (an older build refuses schema-4
 manifests), in that checkout's `src-tauri` with `cargo build --locked --release --example validate-release`, and point
 the variable at `src-tauri/target/release/examples/validate-release.exe` in that checkout. Keep the checkout: use the
-exe where it was built rather than a copy, unless the launcher documents it as relocatable. Packs-off runs do not use it.
+exe where it was built rather than a copy, unless the launcher documents it as relocatable. With packs on, the build job (`release_validate.py`) and the publish job
+(`github_release.py --assets`) both run it; packs-off runs do not use it.
 
 The `release` workflow (Actions > release > Run workflow) runs the whole build and this script, then publishes a GitHub
 release `v<version>` with the 7z, the notes and `SHA256SUMS`, marked Latest (a pre-release would not show on the

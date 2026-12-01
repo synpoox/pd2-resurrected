@@ -1,5 +1,8 @@
 """Run the Resurrected launcher's own validate-release on a staged dist/ before anything is published (#2427).
 
+The toolkit's github_release.py --assets runs the same check (same argument shape: the archives, then one --reused and
+every id) in the publish job; this one fails the build job before its ~2.6 GB artifact upload.
+
     python tools/release_validate.py DIST     (RESURRECTED_VALIDATE_RELEASE = the validate-release executable)
 
 Passes release-manifest.json, feed.json, every 7z this release uploads (SHA256SUMS lists them: the new packs, or the one
