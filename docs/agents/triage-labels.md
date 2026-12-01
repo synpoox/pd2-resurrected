@@ -23,8 +23,7 @@ Edit the "Label in our tracker" column to match whatever vocabulary you actually
 Triage-state labels above are never replaced by these; an issue can carry both.
 
 - `good first issue`: small, bounded, no owner infrastructure needed. `help wanted`: bounded, open to outside contributors.
-- Area labels (one per issue): `area:data`, `area:docs`, `area:art`, `area:qa`, `area:plugin`, `area:localization`.
+- Area labels (usually one; mixed issues may carry two): `area:data`, `area:docs`, `area:art`, `area:qa`, `area:plugin`, `area:localization`.
 - Claim: a human comments "I'll take this" and a maintainer assigns them. An assigned issue is theirs until they release it or go quiet for 14 days (a maintainer then unassigns after a ping).
-- Agents and lanes skip any issue that is assigned to a human or labelled `good first issue`/`help wanted`, unless the owner hands it out.
+- Agents and lanes skip any issue that is assigned to anyone other than the owner (`synpoox`) or labelled `good first issue`/`help wanted`, unless the owner hands it out. `ready-for-agent` counts as the owner handing it out (an issue can carry both).
 - Triage: a maintainer applies `good first issue`/`help wanted` and the area label only after the issue is bounded and `needs-triage` is cleared; the same maintainer reviews and merges the PR.
-- Curated lists: [good first issue](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), [help wanted](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).

@@ -87,8 +87,8 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 ## Finding a task and getting credit
 
 - Pick an issue labelled [`good first issue`](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22); `area:*` labels show the kind of work.
-- Claim it by commenting; a maintainer assigns you. Agents skip assigned and labelled issues. Details: [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
-- Credit: a squash merge keeps you as the commit author, so you appear in the repository history and contributor list. For a player-visible change, add a `changelog.d/<issue>-<slug>.md` fragment; the maintainer adds a "Thanks to @you" line to the release notes. The fragment format has no author field, so nothing is automated.
+- Claim it by commenting; a maintainer assigns you; nobody else picks it up. Agents skip assigned and labelled issues. Details: [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
+- Credit: a squash merge keeps you as the commit author, so you appear in the repository history and contributor list. For a player-visible change, add a `changelog.d/<issue>-<slug>.md` fragment; end the fragment line with `(#<issue>, thanks @<handle>)`. The fold copies the line verbatim into `CHANGELOG.md`, which keeps it; player patch notes carry no issue numbers or handles, so the maintainer leaves it out there.
 
 ## Maintainers and agents
 
