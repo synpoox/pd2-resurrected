@@ -2,6 +2,8 @@
 
 PD2 Resurrected is a Diablo II: Resurrected mod; players: see the [README](README.md). This page is the one entry point for contributors. Contributions are under the MIT license ([LICENSE](LICENSE)).
 
+Security problems: do not open a public issue; see [SECURITY.md](SECURITY.md).
+
 ## What you need, by contribution type
 
 | You want to | You need | Start at |

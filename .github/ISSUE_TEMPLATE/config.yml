@@ -3,3 +3,6 @@ contact_links:
   - name: Contributing guide
     url: https://github.com/synpoox/pd2-resurrected/blob/main/CONTRIBUTING.md
     about: How to set up, validate and submit changes.
+  - name: Report a security vulnerability
+    url: https://github.com/synpoox/pd2-resurrected/security/advisories/new
+    about: Private reporting only; see SECURITY.md. Do not open a public issue.
