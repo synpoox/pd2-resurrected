@@ -51,3 +51,4 @@ Fixed rules:
 - Lanes message main with the PR URL as soon as the PR opens; the reviewer starts then, not at the lane's report.
 - Scratch scripts are named `l<issue>_*`; never run another lane's script.
 - Lane reports: PR URL, CI state, one line per check result. No logs, diffs or file dumps.
+
