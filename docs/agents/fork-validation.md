@@ -52,7 +52,7 @@ another PR keeps its older time, so step 3's `--sha` (the commit the review read
 
 Residual risk: agents run `gh` as the owner account, so the label proves the owner *account* acted, not that a human
 did. The rule that agents never touch the label is a procedure, not a technical control. The real fix is a separate
-agent identity (a GitHub App or machine user) that cannot add the label, tracked in its own issue.
+agent identity (a GitHub App or machine user) that cannot add the label, tracked in [#2592](https://github.com/synpoox/pd2-resurrected/issues/2592).
 
 ## Trusted validation of a fork PR (exact SHA)
 
