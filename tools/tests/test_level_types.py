@@ -1,5 +1,6 @@
 """PD2's map level types (#2370): lvltypes 36-47 hold PD2's 12 map types, levels name only those, and core-ui's automap
-table answers each of them with cels D2R's atlas holds (a higher cel hangs the next save, #212)."""
+table answers each of them with cels D2R's atlas holds (a higher cel hangs the next save, #212). automap.txt keeps each
+level type's rows in one block (#2561)."""
 import csv
 import re
 import unittest
