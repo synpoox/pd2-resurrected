@@ -8,13 +8,13 @@ Nothing here is live: no branch, ruleset, default-branch or publishing change is
 
 | Item | Value |
 |---|---|
-| `origin/main` head | `54d2b0b8` chore(release): prepare PD2R 0.3.1-alpha (#2573) |
+| `origin/main` head | `fe3d2f35` (0.3.1 changelog fold, #2574) |
 | Latest release | `v0.3.1-alpha` = `54d2b0b8` (Latest, published 2026-12-01); `v0.3.0-alpha` = `1804444d`; both are ancestors of main |
-| CI on `54d2b0b8` | `table-diff`, `unit`, release `build` and `publish`: all success |
-| Open PRs | none |
-| Pending on main | `chore/fold-0.3.1-alpha` (changelog fold, no PR yet); 6 `changelog.d/` fragments unreleased |
+| CI on `fe3d2f35` | `unit` success; `table-diff` skipped (docs-only fold) |
+| CI on `54d2b0b8` | `table-diff`, `unit`, release `build` and `publish`: all success. This is the baseline's `table-diff` evidence: no data change since |
+| Open PRs (all into `main`) | #2575 (this plan), #2576 (#2558 cache default), #2577 (#2446 branch-aware CI) |
 
-The cutover baseline is the main head after the 0.3.1 fold merges and lanes drain, re-recorded in #2449 on the day.
+The cutover baseline is the main head once lanes drain, re-recorded in #2449 on the day with a green `table-diff` for its data.
 `next` is created at exactly that SHA, so both branches start identical and no history is rewritten.
 
 ## Current settings (read-only inventory)
@@ -26,7 +26,11 @@ The cutover baseline is the main head after the 0.3.1 fold merges and lanes drai
 | Ruleset `table diff` (27018002) | `~DEFAULT_BRANCH`: no deletion, no force push, required `table-diff` + `unit`; admin role bypass | **Follows the default**: after the flip it guards `next` and `main` loses its required checks. Needs an explicit `main` ruleset first |
 | Ruleset `Rule` (26579812) | deletion + non-fast-forward, `include: []` | Targets no branch (inert). Delete or give it real targets |
 | Merge methods | squash only; merge commit and rebase off | Release promotion needs merge commits enabled |
-| `delete_branch_on_merge` | on | A `next` -> `main` PR must not delete `next`: the `next` deletion rule must exist before the first promotion |
+| `delete_branch_on_merge` | on | A `next` -> `main` PR must not delete `next`: the `next` deletion rule must exist before the first promotion (`next` is also the default then, which GitHub never deletes); step 7 checks it |
+| `allow_auto_merge` | on | An auto-merge armed on a `next` -> `main` PR would promote unattended: see Promotion gate |
+| Collaborators | `synpoox` only, admin; lanes use this account | A ruleset `always` bypass or a required review cannot tell an agent from the owner |
+| Environments | none | `LAUNCHER_FEED_TOKEN` is a repo secret: any same-repo branch's workflow can read it and publish |
+| Tag rulesets | none (both rulesets target branches) | Any push can create, move or delete a `v*` tag |
 | Remote branches | `main`, `pd2-import` (orphan, keep), 7 `ticket/*`, 2 `fix/*`, 2 `docs/*`, `chore/fold-0.3.1-alpha`, `ticket/2572-release-0.3.1`, `handoff/orchestrator-2026-11-30` | Unmerged ones rebase or retarget onto `next` |
 | Local worktrees | ~30, many `prunable` scratch review trees | Prune via toolkit `tools/worktree_remove.ps1`; live lanes rebase onto `origin/next` |
 
@@ -37,12 +41,14 @@ The cutover baseline is the main head after the 0.3.1 fold merges and lanes drai
 | `.github/workflows/gate.yml` | `push: branches: [main]`; concurrency group literal `'main'` | dev branch in both | #2446 |
 | `.github/workflows/tests.yml` | `push: branches: [main]` | add `next` | #2446 |
 | `.github/workflows/gate-control.yml` | comments name main's ruleset | wording only | #2446 |
-| `.github/workflows/release.yml` | runs only from `default_branch` | **Must pin to `main` (not the default) before the flip**, or a release could run from `next`; add the promotion trigger | #2448 |
+| `.github/workflows/release.yml` | runs only from `default_branch`; `publish` reads repo secret `LAUNCHER_FEED_TOKEN` | **Before the flip**: pin to `main` and bind `publish` to the `release` environment (see Publish lockdown); add the promotion trigger | #2448 (workflow), #2449 (settings) |
 | `.github/workflows/hosted.yml` | dispatch only | none now; required-check activation | #2525 |
 | `AGENTS.md` | research findings fold "on main" | "on the development branch" | #2446 |
 | `CONTRIBUTING.md` | "branch from `main`" (2x) | `next` | #2446 |
-| `docs/agents/game-check.md`, `game-slots.md`, `maintainer.md` | "main" as the integrated branch | `next` where it means development | #2446 |
+| `docs/agents/game-slots.md`, `maintainer.md` | "main" as the integrated branch | `next` where it means development | #2446 |
+| `docs/agents/game-check.md:39` | d2r-test-harness `origin/main` | none: the harness repo's own branch | - |
 | `docs/process/maintainer-release.md` | PD2 import "on a ticket branch from main"; release steps on main | import from `next`; release via promotion | #2446 (import), #2447 (prep), #2448 (publish) |
+| `tools/pd2_import.py` docstring (L9-10) | apply the import "on a ticket branch from main" | from `next`, as the row above | #2446 |
 | `tools/prepare_release.py`, `release.toml`, `changelog.d/` fold | prepares and folds on main | release PR prepared on `next`; metadata stays on `next` | #2447 |
 | `.github/ISSUE_TEMPLATE/config.yml` | `blob/main/CONTRIBUTING.md` link | keep (stable docs) or `next`: owner call | #2446 |
 | `tools/pd2_merge.py` | doc comment: CI scope `main` | pd2r gate sets no scope; wording only | #2446 |
@@ -62,42 +68,65 @@ The cutover baseline is the main head after the 0.3.1 fold merges and lanes drai
 - Release: #2447 prepares version + changelog fold as a squash PR into `next`; the release PR `next` -> `main` merges
   with a **merge commit** (no squash, no rebase), so `main` gains one merge commit whose tree equals the validated `next` SHA.
 - Hotfix: `hotfix/<n>-<slug>` from `main`, PR into `main` (merge commit), then a `main` -> `next` sync PR (merge commit).
-- After a promotion, `next` lacks only the promotion merge commit: fast-forward `next` to `main` if it has not moved, else a sync PR.
+- After a promotion, `next` lacks only the promotion merge commit. That is harmless (the next promotion merges cleanly), so
+  there is no fast-forward (a direct push, which the `next` PR rule refuses); the toolkit stale-branch hook must not warn about it (#2446).
+- `next` allows `merge` only for `main` -> `next` sync PRs; ticket PRs stay squash by convention (agents squash-merge), not by rule.
 - `pd2-import` stays an isolated orphan branch; never merged, never deleted.
+
+## Publish lockdown (#2448 workflow, #2449 settings)
+
+A guard `if:` lives in the dispatched ref's own `release.yml`, so it does not stop an edited copy on another branch. Fail closed:
+
+- A `release` environment with deployment branch policy `main` only and a required reviewer (the owner). Move
+  `LAUNCHER_FEED_TOKEN` from repo secrets into it, delete the repo secret, and bind the `publish` job to `environment: release`.
+- A tag ruleset on `refs/tags/v*`: creation, update and deletion restricted (bypass: the owner).
+
+## Promotion gate
+
+The only collaborator is the admin account the lanes also use, so neither a ruleset bypass nor a required review separates them. The gate is:
+
+- `main release` ruleset with bypass mode `pull_request` (bypass only by merging a PR, never a direct push), or no bypass.
+- An AGENTS.md / orchestrator rule (#2446): agents never merge into `main` and never arm auto-merge on a PR into `main`.
+- The `release` environment reviewer: publishing waits for the owner's approval even if a promotion merges.
+- `allow_auto_merge`: keep it on for `next` tickets under the agent rule, or turn it off (owner call).
 
 ## Ruleset proposals (owner applies in #2449)
 
 Export first: `gh api repos/synpoox/pd2-resurrected/rulesets/<id> > ruleset-<id>.json` for every ruleset.
 
 1. New ruleset `main release`: include `refs/heads/main`; deletion, non-fast-forward, required `table-diff` + `unit`,
-   pull request required, allowed merge method `merge` only; bypass: admin role only.
-2. Edit `table diff` (stays `~DEFAULT_BRANCH`, so it covers `next` after the flip): add pull-request rule with allowed
+   pull request required, allowed merge method `merge` only; bypass: admin role, mode `pull_request`.
+2. Edit `table diff` (stays `~DEFAULT_BRANCH`, so it covers `next` after the flip): add a pull-request rule with allowed
    methods `squash` and `merge` (merge only for sync PRs).
-3. Repository: enable merge commits (`allow_merge_commit: true`); the per-branch method rules keep tickets squash-only in practice.
+3. Repository: enable merge commits (`allow_merge_commit: true`). Do this **before** 1: a merge-only rule while merge
+   commits are disabled blocks every merge into `main`.
 4. Delete or retarget the inert `Rule` ruleset.
-5. Fork-PR required checks and exact-SHA trusted validation: #2525, after this cutover.
+5. The `release` environment, the secret move and the `v*` tag ruleset (Publish lockdown).
+6. Fork-PR required checks and exact-SHA trusted validation: #2525, after this cutover.
 
 ## Runbook (#2449, one maintenance window)
 
 | Step | Action | Rollback |
 |---|---|---|
-| 0 | Drain lanes; no PR open (or a retarget list made); record final `origin/main` SHA and its green CI; export rulesets | nothing changed |
-| 1 | Merge #2446 (branch-aware CI/docs, still on main) and #2448's `release.yml` pinned to `main` with publishing still off | revert PRs |
-| 2 | `git push origin <baseline-sha>:refs/heads/next` | delete `next` (admin bypass); main untouched |
-| 3 | Apply ruleset proposal 1 (main), then 3 and 4 | restore exported JSON via `gh api -X PUT`; disable merge commits |
-| 4 | Set default branch to `next` (`table diff` now guards `next`) | set default back to `main` |
-| 5 | Apply proposal 2; check a dry PR against `next` gets required checks | restore exported JSON |
-| 6 | Retarget open PRs: `gh pr edit <n> --base next`; lanes rebase onto `origin/next`; prune stale worktrees with `worktree_remove.ps1` | `gh pr edit <n> --base main` |
-| 7 | Verify: ticket PR into `next` publishes nothing; `release.yml` refuses `next`; `main` refuses squash and direct push | steps above |
-| 8 | Enable automatic publication (#2448) only after its dry runs pass; first real release is #2450 | turn the trigger off; manual recovery path stays |
+| 0 | Drain lanes; no PR open (or a retarget list made); record the final `origin/main` SHA and its green CI; export rulesets and the repo settings | nothing changed |
+| 1 | Merge #2446 (branch-aware CI/docs, still on main) and #2448's `release.yml` (pinned to `main`, `environment: release`, auto trigger off) | revert the PRs |
+| 2 | Proposal 5: create the `release` environment, move `LAUNCHER_FEED_TOKEN` into it, add the `v*` tag ruleset | re-add the repo secret; delete the environment; `gh api -X DELETE .../rulesets/<tag ruleset id>` |
+| 3 | `git push origin <baseline-sha>:refs/heads/next` | delete `next` (admin bypass); main untouched |
+| 4 | Proposal 3 (merge commits on), then 1 (`main release`), then 4 (`Rule`) | `gh api -X DELETE .../rulesets/<main release id>`; re-create `Rule` with `gh api -X POST .../rulesets --input ruleset-26579812.json` (it gets a new id); merge commits off |
+| 5 | Set default branch to `next` (`table diff` now guards `next`); apply proposal 2; check a dry PR into `next` gets required checks | default back to `main`; `gh api -X PUT .../rulesets/27018002 --input ruleset-27018002.json`. **Cut-off**: plain rollback only before the first PR merges into `next`; after that, merge `next` -> `main` by PR first |
+| 6 | Retarget open PRs: `gh pr edit <n> --base next`; lanes rebase onto `origin/next`; prune stale worktrees with `worktree_remove.ps1` | `gh pr edit <n> --base main` (same cut-off as step 5) |
+| 7 | Verify: a ticket PR into `next` publishes nothing; `release.yml` from `next` cannot reach the `release` environment; `main` refuses squash and direct push; a throwaway PR from a branch under a deletion rule keeps its branch with auto-delete on | steps above |
+| 8 | Enable automatic publication (#2448) only after its dry runs pass; first real release is #2450 | off switch: `gh workflow disable release.yml` (or revert #2448's trigger PR); the manual recovery path stays |
 
-Each step is independent and reversible; no step rewrites history on `main` or `next`.
+No step rewrites history on `main` or `next`.
 
 ## Owner approvals needed
 
 1. The baseline SHA on cutover day (expected: main after the 0.3.1 fold).
-2. Promotion by merge commit and enabling merge commits on the repository.
+2. Promotion by merge commit and enabling merge commits on the repository (before the `main` ruleset).
 3. Hotfix flow (merge into `main`, sync PR back to `next`).
 4. Ruleset proposals 1-4 and the default-branch flip, in one maintenance window.
 5. Whether the issue-form link and public docs links point at `main` (stable) or `next`.
 6. Turning on automatic publication after #2448's dry runs.
+7. The `release` environment (`main` only, owner reviewer), moving `LAUNCHER_FEED_TOKEN` into it, and the `v*` tag ruleset.
+8. The promotion gate: `pull_request` bypass on `main`, the agent rule (no merge or auto-merge into `main`), and the `allow_auto_merge` policy.
