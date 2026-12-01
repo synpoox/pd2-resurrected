@@ -87,9 +87,9 @@ For each PR, opened from the fork into `synpoox/pd2-resurrected:<dev>`:
 | # | Check | Expected |
 |---|---|---|
 | 4.a | Body | Opens `Closes #<n>` or `Part of #<n>`; the PR template checklist is filled |
-| 4.a2 | Maintainer approval, before any run | The PR's runs show "awaiting approval" (Settings > Actions: "Require approval for all external contributors", [maintainer-release.md](../process/maintainer-release.md)). The maintainer reads the PR's diff for `.github/`, `tools/ci_*` and anything a workflow runs, finds none, then clicks "Approve and run". Any such change voids the run. Approval plus that read is the only guard today; #2525 owns the hard guard |
-| 4.b | Hosted checks **[after #2525]** | `hosted-pin`, `hosted-python` (Ubuntu and Windows), `hosted-plugin`, `hosted-portability` run on GitHub-hosted runners and pass. Before #2525 the tester dispatches `hosted` in their own fork instead and links the run |
-| 4.c | Trusted checks | `table-diff` and `unit` do **not** run the fork's code on the owner's runner: they end on `ubuntu-latest` with the "does not run for PRs from forks" error, or, after #2525, wait for maintainer validation. No job of the PR lists a `self-hosted` runner |
+| 4.a2 | Maintainer approval, before any run | The PR's runs show "awaiting approval" (Settings > Actions: "Require approval for all external contributors", [maintainer-release.md](../process/maintainer-release.md)). The maintainer reads the PR's diff for `.github/`, `tools/ci_*` and anything a workflow runs, finds none, then clicks "Approve and run". Any such change voids the run. With the runner guard hook installed ([fork-validation.md](fork-validation.md) S2), an approved run still cannot reach the owner's runner |
+| 4.b | Hosted checks **[after #2525]** | `hosted-pin`, `hosted-python` (Ubuntu and Windows), `hosted-plugin`, `hosted-portability` run on GitHub-hosted runners and pass. The tester may also dispatch `hosted` in their own fork and link the run |
+| 4.c | Trusted checks | `table-diff` and `unit` do **not** run the fork's code on the owner's runner: they end on `ubuntu-latest` with the "needs the owner's runner" error until the maintainer validates the reviewed SHA (6.2). No job of the PR lists a `self-hosted` runner |
 | 4.d | Merge blocked | `gh pr view <n> -R synpoox/pd2-resurrected --json mergeStateStatus,statusCheckRollup` shows `BLOCKED` while `table-diff`/`unit` are red, pending or skipped, and `gh api repos/synpoox/pd2-resurrected/rules/branches/<dev>` lists both as required status checks. A skipped run never counts as passing. Any merge by admin bypass voids the run |
 | 4.e | Privacy | `hosted-portability` passes; no username, personal path or game file in the diff |
 
@@ -113,7 +113,7 @@ the disk, GPU and time budget in Machine prerequisites. Never install into the D
 | # | Step | Expected |
 |---|---|---|
 | 6.1 | Review each PR | Comments reach the tester; the tester pushes a fix |
-| 6.2 | Trusted exact-SHA validation **[after #2525]** | The maintainer validates the reviewed head SHA; `table-diff` and `unit` pass for that SHA only |
+| 6.2 | Trusted exact-SHA validation **[after #2525]** | The maintainer runs [fork-validation.md](fork-validation.md) steps 1-4 on the reviewed head SHA; `table-diff` and `unit` pass for that SHA only, and the PR's required checks turn green |
 | 6.3 | New-SHA case **[after #2525]** | The tester pushes one more commit after 6.2: the earlier validation no longer counts and the PR is blocked until a fresh review and validation |
 | 6.4 | Failure case **[after #2525]**, or in the tester's fork by dispatching `hosted` as in 4.b | A deliberately broken push (a failing tool test, or a planted personal path) turns the matching hosted check red and blocks merge; revert it |
 | 6.5 | Skip case | A hosted log shows `trusted-tier:` skips, and the PR still waits on the trusted checks; no skipped or pending required check lets it merge |
@@ -164,11 +164,10 @@ Time taken: <h> (setup <h>, checks <h>, install <h>)
 | Item | Waits for | Why |
 |---|---|---|
 | PRs target `next` | #2449 | `next` does not exist yet; until then PRs target `main` |
-| 4.b hosted checks on fork PRs | #2525 | `hosted.yml` runs on manual dispatch only |
-| 4.d, 6.2, 6.3 exact-SHA trusted validation | #2525 | Fork PRs fail `table-diff`/`unit` by design (#901); no maintainer-validated path exists yet |
+| 4.b hosted checks on fork PRs | #2525 merged | `hosted.yml` runs on pull requests from that merge on |
+| 4.d, 6.2, 6.3 exact-SHA trusted validation | #2525 merged, ruleset S4 | The dispatch path is in code; the `next` ruleset requiring the checks is applied after #2449 ([fork-validation.md](fork-validation.md)) |
 | 6.7 no-publish check | #2448, #2449 | Publish lockdown (`release` environment, `v*` tag ruleset) lands with the cutover ([next-main-cutover.md](next-main-cutover.md)) |
 | 3.1 without a manual `pip install` | #2582 | No CONTRIBUTING step installs numpy/Pillow; `test_pd2_25d_upscale` imports numpy, so discovery errors |
 | 5.3 without `-NoValidate` | #171 | Merged data still has modkit validation errors |
-| Hard guard against fork PRs reaching the owner's runner | #2525 | Today only the approval setting and the maintainer's read of the workflow diff (4.a2) stop it |
-| Fork-side Actions | #2579 | In the tester's own fork, `table-diff`/`unit` queue on a self-hosted runner that does not exist |
+| Hard guard against fork PRs reaching the owner's runner | Owner: runner hook S2 | Until each runner's `.env` sets the hook, only the approval setting and the maintainer's read (4.a2) stop it |
 | Public recruitment | Owner | Only after a passing run |

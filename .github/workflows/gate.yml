@@ -3,8 +3,11 @@ name: gate
 # The table-diff gate (tools/pd2_diff.py, #352) on every PR and on pushes to main and next (next: the development branch
 # after the cutover, #2446/#2449). It needs the PD2 install (its baseline tables)
 # and D2R's tables, which never go to GitHub (ADR 0007; the mod's tables are the committed files/data), so it runs on the owner's self-hosted runner, as the release does; docs/process/maintainer-release.md (Release) has
-# the runner setup. PRs from forks never reach the runner (it only builds this repository's own branches): their
-# table-diff job runs on a hosted runner and fails at once (#901), because a skipped check counts as passing.
+# the runner setup. Only this repository's own branches reach the runner: a fork PR, and any run in a fork's own Actions
+# (#2579), runs the job on a hosted runner, where it fails at once (#901), because a skipped check counts as passing.
+# A fork PR passes only by a maintainer's trusted run of the reviewed commit: workflow_dispatch on a trusted/pr-<n>
+# branch at that exact SHA (docs/agents/fork-validation.md, #2525). The runner's job-started hook
+# (tools/ci_runner_guard.ps1) is the hard guard: a PR's own copy of this file can change runs-on, the hook it cannot.
 # Docs-only pushes start no run (paths:), except the gate inputs docs/deviations.md. Every PR runs the job, so the
 # required check always reports; a docs-only PR passes at its first step (#2551, tools/gate_docs_only.py).
 # Only a real gate run may carry a check named table-diff (#897): the default branch's ruleset requires it and GitHub counts a skipped
@@ -16,36 +19,38 @@ on:
     paths: ['**', '!**/*.md', '!docs/**', '!changelog.d/**', 'docs/deviations.md']
   pull_request:
     types: [opened, synchronize, reopened]
+  workflow_dispatch:  # trusted validation of a reviewed fork-PR commit (#2525)
 
 # One gate per PR: a push cancels the run on the old head (#801). push: one group per branch, so a newer commit there cancels
-# the older one's run (#903).
+# the older one's run (#903); a dispatch shares its branch's group.
 concurrency:
-  group: gate-${{ github.event_name == 'push' && github.ref_name || github.event.pull_request.number }}
+  group: gate-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   table-diff:
-    # #901: the job never skips. A fork PR runs it on a hosted runner, where the first step fails it (a skipped
-    # table-diff counts as passing, #897); every later step is skipped by that failure or by the FORK guard.
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && fromJSON('["ubuntu-latest"]') || fromJSON('["self-hosted","windows","pd2r"]') }}
+    # #901: the job never skips (a job-level if: would leave a skipped table-diff, which counts as passing, #897).
+    # Untrusted runs go to a hosted runner instead, where the first step fails them; every later step is skipped by
+    # that failure or by the TRUSTED guard. Trusted = this repository and not a fork PR; anything else fails closed.
+    runs-on: ${{ (github.repository == 'synpoox/pd2-resurrected' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted","windows","pd2r"]') || fromJSON('["ubuntu-latest"]') }}
     permissions:
       contents: read
     env:
-      FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+      TRUSTED: ${{ github.repository == 'synpoox/pd2-resurrected' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
       MODKIT_CACHE: ${{ vars.D2R_TOOLKIT }}\d2r-data
       MODKIT_GAME: ${{ vars.D2R_GAME }}
       # the runner's machine paths are repository variables, never committed (#2521)
       PD2R_CACHE: ${{ vars.PD2R_CACHE }}
       PD2R_PD2_INSTALL: ${{ vars.PD2R_PD2_INSTALL }}
     steps:
-      - name: Refuse fork PRs
-        if: ${{ env.FORK == 'true' }}
+      - name: Refuse untrusted runs
+        if: ${{ env.TRUSTED != 'true' }}
         shell: bash
         run: |
-          echo "::error::table-diff does not run for PRs from forks: the gate needs the owner's runner, which only builds this repository's branches. Push the branch to synpoox/pd2-resurrected and open the PR from there."
+          echo "::error::table-diff needs the owner's runner, which only builds synpoox/pd2-resurrected's own branches: it does not run for PRs from forks or in a fork's own Actions. In a fork, dispatch the hosted workflow; on a fork PR a maintainer runs table-diff on the reviewed commit (CONTRIBUTING, Pull requests from forks)."
           exit 1
       - name: Drop cache junction
-        if: ${{ env.FORK != 'true' }}
+        if: ${{ env.TRUSTED == 'true' }}
         run: if (Test-Path pd2-data) { cmd /c rmdir pd2-data }
         continue-on-error: true
       - uses: actions/checkout@v4

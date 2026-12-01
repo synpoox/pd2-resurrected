@@ -1,4 +1,4 @@
-"""#2524: the hosted tier's caller workflow stays manual, read-only and off the owner's runner until #2449/#2525."""
+"""#2524/#2525: the hosted tier runs on pull requests (fork PRs too) and by dispatch, read-only and off the owner's runner."""
 import re
 import subprocess
 import sys
@@ -15,12 +15,13 @@ class HostedWorkflow(unittest.TestCase):
     def setUp(self):
         self.text = re.sub(r"(^|\s)#.*", "", FILE.read_text("utf-8"))  # comments may name what the code must not use
 
-    def test_manual_dispatch_only(self):
-        self.assertIn("\non:\n  workflow_dispatch:\n\n", self.text)
+    def test_pull_request_and_dispatch_only(self):
+        # pull_request, not pull_request_target: a fork PR's code runs with a read-only token and no secrets
+        self.assertIn("\non:\n  pull_request:\n  workflow_dispatch:\n\n", self.text)
 
     def test_least_privilege_and_hosted_only(self):
         self.assertIn("\npermissions:\n  contents: read\n", self.text)
-        for banned in ("self-hosted", "pull_request", "workflow_run", "secrets", ": write"):
+        for banned in ("self-hosted", "pull_request_target", "workflow_run", "secrets", ": write"):
             self.assertNotIn(banned, self.text)
         for runner in re.findall(r"runs-on: *(.*)", self.text):
             self.assertIn(runner.strip(), ("ubuntu-latest", "windows-latest"))   # GitHub-hosted labels only

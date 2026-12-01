@@ -105,8 +105,14 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 - Branch from and target the repository's default branch (the development branch, `default_branch` in `.d2r-project.toml`). It is `main` until the next/main cutover ([#2444](https://github.com/synpoox/pd2-resurrected/issues/2444)); after it, `next` is the default and `main` takes only release and hotfix promotions.
 - The PR body opens with `Closes #<n>` (or `Part of #<n>`); open an issue first if there is none.
 - Add `changelog.d/<issue>-<slug>.md`, one plain sentence, for anything a player would notice. Never edit `CHANGELOG.md`.
-- Validation has two tiers. Anyone can run the tool tests locally. The `table-diff` gate and `unit` checks run on a self-hosted runner, which pull requests from forks cannot use: they show `table-diff` and `unit` red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)), and a maintainer re-runs them from a branch in this repository. A hosted tier that needs no game data is defined, with what each tier proves, in [docs/agents/ci-tiers.md](docs/agents/ci-tiers.md); it runs on manual dispatch until it is switched on for pull requests ([#2525](https://github.com/synpoox/pd2-resurrected/issues/2525)).
+- Validation has two tiers ([docs/agents/ci-tiers.md](docs/agents/ci-tiers.md) says what each proves). Anyone can run the tool tests locally.
 - Data-only changes (tables and JSON in `files/data/`) merge on review plus the gate; no game check. Any other code change gets a brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you; say in the PR what you tested.
+
+### Pull requests from forks
+
+- The hosted checks (`hosted / *`, `hosted-portability`) run on your PR on GitHub-hosted runners once a maintainer approves the run; every new push needs a new approval. Do not edit `.github/` or anything a workflow runs (`tools/ci_*`) unless the issue asks for it: such a PR is read in full before any run is approved.
+- `table-diff` and `unit` need the owner's self-hosted runner, which never runs fork code. On your PR they show red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)). After review, a maintainer runs them on your exact head commit from a branch in this repository, and they turn green ([docs/agents/fork-validation.md](docs/agents/fork-validation.md)). Any later push makes them red again until the new commit is reviewed and validated.
+- In your own fork's Actions, `table-diff` and `unit` stop at once with the same message ([#2579](https://github.com/synpoox/pd2-resurrected/issues/2579)); dispatch the `hosted` workflow there to check a branch before you open the PR.
 
 ## Finding a task and getting credit
 

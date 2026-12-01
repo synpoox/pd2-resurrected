@@ -19,8 +19,10 @@ game data matches PD2; a green hosted tier never does.
   missing: on the hosted tier only the pin-ancestry check skips this way (its toolkit clone is shallow).
 - `hosted.yml` pins the toolkit's `hosted-mod.yml` by commit, apart from `toolkit.version`: bump the two together
   (`test_hosted_workflow` checks that `toolkit.version` is an ancestor of the `uses:` commit).
-- `hosted.yml` runs on manual dispatch only. Turning it on for pull requests, or making `hosted-*` required, waits for
-  #2449 and is done in #2525.
+- `hosted.yml` runs on every pull request (fork PRs included) and on dispatch; in a fork's own Actions, dispatch it.
+  Making the `hosted` checks required is ruleset proposal S4 in [fork-validation.md](fork-validation.md) (after #2449).
+- Only a run in this repository that is not a fork PR reaches the self-hosted runner; a fork PR gets `table-diff` and
+  `unit` from a maintainer's dispatch of its reviewed SHA ([fork-validation.md](fork-validation.md), #2525).
 
 ## What the hosted tier skips
 

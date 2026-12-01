@@ -106,7 +106,10 @@ add the `pd2r` label when `config.cmd` asks). That machine needs the PD2 install
 Actions > Variables): `PD2R_PD2_INSTALL`, the PD2 folder the gate extracts from; `PD2R_CACHE`, the runner's cache folder (the gate's extracts and the toolkit worktrees; unset, the runner's tool cache is used); `D2R_TOOLKIT`, the d2rAI-toolkit checkout (its `d2r-data/` cache is reused; each job runs against the commit `toolkit.version` pins, in its own worktree under `<PD2R_CACHE>\toolkit`, made by `tools/ci_toolkit.ps1`, so the checkout itself is only fetched, never moved; the toolkit tests and the gate, `tests` and `release` workflows all run on this runner), and `D2R_GAME`, the
 D2R folder. The repository is public, so Settings > Actions > General > "Fork pull request workflows from outside
 collaborators" must stay on "Require approval for all external contributors": a fork's PR could otherwise edit a
-workflow to run on this runner. Read a fork PR's workflow changes before approving its run.
+workflow to run on this runner. Read a fork PR's workflow changes before approving its run. Each runner also needs the
+job-started hook `tools/ci_runner_guard.ps1` (set in its `.env`), which refuses fork PRs and any other untrusted run before
+a step starts; setup, and how a fork PR gets `table-diff` and `unit` on its reviewed commit:
+[docs/agents/fork-validation.md](../agents/fork-validation.md).
 
 
 The release workflow also updates the shared launcher feed (synpoox/resurrected-launcher, release `catalog`): add the repository secret `LAUNCHER_FEED_TOKEN` (Settings > Secrets and variables > Actions > Secrets), a fine-grained token with Contents: read and write on this repository and on synpoox/resurrected-launcher. The release job uses it for both the release and the feed; if the feed step fails, the release is already public: rerun `github_release.py <version> --feed <dist>` (toolkit `docs/release.md`, Shared catalog feed).
