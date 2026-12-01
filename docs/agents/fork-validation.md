@@ -31,8 +31,17 @@ Fork PRs always get red `table-diff` and `unit` from their own `pull_request` ru
 maintainer's dispatch of the reviewed commit from a branch in this repository. No `pull_request_target` or `workflow_run`
 job ever checks out PR code: both run with this repository's token and secrets.
 
-1. Review the PR at its head SHA `<sha>` (`gh pr view <n> --json headRefOid`), including layer 4's files. Approve the
-   hosted run (layer 3) and let the `hosted / *` and `hosted-portability` checks finish green.
+What a dispatch does: it runs every executable file in the PR at `<sha>` (`tools/pd2_extract.py`, `tools/pd2_diff.py`,
+the `modkit` calls, everything under `tools/tests`, the plugin build and its ctest checks) as the runner service account
+on the owner's persistent machine. Code there can read the runner's credentials, impersonate the runner to pick up later
+`release.yml` jobs that hold `LAUNCHER_FEED_TOKEN`, poison the shared caches or the toolkit checkout, or leave processes
+running. The job's token permissions do not limit any of that. A dispatch is therefore as dangerous as running the PR
+on the owner's PC by hand, and only a full read makes it acceptable.
+
+1. Read, at head SHA `<sha>` (`gh pr view <n> --json headRefOid`), every changed file that anything executes: Python,
+   PowerShell, C++ and CMake, test files, and anything they import or load. If you cannot read it all, or do not
+   understand it all, do not dispatch: the PR waits or is closed. Approve the hosted run (layer 3) and let the
+   `hosted / *` and `hosted-portability` checks finish green.
 2. Refuse unless the CI infrastructure at `<sha>` is byte-identical to the base branch `<dev>`:
    `git fetch origin <dev> pull/<n>/head` then
    `git diff --quiet origin/<dev> <sha> -- .github tools/ci_* toolkit.version` (exit 0, or stop). That covers both
@@ -43,7 +52,8 @@ job ever checks out PR code: both run with this repository's token and secrets.
 4. Dispatch both trusted checks on it: `gh workflow run gate.yml --ref trusted/pr-<n>` and
    `gh workflow run tests.yml --ref trusted/pr-<n>`. They run on the self-hosted runner (layer 2 allows a dispatch),
    at `<sha>`, so their `table-diff` and `unit` check runs land on the PR head and supersede the refused ones.
-   Both jobs hold only `contents: read` and read no secrets (`test_fork_validation` checks it).
+   Both jobs hold only `contents: read` and read no secrets (`test_fork_validation` checks it). That limits only the
+   GitHub token; it does not make the PR's code safe on the runner (see above): step 1 is the safeguard.
 5. Before merging, prove the green checks are the trusted ones. List every `table-diff` and `unit` check run on the commit:
    `gh api "repos/synpoox/pd2-resurrected/commits/<sha>/check-runs?per_page=100" --jq '.check_runs[] | select(.name == "table-diff" or .name == "unit") | [.name, .conclusion, .started_at, .details_url] | @tsv'`
    and the runs: `gh run list --commit <sha> --json databaseId,workflowName,event,headBranch,conclusion,createdAt`.
@@ -56,17 +66,24 @@ job ever checks out PR code: both run with this repository's token and secrets.
 Why not dispatch the base branch's workflow with the SHA as an input: a dispatched run's checks attach to the
 dispatched ref's head commit, not to the PR head, so they could never satisfy the PR's required checks. Reporting them
 onto the PR head would need a `statuses: write` or `checks: write` token, more permission on the trusted run, and the
-result would carry the same name and app id a faked check can. Step 2 gets the same effect: at `<sha>` the workflow
-definitions and pre-test scripts are the base's own bytes, so only the reviewed test inputs differ.
-5. Merge only that SHA: `gh pr merge <n> --squash --match-head-commit <sha>`. Then
-   `git push origin :refs/heads/trusted/pr-<n>`.
+result would carry the same name and app id a faked check can. Step 2 makes the workflow definitions and pre-test
+scripts at `<sha>` the base's own bytes. Neither approach changes what the tests execute: the PR's own tools, tests and
+plugin code still run on the runner, so step 1's full read is required either way.
 
 A new push makes a new head SHA. Its only `table-diff` and `unit` runs are the fork's refused ones, so the PR is
 blocked again until steps 1-6 run for the new SHA. Closing and reopening at the same SHA adds a newer refused run,
 which also blocks it until a fresh dispatch. A dispatch from any other branch never lands on the PR head. Qualification
 steps 6.2-6.3 ([contributor-qualification.md](contributor-qualification.md)) prove both cases live.
 
-Residual risk: layer 4 is a person. A GitHub App with its own identity reporting the trusted checks, required by
+Owner decisions that would shrink this risk:
+
+- A separate, isolated runner for trusted fork runs (a VM, or a separate low-privilege account, ideally ephemeral and
+  rebuilt after each run) with its own label, so a dispatched fork commit never shares a machine, account or cache with
+  the owner's runners.
+- A release-only runner label (for `release.yml`) kept off every CI runner, so a compromised CI runner cannot pick up a
+  job that holds `LAUNCHER_FEED_TOKEN`.
+
+Residual risk: layer 4 and step 1 are a person. A GitHub App with its own identity reporting the trusted checks, required by
 `integration_id` in the ruleset, would remove it; that needs the second identity the cutover plan already lists as an
 owner decision ([next-main-cutover.md](next-main-cutover.md), Promotion gate).
 
