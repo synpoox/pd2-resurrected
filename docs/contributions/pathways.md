@@ -77,7 +77,7 @@ lives, and only as the edited tables the mod ships ([ADR 0007](../adr/0007-mod-d
 - **First task**: correct one value in a table under `files/data/` that [docs/deviations.md](../deviations.md) or an issue says is wrong. Edit the table; never add a patch.
 - **Validate**: `py -3 -m unittest discover -s tools/tests`. For parity work, `py -3 tools/pd2_diff.py --scope P2` needs a PD2 install; say in the PR if you could not run it and a maintainer will. A deliberate difference from PD2 needs a deviations row. JSON keys are case-sensitive.
 - **Credit**: git history and the changelog line.
-- **Today**: on a fork PR both `table-diff` and `unit` show red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)); it is not your fault. A maintainer runs `unit` and `pd2_diff` for you. Portable fork CI is [#2524](https://github.com/synpoox/pd2-resurrected/issues/2524).
+- **Today**: on a fork PR both `table-diff` and `unit` show red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)); it is not your fault. A maintainer runs `unit` and `pd2_diff` for you. A hosted tier that needs no game data is described in [docs/agents/ci-tiers.md](../agents/ci-tiers.md); it is switched on for pull requests in [#2525](https://github.com/synpoox/pd2-resurrected/issues/2525).
 
 ### Native plugins (C++)
 

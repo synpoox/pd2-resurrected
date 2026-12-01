@@ -1,25 +1,31 @@
 # CI tiers
 
-Two tiers check a pull request. Only the trusted tier proves the mod's game data; a green hosted tier never does.
+Two CI tiers check a pull request, and some tests run only on the owner's machine. Only `table-diff` proves the mod's
+game data matches PD2; a green hosted tier never does.
 
 | Tier | Checks | Runs on | Inputs | Proves |
 |---|---|---|---|---|
-| Hosted | `hosted-pin`, `hosted-python (ubuntu-latest \| windows-latest)`, `hosted-plugin` (`.github/workflows/hosted.yml`, the toolkit's `hosted-mod.yml`) | Clean GitHub-hosted runners, `contents: read`, no secrets | The checkout, the public toolkit at `toolkit.version`, pinned pip packages | Tool tests on synthetic fixtures and the committed tables, ruff, the plugins compile and pass their ctest checks |
-| Trusted | `table-diff` (`gate.yml`), `unit` (`tests.yml`) | The owner's self-hosted runner | The above plus PD2's and D2R's game files and the shared build cache | Every PD2 table and HD file still matches the baseline (`tools/pd2_diff.py`); the full tool suite with its game-data tests; the plugin build |
+| Hosted | `hosted / hosted-pin (no game data)`, `hosted / hosted-python (ubuntu-latest \| windows-latest, no game data)`, `hosted / hosted-plugin (windows-latest, no game)` (`.github/workflows/hosted.yml`, the toolkit's `hosted-mod.yml`) | Clean GitHub-hosted runners, `contents: read`, no secrets | The checkout, the public toolkit at `toolkit.version`, pinned pip packages | Tool tests on synthetic fixtures and the committed tables, ruff, the plugins compile and pass their ctest checks |
+| Trusted | `table-diff` (`gate.yml`), `unit` (`tests.yml`) | The owner's self-hosted runner | The above plus D2R's stock files (toolkit `modkit`, CascLib) and the shared build cache | `table-diff` is the parity gate: every PD2 table and HD file still matches the baseline (`tools/pd2_diff.py`). `unit` adds the D2R stock-file tests and the plugin build |
+| Local | `py -3 -m unittest discover -s tools/tests` | The owner's machine, with `pd2-data` and the `PD2R_*` inputs set | The above plus the PD2 extract and the 2.5D inputs | The PD2-extract and 2.5D-input tests, which skip in both CI tiers |
 
 ## Rules
 
 - `table-diff` and `unit` stay the required checks. No hosted job takes either name, and a skipped run of either must
   never count as passing (#897, #901): fork PRs fail them on purpose.
-- A tool test that needs game data or a local input skips with a reason that starts `trusted-tier:`. In a hosted log,
-  every `skipped 'trusted-tier: ...'` line is a check that did not run there, not a pass. A skip that starts
-  `no toolkit:` never fires on either tier (both check out the pinned toolkit).
+- A tool test that needs game data or a local input skips with a reason that starts `trusted-tier:` (it runs on the
+  owner's runner or machine only). In a hosted log, every `skipped 'trusted-tier: ...'` line is a check that did not
+  run there, not a pass. A skip that starts `no toolkit:` means the toolkit, or a toolkit commit a test needs, is
+  missing: on the hosted tier only the pin-ancestry check skips this way (its toolkit clone is shallow).
+- `hosted.yml` pins the toolkit's `hosted-mod.yml` by commit, apart from `toolkit.version`: bump the two together
+  (`test_hosted_workflow` checks that `toolkit.version` is an ancestor of the `uses:` commit).
 - `hosted.yml` runs on manual dispatch only. Turning it on for pull requests, or making `hosted-*` required, waits for
   #2449 and is done in #2525.
 
 ## What the hosted tier skips
 
-All other tool tests run on both tiers. These skip on the hosted tier with a `trusted-tier:` reason:
+All other tool tests run on both CI tiers. These skip on the hosted tier with a `trusted-tier:` reason. Only the
+D2R stock-file group runs in trusted `unit`; the PD2-extract and 2.5D-input groups run only locally (the Local row):
 
 - PD2 extract (`pd2-data`): `test_act5_monpreset`, `test_monprop_skill_ids`, `test_native_map_items` (type2 per tier),
   `test_skill_icons` (hireable lines), `test_vendor_sell_refusals`.

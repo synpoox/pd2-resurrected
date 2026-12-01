@@ -1,9 +1,14 @@
 """#2524: the hosted tier's caller workflow stays manual, read-only and off the owner's runner until #2449/#2525."""
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
-FILE = Path(__file__).resolve().parents[2] / ".github/workflows/hosted.yml"
+ROOT = Path(__file__).resolve().parents[2]
+FILE = ROOT / ".github/workflows/hosted.yml"
+sys.path.insert(0, str(ROOT / "tools"))
+import pd2_table  # noqa: E402
 
 
 class HostedWorkflow(unittest.TestCase):
@@ -15,7 +20,7 @@ class HostedWorkflow(unittest.TestCase):
 
     def test_least_privilege_and_hosted_only(self):
         self.assertIn("\npermissions:\n  contents: read\n", self.text)
-        for banned in ("self-hosted", "pull_request", "workflow_run", "secrets", "write", "runs-on"):
+        for banned in ("self-hosted", "pull_request", "workflow_run", "secrets", ": write", "runs-on"):
             self.assertNotIn(banned, self.text)
 
     def test_calls_the_toolkit_tier_at_a_full_sha(self):
@@ -24,6 +29,21 @@ class HostedWorkflow(unittest.TestCase):
     def test_no_job_takes_a_parity_check_name(self):
         # a hosted check named table-diff or unit could satisfy the trusted tier's required checks (#897)
         self.assertNotRegex(self.text, r"(?m)^  (table-diff|unit):|name: (table-diff|unit)\b")
+
+    def test_toolkit_pin_is_an_ancestor_of_the_uses_sha(self):
+        # the two pins are bumped together: the reusable workflow must be at least as new as the toolkit the jobs check out
+        try:
+            kit = pd2_table.toolkit(ROOT)
+        except ValueError as e:
+            self.skipTest(f"no toolkit: {e}")
+        uses = re.search(r"hosted-mod\.yml@([0-9a-f]{40})", self.text)[1]
+        pin = next(s for s in (line.strip() for line in (ROOT / "toolkit.version").read_text("utf-8").splitlines())
+                   if s and not s.startswith("#"))
+        for sha in (pin, uses):
+            if subprocess.run(["git", "-C", str(kit), "cat-file", "-e", f"{sha}^{{commit}}"]).returncode:
+                self.skipTest(f"no toolkit: {sha} is not in {kit} (fetch it)")
+        self.assertEqual(subprocess.run(["git", "-C", str(kit), "merge-base", "--is-ancestor", pin, uses]).returncode, 0,
+                         f"toolkit.version {pin} is not an ancestor of hosted.yml's uses: {uses}")
 
 
 if __name__ == "__main__":
