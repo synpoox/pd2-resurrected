@@ -7,7 +7,7 @@ Lane IDs (W36, IR3, MS4, UB2, ...) in file names are the research ticket codes; 
 - [deviations.md](deviations.md) — every place the port differs from PD2 (CI gate input)
 - [roadmap.md](roadmap.md) — alpha roadmap, one row per issue with its merged PR
 - [adr/](adr/) — architecture decision records (0001-0007; 0002 and 0005 are superseded)
-- [agents/](agents/) — agent conventions: [issue-tracker.md](agents/issue-tracker.md), [triage-labels.md](agents/triage-labels.md), [domain.md](agents/domain.md), [game-check.md](agents/game-check.md), [game-slots.md](agents/game-slots.md)
+- [agents/](agents/) — agent conventions: [issue-tracker.md](agents/issue-tracker.md), [triage-labels.md](agents/triage-labels.md), [domain.md](agents/domain.md), [game-check.md](agents/game-check.md), [game-slots.md](agents/game-slots.md), [next-main-cutover.md](agents/next-main-cutover.md)
 - [controller.md](controller.md) — every controller control the mod ships, with source and status
 - [console-commands.md](console-commands.md) — console commands the plugins add
 - [testing/TESTING.md](testing/TESTING.md) — regression checks
