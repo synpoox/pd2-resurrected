@@ -21,3 +21,26 @@ jobs:
       requirements: numpy==2.5.4 Pillow==13.0.0
       ruff-version: 0.17.5
       plugin-dir: plugin
+
+  # The toolkit's privacy and machine-path scan (#2529; check_public --portability, toolkit #351), which hosted-mod.yml
+  # does not run: user-profile paths, fixed drives and game installs in scripts and config fail it. Narrow exceptions:
+  # check_public.allow. No private terms file here, so only the generic checks run (local runs add the terms).
+  hosted-portability:
+    name: hosted-portability (no game data)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Toolkit pin
+        id: pin
+        run: echo "ref=$(tr -d '\r\357\273\277' < toolkit.version | grep -vE '^[[:space:]]*(#|$)' | head -1 | tr -d ' \t')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
+        with:
+          repository: synpoox/d2rAI-toolkit
+          ref: ${{ steps.pin.outputs.ref }}
+          path: .d2r-toolkit
+          persist-credentials: false
+      - name: Portability scan
+        run: python3 .d2r-toolkit/tools/check_public.py --root . --portability --no-history

@@ -20,8 +20,19 @@ class HostedWorkflow(unittest.TestCase):
 
     def test_least_privilege_and_hosted_only(self):
         self.assertIn("\npermissions:\n  contents: read\n", self.text)
-        for banned in ("self-hosted", "pull_request", "workflow_run", "secrets", ": write", "runs-on"):
+        for banned in ("self-hosted", "pull_request", "workflow_run", "secrets", ": write"):
             self.assertNotIn(banned, self.text)
+        for runner in re.findall(r"runs-on: *(.*)", self.text):
+            self.assertIn(runner.strip(), ("ubuntu-latest", "windows-latest"))   # GitHub-hosted labels only
+
+    def test_portability_scan_runs_at_the_pin(self):
+        # #2529: the scan hosted-mod.yml lacks, from the toolkit at toolkit.version, keeping no credentials
+        job = self.text.split("\n  hosted-portability:\n", 1)[1]
+        self.assertIn("check_public.py --root . --portability", job)
+        self.assertIn("< toolkit.version", job)
+        self.assertNotIn("persist-credentials: true", job)
+        for action in re.findall(r"uses: (\S+)", job):
+            self.assertRegex(action, r"@[0-9a-f]{40}$")
 
     def test_calls_the_toolkit_tier_at_a_full_sha(self):
         self.assertRegex(self.text, r"uses: synpoox/d2rAI-toolkit/\.github/workflows/hosted-mod\.yml@[0-9a-f]{40}\n")

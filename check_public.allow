@@ -22,3 +22,8 @@ files/data/global/tiles/PD2assets/NEW_chamb.dt1 :: \[email\]|@
 # The same for the PD2 DT1s of its map level types (#2370): binary tile bytes, no text metadata.
 files/data/global/tiles/PD2assets/**/*.dt1 :: \[email\]|@
 files/data/global/tiles/PD2assets/*.dt1 :: \[email\]|@
+# Portability scan (--portability, #2529): exact files and the one value each may hold, never a folder.
+# Fake drives on purpose: the arbitrary-drive cases of the #2521 install/extract tests.
+tools/tests/test_pipeline.py :: ^[QZ]:[\\/]
+# Fallback when PD2R_25D_CACHE is unset; tools/pd2_25d_*.py is frozen during the 2.5D build (follow-up: #2558).
+tools/pd2_25d_install.py :: ^DEFAULT_CACHE = r"C:\\pd2r-cache\\25d"
