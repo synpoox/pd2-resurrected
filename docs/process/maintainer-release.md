@@ -14,7 +14,7 @@ sibling `..\realesrgan-ncnn-vulkan` or named by `REALESRGAN`, and numpy and Pill
 
 1. Update `pd2-baseline.json`.
 2. From the ticket-branch checkout (the `pd2-import` branch has no `tools/`), run `python tools/pd2_import.py --out <a worktree of the kept pd2-import branch>`, and commit it there. New `merge/art/` PNGs the run writes are committed on the ticket branch.
-3. On a ticket branch from main, run `git diff --binary pd2-import~1 pd2-import | git apply --3way`.
+3. On a ticket branch from the development branch (`default_branch` in `.d2r-project.toml`), run `git diff --binary pd2-import~1 pd2-import | git apply --3way`.
 4. Resolve the conflicts and run the gate. The PR diff is the import.
 
 ## Release

@@ -26,7 +26,7 @@ None of this needs the owner's drives, test slots, CI runners or any AI tool.
 
 ## Setup
 
-1. Fork and clone this repository; branch from `main`.
+1. Fork and clone this repository; branch from the default branch (see [Pull requests](#pull-requests)).
 2. Clone the public [d2rAI-toolkit](https://github.com/synpoox/d2rAI-toolkit) beside it (or anywhere, and set `D2R_TOOLKIT` to it).
 3. From the mod root, run the toolkit's doctor for the work you will do. `--install` fetches the pin and initialises the submodules that work needs; it never moves your toolkit checkout or touches a game install:
 
@@ -102,7 +102,7 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 
 ## Pull requests
 
-- Branch from `main`. A next/main branch split is planned ([#2444](https://github.com/synpoox/pd2-resurrected/issues/2444)) and is not live.
+- Branch from and target the repository's default branch (the development branch, `default_branch` in `.d2r-project.toml`). It is `main` until the next/main cutover ([#2444](https://github.com/synpoox/pd2-resurrected/issues/2444)); after it, `next` is the default and `main` takes only release and hotfix promotions.
 - The PR body opens with `Closes #<n>` (or `Part of #<n>`); open an issue first if there is none.
 - Add `changelog.d/<issue>-<slug>.md`, one plain sentence, for anything a player would notice. Never edit `CHANGELOG.md`.
 - Validation has two tiers. Anyone can run the tool tests locally. The `table-diff` gate and `unit` checks run on a self-hosted runner, which pull requests from forks cannot use: they show `table-diff` and `unit` red by design ([#901](https://github.com/synpoox/pd2-resurrected/issues/901)), and a maintainer re-runs them from a branch in this repository. A hosted tier that needs no game data is defined, with what each tier proves, in [docs/agents/ci-tiers.md](docs/agents/ci-tiers.md); it runs on manual dispatch until it is switched on for pull requests ([#2525](https://github.com/synpoox/pd2-resurrected/issues/2525)).

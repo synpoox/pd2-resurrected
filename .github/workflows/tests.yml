@@ -6,7 +6,7 @@ name: tests
 # a skipped required check counts as passing (the gate does the same, #901).
 on:
   push:
-    branches: [main]
+    branches: [main, next]  # next: the development branch after the cutover (#2446, #2449)
   pull_request:
 
 permissions:

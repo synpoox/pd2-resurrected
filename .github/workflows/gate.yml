@@ -1,25 +1,26 @@
 name: gate
 
-# The table-diff gate (tools/pd2_diff.py, #352) on every PR and push to main. It needs the PD2 install (its baseline tables)
+# The table-diff gate (tools/pd2_diff.py, #352) on every PR and on pushes to main and next (next: the development branch
+# after the cutover, #2446/#2449). It needs the PD2 install (its baseline tables)
 # and D2R's tables, which never go to GitHub (ADR 0007; the mod's tables are the committed files/data), so it runs on the owner's self-hosted runner, as the release does; docs/process/maintainer-release.md (Release) has
 # the runner setup. PRs from forks never reach the runner (it only builds this repository's own branches): their
 # table-diff job runs on a hosted runner and fails at once (#901), because a skipped check counts as passing.
-# Docs-only pushes to main start no run (paths:), except the gate inputs docs/deviations.md. Every PR runs the job, so the
+# Docs-only pushes start no run (paths:), except the gate inputs docs/deviations.md. Every PR runs the job, so the
 # required check always reports; a docs-only PR passes at its first step (#2551, tools/gate_docs_only.py).
-# Only a real gate run may carry a check named table-diff (#897): main's ruleset requires it and GitHub counts a skipped
+# Only a real gate run may carry a check named table-diff (#897): the default branch's ruleset requires it and GitHub counts a skipped
 # check as passing, so no event may start a run of this workflow whose job is skipped. Close events go to
 # gate-control.yml, which cancels the PR's gate run (#847) from a job with another name.
 on:
   push:
-    branches: [main]
+    branches: [main, next]
     paths: ['**', '!**/*.md', '!docs/**', '!changelog.d/**', 'docs/deviations.md']
   pull_request:
     types: [opened, synchronize, reopened]
 
-# One gate per PR: a push cancels the run on the old head (#801). push: one group for main, so a newer main commit cancels
+# One gate per PR: a push cancels the run on the old head (#801). push: one group per branch, so a newer commit there cancels
 # the older one's run (#903).
 concurrency:
-  group: gate-${{ github.event_name == 'push' && 'main' || github.event.pull_request.number }}
+  group: gate-${{ github.event_name == 'push' && github.ref_name || github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:

@@ -1,7 +1,7 @@
 name: gate-control
 
 # Close events for the gate (#897). They used to start gate.yml itself, whose job `if:` skipped them, and that left a
-# skipped check run named table-diff on the PR head: main's ruleset requires table-diff and GitHub counts a skipped
+# skipped check run named table-diff on the PR head: the default branch's ruleset requires table-diff and GitHub counts a skipped
 # check as passing. The job here has another name, so no event but a real gate run ever produces a table-diff check.
 #   closed (merged too): cancel the PR's in-flight gate run (#847).
 on:
