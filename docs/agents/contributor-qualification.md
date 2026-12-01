@@ -3,6 +3,8 @@
 Checklist for [#2531](https://github.com/synpoox/pd2-resurrected/issues/2531) (epic [#2520](https://github.com/synpoox/pd2-resurrected/issues/2520)):
 an independent tester, on a clean Windows machine, follows [CONTRIBUTING.md](../../CONTRIBUTING.md) as a stranger would and
 records whether each step works. Nothing here is run by an owner lane, and recruitment stays closed until the owner approves it.
+Scope is #2531's docs, data and plugin paths plus a development install; the art and QA pathways
+([pathways](../contributions/pathways.md)) are not qualified here.
 
 Run it only after the next/main cutover ([#2449](https://github.com/synpoox/pd2-resurrected/issues/2449)) and fork
 validation ([#2525](https://github.com/synpoox/pd2-resurrected/issues/2525)) are live. Before that, steps marked
@@ -12,13 +14,16 @@ validation ([#2525](https://github.com/synpoox/pd2-resurrected/issues/2525)) are
 
 | Role | Who | Does |
 |---|---|---|
-| Tester | A GitHub account that is not `synpoox` and has no collaborator rights | Every step in Phases 1-5 on the clean machine |
+| Tester | A GitHub account that is not `synpoox` and has no collaborator rights | Every step in Phases 1-5 on the clean machine. Never edits `.github/` |
 | Maintainer | The owner | Phase 6 only: review, trusted validation, merge. Never touches the tester's machine |
 | Recorder | The tester | Fills in the [results template](#results-template) and posts it on #2531 |
 
 ## Machine prerequisites
 
-A fresh Windows 11 (or 10 22H2) VM or spare PC, x64, about 60 GB free, internet access.
+A fresh Windows 11 (or 10 22H2) VM or spare PC, x64, internet access. Disk: about 25 GB for Phases 1-4 (tools, Visual
+Studio, clones); Phase 5 adds the D2R copy (about 30 GB) and the 2.5D map cache (about 40 GB of maps plus about 13 GB per
+installed tree), so budget about 120 GB for the full run. Phase 5 also needs a GPU with a Vulkan driver (a VM without
+GPU passthrough cannot pass it) and several hours for the first 2.5D build.
 
 | May be present | Must not be present |
 |---|---|
@@ -51,7 +56,7 @@ development branch (`next` after #2449; `main` before it).
 | 2.1 | Fork `synpoox/pd2-resurrected` on GitHub; clone the fork into `<repos>` | `git remote -v` |
 | 2.2 | Clone the public `synpoox/d2rAI-toolkit` beside it (CONTRIBUTING, Setup step 2) | toolkit folder exists; no `D2R_TOOLKIT` set yet |
 | 2.3 | From the mod root: `py -3 ..\d2rAI-toolkit\tools\doctor.py --capability docs` | Output lines; it prints the worktree commands when the checkout is not at `toolkit.version` |
-| 2.4 | Run the printed `git -C ... worktree add --detach ...` and `D2R_TOOLKIT` commands, rerun the doctor | Every line `OK`; toolkit worktree HEAD equals the last line of `toolkit.version` |
+| 2.4 | Run the printed `git -C ... worktree add --detach ...` and `D2R_TOOLKIT` commands, rerun the doctor. The `D2R_TOOLKIT` setting lasts one shell: persist it (`setx D2R_TOOLKIT <path>`, then a new shell) or set it again in every session | Every line `OK`; toolkit worktree HEAD equals the last line of `toolkit.version` |
 | 2.5 | Repeat 2.3 for `--capability data --install` and, for the plugin path, `--capability plugin --install` | `OK`/`MISSING` lines; each `MISSING` names its fix, and the fix works |
 
 Pass: the doctor alone gets the tester to a pinned toolkit, with no step that needs the owner.
@@ -60,20 +65,21 @@ Pass: the doctor alone gets the tester to a pinned toolkit, with no step that ne
 
 | # | Step | Evidence |
 |---|---|---|
-| 3.1 | `py -3 -m unittest discover -s tools/tests` | Final `OK` line with counts. Every skip reads `trusted-tier:`, `windows-only:` or `no toolkit:` ([ci-tiers.md](ci-tiers.md)); any other failure or skip is a finding |
+| 3.1 | `py -3 -m unittest discover -s tools/tests`. CONTRIBUTING installs no test dependencies yet (#2582): run it once as written and record the error, then `py -3 -m pip install numpy==2.5.4 Pillow==13.0.0` (the hosted pins in `.github/workflows/hosted.yml`) and rerun | Final `OK` line with counts. Every skip reads `trusted-tier:`, `windows-only:` or `no toolkit:` ([ci-tiers.md](ci-tiers.md)); any other failure or skip is a finding |
 | 3.2 | Plugin path: `powershell -ExecutionPolicy Bypass -File plugin\build.ps1` | Build succeeds; the three `core-*.dll` files are produced |
-| 3.3 | Data path (optional, needs D2R for the vanilla cache): `companions.py fetch`, then `py -3 -m modkit build .` with the toolkit on `PYTHONPATH` (CONTRIBUTING, Setup) | Build completes; `companions.py` reports SHA-256 OK |
+| 3.3 | Data path (needed for Phase 5; needs D2R for the vanilla cache and the `data` capability's CascLib build): `companions.py fetch`, then `py -3 -m modkit build .` with the toolkit on `PYTHONPATH` (CONTRIBUTING, Setup) | Build completes; `companions.py` reports SHA-256 OK |
 
 ### Phase 4: three representative changes, one PR each
 
-Make each change on its own branch from `<dev>` in the fork. Keep them small and real enough to merge, or close them after Phase 6.
+Make each change on its own branch from `<dev>` in the fork. **Rule: no tester PR touches `.github/`** (workflows,
+templates) or anything a workflow executes (`tools/ci_*`). A PR that edits a workflow or a `runs-on` voids the run. Keep them small and real enough to merge, or close them after Phase 6.
 Pick tasks from [`good first issue`](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 and claim one as [CONTRIBUTING](../../CONTRIBUTING.md) says (comment; a maintainer assigns).
 
 | # | Change | Requirements | Evidence |
 |---|---|---|---|
 | 4.1 | **Docs**: a fix to any `.md` (not `docs/deviations.md`) | No changelog fragment needed | PR link |
-| 4.2 | **Data**: one value in a `files/data/` table, with a `docs/deviations.md` row if it differs from PD2 | `changelog.d/<issue>-<slug>.md`, one sentence ending `(#<issue>, thanks @<handle>)` ([pathways](../contributions/pathways.md)) | PR link; 3.1 rerun output pasted in the PR; PR says the tester has no PD2 install for `pd2_diff.py` |
+| 4.2 | **Data**: one value in a `files/data/` table, from an issue that says whether the change differs from PD2 (a tester without PD2 cannot tell); a `docs/deviations.md` row when it does | `changelog.d/<issue>-<slug>.md`, one sentence ending `(#<issue>, thanks @<handle>)` ([pathways](../contributions/pathways.md)) | PR link; 3.1 rerun output pasted in the PR; PR says the tester has no PD2 install for `pd2_diff.py` |
 | 4.3 | **Plugin**: a harmless change in `plugin/` (a log message or comment that compiles) | 3.2 rerun; fragment only if player-visible | PR link; build output |
 
 For each PR, opened from the fork into `synpoox/pd2-resurrected:<dev>`:
@@ -81,20 +87,24 @@ For each PR, opened from the fork into `synpoox/pd2-resurrected:<dev>`:
 | # | Check | Expected |
 |---|---|---|
 | 4.a | Body | Opens `Closes #<n>` or `Part of #<n>`; the PR template checklist is filled |
+| 4.a2 | Maintainer approval, before any run | The PR's runs show \"awaiting approval\" (Settings > Actions: \"Require approval for all external contributors\", [maintainer-release.md](../process/maintainer-release.md)). The maintainer reads the PR's diff for `.github/`, `tools/ci_*` and anything a workflow runs, finds none, then clicks \"Approve and run\". Any such change voids the run. Approval plus that read is the only guard today; #2525 owns the hard guard |
 | 4.b | Hosted checks **[after #2525]** | `hosted-pin`, `hosted-python` (Ubuntu and Windows), `hosted-plugin`, `hosted-portability` run on GitHub-hosted runners and pass. Before #2525 the tester dispatches `hosted` in their own fork instead and links the run |
 | 4.c | Trusted checks | `table-diff` and `unit` do **not** run the fork's code on the owner's runner: they end on `ubuntu-latest` with the "does not run for PRs from forks" error, or, after #2525, wait for maintainer validation. No job of the PR lists a `self-hosted` runner |
-| 4.d | Merge blocked | The merge button is blocked while required checks are red or pending; a skipped run never counts as passing |
+| 4.d | Merge blocked | `gh pr view <n> -R synpoox/pd2-resurrected --json mergeStateStatus,statusCheckRollup` shows `BLOCKED` while `table-diff`/`unit` are red, pending or skipped, and `gh api repos/synpoox/pd2-resurrected/rules/branches/<dev>` lists both as required status checks. A skipped run never counts as passing. Any merge by admin bypass voids the run |
 | 4.e | Privacy | `hosted-portability` passes; no username, personal path or game file in the diff |
 
 ### Phase 5: install into an isolated game copy
 
-Needs the tester's own D2R. Never install into the D2R that Battle.net updates.
+Needs the tester's own D2R, 3.2 (`install.ps1` throws without `plugin\build\Release\core-*.dll`) and the `data` capability
+from 2.5 and 3.3 (`-Data .` runs `modkit build`). It always runs `tools/pd2_25d_install.py`, which downloads MXL2012-D2R
+and Real-ESRGAN and builds every 2.5D map on a Vulkan GPU into its cache (`PD2R_25D_CACHE`, else `PD2R_CACHE\25d`): see
+the disk, GPU and time budget in Machine prerequisites. Never install into the D2R that Battle.net updates.
 
 | # | Step | Evidence |
 |---|---|---|
 | 5.1 | Copy the D2R folder to a separate folder (the copy) | Path of the copy (redact the username) |
-| 5.2 | `powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <copy> -Data . -DryRun` | Lists copies and moves; writes nothing (copy unchanged) |
-| 5.3 | Same without `-DryRun` | Install completes; the original D2R folder is unchanged; moved plugins land in `-BackupDir`/`MODKIT_BACKUPS`/`~\.d2r-modkit\backups`, never inside the game folder |
+| 5.2 | `powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <copy> -Data . -NoValidate -DryRun` | Lists copies and moves; writes nothing (copy unchanged) |
+| 5.3 | Same without `-DryRun` (`-NoValidate` stays while #171 is open: `files/data` still has known validation errors) | Install completes, including the 2.5D build; the original D2R folder is unchanged; moved plugins land in `-BackupDir`/`MODKIT_BACKUPS`/`~\.d2r-modkit\backups`, never inside the game folder |
 | 5.4 | Optional slot route: copy the toolkit's `testing/testing.example.toml`, set `MODKIT_TESTING_CONFIG`, `testing/game_slots.py lock <N> <tester>`, `MODKIT_RUN=<tester>`, install | `install.ps1` refuses the slot before the lock and the config's `install_dir`, and installs after the lock |
 | 5.5 | Launch the copy with D2RLoader; load a character; for 4.2 or 4.3, check the changed behaviour once | One sentence per change: what was seen. No screenshots of other accounts or paths |
 
@@ -105,10 +115,10 @@ Needs the tester's own D2R. Never install into the D2R that Battle.net updates.
 | 6.1 | Review each PR | Comments reach the tester; the tester pushes a fix |
 | 6.2 | Trusted exact-SHA validation **[after #2525]** | The maintainer validates the reviewed head SHA; `table-diff` and `unit` pass for that SHA only |
 | 6.3 | New-SHA case **[after #2525]** | The tester pushes one more commit after 6.2: the earlier validation no longer counts and the PR is blocked until a fresh review and validation |
-| 6.4 | Failure case | A deliberately broken push (a failing tool test, or a planted personal path) turns the matching hosted check red and blocks merge; revert it |
+| 6.4 | Failure case **[after #2525]**, or in the tester's fork by dispatching `hosted` as in 4.b | A deliberately broken push (a failing tool test, or a planted personal path) turns the matching hosted check red and blocks merge; revert it |
 | 6.5 | Skip case | A hosted log shows `trusted-tier:` skips, and the PR still waits on the trusted checks; no skipped or pending required check lets it merge |
 | 6.6 | Squash-merge into `<dev>` | The tester is the commit author; the fragment line keeps `thanks @<handle>` |
-| 6.7 | No publishing | The merge triggers no release, tag, GitHub Release or launcher-feed update (`release.yml` runs only from `main`, owner-approved) |
+| 6.7 | No publishing **[after #2448, #2449]** | The merge triggers no release, GitHub Release or launcher-feed update; no `v*` tag is created; a `release` dispatch from `<dev>` cannot reach the `release` environment (cutover runbook step 7). Today `release.yml` guards on `default_branch`, which becomes `next` at cutover, so this check means nothing before #2448 |
 
 ## Pass and fail criteria
 
@@ -119,9 +129,9 @@ Mapped to #2531's Done-when. The run passes only when every row passes.
 | Fork and bootstrap | Phases 1-2 complete from CONTRIBUTING and the doctor alone |
 | Hosted checks run | 4.b green on all three PRs |
 | Docs, data and plugin changes | 4.1-4.3 opened; 3.1 and 3.2 pass |
-| Install into an isolated game copy | 5.2-5.3 pass; the original install is untouched |
-| Trusted exact-SHA parity and review | 4.c and 6.2 pass; no fork code ran on the owner's runner |
-| Merge into the development branch without publishing | 6.6 and 6.7 pass |
+| Install into an isolated game copy | 5.2-5.3 pass (with `-NoValidate` while #171 is open); the original install is untouched |
+| Trusted exact-SHA parity and review | 4.a2, 4.c and 6.2 pass; no tester PR touched `.github/`; no fork code ran on the owner's runner |
+| Merge into the development branch without publishing | 4.d, 6.6 and 6.7 pass; no bypass merge |
 | No owner drives or private assets beyond locally owned game files | Every step ran with only the "May be present" column |
 | Failure, skip and new-SHA cases verified | 6.3-6.5 pass |
 | Blockers tracked | Every failed or unclear step has an issue linked under #2520 |
@@ -157,5 +167,8 @@ Time taken: <h> (setup <h>, checks <h>, install <h>)
 | 4.b hosted checks on fork PRs | #2525 | `hosted.yml` runs on manual dispatch only |
 | 4.d, 6.2, 6.3 exact-SHA trusted validation | #2525 | Fork PRs fail `table-diff`/`unit` by design (#901); no maintainer-validated path exists yet |
 | 6.7 no-publish check | #2448, #2449 | Publish lockdown (`release` environment, `v*` tag ruleset) lands with the cutover ([next-main-cutover.md](next-main-cutover.md)) |
+| 3.1 without a manual `pip install` | #2582 | No CONTRIBUTING step installs numpy/Pillow; `test_pd2_25d_upscale` imports numpy, so discovery errors |
+| 5.3 without `-NoValidate` | #171 | Merged data still has modkit validation errors |
+| Hard guard against fork PRs reaching the owner's runner | #2525 | Today only the approval setting and the maintainer's read of the workflow diff (4.a2) stop it |
 | Fork-side Actions | #2579 | In the tester's own fork, `table-diff`/`unit` queue on a self-hosted runner that does not exist |
 | Public recruitment | Owner | Only after a passing run |
