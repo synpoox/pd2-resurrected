@@ -1,0 +1,1 @@
+- PD2 map levels such as Hellcaves and Djinns Domain draw their walls on the automap again.

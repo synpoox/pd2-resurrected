@@ -8,7 +8,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 EXCEL = ROOT / "files" / "data" / "global" / "excel"
-CEL_MAX = 1498
+HD_AUTOMAP = ROOT / "files" / "data" / "hd" / "global" / "ui" / "automap"
+
+
+def strip_frames(n):
+    return int.from_bytes((HD_AUTOMAP / f"default{n:02d}" / "tiles.sprite").read_bytes()[20:24], "little")
+
+
+# D2R's strips Default00-13 hold 100 cels each; Default14 (cel 1499, #1601) and Default15 (PD2's 1500-1575, #2564) ship
+CEL_MAX = 1400 + strip_frames(14) + strip_frames(15) - 1
 
 
 def rows(path):
@@ -31,6 +39,12 @@ class LevelTypes(unittest.TestCase):
             n = int(r["CelCount"])
             self.assertIn(n, range(5), r)
             self.assertTrue(all(0 <= int(r[f"Cel{i}"]) <= CEL_MAX for i in range(1, n + 1)), r)
+
+    def test_layout_lists_every_strip(self):
+        # the map memory accepts cels below the listed strips' summed frames: an unlisted Default15 hangs the save (#274)
+        layout = (ROOT / "files" / "data" / "global" / "ui" / "layouts" / "automaphd.json").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'"AUTOMAP/Default(\d\d)/Tiles"', layout), [f"{n:02d}" for n in range(16)])
+        self.assertEqual((strip_frames(14), CEL_MAX), (100, 1575))
 
     def test_automap_rows_of_a_level_type_are_contiguous(self):
         # D2R's loader keeps only a type's last run of rows (#2561): a second block cuts the first off.
