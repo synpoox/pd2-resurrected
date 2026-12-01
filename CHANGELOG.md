@@ -2,6 +2,91 @@
 
 Player-facing changes, newest first. Entries follow PD2 unless noted. Until multiplayer, a build may break characters (ADR 0003).
 
+### 0.3.0-alpha (2026-11-30)
+
+
+#### Maps
+
+- Add a hidden test level for PD2's original Dclone map, reached only by cheat command. (#2321)
+- Build a sharper 4x version of the hidden Dclone test level's tile art. (#2323)
+- Light the hidden Dclone test level with its classic ambient, player light and torches. (#2324)
+- Draw the hidden Dclone test level's own floor tiles on the minimap. (#2325)
+- With the test overlay installed, a Ruined Cistern Map cubed with El opens PD2's original layout. (#2326)
+- With the test overlay installed, the Dclone key opens the original Pandemonium Fortress. (#2328)
+- The Arcane, Kurast and Canyon maps now ship in 2.5D at 4x, every layout. (#2329)
+- The River of Blood, Ice and Throne maps now ship in 2.5D at 4x, every layout. (#2329)
+- The Tomb, Graveyard and Pandemonium maps now ship in 2.5D at 4x, every layout. (#2329)
+- The Lost Temple (Spider Map), Library and Skovos Stronghold maps now ship in 2.5D at 4x, every layout. (#2329)
+- The Jungle, Royal Crypts and Halls of Torture maps now use PD2's layouts, every variant. (#2329)
+- The Sewers map now ships in 2.5D at 4x, all three layouts. (#2329)
+- PD2's Mesa, Palace and Monastery maps are back, with the Ashen Plains and Dark Temple layouts. (#2329)
+- Data prep for the original unique and T4 maps in 2.5D: their DT1 tile files and masks. (#2330)
+- The original PD2 unique and Tier 4 layouts are staged as test levels. (#2330)
+- Keep blacks and the void black on the hidden Dclone test level. (#2342)
+- The hidden Dclone test level draws its walls on the minimap. (#2346)
+- Fix a crash on warp into the Imperial Palace Boss 2.5D test level. (#2350)
+- The Desert, Imperial Palace, Poisoned Well and Descent maps use PD2's layouts. (#2353)
+- PD2's layouts for Siege, Lava, Fortress, Caldeum, Westmarch, Demon Road and Kyovoshad. (#2353)
+- Map events and room counts now work on maps m06-m25, not only m01-m05. (#2356)
+- Lay the groundwork for PD2's own map system, which stays off while Cartographer is installed. (#2359)
+- Without Cartographer, a PD2 map opens a red portal to its own level from Harrogath. (#2360)
+- Native PD2 maps apply their monster and player stats, and saved Cartographer map stats. (#2361)
+- Map events roll on PD2's tiered maps; Horazon drops by tier and opens a portal to a map of his tier. (#2362)
+- Native maps apply their area stats, swap in their bosses and roll their map drops. (#2363)
+- Unique map bosses open their portals and drop their loot again, starting with Zhar's Sanctum. (#2364)
+- Cartographer maps m01-m25 open their original PD2 maps without Cartographer. (#2365)
+- The Cartographer plugin no longer ships: every map and uber fight runs on the mod's own code. (#2367)
+- The Rathma, Lucion, Diablo Clone and Bitter Depths fights now use their original PD2 maps. (#2369)
+- Restore PD2's 12 map level types and their automap, so 16 more PD2 maps can open natively. (#2370)
+- Restore 53 of PD2's map and event levels, their warps and strings as unreachable data. (#2372)
+- Add items m26-m40 for the rest of PD2's original maps, and pair m01-m25 with their PD2 maps and tiers. (#2373)
+- Put PD2's map properties, affix mods and unique-map mods back on the native map stats. (#2374)
+- Add PD2's map cube recipes for the original maps (some wait on later map work). (#2375)
+- Maps now drop from PD2's tier pools, over the original maps that open natively. (#2376)
+- Remove the retired Cartographer data: its map files, bosses, monsters and map properties. (#2377)
+- Move the native maps' player-tick signature into the toolkit. (#2381)
+- The Maps stash tab and map bosses follow each map's PD2 tier, with new tiers IV and V. (#2383)
+- Give every original map item its PD2 tier type so PD2's map recipes match it. (#2393)
+- Light 2.5D levels with no stock main light, like the Ruined Cistern, by their own brightness. (#2397)
+- The Ruined Cistern map now ships in 2.5D at 4x, lit, with its minimap. (#2400)
+- A map level's density and extra packs no longer stack if the level opens twice in one game. (#2414)
+- The 2.5D Ruined Cistern now has its boss, monsters, chests, shrines and entrances again. (#2416)
+- The 2.5D Ruined Cistern's floor and wall art now ships in the release package. (#2418)
+- Native Tomb Event, Poisoned Well, Dark Temple and Descent maps spawn their own PD2 bosses. (#2421)
+- The Catalyst Shard map recipe forces a map event again on the native maps. (#2425)
+- Redraw 4x outdoor floor tiles that showed seams or spilled alpha. (#2430)
+- Place the seal portals and tomes in Zhar's Sanctum and its three wings. (#2431)
+- The 2.5D maps use their own pd2r25d file names. (#2432)
+- Act 4 lava floors in the River of Flame and Demon Road 2.5D maps no longer show a bright edge. (#2435)
+- Split oversized 4x outdoor floor textures so Desert and Jungle maps load. (#2438)
+- 2.5D map variants that share tiles reuse their 4x upscale, so the maps build faster. (#2440)
+- Caldeum 2.5D maps build again: walls whose tile has no visible pixel are skipped. (#2452)
+- Lucion's death portal now opens the original PD2 Temple of the Triune. (#2456)
+- Place the chests and the Sacrifice Altar again in the Temple of the Triune.
+- Draw automap lines for the PD2 tiles added to existing native map level types. (#2458)
+- The 2.5D map install rebuilds only new or changed maps. (#2459)
+- The 2.5D map install builds maps in parallel and caches each build step. (#2463)
+- Place the Outer Void's three red portals again. (#2477)
+- Show the Outer Void's water ripples, rocks and bubbles around its three bosses. (#2479)
+- The 2.5D Siege Map splits its oversized cliff wall texture so D2R can load it.
+- Kanemith Outside (Dakenshar) gets its 2.5D biome, preset, vis and model LOD entries in git.
+- Installing a test build with unchanged 2.5D maps now takes seconds instead of many minutes. (#2489)
+- Act V maps spawn their own bosses, the Siege Map boss among them.
+- A fully cached 2.5D map install no longer starts Real-ESRGAN for its device check. (#2492)
+- 2.5D maps that share a tile set no longer draw walls from another map's art (Diablo Clone arena).
+- A fully cached 2.5D map install with a new build key takes about 2.5 minutes, not 8. (#2500)
+
+#### Fixes
+
+- Map stat lines now show without Cartographer, using the mod's own text. (#2388)
+- The hook-owner test now also checks hooks installed by signature. (#2389)
+
+#### Improvements
+
+- Launcher updates download only the changed parts of the mod, not the whole 1.3 GB package. (#2427)
+- Every merged 2.5D map is built in one consolidated pass.
+- Pin the toolkit to the PlayerTick signature commit. (#2504)
+
 ### 0.2.8-alpha (2026-11-28)
 
 
