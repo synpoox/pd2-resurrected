@@ -1,0 +1,46 @@
+name: Test report
+description: Report what you tested in a release or build, pass or fail.
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before attaching logs or screenshots, remove your Windows username and personal paths. Never attach game files (MPQ, CASC, save or data files).
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version
+      description: From the release file name, e.g. 0.3.0-alpha, or the commit if built from source.
+    validations:
+      required: true
+  - type: input
+    id: d2r-version
+    attributes:
+      label: D2R version
+      description: The build number shown on the D2R main menu.
+    validations:
+      required: true
+  - type: textarea
+    id: tested
+    attributes:
+      label: What you tested
+      description: Feature or issue number, character, difficulty and area.
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options: [Works as intended, Partly works, Broken]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Expected vs actual, and steps
+      description: Required if the result is not "Works as intended".
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshots, video or log excerpts (paths and usernames removed).

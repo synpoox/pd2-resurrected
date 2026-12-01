@@ -1,0 +1,54 @@
+name: Visual issue
+description: Wrong art, UI, text, layout or rendering.
+labels: ["needs-triage", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before attaching logs or screenshots, remove your Windows username and personal paths. Never attach game files (MPQ, CASC, save or data files).
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version
+      description: From the release file name, e.g. 0.3.0-alpha, or the commit if built from source.
+    validations:
+      required: true
+  - type: input
+    id: d2r-version
+    attributes:
+      label: D2R version
+      description: The build number shown on the D2R main menu.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Resolution, UI scale and graphics settings
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Where and how to see it
+      description: Numbered steps, area, item or panel.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected look
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual look
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot or video
+      description: Drag files in here. Crop to the affected area.
+    validations:
+      required: true
