@@ -20,7 +20,7 @@ def pd2_rows(table):
 
 
 class MonpropSkillIds(unittest.TestCase):
-    @unittest.skipUnless(PD2.is_dir(), "no pd2-data: run tools/pd2_extract.py")
+    @unittest.skipUnless(PD2.is_dir(), "trusted-tier: no pd2-data: run tools/pd2_extract.py")
     def test_par_names_match_pd2(self):
         d.need(self)
         sk = {"skill": (names(pd2_rows("skills"), "skill"), names(d.rows("skills"), "skill")),

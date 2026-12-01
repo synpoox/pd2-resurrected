@@ -48,7 +48,7 @@ class PanelsTests(unittest.TestCase):
         self.assertEqual([wide.px[(1 * 5 + x) * 4] for x in range(5)], [0, 1, 2, 2, 4])
 
     @unittest.skipUnless((pd2_table.D2R_DATA / "hd/global/ui/panel/inventory/classic_background.sprite").is_file(),
-                         "D2R art not fetched: `modkit fetch`")
+                         "trusted-tier: D2R art not fetched: `modkit fetch`")
     def test_altar_art_rebuilds_byte_for_byte(self):  # #1413
         with tempfile.TemporaryDirectory() as tmp:
             art = [P.HD_ALTAR, P.HD_ALTAR.replace(".sprite", ".lowend.sprite"), P.SD_ALTAR]
@@ -79,7 +79,7 @@ class PanelsTests(unittest.TestCase):
         self.assertEqual([out.px[y * 4] for y in range(out.h)], [0, 1, 2, 1, 2, 1, 2, 3, 4])
 
     @unittest.skipUnless((pd2_table.D2R_DATA / P.CONTROLLER_INV / "inventorybg.sprite").is_file(),
-                         "D2R art not fetched: `modkit fetch`")
+                         "trusted-tier: D2R art not fetched: `modkit fetch`")
     def test_controller_inventory_art_rebuilds_byte_for_byte(self):  # #1440
         with tempfile.TemporaryDirectory() as tmp:
             P.build_controller_inventory(Path(tmp))

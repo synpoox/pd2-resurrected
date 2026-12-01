@@ -13,7 +13,7 @@ import pd2_strings  # noqa: E402
 try:
     _, mkstrings = pd2_strings.modkit()
 except ValueError as e:  # no d2rAI-toolkit found (a machine without the private toolkit)
-    raise unittest.SkipTest(str(e))
+    raise unittest.SkipTest(f"no toolkit: {e}")
 
 
 def tbl(entries: list[tuple[str, str, int, int]]) -> bytes:

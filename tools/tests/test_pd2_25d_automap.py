@@ -142,7 +142,7 @@ class CommittedTableTests(unittest.TestCase):
         import pd2_table
         stock_table = pd2_table.D2R_DATA / "global/excel/lvltypes.txt"
         if not stock_table.is_file():
-            self.skipTest(f"no D2R tables at {stock_table}")
+            self.skipTest(f"trusted-tier: no D2R tables at {stock_table}")
         tiles = ROOT / "files/data/global/tiles"
         shipped = {q.relative_to(tiles).as_posix().lower() for q in tiles.rglob("*.dt1")} if tiles.is_dir() else set()
 

@@ -27,7 +27,7 @@ def d2r():
         b = base.Base()
         b.text(ENEMY + "diablo.json")
     except (ValueError, ImportError, OSError) as e:  # no toolkit, no CascLib, no game: nothing to compare with
-        raise unittest.SkipTest(f"no D2R files: {e}")  # anything else (an API break) fails
+        raise unittest.SkipTest(f"trusted-tier: no D2R files: {e}")  # anything else (an API break) fails
     return b
 
 

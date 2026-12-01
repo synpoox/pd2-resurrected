@@ -13,15 +13,19 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_table  # noqa: E402
 
+try:  # found here, before a test drops D2R_TOOLKIT (a hosted runner has no toolkit beside the checkout to walk up to)
+    REAL_FINDER = pd2_table.toolkit(Path(__file__).resolve().parents[2]) / "tools" / "toolkit_path.py"
+except ValueError:
+    REAL_FINDER = None
+
 
 class ToolkitTests(unittest.TestCase):
     """toolkit() loads the toolkit's own finder; the fake toolkits here hold a copy of the real one."""
 
     def fake(self, base: Path) -> None:
-        try:
-            real = pd2_table.toolkit(Path(__file__).resolve().parents[2]) / "tools" / "toolkit_path.py"
-        except ValueError:
-            self.skipTest("d2rAI-toolkit not found (set D2R_TOOLKIT)")
+        if not REAL_FINDER:
+            self.skipTest("no toolkit: d2rAI-toolkit not found (set D2R_TOOLKIT)")
+        real = REAL_FINDER
         (base / "d2rAI-toolkit" / "modkit").mkdir(parents=True)
         (base / "d2rAI-toolkit" / "tools").mkdir()
         shutil.copy(real, base / "d2rAI-toolkit" / "tools" / "toolkit_path.py")

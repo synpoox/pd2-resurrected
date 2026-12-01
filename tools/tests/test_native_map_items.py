@@ -77,7 +77,7 @@ class NativeMapItems(unittest.TestCase):
             self.assertEqual(self.misc[code]["type2"], typ + "e", code)
             self.assertIn(typ + "e", itypes, code)
 
-    @unittest.skipUnless(PD2.is_dir(), "needs the PD2 data")
+    @unittest.skipUnless(PD2.is_dir(), "trusted-tier: needs the PD2 data")
     def test_type2_matches_the_paired_pd2_map_per_tier(self):
         misc = next(p for p in PD2.iterdir() if p.name.lower() == "misc.txt")  # PD2 extracts differ in case
         with open(misc, encoding="latin-1") as f:

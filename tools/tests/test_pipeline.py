@@ -22,7 +22,7 @@ def toolkit_or_skip(test: unittest.TestCase):
     try:
         return extract
     except ValueError as e:  # no d2rAI-toolkit found (a machine without the private toolkit)
-        test.skipTest(str(e))
+        test.skipTest(f"no toolkit: {e}")
 
 
 class BaselineTests(unittest.TestCase):

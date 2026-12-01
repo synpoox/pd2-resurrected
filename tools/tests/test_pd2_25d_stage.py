@@ -47,7 +47,7 @@ class LodCheckTests(unittest.TestCase):
         self.assertEqual(S.lost_entries(table(self.BASE), table(self.BASE[:1])), ["00000014"])
         self.assertEqual(S.lost_entries(table(self.BASE), table(self.BASE[:1]), {20}), [])
 
-    @unittest.skipUnless(os.environ.get("PD2R_MXL"), "set PD2R_MXL to an MXL2012-D2R checkout")
+    @unittest.skipUnless(os.environ.get("PD2R_MXL"), "trusted-tier: set PD2R_MXL to an MXL2012-D2R checkout")
     def test_mxl_merge_keeps_the_others(self):
         sys.path.insert(0, str(Path(os.environ["PD2R_MXL"]) / "tools"))
         import model_lod_desc
@@ -62,7 +62,7 @@ class LodCheckTests(unittest.TestCase):
 LOCAL = ("PD2R_MXL", "PD2R_S14", "PD2R_D2R_EXTRACT")
 
 
-@unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "set " + ", ".join(LOCAL) + " to the local inputs")
+@unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "trusted-tier: set " + ", ".join(LOCAL) + " to the local inputs")
 class DeterministicBuildTests(unittest.TestCase):
     """PD2R_S14: pd2-data/s14-alliance with extract/pd2maps (MXL mpq_extract.py); PD2R_D2R_EXTRACT: D2R 93847 extract."""
 

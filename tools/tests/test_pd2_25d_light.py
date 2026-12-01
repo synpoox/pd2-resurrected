@@ -180,7 +180,7 @@ class KeyLightFloorTests(unittest.TestCase):
         L.check_key(171, L.row_key(a) * L.MIN_SHARE, a)
 
 
-@unittest.skipUnless(os.environ.get("PD2R_MXL"), "set PD2R_MXL to an MXL2012-D2R checkout")
+@unittest.skipUnless(os.environ.get("PD2R_MXL"), "trusted-tier: set PD2R_MXL to an MXL2012-D2R checkout")
 class MxlLightTests(unittest.TestCase):
     def setUp(self):
         L.mxl_path(os.environ["PD2R_MXL"])

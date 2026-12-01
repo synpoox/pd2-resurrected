@@ -1,0 +1,30 @@
+# CI tiers
+
+Two tiers check a pull request. Only the trusted tier proves the mod's game data; a green hosted tier never does.
+
+| Tier | Checks | Runs on | Inputs | Proves |
+|---|---|---|---|---|
+| Hosted | `hosted-pin`, `hosted-python (ubuntu-latest \| windows-latest)`, `hosted-plugin` (`.github/workflows/hosted.yml`, the toolkit's `hosted-mod.yml`) | Clean GitHub-hosted runners, `contents: read`, no secrets | The checkout, the public toolkit at `toolkit.version`, pinned pip packages | Tool tests on synthetic fixtures and the committed tables, ruff, the plugins compile and pass their ctest checks |
+| Trusted | `table-diff` (`gate.yml`), `unit` (`tests.yml`) | The owner's self-hosted runner | The above plus PD2's and D2R's game files and the shared build cache | Every PD2 table and HD file still matches the baseline (`tools/pd2_diff.py`); the full tool suite with its game-data tests; the plugin build |
+
+## Rules
+
+- `table-diff` and `unit` stay the required checks. No hosted job takes either name, and a skipped run of either must
+  never count as passing (#897, #901): fork PRs fail them on purpose.
+- A tool test that needs game data or a local input skips with a reason that starts `trusted-tier:`. In a hosted log,
+  every `skipped 'trusted-tier: ...'` line is a check that did not run there, not a pass. A skip that starts
+  `no toolkit:` never fires on either tier (both check out the pinned toolkit).
+- `hosted.yml` runs on manual dispatch only. Turning it on for pull requests, or making `hosted-*` required, waits for
+  #2449 and is done in #2525.
+
+## What the hosted tier skips
+
+All other tool tests run on both tiers. These skip on the hosted tier with a `trusted-tier:` reason:
+
+- PD2 extract (`pd2-data`): `test_act5_monpreset`, `test_monprop_skill_ids`, `test_native_map_items` (type2 per tier),
+  `test_skill_icons` (hireable lines), `test_vendor_sell_refusals`.
+- D2R's stock files (toolkit `modkit` with CascLib and a game install): `test_dclone_ring_hd`, `test_hd_unit_copies`,
+  `test_invader_dress`, `test_invaders_hd`, `test_panels` (two art rebuilds), `test_pd2_25d_automap` (lvltypes),
+  `test_sequence_states_hd` (generator output).
+- Local 2.5D inputs (`PD2R_MXL`, `PD2R_S14`, `PD2R_D2R_EXTRACT`, `PD2R_ESRGAN`): `test_pd2_25d_light`,
+  `test_pd2_25d_stage` (MXL merge, deterministic build), `test_pd2_25d_upscale` (deterministic 4x build).

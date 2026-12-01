@@ -17,7 +17,7 @@ from shared.classic_import import items as M  # noqa: E402
 try:
     A.modkit()
 except ValueError as e:  # no d2rAI-toolkit found (a machine without the private toolkit)
-    raise unittest.SkipTest(str(e))
+    raise unittest.SkipTest(f"no toolkit: {e}")
 from modkit import dc6, images  # noqa: E402
 from data_tables import table  # noqa: E402
 import data_tables  # noqa: E402

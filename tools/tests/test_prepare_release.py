@@ -40,7 +40,7 @@ class PrepareRelease(unittest.TestCase):
         release_config = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(release_config)
         if "packs" not in release_config.DEFAULTS:
-            self.skipTest("toolkit older than the pin (no [packs]): set D2R_TOOLKIT to the pinned checkout")
+            self.skipTest("no toolkit: toolkit older than the pin (no [packs]): set D2R_TOOLKIT to the pinned checkout")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name in ("mod.json", "CHANGELOG.md", "release.toml"):

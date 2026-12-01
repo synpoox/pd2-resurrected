@@ -14,7 +14,7 @@ import pd2_skill_icons as S  # noqa: E402
 try:
     S.modkit()
 except ValueError as e:  # no d2rAI-toolkit found (a machine without the private toolkit)
-    raise unittest.SkipTest(str(e))
+    raise unittest.SkipTest(f"no toolkit: {e}")
 from modkit import dc6, images  # noqa: E402
 from test_art import fake_esrgan  # noqa: E402
 
@@ -171,7 +171,7 @@ class ApplyTests(unittest.TestCase):
         # line i is the skill whose cell is 29 + i: its class and IconCel are that skill's (PD2's skilldesc and skills)
         excel = root / "pd2-data" / "data" / "global" / "excel"
         if not excel.is_dir():
-            self.skipTest("no pd2-data: run tools/pd2_extract.py")
+            self.skipTest("trusted-tier: no pd2-data: run tools/pd2_extract.py")
         read = lambda name: list(csv.DictReader((excel / name).open(encoding="latin-1"), delimiter="	"))  # noqa: E731
         icon = {r["skilldesc"]: r["IconCel"] for r in read("skilldesc.txt")}
         cls = {r["skilldesc"]: r["charclass"] for r in read("skills.txt") if r["skilldesc"] and r["charclass"]}

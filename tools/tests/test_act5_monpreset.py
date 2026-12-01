@@ -75,7 +75,7 @@ class Act5MonPreset(unittest.TestCase):
         """The import's monpreset step writes the merged file byte for byte (#2496)."""
         pd2, d2r = ROOT / "pd2-data/data", pd2_table.D2R_DATA
         if not ((pd2 / "global/excel").is_dir() and (d2r / "global/excel").is_dir()):
-            self.skipTest("needs pd2-data and D2R's stock tables")
+            self.skipTest("trusted-tier: needs pd2-data and D2R's stock tables")
         with tempfile.TemporaryDirectory() as out:
             pd2_levels.apply_monpreset(ROOT / "merge/ids-monpreset.tsv", pd2, d2r, Path(out))
             got = next(Path(out).rglob("monpreset.txt")).read_bytes()

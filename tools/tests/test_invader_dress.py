@@ -64,7 +64,7 @@ def d2r():
         b = base.Base()
         b.bytes("data/global/chars/am/cof/amnubow.cof")
     except (ValueError, ImportError, OSError) as e:  # no toolkit, no CascLib, no game: nothing to compare with
-        raise unittest.SkipTest(f"no D2R files: {e}")
+        raise unittest.SkipTest(f"trusted-tier: no D2R files: {e}")
     return b
 
 

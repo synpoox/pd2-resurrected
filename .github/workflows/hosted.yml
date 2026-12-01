@@ -1,0 +1,22 @@
+name: hosted
+
+# Hosted tier (#2524, docs/agents/ci-tiers.md): the toolkit's reusable hosted-mod.yml on clean GitHub-hosted runners, with
+# no game data, no secrets and no self-hosted runner. Tool tests on synthetic fixtures (Ubuntu and Windows; tests that need
+# game data skip with a "trusted-tier:" reason), ruff, and the plugin build with its ctest checks. Its checks are named
+# hosted-* and never prove game-data parity: table-diff (gate.yml) and unit (tests.yml) stay the required checks.
+# Manual dispatch only until #2449: turning on pull_request and any required check is #2525's job.
+# The uses: ref is a toolkit commit that has hosted-mod.yml (toolkit #366); the jobs check the toolkit out at toolkit.version.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hosted:
+    uses: synpoox/d2rAI-toolkit/.github/workflows/hosted-mod.yml@13d3ed6fb4d651dc57a9c7341299e5aebc24bac4
+    with:
+      test-dir: tools/tests
+      requirements: numpy==2.5.4 Pillow==13.0.0
+      ruff-version: 0.17.5
+      plugin-dir: plugin

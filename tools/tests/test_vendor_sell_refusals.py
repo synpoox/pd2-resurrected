@@ -42,7 +42,7 @@ class VendorSellRefusals(unittest.TestCase):
 
     def test_pd2s_type_ids_are_those_codes(self):
         if not PD2.is_dir():
-            self.skipTest("no pd2-data: run tools/pd2_extract.py")
+            self.skipTest("trusted-tier: no pd2-data: run tools/pd2_extract.py")
         with open(PD2 / "itemtypes.txt", encoding="latin-1", newline="") as f:
             rows = [r for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE) if r["ItemType"] != "Expansion"]
         self.assertEqual({i: rows[i]["Code"] for i in TYPE_IDS}, TYPE_IDS)

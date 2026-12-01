@@ -79,7 +79,7 @@ class SequenceStates(unittest.TestCase):
         sys.path.insert(0, str(FILES.parents[1] / "tools"))
         import pd2_sequence_states_hd as gen
         if not gen.D2R_DATA.is_dir():
-            self.skipTest(f"no D2R data at {gen.D2R_DATA}")
+            self.skipTest(f"trusted-tier: no D2R data at {gen.D2R_DATA}")
         for (kind, unit), spec in gen.STATES.items():
             with self.subTest(unit):
                 sm = json.loads((gen.D2R_DATA / gen.hd(kind, unit)).read_text("utf-8-sig"))

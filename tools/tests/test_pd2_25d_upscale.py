@@ -254,7 +254,7 @@ class AtlasTextureTests(unittest.TestCase):
 LOCAL = ("PD2R_MXL", "PD2R_S14", "PD2R_D2R_EXTRACT", "PD2R_ESRGAN")
 
 
-@unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "set " + ", ".join(LOCAL) + " to the local inputs")
+@unittest.skipUnless(all(os.environ.get(k) for k in LOCAL), "trusted-tier: set " + ", ".join(LOCAL) + " to the local inputs")
 class DeterministicUpscaleTests(unittest.TestCase):
     """PD2R_ESRGAN: the pinned realesrgan-ncnn-vulkan.exe. Two cold 4x builds (fresh caches) match file for file, and a
     warm run from the first cache gives the same atlases without upscaling."""
