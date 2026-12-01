@@ -39,8 +39,7 @@ body:
     attributes:
       label: Expected vs actual, and steps
       description: Required if the result is not "Works as intended".
-      placeholder: "1. ...
-2. Expected X, got Y"
+      placeholder: "1. ...\n2. Expected X, got Y"
   - type: textarea
     id: evidence
     attributes:
