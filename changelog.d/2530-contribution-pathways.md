@@ -1,0 +1,1 @@
+- Added a contribution pathways guide for testers, translators, artists and data editors.
