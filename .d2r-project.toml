@@ -1,7 +1,7 @@
 # Per-repo values the toolkit reads (template: toolkit templates/d2r-project.example.toml).
 [project]
 repo = "synpoox/pd2-resurrected"
-default_branch = "main"          # the development branch; #2449 flips it to "next" at the next/main cutover
+default_branch = "next"          # the development branch (next/main model, #2449)
 glossary = "GLOSSARY.md"
 adr_dir = "docs/adr"
 
