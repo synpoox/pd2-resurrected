@@ -30,7 +30,7 @@ def check(pr, sha=None, api=gh_api):
         head = pull["head"]["sha"]
         if sha and sha != head:
             return False, f"head is {head}, not the reviewed {sha}"
-        if LABEL not in [l["name"] for l in pull["labels"]]:
+        if LABEL not in [lab["name"] for lab in pull["labels"]]:
             return False, f"no '{LABEL}' label"
         events = api(f"repos/{REPO}/issues/{pr}/timeline?per_page=100")
         labeled = [e for e in events if e.get("event") == "labeled" and e["label"]["name"] == LABEL]
