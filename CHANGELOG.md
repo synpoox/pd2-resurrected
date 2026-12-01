@@ -2,6 +2,18 @@
 
 Player-facing changes, newest first. Entries follow PD2 unless noted. Until multiplayer, a build may break characters (ADR 0003).
 
+### 0.3.1-alpha (2026-12-01)
+
+
+#### Changed
+
+- Let the PD2 install and shared cache live on any drive or path (#2521).
+- CONTRIBUTING.md is now a single entry point for contributors.
+- Fixed the automap drawing only a few walls in Act 1 wilderness and other areas.
+- PD2 map levels such as Hellcaves and Djinns Domain draw their walls on the automap again.
+- PD2 map levels draw the right floor and wall tiles where several tile files share a tile.
+- Warp corridor walls such as Kanemith Dungeon's ice cliff now draw in the HD view instead of black.
+
 ### 0.3.0-alpha (2026-11-30)
 
 

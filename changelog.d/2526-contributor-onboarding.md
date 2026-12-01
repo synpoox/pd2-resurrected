@@ -1,1 +1,0 @@
-- CONTRIBUTING.md is now a single entry point for contributors.
