@@ -311,13 +311,16 @@ class TextureLimitTests(unittest.TestCase):
         walls = S.drawn_walls(lambda self, orients: [(0, 0, 0, full), (1, 0, 0, empty), (2, 0, 1, full)])
         self.assertEqual([w[0] for w in walls(None, {1})], [0, 2])
 
-    def test_special_tiles_are_drawn_but_not_one_colour_markers(self):
+    def test_special_tiles_below_style_8_are_drawn(self):
         import types
         cliff = types.SimpleNamespace(key=(10, 1, 0), pixels=[(0, 0, 5), (1, 0, 9)])
+        door = types.SimpleNamespace(key=(11, 7, 1), pixels=[(0, 0, 5)])
         marker = types.SimpleNamespace(key=(10, 9, 46), pixels=[(0, 0, 117), (1, 0, 117)])
+        coloured = types.SimpleNamespace(key=(11, 8, 0), pixels=[(0, 0, 5), (1, 0, 9)])
         asked = []
-        walls = S.drawn_walls(lambda self, orients: asked.append(orients) or [(0, 0, 0, cliff), (1, 0, 0, marker)])
-        self.assertEqual([w[0] for w in walls(None, {1, 15})], [0])
+        walls = S.drawn_walls(lambda self, orients: asked.append(orients) or
+                              [(0, 0, 0, cliff), (1, 0, 0, marker), (2, 0, 0, coloured), (3, 0, 0, door)])
+        self.assertEqual([w[0] for w in walls(None, {1, 15})], [0, 3])
         self.assertEqual(asked, [frozenset({1, 15, 10, 11})])
 
     def test_a_key_pools_the_later_files_tiles_with_a_rarity(self):
