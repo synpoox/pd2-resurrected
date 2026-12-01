@@ -42,8 +42,8 @@ concurrency:
 
 jobs:
   build:
-    # main only, by name: by hand, or the push of a promotion merge that release-auto.yml validated
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    # main only, by name: by hand, or called by release-auto.yml (workflow_ref is the caller's) on a validated promotion
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.workflow_ref == format('{0}/.github/workflows/release-auto.yml@refs/heads/main', github.repository)))
     runs-on: [self-hosted, windows, pd2r]
     permissions:
       contents: read
@@ -128,7 +128,7 @@ jobs:
 
   publish:
     needs: build
-    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.workflow_ref == format('{0}/.github/workflows/release-auto.yml@refs/heads/main', github.repository))) }}
     environment: release
     runs-on: [self-hosted, windows, pd2r]
     permissions:
@@ -160,10 +160,12 @@ jobs:
           # the tag must be new: gh would attach a release to an existing bare tag, maybe on another commit
           # Windows PowerShell 5.1 ends the step on a native command's stderr under 'Stop', and a new tag answers "Not Found"
           $ErrorActionPreference = 'Continue'
-          gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/v$v" --silent 2>$null
+          $out = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/v$v" --silent 2>&1 | Out-String
           $code = $LASTEXITCODE
           $ErrorActionPreference = 'Stop'
           if ($code -eq 0) { throw "tag v$v already exists: bump mod.json's version to publish again" }
+          # fail closed: only a 404 means "no tag"; any other lookup error refuses
+          if ($out -notmatch 'HTTP 404') { throw "could not check tag v${v}: $out" }
           $sums = Get-ChildItem release-files -Recurse -Filter SHA256SUMS | Select-Object -First 1
           if (-not $sums) { throw "no SHA256SUMS in the build artifact" }
           $d = $sums.DirectoryName

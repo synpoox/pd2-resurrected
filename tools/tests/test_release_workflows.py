@@ -4,6 +4,9 @@ import unittest
 from pathlib import Path
 
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
+# by hand, or called by release-auto.yml on main (workflow_ref names the caller): no other trigger may build or publish
+EVENTS = ("(github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.workflow_ref == "
+          "format('{0}/.github/workflows/release-auto.yml@refs/heads/main', github.repository)))")
 
 
 def job(text: str, name: str) -> str:
@@ -25,8 +28,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
     def test_release_runs_by_hand_or_call_only_from_main_by_name(self):
         self.assertEqual(re.findall(r"^  (\w+):", triggers(self.release), re.M), ["workflow_dispatch", "workflow_call"])
         build = job(self.release, "build")
-        self.assertIn("if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || "
-                      "github.event_name == 'push')", build)
+        self.assertIn(f"if: github.ref == 'refs/heads/main' && {EVENTS}\n", build)
         self.assertNotIn("default_branch", self.release)
 
     def test_dry_run_defaults_on_and_skips_the_whole_publish_job(self):
@@ -34,11 +36,19 @@ class ReleaseWorkflowTests(unittest.TestCase):
             block = triggers(self.release).split(f"  {kind}:", 1)[1]
             self.assertRegex(block, r"dry_run:\n(?:\s+\w+: .*\n)*?\s+default: true")
         publish = job(self.release, "publish")
-        self.assertIn("if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}", publish)
+        self.assertIn(f"if: ${{{{ !inputs.dry_run && github.ref == 'refs/heads/main' && {EVENTS} }}}}\n", publish)
+        self.assertRegex(publish, r"^    needs: build\n")
         self.assertIn("environment: release", publish)
-        self.assertIn("LAUNCHER_FEED_TOKEN", publish)
-        self.assertNotIn("LAUNCHER_FEED_TOKEN", job(self.release, "build"))
+        # only publish reads a secret; build has a read-only token
+        self.assertEqual(self.release.count("secrets."), publish.count("secrets."))
+        self.assertIn("secrets.LAUNCHER_FEED_TOKEN", publish)
         self.assertIn("contents: read", job(self.release, "build"))
+        self.assertIn("permissions:\n  contents: read\n", self.release)
+
+    def test_publish_refuses_an_existing_tag_and_a_failed_lookup(self):
+        publish = job(self.release, "publish")
+        self.assertIn("if ($code -eq 0) { throw", publish)
+        self.assertIn("if ($out -notmatch 'HTTP 404') { throw", publish)
 
     def test_auto_publish_is_push_to_main_only_and_off_until_the_variable(self):
         self.assertEqual(triggers(self.auto).strip(), "push:\n    branches: [main]")
@@ -51,6 +61,11 @@ class ReleaseWorkflowTests(unittest.TestCase):
         # anything but exactly "1" is a dry run
         self.assertIn("dry_run: ${{ vars.PD2R_AUTO_PUBLISH != '1' }}", call)
         self.assertNotIn("workflow_dispatch", self.auto)   # the manual path stays in release.yml
+        self.assertIn("\npermissions:\n  contents: read\n", self.auto)
+        self.assertNotIn("write", detect)
+        # secrets reach only the called release workflow (where only publish reads them)
+        self.assertEqual(self.auto.count("secrets"), 1)
+        self.assertIn("secrets: inherit", call)
 
     def test_detect_requires_a_validated_two_parent_promotion(self):
         detect = job(self.auto, "detect")
@@ -58,9 +73,12 @@ class ReleaseWorkflowTests(unittest.TestCase):
                       '"$(git rev-list --parents -n 1 HEAD | wc -w)" -ne 3',
                       "python tools/prepare_release.py --detect HEAD^1) || fail",
                       "\"$(git rev-parse 'HEAD^{tree}')\" = \"$(git rev-parse 'HEAD^2^{tree}')\" ] || fail",
-                      'ls-remote --exit-code --tags origin "refs/tags/v$v"',
+                      "sys.exit(key(\"HEAD\") <= key(\"HEAD^1\"))' || fail",
+                      'rc=0; git ls-remote --exit-code --tags origin "refs/tags/v$v" > /dev/null || rc=$?',
+                      '[ "$rc" -eq 2 ] || fail',
                       "for check in table-diff unit; do",
-                      "commits/$head2/check-runs?check_name=$check"):
+                      "commits/$head2/check-runs?check_name=$check&app_id=15368",
+                      'select(.app.slug == "github-actions")'):
             self.assertIn(guard, detect)
         # only a validated release sets release=true, at the very end
         self.assertEqual(detect.count("release=true"), 1)

@@ -122,14 +122,18 @@ default branch, so `next` as default cannot release) its `detect` job (GitHub-ho
 - the pushed commit is a two-parent merge (a ticket squash merge or direct push is green and publishes nothing),
 - `prepare_release.py --detect HEAD^1` accepts it (Release PR shape above; a merge into `main` that is not a release fails red),
 - its tree equals its second parent's (exactly the validated `next` commit, nothing added by the merge),
-- tag `v<version>` does not exist on origin, and
-- `table-diff` and `unit` are green on the second parent. That is the promotion PR's head, where the `main release`
+- the version is newer than `HEAD^1`'s (a higher `MAJOR.MINOR.PATCH`, or the same one dropping its `-suffix`),
+- tag `v<version>` does not exist on origin (a failed lookup refuses too), and
+- `table-diff` and `unit` (GitHub Actions check runs only) are green on the second parent. That is the promotion PR's head, where the `main release`
   ruleset requires them; `table-diff` does not run on a `main` push of the same tree, so the merge commit itself is not used.
 
 Then it calls `release.yml` on that exact commit (`github.sha` of the push): build, package and validate, and only if
 all pass the `publish` job tags, releases (draft, verify, public) and merges the launcher feed last. `publish` runs in
-the `release` environment; `build` never sees `LAUNCHER_FEED_TOKEN`. Both workflows share the `release` concurrency
-group, so one release runs at a time.
+the `release` environment and runs only for a manual dispatch or a call from `release-auto.yml` on `main`; `build`
+never sees `LAUNCHER_FEED_TOKEN`. `publish` refuses an existing tag again on its own (only a 404 counts as no tag).
+Both workflows share the `release` concurrency group, so one release runs at a time. GitHub keeps only the newest
+*pending* run per group: if two promotions land while a release runs, the older pending one is cancelled. Promotions
+are owner-merged one at a time, so this should not happen; if it does, publish the cancelled version by hand.
 
 **Switch** (repository variable `PD2R_AUTO_PUBLISH`, Settings > Secrets and variables > Actions > Variables):
 unset or any other value, nothing runs (as shipped); `dry-run`, detect, build, package and validate a real promotion
