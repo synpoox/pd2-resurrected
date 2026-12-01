@@ -19,7 +19,7 @@ Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_p
 ## Merge gate
 
 - Docs-only PRs (`.md`, docs, `changelog.d/`, but not `docs/deviations.md`) need no CI, but `table-diff` never runs on them,
-  so only the owner can merge them (admin). Don't delete their branch first.
+  so only the owner can merge them (admin). Don't delete their branch first. Owner-side steps: [docs/agents/maintainer.md](docs/agents/maintainer.md).
 - Every other PR: CI `table-diff` and `unit` green on the final head, and MERGEABLE.
   Runners offline: run `tools/pd2_diff.py` locally and paste the report for the final commit.
 - Order: push, open the PR, then review (Opus) and game check in parallel, then fixes, then squash-merge.
@@ -37,13 +37,12 @@ Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_p
 - `research/*`: findings fold into `docs/research` on main, then the branch is deleted
   (tag `archive/research/<name>` first if non-doc files stay off main).
 - `pd2-import`: orphan branch of raw PD2 imports (ADR 0007). Never merge, never delete.
-- Remove a worktree only with toolkit `tools/worktree_remove.ps1`
-  (`git worktree remove` / `rm -r` follow the `pd2-data` junction and delete it).
+- Remove a worktree only with toolkit `tools/worktree_remove.ps1` (why: [maintainer.md](docs/agents/maintainer.md)).
 
 ## Mod data
 
 - `files/data/` tables are the source (ADR 0007). Edit the table or JSON there; never add a JSON patch.
-- `install.ps1 -Data .` installs it. No `generated/` folder in a worktree; `pd2-data` is the only junction.
+- `install.ps1 -Data .` installs it. No `generated/` folder in a worktree.
 - **D2R JSON keys are case-sensitive.** Key `data/hd/character/monsters.json` by the exact monstats `Id`
   (`hellbovineMap`, not `hellbovinemap`). Lower-case only where D2R's own file does (uniques, sets).
 - Glossary: `GLOSSARY.md`. Decisions: `docs/adr/`.
@@ -65,37 +64,6 @@ Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_p
 - Odd or harsh ports read from static code need live PD2 evidence or the owner's OK before merge (#1914).
 - No per-event disk logging (it kills FPS): remove or hot-gate test log lines before the PR.
 
-## Reverse engineering
+## Maintainer rules (owner machine, game checks, lanes)
 
-- Ghidra per toolkit `knowledge/engine-re.md`; capstone only for quick byte checks.
-- D2R: `C:\ghidra-work\project\D2R.gpr`. PD2: `C:\ghidra-work\pd2-project\PD2.gpr`
-  (`ProjectDiablo.dll`, 1.13c `D2Game/D2Client/D2Common.dll`).
-- Query: toolkit `tools/ghidra_query.ps1 <Script.java> [-Project PD2 -Program D2Game.dll] <args>`.
-
-## Game checks
-
-Pre-approved: run them without asking. Only when a check is due (see Merge gate), run the toolkit `d2r-in-game-testing`
-skill plus `docs/agents/game-check.md` (this repo's differences). Grep `docs/console-commands.md` and toolkit
-`knowledge/cheat-commands.md` for the command you need; don't read them whole.
-Toolkit `knowledge/cheat-commands-all.md` holds commands the slim list lacks: never read it whole,
-grep it for the one command needed and read only those lines.
-
-Fixed rules:
-- Slots: Slot2-5 only. Name the slot every time; never `lock any`.
-- Character: level 99 (reuse an existing save), Hell, no mercenary unless the check requires it. Warp with `cheat goto`; prefer console over clicks.
-- Stop only after 5 minutes with no progress; then unlock and open a `ready-for-human` issue with the steps left.
-- Tooltips and monster name plates are the owner's.
-- Report in words. Never commit, push or upload a screenshot, to any branch.
-
-## Lanes (orchestrator)
-
-- Follow the toolkit `d2r-orchestrator` skill.
-- Models: implementers Sonnet; reviewers and researchers Opus. Opus implements only significant RE (Ghidra, new hook
-  sites, PD2 DLL ports), or a lane after 2 Sonnet runs with zero progress. Serious regression checks run on Opus.
-- Hand out only the owner's tickets. Small controller side findings go straight to the lane queue.
-- Bugs: root cause from code and the issue first, before any game run.
-- Lane prompts are self-contained: goal, files, done-when, these rules by reference. No shared "common" file to re-read.
-  Game-check briefs name the slot, the save, the required check and how to trigger it, every command, and the one proof.
-- Lanes message main with the PR URL as soon as the PR opens; the reviewer starts then, not at the lane's report.
-- Scratch scripts are named `l<issue>_*`; never run another lane's script.
-- Lane reports: PR URL, CI state, one line per check result. No logs, diffs or file dumps.
+Reverse engineering (Ghidra), game checks (slots, level 99 Hell character, pre-approved), lane and model routing, worktree removal and the owner-side merge steps live in [docs/agents/maintainer.md](docs/agents/maintainer.md). Agents follow them; contributors do not need them. Setup for outside contributors: [CONTRIBUTING.md](CONTRIBUTING.md).
