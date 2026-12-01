@@ -41,7 +41,7 @@
 #define MODKIT_PLUGIN_NAME "aa-settings-host"
 #endif
 #ifndef MODKIT_PLUGIN_VERSION
-#define MODKIT_PLUGIN_VERSION "0.3.0"
+#define MODKIT_PLUGIN_VERSION "0.3.1"
 #endif
 
 namespace {
