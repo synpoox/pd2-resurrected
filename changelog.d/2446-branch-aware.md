@@ -1,1 +1,0 @@
-- Development and CI now follow a configurable development branch, ready for the next/main split (#2446).

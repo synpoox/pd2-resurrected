@@ -15,7 +15,7 @@
 # refuses slots): set MODKIT_TESTING_CONFIG, and MODKIT_RUN to the slot lock's owner.
 # modkit install writes only the out\data files that differ from the slot's, and touches nothing
 # outside <Game>\mods\<mod>, so swapping a slot between builds takes seconds.
-# -NoValidate builds past modkit's validation errors, as the release workflow does: main still has known ones (#171).
+# -NoValidate builds past modkit's validation errors, as the release workflow does: the development branch still has known ones (#171).
 param(
     [Parameter(Mandatory)] [string]$Game,
     [string]$Data = "",

@@ -36,7 +36,8 @@ Toolkit paths below are relative to the toolkit checkout (`py -3 tools/toolkit_p
 
 - The development branch is the repo's default branch, `[project].default_branch` in `.d2r-project.toml`
   (`main` until the next/main cutover, #2449, then `next`). Ordinary work branches from `origin/<development branch>` and
-  targets it; once it is `next`, `main` takes only release and hotfix promotions.
+  targets it; once it is `next`, `main` takes only release and hotfix promotions, and agents never merge into,
+  or arm auto-merge on, a PR targeting `main` (promotions are owner-merged only).
 - `research/*`: findings fold into `docs/research` on the development branch, then the branch is deleted
   (tag `archive/research/<name>` first if non-doc files stay off it).
 - `pd2-import`: orphan branch of raw PD2 imports (ADR 0007). Never merge, never delete.

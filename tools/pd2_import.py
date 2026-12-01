@@ -7,7 +7,7 @@ merged generated/data to DIR/files/data with DIR/pd2-import.txt listing its file
 `committed`). generated/ is deleted, so install.ps1 never sees it. Never writes into this checkout's files/data.
 
 New PD2 version: update pd2-baseline.json; commit the import on `pd2-import` in its worktree; then on a ticket branch from
-main run `git diff --binary pd2-import~1 pd2-import | git apply --3way`. Our direct edits stay, a cell both sides changed
+the development branch (`default_branch` in .d2r-project.toml) run `git diff --binary pd2-import~1 pd2-import | git apply --3way`. Our direct edits stay, a cell both sides changed
 is a conflict to resolve by hand, and the PR diff is the import.
 """
 from __future__ import annotations
