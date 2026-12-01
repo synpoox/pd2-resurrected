@@ -1,0 +1,1 @@
+- Release PRs are prepared by one command or workflow, which never publishes (#2447).

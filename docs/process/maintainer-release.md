@@ -17,6 +17,43 @@ sibling `..\realesrgan-ncnn-vulkan` or named by `REALESRGAN`, and numpy and Pill
 3. On a ticket branch from main, run `git diff --binary pd2-import~1 pd2-import | git apply --3way`.
 4. Resolve the conflicts and run the gate. The PR diff is the import.
 
+## Release PR
+
+A release starts as a PR that only prepares it (#2447). Nothing in it tags, publishes or writes the launcher feed.
+
+```bash
+python tools/prepare_release.py --bump patch|minor|major|X.Y.Z[-suffix] [--no-packs] --dry-run   # the plan only
+python tools/prepare_release.py --bump patch [--no-packs]                                           # edit the tree
+```
+
+It sets the version at every site (`mod.json` version and description, README status, `docs/README.md`, the four
+plugin versions in `plugin/CMakeLists.txt` and each `plugin.cpp`), folds `changelog.d/` into `CHANGELOG.md` under
+`### <version> (<date>)` with the toolkit's fold (the fragments are deleted; the changelog keeps issue numbers), and
+drafts the player notes `release/notes/<version>.md` and `docs/release-notes/<version>.md` without issue numbers or
+links. Edit the drafts in the PR: a rerun never overwrites them, and refuses launcher notes that carry `#<n>` or a link.
+A keyword bumps the last published version (tag `v<version>` on origin); while `mod.json`'s version is still
+unpublished, a rerun keeps it and folds newer fragments into the same section, so reruns are safe. A version that is
+already tagged is refused. It also stages `dist/release-stage.toml` to check the package inputs.
+
+The `release-pr` workflow (Actions > release-pr > Run workflow; `dry_run` is on by default) runs the same on a
+`release/<version>` branch rebuilt from `base` (`main` today, `next` after the cutover), force-pushes it and opens the
+PR. A PR opened by the default `GITHUB_TOKEN` starts no CI: set the `RELEASE_PR_TOKEN` secret (a fine-grained token,
+Contents and Pull requests: write on this repository) or close and reopen the PR. Add the release issue to its body.
+
+**Release PR shape** (what #2448 detects): the release commit changes `mod.json`'s version to one with no tag yet, all
+version sites agree with it, `CHANGELOG.md` has its `### <version> (` section, `changelog.d/` holds no fragment, and
+`release/notes/<version>.md` exists without issue numbers or links. Its title is `chore(release): prepare PD2R
+<version>` and the commit carries a `Release-Version: <version>` trailer, but detection reads the tree, not the
+message: `python tools/prepare_release.py --detect <base> [--head <ref>]` prints the version or says why it is not a
+release (exit 1). On a promotion merge into `main`, use `--detect HEAD^1`. A ticket merged after the preparation
+leaves a fragment, so the promotion stops being a release until the PR is prepared again.
+
+**Promotion (after the cutover).** The release PR squash-merges into `next`; the promotion PR `next` -> `main` merges
+with a **merge commit** (never squash or rebase), so `main`'s first parent is the last release and the second is the
+exact validated `next` commit. Its head SHA is the release candidate: a push to `next` changes it, and `--detect`
+refuses it while fragments are pending. After the merge `next` fast-forwards to `main` (or a sync PR), which brings the
+release metadata back. Repository settings and rulesets are #2449's; nothing here changes them.
+
 ## Release
 
 The toolkit's `release/stage.py` packages the built mod (the whole build above, plus the plugins below) with

@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import shutil
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -8,6 +9,7 @@ import tomllib
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import prepare_release
 from prepare_release import prepare
 
 
@@ -59,6 +61,106 @@ class PrepareRelease(unittest.TestCase):
             self.assertEqual({k: v for k, v in legacy.items() if k != "repos"},
                              {k: v for k, v in packs.items() if k not in ("repos", "packs", "catalog")}
                              | {"packs": legacy["packs"], "catalog": {**packs["catalog"], "min_launcher_version": "0.1.9"}})
+
+
+class ReleasePr(unittest.TestCase):
+    """--bump and --detect (#2447) on a copy of this repository's version sites, changelog and release.toml."""
+    repo = Path(__file__).resolve().parents[2]
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        names = {p for p, *_ in prepare_release.SITES} | {"CHANGELOG.md", "release.toml"}
+        for name in names:
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(self.repo / name, self.root / name)
+        (self.root / "changelog.d").mkdir()
+        self.old = json.loads((self.root / "mod.json").read_text("utf-8"))["version"]
+
+    def fragment(self, name, text):
+        (self.root / "changelog.d" / name).write_text(text, "utf-8")
+
+    def bump(self, bump="patch", **kw):
+        return prepare_release.prepare_pr(self.root, bump, "2026-12-02", is_published=lambda v: v == self.old, **kw)
+
+    def git(self, *args):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=self.root,
+                              check=True, capture_output=True, text=True).stdout
+
+    def files(self):
+        return {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file() and "dist" not in p.parts}
+
+    def test_next_version(self):
+        nv = prepare_release.next_version
+        self.assertEqual([nv("0.3.1-alpha", b) for b in ("patch", "minor", "major")],
+                         ["0.3.2-alpha", "0.4.0-alpha", "1.0.0-alpha"])
+        self.assertEqual(nv("0.3.1-alpha", "1.0.0"), "1.0.0")
+        with self.assertRaises(ValueError):
+            nv("0.3.1-alpha", "huge")
+
+    def test_dry_run_changes_nothing(self):
+        self.fragment("1-fix.md", "- Fixed it (#1).\n")
+        before = self.files()
+        plan = self.bump(dry_run=True)
+        self.assertEqual(plan["folded"], ["1-fix.md"])
+        self.assertIn("mod.json", plan["files"])
+        self.assertEqual(before, self.files())
+
+    def test_bump_folds_drafts_notes_and_reruns_into_the_same_section(self):
+        self.fragment("1-fix.md", "#### Changed\n\n- Fixed the [boss](https://example.com) (#1).\n")
+        v = self.bump()["version"]
+        self.assertNotEqual(v, self.old)
+        found = prepare_release.site_versions(lambda p: (self.root / p).read_text("utf-8"))
+        self.assertEqual(set().union(*found.values()), {v, v.split("-")[0]})
+        self.assertEqual(list((self.root / "changelog.d").iterdir()), [])
+        log = (self.root / "CHANGELOG.md").read_text("utf-8")
+        self.assertIn(f"### {v} (2026-12-02)", log)
+        self.assertIn("(#1)", log)   # the changelog keeps issue numbers
+        notes = (self.root / "release/notes" / f"{v}.md").read_text("utf-8")
+        self.assertEqual(notes, "## Changed\n\n- Fixed the boss.\n")
+        self.assertEqual((self.root / "docs/release-notes" / f"{v}.md").read_text("utf-8"), notes)
+        (self.root / "release/notes" / f"{v}.md").write_text("Edited by hand.\n", "utf-8")
+        self.fragment("2-late.md", "#### Changed\n\n- Late fix (#2).\n")
+        self.assertEqual(self.bump("patch")["version"], v)   # unpublished: kept, not bumped twice
+        log = (self.root / "CHANGELOG.md").read_text("utf-8")
+        self.assertEqual(log.count(f"### {v} "), 1)
+        self.assertIn("- Late fix (#2).", log)
+        self.assertEqual((self.root / "release/notes" / f"{v}.md").read_text("utf-8"), "Edited by hand.\n")
+        with self.assertRaises(ValueError):
+            self.bump("9.9.9")   # another version while this one is unpublished
+
+    def test_refuses_published_versions_and_leaky_notes(self):
+        self.fragment("1-fix.md", "- Fixed it (#1).\n")
+        with self.assertRaises(ValueError):
+            prepare_release.prepare_pr(self.root, self.old, "2026-12-02", is_published=lambda v: True)
+        v = prepare_release.next_version(self.old, "patch")
+        (self.root / "release/notes").mkdir(parents=True, exist_ok=True)
+        (self.root / "release/notes" / f"{v}.md").write_text("- Fixed it (#1).\n", "utf-8")
+        with self.assertRaises(ValueError):
+            self.bump()
+
+    def test_detect(self):
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "base")
+        with self.assertRaises(ValueError):
+            prepare_release.release_version(self.root, "HEAD")   # nothing bumped
+        self.fragment("1-fix.md", "- Fixed it (#1).\n")
+        v = self.bump()["version"]
+        shutil.rmtree(self.root / "dist")
+        self.git("add", "-A")
+        self.git("commit", "-qm", f"chore(release): prepare PD2R {v}")
+        self.assertEqual(prepare_release.release_version(self.root, "HEAD~1"), v)
+        self.fragment("2-late.md", "- Late (#2).\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "late ticket")
+        with self.assertRaisesRegex(ValueError, "unreleased fragments"):   # stale: prepare again
+            prepare_release.release_version(self.root, "HEAD~2")
+
+    def test_release_pr_workflow_never_publishes(self):
+        text = (self.repo / ".github/workflows/release-pr.yml").read_text("utf-8")
+        for word in ("gh release", "git tag", "github_release.py", "stage.py", "LAUNCHER_FEED_TOKEN"):
+            self.assertNotIn(word, text)
 
 
 if __name__ == "__main__":
