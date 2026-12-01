@@ -651,7 +651,7 @@ def unlink(folder: Path):
     if folder.is_junction():
         os.rmdir(folder)
     elif folder.exists():
-        shutil.rmtree(folder)   # Python 3.8+ unlinks a junction inside without entering it
+        shutil.rmtree(folder, onexc=writable)   # a junction inside is unlinked, not entered; read-only copies (#2552) cleared
 
 
 def point(shared: Path, mod_data: Path) -> int:

@@ -1,6 +1,8 @@
 """pd2_25d_install (#2418): only images leave the build unchecked, and laying them keeps files/data in step."""
 import json
 import os
+import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -437,6 +439,22 @@ class SharedTests(unittest.TestCase):
             self.assertEqual(os.path.realpath(tmp / "mod" / I.IMAGES[0]), os.path.realpath(tmp / "cache/installed/k2" / I.IMAGES[0]))
             for top in I.IMAGES:
                 I.unlink(tmp / "mod" / top)
+
+    @unittest.skipUnless(os.name == "nt", "windows-only: read-only bit and junctions (cmd mklink)")
+    def test_unlink_removes_read_only_copies_and_leaves_a_junction_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            keep = tmp / "cache"
+            put(keep, {"f": b"k"})
+            os.chmod(keep / "f", stat.S_IREAD)
+            copy = tmp / "mod" / "copy"
+            put(copy, {"sub/a.model": b"x"})
+            os.chmod(copy / "sub/a.model", stat.S_IREAD)
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(copy / "link"), str(keep)], check=True, capture_output=True)
+            I.unlink(copy)
+            self.assertFalse(copy.exists())
+            self.assertEqual((keep / "f").read_bytes(), b"k")
+            os.chmod(keep / "f", stat.S_IWRITE)
 
     @unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink) and kernel32")
     def test_point_junctions_each_image_folder_and_unlink_keeps_the_target(self):
