@@ -473,3 +473,16 @@ class SharedTests(unittest.TestCase):
                 I.unlink(mod / top)
                 self.assertFalse((mod / top).exists())
                 self.assertEqual((b / top / "f").read_bytes(), b"b")
+
+
+class DefaultCacheTests(unittest.TestCase):
+    def test_explicit_then_shared_then_checkout(self):
+        from unittest import mock
+        own = str(I.ROOT / ".cache" / "25d")
+        for env, want in (({}, own), ({"PD2R_CACHE": ""}, own),
+                          ({"PD2R_CACHE": "shared"}, os.path.join("shared", "25d")),
+                          ({"PD2R_25D_CACHE": "mine", "PD2R_CACHE": "shared"}, "mine")):
+            with mock.patch.dict(os.environ, env):
+                for k in {"PD2R_25D_CACHE", "PD2R_CACHE"} - env.keys():
+                    os.environ.pop(k, None)
+                self.assertEqual(I.default_cache(), want)

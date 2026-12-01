@@ -60,7 +60,18 @@ ESRGAN_ZIP = ("https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0
 # PD2's own lamp columns (s14 MonStats/MonStats2/Objects, the rows MXL scenery_lights / object_lights keep): the merged
 # files/data tables carry D2R's column names and some of D2R's lamp values, so the classic light reads these
 LAMPS = TOOLS / "data" / "pd2_25d_lamps"
-DEFAULT_CACHE = r"C:\pd2r-cache\25d"   # shared by every checkout and lane: one Real-ESRGAN pass per atlas
+
+
+def default_cache() -> str:
+    """PD2R_25D_CACHE, else <PD2R_CACHE>\\25d (the shared cache, #2521: one Real-ESRGAN pass per atlas for every
+    checkout), else this checkout's own gitignored .cache\\25d (the shared cache is opt-in)."""
+    if os.environ.get("PD2R_25D_CACHE"):
+        return os.environ["PD2R_25D_CACHE"]
+    if os.environ.get("PD2R_CACHE"):
+        return os.path.join(os.environ["PD2R_CACHE"], "25d")
+    return str(ROOT / ".cache" / "25d")
+
+
 KEEP_INSTALLED = 4   # CACHE/installed/<key> trees, ~13 GB each
 IMAGES = ("hd/env/model/pd2r25d", "hd/env/texture/pd2r25d")   # below files/data: built here, gitignored
 # Regular tiered PD2 maps built here (#2329): every level whose lvlprest File1-File6 DS1 is shipped in
@@ -732,7 +743,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--game", help="the D2R folder whose CASC is read (never written)")
     ap.add_argument("--data", default=str(ROOT), help="the project (its files/data gets the images)")
-    ap.add_argument("--cache", default=os.environ.get("PD2R_25D_CACHE") or DEFAULT_CACHE)
+    ap.add_argument("--cache", default=default_cache())
     ap.add_argument("--toolkit", help="the toolkit checkout with modkit (default: modkit importable)")
     ap.add_argument("--link", metavar="MOD_DATA", help="junction MOD_DATA's image folders to the shared tree instead")
     ap.add_argument("--unlink", metavar="MOD_DATA", help="only remove the image folders of MOD_DATA (junctions: the link) and files/data")
