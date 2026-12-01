@@ -36,8 +36,8 @@ unpublished, a rerun keeps it and folds newer fragments into the same section, s
 already tagged is refused. It also stages `dist/release-stage.toml` to check the package inputs.
 
 The `release-pr` workflow (Actions > release-pr > Run workflow; `dry_run` is on by default) plans it in a read-only
-job, then (not on a dry run) runs it on a `release/<version>` branch from `base` (`main` today, `next` after the
-cutover) and opens the PR. A rerun while that branch exists merges `base` into it and folds only the new fragments, so
+job, then (not on a dry run) runs it on a `release/<version>` branch from `base` (default
+`next`) and opens the PR. A rerun while that branch exists merges `base` into it and folds only the new fragments, so
 edits made on the branch stay; it never force-pushes. A PR opened by the default `GITHUB_TOKEN` starts no CI: set the `RELEASE_PR_TOKEN` secret (a fine-grained token,
 Contents and Pull requests: write on this repository) or close and reopen the PR. Add the release issue to its body.
 

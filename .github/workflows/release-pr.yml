@@ -1,6 +1,6 @@
 name: release-pr
 # Opens or updates the release PR (#2447): tools/prepare_release.py --bump on a release/<version> branch from the
-# base branch (main today, next after the cutover). It only commits, pushes that branch and opens a PR: no tag, no
+# base branch (next by default). It only commits, pushes that branch and opens a PR: no tag, no
 # GitHub release, no launcher feed; publishing stays in release.yml. The plan job is read-only; the pr job (not on a
 # dry run) writes. A rerun on an existing release branch merges the base in and folds the new fragments there, so hand
 # edits on the branch (the player notes) stay.
@@ -14,8 +14,8 @@ on:
         default: patch
         required: true
       base:
-        description: "Branch the release PR targets (next after the cutover)"
-        default: main
+        description: "Branch the release PR targets"
+        default: next
         required: true
       packs:
         description: "Pack release (off: leaves the pack-only fragments for the first pack release)"

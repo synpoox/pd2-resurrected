@@ -49,6 +49,17 @@ class ReleaseWorkflowTests(unittest.TestCase):
         publish = job(self.release, "publish")
         self.assertIn("if ($code -eq 0) { throw", publish)
         self.assertIn("if ($out -notmatch 'HTTP 404') { throw", publish)
+        # the refusal points to the doc's recovery path, never to a version bump (#2589)
+        refusal = re.search(r'if \(\$code -eq 0\) \{ throw "([^"]*)"', publish).group(1)
+        self.assertIn("never bump", refusal)
+        self.assertIn("docs/process/maintainer-release.md, Retry and partial publication", refusal)
+        doc = (WORKFLOWS.parents[1] / "docs" / "process" / "maintainer-release.md").read_text(encoding="utf-8")
+        self.assertIn("**Retry and partial publication.**", doc)
+        self.assertIn("Never rerun with a bumped version to get past a refused tag.", doc)
+
+    def test_release_pr_base_defaults_to_next(self):
+        text = (WORKFLOWS / "release-pr.yml").read_text(encoding="utf-8")
+        self.assertRegex(triggers(text), r"\n      base:\n(?:        \w+: .*\n)*?        default: next\n")
 
     def test_auto_publish_is_push_to_main_only_and_off_until_the_variable(self):
         self.assertEqual(triggers(self.auto).strip(), "push:\n    branches: [main]")

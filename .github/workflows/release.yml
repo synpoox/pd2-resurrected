@@ -163,7 +163,7 @@ jobs:
           $out = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/v$v" --silent 2>&1 | Out-String
           $code = $LASTEXITCODE
           $ErrorActionPreference = 'Stop'
-          if ($code -eq 0) { throw "tag v$v already exists: bump mod.json's version to publish again" }
+          if ($code -eq 0) { throw "tag v$v already exists: never bump the version to get past it; recover per docs/process/maintainer-release.md, Retry and partial publication" }
           # fail closed: only a 404 means "no tag"; any other lookup error refuses
           if ($out -notmatch 'HTTP 404') { throw "could not check tag v${v}: $out" }
           $sums = Get-ChildItem release-files -Recurse -Filter SHA256SUMS | Select-Object -First 1
