@@ -3,15 +3,30 @@
 // fault at 0x34b440 on loader 1.4.0), so on an image d2r::Bind() refuses every part stays off and none is called.
 #pragma once
 
+#include "d2r.h"
 #include "log.h"
+#include "off_switch.h"
 #include "parts.h"
 
 #include <D2RLPlugin/api.h>
 
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 
 namespace image_gate {
+
+// d2r::Bind(), made only stricter by the word `image` in the off list: a test-slot fixture that refuses a known image
+// (image base 0, every part off), for the wrong-identity control. Call after off_switch::Read.
+inline auto Bind(uint64_t exeBase) noexcept -> bool {
+	const bool ok = d2r::Bind(exeBase);
+	if (ok && off_switch::Off("image")) {
+		d2r::imageBase = 0;
+		plog::Info("image refused by the off list (test fixture)");
+		return false;
+	}
+	return ok;
+}
 
 // `offFile` names the plugin's off list without "-off.txt" (core-events reads core-maps-off.txt).
 inline void InstallAll(parts::Part* list, size_t count, const D2RL::PluginContext* context, const char* offFile,

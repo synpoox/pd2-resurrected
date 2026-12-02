@@ -1,6 +1,6 @@
 // The image gate (#2614): on a wrong-identity image (base 0, or a PE whose stamp is not 93847's) d2r::Bind() refuses it
 // and image_gate::InstallAll keeps every part off and calls none of them, even one whose `uses` resolved or that is
-// marked engine=false. On the expected image it installs as plugin-common does, and the off list is named core-maps-off.txt.
+// marked engine=false; the off-list word `image` refuses the expected image too (the control fixture). On the expected image it installs as plugin-common does, and the off list is named core-maps-off.txt.
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -59,7 +59,7 @@ void RefusedImage(const D2RL::PluginContext& context, uint64_t base, const char*
 	std::printf("%s\n", name);
 	g_installs = 0;
 	g_resolved.state = sigscan::State::Ok;  // the signatures resolved: the gate must still refuse
-	const bool known = d2r::Bind(base);
+	const bool known = image_gate::Bind(base);
 	size_t count = 0;
 	parts::Part* list = Parts(&count);
 	image_gate::InstallAll(list, count, &context, "core-maps", known);
@@ -84,7 +84,7 @@ int main() {
 	const std::wstring offFile = std::wstring(dir) + L"image_gate_check_core-maps-off.txt";
 	FILE* f = nullptr;
 	if (_wfopen_s(&f, offFile.c_str(), L"wb") == 0 && f != nullptr) {
-		std::fputs("offprobe\n", f);
+		std::fputs("offprobe image\n", f);
 		std::fclose(f);
 	}
 	off_switch::Read(config.c_str());
@@ -99,6 +99,13 @@ int main() {
 	image.nt.FileHeader.SizeOfOptionalHeader = sizeof(IMAGE_OPTIONAL_HEADER64);
 	image.nt.OptionalHeader.SizeOfImage = sizeof(WrongImage);
 	RefusedImage(context, reinterpret_cast<uint64_t>(&image), "wrong image stamp");
+
+	std::printf("expected image with the word image in the off list (the control fixture)\n");
+	image.nt.FileHeader.TimeDateStamp = build_guard::ExpectedImage;
+	const uint64_t base = reinterpret_cast<uint64_t>(&image);
+	Check(d2r::Bind(base) && d2r::imageBase == base, "d2r::Bind accepts the expected stamp");
+	Check(!image_gate::Bind(base) && d2r::imageBase == 0, "the word refuses it and leaves image base 0");
+	RefusedImage(context, base, "parts on the refused expected image");
 
 	std::printf("expected image\n");
 	g_installs = 0;

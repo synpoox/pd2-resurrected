@@ -167,7 +167,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 		plog::Info("core-maps-off.txt leaves out: %s", off_switch::Words());
 	}
 	propids::Init(context);
-	g_imageKnown = d2r::Bind(context->exeBase);
+	g_imageKnown = image_gate::Bind(context->exeBase);
 	RegisterAltarPage(context);  // not a part: the page keeps its items when the altar part is off (#2667)
 	InstallParts(context);
 	return context->RegisterConsoleCommand(PluginName, StatusCommand,

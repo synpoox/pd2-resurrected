@@ -59,6 +59,7 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
    (`test-harness.dll`, `d2r-testharness-console.txt`) in the game-wide `<slot>\d2rloader\plugins`: it moves anything else there,
    our old game-wide copies included, to `C:\D2RTestSlots\backups\stray-plugins-<date>\Slot<N>\` (the `backups` folder beside the testing config; `-BackupDir` or `MODKIT_BACKUPS` overrides) and lists it. `-DryRun` lists what it would copy and move and writes nothing. A slot is whatever the testing config names, at any path (#2523): `install.ps1` refuses the config's `install_dir` and a folder with a `D2RLoader-s<N>.exe` the config does not name. Pass `-KeepExtras` to keep third-party plugins in the game-wide folder (our old copies still go).
    Our plugin logs and `<plugin>-off.txt` files are now in the mod's `d2rloader\logs` and `d2rloader\config`.
+   The word `image` in an off list refuses even the expected game image, so every part of that plugin stays off (#2614). It is a wrong-identity control fixture, for test slots only: put it in all four files, `core-rules-off.txt`, `core-maps-off.txt`, `core-ui-off.txt` and `aa-settings-host-off.txt`.
 4. Check the installed data holds the change (the table row in `out/data`).
 5. For a hand test, write the slot, its lock owner and the unlock command into the game-check issue.
 6. `MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTestSlots/modkit-testing-pd2.toml MODKIT_RUN=<owner> python <toolkit>/testing/game_slots.py unlock <N> <owner>` once the test is done.

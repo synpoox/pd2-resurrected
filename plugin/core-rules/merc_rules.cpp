@@ -242,14 +242,14 @@ auto InstallMercGear(const D2RL::PluginContext* context) noexcept -> void {
 	const bool gear = PatchMercGear(context);
 	if (!gear) {
 		// Without the patch D2R's load check deletes every ring, amulet, glove, belt and boot a merc wears (#1627
-		// game check), and the next save makes that permanent. Warn before any character loads; the plugin never ends
-		// the process (#2614): the player closes the game.
-		plog::Error("merc gear off: patch missing, a character loaded now loses its mercenary's rings, amulets, gloves, belts and boots");
+		// game check), and the next save makes that permanent. Stop before any character loads instead.
+		plog::Error("merc gear patch missing: the game is closed so no save loses its mercenary's items");
 		MessageBoxA(nullptr,
 		            "PD2 Resurrected could not enable mercenary rings, amulets, gloves, belts and boots on this D2R "
-		            "version.\n\nLoading a character now would delete those items from your mercenary. Close the "
-		            "game, then update PD2 Resurrected or report this D2R version.",
+		            "version.\n\nLoading a character now would delete those items from your mercenary, so the game "
+		            "will close. Update PD2 Resurrected, or report this D2R version.",
 		            "PD2 Resurrected", MB_OK | MB_ICONERROR | MB_TOPMOST);
+		TerminateProcess(GetCurrentProcess(), 1);  // not ExitProcess: no DLL detach code runs while plugins load
 		return;
 	}
 	plog::Info("merc gear installed");
