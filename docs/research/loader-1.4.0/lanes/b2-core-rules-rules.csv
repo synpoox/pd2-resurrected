@@ -1,0 +1,64 @@
+rule,order,file,part,feature
+InstallTempBuff,-150,skill\temp_buff.cpp,skills,temp_buff
+InstallRouter,-140,skill_functions.cpp,skills,"PD2 skill functions (skills.txt srvdofunc / cltdofunc / srvstfunc / cltstfunc) in D2R's free table slots, and the"
+InstallStrikeForAll,-130,skill_functions.cpp,skills,"PD2 skill functions (skills.txt srvdofunc / cltdofunc / srvstfunc / cltstfunc) in D2R's free table slots, and the"
+InstallReviveAuraEvent,-120,skill\revive_events.cpp,skills,revive_events
+InstallSmite,-110,skill\holy_sword_smite.cpp,skills,holy_sword_smite
+InstallReviveDo,-100,skill\revive_events.cpp,skills,revive_events
+InstallAllyBuff,-90,skill\ally_buff.cpp,skills,ally_buff
+InstallFendSplash,-80,skill\fend_splash.cpp,skills,fend_splash
+InstallSummonThink,-70,skill\summon_think.cpp,skills,summon_think
+InstallFrenzy,-60,skill\frenzy.cpp,skills,frenzy
+InstallSacrifice,-50,skill\sacrifice.cpp,skills,sacrifice
+InstallRedemption,-40,skill\redemption.cpp,skills,redemption
+InstallDragonTalonKick,-30,skill\dragon_talon_kick.cpp,skills,dragon_talon_kick
+InstallUnsummon,-20,skill\unsummon.cpp,skills,unsummon
+InstallMindBlast,-10,skill\mind_blast.cpp,skills,mind_blast
+InstallMonsterCurse,10,skill\monster_curse.cpp,skills,"Monster curse cast (#2003): PD2's srvdo 112 (ProjectDiablo.dll 0x103b02d0, PD2.gpr; 0x103b0340 installed; Oblivion"
+InstallToHit,20,skill\to_hit.cpp,skills,"PD2's to-hit chance (#2010): ProjectDiablo.dll 0x10304e70 (installed; PD2.gpr 0x10304e60), called by PD2's to-hit"
+InstallLeech,30,skill\leech.cpp,skills,Life and mana leech take PD2's reductions (#2009).
+InstallBaalWaveDelay,40,skill\baal_wave_delay.cpp,skills,"Baal's throne: a wave comes 125 frames after Baal's taunt, as in PD2 (#2014)."
+InstallGoldCap,50,skill\gold_cap.cpp,skills,"The inventory gold cap is a flat 5,000,000 at every level, as in PD2 (#2027)."
+InstallMonsterLifePerPlayer,60,skill\monster_life_per_player.cpp,skills,"Monster life per extra player: +70% each (70, 140 ... 490% for players 2-8), as in PD2 (#2025)."
+InstallSacrificeHitFlag,70,skill\sacrifice_hit_flag.cpp,skills,"Sacrifice's self-hit takes the caster's damage reduction, as in PD2 (#2018)."
+InstallPortalStateTime,80,skill\portal_state_time.cpp,skills,"Portals: the just-portaled state (state 102) lasts 15 frames, as in PD2 (#2022)."
+InstallWhirlwind,90,skill\whirlwind.cpp,skills,"Whirlwind hit rate (#2015): PD2 replaces 1.13c's hit timer (D2Game +0x26e40, called at +0x28ce4 in Whirlwind's"
+InstallSkeletonKey,100,skill\skeleton_key.cpp,skills,Skeleton Key Unlimited (#2030): PD2 sends 1.13c D2Game's key use (+0xd4140: the first type-41 key in the inventory
+InstallWhirlwindStart,110,skill\whirlwind.cpp,skills,"Whirlwind hit rate (#2015): PD2 replaces 1.13c's hit timer (D2Game +0x26e40, called at +0x28ce4 in Whirlwind's"
+InstallGrimWardCorpse,120,skill\grim_ward_corpse.cpp,skills,"Grim Ward takes corpses without the monstats2 `soft` flag too, as in PD2 (#2019)."
+InstallPortalRoomClasses,130,skill\portal_room_classes.cpp,skills,"Rooms: our map, uber and Zhar portals count as portals when their room is freed, as in PD2 (#2020)."
+InstallInfernoStart,140,skill\inferno_start.cpp,skills,Inferno and Arctic Blast fire their PD2 line again when the channel goes on (#2024).
+InstallAuraChargeRate,150,skill\aura_charge_rate.cpp,skills,"An aura reaching a unit in state 18 (`skill_move`, Charge and Lucion Dash) does not refresh its animation rate, as in"
+InstallMeleeReach,160,skill\melee_reach.cpp,skills,Melee reach (#1977): PD2 widens 1.13c's in-reach test by who owns the attacker. Decoded from the installed
+InstallSkillSequences,170,skill\skill_sequences.cpp,skills,"PD2's shorter player sequences: Jab 13/16/18 frames, Inferno 8, Arctic Blast 8, Blade Fury 11 (#2028)."
+InstallPetLeash,180,skill\pet_leash.cpp,skills,PD2's pet leash before every think (#1989) and its mercenary follow rework (#1926).
+InstallQuestDropGame,190,skill\quest_drop_game.cpp,skills,A quest drop stops for everyone once the quest is done in the game (#2023).
+InstallRunningDefense,200,skill\running_defense.cpp,skills,"A running player keeps their defense, as in PD2 (#2074)."
+InstallSacrificeMissile,210,skill\sacrifice_missile.cpp,skills,Sacrifice's missile kills follow PD2's rule (#2043): a missile kill explodes only when the missile's skill is
+InstallChillingArmor,220,skill\chilling_armor.cpp,skills,"Chilling Armor's bolt starts at the attacker, as in PD2 (#2017)."
+InstallPortalTravel,230,skill\portal_travel.cpp,skills,"Portals: the act-quest check of a portal's destination covers every portal class, and object 60 (the red portal)"
+InstallDecoy,240,skill\decoy.cpp,skills,"Decoy (Dopplezon, srvdo 49) on a controller and after a rejoin (#2068)."
+InstallHungerCorpse,250,skill\hunger_corpse.cpp,skills,"Hunger and fenris rage take corpses without the monstats2 `soft` flag on the client too, as in PD2 (#2067)."
+InstallKickBase,260,skill\kick_base.cpp,skills,"The kicks' base damage is PD2's (#2051): the unit's damage stats, not the skill's."
+InstallMonsterManaSteal,270,skill\monster_mana_steal.cpp,skills,A monster's mana steal and the Mana Burn boss mod take PD2's scales (#1995).
+InstallSheetToHit,280,skill\sheet_to_hit.cpp,skills,"The character sheet's chance to hit is PD2's (#2048), the same Pd2Chance the server roll uses (to_hit.cpp, #2010)."
+InstallUnlimitedBooks,290,skill\unlimited_books.cpp,skills,Navigator/Almanac skill picker (#2124). D2R's item-skill resolvers reject the books' ubru type before consulting
+InstallWeaponDurability,300,skill\weapon_durability.cpp,skills,Leap Attack and Blade Shield do not wear the weapon (#2155).
+InstallStashGoldCap,310,skill\stash_gold_cap.cpp,skills,"Stash gold as in PD2 (#2118): the personal stash and the whole shared stash each hold up to 25,000,000. The inventory"
+InstallBusyModeGate,320,skill\busy_mode_gate.cpp,skills,busy_mode_gate
+InstallSpinOnHit,330,skill\spin_splash.cpp,skills,spin_splash
+InstallHolySwordParry,340,skill\holy_sword_parry.cpp,skills,holy_sword_parry
+InstallHitWindow,350,skill\busy_mode_gate.cpp,skills,busy_mode_gate
+InstallBladeSentinelRules,360,skill\blade_sentinel.cpp,skills,blade_sentinel
+InstallRaven,370,skill\raven.cpp,skills,raven
+InstallBloodGolem,380,skill\blood_golem.cpp,skills,blood_golem
+InstallHolyBoltHeal,390,missile\holy_bolt.cpp,skills,"Holy Bolt, Fist of the Heavens' bolts and Holy Nova: PD2's srvhit 7 heal, here shit 70 (#2227)."
+InstallGustCooldown,400,skill\gust_cooldown.cpp,skills,"Twister/Tornado shorten Gust's running cooldown by Param6 frames (#2222, PD2 srvdo 118)."
+InstallPowerStrike,410,skill\power_strike.cpp,skills,"Power Strike family, srvst 10 (#2224): ProjectDiablo.dll 0x103b5dd0."
+InstallTaunt,420,skill\taunt.cpp,skills,"Taunt affects every eligible unit around the caster (PD2 srvdo 71, #2221)."
+InstallSlowMissiles,430,skill\slow_missiles.cpp,skills,"Slow Missiles skips prime evils (#2219). PD2 srvdo 6 (PD2.gpr 0x103ae7c0), callback 0x1036c920,"
+InstallThorns,440,skill\thorns.cpp,skills,"PD2 event 6, ProjectDiablo.dll 0x10346140 (#2226), replacing D2R 93847's physical-only 0x582b20."
+InstallHydraFireball,450,missile\hydra_fireball.cpp,skills,"Sorceress Hydra fireball pierce: PD2's srvhit 1 kill rule, for the Hydra's fireball only (#2228)."
+InstallVoidKnightMissile,460,skill\void_knight_missile.cpp,skills,Void knights fire their own DoomKnightMissile variant (#2231).
+InstallUberCloakRestriction,470,skill\uber_cloak_restriction.cpp,skills,
+InstallDodgeNoMode,480,skill\dodge_no_mode.cpp,skills,dodge_no_mode

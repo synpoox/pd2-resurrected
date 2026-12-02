@@ -1,0 +1,71 @@
+order,table,slot,label,file
+0,SrvDo,189,split throw,skill\split_throw.cpp
+1,CltDo,118,split throw,skill\split_throw.cpp
+2,SrvSt,79,temp buff,skill\temp_buff.cpp
+3,SrvSt,78,splash start,skill\splash_start.cpp
+4,SrvSt,82,find,skill\find_bash.cpp
+5,CltSt,62,find,skill\find_bash.cpp
+6,SrvSt,80,blood warp,skill\blood_warp.cpp
+7,CltSt,63,blood warp,skill\blood_warp.cpp
+8,SrvDo,172,leap,skill\leap.cpp
+9,CltDo,115,leap,skill\leap.cpp
+10,SrvSt,72,charge,skill\charge.cpp
+11,SrvDo,180,charge,skill\charge.cpp
+12,MissileSrvHit,65,return spawn,skill_functions.cpp
+13,MissileSrvDo,46,return,skill_functions.cpp
+14,MissileCltDo,78,return,skill_functions.cpp
+15,SrvDo,183,double throw,skill\double_throw.cpp
+16,CltDo,116,double throw,skill\double_throw.cpp
+17,CltDo,121,desecrate,skill\desecrate.cpp
+18,SrvDo,182,channel,skill\inferno.cpp
+19,CltDo,111,channel,skill\inferno.cpp
+20,MissileSrvHit,66,bounce,skill_functions.cpp
+21,MissileSrvDmg,21,first hit,skill_functions.cpp
+22,MissileSrvHit,63,explode spread,skill_functions.cpp
+23,MissileSrvDmg,20,pierce falloff,skill_functions.cpp
+24,CltDo,122,poison dagger,skill\poison_dagger.cpp
+25,MissileSrvHit,61,state hit,skill_functions.cpp
+26,MissileSrvHit,62,bolt splash,skill_functions.cpp
+27,MissileSrvHit,64,uber immolation,skill_functions.cpp
+28,SrvDo,176,holy light,skill\holy_light.cpp
+29,SrvDo,174,vengeance,skill\vengeance.cpp
+30,MissileCltHit,66,holy light,skill_functions.cpp
+31,MissileCltHit,71,fist delay,skill_functions.cpp
+32,SrvDo,184,charge spread,skill\charge_up.cpp
+33,SrvDo,185,charge ring,skill\charge_up.cpp
+34,SrvDo,186,charge fire,skill\charge_up.cpp
+35,SrvDo,181,charge cold,skill\charge_up.cpp
+36,CltDo,120,nova,skill\novas.cpp
+37,SrvDo,187,item nova,skill\novas.cpp
+38,CltDo,123,royal fire,skill\royal_fire.cpp
+39,CltDo,125,death nova,skill\death_nova.cpp
+40,CltDo,119,wall,skill\walls.cpp
+41,SrvDo,175,fire claws,skill\fire_claws.cpp
+42,CltDo,110,fire claws,skill\fire_claws.cpp
+43,SrvSt,77,wolf start,skill\wolves.cpp
+44,CltDo,127,charge spread,skill\charge_up.cpp
+45,CltDo,128,charge ring,skill\charge_up.cpp
+46,CltDo,113,lucion blink,skill\lucion_client.cpp
+47,CltDo,114,lucion dash,skill\lucion_client.cpp
+48,MissileCltDo,79,charge explode,skill_functions.cpp
+49,MissileCltHit,67,charge bolt,skill_functions.cpp
+50,SrvSt,73,holy sword,skill\holy_sword_smite.cpp
+51,SrvSt,75,smite,skill\holy_sword_smite.cpp
+52,SrvDo,178,dragon flight,skill\dragon_flight.cpp
+53,MissileSrvDmg,22,chain falloff,skill_functions.cpp
+54,MissileSrvDo,47,blessed hammer,skill_functions.cpp
+55,MissileCltDo,80,blessed hammer,skill_functions.cpp
+56,MissileSrvHit,69,blade fragment,skill_functions.cpp
+57,MissileCltHit,68,blade fragment,skill_functions.cpp
+58,MissileSrvDmg,19,blade fragment,skill_functions.cpp
+59,SrvDo,173,poison egg spawn,skill\monster_kits.cpp
+60,CltDo,126,poison egg spawn,skill\monster_kits.cpp
+61,SrvSt,83,cycler start,skill\monster_kits.cpp
+62,SrvSt,71,uberdiabrun start,skill\uber_diab_run.cpp
+63,MissileSrvHit,67,summon,skill_functions.cpp
+64,SrvDo,177,uber diablo summon,skill\monster_kits.cpp
+65,SrvDo,179,rathma summon,skill\monster_kits.cpp
+66,MissileSrvDmg,18,rathma bone spear,skill_functions.cpp
+67,MissileSrvHit,68,throw potion,skill_functions.cpp
+68,MissileCltHit,72,throw potion,skill_functions.cpp
+69,MissileSrvHit,70,holy bolt heal,missile\holy_bolt.cpp
