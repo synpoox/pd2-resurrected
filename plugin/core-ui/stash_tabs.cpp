@@ -199,7 +199,10 @@ auto RestoreStashKey(const std::wstring& path, const char* key, int32_t value) n
 	if (fixed.empty()) {
 		return false;  // a stash section we cannot place a key in safely: the player fixes it by hand
 	}
-	CopyFileW(path.c_str(), (path + L".bak").c_str(), TRUE);  // fails when a .bak is already there: the first one stays
+	// fails when a .bak is already there: the first one stays; any other failure leaves the file untouched (#2618)
+	if (!CopyFileW(path.c_str(), (path + L".bak").c_str(), TRUE) && GetLastError() != ERROR_FILE_EXISTS) {
+		return false;
+	}
 	const std::wstring temp = path + L".tmp";
 	FILE* out = nullptr;
 	if (_wfopen_s(&out, temp.c_str(), L"wb") != 0 || out == nullptr) {

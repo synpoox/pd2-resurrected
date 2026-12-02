@@ -13,18 +13,32 @@
 
 namespace pd2::stash_toml {
 
-// The value of a `<key> = N` line; -1 for any other line (a commented one included)
-constexpr auto IntOf(const char* line, const char* key) noexcept -> int32_t {
+// Where a line's key ends when it is `key`, bare or TOML-quoted ("key" or 'key', #2618), past leading blanks and followed by a blank
+// or `=`; 0 for any other line
+constexpr auto KeyEnd(const char* line, const char* key) noexcept -> size_t {
 	size_t i = 0;
 	while (line[i] == ' ' || line[i] == '\t') {
 		++i;
 	}
+	const char quote = line[i] == '"' || line[i] == '\'' ? line[i++] : '\0';
 	for (size_t k = 0; key[k] != '\0'; ++k) {
 		if (line[i++] != key[k]) {
-			return -1;
+			return 0;
 		}
 	}
-	while (line[i] == ' ' || line[i] == '=') {
+	if (quote != '\0' && line[i++] != quote) {
+		return 0;
+	}
+	return line[i] == ' ' || line[i] == '\t' || line[i] == '=' ? i : 0;
+}
+
+// The value of a `<key> = N` line; -1 for any other line (a commented one included)
+constexpr auto IntOf(const char* line, const char* key) noexcept -> int32_t {
+	size_t i = KeyEnd(line, key);
+	if (i == 0) {
+		return -1;
+	}
+	while (line[i] == ' ' || line[i] == '\t' || line[i] == '=') {
 		++i;
 	}
 	int32_t n = 0;
@@ -40,6 +54,10 @@ static_assert(IntOf("  add_shared_tabs=0 # none", "add_shared_tabs") == 0);
 static_assert(IntOf("# add_shared_tabs = 15", "add_shared_tabs") == -1);
 static_assert(IntOf("set_materials_limit = 99", "add_shared_tabs") == -1);
 static_assert(IntOf("set_materials_limit = 255", "set_materials_limit") == 255);
+static_assert(IntOf("\"add_shared_tabs\" = 19", "add_shared_tabs") == 19);
+static_assert(IntOf("  'set_materials_limit'=255", "set_materials_limit") == 255);
+static_assert(IntOf("\"add_shared_tabs' = 19", "add_shared_tabs") == -1);
+static_assert(IntOf("add_shared_tabs2 = 19", "add_shared_tabs") == -1);
 
 // 1 for the `[d2rcore.stash]` header, 0 for any other `[section]` header, -1 for any other line
 constexpr auto SectionOf(const char* line) noexcept -> int32_t {
@@ -66,17 +84,9 @@ static_assert(SectionOf("  [d2rcore.stash] # x") == 1);
 static_assert(SectionOf("[d2rcore.other]") == 0);
 static_assert(SectionOf("add_shared_tabs = 3") == -1);
 
-// A line that sets or (after a `#`) comments the key, whatever its value (a string, a sign, hex: all of them are that key's line)
-inline auto IsKeyLine(const char* line, const char* key) noexcept -> bool {
-	const size_t len = std::strlen(key);
-	while (*line == ' ' || *line == '\t') {
-		++line;
-	}
-	if (std::strncmp(line, key, len) != 0) {
-		return false;
-	}
-	const char next = line[len];
-	return next == ' ' || next == '\t' || next == '=';
+// A line that sets or (after a `#`) comments the key, bare or quoted, whatever its value (a string, a sign, hex: all of them are that key's line)
+constexpr auto IsKeyLine(const char* line, const char* key) noexcept -> bool {
+	return KeyEnd(line, key) != 0;
 }
 
 // `text` with `<key> = value` live in `[d2rcore.stash]`: a key line there gets the value, else the first commented
