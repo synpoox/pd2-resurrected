@@ -397,7 +397,7 @@ A release is not made until every line is recorded with evidence (log, screensho
 **Phase 0 (release on the 1.3.1 line)**
 
 - Control smoke equals lane R's control result: all plugins load, same part counts, clean exit.
-- The interim notice is published (if decision 24 says so).
+- The interim notice is dropped (decision 24, 2026-12-02: launcher note and Discord cover it).
 - Target, phase 0 build, no off list, on save copies: joins a game, idles 60 s, Save and Exit, reload. No fault. Every native
   part reported off with the reason. It need not have parity.
 - Control with a wrong-identity fixture: the same.

@@ -387,14 +387,14 @@ log names its file `core-events-off.txt` while the file read is `core-maps-off.t
 Numbering is stable. "Settled" means the owner's policy decides it.
 
 1. **Hold the released line on loader 1.3.1.** Settled: the current line stays on 1.3.1 and is its last. Timing is decision 21.
-2. **Phase 0 work (section 6.4).** Open. Default: yes. Merging the guard fix into #2614 is an engineering call, not a decision.
+2. **Phase 0 work (section 6.4).** Settled 2026-12-02: approved; brief in [handoff-pregate.md](handoff-pregate.md). Merging the guard fix into #2614 is an engineering call, not a decision.
 3. **Trust line for a 1.4.0 test slot.** Open again: the slot was restored to 1.3.1 and the line is gone (runtime R3-2).
    Default: approve it for one target slot; never for players.
 4. **How players get the loader.** No longer decides the plan. Only the wording of the interim notice depends on it.
 5. **Check and copy the owner's own save folder.** Open. Default: yes. The "ten backup sessions" figure is static, not measured.
 6. **G1 experiment set.** Superseded by runtime phase R2.
 7. **End state for 1.3.1.** Settled by policy: one loader; 1.3.1 ends with the current release line; no overlap.
-8. **Companions in the first 1.4.0 release.** Open. Default: ship only what loads cleanly (Pyre Loot Filter, Buff HUD, Bind And
+8. **Companions in the first 1.4.0 release.** Settled 2026-12-02: yes, ship only what loads cleanly (Pyre Loot Filter, Buff HUD, Bind And
    Summon, Ethereal Item Rules, Progressive Affixes, the two counters); drop Pyre Stash Search, Item Roll Ranges, Mercenary Drop
    On Hire, Left Click Auras, Controller QOL Updates and Cast Triggers, each as a deviation; bring an entry back when its author
    ships a 1.4.0 build. No in-house rebuild.
@@ -402,7 +402,7 @@ Numbering is stable. "Settled" means the owner's policy decides it.
    expressed, it comes back as a deviation to approve.
 10. **Gold pool if RC-08 fails at the gate:** accept refuse-only deposits? Open. Default: accept, send UR-3.
 11. **Native option defaults (RC-11).** Open. Default: PD2 parity for every key; `item_percent_stat_fix` needs PD2 evidence.
-12. **Upstream contact.** Open. Default: fix the drafts first (V3-19 to V3-22); then post the #16 and #20 comments; UR-6, UR-8 and
+12. **Upstream contact.** Open: the owner posts nothing until the drafts are read (2026-12-02). Default: fix the drafts first (V3-19 to V3-22); then post the #16 and #20 comments; UR-6, UR-8 and
     question 7 later; UR-3 and UR-7 only if their checks fail. UR-4, question 1 and question 8 are not sent.
 13. **Slots.** Open: which slot becomes the 1.4.0 target, and a second one later for the TCP/IP check. Goes with decision 3.
 14. **A 1.4.0 release during the alpha with multiplayer covered by a note.** Open. Default: yes.
@@ -415,7 +415,8 @@ Numbering is stable. "Settled" means the owner's policy decides it.
 19. **Deferral list.** Settled by policy for the boss aura (not deferred). The rest (player trust to #19, unreleased d2r-tools
     plugins to #16) is engineering scheduling.
 20. **New. Releases on 1.3.1 until the cutover:** continue content and data releases from the current line until the first phase
-    1 merge, or freeze now? Default: continue; pause plugin issues the cutover would redo (#2133, #2136, boss and padlock work).
+    1 merge, or freeze now? Settled 2026-12-02: continue, bug fixes and hotfixes only (no new features, no PD2 parity
+    work); pause plugin issues the cutover would redo (#2133, #2136, boss and padlock work).
 21. **New. Cutover go or no-go:** cut over when the gate of section 6.3 passes, or on a date? Default: on the gate, no date. The
     owner sees the gate report and decides.
 22. **New. Image-check rule and its scope (V3-03).** (a) Keep "unknown build, every part off" with the expected stamp
@@ -425,4 +426,5 @@ Numbering is stable. "Settled" means the owner's policy decides it.
 23. **New. d2r-tools loader policy:** does the suite follow the same single-loader cutover at its next release, or keep ABI 4
     builds that load on both loaders? Default: keep ABI 4 there until a plugin needs a 1.4.0 service; the two plugins PD2R
     bundles already run on 1.4.0 (runtime R2-1).
-24. **New. Interim notice:** publish the short notice of P1 now, and skip a launcher message? Default: yes to both.
+24. **New. Interim notice:** Settled 2026-12-02: not needed. The patch in progress puts a note in the launcher and the owner
+    has posted on Discord.
