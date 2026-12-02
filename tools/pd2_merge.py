@@ -13,9 +13,10 @@ A second run in the same project waits for the first (merge.lock). Merges in dif
 rule cache is safe to share, as entries are kept and deleted by rename (#745). The output is checked before it is
 handed back (tables present, count); a bad tree is rebuilt once with no rule cache, then fails the run.
 D2R's own tables come from modkit's cache (--d2r).
-CI (the gate) replays rules the same way when it sets PD2R_CI_SCOPE (#820): a push to the development branch (scope "main")
-replays only entries it kept and keeps into the shared cache; a PR ("pr-<n>") replays those entries and its own scratch
-folder and keeps only there, so a PR's accidents stay out of the shared entries (cache.Policy). The PD2R gate sets no scope.
+The gate (table-diff) runs no merge: it compares the committed tables (tools/pd2_diff.py, #1105). A CI scope is still
+read under GitHub Actions (PD2R_CI_SCOPE, mapped in pd2_table, #820): "main" replays only entries it kept and keeps into
+the shared cache; "pr-<n>" replays those and its own scratch folder and keeps only there (cache.Policy). No PD2R
+workflow sets one.
 With a cache root, each rule whose code, stamps and inputs match a kept run replays it instead (#558), and the
 rule cache is pruned to PD2R_CACHE_GB (default 20) GB.
 """

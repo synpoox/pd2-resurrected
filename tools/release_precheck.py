@@ -3,8 +3,9 @@ and a pack release (schema 4) before a launcher that reads it is out (#2427).
 
     python tools/release_precheck.py [--root DIR] [--config dist/release-stage.toml]
 
-The release stages from out/data, which `modkit build` fills from files/data but never cleans, so a checkout built
-before the converter was retired can still carry its folders into the 7z. With --config in pack mode (packs.fallback
+The release stages from out/data. `modkit build` deletes out/ and refills it from files/data, then generated/data, so
+a normal build carries no stale folder. The converter's folders still reach the 7z from an out/data staged without
+a fresh build, or from an old generated/data that the build copies over files/data. With --config in pack mode (packs.fallback
 set) the launcher's latest release (catalog.feed_repo, releases/latest) must be at least catalog.min_launcher_version:
 older launchers only say "update the launcher" for a schema-4 product. Off: prepare_release.py --no-packs.
 """
