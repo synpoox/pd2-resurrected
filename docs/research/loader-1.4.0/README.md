@@ -28,7 +28,7 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 | C | d2r-tools plugins and companion tools | d2r-tools `docs/reverse-engineering/loader-1.4.0/` + [lanes/c-companions.md](lanes/c-companions.md) | done static + compile (C-01..; all 11 build at pin and HEAD; runtime requests RR-01..RR-08 pending) |
 | D | Saves, custom pages, stash, TCP/IP, compatibility checks | [lanes/d-saves-mp.md](lanes/d-saves-mp.md) | done static (D-01..D-12; runtime requests R-D1..R-D5 pending in lane R) |
 | E | Toolkit, test harness, plugin template, packaging, launcher, CI | toolkit `knowledge/` + [lanes/e-tooling.md](lanes/e-tooling.md) | done static + offline (E-01..E-12; toolkit tests 1151 pass; template builds at pin and HEAD; runtime requests pending) |
-| R | Runtime differential (one game lane at a time) | [lanes/r-runtime.md](lanes/r-runtime.md) | running |
+| R | Runtime differential (one game lane at a time) | [lanes/r-runtime.md](lanes/r-runtime.md) | phase 1 done: mod data only runs on 1.4.0; plugins NOT yet run on 1.4.0 (R-BLOCK-1 trust prompt needs the owner, R-BLOCK-2 harness); memory differential done; Slot5 left on 1.4.0 and locked |
 | V | Independent reviewers | [lanes/v-review-1.md](lanes/v-review-1.md), [lanes/v-review-2.md](lanes/v-review-2.md) | done (corrections to lane claims are authoritative where they cite sources) |
 | C2 | Third-party companions PD2R ships (gap found by review 2) | [lanes/c2-third-party-companions.md](lanes/c2-third-party-companions.md) | done static + log evidence (C2-01..C2-09; 11 companions classified; runtime requests RR-C2-01..09 pending) |
 | U | Remediation by approach, upstream SDK capability gaps (drafts only, nothing submitted) | [remediation-classes.md](remediation-classes.md), [upstream-requests.md](upstream-requests.md) | running |
@@ -48,3 +48,8 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
   `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, config, data, saves, plugins) and `loader140-Slot4-1.3.1` (saves,
   plugins). Put Slot5 back on 1.3.1: `powershell -ExecutionPolicy Bypass -File C:\D2RTestSlots\backups\loader140-Slot5-1.3.1\restore_slot.ps1 -Slot 5`
   (game closed, lock held). Details and current state: [lanes/r-runtime.md](lanes/r-runtime.md).
+- 2026-12-02 lane R, end of phase R1: Slot5 is on loader **1.4.0-beta** (same PD2R build as Slot4, plugins in place, `trusted_mods`
+  empty so a start shows the trust prompt, `test-harness.dll` kept out of the slot in the backup folder's `staged-out\`). Slot4 is
+  on 1.3.1, saves restored, lock released. Slot5 stays locked by `loader140-R`; no game is running. Slot11 was on 1.4.0 for one run and is restored to 1.3.1 and
+  unlocked (backup `loader140-Slot11-1.3.1`). Open blockers R-BLOCK-1 (trust decision for Slot5) and R-BLOCK-2 (test harness and
+  `start` do not work on 1.4.0) are in the lane file.

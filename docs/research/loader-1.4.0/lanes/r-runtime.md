@@ -8,12 +8,13 @@ Scratch (range lists, log copies, scripts): session scratchpad, folder `R` (outs
 
 | Slot | Role | Loader now | Lock | Backup of replaced files | Notes |
 |---|---|---|---|---|---|
-| Slot4 | control | 1.3.1-beta (untouched) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot4-1.3.1` (saves, mod plugins, mod loader config) | PD2R build `f819bc7c` installed, all plugins in place. Test saves were played by the control run (originals in the backup). |
+| Slot4 | control | 1.3.1-beta (untouched) | **released** at the end of phase R1 | `C:\D2RTestSlots\backups\loader140-Slot4-1.3.1` (saves, mod plugins, mod loader config) | PD2R build `f819bc7c` installed, all plugins in place, test saves restored from the backup. Any free PD2R slot on 1.3.1 with this build can serve as the control again. |
 | Slot5 | target | **1.4.0-beta** (swapped 2026-12-02 10:52: `D2RLoader.exe`, `D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq`) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | Same PD2R build, the 17 mod plugins in place, loader config migrated by 1.4.0 (`trusted_mods = []`: a start shows the trust prompt). `test-harness.dll` is **out** of the slot's game-wide plugin folder (it ends a 1.4.0 game, R-HARNESS-1); the copy is in the backup folder under `staged-out\`. Saves: copy of Slot4's test saves, played once on 1.4.0 without plugins. |
 | Slot11 | d2r-tools control then target (menu only) | **1.3.1-beta again** (was on 1.4.0 for one run, restored with `restore_slot.ps1 -Slot 11 -Loader`, hashes checked) | released | `C:\D2RTestSlots\backups\loader140-Slot11-1.3.1` (loader files, loader config and data, game-wide plugins) | Back in its earlier state, harness in place. No character was loaded, saves untouched. |
 
-State at the end of phase R1 (2026-12-02): no game process running. Slot4 and Slot5 stay locked by `loader140-R` for the follow-up
-experiments (release with `game_slots.py unlock <N> loader140-R` under the PD2R testing config if this lane does not continue).
+State at the end of phase R1 (2026-12-02): no game process running. Slot5 stays locked by `loader140-R` on purpose: it waits for
+the owner's trust decision (R-BLOCK-1), and an unlocked slot on 1.4.0 without the harness would break another agent's check. Release
+after restoring it: `restore_slot.ps1 -Slot 5`, then `game_slots.py unlock 5 loader140-R` under the PD2R testing config.
 To put a slot's test saves back: `restore_slot.ps1 -Slot <N> -Saves` from its backup folder.
 
 Restore commands: see "Restore the target slot" (written before the swap).
@@ -22,6 +23,10 @@ Restore commands: see "Restore the target slot" (written before the swap).
 
 - 2026-12-02: status read: Slot2-5 all free, no game running. Locked Slot4 and Slot5 (one `--wait 0` attempt each, both won).
 - Loader file set determined by hash (below). Backups of both slots made, manifests written, restore script placed in each backup folder.
+- One PD2R build installed into both slots, control smoke on Slot4 (pass), Slot5 swapped to 1.4.0.
+- Target starts: with plugins (trust prompt, cancelled), mod data + harness (loader ended the game), mod data only (pass).
+- Read-only image dumps under both loaders, range lists and site tables written to scratch.
+- Slot11: one d2r-tools plugin at the menu on 1.3.1 and on 1.4.0, then restored and unlocked.
 
 ## Loader file set (1.3.1 vs 1.4.0)
 
