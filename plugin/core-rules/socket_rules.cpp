@@ -456,6 +456,16 @@ auto QueueStackSplit(uint32_t owner, uint32_t item, int32_t keep) noexcept -> bo
 	return Defer({owner, item, keep, owner == LocalPlayerId()});
 }
 
+auto RemotePlayerNamed(uint32_t unitId) noexcept -> bool {
+	return PeerOf(unitId) != net::InvalidPeerHandle;
+}
+
+auto RemotePlayerHandle(const D2RL::PluginContext* context, uint32_t unitId, D2RL::PlayerHandle* player) noexcept -> bool {
+	const net::PeerHandle peer = PeerOf(unitId);
+	return g_network != nullptr && peer != net::InvalidPeerHandle &&
+	       g_network->getPeerPlayer(context, g_channel, peer, player) == net::Result::Success;
+}
+
 auto MarkSocketedCompact(Unit* filler) noexcept -> bool {
 	using namespace d2r::rva;
 	if (!IsItem(filler)) {

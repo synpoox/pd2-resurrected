@@ -19,6 +19,7 @@
 #include "log.h"
 #include "map_stack.h"
 #include "property_ids.h"
+#include "socket_rules.h"
 
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
@@ -183,13 +184,7 @@ struct Peers {
 	bool (*named)(uint32_t unitId) noexcept;
 	bool (*handle)(const D2RL::PluginContext* context, uint32_t unitId, D2RL::PlayerHandle* player) noexcept;
 };
-auto NoPeer(uint32_t) noexcept -> bool {
-	return false;
-}
-auto NoHandle(const D2RL::PluginContext*, uint32_t, D2RL::PlayerHandle*) noexcept -> bool {
-	return false;
-}
-constexpr Peers g_peers {NoPeer, NoHandle};
+constexpr Peers g_peers {RemotePlayerNamed, RemotePlayerHandle};  // socket_rules.cpp keeps the unit id -> peer table
 
 // The batch is written by the executor hook and read by its job, both on the game thread
 Leftover g_pending[Slots];
@@ -272,7 +267,9 @@ void MakeLeftovers(const D2RL::PluginContext* context, void* user) noexcept {
 	}
 	D2RL::PlayerHandle player = g_pendingLocal ? g_localPlayer.load() : D2RL::InvalidPlayerHandle;
 	if (!g_pendingLocal && !g_peers.handle(context, g_pendingOwner, &player)) {
-		player = D2RL::InvalidPlayerHandle;  // the player left within one update (socket_rules.cpp has the same window)
+		// shortcut: a player who leaves within one update of the press loses the leftover; D2R's executor takes the stack
+		// whole, so it cannot stay on the source as a socket's does (#2616). Upgrade if the executor is ever run from a job
+		player = D2RL::InvalidPlayerHandle;
 	}
 	if (player == D2RL::InvalidPlayerHandle) {
 		plog::Warn("stacks: player %u has no handle; %d leftovers not made", g_pendingOwner, g_pendingCount);

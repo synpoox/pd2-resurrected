@@ -20,3 +20,7 @@ auto MarkSocketedCompact(d2r::Unit* filler) noexcept -> bool;
 // Game thread: split the player's stack `item` (on the cursor or in the inventory) in a later game update, leaving `keep`
 // on it and the rest in the inventory (#2616). False when no split can be queued; the stack then stays whole.
 auto QueueStackSplit(uint32_t owner, uint32_t item, int32_t keep) noexcept -> bool;
+// Host, a hosted game (cube_stacks.cpp, #2129): whether a remote player's core-rules named its unit id on the sockets'
+// channel, and that player's handle (game thread only).
+auto RemotePlayerNamed(uint32_t unitId) noexcept -> bool;
+auto RemotePlayerHandle(const D2RL::PluginContext* context, uint32_t unitId, D2RL::PlayerHandle* player) noexcept -> bool;
