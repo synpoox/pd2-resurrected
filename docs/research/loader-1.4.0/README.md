@@ -1,0 +1,43 @@
+# D2RLoader 1.4.0-beta compatibility audit: handoff
+
+Audit only: no production fixes, no merges, no releases. Started 2026-12-02. Branch `research/loader-1.4.0-audit`
+(same branch name in d2r-tools and d2rAI-toolkit worktrees). Lanes write only their own files; the orchestrator commits.
+
+## Environments (fingerprint)
+
+| Role | Loader (D2RCore.dll / D2RLoader.exe) | D2R.exe | Where |
+|---|---|---|---|
+| Target | 1.4.0-beta (2026-12-01) | 3.4.95032 | owner's main game copy (read-only for this audit) |
+| Baseline | 1.3.1-beta (2026-09-23) | 3.3.93847 | second game copy (read-only for this audit) |
+| Control slots | 1.3.1-beta | 3.4.95032 | game slots 2-11 (same game build as the target: the clean loader control) |
+
+SDK: toolkit `third_party/PluginSDK` is pinned at `03a5af9` (v0.3.0+5, 2026-10-14). Upstream head is `27491ca`
+(2026-12-01, ABI 5). Reference clone: `repos/lanes/PluginSDK-upstream`.
+
+Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-tools `main` ac4b552b, d2rAI-toolkit `main` 1c5ae85.
+
+## Lane register
+
+| Lane | Scope | Evidence file | Status |
+|---|---|---|---|
+| A1 | Upstream SDK diff, ABI 5, changelog | [change-index.md](change-index.md) (SDK part) | running |
+| A2 | Loader binary diff (D2RCore, D2RLoader, loader folder) | [lanes/a2-binary.md](lanes/a2-binary.md) | running |
+| B1 | PD2R plugins: core-events, core-ui, settings-host, placements, common, companions manifest | [lanes/b1-plugins.md](lanes/b1-plugins.md) | running |
+| B2 | PD2R core-rules (all rules, hooks, patches) | [lanes/b2-core-rules.md](lanes/b2-core-rules.md) | running |
+| B3 | PD2R data, softcode, strings, assets, config, install layout | [lanes/b3-data.md](lanes/b3-data.md) | running |
+| C | d2r-tools plugins and companion tools | d2r-tools `docs/reverse-engineering/loader-1.4.0/` + [lanes/c-companions.md](lanes/c-companions.md) | running |
+| D | Saves, custom pages, stash, TCP/IP, compatibility checks | [lanes/d-saves-mp.md](lanes/d-saves-mp.md) | running |
+| E | Toolkit, test harness, plugin template, packaging, launcher, CI | toolkit `knowledge/` + [lanes/e-tooling.md](lanes/e-tooling.md) | running |
+| R | Runtime differential (one game lane at a time) | [lanes/r-runtime.md](lanes/r-runtime.md) | running |
+| V | Independent reviewers | [lanes/v-review.md](lanes/v-review.md) | after lanes |
+
+## Central files
+
+- [change-index.md](change-index.md): loader/SDK technical change index (Lane A owns; all lanes read).
+- [matrix.md](matrix.md): compatibility matrix (orchestrator consolidates).
+- [findings.md](findings.md): shared findings index, one line each with evidence link.
+- [report.md](report.md): consolidated report, remediation epic, execution order.
+
+## Checkpoints
+
+- 2026-12-02: fingerprint done, worktrees made, lanes started.
