@@ -9,7 +9,7 @@ Scratch (range lists, log copies, scripts): session scratchpad, folder `R` (outs
 | Slot | Role | Loader now | Lock | Backup of replaced files | Notes |
 |---|---|---|---|---|---|
 | Slot4 | control | 1.3.1-beta (untouched) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot4-1.3.1` (saves, mod plugins, mod loader config) | |
-| Slot5 | target | 1.3.1-beta (swap not done yet) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | |
+| Slot5 | target | **1.4.0-beta** (swapped 2026-12-02 10:52: `D2RLoader.exe`, `D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq`) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | |
 
 Restore commands: see "Restore the target slot" (written before the swap).
 
@@ -95,7 +95,46 @@ Install notes for other lanes (tooling, not loader): `plugin\build.ps1` refuses 
 
 ## Smoke differential
 
-pending
+Steps (same on both): harness `start`, main menu, select the level-99 test sorceress, PLAY, Hell, status console commands
+(`core-rules`, `core-rules installs failed`, `core-ui`, `aa-settings-host`, `core-events`), idle 60 s, Esc, Save and Exit, harness `stop`.
+
+### Control: Slot4, loader 1.3.1, full PD2R plugin set (R-SMOKE-C, pass)
+
+- Start to "slot is up": 24 s. Loader log: "D2RCore.dll signature verified", 18 plugins loaded (17 mod + the test harness), none
+  failed, "D2R startup complete.". No dialog. The main menu shows an "Update Available: D2RLoader 1.4.0-beta" panel (not blocking).
+- Character loaded into a Hell game (Act 5 town), all status commands handled, Save and Exit returned to the menu and wrote the save
+  files, harness `stop` closed the game, no new crash file.
+- Evidence: scratch `R\runs\control-smoke\` (loader log, every plugin log, blz-log, config copies).
+
+### Target: Slot5, loader 1.4.0, full PD2R plugin set (R-SMOKE-T1, blocked at a dialog)
+
+- The start stops in "Phase 5: Mod" at a Windows task dialog titled "D2RLoader": **Allow the plugins of "PD2Resurrected"? This mod
+  includes 17 plugin files.** Buttons: "Allow" (asks again only when the mod's files change), "Always allow this mod" (adds the mod
+  to `trusted_mods`), "Start without plugins" (asks again at the next start), "Cancel" (default: the game does not start).
+- The log lists "Mod plugin and patch files hashed: 17 of 17" with size and SHA-256 per file. The harness `start` timed out after 120 s.
+- The dialog was closed with its own Cancel (a close message to the dialog window): "The game did not start, because the player
+  selected Cancel ... Startup cancelled in phase Mod after 225.10 s. Exit code: 0". One monitor session file
+  (`d2r-monitor-crash-report (pid-...)`) stayed in `d2rloader\crashes` although the exit was clean.
+- Consequence for every agent or CI game check: a slot whose mod ships plugins cannot start unattended on 1.4.0 unless the mod is in
+  `d2rloader.advanced.trusted_mods` of the slot's loader config, or its current file hashes are in `allowed_mod_extensions` of
+  `d2rloader\data\loader-state.json` (written by "Allow"; any plugin reinstall changes the hashes and brings the prompt back).
+  Plugins in the game-wide `d2rloader\plugins` folder are not asked about (the test harness DLL sits there).
+- Evidence: scratch `R\runs\target-1-trust-prompt\`.
+
+### 1.4.0 refuses termination of its processes (R-PROC-1)
+
+A 1.4.0 session is two processes (game and crash monitor, the same executable). Harness `stop` printed "killing pid ... slot 5
+stopped", but both processes were still running; `taskkill /PID <pid> /F` from the same user returned "Access is denied". Under 1.3.1
+the same call ends the game. So on 1.4.0 the harness reports a stop it did not achieve, and a hung game cannot be ended by a
+non-elevated agent: only a normal window close (or the dialog's Cancel) works. Tooling finding for lane E.
+
+### Config migration by 1.4.0 (R-CFG-1)
+
+The first 1.4.0 start rewrote the slot's `d2rloader\config\d2rloader.toml` before the prompt (9,241 -> 14,616 bytes), existing values
+kept. New keys seen: `shared_stash_gold_per_tab`, `item_percent_stat_fix`, `relocate_blocked_monster_drops`, `[d2rcore.gold]`
+(`pickup_range_percent`, `stationary_pickup`, ...), `drop_mercenary_equipment_on_hire`, `use_shared_gold_for_payments`,
+`[d2rcore.shop]`, `[d2rcore.monster_hud]`, `custom_shader_cast_shadows`, `entity_pool_mb`, `ask_before_mod_extensions = true`,
+`trusted_mods = []`. The 1.3.1 file is in the backup; the restore script puts it back.
 
 ## Feature sweep
 
@@ -111,4 +150,8 @@ not started
 
 ## Blockers and next steps
 
-none yet
+- **R-BLOCK-1 (open, needs the owner):** the target slot cannot start with the PD2R plugins without one trust decision. This lane may
+  not send input to the dialog (slot policy), and its attempt to set `trusted_mods = ["PD2Resurrected"]` in Slot5's loader config was
+  refused by the agent permission system, so it was not made and is not being worked around. Either the owner clicks "Always allow
+  this mod" once in Slot5, or approves that config line for test slots. Until then: no 1.4.0 run with plugins, no feature sweep on
+  1.4.0, no plugin-loaded memory diff.
