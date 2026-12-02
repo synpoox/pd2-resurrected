@@ -243,6 +243,11 @@ target_include_directories(test_cmd_check PRIVATE common)
 target_compile_features(test_cmd_check PRIVATE cxx_std_20)
 core_options(test_cmd_check)
 
+# The inventory hotkeys' stash rule (#2619): plugin/common/hotkey_gate.h has no engine types.
+add_executable(hotkey_gate_check EXCLUDE_FROM_ALL tests/hotkey_gate_check.cpp)
+target_include_directories(hotkey_gate_check PRIVATE common)
+target_compile_features(hotkey_gate_check PRIVATE cxx_std_20)
+core_options(hotkey_gate_check)
 # Controller QoL modifier setting (#1442): plugin/common/pad_modifier.h has no engine types.
 add_executable(pad_modifier_check EXCLUDE_FROM_ALL tests/pad_modifier_check.cpp)
 target_include_directories(pad_modifier_check PRIVATE common)

@@ -1,0 +1,1 @@
+- A stash hotkey bound to a left click now needs the stash open, as the right-click bind does (#2619).

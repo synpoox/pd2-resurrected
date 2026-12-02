@@ -16,6 +16,7 @@
 // shortcut: identify never spends a tome's last charge (SDK limit); other items go to the personal stash (no tab pick).
 #include "hotkeys.h"
 #include "almanac_identify.h"
+#include "hotkey_gate.h"
 
 #include "inventory_lock.h"
 
@@ -45,7 +46,7 @@ namespace items = D2RL::Items;
 using D2RL::ItemInteractions::Modifier;
 using D2RL::ItemInteractions::ModifierBit;
 
-enum class Act { Drop, Stash, Cube, Identify, Count };
+using pd2::hotkey_gate::Act;
 struct Bind {
 	uint32_t mods = 0;
 	bool right = true;
@@ -358,13 +359,13 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 	-> D2RL::ItemInteractions::Decision {
 	using D2RL::ItemInteractions::Decision;
 	if (event->inputSource != D2RL::ItemInteractions::InputSource::KeyboardMouse) return Decision::Continue;
-	int act = Match(event->modifiers, false);
 	// #2115: D2R's Ctrl+click quick-move does nothing for a map or bossing item while a Gems/Materials/Runes tab is up (no grid to
 	// land in), so the affinity watch never saw it move. With the stash up and no real Cube (panel 0x19 reads shut on the stack tabs), send it home as the stash bind does.
-	const bool quick = act < 0 && event->modifiers == ModifierBit(Modifier::Control) && event->container == items::ItemContainer::Inventory &&
-	                   g_binds[static_cast<int>(Act::Stash)].on && PanelOpen(PanelStash) && !PanelOpen(PanelCube);
-	if (quick) act = static_cast<int>(Act::Stash);
-	if (act < 0 || static_cast<Act>(act) == Act::Drop) return Decision::Continue;
+	// #2619: a stash bind on the left button needs the stash open too, as on the right
+	const auto [act, quick] = pd2::hotkey_gate::LeftAct(Match(event->modifiers, false), event->modifiers == ModifierBit(Modifier::Control),
+	                                                    event->container == items::ItemContainer::Inventory, g_binds[static_cast<int>(Act::Stash)].on,
+	                                                    PanelOpen(PanelStash), PanelOpen(PanelCube));
+	if (act < 0) return Decision::Continue;
 	items::ItemInfo info {.structSize = items::ItemInfoSize};
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (g_items->getItemInfo(g_context, event->item, &info) != items::Result::Success ||
@@ -438,8 +439,11 @@ void Click(void* widget, uint64_t cell, bool cubeOnly) noexcept {
 				}
 				return;
 			}
-			// a stash move needs the stash panel open (no remote stash); a Cube move works with the Cube shut and any panel up
-			if (what == Act::Stash && !PanelOpen(PanelStash)) return;
+			// a stash move needs the stash panel open (no remote stash), else the click is D2R's (#2619); a Cube move works with the Cube shut and any panel up
+			if (!pd2::hotkey_gate::Runs(what, PanelOpen(PanelStash))) {
+				native();
+				return;
+			}
 			if (find.runtimeId == 0 || !Look(player, Ours, &find)) {
 				native();
 				return;
