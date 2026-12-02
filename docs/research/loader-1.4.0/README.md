@@ -54,4 +54,10 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
   unlocked (backup `loader140-Slot11-1.3.1`). Open blockers R-BLOCK-1 (trust decision for Slot5) and R-BLOCK-2 (test harness and
   `start` do not work on 1.4.0) are in the lane file.
 - 2026-12-02: owner approved the trust line for the test slot; `trusted_mods = ["PD2Resurrected"]` written to Slot5's loader config; lane R phase 2 running (plugins on 1.4.0).
+- 2026-12-02 lane R, end of phase R2: Slot5 **stays on loader 1.4.0-beta with the trust line**, harness plugin still out, test saves
+  of Slot4 and Slot5 restored from their backups, probe plugins and the off-list file removed, no game running, **both locks
+  released**. Slot5 is not usable for normal checks until restored (`restore_slot.ps1 -Slot 5`) or the harness works on 1.4.0.
+  Results (R2-1 to R2-8) in lanes/r-runtime.md: menu reached with all 17 plugins; join fault B1-01 confirmed; saves are one-way
+  (1.3.1 hides a 1.4.0-saved character and rejects the 1.4.0-saved shared stash for every character); ABI 4 plugins can query
+  the new services on 1.4.0.
 - 2026-12-02: owner asked to reconcile upstream-requests.md with issues already filed at the upstream SDK tracker (read-only; nothing posted); lane U running it.

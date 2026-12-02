@@ -8,13 +8,14 @@ Scratch (range lists, log copies, scripts): session scratchpad, folder `R` (outs
 
 | Slot | Role | Loader now | Lock | Backup of replaced files | Notes |
 |---|---|---|---|---|---|
-| Slot4 | control | 1.3.1-beta (untouched) | **released** at the end of phase R1 | `C:\D2RTestSlots\backups\loader140-Slot4-1.3.1` (saves, mod plugins, mod loader config) | PD2R build `f819bc7c` installed, all plugins in place, test saves restored from the backup. Any free PD2R slot on 1.3.1 with this build can serve as the control again. |
-| Slot5 | target | **1.4.0-beta** (swapped 2026-12-02 10:52: `D2RLoader.exe`, `D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq`) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | Same PD2R build, the 17 mod plugins in place, loader config migrated by 1.4.0 (`trusted_mods = []`: a start shows the trust prompt). `test-harness.dll` is **out** of the slot's game-wide plugin folder (it ends a 1.4.0 game, R-HARNESS-1); the copy is in the backup folder under `staged-out\`. Saves: copy of Slot4's test saves, played once on 1.4.0 without plugins. |
+| Slot4 | control | 1.3.1-beta (untouched) | **released** at the end of phase R2 | `C:\D2RTestSlots\backups\loader140-Slot4-1.3.1` (saves, mod plugins, mod loader config) | PD2R build `f819bc7c` installed, all plugins in place, test saves restored from the backup (hashes equal). Probe plugins removed. Any free PD2R slot on 1.3.1 with this build can serve as the control again. |
+| Slot5 | target | **1.4.0-beta** (swapped 2026-12-02 10:52: `D2RLoader.exe`, `D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq`) | **released** at the end of phase R2 (as requested) | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | **Still on 1.4.0, with the trust line** `trusted_mods = ["PD2Resurrected"]` (loader config line 301, written by the orchestrator on the owner's approval as stated to this lane; not edited by this lane). Same PD2R build, the 17 mod plugins in place, no off-list file, probe plugins removed. `test-harness.dll` is **out** of the slot's game-wide plugin folder (it ends a 1.4.0 game, R-HARNESS-1); the copy is in the backup folder under `staged-out\`. Test saves restored from the slot's own backup (hashes equal). Left in place as evidence: today's files in `d2rloader\crashes` (one crash report, monitor reports, one 291 MB dump). **Warning for the next user of this slot:** `game_ctl start` reports a time-out although the game is up, clicks and console do not work, and joining a game with the plugins faults (R2-2). |
 | Slot11 | d2r-tools control then target (menu only) | **1.3.1-beta again** (was on 1.4.0 for one run, restored with `restore_slot.ps1 -Slot 11 -Loader`, hashes checked) | released | `C:\D2RTestSlots\backups\loader140-Slot11-1.3.1` (loader files, loader config and data, game-wide plugins) | Back in its earlier state, harness in place. No character was loaded, saves untouched. |
 
-State at the end of phase R1 (2026-12-02): no game process running. Slot5 stays locked by `loader140-R` on purpose: it waits for
-the owner's trust decision (R-BLOCK-1), and an unlocked slot on 1.4.0 without the harness would break another agent's check. Release
-after restoring it: `restore_slot.ps1 -Slot 5`, then `game_slots.py unlock 5 loader140-R` under the PD2R testing config.
+State at the end of phase R2 (2026-12-02): no game process running, both locks released, test saves of both slots equal to their
+backups. Slot5 is free but **not** in its normal state (see its row). To put it back on 1.3.1: lock it, `restore_slot.ps1 -Slot 5`
+(loader files, config, plugins with the harness, saves), unlock. The loader's own save backups made by today's runs stay under
+`Saved Games\...\D2RLoader Backups\` for both slots.
 To put a slot's test saves back: `restore_slot.ps1 -Slot <N> -Saves` from its backup folder.
 
 Restore commands: see "Restore the target slot" (written before the swap).
@@ -26,6 +27,8 @@ Restore commands: see "Restore the target slot" (written before the swap).
 - One PD2R build installed into both slots, control smoke on Slot4 (pass), Slot5 swapped to 1.4.0.
 - Target starts: with plugins (trust prompt, cancelled), mod data + harness (loader ended the game), mod data only (pass).
 - Read-only image dumps under both loaders, range lists and site tables written to scratch.
+- Phase R2 (2026-12-02): Slot5 on 1.4.0 with the 17 plugins (menu, join fault, off-list control), plugin-loaded image diff,
+  save round trip into Slot4, ABI probes on both slots, key-only town comparison. Saves restored, probes removed, locks released.
 - Slot11: one d2r-tools plugin at the menu on 1.3.1 and on 1.4.0, then restored and unlocked.
 
 ## Loader file set (1.3.1 vs 1.4.0)
@@ -250,20 +253,205 @@ The table error is the slot's own state and the same under both loaders, so it i
 before the menu on both sides. A real d2r-tools comparison needs the released plugin set installed in a slot (next step).
 Evidence: scratch `R\runs\tools-control\`, `R\runs\tools-target\`.
 
+## Phase R2 (request `loader140-R2`): PD2R plugins on 1.4.0
+
+R-BLOCK-1 lifted by the owner through the orchestrator: Slot5's loader config has `trusted_mods = ["PD2Resurrected"]` (this lane
+did not edit it). Harness still out of Slot5 (R-BLOCK-2): keys only, no clicks, no console, no cheats on 1.4.0.
+Before the run Slot5's saves were reset to the pristine test set (copy of the Slot4 backup); the files the earlier no-plugin 1.4.0
+session had written are kept in scratch `R\saves-140-noplug\`.
+
+### R2-1 start with the 17 mod plugins (done)
+
+- Menu wait: first session 3 min 16 s (11:27:19 to the join key at 11:30:35). A later session with the same plugins sat at the
+  menu for 5 min 20 s (11:49:00 to 11:54:20): process alive and responding, working set 2,465 -> 2,468 MB, no new log line, no
+  fault, no watcher stop.
+- Per plugin and part, 1.4.0 against the control (1.3.1: every plugin loaded, 367 of 367 engine addresses from the build cache,
+  no part off, no FAILED line). On 1.4.0 all four PD2R plugins log "image 0x69a774a9 (expects 0x6ab3782c, MISMATCH: engine parts
+  off ...)" and "engine addresses: 361/367 ... (0 from the build cache)": not found `PoisonApply`, `PoisonApplyHook`, `SpawnCheatKey`,
+  `PathSetTargetXY`; no signature `DamageTypeStepSlot`, `RecordOffsets`.
+
+| Plugin | 1.4.0 state (reason line) |
+|---|---|
+| core-events | **ON:** nativestats, nativearea, nativeunique, anyamaps (1/1 installed), ormusring (1/1 installed). **OFF, 30 parts**, "game image differs from the one this plugin was built for": nativemaps, nativeopen, cube, open, mapevents, pool, placements, arena, keys, maxlevel, trist, lucion, altar, primes, temple, events, lucionai, rathmaai, rathmalife, dcloneai, uberkey, dclonefort, guardianai, treasurefallen, invaders, invaderart, gheedstore, megademonai; wanderer ("RecordOffsets has no signature") |
+| core-rules | ON: merc gear ("found MercEquipServer at 0x472c2d", "MercEquipClient at 0x159f0d", installed). OFF, 13 parts, same reason: skills, arena, items, mercs, cube, stacks, prices, almanac, shrines, loot, sockets, summons; mercai (RecordOffsets). **bosses 0/1 installed: "boss aura pick FAILED (umod 30 table entry is not a loader thunk)"**. Relay reserve 16 blocks, later "released for Cast Triggers" |
+| core-ui | ON: split, padbinds, hotkeys, tabtips, affinity, tabs ("add_shared_tabs = 19 from the mod's d2rloader.toml"), monsters remaining ("zone info builder at 0x14751e0"). OFF: pictures, quantity, palette, corrupt, menunames, automap (image); descdam (RecordOffsets). **lock FAILED** ("skipped PlrMsgDispatch: 0 matches ... the server message dispatch: signature or bytes differ") |
+| aa-settings-host | "host off: game image differs ..." (its only part) |
+| Item Roll Ranges | not loaded: "unsupported D2RCore PE fingerprint; requires the qualified 1.3.1-beta build" |
+| Mercenary Drop On Hire | not loaded: "Required mercenary hooks could not be committed." |
+| Pyre Stash Search | not loaded: "signature or D2RCore verification failed." |
+| Left Click Auras | loaded, "safety-check patch failed at RVA 0x12BB40 / 0x437460 / 0x433D20"; left slot auras, single emanation, live level, controller aura activation, level up in place, takeover in place all off; "move only clicks on" |
+| Controller QOL Updates | loaded; "safety-check patch failed at RVA 0x4ACE80", "bytes patch failed at RVA 0x4BA0EF", Guided Arrow packet hook refused, pickup call-site guard mismatch, IdentifyNative "core-hash-mismatch", client transfer, custom-page shortcut and stash feedback off |
+| Cast Triggers | loaded and inert: "the unit-stat or weapon-mastery helper has no admitted canonical/Core contract; plugin refused" |
+| Buff HUD | loaded; one warning "Blood Golem aura opt-out needs a 3.3 game build (this is 3.4.0)"; resolver ready; reports "D2R build 93847; PluginSDK 0.3.0/ABI 4" |
+| Ethereal Item Rules, Progressive Affixes | loaded, active, no problem line |
+| Pyre Loot Filter | loaded, 82 rules, "native /filter registration result=0", ready |
+| DPS Counter, Potion Counter (the two d2r-tools plugins in the set) | loaded on image `0x69a774a9`, "counter on" at the same RVAs as on 1.3.1 (0x44a9b0; 0x846170, 0x856220) |
+| Bind And Summon | loaded, empty log (as on 1.3.1) |
+
+- No refused memory patch at loader level ("no memory patches"); no D2RCore watcher stop in any plugin session.
+- Tables: "Compiled 188 tables from TXT: 22 game, 166 mod" (control 189 / 167). No "Custom table ready: d2rloader/core-ui/automap"
+  line on 1.4.0 (core-ui automap part is off). String tables loaded, no pool or schema warning.
+- Evidence: scratch `R\runs\target-4-plugins\menu\` (logs at the menu) and `...\mod\`, `...\loader\` (after the fault below).
+
+### R2-2 join a Hell town game: prediction B1-01 **confirmed**
+
+| Run | Steps | Result |
+|---|---|---|
+| R2-JOIN-A | 1.4.0, all plugins, Enter, `H` | **Fault 2 s after the join key.** Every PD2R plugin's crash guard logs "FAULT 0.3.1: 0xc0000005 at 0x34b440 (image +0xfffffffec034b440 ...) tried to execute non-code memory at 0x34b440 (a bad function address)"; core-events adds "plugin +0xd523 ... this plugin is on the stack: likely involved | image stamp 0x69a774a9". Loader crash report "unhandled exception ... EXCEPTION_ACCESS_VIOLATION, RIP 0x34B440" plus a monitor report and a 291 MB dump. The window stayed on the loading screen for about a minute, then the process ended by itself. The save files were not written. |
+| R2-JOIN-B | same with `core-maps-off.txt` = `nativestats nativearea ormusring` in the mod's `d2rloader\config` | **Stable.** Log: "leaves out: nativestats nativearea ormusring" (the log calls the file `core-events-off.txt`; the file it reads is `core-maps-off.txt`). 70 s in town, inventory, automap and the pause menu open by keys, Options panel opens, Save and Exit, reload of the same character, Save and Exit again: no fault line, no crash report during play. |
+| control | 1.3.1, all plugins (R-SMOKE-C) | no fault |
+
+- 0x34b440 is the right RVA with image base 0: the bytes at RVA 0x34b440 are identical in both images, so the address is fine and
+  only the base is missing, as B1-01 says.
+- **R2-EXIT-1 (new):** closing the 1.4.0 game with the plugins loaded ends with exit code `0xC0000409` two seconds after "D2R main
+  loop ended." and leaves a monitor report "unexpected process exit ... exited without a matching completed shutdown marker". The
+  no-plugin 1.4.0 session closed cleanly, and 1.3.1 closes cleanly with the plugins. Not bisected to a plugin. Saves were complete
+  (written before the close).
+- A monitor session file (about 600 bytes) is present in `d2rloader\crashes` while a 1.4.0 game runs (lane E request 3).
+- Evidence: scratch `R\runs\target-4-plugins\crashes\`, `R\runs\target-5-offlist\`. The dump stays in Slot5's `d2rloader\crashes`.
+
+### R2-3 memory differential with plugins on 1.4.0
+
+- 1.4.0 without against with the plugins (`R\ranges-140-noplug-vs-plugins.tsv`, menu): **70 ranges, 352 bytes; 63 detours** (46
+  jumps, 17 calls) plus 7 byte patches. On 1.3.1 the same set made 226 detours: 61 sites are hooked under both loaders, **165 are
+  only hooked on 1.3.1** (`R\plugin-sites-only131.tsv`), 2 only on 1.4.0. Per site: `R\plugin-sites-140.tsv`.
+- **None of the 63 detours installed on 1.4.0 lies in or next to bytes that 1.4.0 changed.** The guards kept the plugins off the 12
+  sites listed in phase R1 (two of them are the Controller QOL refusals at 0x4ACE80 and 0x4BA0EF, one is the missing dispatch at
+  0x4F2FA0).
+- Image identity (reviewer 1 X1): the 1.4.0 image has a real PE header (stamp `0x69a774a9`, SizeOfImage 0x3E30000) with a debug
+  directory at RVA 0x20DC850: CodeView record at 0x20E79BC, RSDS GUID `677feeec8f666948837a24aad1cfe4b7`, age 1. The 1.3.1 image has
+  the launcher's header (stamp `0x6ab3782c`, no debug directory), but **the same RSDS record sits at the same RVA**: both loaders
+  carry the same original game build; only the header and the loader's changes differ.
+- Probe bytes: RVA 0x342A50 and 0x34B440 are identical in both images; RVA 0x4F2FA0 holds function code on 1.3.1 and only `CC`
+  padding on 1.4.0 (the server message dispatch is gone from that place).
+- Signature addresses against the 1.3.1 cache: the plugin logs print only a few "found X at" lines on 1.4.0 and all of them equal
+  the 1.3.1 values (0x472c2d, 0x159f0d, 0x546cc0, 0x5e9ba0, 0x44a9b0, 0x846170, 0x856220). The full 361-address list is not exposed
+  by a log or a cache file ("0 from the build cache"), so the complete comparison was not possible without a diagnostic build.
+
+### R2-4 config and stash across the first plugin session on 1.4.0 (B3-01, reviewer 2 X1)
+
+- Mod-local `d2rloader.toml`: 1.3.1 layout 2,912 bytes (Slot4). In Slot5 the first 1.4.0 start (phase R1, before any plugin ran)
+  rewrote it to 4,450 bytes. **`add_shared_tabs = 19` and `set_materials_limit = 255` stayed as live values** (not commented out), no
+  new `.bak` was written, and the file did not change again in the plugin sessions. core-ui logs "stash tabs: add_shared_tabs = 19
+  from the mod's d2rloader.toml"; there is **no "add_shared_tabs was" repair line**. So B3-01's stripping did not happen here.
+  Copies: `R\runs\t4-pre\`.
+- Shared stash file: 26 pages before, **26 pages after** the first 1.4.0 save (with and without plugins) and after the second;
+  8 pages hold items before and after. The per-page version word changed `05 00 52 44` -> `06 00 52 44`, size 4,297 -> 4,299.
+- Visible tab count in the stash panel: not checked (opening the stash needs a click).
+
+- Second and third 1.4.0 starts with plugins: the mod toml stayed byte-identical (4,450 bytes, time of the first 1.4.0 start).
+
+### R2-5 save round trip 1.4.0 -> 1.3.1 on copies (D-01, R-D1): **confirmed, one-way**
+
+Files saved by Slot5 under 1.4.0 with the plugins (off-list active): character `.d2s` (version word `06 00 52 44`), its `.d2rl`,
+shared stash `.d2i` (page version 6). Copied over the same names in Slot4's test save folder, Slot4 started on 1.3.1 (all plugins).
+
+| Run | Slot4 save folder | Result on 1.3.1 |
+|---|---|---|
+| R2-RT-A | v6 character + v6 stash | **The v6 character is missing from the character list** (the list starts with the next character; the control list starts with it). No log line about it. A red warning mark sits next to Play that the control menu does not show (hover text not read). **No character can enter a game:** picking a difficulty with a v5 character shows the game error screen "Unable to enter game, bad header" and returns to the menu. Loader log, each try: `[ERROR] Shared stash rejected: a page is damaged or its save format is unsupported or disabled for this mod.` then `[WARN] Game error screen: reason=13 (BadHeader) string_id=5375.` |
+| R2-RT-B | v6 stash replaced by the v5 original while 1.3.1 sits at the menu | still rejected: the stash result is kept from the start, a restart is needed |
+| R2-RT-C | v6 character + v5 stash, fresh start | a v5 character enters Hell, saves and exits normally; the v6 character stays unlisted |
+
+- 1.3.1 changed none of the v6 files (same hashes after the runs); it does not delete or rewrite them.
+- So one 1.4.0 session makes the played character invisible to 1.3.1, and the shared stash it saved blocks **every** character
+  of that save folder on 1.3.1 until the stash file is put back from a backup.
+- Loader save backups exist under `Saved Games\...\D2RLoader Backups\<savepath>\Characters\<name>\<UTC time>\` (`.d2s`, `.d2rl`) and
+  `...\Shared Stashes\ModernSharedStashSoftCoreV2\<UTC time>\` (`.d2i`). Slot5 today: one set per Save and Exit under 1.4.0
+  (18:05:40Z no-plugin session, 18:33:19Z and 18:35:51Z plugin sessions). The 18:05:40Z set is the only 1.4.0-made copy that
+  can still be the pre-conversion v5 state; not opened to check which state a backup holds.
+- Evidence: scratch `R\runs\x-131-loads-140-save\` (two loader logs), `R\saves-140-plugins-2\` (the copied files).
+  Slot4 test saves restored from the backup afterwards (hashes equal the pristine set).
+
+- Which state a loader backup holds: **the file as it was before that save replaced it.** The 18:05:40Z and 18:33:19Z sets are
+  the v5 originals (same hashes as the pristine files), the 18:35:51Z set is the v6 state of the save before. So the first save
+  under 1.4.0 leaves a v5 copy of the character and of the stash in the backup folder: that is the way back to 1.3.1.
+
+### R2-6 ABI probes (scratch diagnostic plugins, game-wide, removed after each run)
+
+Probe: one source, no hooks or patches; at load it calls the SDK's `QueryService` (raw id, version 1) and logs the result and
+the service's `serviceSize`. Built twice with MSVC: against the pinned SDK (manifest resource `04 00 00 00`) and against upstream
+HEAD (`05 00 00 00`). Also lane E's ABI 5 build of the plugin template (`mod-core.dll`). Source and DLLs: scratch `R\abiprobe\`.
+
+| Loader | ABI 4 probe | ABI 5 probe | ABI 5 template build |
+|---|---|---|---|
+| 1.3.1 (Slot4) | loads | **refused:** "Plugin needs a newer D2RLoader version" / "Plugin ABI 5; this D2RLoader supports up to ABI 4" | refused, same two lines |
+| 1.4.0 (Slot5) | loads | **loads** | refused as a game-wide plugin: "Plugin is mod-only" (its own flag, not the ABI) |
+
+Service query results (0 = success, 2 = unknown service), `serviceSize` as reported by the loader:
+
+| Service (id) | 1.3.1, ABI 4 probe | 1.4.0, ABI 4 probe | 1.4.0, ABI 5 probe | struct size in pinned / HEAD SDK |
+|---|---|---|---|---|
+| Lifecycle (1) | 0, size 56 | 0, **size 72** | 0, size 72 | 56 / 72 |
+| Network (6) | 0, size 64 | 0, **size 128** | 0, size 128 | 64 / 128 |
+| Widget (12) | 0, size 64 | 0, **size 216** | 0, size 216 | 208 / 216 |
+| ChatCommand (22) | 2 | **0, size 32** | 0, size 32 | none / 32 |
+| Combat (23) | 2 | **0, size 72** | 0, size 72 | none / 72 |
+| Stat (24) | 2 | **0, size 48** | 0, size 48 | none / 48 |
+| unassigned id 99 (self-check) | 2 | 2 | 2 | |
+
+- **Answer:** one ABI 4 binary can load on both loaders and still use the new services on 1.4.0. The loader hands services 22,
+  23 and 24 and the grown Lifecycle, Network and Widget tables to an ABI 4 plugin; the plugin must check the query result and
+  `serviceSize` before each new field (on 1.3.1 the three new ids answer "unknown service"). It needs the newer headers to know
+  the structs, with the manifest kept at ABI 4.
+- The ids in upstream `services.h` are ChatCommand = 22, Combat = 23, Stat = 24 (the request listed them in another order).
+- Side fact: 1.3.1 reports a Widget table of 64 bytes while the pinned SDK's struct is 208 bytes, so the size check is already
+  needed today for Widget fields past byte 64.
+- The ABI 5 template build as a **mod** plugin on 1.4.0 (one start, removed again; lane E request 6): loads ("mod-core 0.1.0
+  [mod]", 15 loaded), same image mismatch line and 361/367 addresses, envguard ok, soundguard, typeids and skills off, "hook on:
+  whirlwind hit delay 0x56ac00 counted".
+- Evidence: scratch `R\runs\abi-131\`, `R\runs\abi-140\`.
+
+### R2-7 town observations by keys, 1.4.0 (off-list active) against 1.3.1, same character, same town
+
+| Panel (key) | 1.3.1 | 1.4.0 |
+|---|---|---|
+| Character sheet (C) | opens | opens, every shown value equal (damage, rating, life, mana, resistances, stat points) |
+| Skill tree (T) | opens | same tabs, icons and levels |
+| Quest log (Q) | opens | opens (not compared in detail) |
+| Inventory (I) | potion stacks show their **quantity numbers**; padlock icon at the gold row open | **no quantity numbers** (core-ui part `quantity` is off); padlock icon closed; items and layout otherwise equal |
+| Automap (Tab) | map, NPC and stash markers, area and mod info lines top right | same picture and lines (core-ui part `automap` is off: no visible difference in town) |
+| Pause menu (Esc) | six rows | same six rows |
+| Options | opens on the Video tab | opens on the Video tab; the Gameplay tab with the mod's rows needs a click: not compared. settings-host logs "host off" |
+| In the world | a yellow ground effect around the character | **no such effect** (probably the left-click aura companion, whose aura features are off on 1.4.0; not proven) |
+
+Not checked on 1.4.0 because they need a click, a hover or a console line (R-BLOCK-2): stash panel and its tab count, cube,
+custom pages, item tooltips and roll ranges, stash search, merc hire, vendor windows, the settings rows, cheat-spawned items,
+every `status` console command of the four PD2R plugins, leaving town. A tooling click on Slot5 is refused: "the plugin harness
+of slot 5 is not reachable".
+
+### R2-8 TCP/IP host and join across loaders: **blocked**
+
+Not run. Hosting or joining needs the Multiplayer button and the address dialog (clicks and typed text); on 1.4.0 the tooling has
+no clicks without the harness plugin, and this lane sends no other input. Open for a human or for a harness that works on 1.4.0.
+
+### Requests of other lanes still open after R2
+
+Blocked by R-BLOCK-2 (console, clicks, cheats on 1.4.0): b1 R-2..R-6 beyond the fault itself, b2 R1-R9 (rule behaviour in
+fights), b3 visible stash tabs, c RR-01..08 and c2 RR-C2-01..09 beyond the load lines above, d R-D2/R-D3 (multiplayer), e 1, 2,
+4, 5, 7. Not attempted for time: bisect of R2-EXIT-1 to a plugin; full 361-address comparison (needs a diagnostic build).
+
+### R2-1 start with the 17 mod plugins (first notes)
+
+- Log: "The active mod is in trusted_mods. Its plugins and patches load without a check." No dialog.
+- "14 plugins loaded; 3 plugins failed; no memory patches." Failed ("The plugin reported that it could not load"): Item Roll Ranges,
+  Mercenary Drop On Hire, Pyre Stash Search. Loaded: the four PD2R plugins and ten companions.
+- **"Startup complete in 7.32 s."** The main menu is up with all test characters. The graphics hang of the target install
+  (CI-BIN-13) did **not** reproduce in the slot with the same plugin set and loader.
+
 ## Blockers and next steps
 
-- **R-BLOCK-1 (open, needs the owner):** the target slot cannot start with the PD2R plugins without one trust decision. This lane may
-  not send input to the dialog (slot policy), and its attempt to set `trusted_mods = ["PD2Resurrected"]` in Slot5's loader config was
-  refused by the agent permission system, so it was not made and is not being worked around. Either the owner clicks "Always allow
-  this mod" once in Slot5, or approves that config line for test slots. Until then: no 1.4.0 run with plugins, no feature sweep on
-  1.4.0, no plugin-loaded memory diff.
-- **R-BLOCK-2 (open, toolkit):** R-HARNESS-1 and R-HARNESS-2. Even with trust given, a 1.4.0 slot has no clicks, no console and no
-  cheats until the harness plugin stops patching D2RCore's import table, and `start` needs the new "Startup complete" line.
+- **R-BLOCK-1 (lifted in phase R2):** in phase R1 the target slot could not start with the PD2R plugins without one trust decision;
+  this lane may not send input to the dialog and its own attempt to write the trust line was refused by the agent permission
+  system (not retried). For phase R2 the orchestrator wrote `trusted_mods = ["PD2Resurrected"]` into Slot5's loader config and
+  stated the owner's approval; this lane only checked that the line is there. Every player install on 1.4.0 still meets the
+  prompt once (R-SMOKE-T1).
+- **R-BLOCK-2 (open, toolkit):** R-HARNESS-1 and R-HARNESS-2. A 1.4.0 slot has no clicks, no console and no cheats until the
+  harness plugin stops patching D2RCore's import table, and `start` needs the new "Startup complete" line. What this prevented in
+  phase R2 is listed under R2-7, R2-8 and "Requests of other lanes still open".
 
-Next steps, in order: (1) lift R-BLOCK-1, then rerun the smoke on Slot5 with the plugins (keys only) and capture each plugin's log
-against scratch `R\runs\control-smoke\`; watch for the graphics hang of CI-BIN-13 and, if it comes, add the plugins one at a time.
-(2) Dump the 1.4.0 image with the plugins loaded and run `memdiff.py` against `140-noplug-menu`. (3) Feature sweep on both loaders
-once the harness works on 1.4.0. (4) Lane D's runtime requests R-D1 to R-D5. (5) d2r-tools released plugin set in Slot10/11.
+Next steps, in order: (1) make the harness work on 1.4.0 (R-BLOCK-2), then the feature sweep and the lanes' open requests.
+(2) Bisect R2-EXIT-1 (exit code `0xC0000409` on close with plugins). (3) TCP/IP across loaders (R2-8). (4) d2r-tools released
+plugin set in Slot10/11 with working test data.
 
 Scratch tools of this lane (read-only on the game): `memdump.py` (image dump by process id), `memdiff.py` (range list of two dumps),
 `rangestat.py` (summary, address list against a range list), `capture.py`, `backup_slot.ps1`, `restore_slot.ps1`.
