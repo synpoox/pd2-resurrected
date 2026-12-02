@@ -1,0 +1,1 @@
+- Developer: the toolkit pin moves to the plugin SDK at ABI 5 with the per-plugin image guard (#2679).

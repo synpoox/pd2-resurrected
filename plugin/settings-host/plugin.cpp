@@ -715,7 +715,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	crash_guard::Install(PluginVersion, context->exeBase);
 	char image[200];
 	build_guard::Describe(image, sizeof(image), build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)),
-	                      D2RL::GetBuildVersion(context));
+	                      D2RL::GetBuildVersion(context), image_gate::Policy);
 	plog::Info("%s loaded (mod %s, %s)", PluginVersion, context->activeMod != nullptr ? context->activeMod : "?", image);
 	off_switch::Read(context->pluginConfigPath);
 	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, image_gate::Bind(context->exeBase));

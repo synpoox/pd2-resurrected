@@ -95,26 +95,17 @@ int main() {
 	image.dos.e_magic = IMAGE_DOS_SIGNATURE;
 	image.dos.e_lfanew = offsetof(WrongImage, nt);
 	image.nt.Signature = IMAGE_NT_SIGNATURE;
-	image.nt.FileHeader.TimeDateStamp = build_guard::ExpectedImage + 1;
+	image.nt.FileHeader.TimeDateStamp = image_gate::GameStamp + 1;
 	image.nt.FileHeader.SizeOfOptionalHeader = sizeof(IMAGE_OPTIONAL_HEADER64);
 	image.nt.OptionalHeader.SizeOfImage = sizeof(WrongImage);
 	RefusedImage(context, reinterpret_cast<uint64_t>(&image), "wrong image stamp");
 
-	std::printf("expected image with the word image in the off list (the control fixture)\n");
-	image.nt.FileHeader.TimeDateStamp = build_guard::ExpectedImage;
+	// Under a policy d2r::Bind never reports the fixed RVAs usable, and the test process has no accepted D2RCore, so the
+	// expected game stamp alone is refused too (core identity unaccepted).
+	image.nt.FileHeader.TimeDateStamp = image_gate::GameStamp;
 	const uint64_t base = reinterpret_cast<uint64_t>(&image);
-	Check(d2r::Bind(base) && d2r::imageBase == base, "d2r::Bind accepts the expected stamp");
-	Check(!image_gate::Bind(base) && d2r::imageBase == 0, "the word refuses it and leaves image base 0");
-	RefusedImage(context, base, "parts on the refused expected image");
-
-	std::printf("expected image\n");
-	g_installs = 0;
-	size_t count = 0;
-	parts::Part* list = Parts(&count);
-	image_gate::InstallAll(list, count, &context, "core-maps", true);
-	Check(g_installs == 2 && std::strcmp(list[0].report, "on") == 0 && std::strcmp(list[1].report, "on") == 0,
-	      "the parts install on the expected image");
-	Check(std::strcmp(list[2].report, "off: left out by core-maps-off.txt") == 0, "the off list is named core-maps-off.txt");
+	Check(!image_gate::Bind(base) && d2r::ImageGuardFailure() != nullptr, "expected game stamp without an accepted D2RCore is refused");
+	RefusedImage(context, base, "expected game stamp, unaccepted D2RCore");
 
 	std::printf("%d failure(s)\n", g_failures);
 	return g_failures == 0 ? 0 : 1;
