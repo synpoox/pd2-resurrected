@@ -16,8 +16,8 @@ namespace {
 // starts the dodge or avoid skill's mode through its start-mode function (0x42d020, (game, unit, unit skill, mode, ...));
 // with a NU skill that mode never ends and the Amazon stands frozen. A native hook is needed: no PluginSDK service
 // reaches this start. The hit handler is the normal caller with these passive skills (the player use-skill path 0x4f8de0
-// can pass one too; refusing a NU start there is harmless). For a Dodge or Avoid skill whose anim is NU, the start answers 1 ("not started"): the handler then goes on as when it starts no mode
-// (too soon after a get-hit), so the hit's dodge/avoid result stands (the hit is negated) and the unit stays free.
+// can pass one too; refusing a NU start there is harmless). For a Dodge or Avoid skill whose anim is NU, the start
+// answers 1 ("not started"): the handler then goes on as when it starts no mode (too soon after a get-hit), so the hit's dodge/avoid result stands (the hit is negated) and the unit stays free.
 // Evade starts no mode in D2R, so it needs nothing here. Found by signature: the prologue and the null-game assert,
 // its call masked.
 constexpr int32_t SkillDodge = 13, SkillAvoid = 18;
