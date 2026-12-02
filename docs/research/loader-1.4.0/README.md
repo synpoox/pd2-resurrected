@@ -24,7 +24,7 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 | A2 | Loader binary diff (D2RCore, D2RLoader, loader folder) | [lanes/a2-binary.md](lanes/a2-binary.md) | running |
 | B1 | PD2R plugins: core-events, core-ui, settings-host, placements, common, companions manifest | [lanes/b1-plugins.md](lanes/b1-plugins.md) | done static + compile (B1-01..; builds and 34/34 tests pass at pin and HEAD; runtime requests pending) |
 | B2 | PD2R core-rules (all rules, hooks, patches) | [lanes/b2-core-rules.md](lanes/b2-core-rules.md) | done static (B2-01..B2-09, 5 CSV inventories; not yet mapped to A2/B1 IDs; runtime requests R1-R4 pending) |
-| B3 | PD2R data, softcode, strings, assets, config, install layout | [lanes/b3-data.md](lanes/b3-data.md) | running |
+| B3 | PD2R data, softcode, strings, assets, config, install layout | [lanes/b3-data.md](lanes/b3-data.md) | done static + offline (B3-01..B3-07; not mapped to A2 IDs; runtime requests pending) |
 | C | d2r-tools plugins and companion tools | d2r-tools `docs/reverse-engineering/loader-1.4.0/` + [lanes/c-companions.md](lanes/c-companions.md) | done static + compile (C-01..; all 11 build at pin and HEAD; runtime requests RR-01..RR-08 pending) |
 | D | Saves, custom pages, stash, TCP/IP, compatibility checks | [lanes/d-saves-mp.md](lanes/d-saves-mp.md) | done static (D-01..D-12; runtime requests R-D1..R-D5 pending in lane R) |
 | E | Toolkit, test harness, plugin template, packaging, launcher, CI | toolkit `knowledge/` + [lanes/e-tooling.md](lanes/e-tooling.md) | running |
