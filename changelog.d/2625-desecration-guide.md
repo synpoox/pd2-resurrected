@@ -1,0 +1,1 @@
+- The Desecration guide now points to the Sacrifice Altar's panel, not the Horadric Cube (#2625).

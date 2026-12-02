@@ -38,9 +38,12 @@ Out:
   immolation arrow) stay in `core-rules` and are built in the work item of the fight that uses them.
 - **Talisman of Transgression and Worldstone Shard:** PD2's corrupted zones are cut, so both drop from monsters in an
   active Terror Zone, at PD2's `lucc` and `Corrupted Zone` odds. That is an approximated row.
-- **Desecration:** made in the cube in the Temple of the Triune, one attempt per Lucion kill. D2R has no Desecration
-  panel. The roll stays Exact: 50% at tier 0 and 60% at tiers 1 and 2, PD2's eight-mod pool, and on failure a rare
-  that keeps two random corruption mods. Using the cube instead of the panel is an approximated row.
+- **Desecration:** click the Sacrifice Altar in the Temple of the Triune after killing Lucion. It opens a panel with
+  one amulet slot (a corrupted amulet, not desecrated or mirrored), confirm and cancel, as PD2's altar does
+  (`altar_panel.cpp`, [#1192](https://github.com/synpoox/pd2-resurrected/issues/1192)); one attempt per Lucion kill.
+  The roll stays Exact: 50% at tier 0 and 60% at tiers 1 and 2, PD2's eight-mod pool, and on failure a new rare
+  item level 99 amulet with one Corruption and one Desecration mod. The panel uses the Horadric Cube's art and works
+  for the host only in TCP/IP games (approximated). A transmute in the cube does nothing special.
 - **Ingredients from other features** are built with those features: Pure Demonic Essence from map bosses (map stat
   211, [MS4](https://github.com/synpoox/pd2-resurrected/issues/219)) and the Splinter of the Void from the Shadow of Mendeln event ([MS8](https://github.com/synpoox/pd2-resurrected/issues/222)). They do not block a fight: a fight's
   game check spawns its ingredients from the console.
@@ -55,7 +58,7 @@ Out:
 | [UB4](https://github.com/synpoox/pd2-resurrected/issues/229) | Diablo Clone: the phases, UberDiabSummon/Run, the adds and trapped souls, Annihilus, the 1-in-200 uniques | core-events, core-rules (skills) | [UB2](https://github.com/synpoox/pd2-resurrected/issues/227) |
 | [UB5](https://github.com/synpoox/pd2-resurrected/issues/230) | Rathma and Mendeln: the six stages, shared life, RathmaSummon, the bone spear, the death nova, the cold missiles (srvdo 139, data), the Tainted Worldstone Shard and the other rolls | core-events, core-rules (skills) | [UB2](https://github.com/synpoox/pd2-resurrected/issues/227) |
 | [UB6](https://github.com/synpoox/pd2-resurrected/issues/231) | Lucion: the kit, Royal Fire (srvdo 143, cltdo 83; Radament's too), the portal phases, the death novas, the Temple and its chests, the Demonic Cube roll, the Talisman's Terror Zone source | core-events, core-rules (skills) | [UB2](https://github.com/synpoox/pd2-resurrected/issues/227) |
-| [UB7](https://github.com/synpoox/pd2-resurrected/issues/232) | Desecration in the cube (above), stats 206/207 | core-events | [UB6](https://github.com/synpoox/pd2-resurrected/issues/231) |
+| [UB7](https://github.com/synpoox/pd2-resurrected/issues/232) | Desecration at the Sacrifice Altar's panel (above), stats 206/207 | core-events | [UB6](https://github.com/synpoox/pd2-resurrected/issues/231) |
 
 ## Game check
 

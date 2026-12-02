@@ -33,9 +33,9 @@ By module: D2Game 615 records, D2Client 410, D2Common 86, D2Lang 3, D2Win 1. A f
 - The 1.13c object class limit (`0x23d`): a deviation, under the row for PD2's blank `<reserved>` objects rows 573-583.
 
 The installer writes (section [Installer table writes](#installer-table-writes)) number 257:
-- 129 are ported, named by our code or, for 23 skill entries, by function number ([#1849](https://github.com/synpoox/pd2-resurrected/issues/1849) triage);
+- 130 are ported, named by our code or, for 23 skill entries, by function number ([#1849](https://github.com/synpoox/pd2-resurrected/issues/1849) triage);
 - 37 are named only by a doc, whose verdict stands;
-- 1 is still a real gap ([#1872](https://github.com/synpoox/pd2-resurrected/issues/1872)) and 1 is a deviation (srvdo 44, [#1869](https://github.com/synpoox/pd2-resurrected/issues/1869)); [#1869](https://github.com/synpoox/pd2-resurrected/issues/1869) (think), [#1870](https://github.com/synpoox/pd2-resurrected/issues/1870), [#1871](https://github.com/synpoox/pd2-resurrected/issues/1871) and [#1873](https://github.com/synpoox/pd2-resurrected/issues/1873) are ported and counted above;
+- 1 is a deviation (srvdo 44, [#1869](https://github.com/synpoox/pd2-resurrected/issues/1869)); [#1869](https://github.com/synpoox/pd2-resurrected/issues/1869) (think), [#1870](https://github.com/synpoox/pd2-resurrected/issues/1870), [#1871](https://github.com/synpoox/pd2-resurrected/issues/1871), [#1872](https://github.com/synpoox/pd2-resurrected/issues/1872) and [#1873](https://github.com/synpoox/pd2-resurrected/issues/1873) are ported and counted above;
 - 89 were decoded by [#1849](https://github.com/synpoox/pd2-resurrected/issues/1849): 8 missing ([#2001](https://github.com/synpoox/pd2-resurrected/issues/2001)-[#2006](https://github.com/synpoox/pd2-resurrected/issues/2006)), 12 deviations, 46 not needed, 3 ported and 20 still unclear.
 
 ## Missing features and their issues
@@ -1127,7 +1127,7 @@ PD2's start-up routine `0x10344580` runs installers that write PD2 functions int
 | `0x10361150` | AI table (D2Game `+0x10e788`, 16-byte rows by monai row) | row 74 OblivionKnight think | `0x1035b0a0` | documented | [uber-bosses-dll](uber-bosses-dll.md) |
 | `0x10361150` | AI table (D2Game `+0x10e788`, 16-byte rows by monai row) | row 87 Trap-Melee think | `0x1035b3f0` | ported | `plugin/core-events/dclone_ai.cpp` |
 | `0x10361150` | AI table (D2Game `+0x10e788`, 16-byte rows by monai row) | row 89 Megademon think | `0x10357710` | ported | `plugin/core-events/maps/megademon_ai.cpp` ([#1871](https://github.com/synpoox/pd2-resurrected/issues/1871)) |
-| `0x10361150` | AI table (D2Game `+0x10e788`, 16-byte rows by monai row) | row 93 ArcaneTower think | `0x1035cb30` | missing | [#1872](https://github.com/synpoox/pd2-resurrected/issues/1872) |
+| `0x10361150` | AI table (D2Game `+0x10e788`, 16-byte rows by monai row) | row 93 ArcaneTower think | `0x1035cb30` | ported | `plugin/core-events/rathma_ai.cpp` ([#1872](https://github.com/synpoox/pd2-resurrected/issues/1872)): spireFire's think on poison Rathma's life; approximated: PD2's Rathma-area check (game `+0x1df4`) is left out, so a spire with no poison Rathma in its level idles |
 | `0x10361150` | AI table (D2Game `+0x10e788`, 16-byte rows by monai row) | row 99 TrappedSoul think | `0x1035bc60` | ported | `plugin/core-events/dclone_ai.cpp`, `plugin/core-events/nihlathak_ai.cpp`, `plugin/core-events/nihlathak_ai.h` |
 | `0x10361150` | AI table (D2Game `+0x10e788`, 16-byte rows by monai row) | row 102 BladeCreeper think | `0x1035fd10` | ported | `plugin/core-rules/skill_functions.cpp` ([#1869](https://github.com/synpoox/pd2-resurrected/issues/1869)): the area hit every 12 frames, the skill's ToHit on item_tohit_percent and a monster owner's tohit; the missile is made once, not every 6 frames as the issue read it |
 | `0x10361150` | AI table (D2Game `+0x10e788`, 16-byte rows by monai row) | row 105 ShadowWarrior init | `0x10360a10` | documented | [summon-ai](summon-ai.md) |
