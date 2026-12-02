@@ -364,6 +364,11 @@ add_executable(affinity_log_check EXCLUDE_FROM_ALL tests/affinity_log_check.cpp)
 target_include_directories(affinity_log_check PRIVATE core-ui)
 target_link_libraries(affinity_log_check PRIVATE core_common)
 core_options(affinity_log_check)
+# Cube leftovers in a hosted game (#2129): plugin/common/cube_leftover.h has no engine types.
+add_executable(cube_leftover_check EXCLUDE_FROM_ALL tests/cube_leftover_check.cpp)
+target_include_directories(cube_leftover_check PRIVATE common)
+target_compile_features(cube_leftover_check PRIVATE cxx_std_20)
+core_options(cube_leftover_check)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()

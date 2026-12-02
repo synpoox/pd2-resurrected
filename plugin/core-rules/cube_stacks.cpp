@@ -10,16 +10,19 @@
 // - the search's numinputs filter is patched out; the hook does it on input 0 as "no more items than numinputs" (a
 //   stack holds several), and on the last input checks that every cube item was used, as PD2 does;
 // - D2R's executor takes every cube item whole, so before it runs, the units a row leaves are queued to come back to
-//   the cube through the SDK (createItem) once the stack is gone.
+//   the cube through the SDK (createItem) once the stack is gone. The host makes them for the presser (#2129): its own
+//   player, or a remote one whose core-rules named its unit id to the host; with no handle the transmute is refused.
 // Native: the SDK has no cube-recipe service, and the matcher and search run inside D2R's cube packet handler.
 #include "cube_stacks.h"
 
+#include "cube_leftover.h"
 #include "log.h"
 #include "map_stack.h"
 #include "property_ids.h"
 
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
+#include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/mutations.h>
 #include <D2RLPlugin/threads.h>
 
@@ -48,6 +51,7 @@ using MatchFn = uint64_t (*)(Game* game, void* inventory, const uint8_t* row, in
 MatchFn g_matchOriginal = nullptr;
 std::atomic<uint32_t> g_stackMatches {0};
 std::atomic<uint32_t> g_leftovers {0};
+std::atomic<uint32_t> g_noHandle {0};
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
@@ -172,9 +176,48 @@ auto MapProperties(Unit* item, Leftover& left) noexcept -> int32_t {
 	return -1;
 }
 
+namespace cl = pd2::cubeleftover;
+
+// The host's view of remote players: is a unit id named by a peer, and that player's handle (game thread only)
+struct Peers {
+	bool (*named)(uint32_t unitId) noexcept;
+	bool (*handle)(const D2RL::PluginContext* context, uint32_t unitId, D2RL::PlayerHandle* player) noexcept;
+};
+auto NoPeer(uint32_t) noexcept -> bool {
+	return false;
+}
+auto NoHandle(const D2RL::PluginContext*, uint32_t, D2RL::PlayerHandle*) noexcept -> bool {
+	return false;
+}
+constexpr Peers g_peers {NoPeer, NoHandle};
+
+// The batch is written by the executor hook and read by its job, both on the game thread
 Leftover g_pending[Slots];
 int g_pendingCount = 0;
-std::atomic<bool> g_busy {false};  // a batch is queued; game thread sets it, the game-thread callback clears it
+uint32_t g_pendingOwner = 0;
+bool g_pendingLocal = false;
+cl::Gate g_gate;
+// kept from LocalPlayerReady: the SDK names the local player only on the UI thread
+std::atomic<D2RL::PlayerHandle> g_localPlayer {D2RL::InvalidPlayerHandle};
+
+// server and client unit ids match, in a local or a hosted game
+auto LocalPlayerId() noexcept -> uint32_t {
+	using namespace d2r::rva;
+	Unit* local = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
+	return local != nullptr ? At<uint32_t>(local, UnitIdField) : 0xffffffffu;
+}
+
+// UI thread, a new game or a left one: the SDK dropped any queued job, so the gate opens and the old batch is stale
+void OnSession(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	const bool ready = event != nullptr && event->kind == D2RL::Lifecycle::GameplayEventKind::LocalPlayerReady &&
+	                   g_inventory->getLocalPlayer(context, &player) == D2RL::Inventory::Result::Success;
+	g_localPlayer = ready ? player : D2RL::InvalidPlayerHandle;
+	if (g_gate.Busy()) {
+		plog::Warn("stacks: the session changed before the leftovers were made; they are lost");
+	}
+	g_gate.Reset();
+}
 
 struct SourceScan {
 	int32_t now[Slots] = {};  // that leftover's stack quantity if it is still in the cube (0: gone)
@@ -222,9 +265,20 @@ auto Create(D2RL::PlayerHandle player, const Leftover& left, items::ItemContaine
 	return g_items->createItem(g_context, player, &spec, &made);
 }
 
-// Game thread, after the executor: the leftovers back in the cube (the ground when it is full)
-void MakeLeftovers(const D2RL::PluginContext*, void* user) noexcept {
-	const auto player = reinterpret_cast<D2RL::PlayerHandle>(user);
+// Game thread, after the executor: the leftovers back in the presser's cube (the ground when it is full)
+void MakeLeftovers(const D2RL::PluginContext* context, void* user) noexcept {
+	if (!g_gate.Finish(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(user)))) {
+		return;  // an earlier session's batch (OnSession logged it)
+	}
+	D2RL::PlayerHandle player = g_pendingLocal ? g_localPlayer.load() : D2RL::InvalidPlayerHandle;
+	if (!g_pendingLocal && !g_peers.handle(context, g_pendingOwner, &player)) {
+		player = D2RL::InvalidPlayerHandle;  // the player left within one update (socket_rules.cpp has the same window)
+	}
+	if (player == D2RL::InvalidPlayerHandle) {
+		plog::Warn("stacks: player %u has no handle; %d leftovers not made", g_pendingOwner, g_pendingCount);
+		g_pendingCount = 0;
+		return;
+	}
 	SourceScan scan;
 	const D2RL::Inventory::ItemFilter filter {.structSize = D2RL::Inventory::ItemFilterSize,
 	                                          .containerMask = items::ContainerBit(items::ItemContainer::Cube)};
@@ -233,11 +287,7 @@ void MakeLeftovers(const D2RL::PluginContext*, void* user) noexcept {
 		Leftover left = g_pending[i];
 		// A stack the row kept: useitem leaves it whole (the rune upgrades' key); usetype,..,mod makes the kept unit the
 		// output with quantity 1 (a fortified map from a stack, #1400), so what it lost comes back. An unread cube makes nothing
-		if (scan.now[i] != 0 && left.original > static_cast<uint32_t>(scan.now[i])) {
-			left.quantity = left.original - static_cast<uint32_t>(scan.now[i]);
-		} else if (scan.now[i] != 0) {
-			left.quantity = 0;
-		}
+		left.quantity = cl::Back(left.original, left.quantity, scan.now[i]);
 		if (listed != D2RL::Inventory::Result::Success) {
 			plog::Info("stacks: leftover %.4s not made: the cube could not be read (%u)", reinterpret_cast<const char*>(&left.code),
 			           static_cast<uint32_t>(listed));
@@ -253,33 +303,11 @@ void MakeLeftovers(const D2RL::PluginContext*, void* user) noexcept {
 		if (made != items::Result::Success) {
 			plog::Warn("stacks: leftover %.4s x%u not made: result %u", reinterpret_cast<const char*>(&left.code), left.quantity,
 			           static_cast<uint32_t>(made));
+		} else {
+			++g_leftovers;
 		}
-		++g_leftovers;
 	}
 	g_pendingCount = 0;
-	g_busy.store(false, std::memory_order_release);
-}
-
-void DropBatch(const char* why) noexcept {
-	plog::Warn("stacks: %s; %d leftovers not made", why, g_pendingCount);
-	g_pendingCount = 0;
-	g_busy.store(false, std::memory_order_release);
-}
-
-// UI thread: the SDK names the local player only here (as core-rules' reroll, cube_rules.cpp)
-void PickPlayer(const D2RL::PluginContext*, void* user) noexcept {
-	using namespace d2r::rva;
-	const auto pressedBy = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(user));
-	Unit* local = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
-	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	if (local == nullptr || At<uint32_t>(local, UnitIdField) != pressedBy) {
-		DropBatch("pressed by another player");
-	} else if (g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success) {
-		DropBatch("no local player");
-	} else if (g_threads->runOnGameThread(g_context, MakeLeftovers, reinterpret_cast<void*>(player)) !=
-	           D2RL::Threads::Result::Success) {
-		DropBatch("could not queue them");
-	}
 }
 
 template <class Service>
@@ -374,16 +402,28 @@ auto KeepCubeLeftovers(Game* game, Unit* player, const uint8_t* record) noexcept
 	if (count == 0) {
 		return true;
 	}
-	if (g_busy.exchange(true, std::memory_order_acquire)) {
+	// Decided before the executor consumes anything: a leftover nobody can make again refuses the transmute whole
+	const uint32_t id = At<uint32_t>(player, UnitIdField);
+	const cl::Owner owner = cl::OwnerOf(id, LocalPlayerId(), g_peers.named(id));
+	if (!cl::MayConsume(owner) || (owner == cl::Owner::Local && g_localPlayer == D2RL::InvalidPlayerHandle)) {
+		++g_noHandle;
+		plog::Info("stacks: refused, no handle to make player %u's leftovers", id);
+		return false;
+	}
+	uint32_t ticket = 0;
+	if (!g_gate.Begin(ticket)) {
 		plog::Info("stacks: refused, the last press's leftovers are not back yet");
 		return false;
 	}
 	std::memcpy(g_pending, found, sizeof(Leftover) * count);
 	g_pendingCount = count;
-	const uint32_t id = At<uint32_t>(player, UnitIdField);
-	if (g_threads->runOnUiThread(g_context, PickPlayer, reinterpret_cast<void*>(static_cast<uintptr_t>(id))) !=
+	g_pendingOwner = id;
+	g_pendingLocal = owner == cl::Owner::Local;
+	if (g_threads->runOnGameThread(g_context, MakeLeftovers, reinterpret_cast<void*>(static_cast<uintptr_t>(ticket))) !=
 	    D2RL::Threads::Result::Success) {
-		DropBatch("could not queue them; transmute refused");
+		g_pendingCount = 0;
+		g_gate.Abort();
+		plog::Info("stacks: refused, the leftovers could not be queued");
 		return false;
 	}
 	return true;
@@ -399,6 +439,18 @@ auto InstallCubeStacks(const D2RL::PluginContext* context, char* report, size_t 
 	const bool hook = services && context->InstallInlineHook(CubeInputMatch, CubeInputMatchEntry, sizeof(CubeInputMatchEntry),
 	                                                         InputMatch, &g_matchOriginal);
 	const bool patch = hook && PatchNumInputs(context);
+	// without them no local handle is kept, so a transmute that leaves units is refused
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	bool session = Query(context, lifecycle, D2RL::HasLifecycleServiceField, D2RL::LifecycleServiceRequiredSize);
+	for (const auto kind : {D2RL::Lifecycle::GameplayEventKind::LocalPlayerReady, D2RL::Lifecycle::GameplayEventKind::GameLeft}) {
+		const D2RL::Lifecycle::GameplayEventListener listener {
+			.structSize = D2RL::Lifecycle::GameplayEventListenerSize, .kind = kind, .callback = OnSession};
+		D2RL::Lifecycle::ListenerHandle handle = D2RL::Lifecycle::InvalidHandle;
+		session = session && lifecycle->registerGameplayEventListener(context, &listener, &handle) == D2RL::Lifecycle::Result::Success;
+	}
+	if (!session) {
+		plog::Warn("stacks: no session listener; a transmute that leaves units is refused");
+	}
 	g_ready = patch;
 	std::snprintf(report, reportSize, "stacks count as their quantity%s",
 	              g_ready ? "" : (!services ? " FAILED (an SDK service is missing)" : " FAILED (bytes differ)"));
@@ -406,5 +458,6 @@ auto InstallCubeStacks(const D2RL::PluginContext* context, char* report, size_t 
 }
 
 auto CubeStackCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "stack matches %u, leftovers back %u", g_stackMatches.load(), g_leftovers.load());
+	std::snprintf(out, size, "stack matches %u, leftovers back %u, refused (no player handle) %u", g_stackMatches.load(),
+	              g_leftovers.load(), g_noHandle.load());
 }
