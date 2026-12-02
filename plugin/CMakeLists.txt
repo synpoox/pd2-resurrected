@@ -354,6 +354,11 @@ add_executable(stash_affinity_check EXCLUDE_FROM_ALL tests/stash_affinity_check.
 target_include_directories(stash_affinity_check PRIVATE core-ui)
 target_link_libraries(stash_affinity_check PRIVATE core_common)
 core_options(stash_affinity_check)
+# Stash affinity's retry lines stay bounded (#2631): routing.cpp with SDK service doubles.
+add_executable(affinity_log_check EXCLUDE_FROM_ALL tests/affinity_log_check.cpp)
+target_include_directories(affinity_log_check PRIVATE core-ui)
+target_link_libraries(affinity_log_check PRIVATE core_common)
+core_options(affinity_log_check)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()

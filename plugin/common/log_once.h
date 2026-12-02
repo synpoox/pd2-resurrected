@@ -28,6 +28,37 @@ private:
 	size_t next_ = 0;
 };
 
+// A retry set may hold more keys than LogOnce keeps, which then churns and logs every key every pass (#2631). LogCapped
+// never forgets a key: the first Size keys log once each, any key after them is quiet, and the first such key returns
+// Summary for one line that says the rest are not logged. Game thread only, one instance per call site.
+class LogCapped {
+public:
+	enum class Say { Line, Summary, Quiet };
+
+	auto First(uint64_t key) noexcept -> Say {
+		for (size_t i = 0; i < count_; ++i) {
+			if (keys_[i] == key) {
+				return Say::Quiet;
+			}
+		}
+		if (count_ < Size) {
+			keys_[count_++] = key;
+			return Say::Line;
+		}
+		if (summarized_) {
+			return Say::Quiet;
+		}
+		summarized_ = true;
+		return Say::Summary;
+	}
+
+private:
+	static constexpr size_t Size = 64;
+	uint64_t keys_[Size] = {};
+	size_t count_ = 0;
+	bool summarized_ = false;
+};
+
 constexpr auto Key(uint32_t a, uint32_t b) noexcept -> uint64_t {
 	return (static_cast<uint64_t>(a) << 32) | b | (a == 0 && b == 0 ? 1u : 0u);
 }

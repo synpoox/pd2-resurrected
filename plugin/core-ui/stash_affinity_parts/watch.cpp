@@ -102,6 +102,7 @@ void Update(const D2RL::PluginContext*, void* user) noexcept {
 		g_noted.count = 0;
 		g_kept.count = 0;
 		g_shown = 0;
+		g_failLogged = {};
 	}
 	const uint32_t update = ++g_updates;
 	UpdatePeers();

@@ -67,11 +67,18 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item) noexcept -> bool {
 	                                   .placement = items::Placement::Automatic};
 	const items::Result returned = Move(player, item.handle, back);
 	(returned == items::Result::Success ? g_returned : g_failed)++;
-	if (full && returned == items::Result::Success && g_failLogged.First(pd2::Key(item.runtimeId, 0xFFFFu))) {  // once per item
+	using Say = pd2::LogCapped::Say;
+	const auto quiet = [](Say say) noexcept {
+		if (say == Say::Summary) {
+			plog::Info("affinity: more items could not go home; no more lines for them this game (counters: core-ui)");
+		}
+		return say != Say::Line;
+	};
+	if (full && returned == items::Result::Success && !quiet(g_failLogged.First(pd2::Key(item.runtimeId, 0xFFFFu)))) {  // once per item
 		plog::Info("affinity: the Maps tab is full: %08x stays in the inventory", item.code);
 	}
 	// a stuck item retries about once a second: one line per item and page (#1705, #2094)
-	if (g_failLogged.First(pd2::Key(item.runtimeId, home.page))) {
+	if (!quiet(g_failLogged.First(pd2::Key(item.runtimeId, home.page)))) {
 		plog::Info("affinity: %08x could not go to page %u (result %u); back to the inventory: result %u", item.code, home.page,
 		           static_cast<uint32_t>(moved), static_cast<uint32_t>(returned));
 	}

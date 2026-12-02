@@ -101,7 +101,7 @@ static_assert(aff::PageWidth <= 32);
 inline std::atomic<bool> g_open {false};
 inline std::atomic<uint32_t> g_viewPage {0};
 inline std::atomic<bool> g_tidyFailed {false};
-inline pd2::LogOnce g_failLogged;  // game thread only: a retry loop writes a line once (#2094)
+inline pd2::LogCapped g_failLogged;  // game thread only: a retry loop writes a line once (#2094), at most 64 a game (#2631)
 inline std::atomic<bool> g_hinted {false}, g_stopped {false};
 inline std::atomic<uint32_t> g_handStacked {0};
 inline std::atomic<uint32_t> g_routed {0}, g_merged {0}, g_swapped {0}, g_returned {0}, g_failed {0}, g_updates {0};
