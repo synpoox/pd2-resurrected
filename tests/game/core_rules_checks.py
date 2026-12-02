@@ -179,32 +179,28 @@ import unit_probe
 from check_helpers import plugin_log
 
 PLUGIN = "core-rules"
-SKILL_SOURCE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                            "plugin", "core-rules", "skill_functions.cpp")
-SKILL_EXTRAS = [  # what InstallSkillFunctions installs after its Functions[] slots
-    ("srvdofunc", 190, "router"),  # the toolkit skill_router slot, counted as one install ("router, N route(s)")
-    ("cltdofunc", 22, "strike for all"),  # a code patch, not a slot
-    ("auraeventfunc", 32, "revive splash"),  # D2R's own slot, reached by no D2R row
-    ("srvdofunc", 150, "smite crushing blow"),  # D2R's Smite do, wrapped, and an inline hook on its hit queue
-    ("srvdofunc", 58, "revive events"),  # D2R's Revive, wrapped
-    ("mode gate", "busy", "take-over"),  # an inline hook, not a slot
-    ("mode gate", "hit", "window"),  # two code patches and a logging hook
-]
+SKILL_SOURCES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                             "plugin", "core-rules")
+REGISTRATION = re.compile(r"^PD2R_(SLOT|RULE|RULE_N)\((.*)\)\s*$", re.M)
 
 
-def _skill_slots():
-    """The slots core-rules installs, read from skill_functions.cpp's Functions[] (so new rules need no edit here)."""
-    with open(SKILL_SOURCE, encoding="utf-8") as f:
-        src = f.read()
-    tables = dict(re.findall(r'constexpr Table (\w+) \{"(\w+)"', src))
-    body = src[src.index("const SlotFunction Functions[] = {"):]
-    body = body[:body.index("\n};")]
-    rows = re.findall(r'^\s*\{(\w+), (\d+), .*"([^"]+)"\},', body, re.M)
-    assert rows and len(rows) == body.count("reinterpret_cast"), "Functions[] did not parse"
-    return [(tables[t], int(slot), name) for t, slot, name in rows] + SKILL_EXTRAS
+def _skill_registry(root=SKILL_SOURCES):
+    """(slots, rules, installs) the skills part reports, counted from each file's PD2R_SLOT, PD2R_RULE and PD2R_RULE_N
+    (skill/registry.h), so new rules need no edit here. A PD2R_RULE_N counts its `tried` installs."""
+    slots = rules = installs = 0
+    for folder, _, files in os.walk(root):
+        for name in files:
+            if name.endswith(".cpp"):
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    for kind, args in REGISTRATION.findall(f.read()):
+                        slots += kind == "SLOT"
+                        rules += kind != "SLOT"
+                        installs += int(args.rsplit(",", 1)[1]) if kind == "RULE_N" else 1
+    assert slots and rules, f"no PD2R_SLOT or PD2R_RULE under {root}"
+    return slots, rules, installs
 
 
-SKILL_SLOTS = _skill_slots()
+SKILL_REGISTRY = _skill_registry()
 LEAP, LEAP_ATTACK = 132, 143  # D2R skill ids
 REVIVE, PROC_SPLASH_DAMAGE = 95, 430  # merged skill ids
 LANDED = re.compile(r"leap: skill (\d+) level (\d+) landed: radius (\d+), (knockback|units in range) (\d+), velocity (\d+)")
@@ -238,10 +234,9 @@ def core_rules_loads(ctx):
     except game_ctl.WaitTimeout:
         raise AssertionError("the plugin log never showed the skills line (plugin not loaded?)")
     line = re.search(rf"{PLUGIN}: skills [^\n]*", _log(ctx)).group(0)
-    n = len(SKILL_SLOTS)
-    assert f"skills {n}/{n} installed" in line, line
-    for table, slot, name in SKILL_SLOTS:
-        assert f"{table} {slot} {name}" in line, f"{table} {slot} missing: {line}"
+    slots, rules, n = SKILL_REGISTRY
+    expected = f"skills {n}/{n} installed ({slots} slots, {rules} rules); 0 partial, 0 failed"
+    assert expected in line, f"expected {expected!r}: {line} (`core-rules installs failed` lists the misses)"
     return line[len(PLUGIN) + 2:]
 
 
