@@ -73,7 +73,7 @@ def default_cache() -> str:
     return str(ROOT / ".cache" / "25d")
 
 
-KEEP_INSTALLED = 4   # CACHE/installed/<key> trees, ~13 GB each
+KEEP_INSTALLED = 4   # CACHE/installed/<key> trees, ~22 GiB each
 IMAGES = ("hd/env/model/pd2r25d", "hd/env/texture/pd2r25d")   # below files/data: built here, gitignored
 # Regular tiered PD2 maps built here (#2329): every level whose lvlprest File1-File6 DS1 is shipped in
 # files/data/global/tiles/pd2r25d/, its DT1s from the lvltypes row by the preset's Dt1Mask, in that order. Per level

@@ -21,7 +21,7 @@ def put(root: Path, files: dict):
 def writable_tree(root: Path):
     for f in root.rglob("*"):
         if f.is_file():
-            os.chmod(f, stat.S_IWRITE)
+            os.chmod(f, stat.S_IREAD | stat.S_IWRITE)
 
 
 class CheckTests(unittest.TestCase):
@@ -440,7 +440,7 @@ class SharedTests(unittest.TestCase):
             self.assertIs(I.verify_installed(shared, tmp / "proj/files/data", []), False)
             self.assertEqual(self.run_main(tmp, built).call_count, 1)
             self.assertEqual((tmp / "proj/files/data" / img).read_bytes(), b"m")
-            os.chmod(shared / img, stat.S_IWRITE)
+            os.chmod(shared / img, stat.S_IREAD | stat.S_IWRITE)
             (shared / img).unlink()   # damaged after publish
             self.assertIs(I.verify_installed(shared, tmp / "proj/files/data", []), False)
             self.assertEqual(self.run_main(tmp, built).call_count, 1)
