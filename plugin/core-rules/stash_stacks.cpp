@@ -79,7 +79,7 @@ using SendFn = void (*)(void* game, void* owner, Unit* item, uint32_t flags, uin
 CountFn g_count = nullptr;
 AddFn g_add = nullptr;
 uint64_t g_countCheckReturn = 0, g_serverAddReturn = 0;
-std::atomic<uint32_t> g_deposits {0}, g_refused {0}, g_splits {0};
+std::atomic<uint32_t> g_deposits {0}, g_refused {0}, g_splits {0}, g_emptyCells {0};
 int32_t g_limit = DefaultLimit;  // D2RCore's set_materials_limit, read at install
 
 auto Quantity(Unit* item) noexcept -> int32_t {
@@ -153,6 +153,7 @@ auto Add(void* proxy, uint64_t itemClass, Unit* rbx, uint8_t* rbp) noexcept -> U
 		// The new slot owns this very item. Its first update carries the count byte to the client.
 		*count = static_cast<uint8_t>(wanted);
 		g_deposits.fetch_add(1);
+		g_emptyCells.fetch_add(1);
 		return slot;
 	}
 	const uint8_t first = count == nullptr ? 0 : *count;
@@ -168,8 +169,19 @@ auto Add(void* proxy, uint64_t itemClass, Unit* rbx, uint8_t* rbp) noexcept -> U
 		d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(
 		    rbx, d2r::rva::StatQuantity, left, 0);
 	};
-	const bool allAdded = FinishTopUp(wanted, units, [&]() { return g_add(proxy, itemClass) != nullptr; }, publish, keepSource);
+	int32_t lost = 0;
+	const bool allAdded = FinishTopUp(
+	    wanted, units, [&]() { return g_add(proxy, itemClass) != nullptr; }, publish,
+	    [&](int32_t left) {
+		    keepSource(left);
+		    lost = left;
+	    });
 	g_deposits.fetch_add(1);
+	if (!allAdded) {
+		// Takes passed, so only an add cap below g_limit gets here; the put-back then drops the detached source (#2616)
+		plog::Warn("stash tabs: a deposit stopped short, %d of %d units lost (set_materials_limit %d disagrees with D2RCore's add)",
+		           lost, wanted, g_limit);
+	}
 	return allAdded ? slot : nullptr;
 }
 
@@ -246,6 +258,6 @@ auto InstallStashStacks(const D2RL::PluginContext* context, char* report, size_t
 }
 
 auto StashStackCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "stash tabs: %u stack deposits, %u refused as full, %u split to fit", g_deposits.load(), g_refused.load(),
-	              g_splits.load());
+	std::snprintf(out, size, "stash tabs: %u stack deposits (%u into empty cells), %u refused as full, %u split to fit", g_deposits.load(),
+	              g_emptyCells.load(), g_refused.load(), g_splits.load());
 }

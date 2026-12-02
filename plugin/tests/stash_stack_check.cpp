@@ -101,6 +101,18 @@ int main() {
 	check("every unit is in the tab, on the source or in the rest",
 	      kept(whole, 250, 5) && kept(split, 250, 50) && kept(review, 4, 3) && kept(discarded, 250, 50) && kept(full, 250, 50) &&
 	          kept(failed, 250, 5) && kept(emptyOversized, 0, 120) && kept(atLimit, 255, 10));
+	// FinishTopUp's short add: unit k of 10 fails; the source keeps the units not added and each added unit was published
+	int32_t adds = 0, published = 0, keptBack = -1;
+	const bool shortDone = FinishTopUp(
+	    10, 10, [&]() { return ++adds < 4; }, [&]() { ++published; }, [&](int32_t left) { keptBack = left; });
+	check("a short add at unit 5 of 10 keeps 6 on the source", !shortDone && keptBack == 6 && published == 4 && adds == 4);
+	keptBack = -1;
+	published = 0;
+	const bool plannedShort = FinishTopUp(10, 7, [&]() { return true; }, [&]() { ++published; }, [&](int32_t left) { keptBack = left; });
+	check("a plan of 7 of 10 publishes the last unit and keeps 3", !plannedShort && keptBack == 3 && published == 7);
+	keptBack = -1;
+	check("a full plan keeps nothing back", FinishTopUp(4, 4, [&]() { return true; }, [&]() {}, [&](int32_t left) { keptBack = left; }) &&
+	                                            keptBack == -1);
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

@@ -23,7 +23,7 @@ the inventory and one stays on the cursor, and the next click inserts it.
      channel (`ChannelId` 1, token `PD2R2119`) once its player is ready, and names its player unit id to the host. The host
      keeps unit id -> peer, cleared when a game starts; the first claim of an id wins.
 3. With no split possible (a joined player with no known peer, or a full queue of 16) the stack is still refused and stays
-   whole. `editItem` refuses a count past maxstack (50), so a cheat stack past 51 is never split.
+   whole. `editItem` refuses a count past maxstack (50), so a cheat stack past 50 is never split.
 
 Proof: game-checked 2026-11-23 by the owner. Single player: a stack of 2 El left 1 on the cursor. Hosted TCP/IP (Slot2 host,
 Slot3 client): the client's stack socketed one and kept the rest. Status line: `stacks split N (socket deferred D, refused whole R)`: N splits made (sockets and stash tabs), D socket
