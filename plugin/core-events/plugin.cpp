@@ -3,8 +3,8 @@
 // Shared (host and client must match) and NativeHooks; a mod-scoped plugin in <game>\mods\<mod>\d2rloader\plugins (ADR 0004, #1180).
 // On a game image other than the one in rvas_*.h it loads, logs the stamp and leaves every part off.
 //
-// Parts: registered by the lanes (parts.h); each has a one-word name for the log, the status command and core-events-off.txt
-// (<game>\mods\<mod>\d2rloader\config\core-events-off.txt), which leaves listed parts out to bisect a crash.
+// Parts: registered by the lanes (parts.h); each has a one-word name for the log, the status command and core-maps-off.txt
+// (<game>\mods\<mod>\d2rloader\config\core-maps-off.txt), which leaves listed parts out to bisect a crash.
 #include <D2RLPlugin/api.h>
 
 #include "ai_hooks.h"
@@ -163,7 +163,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	           image, g_selfPath);
 	off_switch::Read(context->pluginConfigPath);
 	if (off_switch::Words()[0] != '\0') {
-		plog::Info("%s-off.txt leaves out: %s", PluginName, off_switch::Words());
+		plog::Info("core-maps-off.txt leaves out: %s", off_switch::Words());
 	}
 	propids::Init(context);
 	g_imageKnown = d2r::Bind(context->exeBase);

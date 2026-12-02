@@ -12,7 +12,7 @@
 
 using CountersFn = void (*)(char* out, size_t size) noexcept;
 
-// A part: `word` is its one-word name for the log, the status command and core-events-off.txt.
+// A part: `word` is its one-word name for the log, the status command and core-maps-off.txt.
 struct PartReg {
 	PartReg(int order, const char* word, parts::InstallFn install, std::span<sigscan::Entry* const> uses = {}) noexcept;
 };
