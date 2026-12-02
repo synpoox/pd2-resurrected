@@ -3,6 +3,14 @@
 Request `loader140-U`. Draft for the migration feasibility decision. Nothing here is implemented, and the decision to support loader
 1.4.0 has not been taken. Built on the lane files in `lanes/` and `change-index.md`; their IDs are cited, not repeated.
 
+**Revision U3 (single-loader policy, 2026-12-02).** PD2R targets exactly one loader version, with a clean cutover to 1.4.0-beta.
+Effects on this file: **RC-14 (class 4, one release for both loaders) is void.** RC-06 stays class 3 and loses its ABI risk: a
+1.4.0-only build declares plugin ABI 5 and calls `decideAura` directly. RC-13 may declare ABI 5 instead of holding ABI 4. The
+class 3 rows (RC-04, RC-05, RC-31) need no path for the old loader. No other row changes its class. The totals in section 4 still
+list RC-14 as optional; read it as zero. Runtime R2-6 settled the ABI question (an ABI 4 plugin gets the new services on 1.4.0;
+tables only). Runtime R3-1 placed the exit code on close (R2-EXIT-1) in the third-party companions: it belongs to RC-23 and is
+no longer unclassified. RC-07 and RC-08 stay unverified until a diagnostic build accepts the 1.4.0 image.
+
 **Revision U2 (reconciliation with upstream issues and lane R phase R2).** No row changed its class. `upstream-requests.md` now
 maps rows to existing upstream issues: RC-01, RC-02, RC-21, RC-23, RC-30 to #16; RC-10 to #14; RC-13 to #17; RC-22 to #19 (and
 `trusted_mods`, already supported, for test slots); RC-40 and RC-41 to #20. Its section 9 says per row whether to build now or wait.
