@@ -19,6 +19,7 @@
 #include <D2RLPlugin/api.h>
 
 #include "crash_guard.h"
+#include "image_gate.h"
 #include "log.h"
 #include "off_switch.h"
 #include "parts.h"
@@ -717,7 +718,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	                      D2RL::GetBuildVersion(context));
 	plog::Info("%s loaded (mod %s, %s)", PluginVersion, context->activeMod != nullptr ? context->activeMod : "?", image);
 	off_switch::Read(context->pluginConfigPath);
-	parts::InstallAll(g_parts, std::size(g_parts), context, PluginName, d2r::Bind(context->exeBase));
+	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, d2r::Bind(context->exeBase));
 	return context->RegisterConsoleCommand(PluginName, StatusCommand, "PD2 Resurrected Settings Host: its rows and clicks.");
 }
 

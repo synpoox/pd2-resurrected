@@ -20,6 +20,7 @@
 #include "stash_stacks.h"
 #include "pd2_engine.h"
 #include "item_rules.h"
+#include "image_gate.h"
 #include "log.h"
 #include "loot_rules.h"
 #include "merc_ai.h"
@@ -322,7 +323,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	InstallMercGear(context);   // not a part: the off file cannot drop it, or saves would lose merc items (#1627)
 	propids::Init(context);
 	g_imageKnown = d2r::Bind(context->exeBase);
-	parts::InstallAll(g_parts, std::size(g_parts), context, PluginName, g_imageKnown);
+	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, g_imageKnown);
 	return context->RegisterConsoleCommand(PluginName, StatusCommand,
 	                                       "PD2 Resurrected Core Rules: every part and its counters; `installs [failed]` lists each skills install; `armageddon` (dev) turns a Phase Blade into the Armageddon Blade.");
 }

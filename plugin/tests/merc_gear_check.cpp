@@ -1,5 +1,5 @@
 // Run the production startup path with a synthetic image and MutationService double.
-// Replace only the warning dialog and process termination so all cases can run in one executable.
+// Replace only the warning dialog and process termination; termination must never run (#2614).
 // Keep the Windows min/max macros out of the SDK headers.
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
@@ -43,14 +43,14 @@ void Check(bool ok, const char* what) {
 }
 
 int ShowMercGearWarning(HWND, LPCSTR message, LPCSTR, UINT) {
-	Check(std::strstr(message, "will close") != nullptr, "warn about closing the game");
+	Check(std::strstr(message, "Close the game") != nullptr, "ask the player to close the game");
 	g_probe.warned = true;
 	return IDOK;
 }
 
 BOOL StopMercGearStartup(HANDLE process, UINT exitCode) {
-	Check(process == GetCurrentProcess() && exitCode == 1 && g_probe.warned,
-	      "terminate the current process with exit code 1 after warning");
+	(void)process;
+	(void)exitCode;
 	g_probe.stopped = true;
 	return TRUE;
 }
@@ -138,8 +138,8 @@ void Run(const D2RL::PluginContext& context, Probe probe, bool expectSuccess, co
 	InstallMercGear(&context);
 	Check(g_probe.commits == 1, "commit once");
 	Check(g_probe.cancels == (expectSuccess ? 0 : 1), "cancel on failure only");
-	Check(g_probe.warned == !expectSuccess && g_probe.stopped == !expectSuccess,
-	      "warn and stop startup unless both statuses succeed");
+	Check(g_probe.warned == !expectSuccess, "warn unless both statuses succeed");
+	Check(!g_probe.stopped, "never end the process");
 	Check(g_probe.installed == expectSuccess, "report protection only after both statuses succeed");
 }
 

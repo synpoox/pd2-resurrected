@@ -305,6 +305,11 @@ add_executable(parts_uses_check EXCLUDE_FROM_ALL tests/parts_uses_check.cpp core
 target_include_directories(parts_uses_check PRIVATE core-events)
 target_link_libraries(parts_uses_check PRIVATE core_common)
 core_options(parts_uses_check)
+# The image gate (#2614): a refused image keeps every part off and calls none.
+add_executable(image_gate_check EXCLUDE_FROM_ALL tests/image_gate_check.cpp core-events/part_registry.cpp)
+target_include_directories(image_gate_check PRIVATE core-events)
+target_link_libraries(image_gate_check PRIVATE core_common)
+core_options(image_gate_check)
 
 # Almanac hotkeys identify inventory and Cube targets (#2123).
 add_executable(almanac_identify_check EXCLUDE_FROM_ALL tests/almanac_identify_check.cpp)
