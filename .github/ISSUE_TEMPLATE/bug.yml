@@ -1,47 +1,31 @@
 name: Bug report
-description: Something in the mod behaves wrongly or crashes.
+description: Something is broken, wrong or crashes.
 labels: ["needs-triage", "bug"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Before attaching logs or screenshots, remove your Windows username and personal paths. Never attach game files (MPQ, CASC, save or data files).
-  - type: input
-    id: mod-version
-    attributes:
-      label: Mod version
-      description: From the release file name, e.g. 0.3.0-alpha, or the commit if built from source.
-    validations:
-      required: true
-  - type: input
-    id: d2r-version
-    attributes:
-      label: D2R version
-      description: The build number shown on the D2R main menu.
-    validations:
-      required: true
   - type: textarea
-    id: steps
+    id: actual
     attributes:
-      label: Steps to reproduce
-      description: Numbered steps from a fresh start, including character, difficulty, area and any console commands.
-      placeholder: "1. ...\n2. ..."
+      label: What happened?
+      description: Class, area or item if it matters.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behaviour
-    validations:
-      required: true
+      label: What did you expect?
+      description: Optional.
   - type: textarea
-    id: actual
+    id: steps
     attributes:
-      label: Actual behaviour
-    validations:
-      required: true
+      label: How can we make it happen again?
+      description: Optional.
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version
+      description: Optional. In the download file name, e.g. 0.3.0-alpha.
   - type: textarea
     id: evidence
     attributes:
-      label: Evidence
-      description: Screenshots, video or log excerpts (paths and usernames removed).
+      label: Screenshots or video
+      description: Optional. Drag files in here. Hide your Windows username first.

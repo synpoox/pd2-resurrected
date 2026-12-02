@@ -13,6 +13,10 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
 
+## Player issue forms
+
+The five `.github/ISSUE_TEMPLATE` forms (bug, feature, PD2 parity, test report, visual) ask one required question and label the issue `needs-triage` plus its kind. Every other field is optional and may be missing or read `_No response_`. Triage, not the player, adds the "Done when", version or repro details before `ready-for-agent`; ask with `needs-info` only when the issue cannot be acted on. `tools/tests/test_issue_forms.py` keeps the forms short.
+
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
 ## Pull requests link their issue

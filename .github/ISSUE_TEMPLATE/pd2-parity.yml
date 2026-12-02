@@ -1,57 +1,26 @@
 name: PD2 parity gap
-description: The mod differs from Project Diablo 2 where it should match.
+description: Something is missing or different from Project Diablo 2.
 labels: ["needs-triage", "bug"]
 body:
-  - type: markdown
+  - type: textarea
+    id: actual
     attributes:
-      value: |
-        Before attaching logs or screenshots, remove your Windows username and personal paths. Never attach game files (MPQ, CASC, save or data files).
-  - type: markdown
-    attributes:
-      value: |
-        Check `docs/deviations.md` first: deliberate differences from PD2 are not parity gaps.
-  - type: input
-    id: mod-version
-    attributes:
-      label: Mod version
-      description: From the release file name, e.g. 0.3.0-alpha, or the commit if built from source.
-    validations:
-      required: true
-  - type: input
-    id: d2r-version
-    attributes:
-      label: D2R version
-      description: The build number shown on the D2R main menu.
+      label: What is missing or different from PD2?
+      description: "Planned differences are on the [deviation list](https://github.com/synpoox/pd2-resurrected/blob/HEAD/docs/deviations.md)."
     validations:
       required: true
   - type: textarea
     id: pd2
     attributes:
-      label: PD2 behaviour
-      description: What PD2 does, with the PD2 version and a source (patch notes, wiki, your own play).
-    validations:
-      required: true
-  - type: textarea
-    id: actual
+      label: What does PD2 do?
+      description: Optional. A link (wiki, patch notes) helps.
+  - type: input
+    id: mod-version
     attributes:
-      label: Behaviour in this mod
-    validations:
-      required: true
-  - type: textarea
-    id: steps
-    attributes:
-      label: Steps to reproduce
-      description: How to see the difference in this mod.
-    validations:
-      required: true
+      label: Mod version
+      description: Optional. In the download file name, e.g. 0.3.0-alpha.
   - type: textarea
     id: evidence
     attributes:
-      label: Evidence
-      description: Screenshots, video, numbers or log excerpts (paths and usernames removed).
-  - type: checkboxes
-    id: live-pd2
-    attributes:
-      label: PD2 origin
-      options:
-        - label: This also happens on live PD2
+      label: Screenshots or video
+      description: Optional. Drag files in here. Hide your Windows username first.

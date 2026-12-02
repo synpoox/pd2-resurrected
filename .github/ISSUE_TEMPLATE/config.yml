@@ -1,6 +1,6 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Contributing guide
+  - name: Contributing guide (developers)
     url: https://github.com/synpoox/pd2-resurrected/blob/HEAD/CONTRIBUTING.md
     about: How to set up, validate and submit changes.
   - name: Report a security vulnerability
