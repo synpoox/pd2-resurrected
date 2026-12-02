@@ -1,471 +1,428 @@
 # Loader 1.4.0 migration options (Lane M)
 
-Request `loader140-M`, revision M2. Decision document for the owner. **Nothing here is implemented, filed or sent upstream, and no
-option is assumed to be right.** Built on the lane files in `lanes/`, [change-index.md](change-index.md),
-[remediation-classes.md](remediation-classes.md) (rows `RC-nn`) and [upstream-requests.md](upstream-requests.md); their IDs are
-cited, not repeated. Consolidated views by lane K (written before runtime phase R2): [matrix.md](matrix.md),
-[findings.md](findings.md), [report.md](report.md). The proposed work breakdown is in [epic.md](epic.md).
+Request `loader140-M`, revision M3. Decision document for the owner. **Nothing here is implemented, filed or sent upstream.**
+Built on the lane files in `lanes/`, [change-index.md](change-index.md), [remediation-classes.md](remediation-classes.md) (rows
+`RC-nn`), [upstream-requests.md](upstream-requests.md) and the third review [lanes/v-review-3.md](lanes/v-review-3.md) (findings
+`V3-nn`). Consolidated views by lane K (older than runtime phases R2 and R3): [matrix.md](matrix.md), [findings.md](findings.md),
+[report.md](report.md). The proposed work breakdown is in [epic.md](epic.md).
 
-Evidence labels used in this file: **runtime** = seen in a game slot with the audited build (lane R); **log** = a log of the
-owner's install with another PD2R build; **static** = sources, headers, binaries, byte comparison; **third-party** = stated by the
-vendor or in upstream issues, not checked here.
+Evidence labels: **runtime** = seen in a game slot with the audited build (lane R); **log** = a log of another PD2R build;
+**static** = sources, headers, binaries, byte comparison; **third-party** = stated by the vendor or in upstream issues, not
+checked here.
 
-## 0. What changed in revision M2
+## Decision under the owner's policy
 
-Runtime phase R2 ([lanes/r-runtime.md](lanes/r-runtime.md), R2-1 to R2-8) and lane U's reconciliation with the upstream tracker
-replaced most of the static claims the first version rested on.
+Owner policy (2026-12-02, binding): PD2R is in alpha and gives no backwards-compatibility guarantee between loader versions or
+between its own versions. It targets exactly one loader version. No release supports two loaders.
 
-| Fact (all runtime, target slot on 1.4.0, control slot on 1.3.1, same audited build) | Effect on this document |
+1. **Recommendation:** a clean, gated cutover. The current release line is the last for 1.3.1-beta. The next loader-relevant
+   release is for 1.4.0-beta only, built at plugin ABI 5. Do not cut over before the gate passes.
+2. **Cutover gate (section 6.3):** a diagnostic build with the engine parts on, a harness that works on 1.4.0 (or the owner at
+   the controls), and a paired feature sweep of every save-writing rule. Reason: no build with the parts on has run on 1.4.0
+   (165 of 226 hook sites unseen, runtime), and after the cutover there is no loader to fall back to.
+3. **Effort:** about 45 to 47 engineer-days: about 13 before the gate, about 9 for the gate, about 24 after it. About six
+   calendar weeks on one game lane. 54 to 59 if RC-07 and RC-08 fail.
+4. **Players meanwhile:** 1.3.1 players stay on the current release. 1.4.0 players cannot use PD2R's plugins until the cutover;
+   the trust dialog's "Start without plugins" runs the mod's data alone and converts saves (runtime).
+5. **Interim notice:** worth it as a short text on the README and the release page (under half a day). A launcher message is
+   not: it needs a launcher release and is moot at the cutover, when "update your loader" becomes the right advice.
+6. **Still the owner's choice:** when to cut over (decision 21), whether content releases continue on 1.3.1 until then (20), the
+   image-check rule and its scope in the toolkit (22), which companions ship in the first 1.4.0 release (8).
+
+## 0. What changed in revision M3
+
+| Input | Change here |
 |---|---|
-| The trust line for test slots works; menu in 7.3 s with 17 plugins; the start-up end of CI-BIN-13 did not reproduce. 14 plugins load, 3 companions refuse | blocker 1 resolved; CI-BIN-13 is a watch item, not a blocker |
-| Image guard confirmed: core-events 30 parts off, core-rules 13 off and boss aura failed, core-ui 7 off and padlock failed, settings-host off; 361 of 367 addresses | RC-01 is certain; the released build on 1.4.0 is a small fraction of PD2R |
-| B1-01 confirmed: joining a game faults two seconds after the join key, the save is not written. With three parts on the mod's off list the game is stable in town, saves, exits and reloads | RC-02 is certain; a config-only stopgap exists (decision 17) |
-| New R2-EXIT-1: exit code `0xC0000409` when a 1.4.0 game with the plugins closes; saves complete; not bisected | new blocker for a 1.4.0 release (decision 18) |
-| 63 detours install on 1.4.0 against 226 on 1.3.1; none sits in bytes 1.4.0 changed; no integrity stop; both images carry the same debug record, so they are the same game build | the "sites need nothing beyond the guard" claim is stronger, still not run for 165 sites |
-| The config rewrite kept the stash keys live; 26 stash pages kept | RC-20 shrinks to a check; B3-01 did not happen here |
-| Saves are one-way and worse than predicted: 1.3.1 does not list a version 6 character, and a shared stash saved by 1.4.0 makes 1.3.1 refuse **every** character of that save folder until the stash file is restored. The loader's backup folder keeps the version 5 originals from the first 1.4.0 save | player impact of any 1.4.0 play is higher; save protection becomes part of stage 0 (decision 16) |
-| One ABI 4 binary loads on both loaders, and on 1.4.0 it gets the ChatCommand, Combat and Stat services and the grown tables. ABI 5 is refused by 1.3.1 | no release fork for stages 0 to 2; only the aura choice needs ABI 5 (UR-4) |
-| Town panels by keys (R2-7, off list active): character sheet, skill tree, automap and pause menu equal the control. Visible differences: no stack quantity numbers, the padlock icon shows closed, a ground effect around the character is missing (probably the left-button aura companion; not proven) | first look at what a 1.4.0 player would see; everything that needs a click is still unseen |
-| TCP/IP host and join across loaders (R2-8): not run, needs clicks | stays open behind the harness |
-
-Upstream (third-party and lane U): tracker issue #16 with a draft comment would remove the most remediation; #19 and #20 cover
-installer approval and a start signal; UR-4, UR-6 and UR-8 remain new requests. **No maintainer answer on #12 to #21 yet, and no SDK
-commit after `27491ca`.** Nothing has been posted by this audit.
-
-**Does the recommendation change?** Its shape does not: hold the released line on 1.3.1, protect players first, migrate in stages.
-Three things do change. (1) The first gate G1 is mostly answered, and favourably for feasibility, so stage 0 and the first half of
-stage 1 can be approved now instead of "after G1"; the next decision point is gate G2 (section 6.3). (2) The default for the end
-of 1.3.1 changes from "one loader per release" to "one ABI 4 binary, both loaders listed for a bounded overlap", because the
-build fork is gone and the companion losses are confirmed. (3) Save protection moves to the front, and the fail-closed fix must
-not ship before it, because it turns today's accidental stop (the crash on join, which writes no save) into a playable game that
-converts saves.
+| Owner policy: one loader, no compatibility promise | The two-loader overlap, the one-binary default, the two-loader check set, the launcher save copy and save protection as a gate are removed. One-way saves become a release-note line. Boss aura is built with `decideAura` at ABI 5, not deferred |
+| V3-01 | Removed the claim that the fault on join keeps saves safe. A converting path exists today through "Start without plugins" |
+| V3-02, V3-03, V3-18 | The guard is not keyed on the shared debug record. The expected stamp becomes `0x69a774a9`, the guard stays fail-closed, and a second check covers the loader build (section 4.5, decision 22) |
+| V3-04 | R2-6 showed that the service tables are served. No wrapper call, listener or `TownChanged` event was exercised; the probe is extended and is part of the gate |
+| V3-05, V3-06 | "Cannot play at all" and "no save protection exists" are corrected |
+| V3-08 | The off list has no loader condition (by code) and is a test-slot tool only |
+| V3-09 | Three of the parts that are off need RC-03, not RC-01 |
+| V3-11 to V3-15, V3-25 | Acceptance criteria, blocked-by and critical path fixed in [epic.md](epic.md); engineering calls removed from the owner decisions; hidden defaults stated with their source |
+| Runtime phase R3 | The exit fault on close is not a PD2R plugin. It is among three companions. The target slot is back on 1.3.1; a 1.4.0 slot needs the owner's approval of the trust line again. Locking a slot copies the harness back in, which stops a 1.4.0 game |
 
 ## 1. Evidence base and its limits
 
 | Kind | What it covers | Source |
 |---|---|---|
-| Runtime | 1.3.1 control smoke with the full plugin set (pass). 1.4.0 with the full plugin set: start, per-part state, fault on join, stable town session with three parts on the off list, save, exit, reload, exit code on close. Memory differential with plugins on both loaders. Config and stash files across the first sessions. Save round trip from 1.4.0 back to 1.3.1 on copies. ABI 4 and ABI 5 probe plugins on both loaders. One d2r-tools plugin at the menu on both loaders | lane R, phases R1 and R2 |
-| Log | The owner's 1.4.0 install: two sessions that ended in graphics start-up. Not the audited build | A2, v-review-1 section 0 |
-| Static | Everything else: the behaviour of every part that the guard keeps off on 1.4.0, item events, client commands, most UI parts, companions in play, multiplayer | A1, A2, B1, B2, B3, C, D, E |
+| Runtime | 1.3.1 control smoke with all plugins (pass). 1.4.0 with all plugins: start in 7.3 s, per-part state, fault on join, a stable town session with three parts on the off list, save, exit, reload. Town panels by keys. Memory differential with plugins on both loaders. Config and stash files across the first sessions. Save round trip from 1.4.0 back to 1.3.1 on copies. Probe plugins at ABI 4 and ABI 5 (load result and service table sizes only). Exit bisect at the menu | lane R, phases R1 to R3 |
+| Log | The owner's 1.4.0 install: two sessions that ended in graphics start-up. Not the audited build | A2, v-review-1 |
+| Static | Everything else: the behaviour of every part the guard keeps off on 1.4.0, item events, client commands, stash and item rules, most UI parts, companions in play, multiplayer | A1, A2, B1, B2, B3, C, D, E |
 | Third-party | Vendor changelog and site; upstream issues #12 to #21 | loader site, upstream tracker |
 
-- **Still not observed:** any PD2R engine part that the image guard turns off has not run on 1.4.0. That is 165 of 226 detour
-  sites. The keys-only limit of the target slot (no clicks, no console, no cheats: R-BLOCK-2) means no feature has been used in
-  play on 1.4.0, only loaded.
-- Fixed facts: the game slots and the released PD2R target run loader 1.3.1-beta on game build 95032. Loader 1.4.0 accepts plugin
-  ABI 2 to 5, loader 1.3.1 accepts 2 to 4 (static CI-BIN-01, runtime R2-6). 1.3.1 and 1.4.0 cannot join each other over TCP/IP
-  (static D-06, third-party changelog). The launcher reports an unlisted loader as unsupported and blocks Play (static E-06).
-- Loader-independent losses on game build 95032, true on 1.3.1 too, so no option changes them: Cast Triggers is inert (C2-01,
-  #2540; runtime R2-1 shows the same refusal on 1.4.0) and the Buff HUD Blood Golem opt-out is gone (C2-11).
+**The gap that matters most (V3, runtime R2-3):** no build with the engine parts on has run on 1.4.0. 165 of 226 detour sites and
+every item and stash rule are unseen there. Four detour sites near changed bytes are not attributed to a plugin part. The target
+slot had no clicks, no console and no cheats (R-BLOCK-2), so no feature was used in play on 1.4.0, only loaded.
+
+Loader-independent on game build 95032, so no option changes them: Cast Triggers is inert (C2-01, #2540; same refusal on 1.4.0,
+runtime), the Buff HUD Blood Golem opt-out is gone (C2-11).
 
 ## 2. How players get the loader
 
-Unchanged from the first version; no new evidence. This still decides whether "stay on 1.3.1" exists for new players.
+Under the policy this no longer decides the plan. It only shapes the interim notice.
 
-| Question | What is known | Evidence | Status |
+| Question | What is known | Evidence |
+|---|---|---|
+| Who installs the loader? | Not PD2R. The launcher checks version and hash and never installs it | static (E-06, E-11) |
+| What does the official site offer? | One installer, labelled 1.4.0-beta. No older version or version choice on the pages read | third-party, read 2026-12-02; whether 1.3.1 can still be installed is unknown |
+| Does a 1.3.1 game push the update? | It shows a non-blocking "Update Available" panel at the menu | runtime (R-SMOKE-C); in-place update unknown |
+| What happens to a PD2R player on 1.4.0 today? | Launcher: unsupported, Play blocked. Started directly: a trust dialog. "Allow": most parts off, fault two seconds after joining a game. "Start without plugins": the mod's data runs without its rules, and Save and Exit converts the saves | static (E-06), runtime (R-SMOKE-T1, R2-1, R2-2, R1 no-plugin session) |
+| What does 1.3.1 do with converted saves? | It does not list a converted character, and a converted shared stash makes it refuse every character of the save folder until the stash file is restored. The loader's own backup holds the originals from the first 1.4.0 save | runtime (R2-5); the ten-session rotation of that backup is static only |
+
+Working assumption: a new player gets 1.4.0. Until the cutover that player can run PD2R's data without its engine parts, not
+PD2R as designed (V3-05).
+
+## 3. The four options under the policy
+
+The policy fixes the end state: one loader, and that loader is 1.4.0-beta. It removes the hybrid of revision M2 (both loaders
+listed from one binary). What it leaves open is **when** to cut over and **what must be true first**. The four options are kept
+because the owner asked for them; under the policy they differ only in timing.
+
+Phases used below. Days are the RC rows of remediation-classes.md, regrouped and adjusted by this lane (section 4.2).
+
+| Phase | Content | RC rows | Days |
 |---|---|---|---|
-| Who installs the loader? | Not PD2R. The release only links the loader site; the launcher checks version and hash and never installs it | static (`release.toml`, E-06, E-11) | known |
-| What does the official site offer? | One installer, labelled 1.4.0-beta. Running it again updates or uninstalls. No older version or version choice on the home, download or changelog page | third-party, read 2026-12-02 | **unknown** whether an older version can still be installed or stays hosted |
-| Does the vendor expect downgrades? | "Keep a copy if you plan to return to `1.3.1-beta`." No downgrade route described | third-party | known |
-| Does the loader update itself? | A 1.3.1 game shows a non-blocking "Update Available" panel at the menu. Whether it updates in place is unknown | runtime (R-SMOKE-C) | partly unknown |
-| What happens to a PD2R player on 1.4.0 today? | Launcher: unsupported, Play blocked, and the offered fix is the official download, which only installs 1.4.0. Started without the launcher: trust prompt (default Cancel); if allowed, most parts off and a fault two seconds after joining a game, no save written | static (E-06), runtime (R-SMOKE-T1, R2-1, R2-2) | known |
-| May PD2R mirror the 1.3.1 files? | No licence statement was read by any lane | none | unknown |
+| 0 Before the gate (loader-neutral, merges on the 1.3.1 line) | Start, stop and exit checks that work on 1.4.0; slot lock that does not copy the harness into a 1.4.0 slot; a harness that does not write into D2RCore; native parts fail closed on an unknown image; altar page registered outside the part gate; interim notice; a 1.4.0 target slot with the trust line; the exit fault isolated to one companion | RC-41, RC-40, RC-02, RC-09, RC-22, part of RC-24, R2-EXIT-1 | about 13 |
+| G The cutover gate (throwaway build, nothing merged) | Diagnostic build with the engine parts on; ABI 5 probe of one listener per new service, one client command wrapper, `TownChanged` and the aura choice; paired feature sweep with every save-writing rule | RC-07, RC-08, RC-10, RC-12 checks; probes X5 and V3-04 | about 9 |
+| 1 The cutover build (the development branch leaves 1.3.1 at its first merge) | SDK pin at `27491ca` with manifests at ABI 5; expected stamp `0x69a774a9`, scoped per toolkit consumer, plus a loader identity check; the six unresolved addresses; padlock through the client command wrapper; shared life through Combat and Stat; boss aura through `decideAura`; native option choices; companion manifest; guards of the released d2r-tools plugins; release metadata for 1.4.0 only; repeat of the sweep on the release candidate | RC-13, RC-01, RC-03, RC-04, RC-05, RC-06, RC-11, RC-20, RC-23, RC-30 (released), RC-32, RC-21, RC-25 note | about 24 |
+| 2 After the release | Same-version TCP/IP check before the first multiplayer release; unreleased d2r-tools plugins; adoption of upstream identity or start-signal fields when they exist | RC-25 check, RC-31, part of RC-30 | not sized here |
 
-**Decision input the owner must confirm (decision 4):** can a new player still obtain 1.3.1-beta by a supported route? Working
-assumption until confirmed: **no**.
+### Option A: remain on 1.3.1-beta
 
-## 3. The four options
+- Allowed by the policy: the one loader stays 1.3.1. No cutover date.
+- Cost: every new install lands on 1.4.0 and cannot run PD2R as designed. Upstream has left the 1.3.1 line. Each new hook is
+  written for an image identity that will be replaced.
+- Under the policy A is not a plan. It is the state until the gate passes.
 
-Stages used by option C. Days are the RC rows of remediation-classes.md, regrouped and adjusted by this lane (section 4.2).
+### Option B: cut over now
 
-| Stage | Content | RC rows | Days |
-|---|---|---|---|
-| 0 Safety and the means to measure | Player notes and save protection first; custom page registered outside the part gate; fail-closed guards on an unknown image; slot and save tool guards; start, stop and exit checks that work on 1.4.0; a harness that does not write into D2RCore; launcher guidance; the exit fault bisected | RC-24, RC-09, RC-02, RC-41, RC-40, half of RC-21, R2-EXIT-1 | about 15.5 |
-| 1 Load and core parity on 1.4.0 with the same ABI 4 binaries | SDK pin at the 1.4.0 line with the declared ABI held at 4; image guard that accepts the game build under both loaders; the six unresolved addresses; the "verify first" rows; native option decisions; companion decisions; guards of the released d2r-tools plugins; release metadata that lists both loaders; the two-loader check set | RC-13, RC-01, RC-03, RC-07, RC-08, RC-10, RC-12, RC-20, RC-11, RC-23, RC-30 (released), RC-32, half of RC-21, RC-25, rest of RC-14 | about 23 |
-| 2 Loader-owned sites to existing SDK APIs | Padlock to the client command wrapper; shared life of the final boss pair to the Combat and Stat services; chosen by query result and service size, so the binary keeps its native path on 1.3.1 | RC-04, RC-05 | about 6 (plus 9 to 12 if RC-07 and RC-08 fail) |
-| 3 ABI 5 only and retirement | Boss aura through `decideAura`; removal of superseded hooks, pool growths, the Mercenary Drop On Hire entry and the 1.3.1 paths once that line ends; unreleased d2r-tools plugins | RC-06, RC-31, part of RC-30 | about 3 to 6, deferred (section 5) |
+- Merge the stamp swap and ABI 5 now, fix what shows up, release for 1.4.0 as soon as it builds and smokes.
+- Saves about 3 days (no diagnostic build). The development branch stops serving 1.3.1 at once, so no further release reaches
+  today's players until the 1.4.0 release is ready.
+- Risk: the first real run of 165 hook sites and of every stash and item rule happens on the branch that has no way back. A wrong
+  write to stash gold, extra tabs or the altar page reaches every player's save (V3).
 
-**One binary for both loaders: answered yes (runtime R2-6).** An ABI 4 plugin built against the newer headers loads on both
-loaders. On 1.4.0 the service query succeeds for ids 22, 23 and 24 and the Lifecycle, Network and Widget tables are larger; on
-1.3.1 the three ids answer "unknown service". The plugin must check the query result and the service size before each new field.
-Stage 2 therefore needs no fork. Only the aura choice does: `decideAura` is read from ABI 5 plugins only (static), and 1.3.1
-refuses ABI 5 (runtime). The **player base still forks**: saves do not come back and the two loaders cannot play together. What a
-two-loader release costs now is the doubled check set, not a second build.
+### Option C: gated cutover
 
-### Option A: remain on 1.3.1-beta for now
-
-- The release line, the slots and the launcher manifest stay on 1.3.1. No 1.4.0 work except protection (about 8 days,
-  section 6.4).
-- Runtime now shows what A leaves in place for a player who reaches 1.4.0: a fault on join that writes no save. That is ugly but
-  it does not destroy anything. A is therefore safer for saves than a half-done migration.
-- Ends when the owner sets a date or a trigger. Without one it becomes option D by default.
-
-### Option B: immediate migration to 1.4.0-beta
-
-- All required rows at once, 1.3.1 dropped at the first 1.4.0 release, boss aura by ABI 5.
-- Still starts with stage 0: the harness does not run on 1.4.0, so no feature can be checked by an agent.
-- Ships with the confirmed companion losses (three refuse, two run reduced: runtime R2-1), moves every player through a one-way
-  save conversion, and has an unexplained exit fault.
-- What B saves over C is small now: no two-loader check set (about 3 days) and no wait for UR-4.
-
-### Option C: staged migration, supported SDK APIs first
-
-- Stages 0 to 3 as above. Stage 0 ships on the 1.3.1 line. Gate G2 (section 6.3) sits inside stage 1 and decides whether a
-  release may list 1.4.0.
-- With one binary, the first 1.4.0 release can keep listing 1.3.1. Existing players stay where every companion works; new
-  players, who probably can only install 1.4.0, get a working mod with listed deviations.
-- Stage 2 no longer waits for an upstream answer. It may land in the same release as stage 1 if the game lane allows.
+- Phase 0 on the 1.3.1 line, then the gate with a throwaway build, then phase 1 and a 1.4.0-only release. Never two loaders.
+- Content and data releases can continue on 1.3.1 until the first phase 1 merge (decision 20).
+- If the gate fails, nothing has moved: the line is still on 1.3.1 and the estimate is redone with real data.
 
 ### Option D: defer until upstream SDK capabilities exist
 
-- The reconciliation makes D weaker as a plan and clearer as a per-row tool. Ten upstream issues (#12 to #21) already ask for most
-  of what PD2R would want; none has a maintainer answer; nothing was released after `27491ca` (third-party, lane U).
-- "Exists" must mean all three: the capability is in a tagged SDK header, a released loader serves it to an ABI 4 plugin, and one
-  probe plugin has shown it in a game slot. An open issue or a changelog line does not count.
-- No upstream item is needed for the first migration (upstream-requests section 8: #16 removes about 4 days now and about 8 per
-  later loader update). Waiting for #16 before RC-01 and RC-02 would block everything and leave the crash on join in place.
-- D is right for single rows where waiting is free. Section 5 lists them with the trigger that ends each wait.
+- Nothing upstream is needed for a 1.4.0-only release. Ten upstream issues (#12 to #21) are open without a maintainer answer and
+  nothing was released after `27491ca` (third-party, lane U).
+- With ABI 5 allowed, the one request that mattered for parity (aura choice without the ABI gate, UR-4) is no longer needed.
+- D is right only for single rows where waiting costs nothing (section 5).
 
-### Hybrid the evidence points to
-
-**A for the released line now; stage 0 and the first half of stage 1 of C approved now; gate G2 decides the first release that
-lists 1.4.0; that release lists both loaders from one ABI 4 binary; D for the rows of section 5 only.** None of the four pure
-options fits: A alone leaves a growing group of players with a mod that cannot start a game, B forces a one-way conversion and
-confirmed feature losses on everyone, D waits for answers that are not blocking.
+**What the policy selects:** the end state of B, reached in the order of C. Recommended: **C, the gated cutover.** A is the
+waiting state, B is C without the gate, D is a per-row tool.
 
 ## 4. Comparison
 
 ### 4.1 Table
 
-| Criterion | A stay on 1.3.1 | B migrate now | C staged, both loaders listed | D defer for upstream |
+| Criterion | A stay on 1.3.1 | B cut over now | C gated cutover | D defer for upstream |
 |---|---|---|---|---|
-| Engineering effort (engineer-days) | about 8 now (protection); the rest stays owed | about 44 to 46; 53 to 58 if RC-07 and RC-08 fail | about 45 for the first 1.4.0 release with stages 0 to 2; 54 to 57 with the fallbacks; boss aura (3) later | about 8 now; about 35 to 40 later, date unknown |
-| Calendar (this lane's estimate) | about 1 to 1.5 weeks | 4 to 6 weeks, front-loaded | 6 to 8 weeks elapsed, interleaved; first 1.4.0 release near week 4 or 5 | 1 to 1.5 weeks now; later like B or C |
-| Technical risk | low; exposure grows as installs move to 1.4.0 | medium to high: 165 sites not run, exit fault open, no agent feature checks until the harness works | medium: same unknowns met behind G2, 1.3.1 line untouched | low now; later the same as C plus dependence on unanswered issues |
-| Feature parity at the option's first release | full on 1.3.1 | loses stash search, left-button auras, roll range extras, several controller modules for everyone | 1.3.1 players keep everything; 1.4.0 players get the listed deviations (same companions, stock boss auras) | full on 1.3.1 |
-| Player impact | existing players fine if they do not update; new players probably cannot start PD2R at all | every player updates, accepts a trust prompt on each release, converts saves one-way | players choose; anyone who tries 1.4.0 and returns needs the save restore | as A |
-| Maintenance burden | none new; home-made hook count keeps growing on a line upstream has left | one loader; guard upkeep per loader update (lower if the guard keys on the game build, section 4.5) | as B plus a doubled check set while the overlap lasts | lowest later only if upstream delivers; nothing is promised |
-| Opportunity cost | about 1 to 1.5 weeks of two to three lanes | plugin lanes and the game lane mostly taken for 4 to 6 weeks | about 1.5 weeks for stage 0, then an estimated 2 to 4 weeks of slip spread over 6 to 8 weeks | as A now; the rest postponed |
+| Engineering effort (engineer-days) | about 5 now (fail-closed, altar page, notice); the rest stays owed | about 42 to 44; 51 to 56 with the fallbacks | about 45 to 47; 54 to 59 with the fallbacks | about 5 now; about 40 later, date unknown |
+| Calendar (this lane's estimate) | 1 week | 4 to 5 weeks, no 1.3.1 release in that time | about 6 weeks; 1.3.1 releases possible for the first 3 | 1 week now; later like C |
+| Technical risk | low now; grows with every hook written for the old image | high: first run of 165 sites and all save-writing rules on a branch with no way back | medium: the same unknowns are met in a throwaway build first | low now; later the same as C |
+| Feature parity at the first 1.4.0 release | none (no 1.4.0 release) | same content as C, less verified | PD2R's own rules verified by the sweep; companions that refuse or run reduced are dropped and listed as deviations | none until the migration |
+| Player impact | 1.3.1 players unchanged; 1.4.0 players without PD2R's engine parts indefinitely | 1.3.1 players frozen on the current release for 4 to 5 weeks, then must update the loader; saves one-way | 1.3.1 players keep getting content releases until the cutover, then must update the loader; saves one-way | as A |
+| Maintenance burden | none new | every loader update turns the parts off until PD2R lists it (section 4.5) | as B | lowest later only if upstream delivers; nothing is promised |
+| Opportunity cost | 1 week of two lanes | plugin lanes and the game lane taken for 4 to 5 weeks | about 2 weeks for phase 0, then plugin lanes and the game lane mostly taken for 4 weeks | as A now; the rest postponed |
 
 ### 4.2 Engineering effort
 
 - Base: remediation-classes.md section 4, 45 days if every "verify first" row passes, plus 9 to 12 if RC-07 and RC-08 fail. One
-  experienced plugin developer; review and town-only checks included. Lane U's revision changed no class.
-- This lane's adjustments after R2 (my estimates, not lane U's):
+  experienced plugin developer; review and town-only checks included.
+- This lane's adjustments under the policy (my estimates):
 
 | Change | Days | Why |
 |---|---|---|
-| Test-slot trust done | minus 0.5 | runtime R2-1; the player half waits on #19 |
-| Config form (RC-20) is a check, not a rewrite | minus 0.5 | runtime R2-4 |
-| Boss aura (RC-06) deferred while both loaders are listed | minus 3 from the first release | section 5 |
-| Unreleased d2r-tools plugins and RC-31 deferred | minus about 2 | section 5; no player has them |
-| Two-loader release without a build fork (RC-14 was 5 to 10) | plus about 3 | runtime R2-6; what is left is the doubled check set and the manifest |
-| Exit fault bisect (R2-EXIT-1) | plus 0.5 to 1, fix unknown | new |
-| Save protection (launcher snapshot, restore notes) | plus about 1.5 | runtime R2-5 |
+| No two-loader release (RC-14), no launcher save copy, no size-check helper, no second code path in RC-04 and RC-05 | minus about 5 against revision M2 | policy; V3 policy section |
+| Boss aura (RC-06) required again, at ABI 5 | plus 3 against M2 | policy |
+| Unreleased d2r-tools plugins and RC-31 stay deferred | minus about 2 | no player has them |
+| Config form (RC-20) is a check; notes shrink to a notice and release-note lines | minus about 2 | runtime R2-4; policy |
+| Loader identity check beside the stamp | plus about 1 | V3-02, section 4.5 |
+| Gate research: diagnostic build, extended probe, sweep preparation | plus about 3 | V3 gap |
+| Repeat of the sweep on the release candidate | plus about 2 | the gate build is thrown away |
+| Exit fault: one or two more starts | plus under 0.5 | runtime R3-1 |
 
-  Net: about 45 days for stages 0 to 2 with both loaders listed, as before, with a different content.
-- G1 cost about nothing more: lane R ran most of it. What remains is gate G2, about 3 days of research beside stage 0.
-- Excluded: waiting for the owner, companion authors and upstream; any in-house rebuild of a companion; the four detour sites
-  nobody attributed; whatever the 165 unrun sites reveal. There is still **no upper bound from evidence**, but the two worst
-  outcomes the first version feared (a start-up hang with plugins, integrity stops on PD2R's detours) did not occur.
+  Net: about 45 to 47 days.
+- Excluded: waiting for the owner, companion authors and upstream; any in-house rebuild of a companion; whatever the 165 unrun
+  sites reveal. There is **no upper bound from evidence** until the gate has run.
 - Calendar assumptions (not measured): at most five implementers, one game slot lane, hook and address work on the strongest
-  model tier, a reviewer per PR. The game lane and the critical path set the pace, not head count.
+  model tier, a reviewer per PR. The game lane sets the pace.
 
 ### 4.3 Feature parity on 1.4.0
 
-Companions (runtime R2-1 for the load state; behaviour in play not seen):
+Companions (runtime R2-1 for the load state, R3-1 for the exit; behaviour in play not seen):
 
-| Feature | Companion | State on 1.4.0 |
-|---|---|---|
-| Stash search | Pyre Stash Search | refuses to load |
-| Paladin auras on the left button (PD2 parity) | Left Click Auras | loads, every aura feature off, move-only clicks on |
-| Roll values, tiers, always-show toggle | Item Roll Ranges | refuses; native ranges remain |
-| Native identify, pickup guard, remote transfer, custom-page shortcut, stash feedback | Controller QOL Updates | loads with those modules off |
-| Old mercenary's gear back on hire | Mercenary Drop On Hire | refuses; the native option covers it |
-| Loot filter, buff timers, pet persistence, ethereal rules, affix minimum | Pyre Loot Filter, Buff HUD, Bind and Summon, Ethereal Item Rules, Progressive Affixes | load without a problem line; not used in play |
-| Damage and potion counters | the two bundled d2r-tools plugins | load, counters on at the same addresses |
+| Feature | Companion | State on 1.4.0 | Proposal for the first 1.4.0 release |
+|---|---|---|---|
+| Stash search | Pyre Stash Search | refuses to load | drop from the manifest; deviation |
+| Roll values, tiers, always-show toggle | Item Roll Ranges | refuses to load | drop; native ranges cover part of it |
+| Old mercenary's gear back on hire | Mercenary Drop On Hire | refuses to load | drop; native option replaces it |
+| Paladin auras on the left button (PD2 parity) | Left Click Auras | loads, three failed patches, every aura feature off, move-only clicks on | drop unless the owner keeps it; deviation |
+| Controller extras | Controller QOL Updates | loads, two failed patches, several modules off | owner's call after a controller check; default drop |
+| Skill on cast and on block | Cast Triggers | loads and refuses itself (same on 1.3.1) | drop; #2540 handles it |
+| Loot filter, buff timers, pet persistence | Pyre Loot Filter, Buff HUD, Bind And Summon | load without a problem line; **one of them, or a pair, causes the exit fault** | must load cleanly; the cause is isolated before release (decision 18) |
+| Ethereal rules, affix minimum | Ethereal Item Rules, Progressive Affixes | load without a problem line | must load cleanly and be tried in play |
+| Damage and potion counters | the two bundled d2r-tools plugins | load, counters on at the same addresses | keep; try in play |
 
 PD2R's own features:
 
-- Off on 1.4.0 until the image guard accepts the game build (runtime): 30 parts of core-events, 13 of core-rules, 7 of core-ui,
-  the settings host. Expected to return with RC-01, not yet run.
-- Need work beyond the guard: padlock (runtime: the server message dispatch is gone from its place, RC-04), boss aura (runtime:
-  fails closed, RC-06), shared life of the final boss pair (static, RC-05), and six addresses that do not resolve (runtime, RC-03):
-  poison application (two), spawn cheat key, path target, a damage type slot, and `RecordOffsets`, which alone keeps three parts
-  off in three plugins.
-- Verify first, unknown: crushing blow, open wounds, thorns, slow (RC-07); stash gold pool and map item use (RC-08); the UI parts
-  that are on (runtime: split, pad binds, hotkeys, tab tips, affinity, tabs, monsters remaining load and survive a town session;
-  their behaviour was not judged, RC-12).
-- Data risks on first load: an amulet on the altar page while the part is off (static D-02; upstream says the loader copies the
-  save to a recovery folder first, third-party), a personal stash above 2,500,000 gold (static hypothesis). Stash pages and config
-  values are fine (runtime R2-4); the visible tab count was not checked.
+- Off on 1.4.0 until the guard accepts the image (runtime): about 30 parts of core-events (the lane file counts 30 and names
+  29), 13 of core-rules, 7 of core-ui, the settings host. They are expected back with RC-01, **except three** (wanderer, mercai,
+  descdam) that need `RecordOffsets` from RC-03 (V3-09). None has run on 1.4.0.
+- Need work beyond the guard: padlock (runtime: the server message dispatch is gone from its place; RC-04), boss aura (runtime:
+  fails closed; RC-06; whether PD2's second aura can be expressed is not shown, probe X5), shared life of the final boss pair
+  (static; RC-05), six unresolved addresses (runtime; RC-03).
+- Verify first: crushing blow, open wounds, thorns, slow (RC-07); stash gold pool and map item use (RC-08); UI parts (RC-12).
+  Seen by keys in town (runtime R2-7): character sheet, skill tree, automap and pause menu equal the control; stack quantity
+  numbers missing, the padlock icon closed, one ground effect missing.
+- Save-writing rules never seen on 1.4.0: stash gold above 2,500,000, extra stash tabs in use, the altar page with an item, the
+  materials limit, cube, sockets, corruption.
 
-Gained on 1.4.0 (third-party changelog, static SDK diff): unchanged from the first version. For developers the gain is now
-shown at runtime: command wrappers, Combat, Stat and ChatCommand services reach ABI 4 plugins.
+Gained on 1.4.0 (third-party changelog, static SDK diff): unchanged list. For developers, the service tables for ChatCommand,
+Combat and Stat and the larger Lifecycle, Network and Widget tables are served (runtime R2-6). Whether a listener fires or a
+wrapper is called for a PD2R plugin is not shown yet (V3-04).
 
 ### 4.4 Player impact
 
-| Topic | On 1.3.1 (A, D, and the 1.3.1 side of C) | On 1.4.0 (B, and the 1.4.0 side of C) |
+| Group | Until the cutover | At the cutover |
 |---|---|---|
-| Install path | existing installs only, unless 1.3.1 is still obtainable (unknown) | the official installer |
-| Launcher | ready today | unsupported until a PD2R manifest lists 1.4.0 (static E-06) |
-| Trust prompt | none | a dialog listing the plugin files, default Cancel, again after every release that changes a DLL (runtime R-SMOKE-T1). Player handling waits on #19 |
-| Saves | unchanged | the first save writes version 6. **Runtime R2-5:** on 1.3.1 the played character disappears from the list, and the converted shared stash makes 1.3.1 refuse every character of the folder ("Shared stash rejected", "Unable to enter game, bad header") until the stash file is restored and the game restarted. The way back is the loader's backup folder, which holds the version 5 originals from the first 1.4.0 save; backups rotate (ten sessions, static) |
-| Multiplayer | 1.3.1 with 1.3.1 only | 1.4.0 with 1.4.0 only (static, third-party). Not a release target yet |
-| Companions | all load; Cast Triggers inert | section 4.3 |
-| First session | unchanged | config values and stash pages kept (runtime R2-4) |
-| Closing the game | clean | exit code `0xC0000409` and a monitor report with the plugins (runtime R2-EXIT-1); whether a player sees anything is unknown |
+| Players on 1.3.1 | stay on the current release; content releases continue if decision 20 says so | the launcher reports their loader as unsupported and points to the official download, which is then right. ABI 5 plugins are refused by 1.3.1 with a clear loader message (runtime R2-6). After updating, the first save converts their characters and shared stash; there is no way back except the loader's backup. One release-note line says so |
+| Players on 1.4.0 | cannot use PD2R's plugins. "Allow" leads to a fault on join. "Start without plugins" runs the data alone and converts saves | PD2R works, with the listed deviations. A trust prompt appears once per release that changes a plugin file (runtime R-SMOKE-T1); player handling waits on upstream #19 |
+| Everyone | closing a 1.4.0 game with the companion set ends with exit code `0xC0000409` (runtime R3-1); what a player sees is unknown | resolved or listed before release |
 
-Both installs of one machine share one save folder. That is what turns "I tried 1.4.0 once" into "none of my characters load on
-1.3.1".
+Multiplayer: 1.4.0 joins only 1.4.0 (static, third-party). With one loader per release this is no longer a split inside PD2R.
 
 ### 4.5 Future maintenance burden
 
-- **Guard upkeep.** Lane U prices a loader update at about 8 days until #16 delivers an identity field. Runtime R2-3 offers a
-  cheaper route that needs no upstream change: both images carry the same debug record at the same place, so the guard can key on
-  the game build and check the bytes of each site, and a loader update then only disables the sites the loader took over. This is
-  this lane's inference from R2-3, not built or tested; if it holds, the per-update cost falls to the sites that moved.
-- **Cadence.** Twelve loader versions in about seven months (third-party changelog). Two or three guard-relevant updates a year is
-  the planning case.
-- **Home-made hooks against SDK APIs.** 213 hook and patch sites and 70 table slots (static). Stage 2 moves the padlock and the
-  shared life rule to SDK APIs; the rest is mod content no request would replace (upstream-requests section 8).
-- **Two-loader check set.** One binary, but two slots, two smoke runs and two companion states per release while the overlap
-  lasts, on one game lane.
-- **Third-party dependence.** Eleven bundled companions from five authors; three refuse and two run reduced on 1.4.0 (runtime).
-  Their cause is the same one #16 addresses.
-- **Agent testing.** Start and stop need tool fixes; the harness cannot be loaded on 1.4.0 (runtime R-HARNESS-1). Until RC-40 or
-  the #20 comment lands, every 1.4.0 check is keys-only or the owner's. Upstream issue #18 (third-party) reports a start that
-  stops on a text table about once in 25 starts; automation should expect it.
+- **The image guard, and its open weakness.** Under the policy the guard keeps its shape: one expected stamp, every part off on
+  any other (AGENTS.md rule, ADR 0004). The expected value becomes `0x69a774a9` (V3 policy section).
+  - Scope: the value comes from the toolkit's shared header (`build_guard.h`, `rvas_93847.h`, static). Changing it there moves
+    every toolkit consumer off 1.3.1 at once. It must become a value each consumer sets, with the default unchanged, so that
+    PD2R opts in with its pin bump and no other consumer is moved silently (decision 22).
+  - Weakness: `0x69a774a9` is the game's own link stamp. Loader 1.3.1 hid it behind its own header; 1.4.0 exposes it. It
+    identifies the game build, not the loader build, so a later loader on the same game build will most likely pass the guard
+    although it may have taken over more sites. The old guard refused 1.4.0 only because it compared the loader's stamp.
+  - Second check, options: (a) the identity of the loaded D2RCore module (its PE stamp), available today without upstream;
+    (b) the loader version export in `core_exports.h` (header only, not run by this audit); (c) the identity field asked for in
+    upstream #16 (does not exist). **This lane's judgment: (a) with a list of accepted values is required before the release**,
+    about one day. Without it the rule "unknown build, every part off" silently stops holding at the next loader update, on a
+    line with no fallback loader. (b) is logged beside it. (c) replaces both later.
+- **Cost of fail-closed with one loader.** The installer always installs the newest loader, and a 1.3.1 game advertises the
+  update. With the second check in place, every loader update turns PD2R's engine parts off for players who update, until a PD2R
+  release lists the new loader. Upstream shipped twelve versions in about seven months (third-party). Each one costs a
+  qualification run: lane U prices it at up to 8 days; with the gate tooling in place this lane expects 2 to 4 for a small
+  update. This is the standing price of the policy plus the image-check rule; decision 22 offers the alternative.
+- **Home-made hooks against SDK APIs.** 213 hook and patch sites and 70 table slots (static). The cutover moves the padlock, the
+  shared life rule and the boss aura to SDK APIs; the rest is mod content no upstream request would replace.
+- **Third-party dependence.** Eleven bundled companions from five authors. Dropping the ones that refuse removes the dependence
+  for the first release, at the price of the deviations in 4.3.
+- **Agent testing.** The harness cannot be loaded on 1.4.0 (runtime R-HARNESS-1, again in R3-1 when the slot lock copied it
+  back). Upstream #18 (third-party) reports a start that stops about once in 25 starts; automation must expect it.
 
 ### 4.6 Opportunity cost against the roadmap
 
-Unchanged in substance from the first version (tracker read 2026-12-02: 70 open issues, 25 `ready-for-agent`, no open milestone).
+Tracker read 2026-12-02: 70 open issues, 25 `ready-for-agent`, no open milestone.
 
-| Stream | Items | Effect of 1.4.0 work |
+| Stream | Items | Effect of a gated cutover |
 |---|---|---|
-| Release cadence | two alpha releases on consecutive days; the next release PR open | C keeps releasing on 1.3.1 until G2 passes; B freezes plugin changes for 4 to 6 weeks |
-| Repository audit follow-up | #2597 closed; #2614 open | overlap, not slip: RC-02 is the same work, now confirmed at runtime |
-| Restructuring | next/main cutover #2444, on hold | independent; loses lanes for 1 to 2 weeks under C |
+| Release cadence | two alpha releases on consecutive days; the next release PR open | content releases can continue on 1.3.1 for about three weeks, then stop until the 1.4.0 release (about three more) |
+| Repository audit follow-up | #2597 closed; #2614 open | overlap, not slip: RC-02 is the same work |
+| Restructuring | next/main cutover #2444, on hold | independent; loses lanes for about 2 weeks |
 | Engine address policy | #1080, #2143 | overlap: RC-01 and RC-03 push the same way |
-| Multiplayer | #2127 and its sub-issues | stage 2 replaces the hooks under #2133 and #2136 with wrappers; doing those issues first on 1.3.1 hooks risks doing them twice. Estimated slip 2 to 4 weeks under C |
-| Alpha exit | roadmap P15 (#247) | slips by the plugin-lane time taken: about 1.5 weeks (A, D), 2 to 4 (C), 4 to 6 (B) |
-| Maps, art, data | pipeline and artwork issues | not slowed, except by orchestrator attention |
+| Multiplayer | #2127 and its sub-issues | the wrappers replace the hooks under #2133 and #2136; pause those issues until phase 1, or they are done twice. Estimated slip 3 to 5 weeks |
+| Alpha exit | roadmap P15 (#247) | slips by the plugin-lane time taken, about 4 to 6 weeks |
+| Maps, art, data | pipeline and artwork issues | not slowed before the cutover; after it they release only with the 1.4.0 build |
 
 No tracker item is titled "functional audit" or "restructuring"; this lane mapped them to #2597 and its follow-ups, #1817 and
-#2444. The slips are estimates from engineer-days under the lane limits, not measurements.
+#2444. The slips are estimates, not measurements.
 
-## 5. Defer to upstream or build now
+## 5. Defer to upstream or build now (when only 1.4.0 matters)
 
-Per root cause. "Lane U" is the proposal in upstream-requests section 9; "This lane" is my judgment where I add or differ. Every
-wait has a trigger that ends it. Nothing has been posted upstream, so each wait on an upstream item starts only when the owner
-approves the post (decision 12).
+Nothing has been posted upstream. Lane U's drafts need the corrections V3-19 to V3-22 before any post.
 
-| Row | Upstream item | Lane U | This lane: verdict and why | Cost of waiting | Cost of building | Trigger that ends the wait |
-|---|---|---|---|---|---|---|
-| RC-01 image guard, RC-21 metadata | #16 part 2 | build now | **Build now.** Key the guard on the game build both loaders carry (runtime R2-3) plus per-site byte checks, so it does not need #16 | everything stays off on 1.4.0 | 4 + 2 days | none; adopt the identity field when #16 ships (S) |
-| RC-02 fail-open calls | #16 part 1 | build now, minimal | **Build now, but release it only together with save protection and RC-09.** Today's fault on join writes no save; a fixed build lets a player save, and that locks the save folder for 1.3.1 | the mod cannot start a game on 1.4.0 | 3 days | none |
-| RC-30 released d2r-tools plugins | #16 | build now | **Build now, only for plugins that fail.** The two that PD2R bundles already load and run their counters on 1.4.0 (runtime R2-1) | released plugins off on 1.4.0 | up to 3 days | none |
-| RC-30 unreleased plugins, RC-31 | #16 | defer | **Defer.** No player has them | none | about 2 days | a maintainer answer on #16, or the plugin's first release, whichever is first |
-| RC-06 boss aura | UR-4 (new) | defer if both loaders stay | **Defer, with a limit.** Stock boss auras on 1.4.0 are a visible deviation in boss fights | parity gap on 1.4.0 only | 3 days by ABI 5; splits the binary while 1.3.1 is listed | UR-4 answered; or the overlap ends (then core-rules moves to ABI 5); or six weeks after UR-4 is sent without an answer (then a small separate ABI 5 plugin) |
-| RC-04 padlock, RC-05 shared life | none needed | not in the table | **Build now in stage 2.** The service question is answered at runtime; the old dispatch site is gone, so the wrapper is the only route | padlock off, pair life stock on 1.4.0 | 3 + 3 days | none |
-| RC-22 trust for players | #19 | defer | **Defer.** Never write the trust line for players; it would switch the check off for good | one click per release | none possible that is safe | #19 ships; no date needed |
-| RC-22 trust for test slots | already supported | do now | **Done** (runtime R2-1) | | | |
-| RC-41 start line and stop | #20 | build now | **Build now**; add a check of the exit code (R2-EXIT-1) and a retry note for #18 | no automated start on 1.4.0 | 3 days | adopt the start signal when #20 ships |
-| RC-40 harness input | #20 comment | build now | **Build now, time-boxed.** One day of spike, four days in all. If no route exists, stop and rely on #20 | no agent feature check on 1.4.0 | 4 days, high risk | spike result; fallback ends when #20 is answered. Meanwhile keys-only and owner checks |
-| RC-13 SDK pin | #17 | build now at `27491ca` | **Build now**, manifest held at ABI 4, query and size checks in a shared helper | stage 2 cannot start | 1 day | re-pin when the tag of #17 exists |
-| RC-10 pools | #14 comment | build now | **Build with the sweep**, not before; low value | none known | half a day | none |
-| RC-23 companions | #16, #12 | wait | **Wait, and list 1.3.1 in the same release** so waiting costs existing players nothing. Review after four weeks | on 1.4.0: three features off, left-button auras off | in-house rebuild is L or more each; not proposed | an author's 1.4.0 build; at the four-week review the owner decides per entry: keep waiting, drop, or rebuild left-button auras |
-| RC-08b gold pool cut | UR-3 | wait for the RC-08 result | **Wait for G2.** If the check fails: refuse-only deposit, send UR-3 | none until G2 | 4 to 6 days of fallback | the G2 result |
-| RC-07 fallback | UR-7 | wait for the RC-07 result; then build | **Agree.** These are core item rules; do not wait for upstream | none until G2 | 5 to 8 days | the G2 result |
-| R2-EXIT-1 exit fault | none yet | pending | **Bisect now**, half a day to a day, keys only. Report upstream only if no PD2R or companion plugin causes it | a 1.4.0 release with an unexplained fault | S for the bisect | the bisect |
-| RC-09, RC-24, RC-11, RC-20, RC-25, RC-03, RC-12, RC-32 | none | not listed | **Build or verify**; no upstream item exists | | as in section 3 | |
-| UR-6, UR-8, questions 7 and 8 | new | send | No row waits on them. Question 8 (save downgrade) is worth sending early because of R2-5 | | | owner approval |
+| Row | Upstream item | Verdict | Why | Trigger that ends a wait |
+|---|---|---|---|---|
+| RC-01 image guard | #16 identity field | **Build now** with the stamp and the D2RCore identity check | waiting blocks everything | adopt the field when #16 ships (S) |
+| RC-02 fail-open calls | #16 | **Build now** | the fault on join must not return at the next loader update | none |
+| RC-04 padlock, RC-05 shared life | none | **Build now** in phase 1, after the probe shows a wrapper call and a listener | the old dispatch site is gone; the tables are served | none |
+| RC-06 boss aura | UR-4 not needed any more | **Build now** with `decideAura` at ABI 5 | policy | none. If probe X5 shows the second aura cannot be expressed: list it as a deviation and ask upstream for that, not for UR-4 |
+| RC-13 SDK pin | #17 tag | **Build now** at `27491ca`, ABI 5 | the tag is a convenience | re-pin when the tag exists |
+| RC-41 start line, RC-40 harness input | #20 | **Build now.** Harness time-boxed: one day of spike, four in all | the gate needs clicks | if the spike fails: the gate runs with the owner at the controls, and the #20 comment is the one upstream item worth pressing |
+| RC-22 trust prompt for players | #19 | **Wait** | nothing safe can be built; writing the trust line for players would switch the check off | #19 ships; no date needed |
+| RC-23 companions | #16, #12, the authors | **Do not wait.** Drop what refuses or runs reduced from the first 1.4.0 release | the release cannot depend on five authors | an author's 1.4.0 build brings the entry back |
+| RC-30 unreleased d2r-tools plugins, RC-31 | #16 | **Defer** | no player has them | the plugin's first release, or an answer on #16 |
+| RC-08b gold pool cut | UR-3 | **Wait for the gate.** If RC-08 fails: refuse-only deposit, then send UR-3 | only matters on failure | the gate result |
+| RC-07 fallback | UR-7 | **Wait for the gate.** If RC-07 fails: build on the Combat service at once | core item rules | the gate result |
+| RC-10 pools | #14 | **With the sweep** | low value | none |
+| Exit fault R2-EXIT-1 | none | **Isolate now** (one or two starts) | it is a companion, not PD2R (runtime R3-1) | the result; then drop, keep with a note, or report to the author |
+| UR-6, UR-8, question 7 | new | later, one batch | no row waits on them | owner approval |
+| Question 8 (save downgrade) | new | **Drop** | the policy gives no way back by design | |
 
-Where I differ from lane U: RC-02 is tied to save protection; RC-30 is narrowed by runtime; RC-06 gets a time limit; RC-40 gets
-a time box; RC-10 is moved later; RC-23 is paired with listing 1.3.1.
+Summary of [remediation-classes.md](remediation-classes.md) section 4 (classes unchanged; RC-14 falls away under the policy):
 
-Summary of [remediation-classes.md](remediation-classes.md) section 4 (classes unchanged by lane U's revision):
-
-| Class | Rows | Days | Stage here |
-|---|---|---|---|
-| 1 Configuration or data | 6: RC-11, RC-20, RC-22, RC-23, RC-24, RC-25 | about 5.5, plus third-party authors | 0 and 1 |
-| 2 Straightforward compatibility fix | 14: RC-01, RC-02, RC-03, RC-07, RC-08, RC-09, RC-10, RC-12, RC-13, RC-21, RC-30, RC-32, RC-40, RC-41 | about 30 | 0 and 1 |
-| 3 Migration to an existing SDK API | 4: RC-04, RC-05, RC-06, RC-31 | about 10 | 2 and 3 |
-| 4 Substantial rewrite | 1, optional: RC-14 | 5 to 10 there; about 3 after R2-6 (this lane) | 1, with the overlap |
-| 5 Missing upstream capability | 0 required; 1 conditional: RC-08b | waits on upstream | only if RC-08 fails |
-
-Upstream items that would still change feasibility: UR-4 (ends the only remaining reason for a second binary), the #20 comment
-(agent checks, if the harness spike fails), UR-3 (only if RC-08 fails), #16 (upkeep and the companions, not the first migration).
-Question 1 no longer needs an answer.
+| Class | Rows | Days |
+|---|---|---|
+| 1 Configuration or data | RC-11, RC-20, RC-22, RC-23, RC-24, RC-25 | about 4 |
+| 2 Straightforward compatibility fix | RC-01, RC-02, RC-03, RC-07, RC-08, RC-09, RC-10, RC-12, RC-13, RC-21, RC-30, RC-32, RC-40, RC-41 | about 30 |
+| 3 Migration to an existing SDK API | RC-04, RC-05, RC-06 now; RC-31 deferred | about 9 |
+| 5 Missing upstream capability | none required; RC-08b conditional | |
+| Not yet an RC row | exit fault R2-EXIT-1; gate research; release-candidate sweep | about 5.5 |
 
 ## 6. Recommendation
 
 ### 6.1 What is recommended
 
-**Hold the released line on 1.3.1. Approve stage 0 now, in the order: player notes and save protection, altar page, then
-fail-closed guards. Approve the start of stage 1 up to gate G2 (SDK pin with ABI 4 held, image guard prototype as a diagnostic
-build in the test slot). Decide at G2 whether a release lists 1.4.0. If it does, list both loaders from one binary for a bounded
-overlap. Do not start option B. Use option D only for the rows of section 5.**
+**Option C, the gated cutover.** Do phase 0 now on the 1.3.1 line. Run the gate with a throwaway build. Cut the development
+branch over only when the gate passes. Release for 1.4.0-beta only, at ABI 5, with the companions that load cleanly.
 
 Reasons:
 
-1. **A alone still leaves a dead end, now confirmed.** On 1.4.0 the released build faults on join (runtime). The launcher blocks
-   Play and offers a download that only installs 1.4.0 (static). If new players can only get 1.4.0, they cannot play PD2R at all.
-2. **Feasibility looks better than the first version could say.** No start-up hang, no integrity stop, same game build under both
-   loaders, config and stash kept, one binary for both loaders (all runtime). The largest remaining unknown, 165 unrun sites, is
-   answerable in days with a diagnostic build.
-3. **The save finding argues against any forced or casual move.** One 1.4.0 session locks a whole save folder for 1.3.1
-   (runtime). B does that to everyone. A fail-closed fix without protection does it to the curious. So protection comes first
-   and the move stays the player's choice.
-4. **An overlap is now cheap to build and worth its checks.** It keeps existing players on the line where all companions work
-   while five authors catch up, and it gives new players a working mod. Its end has triggers (decision 7).
-5. **Nothing upstream is needed to begin, and nothing upstream has moved.** No answer on #12 to #21, no SDK commit after
-   `27491ca`. Waiting as a plan has no date.
-
-Rough effort: about 8 days for protection; about 7.5 more for the rest of stage 0 (tools, harness, exit bisect); about 3 for
-G2; then about 20 for the rest of stage 1 and 6 for stage 2. About 45 in all, 54 to 57 with the RC-07 and RC-08 fallbacks.
+1. **The policy removes the reasons for anything more complicated.** No overlap, no second code path, no save protection as a
+   gate. What is left is one question: is PD2R with its parts on correct on 1.4.0?
+2. **That question has no evidence yet.** 165 hook sites and every save-writing rule are unseen on 1.4.0 (runtime R2-3). The
+   favourable signs are real but indirect: same game build under both loaders, 63 installed detours with none on changed bytes,
+   no integrity stop, config and stash pages kept (runtime).
+3. **After the cutover there is no loader to fall back to.** A wrong write reaches every save. A throwaway build in a test slot
+   finds it for about three extra days.
+4. **The gate also keeps today's players served.** Until the first phase 1 merge the branch still releases for 1.3.1.
+5. **Nothing upstream is needed, and nothing upstream has moved.**
 
 ### 6.2 Critical blockers
 
-| # | Blocker | Status after R2 | Blocks | Who can lift it |
+| # | Blocker | Status | Blocks | Who can lift it |
 |---|---|---|---|---|
-| 1 | Trust decision for the 1.4.0 test slot | **resolved** (runtime R2-1) | | |
-| 2 | Harness cannot load on 1.4.0; `start` and `stop` unreliable (R-BLOCK-2) | open | every agent check on 1.4.0 beyond keys: feature sweep, RC-07, RC-08, RC-12 | RC-40, RC-41; fallback #20 |
-| 3 | Unknown availability of 1.3.1 for new players | open | how long A and the overlap are worth anything | owner |
-| 4 | Whether an ABI 4 plugin gets the 1.4.0 services | **resolved, yes** (runtime R2-6) | | |
-| 5 | Start-up end on the owner's install (CI-BIN-13, log) | **downgraded**: not reproduced in the slot with the same plugin set (runtime); cause still unknown | watch item in every start check | three starts per check; #18 is a different stop |
-| 6 | Five companion authors, no 1.4.0 build | open, confirmed at runtime | parity on 1.4.0 | the authors; the overlap removes the pressure |
-| 7 | No protection against the save-folder lock-out (R2-5) | **new shape**: the conversion is now measured; protection does not exist | any release that makes 1.4.0 playable | notes, launcher snapshot (decision 16) |
-| 8 | Exit fault on close with plugins on 1.4.0 (R2-EXIT-1) | new, open | a release that lists 1.4.0 | bisect, then a plugin fix or an upstream report |
-| 9 | No build whose guard accepts the 1.4.0 image | new, open | 165 sites, RC-07, RC-08, RC-12, the 45-day estimate | gate G2 (decision 15) |
-| 10 | No maintainer answer on #12 to #21; nothing posted by us | open, not blocking | only the deferred rows of section 5 | owner approval to post; the maintainer |
+| 1 | No build with the engine parts on has run on 1.4.0 | open (runtime R2-3) | the cutover | the gate (M-PD-20) |
+| 2 | Harness cannot load on 1.4.0; `start` and `stop` unreliable; slot lock copies the harness back in | open (runtime R-HARNESS-1, R3-1) | the gate's feature sweep by an agent | RC-40, RC-41; else the owner at the controls |
+| 3 | No slot is on 1.4.0; the trust line went with the restore | open (runtime R3-2) | every 1.4.0 run | owner (decision 3) |
+| 4 | Guard scope and second check: the stamp lives in a shared toolkit header and does not tell loader builds apart | open (static, V3-02, V3-03) | the release | decision 22; about one day of work |
+| 5 | Exit fault from a companion: Bind And Summon, Buff HUD or Pyre Loot Filter, or a pair | open, narrowed (runtime R3-1) | a clean release | one or two more starts; then decision 18 |
+| 6 | Three companions refuse, two run reduced; five authors | open (runtime R2-1) | parity, not the release, if they are dropped | decision 8 |
+| 7 | Padlock dispatch gone, boss aura fails, six addresses unresolved, services shown as tables only | open (runtime; V3-04) | the release | phase 1; the probe in the gate |
+| 8 | No maintainer answer on #12 to #21 | open, not blocking | only the waits of section 5 | owner approval to post |
 
-### 6.3 Gates and decision criteria
+No longer blockers: availability of 1.3.1 (the policy does not need it), one binary for two loaders (not wanted), save
+protection (a release-note line), the start-up end of CI-BIN-13 (not reproduced in the slot, runtime; three starts stay in every
+check).
 
-**Gate G1 (first version, section 6.5 there): status.**
+### 6.3 The cutover gate and its pass criteria
 
-| G1 question | Status | Result |
+**Setup.** One target slot on 1.4.0 with the trust line; one control slot on 1.3.1; the same commit in both. The target runs a
+diagnostic build: the audited code with the expected stamp `0x69a774a9` and its addresses re-found, parts on. Test slot only,
+never released, deleted after the gate. Clicks, console and cheats come from the harness (M-TH-01); if that fails, from the
+owner at the controls with the same checklist.
+
+| # | Criterion | Pass |
 |---|---|---|
-| Can a new player still get 1.3.1? | **open** | owner |
-| Has a production character been saved by 1.4.0? | **open**, more urgent | owner; see decision 5 |
-| What does today's build do on 1.4.0? | **closed** (runtime R2-1, R2-2) | starts in 7.3 s, no hang, guard refuses, fault on join, stable with three parts off |
-| Does an ABI 4 plugin get the 1.4.0 services? | **closed, yes** (runtime R2-6) | sizes recorded per service |
-| Do the sites install and behave once the guard accepts the image? | **open**; partly answered | same game build, 63 detours with none on changed bytes; 165 sites not run |
-| What happens to saves? | **mostly closed** (runtime R2-4, R2-5) | one-way; folder lock-out on 1.3.1; backups hold the originals; pages and config kept. Open: stash gold above the cap, altar item, visible tab count |
-| Can the harness work without writing into D2RCore? | **open** | spike not run |
-| Does ABI 5 load, and is the second aura expressible? | **half closed** | ABI 5 loads on 1.4.0, refused on 1.3.1 (runtime); the aura probe X5 not run |
-| Upstream questions | question 1 closed by runtime; questions 6 and 9 already documented; 2 to 5 covered by #16 | nothing posted, no answers |
-| Companion authors' plans | **open** | no contact made |
-| Same-version TCP/IP on 1.4.0 | **open**, blocked (R2-8) | needs clicks, so the harness or a human, and two target slots |
-| What does a player see in town on 1.4.0? | **partly closed** (runtime R2-7, keys only) | sheet, skills, automap, pause menu equal; quantity numbers, padlock state and one ground effect differ; stash, cube, custom pages, tooltips, vendors, settings rows unseen |
-| New: exit fault R2-EXIT-1 | **open** | bisect owed |
+| G-1 | Starts | five consecutive starts reach the menu with the asserted plugin count; one retry allowed and logged (third-party #18); no integrity stop |
+| G-2 | Hook sites | detour count on the target equals the control's 226 minus an itemised list; every site on or next to bytes 1.4.0 changed is attributed to a part, including the four unattributed ones; a memory comparison with plugins shows no PD2R write inside loader-changed bytes |
+| G-3 | Stability | join, ten minutes in town, one run outside town in a PD2R slot, Save and Exit, reload, three times; no fault line in any plugin log; no loader crash report; clean exit with the four PD2R plugins alone |
+| G-4 | Save-writing rules, on copies, same steps on control and target | after Save and Exit and reload the result equals the control's: all stash pages and their items; a deposit above the gold pool cap; a personal stash above 2,500,000 gold; an item on the altar page; stack and materials limits; one PD2R cube recipe; one socket and one corruption; one map item used; mercenary gear |
+| G-5 | Item and combat rules (RC-07) | crushing blow, open wounds, thorns and slow each equal the control against the same target |
+| G-6 | Client commands and UI (RC-08, RC-12) | gold pool and map use equal the control; pad binds, hotkeys, tab tips, monster parts, settings rows, visible stash tab count pass a paired sweep; tooltips and monster name plates judged by the owner |
+| G-7 | SDK probe at ABI 5 | a Combat listener fires; a Stat call answers; a client command wrapper sees a command; a `TownChanged` listener registers and fires; `decideAura` gives a boss PD2's aura, and the second aura if it can |
+| G-8 | Companions kept for the release | each loads without a refusal or failed-patch line and is used once in play; the exit fault is isolated to a named companion |
 
-**Gate G2 (next): a diagnostic build whose guard accepts the 1.4.0 image, in the test slot only, never released.** Keys-only
-part first; the rest as soon as the harness works or with the owner at the controls.
+How G-4 is compared: with the save tools if they can read version 6 files, else by inspection in game. Whether the tools can read
+version 6 was not checked.
 
-| G2 result | Then |
+| Gate result | Then |
 |---|---|
-| Three starts and a town session without a fault; detour count equals the control's 226 minus the sites listed as loader-owned or unresolved; no integrity stop with PD2R's slot writes active; exit fault bisected to a cause; at most 2 of RC-07, RC-08, RC-12 fail | **finish stage 1 and release with both loaders listed** |
-| The same, and the owner confirms new players cannot get 1.3.1, and no companion author has shipped after the four-week review | owner may **end the overlap early** (B's end state), accepting the companion losses |
-| A fault or an integrity stop on a PD2R write that cannot be isolated to one part in a day; or more than 2 of RC-07, RC-08, RC-12 fail; or the detour count falls short by more than the listed sites | **stay on A**, re-estimate, post the #16 comment before more work |
-| The exit fault is the loader's and loses data | **stay on A** until upstream answers the report |
-| The exit fault is the loader's and saves stay complete | release may proceed with a note; report upstream |
-| RC-08 fails and refuse-only deposits are not acceptable | UR-3 becomes P0; the gold pool waits or stays a deviation |
-| The harness spike fails | G2's feature checks need the owner at the controls; post the #20 comment; stage 1 slows, it does not stop |
+| G-1 to G-4 pass; at most two rows of G-5 and G-6 fail, each with a sized fix; G-7 passes for the wrapper and both listeners | **cut over**: merge phase 1, starting with the pin bump |
+| Any unexplained difference in G-4 | **no cutover.** Find the part, fix or switch it off by decision, repeat G-4 |
+| A fault or integrity stop on a PD2R write that is not isolated to one part within a day; or G-2 falls short by unexplained sites; or more than two rows of G-5 and G-6 fail | **stay on 1.3.1**, re-estimate with the data |
+| G-7 fails for the wrapper or a listener | padlock or shared life has no SDK route: owner decides between a deviation and an upstream request before the cutover |
+| G-7 shows no second aura | cut over; the second aura is a listed deviation and an upstream request |
+| The harness spike fails | the gate runs with the owner at the controls; slower, not blocked |
 
-Other triggers, outside G2:
+### 6.4 Worth doing before the gate under every option
 
-- 1.3.1 confirmed obtainable and mirrored with permission: the overlap can last through the alpha.
-- An author ships 1.4.0 builds of Left Click Auras and Stash Search: the main parity argument for keeping 1.3.1 is gone.
-- The first multiplayer release: the overlap ends, one loader version per release (static D-06).
-
-### 6.4 Protective actions worth doing under every option
-
-**Proposals. None is done; each needs the owner's approval.** Order matters after R2: P1, P2 and P10 before P3.
+Proposals. None is done.
 
 | # | Action | Why | Size |
 |---|---|---|---|
-| P1 | Player notice: supported loader; do not update yet; one 1.4.0 session makes the played character invisible to 1.3.1 and blocks every character of the folder until the shared stash is restored; where the loader's backups are and how to restore; no play across loader versions | runtime R2-5; third-party changelog | docs, under 1 day |
-| P2 | Owner checks the production save folder for version 6 files and makes a dated copy; any 1.4.0 trial uses its own save path | runtime R2-5; rotating backups (static) | minutes |
-| P3 | Native parts fail closed on an unknown image; merge with open #2614. Release only after P1 and P10 | runtime R2-2 | about 3 days |
-| P4 | Register the altar page whenever core-events loads | static D-02; the part is off on 1.4.0 (runtime) | about 1 day |
-| P5 | Launcher guidance for an unlisted loader: true statement, save warning, no dead-end download advice | static E-06 | about 1 day, after decision 4 |
-| P6 | Slot setup refuses a silent loader change; save tools refuse or report an unknown version word | static E-03, D-09 | about 1 day |
-| P7 | State of the 1.4.0 test slot | **resolved**: trusted and in use for R2 | |
-| P8 | Keep a hashed copy of the 1.3.1 loader files for slots and rollback (own copy; redistribution is a separate question) | third-party changelog | minutes |
-| P9 | One tracking entry per author-dependent companion; settings carried by companion entries move to the mod's own config when an entry is dropped | runtime R2-4 shows the installed config keeps the stash keys with the companion refusing, so this is no longer urgent | under 1 day, with stage 1 |
-| P10 | Save-folder protection: the launcher copies the save folder when the detected loader version changes, supported or not | runtime R2-5 | about 1.5 days (decision 16) |
+| P1 | Interim notice on the README and the release page: the current release supports loader 1.3.1-beta only; on 1.4.0 the plugins do not work; "Start without plugins" runs without PD2R's rules and converts saves that 1.3.1 then refuses; a 1.4.0 release is in work | runtime R2-2, R2-5, V3-01 | under half a day |
+| P2 | Owner checks the own save folder for version 6 files and keeps a dated copy | runtime R2-5; the backup rotation count is static only | minutes |
+| P3 | Native parts fail closed on an unknown image (with open #2614) | runtime R2-2 | about 3 days |
+| P4 | Register the altar page whenever core-events loads | static D-02: item loss, not compatibility | about 1 day |
+| P6 | Slot setup refuses a silent loader change; slot lock does not copy the harness into a 1.4.0 slot; save tools report an unknown version word | static E-03, D-09; runtime R3-1 | about 1 day |
 
-Not proposed for release: the off-list stopgap (decision 17).
+Dropped under the policy: launcher guidance change (P5), launcher save copy (P10), 1.3.1 file archive for players (P8),
+companion tracking as a gate (P9). The off list is a test-slot tool only: it has no loader condition (static, V3-08), and the
+log names its file `core-events-off.txt` while the file read is `core-maps-off.txt`.
 
 ### 6.5 What must still be learned, cheapest first
 
-| # | Question | How | Cost | Decides |
-|---|---|---|---|---|
-| 1 | Can a new player still get 1.3.1? | owner | minutes | length and value of the overlap |
-| 2 | Any version 6 file in the production save folder? | owner | minutes | urgency of P1, P2 |
-| 3 | Which plugin causes the exit fault? | close a 1.4.0 game with halves of the plugin set, keys only | half a day to a day | blocker 8 |
-| 4 | Do all sites install and hold once the guard accepts the image? | G2 diagnostic build, keys-only part: counts, dump comparison, town session | 1 to 2 days | the estimate, blocker 9 |
-| 5 | Can the harness work on 1.4.0? | one-day spike | 1 day | whether agents can do items 6 and 7 |
-| 6 | RC-07, RC-08, RC-12 and the altar item, stash gold, visible tabs | G2 build with the harness, or the owner at the controls | 2 to 3 days | fallbacks of 9 to 12 days; UR-3, UR-7 |
-| 7 | Is PD2's second aura expressible with `decideAura`? | ABI 5 probe (X5) | half a day | the text of UR-4 |
-| 8 | Does 1.4.0 with 1.4.0 work over TCP/IP with PD2R's channels? | two target slots | half a day | RC-25 |
-| 9 | Will upstream answer #16, #20, UR-4? | post after owner approval | external | section 5 waits |
-| 10 | Will the companion authors publish 1.4.0 builds? | contact after owner approval | external | the end of the overlap |
-
-Items 1 to 5 cost about three to four days.
+| # | Question | How | Cost |
+|---|---|---|---|
+| 1 | Which companion causes the exit fault? | one or two more starts at the menu on a 1.4.0 slot | under half a day |
+| 2 | Can the harness work on 1.4.0? | one-day spike | 1 day |
+| 3 | Do a wrapper call, the listeners, `TownChanged` and the aura choice work? | ABI 5 probe (G-7) | half a day to a day |
+| 4 | Do all sites install and hold with the parts on? | diagnostic build, G-1 to G-3 | 1 to 2 days |
+| 5 | Are the save-writing rules correct on 1.4.0? | G-4 on copies | 2 days |
+| 6 | RC-07, RC-08, RC-12 | G-5, G-6 | 3 to 4 days |
+| 7 | Which companions are worth keeping? | G-8 | 1 day |
+| 8 | Same-version TCP/IP with PD2R's channels | two target slots, after the release | half a day |
 
 ### 6.6 Confidence
 
 | Part of the recommendation | Confidence | Why |
 |---|---|---|
-| Do not release for 1.4.0 now; protect saves before anything makes 1.4.0 playable | high | runtime: fault on join, folder lock-out, exit fault |
-| The protective actions are worth about 8 days under every option | high | each addresses a defect seen at runtime or confirmed in source |
-| One binary for both loaders through stage 2 | medium to high | runtime probe of the services; no PD2R code has used them yet |
-| A staged migration is feasible | medium (was medium to low) | no hang, no integrity stop, same game build; 165 sites and all features in play still unrun |
-| D is not the plan | high | no answers upstream, nothing needed to begin |
-| The 45 to 57 day estimate | low to medium (was low) | content confirmed for RC-01, RC-02, RC-04, RC-06; the rest static |
+| Do not cut over before a build with the parts on has passed the sweep | high | runtime: nothing of that kind has run; no fallback loader |
+| Phase 0 is worth about 13 days whatever happens | high | each item is a runtime finding or blocks the gate |
+| A cutover to 1.4.0 is feasible | medium | favourable runtime signs, all indirect |
+| Padlock, shared life and boss aura have an SDK route | medium to low | tables served; no call or listener exercised (V3-04); X5 not run |
+| The 45 to 59 day range | low to medium | RC-01, RC-02, RC-04, RC-06 confirmed in content; the rest static |
 
 ## 7. Owner decisions needed
 
-Numbering is stable from the first version; 15 to 19 are new.
+Numbering is stable. "Settled" means the owner's policy decides it.
 
-1. **Hold the released line on loader 1.3.1?** Open. Default: yes, until gate G2 reports.
-2. **Approve the protective actions of section 6.4 as work to be filed?** Open. Default: yes, in the stated order; P3 merged
-   into #2614 and released only after P1 and P10.
-3. **Trust for the 1.4.0 test slot.** **Resolved** as the lane file records it: the orchestrator set the trust line for the test
-   slot and stated the owner's approval; it works (runtime R2-1). Standing default: never write it for players (wait for #19).
-4. **Confirm how players get the loader:** is 1.3.1-beta still obtainable; does the update panel update in place? Open. Default
-   until confirmed: assume new players can only install 1.4.0.
-5. **Check and copy the production save folder before any further 1.4.0 start?** Open, more urgent after R2-5. Default: yes,
-   today; if version 6 files exist, restore from the loader's earliest backup set before the tenth 1.4.0 session.
-6. **Approve the G1 experiment set.** **Superseded**: lane R ran most of it in phase R2. The rest is decision 15.
-7. **End state for 1.3.1.** Open. **Default changed:** one ABI 4 binary, both loaders listed from the first 1.4.0 release. The
-   overlap ends at the first of: the first multiplayer release; 1.4.0 builds of Left Click Auras and Stash Search; eight weeks
-   after the first 1.4.0 release. Earlier default was one loader per release.
-8. **Companions on 1.4.0:** wait for the authors, drop, or rebuild? Open. Default: wait, list each as a deviation on 1.4.0,
-   review after four weeks; no in-house rebuild; native mercenary option on 1.4.0; Cast Triggers (#2540) handled separately.
-9. **Boss auras on 1.4.0 (RC-06).** Open. Default: stock auras on 1.4.0 as a listed deviation during the overlap; send UR-4;
-   build by ABI 5 when the overlap ends, or as a small separate plugin six weeks after UR-4 is sent without an answer.
-10. **Gold pool if the RC-08 check fails:** accept refuse-only deposits? Open, waits for G2. Default: accept, send UR-3.
-11. **Native option defaults (RC-11):** PD2 parity or loader defaults? Open. Default: PD2 parity for every key;
-    `item_percent_stat_fix` needs PD2 evidence first.
-12. **Upstream contact.** Open. Default updated: post the draft comments on #16 and #20 and send UR-4 and question 8 now; the #14
-    comment, UR-6, UR-8 and question 7 later in one batch; UR-3 and UR-7 only if their checks fail. Question 1 is answered and is
-    not sent.
-13. **Slots.** Partly resolved: one target and one control exist for PD2R. Open: a second target for the TCP/IP check, and a
-    d2r-tools pair. Default: add them when stage 1 starts.
-14. **A release for 1.4.0 during the alpha with multiplayer covered by notes only?** Open. Default: yes.
-15. **New. Approve gate G2:** a diagnostic build whose guard accepts the 1.4.0 image, for the test slot only, never released,
-    about 3 days of research beside stage 0? Default: yes.
-16. **New. Save protection for players:** (a) warning only; (b) warning plus a launcher copy of the save folder whenever the
-    detected loader version changes; (c) a separate save path for 1.4.0? Default: (b). Not (c): nobody has checked that a save
-    path can differ per loader, and it would need its own copy step.
-17. **New. Ship the off-list stopgap** (three parts off by a mod config file, which stops the fault on join)? Default: no. The
-    file is plain mod config, so by this lane's reading it would switch those parts off on 1.3.1 as well (not tested), and it
-    makes 1.4.0 playable enough to convert saves while most of PD2R is off. Keep it for test slots and for support answers that
-    carry the save warning. The code fix (P3) replaces it.
-18. **New. Exit fault R2-EXIT-1:** blocking for a release that lists 1.4.0? Default: bisect now; blocking until the cause is
-    known; if it is the loader's and saves stay complete, release with a note and report upstream after approval.
-19. **New. Approve the deferral list of section 5** (boss aura to UR-4 with a limit, player trust to #19, unreleased d2r-tools
-    plugins to #16, companions to their authors)? Default: yes, with the triggers stated there.
+1. **Hold the released line on loader 1.3.1.** Settled: the current line stays on 1.3.1 and is its last. Timing is decision 21.
+2. **Phase 0 work (section 6.4).** Open. Default: yes. Merging the guard fix into #2614 is an engineering call, not a decision.
+3. **Trust line for a 1.4.0 test slot.** Open again: the slot was restored to 1.3.1 and the line is gone (runtime R3-2).
+   Default: approve it for one target slot; never for players.
+4. **How players get the loader.** No longer decides the plan. Only the wording of the interim notice depends on it.
+5. **Check and copy the owner's own save folder.** Open. Default: yes. The "ten backup sessions" figure is static, not measured.
+6. **G1 experiment set.** Superseded by runtime phase R2.
+7. **End state for 1.3.1.** Settled by policy: one loader; 1.3.1 ends with the current release line; no overlap.
+8. **Companions in the first 1.4.0 release.** Open. Default: ship only what loads cleanly (Pyre Loot Filter, Buff HUD, Bind And
+   Summon, Ethereal Item Rules, Progressive Affixes, the two counters); drop Pyre Stash Search, Item Roll Ranges, Mercenary Drop
+   On Hire, Left Click Auras, Controller QOL Updates and Cast Triggers, each as a deviation; bring an entry back when its author
+   ships a 1.4.0 build. No in-house rebuild.
+9. **Boss auras.** Settled by policy: `decideAura` at ABI 5, in the cutover build. If the probe shows PD2's second aura cannot be
+   expressed, it comes back as a deviation to approve.
+10. **Gold pool if RC-08 fails at the gate:** accept refuse-only deposits? Open. Default: accept, send UR-3.
+11. **Native option defaults (RC-11).** Open. Default: PD2 parity for every key; `item_percent_stat_fix` needs PD2 evidence.
+12. **Upstream contact.** Open. Default: fix the drafts first (V3-19 to V3-22); then post the #16 and #20 comments; UR-6, UR-8 and
+    question 7 later; UR-3 and UR-7 only if their checks fail. UR-4, question 1 and question 8 are not sent.
+13. **Slots.** Open: which slot becomes the 1.4.0 target, and a second one later for the TCP/IP check. Goes with decision 3.
+14. **A 1.4.0 release during the alpha with multiplayer covered by a note.** Open. Default: yes.
+15. **Diagnostic build.** Not an owner decision (V3-25): it is phase work, test slot only. The go or no-go is decision 21.
+16. **Save protection for players.** Settled by policy: one release-note line; no launcher copy.
+17. **Off-list stopgap.** Settled: not shipped; test-slot tool only (V3-08).
+18. **Exit fault.** Open, changed: it is a companion, not PD2R (runtime R3-1). Once it is isolated: keep the companion with a
+    note, drop it, or report it to its author? Default: keep it if saves stay complete and the player sees no dialog; otherwise
+    drop it for the first release. A report to the author needs the owner's approval.
+19. **Deferral list.** Settled by policy for the boss aura (not deferred). The rest (player trust to #19, unreleased d2r-tools
+    plugins to #16) is engineering scheduling.
+20. **New. Releases on 1.3.1 until the cutover:** continue content and data releases from the current line until the first phase
+    1 merge, or freeze now? Default: continue; pause plugin issues the cutover would redo (#2133, #2136, boss and padlock work).
+21. **New. Cutover go or no-go:** cut over when the gate of section 6.3 passes, or on a date? Default: on the gate, no date. The
+    owner sees the gate report and decides.
+22. **New. Image-check rule and its scope (V3-03).** (a) Keep "unknown build, every part off" with the expected stamp
+    `0x69a774a9`? Default: yes. (b) Add the D2RCore identity check before the release, knowing that every loader update then
+    turns the parts off until PD2R lists it? Default: yes; the alternative is a logged warning only. (c) Make the stamp a value
+    each toolkit consumer sets, default unchanged, so no other consumer is moved? Default: yes.
+23. **New. d2r-tools loader policy:** does the suite follow the same single-loader cutover at its next release, or keep ABI 4
+    builds that load on both loaders? Default: keep ABI 4 there until a plugin needs a 1.4.0 service; the two plugins PD2R
+    bundles already run on 1.4.0 (runtime R2-1).
+24. **New. Interim notice:** publish the short notice of P1 now, and skip a launcher message? Default: yes to both.
