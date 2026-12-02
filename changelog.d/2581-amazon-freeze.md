@@ -1,1 +1,1 @@
-- Amazons no longer freeze after a dodge or avoid; the hit is still negated, with no animation (#2581).
+- Fixed Amazons freezing after a dodge or avoid (#2581).
