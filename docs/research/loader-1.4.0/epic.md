@@ -206,6 +206,9 @@ Game check: yes, target slot, menu only. Blocked by: owner decision 3. Size: S.
 
 The gate:
 
+> **2026-12-02:** M-PD-20 is now the acceptance sweep (G-1 to G-8 as acceptance criteria, run once before the integration merge);
+> it no longer blocks adoption or M-PD-06. Existing evidence is reused unless invalidated.
+
 **M-PD-20 Cutover gate: diagnostic build with the parts on, SDK probe, feature sweep (research, never released)** (RC-01, RC-07, RC-08, RC-10, RC-12; V3-04)
 Goal: learn, before the branch leaves 1.3.1, whether PD2R with its engine parts on is correct on loader 1.4.0.
 Done when: a throwaway build (expected stamp `0x69a774a9`, addresses re-found, parts on) runs in the target slot only; a scratch
@@ -217,13 +220,14 @@ main consumer of the game lane; tooltips and monster name plates are the owner's
 part cannot fault), M-TH-01 or the owner at the controls for everything that needs a click, owner decision 3. Size: L.
 The build and the probe are deleted after the gate. Nothing from it is merged.
 
-Phase 1, the cutover build. The first merge here ends releases for 1.3.1:
+Phase 1, the cutover build. Since 2026-12-02 all PRs target the integration branch `migration/loader-1.4.0`, not `next`; the
+integration merge into `next` after acceptance (M-PD-20) is what ends releases for 1.3.1:
 
 **M-PD-06 Bump toolkit pin: SDK at ABI 5 and the new image guard (the cutover merge)** (pin step)
 Done when: the pin contains M-TK-04 and M-TK-05; PD2R sets the expected stamp and the accepted loader identity; all plugins build
 and declare ABI 5; native tests pass.
-Needs: phase 1, required. Tier: standard. Game check: smoke on the target. Blocked by: M-TK-04, M-TK-05, gate passed, owner
-decisions 21 and 22. Size: S.
+Needs: phase 1, required. Tier: standard. Game check: smoke on the target. Blocked by: M-TK-04, M-TK-05 merging (toolkit #389, #390); the
+gate and decision 21 no longer block (owner directive 2026-12-02); decision 22 is settled. Size: S.
 
 **M-PD-07 Core plugins run on loader 1.4.0 with the parts on; code for the old loader is removed** (RC-01; absorbs M-PD-18)
 Goal: the parts the guard keeps off today run on 1.4.0, with detour and part counts as the measure.
@@ -371,7 +375,7 @@ PR; one game slot lane at a time; a release after every merged batch; toolkit pi
 |---|---|---|---|---|
 | 0 | Owner decisions 2, 3, 5, 20, 24 of migration-options section 7 | none | none | a target slot with the trust line exists; own saves copied |
 | 1 | Phase 0 on the 1.3.1 line | M-TK-01, M-TK-02, M-TK-03, M-PD-01 (notice), M-PD-02; then M-TH-01, **M-PD-04 (pin bump)**, M-PD-05 as lanes free | M-PD-21 (menu only), M-TK-01, M-PD-02 (control), M-TH-01, M-PD-05 | toolkit release; PD2R release on 1.3.1; phase 0 acceptance |
-| G | The gate: M-PD-20. Beside it, on branches that do not merge: the code of M-TK-04 and M-TK-05 | one researcher, two implementers | keys-only part (G-1 to G-3) beside M-TH-01; then the probe (G-7); then G-4 to G-6 and G-8 | gate report; owner decisions 8, 18, 21, 22 |
+| G | Targeted validation (was the gate; superseded 2026-12-02): G-1 to G-8 checked where the code lands, reusing existing diagnostics (a43006ae, df3efacb); M-PD-20 is the acceptance sweep, last | one researcher, two implementers | per issue, as the code lands | none; acceptance sweep before the integration merge |
 | 2 | Phase 1, the cutover build | M-TK-04, M-TK-05, then **M-PD-06 (pin bump, the cutover merge)**, then M-PD-07 with M-PD-08; beside them, as lanes free: M-PD-14, M-PD-15, M-PD-17, M-TK-06, M-PD-10, M-PD-11, M-DT-02, M-DT-04, M-LA-01; M-PD-16 if opened | M-TK-05, M-PD-07, M-PD-08, M-PD-14, M-PD-15, M-PD-17, M-PD-09, M-PD-10, M-PD-11, M-DT-04 | M-PD-12 rehearsal; cutover acceptance; the first release for 1.4.0 only |
 | 3 | Phase 2 | M-PD-13, M-DT-01 if decided, M-DT-03 on its trigger, M-TK-07, M-TH-02 | M-PD-13 | before the first multiplayer release |
 
@@ -411,12 +415,12 @@ A release is not made until every line is recorded with evidence (log, screensho
 
 **The gate (no release; decides the cutover)**
 
-- G-1 to G-8 of migration-options section 6.3 are recorded with evidence, and the result row of that section's second table is
-  named. The owner has the gate report and has decided (decision 21).
+- G-1 to G-8 of migration-options section 6.3 are recorded with evidence as acceptance criteria (superseded 2026-12-02: not an
+  adoption gate; the owner reads the acceptance report before the integration merge).
 
 **Phase 1 (the first release for loader 1.4.0-beta only)**
 
-- The gate passed and the owner said go.
+- Acceptance (M-PD-20) passed and the owner approved the integration merge into `next`.
 - Build: SDK pin `27491ca`; every PD2R manifest declares ABI 5.
 - Guard, after it was changed (V3-12): with an unknown-stamp fixture every native part is off, nothing faults through join,
   60 s idle and Save and Exit; with an unknown D2RCore identity the same (or a logged warning, if decision 22 b chose that);

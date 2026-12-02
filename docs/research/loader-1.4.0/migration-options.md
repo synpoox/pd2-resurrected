@@ -315,6 +315,11 @@ check).
 
 ### 6.3 The cutover gate and its pass criteria
 
+> **Superseded 2026-12-02 (owner directive, [handoff-migration.md](handoff-migration.md)).** Adoption of loader 1.4.0-beta at ABI 5
+> is approved. G-1 to G-8 below are now migration acceptance criteria (targeted validation during implementation, one
+> consolidated regression sweep before the integration merge), not an adoption gate. The "Gate result" table no longer decides
+> whether to cut over; its rows say what to fix or decide before acceptance.
+
 **Setup.** One target slot on 1.4.0 with the trust line; one control slot on 1.3.1; the same commit in both. The target runs a
 diagnostic build: the audited code with the expected stamp `0x69a774a9` and its addresses re-found, parts on. Test slot only,
 never released, deleted after the gate. Clicks, console and cheats come from the harness (M-TH-01); if that fails, from the
@@ -423,6 +428,8 @@ second slot of 13).**
     work); pause plugin issues the cutover would redo (#2133, #2136, boss and padlock work).
 21. **New. Cutover go or no-go:** cut over when the gate of section 6.3 passes, or on a date? Settled 2026-12-02: on the gate, no date.
     The go itself waits for the owner's reading of the gate report.
+    **Superseded 2026-12-02 (owner directive):** adoption of 1.4.0-beta at ABI 5 is definitively approved; the criteria of 6.3 are
+    acceptance criteria for the integration branch `migration/loader-1.4.0`, not an adoption gate.
 22. **New. Image-check rule and its scope (V3-03).** Settled 2026-12-02: all three defaults approved. (a) Keep "unknown build, every part off" with the expected stamp
     `0x69a774a9`? Default: yes. (b) Add the D2RCore identity check before the release, knowing that every loader update then
     turns the parts off until PD2R lists it? Default: yes; the alternative is a logged warning only. (c) Make the stamp a value

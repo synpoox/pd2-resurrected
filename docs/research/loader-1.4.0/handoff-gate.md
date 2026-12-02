@@ -1,3 +1,5 @@
+> **Superseded 2026-12-02 by [handoff-migration.md](handoff-migration.md)** (implementation-first migration; the gate is now acceptance).
+
 # Loader 1.4.0 gate: handoff
 
 The brief for the orchestrator of the cutover gate, M-PD-20 ([#2677](https://github.com/synpoox/pd2-resurrected/issues/2677),
