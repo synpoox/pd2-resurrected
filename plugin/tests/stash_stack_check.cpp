@@ -1,5 +1,6 @@
-// Host self-check of common/stash_stack.h (#1537).
+// Host self-check of common/stash_stack.h (#1537, #2616).
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target stash_stack_check
+#include "socket_stack.h"
 #include "stash_stack.h"
 
 #include <cstdio>
@@ -19,101 +20,87 @@ int main() {
 	check("a single onto 254 fits", is(TopUpOf(254, 1, 255), 1, 0));
 	check("a single onto 255 is refused", is(TopUpOf(255, 1, 255), 0, 1));
 	check("a limit past 255 is clamped", is(TopUpOf(250, 50, 999), 5, 45));
-	check("local: 50 onto 250 is taken", Takes(250, 50, 255, true));
-	check("not local: 50 onto 250 is refused", !Takes(250, 50, 255, false));
-	check("not local: 5 onto 250 is taken", Takes(250, 5, 255, false));
-	check("local: 10 onto 255 is refused", !Takes(255, 10, 255, true));
+	check("50 onto 250 is refused (it does not fit whole)", !Takes(250, 50, 255));
+	check("5 onto 250 is taken", Takes(250, 5, 255));
+	check("10 onto 255 is refused", !Takes(255, 10, 255));
+	check("an empty cell takes a stack within the limit", Takes(0, 99, 99) && !Takes(0, 100, 99));
 	check("no limit key is 99", LimitOf(-1) == 99);
 	check("a limit of 300 is 255", LimitOf(300) == 255);
 	check("a limit of 120 stays", LimitOf(120) == 120);
-	// Match the native caller: after detaching the source, an add returning null puts it back.
-	// The placement does not depend on deferred SDK work.
-	const auto deposit = [](int32_t slot, int32_t source, int32_t limit, bool local, int32_t failAt) {
-		// slot 0 is an empty cell, which skips the count check and adopts the source item itself
-		struct Result { int32_t slot, source, updates; bool putBack, adopted; };
-		Result result {slot, source, 0, false, false};
-		if (slot == 0) {
-			if (!EmptyCellTakes(false, source, limit)) {
-				result.putBack = true;
-				return result;
-			}
-			if (failAt == 1) {
-				result.putBack = true;
-				return result;
-			}
-			result = {source, 0, 1, false, true};  // the first update carries the whole count
-			return result;
-		}
-		if (!Takes(static_cast<uint8_t>(slot), source, limit, local)) {
-			return result;
-		}
-		const int32_t planned = TopUpOf(static_cast<uint8_t>(slot), source, limit).added;
-		const auto addOne = [&]() {
-			if (result.slot - slot + 1 == failAt) {
-				return false;
-			}
-			++result.slot;
-			return true;
-		};
-		if (!addOne()) {
-			result.putBack = true;
-			return result;
-		}
-		const auto publish = [&]() { ++result.updates; };
-		const bool done = FinishTopUp(source, planned, addOne, publish, [&](int32_t left) { result.source = left; });
-		if (done) {
-			result.source = 0;
-			publish();
-		}
-		result.putBack = !done;
-		return result;
+	// One click, the deferred split (ran: it was not discarded), then a second click. D2R detaches the source before its
+	// add and a short add loses it (game check), so the plugin only lets a whole fit reach the add.
+	struct World {
+		int32_t slot, source, rest, updates;
 	};
-	const auto firstAddFails = deposit(250, 5, 255, true, 1);
-	check("first add failure leaves the source whole",
-	      firstAddFails.slot == 250 && firstAddFails.source == 5 && firstAddFails.updates == 0 && firstAddFails.putBack);
-	const auto shortAdd = deposit(250, 50, 255, true, 3);
-	check("short add returns each unadded unit through native put-back",
-	      shortAdd.slot == 252 && shortAdd.source == 48 && shortAdd.updates == 2 && shortAdd.putBack);
-	const auto remoteShortAdd = deposit(250, 5, 255, false, 2);
-	check("joined player's short add returns the original remainder to that player",
-	      remoteShortAdd.slot == 251 && remoteShortAdd.source == 4 && remoteShortAdd.updates == 1 && remoteShortAdd.putBack);
-	const auto capped = deposit(250, 50, 255, true, 0);
-	check("local top-up fills the slot and returns the original remainder",
-	      capped.slot == 255 && capped.source == 45 && capped.updates == 5 && capped.putBack);
-	const auto whole = deposit(250, 5, 255, false, 0);
-	check("a whole deposit publishes every increment and consumes the source",
-	      whole.slot == 255 && whole.source == 0 && whole.updates == 5 && !whole.putBack);
-	const auto remotePartial = deposit(250, 50, 255, false, 0);
-	check("joined player's planned partial deposit is refused before the source moves",
-	      remotePartial.slot == 250 && remotePartial.source == 50 && remotePartial.updates == 0 && !remotePartial.putBack);
-	const auto emptyCell = deposit(0, 12, 99, true, 0);
-	check("an empty cell adopts the source item with its count and one update",
-	      emptyCell.adopted && emptyCell.slot == 12 && emptyCell.source == 0 && emptyCell.updates == 1);
-	const auto emptyFails = deposit(0, 12, 99, true, 1);
-	check("an empty cell whose add fails leaves the source whole",
-	      !emptyFails.adopted && emptyFails.slot == 0 && emptyFails.source == 12 && emptyFails.putBack);
-	const auto emptyOversized = deposit(0, 120, 99, true, 0);
-	check("an empty cell refuses a stack past the limit before anything moves",
-	      !emptyOversized.adopted && emptyOversized.slot == 0 && emptyOversized.source == 120 && emptyOversized.updates == 0);
-	const auto occupiedOversized = deposit(4, 120, 99, true, 0);
-	check("an occupied slot tops up a stack past the limit and puts the rest back on the source",
-	      occupiedOversized.slot == 99 && occupiedOversized.source == 25 && occupiedOversized.updates == 95 && occupiedOversized.putBack);
-	// the review's fixture: limit 5, four El in Runes, three on the source
-	const auto reviewFixture = deposit(4, 3, 5, true, 0);
-	check("limit 5: four in the tab plus three gives five and two back on the source",
-	      reviewFixture.slot == 5 && reviewFixture.source == 2 && reviewFixture.putBack);
-	const auto joinedRefused = deposit(4, 3, 5, false, 0);
-	check("limit 5: a joined player's three onto four is refused whole",
-	      joinedRefused.slot == 4 && joinedRefused.source == 3 && joinedRefused.updates == 0 && !joinedRefused.putBack);
-	const auto joinedFits = deposit(4, 1, 5, false, 0);
-	check("limit 5: a joined player's single that fits is taken", joinedFits.slot == 5 && joinedFits.source == 0);
-	// conservation: what the tab gained plus what stayed on the source is the whole source
-	const auto kept = [](const auto& r, int32_t slot, int32_t source) { return r.slot - slot + r.source == source; };
-	check("every unit is in the tab or on the source",
-	      kept(firstAddFails, 250, 5) && kept(shortAdd, 250, 50) && kept(remoteShortAdd, 250, 5) && kept(capped, 250, 50) &&
-	          kept(whole, 250, 5) && kept(remotePartial, 250, 50) && kept(emptyCell, 0, 12) && kept(emptyFails, 0, 12) &&
-	          kept(emptyOversized, 0, 120) && kept(occupiedOversized, 4, 120) && kept(reviewFixture, 4, 3) &&
-	          kept(joinedRefused, 4, 3) && kept(joinedFits, 4, 1));
+	struct Faults {
+		bool discarded = false, fullInventory = false, addFails = false;
+	};
+	const auto click = [](World& w, int32_t limit, Faults f) {
+		const TopUp t = TopUpOf(static_cast<uint8_t>(w.slot), w.source, limit);
+		if (!Takes(static_cast<uint8_t>(w.slot), w.source, limit)) {  // refused before the source moves
+			if (!f.discarded && t.added > 0) {
+				pd2::socketstack::SplitOff(
+				    w.source, t.added,
+				    [&](int32_t left) {
+					    if (f.fullInventory) {
+						    return false;
+					    }
+					    w.rest += left;
+					    return true;
+				    },
+				    [&](int32_t keep) {
+					    w.source = keep;
+					    return true;
+				    },
+				    [&]() {});
+			}
+			return false;
+		}
+		if (f.addFails) {  // the first native add failing leaves the source where it was (nothing detached yet)
+			return false;
+		}
+		int32_t added = 0;
+		const bool done = FinishTopUp(
+		    w.source, w.source,
+		    [&]() {
+			    ++added;
+			    return true;
+		    },
+		    [&]() { ++w.updates; }, [&](int32_t) {});
+		w.slot += added + 1;
+		w.updates += 1;
+		w.source = done ? 0 : w.source;
+		return done;
+	};
+	const auto run = [&](int32_t slot, int32_t source, int32_t limit, Faults f, bool again = true) {
+		World w {slot, source, 0, 0};
+		if (!click(w, limit, f) && again) {
+			click(w, limit, {});  // the second click
+		}
+		return w;
+	};
+	const auto whole = run(250, 5, 255, {});
+	check("a whole fit lands in one click with one update per unit", whole.slot == 255 && whole.source == 0 && whole.updates == 5);
+	const auto split = run(250, 50, 255, {});
+	check("a stack that does not fit is split: five into the tab, 45 back in the inventory",
+	      split.slot == 255 && split.source == 0 && split.rest == 45);
+	const auto review = run(4, 3, 5, {});
+	check("limit 5: four in the tab plus three gives five and two back", review.slot == 5 && review.rest == 2 && review.source == 0);
+	const auto discarded = run(250, 50, 255, {.discarded = true}, false);
+	check("discarded split work (session change, disconnect) leaves the stack whole",
+	      discarded.slot == 250 && discarded.source == 50 && discarded.rest == 0);
+	const auto full = run(250, 50, 255, {.fullInventory = true}, false);
+	check("no room for the rest leaves the stack whole", full.slot == 250 && full.source == 50 && full.rest == 0);
+	const auto failed = run(250, 5, 255, {.addFails = true});
+	check("a failed first add leaves the source whole, so the next click deposits all of it", failed.slot == 255 && failed.source == 0);
+	const auto emptyOversized = run(0, 120, 99, {});
+	check("an empty cell takes 99 of 120 after the split, 21 back", emptyOversized.slot == 99 && emptyOversized.rest == 21);
+	const auto atLimit = run(255, 10, 255, {});
+	check("a full slot refuses with no split", atLimit.slot == 255 && atLimit.source == 10 && atLimit.rest == 0);
+	const auto kept = [](const World& w, int32_t slot, int32_t source) { return w.slot - slot + w.source + w.rest == source; };
+	check("every unit is in the tab, on the source or in the rest",
+	      kept(whole, 250, 5) && kept(split, 250, 50) && kept(review, 4, 3) && kept(discarded, 250, 50) && kept(full, 250, 50) &&
+	          kept(failed, 250, 5) && kept(emptyOversized, 0, 120) && kept(atLimit, 255, 10));
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

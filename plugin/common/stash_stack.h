@@ -35,17 +35,12 @@ constexpr auto TopUpOf(uint8_t count, int32_t quantity, int32_t limit) noexcept 
 	return {added, units - added};
 }
 
-// Whether a deposit is taken at all: the local player's tops up (anything that fits), another player's only when the whole stack fits,
-// maintaining the joined-player deposit policy (#1816)
-constexpr auto Takes(uint8_t count, int32_t quantity, int32_t limit, bool local) noexcept -> bool {
+// Whether a deposit is taken: only a stack that fits whole. D2R detaches the source before its add, and a short add cannot
+// put it back (game check, #2616), so a stack that does not fit is refused before the source moves and split to what fits
+// (socket_stack.h SplitOff) for the next click.
+constexpr auto Takes(uint8_t count, int32_t quantity, int32_t limit) noexcept -> bool {
 	const TopUp t = TopUpOf(count, quantity, limit);
-	return t.added > 0 && (local || t.left == 0);
-}
-
-// Whether a deposit into a cell may go ahead: an empty cell adopts the source item with its whole count, so it takes only
-// a stack within the limit; an occupied one tops up and the native put-back returns the rest on the source (#2616).
-constexpr auto EmptyCellTakes(bool occupied, int32_t units, int32_t limit) noexcept -> bool {
-	return occupied || units <= (limit > TabMax ? TabMax : limit);
+	return t.added > 0 && t.left == 0;
 }
 
 // The first native add has already succeeded. The caller publishes the last increment when we return success.

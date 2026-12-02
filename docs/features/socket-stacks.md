@@ -3,27 +3,31 @@
 PD2's gems and runes stack; D2R's never do, so D2R's socket insert puts the whole cursor unit in the socket. core-rules
 (`plugin/core-rules/socket_rules.cpp`, [#2119](https://github.com/synpoox/pd2-resurrected/issues/2119),
 [#2616](https://github.com/synpoox/pd2-resurrected/issues/2616)) splits one off a stack of N, for the host and for joined
-players: the first click on the socket stores the stack again and puts a single on the cursor, the next click inserts it.
+players: the first click on the socket is refused with the stack kept on the cursor, a game update later the rest moves to
+the inventory and one stays on the cursor, and the next click inserts it.
 
 ## How it works
 
 1. **Insert hook** (`SocketInsert`, 93847 `0x46eb00`, by signature; `(game, player, filler id, parent id, flag) -> int`,
    1 placed / 0 refused). A filler held on the cursor (mode 4) with quantity (stat 70) over 1 is refused before anything is
-   consumed: D2R's put-back stores the whole stack again. The hook queues a split for that item id.
-2. **The split** runs on the next game update: the SDK's atomic `splitStack` moves one off the stored stack (found by its
-   runtime id) onto the player's free cursor. The stack keeps its identity and N-1. A discarded job (session change,
-   disconnect), a taken cursor or a failed split leaves the stack whole. The next click inserts the single through D2R's
-   own path, so the handler's runeword work after a successful insert (`0x4fa30a`) still runs.
+   consumed: D2R's put-back keeps the whole stack on the cursor. The hook queues a split for that item id
+   (`QueueStackSplit`, shared with the stash tabs' deposit).
+2. **The split** runs on the next game update: the item (found by runtime id on the cursor, else in the inventory) keeps
+   `keep` (1 here) and the rest is made first as a new inventory stack (`createItem`), then the source is cut (`editItem`,
+   so the cursor item keeps its identity); a failed cut destroys the new rest again (`socket_stack.h` `SplitOff`). A
+   discarded job (session change, disconnect), a full inventory or a failed step leaves the stack whole. The next click
+   inserts the single through D2R's own path, so the handler's runeword work after a successful insert (`0x4fa30a`) still
+   runs.
    - The local player's handle comes from `LocalPlayerReady`.
    - A joined player's handle comes from its peer (`getPeerPlayer`). Each client's core-rules opens a private SDK network
      channel (`ChannelId` 1, token `PD2R2119`) once its player is ready, and names its player unit id to the host. The host
      keeps unit id -> peer, cleared when a game starts; the first claim of an id wins.
-3. With no split possible (a joined player with no known peer, a full queue of 16, or a loader without `splitStack`) the
-   stack is still refused and stays whole.
+3. With no split possible (a joined player with no known peer, or a full queue of 16) the stack is still refused and stays
+   whole. `editItem` refuses a count past maxstack (50), so a cheat stack past 51 is never split.
 
 Proof: game-checked 2026-11-23 by the owner. Single player: a stack of 2 El left 1 on the cursor. Hosted TCP/IP (Slot2 host,
-Slot3 client): the client's stack socketed one and kept the rest. Status line: `stacks socketed one N (deferred D, refused whole R)`: N splits made, D splits queued, R stacks refused
-with no split queued.
+Slot3 client): the client's stack socketed one and kept the rest. Status line: `stacks split N (socket deferred D, refused whole R)`: N splits made (sockets and stash tabs), D socket
+splits queued, R socket stacks refused with no split queued.
 
 ## Pitfalls (read before changing it)
 
@@ -35,6 +39,8 @@ with no split queued.
 - **Test success by item mode 6, not the page.** A cursor item already has item page `0xff`, so the page test is always true.
 - **`createItem` needs `qualityRecordId = RandomQualityRecord`.** 0 is refused with `InvalidArgument` on every container.
 - **The SDK answers `Busy` inside the packet handler**, so the rest can't be made in the same tick through the SDK.
+- **The put-back keeps a refused stack on the cursor**: it never stores it (game check), so the split looks at the cursor
+  first.
 - **Never consume before the rest exists (#2616).** The SDK drops queued game work on a session change, so the old
   "insert one, make the rest a game update later" lost N-1 when the game ended or a joined player dropped in between.
 - **Never call the insert outside the packet handler.** On success the handler (`0x4fa30a`) still finds the parent and

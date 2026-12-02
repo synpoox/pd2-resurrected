@@ -14,8 +14,8 @@
 //
 // A stacked gem or rune goes into a socket one at a time (#2119). D2R's insert (93847: 0x46eb00, ItemMode.cpp; (game,
 // player, filler id, parent id, flag)) puts the whole filler unit in the socket: D2R's gems and runes never stack, PD2's
-// do. The hook refuses a stack (D2R's put-back stores it again), and the next game update splits one off onto the cursor
-// for the player's next click (#2616: socket_stack.h). No SDK service sees socketing.
+// do. The hook refuses a stack (D2R's put-back keeps it on the cursor), and the next game update moves the rest to the
+// inventory, leaving one for the player's next click (#2616: socket_stack.h). No SDK service sees socketing.
 #include "socket_rules.h"
 
 #include "item_rules.h"
@@ -143,7 +143,8 @@ std::atomic<uint32_t> g_split {0}, g_deferred {0}, g_refused {0};
 // remote player's from its peer (getPeerPlayer): each client's core-rules tells the host its player unit id over a private
 // channel once its player is ready. Nothing is consumed before the split, so discarded work leaves the stack whole.
 struct Pending {
-	uint32_t owner, filler;
+	uint32_t owner, item;
+	int32_t keep;  // what stays on the source: one for a socket, what fits for a stash tab
 	bool local;
 };
 constexpr int MaxPending = 16;
@@ -291,7 +292,16 @@ void Reconnect(const D2RL::PluginContext* context) noexcept {
 	Connect(context, nullptr);
 }
 
-// Game thread: split one off each refused stack, now stored again by D2R's put-back, onto its player's free cursor
+auto FindStored(const D2RL::PluginContext*, const D2RL::Items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {
+	auto* want = static_cast<D2RL::Items::ItemInfo*>(user);
+	if (item->runtimeId != want->runtimeId) {
+		return D2RL::Inventory::IterationAction::Continue;
+	}
+	*want = *item;
+	return D2RL::Inventory::IterationAction::Stop;
+}
+
+// Game thread: split each refused stack still on its player's cursor or in the inventory: the rest into the inventory
 void SplitStacks(const D2RL::PluginContext* context, void*) noexcept {
 	namespace items = D2RL::Items;
 	Pending pending[MaxPending];
@@ -309,52 +319,64 @@ void SplitStacks(const D2RL::PluginContext* context, void*) noexcept {
 		if (peer != net::InvalidPeerHandle && g_network->getPeerPlayer(context, g_channel, peer, &player) != net::Result::Success) {
 			player = D2RL::InvalidPlayerHandle;
 		}
-		struct Found {
-			uint32_t runtimeId;
-			items::ItemInfo info;
-		} found {p.filler, {}};
-		const D2RL::Inventory::ItemFilter stored {.structSize = D2RL::Inventory::ItemFilterSize,
-		                                          .containerMask = items::ContainerBit(items::ItemContainer::Inventory) |
-		                                                           items::ContainerBit(items::ItemContainer::Cube) |
-		                                                           items::ContainerBit(items::ItemContainer::PersonalStash)};
-		D2RL::ItemHandle cursor = D2RL::InvalidItemHandle;
-		const bool cursorFree = player != D2RL::InvalidPlayerHandle &&
-		                        g_inventory->getCursorItem(context, player, &cursor) == D2RL::Inventory::Result::Success &&
-		                        cursor == D2RL::InvalidItemHandle;
-		if (cursorFree) {
-			g_inventory->forEachInventoryItem(
-			    context, player, &stored,
-			    [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
-				    auto* f = static_cast<Found*>(user);
-				    if (item->runtimeId != f->runtimeId) {
-					    return D2RL::Inventory::IterationAction::Continue;
-				    }
-				    f->info = *item;
-				    return D2RL::Inventory::IterationAction::Stop;
-			    },
-			    &found);
+		// still the same stack with the same player (it may have moved, or the player left)
+		D2RL::ItemHandle source = D2RL::InvalidItemHandle;
+		items::ItemInfo info {.structSize = items::ItemInfoSize};
+		bool held = player != D2RL::InvalidPlayerHandle &&
+		            g_inventory->getCursorItem(context, player, &source) == D2RL::Inventory::Result::Success &&
+		            g_items->getItemInfo(context, source, &info) == items::Result::Success && info.runtimeId == p.item;
+		if (!held && player != D2RL::InvalidPlayerHandle) {
+			info = {.structSize = items::ItemInfoSize, .handle = D2RL::InvalidItemHandle, .runtimeId = p.item};
+			const D2RL::Inventory::ItemFilter filter {.structSize = D2RL::Inventory::ItemFilterSize,
+			                                          .containerMask = items::ContainerBit(items::ItemContainer::Inventory)};
+			held = g_inventory->forEachInventoryItem(context, player, &filter, FindStored, &info) == D2RL::Inventory::Result::Success &&
+			       info.handle != D2RL::InvalidItemHandle;
+			source = info.handle;
 		}
-		const auto split = pd2::socketstack::SplitOf(found.info.quantity, found.info.handle != D2RL::InvalidItemHandle, cursorFree);
-		items::SplitStackResult result {.structSize = items::SplitStackResultSize};
-		const items::SplitStackRequest request {.structSize = items::SplitStackRequestSize,
-		                                        .player = player,
-		                                        .sourceItem = found.info.handle,
-		                                        .quantity = split.toCursor};
-		const items::Result made = split.toCursor > 0 ? g_items->splitStack(context, &request, &result) : items::Result::NotFound;
-		if (made == items::Result::Success) {
+		D2RL::ItemHandle rest = D2RL::InvalidItemHandle;
+		items::Result cutResult = items::Result::Success;
+		const auto outcome = pd2::socketstack::SplitOff(
+		    held ? info.quantity : 0, p.keep,
+		    [&](int32_t left) {
+			    const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
+			                                      .code = info.code,
+			                                      .quality = items::Quality::Normal,
+			                                      .qualityRecordId = items::RandomQualityRecord,  // 0 is refused (InvalidArgument)
+			                                      .itemLevel = info.itemLevel > 0 ? info.itemLevel : 1,
+			                                      .seedMode = items::SeedMode::Random,
+			                                      // a single keeps the native default (the stat may be absent on one)
+			                                      .quantity = left > 1 ? static_cast<uint32_t>(left) : items::DefaultValue,
+			                                      .durability = items::DefaultValue,
+			                                      .stateFlags = items::ItemStateIdentified,
+			                                      .destination = {.structSize = items::ItemDestinationSize,
+			                                                      .container = items::ItemContainer::Inventory,
+			                                                      .placement = items::Placement::Automatic}};
+			    return g_items->createItem(context, player, &spec, &rest) == items::Result::Success;
+		    },
+		    [&](int32_t quantity) {
+			    const items::ItemEdit edit {.structSize = items::ItemEditSize,
+			                                .fields = items::EditFieldBit(items::EditField::Quantity),
+			                                .quantity = static_cast<uint32_t>(quantity)};
+			    cutResult = g_items->editItem(context, player, source, &edit);
+			    return cutResult == items::Result::Success;
+		    },
+		    [&]() {
+			    if (g_items->destroyItem(context, player, rest, items::SocketedItemPolicy::RejectIfNotEmpty) != items::Result::Success) {
+				    plog::Warn("sockets: player %u keeps an extra rest of %d (its undo failed)", p.owner, info.quantity - 1);
+			    }
+		    });
+		if (outcome == pd2::socketstack::Outcome::Split) {
 			g_split.fetch_add(1);
 		} else {
-			// nothing moved: the stack stays whole where the put-back stored it
-			plog::Warn("sockets: player %u's stack of %d was not split (result %u)", p.owner, found.info.quantity, static_cast<uint32_t>(made));
+			plog::Warn("sockets: player %u's stack of %d stays whole (held %d, outcome %u, cut %u)", p.owner, info.quantity, held ? 1 : 0,
+			           static_cast<uint32_t>(outcome), static_cast<uint32_t>(cutResult));
 		}
 	}
 }
 
 // Game thread (the insert hook): queue a split, or false when none can be made (the stack then simply stays whole)
 auto Defer(const Pending& p) noexcept -> bool {
-	// splitStack was appended to the V1 table: an older loader has none
-	if (!D2RL::HasItemServiceField(g_items, D2RL::ItemServiceSplitStackFieldEnd) ||
-	    (p.local && g_localPlayer == D2RL::InvalidPlayerHandle) || (!p.local && PeerOf(p.owner) == net::InvalidPeerHandle)) {
+	if ((p.local && g_localPlayer == D2RL::InvalidPlayerHandle) || (!p.local && PeerOf(p.owner) == net::InvalidPeerHandle)) {
 		return false;
 	}
 	{
@@ -387,8 +409,8 @@ auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint
 		return g_insert(game, player, fillerId, parentId, flag);
 	}
 	const uint32_t owner = At<uint32_t>(player, UnitIdField);
-	(Defer({owner, fillerId, owner == LocalPlayerId()}) ? g_deferred : g_refused).fetch_add(1);
-	return 0;  // refused: D2R's put-back stores the whole stack again
+	(Defer({owner, fillerId, 1, owner == LocalPlayerId()}) ? g_deferred : g_refused).fetch_add(1);
+	return 0;  // refused: D2R's put-back keeps the whole stack on the cursor
 }
 
 auto InstallStackInsert(const D2RL::PluginContext* context) noexcept -> bool {
@@ -430,6 +452,10 @@ auto InstallStackInsert(const D2RL::PluginContext* context) noexcept -> bool {
 
 }  // namespace
 
+auto QueueStackSplit(uint32_t owner, uint32_t item, int32_t keep) noexcept -> bool {
+	return Defer({owner, item, keep, owner == LocalPlayerId()});
+}
+
 auto MarkSocketedCompact(Unit* filler) noexcept -> bool {
 	using namespace d2r::rva;
 	if (!IsItem(filler)) {
@@ -469,6 +495,6 @@ auto SocketRuleCount() noexcept -> int {
 }
 
 auto SocketRuleCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "socketed fillers marked compact %u, stackables let roll sockets %u, stacks socketed one %u (deferred %u, refused whole %u)",
+	std::snprintf(out, size, "socketed fillers marked compact %u, stackables let roll sockets %u, stacks split %u (socket deferred %u, refused whole %u)",
 	              g_marked.load(), g_stackRolls.load(), g_split.load(), g_deferred.load(), g_refused.load());
 }

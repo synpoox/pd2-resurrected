@@ -2,13 +2,15 @@
 // data +0x9c, at most 255, saved as 8 bits) that D2R's deposit raises by one and its withdraw lowers by one, handing out a
 // new single. PD2 makes gems, runes and the other AdvancedStashStackable rows stackable, so a deposited stack of 12
 // counted as one and 11 were lost. On a top-up, the server sends one update for each add that actually succeeds.
-// If it takes fewer units than the source held, its native failure path puts the same source item back with the remainder.
+// D2R detaches the source before the add, and a null add does not get it back (game check, #2616), so only a stack that
+// fits whole is taken: one that does not is refused before it moves and split to what fits for the next click (#2616,
+// QueueStackSplit in socket_rules.cpp).
 //
 // The deposit (93847: 0x4f92f0, drag and Ctrl-click alike, logged in game) runs on the server:
 //   count  0x4f9898: (slot item) -> u8 through a D2RLoader .maho thunk, then compare against 99.
 //   add    0x4f9cd3: (stash proxy, item class) -> slot item through another .maho thunk, +1.
 //          The caller destroys the detached source only on the successful top-up path (0x4f9ea7).
-//          A null slot instead takes the native put-back path (0x4f9cf8), which publishes the recovered source.
+//          A null slot takes a put-back path (0x4f9cf8) that loses the detached source (game check, #2616).
 // No PluginSDK service sees these tabs (its stash moves cover the normal grids only).
 // The deposited item and the caller's frame live only in rbx / rbp, which C++ cannot read, so each thunk slot goes to
 // a 20-byte stub that copies rbx and rbp into r8 / r9 (unused by both calls) and jumps to the C++ wrapper; the wrapper
@@ -19,6 +21,7 @@
 #include "log.h"
 #include "pd2_engine.h"
 #include "sig_hook.h"
+#include "socket_rules.h"
 #include "stash_stack.h"
 #include "stash_toml.h"
 
@@ -36,7 +39,7 @@ namespace {
 using d2r::Unit;
 using namespace pd2::stashstack;
 
-// The deposit function spills argument 2 at [rsp+0x68], which DepositorIsLocal reads below.
+// The deposit function spills argument 2 (the depositing player) at [rsp+0x68], which Depositor reads below.
 constexpr const char* DepositPattern =
     "40 55 53 56 57 41 54 41 55 41 56 41 57 48 8d 6c 24 f8 48 81 ec 08 01 00 00 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 45 f8 8b 45 70 "
     "48 89 54 24 68";
@@ -76,15 +79,8 @@ using SendFn = void (*)(void* game, void* owner, Unit* item, uint32_t flags, uin
 CountFn g_count = nullptr;
 AddFn g_add = nullptr;
 uint64_t g_countCheckReturn = 0, g_serverAddReturn = 0;
-std::atomic<uint32_t> g_deposits {0}, g_refused {0};
+std::atomic<uint32_t> g_deposits {0}, g_refused {0}, g_splits {0};
 int32_t g_limit = DefaultLimit;  // D2RCore's set_materials_limit, read at install
-
-// server and client unit ids match, in a local or a hosted game
-auto LocalPlayerId() noexcept -> uint32_t {
-	using namespace d2r::rva;
-	Unit* local = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
-	return local != nullptr ? d2r::At<uint32_t>(local, UnitIdField) : 0xffffffffu;
-}
 
 auto Quantity(Unit* item) noexcept -> int32_t {
 	return item == nullptr ? 0 : d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(
@@ -96,40 +92,46 @@ auto CountField(Unit* slot) noexcept -> uint8_t* {
 	return data != nullptr ? data + CountByte : nullptr;
 }
 
-// Empty cells bypass Count, so Count marks an occupied slot for Add (the server game thread runs all three in turn).
-thread_local bool t_occupied = false;
+// A stack that does not fit whole stays where it is, and is split to what fits (`keep`) in a later game update
+void Refuse(Unit* player, uint32_t itemId, int32_t keep) noexcept {
+	const bool split = player != nullptr && keep > 0 && QueueStackSplit(d2r::At<uint32_t>(player, d2r::rva::UnitIdField), itemId, keep);
+	(split ? g_splits : g_refused).fetch_add(1);
+}
 
 void Deposit(void* game, Unit* player, uint32_t itemId, uint32_t stashId, uint32_t ownerId, uint32_t position,
              int32_t access) noexcept {
 	const auto find = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit);
-	if (!g_stacksReady && Units(Quantity(game != nullptr ? find(game, 4, itemId) : nullptr)) > 1) {
+	const int32_t units = Units(Quantity(game != nullptr ? find(game, 4, itemId) : nullptr));
+	if (!g_stacksReady && units > 1) {
 		g_refused.fetch_add(1);
 		return;
 	}
-	t_occupied = false;
+	// past the limit even an empty cell cannot take it, and an empty cell skips Count: refuse here, before the source moves
+	if (const TopUp t = TopUpOf(0, units, g_limit); g_stacksReady && t.left > 0) {
+		Refuse(player, itemId, t.added);
+		return;
+	}
 	g_deposit(game, player, itemId, stashId, ownerId, position, access);
 }
 
-// Whether the deposit is the local player's. The depositing player is the deposit function's own second argument, which its
-// prologue spills to [rsp+0x68] (rsp = rbp-0x100, so rbp-0x98; DepositPrologue checks the bytes at install); the item's own
-// owner id reads -1 by then. Keep joined deposits all-or-nothing when the slot cannot fit the full stack.
-auto DepositorIsLocal(const uint8_t* rbp) noexcept -> bool {
-	Unit* player = *reinterpret_cast<Unit* const*>(rbp - 0x98);
-	return player != nullptr && d2r::At<uint32_t>(player, d2r::rva::UnitIdField) == LocalPlayerId();
+// The depositing player: the deposit function's own second argument, which its prologue spills to [rsp+0x68] (rsp =
+// rbp-0x100, so rbp-0x98; DepositPrologue checks the bytes at install); the item's own owner id reads -1 by then.
+auto Depositor(const uint8_t* rbp) noexcept -> Unit* {
+	return *reinterpret_cast<Unit* const*>(rbp - 0x98);
 }
 
 auto Count(Unit* slotItem, uint64_t, Unit* rbx, uint8_t* rbp) noexcept -> uint8_t {
 	if (!g_stacksReady || reinterpret_cast<uint64_t>(_ReturnAddress()) != g_countCheckReturn) {
 		return g_count(slotItem);
 	}
-	t_occupied = true;
 	// the deposit check: the slot's own count byte (D2RCore's getter read 0 for a slot of 1 in game)
 	const auto* field = CountField(slotItem);
 	const uint8_t count = field != nullptr ? *field : 0;
 	// D2R compares the returned byte with a fixed 99 (`cmp al,0x63; jb`), whatever set_materials_limit says, so answer 0
-	// while the slot has room under the limit read from the toml and 255 when it has none (#1767); Add takes what fits (#1816)
-	if (!Takes(count, Quantity(rbx), g_limit, DepositorIsLocal(rbp))) {
-		g_refused.fetch_add(1);
+	// while the slot takes the whole stack under the limit read from the toml and 255 when it does not (#1767, #2616)
+	if (!Takes(count, Quantity(rbx), g_limit)) {
+		Refuse(Depositor(rbp), rbx != nullptr ? d2r::At<uint32_t>(rbx, d2r::rva::UnitIdField) : 0,
+		       TopUpOf(count, Quantity(rbx), g_limit).added);
 		return 255;
 	}
 	return 0;
@@ -138,11 +140,6 @@ auto Count(Unit* slotItem, uint64_t, Unit* rbx, uint8_t* rbp) noexcept -> uint8_
 auto Add(void* proxy, uint64_t itemClass, Unit* rbx, uint8_t* rbp) noexcept -> Unit* {
 	const bool deposit = g_stacksReady && reinterpret_cast<uint64_t>(_ReturnAddress()) == g_serverAddReturn;
 	const int32_t wanted = deposit ? Units(Quantity(rbx)) : 1;
-	if (deposit && !EmptyCellTakes(t_occupied, wanted, g_limit)) {
-		// an empty cell would adopt the whole stack past the limit: a null add before anything moved is the native put-back
-		g_refused.fetch_add(1);
-		return nullptr;
-	}
 	Unit* slot = g_add(proxy, itemClass);
 	if (!deposit || slot == nullptr) {
 		return slot;
@@ -249,5 +246,6 @@ auto InstallStashStacks(const D2RL::PluginContext* context, char* report, size_t
 }
 
 auto StashStackCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "stash tabs: %u stack deposits, %u refused as full", g_deposits.load(), g_refused.load());
+	std::snprintf(out, size, "stash tabs: %u stack deposits, %u refused as full, %u split to fit", g_deposits.load(), g_refused.load(),
+	              g_splits.load());
 }
