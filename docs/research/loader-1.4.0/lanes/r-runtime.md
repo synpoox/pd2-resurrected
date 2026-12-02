@@ -9,13 +9,20 @@ Scratch (range lists, log copies, scripts): session scratchpad, folder `R` (outs
 | Slot | Role | Loader now | Lock | Backup of replaced files | Notes |
 |---|---|---|---|---|---|
 | Slot4 | control | 1.3.1-beta (untouched) | **released** at the end of phase R2 | `C:\D2RTestSlots\backups\loader140-Slot4-1.3.1` (saves, mod plugins, mod loader config) | PD2R build `f819bc7c` installed, all plugins in place, test saves restored from the backup (hashes equal). Probe plugins removed. Any free PD2R slot on 1.3.1 with this build can serve as the control again. |
-| Slot5 | target | **1.4.0-beta** (swapped 2026-12-02 10:52: `D2RLoader.exe`, `D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq`) | **released** at the end of phase R2 (as requested) | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | **Still on 1.4.0, with the trust line** `trusted_mods = ["PD2Resurrected"]` (loader config line 301, written by the orchestrator on the owner's approval as stated to this lane; not edited by this lane). Same PD2R build, the 17 mod plugins in place, no off-list file, probe plugins removed. `test-harness.dll` is **out** of the slot's game-wide plugin folder (it ends a 1.4.0 game, R-HARNESS-1); the copy is in the backup folder under `staged-out\`. Test saves restored from the slot's own backup (hashes equal). Left in place as evidence: today's files in `d2rloader\crashes` (one crash report, monitor reports, one 291 MB dump). **Warning for the next user of this slot:** `game_ctl start` reports a time-out although the game is up, clicks and console do not work, and joining a game with the plugins faults (R2-2). |
+| Slot5 | target in phases R1-R3, now a normal slot again | **1.3.1-beta again** (was on 1.4.0 from 2026-12-02 10:52 to 12:07; restored with `restore_slot.ps1 -Slot 5`, hashes checked) | **released** at the end of phase R3 | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | Back in its state from before the audit: the four loader files, the root and the folder loader config, loader data, mod config, the 17 mod plugins, the game-wide plugins **with `test-harness.dll`** and the test saves all equal the backup. **The trust line is gone with the restored 1.3.1 config** (1.3.1 has no such setting). One harness start on 1.3.1 after the restore: 18 plugins loaded, menu, console command handled, stopped. Kept outside the slot: the 291 MB crash dump of R2-2 in the backup folder under `evidence\` (never commit it). Today's small crash and monitor reports stay in the slot's `d2rloader\crashes`. |
 | Slot11 | d2r-tools control then target (menu only) | **1.3.1-beta again** (was on 1.4.0 for one run, restored with `restore_slot.ps1 -Slot 11 -Loader`, hashes checked) | released | `C:\D2RTestSlots\backups\loader140-Slot11-1.3.1` (loader files, loader config and data, game-wide plugins) | Back in its earlier state, harness in place. No character was loaded, saves untouched. |
 
-State at the end of phase R2 (2026-12-02): no game process running, both locks released, test saves of both slots equal to their
-backups. Slot5 is free but **not** in its normal state (see its row). To put it back on 1.3.1: lock it, `restore_slot.ps1 -Slot 5`
-(loader files, config, plugins with the harness, saves), unlock. The loader's own save backups made by today's runs stay under
-`Saved Games\...\D2RLoader Backups\` for both slots.
+State at the end of phase R3 (2026-12-02): no game process running, all locks released, **every slot is on loader 1.3.1 and
+usable for normal checks**; test saves of Slot4 and Slot5 equal their backups. The loader's own save backups made by today's runs
+stay under `Saved Games\...\D2RLoader Backups\` for both slots.
+
+To make Slot5 a 1.4.0 target again: (1) lock it (`game_slots.py lock 5 <run> --wait 0`); the lock copies the harness plugin into
+the slot if it is missing. (2) Copy the three loader files of the target install over the slot's (`D2RLoader.exe`, also as
+`D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq`); the backup folder still holds the 1.3.1 set. (3) Move `test-harness.dll` out
+of `d2rloader\plugins` (on 1.4.0 it ends the game, R-HARNESS-1), also after every new lock. (4) Start once: 1.4.0 migrates the
+loader config. (5) The trust line `trusted_mods = ["PD2Resurrected"]` in the migrated loader config **needs the owner's approval
+again**; without it every start with the plugins stops at the trust prompt. (6) Start with `start140.ps1` from scratch, not with
+`game_ctl start` (R-HARNESS-2).
 To put a slot's test saves back: `restore_slot.ps1 -Slot <N> -Saves` from its backup folder.
 
 Restore commands: see "Restore the target slot" (written before the swap).
@@ -29,6 +36,8 @@ Restore commands: see "Restore the target slot" (written before the swap).
 - Read-only image dumps under both loaders, range lists and site tables written to scratch.
 - Phase R2 (2026-12-02): Slot5 on 1.4.0 with the 17 plugins (menu, join fault, off-list control), plugin-loaded image diff,
   save round trip into Slot4, ABI probes on both slots, key-only town comparison. Saves restored, probes removed, locks released.
+- Phase R3 (2026-12-02): bisect of the exit code `0xC0000409` (five starts), crash dump moved to the backup's `evidence\`, Slot5
+  restored to 1.3.1 and checked with one harness start, lock released.
 - Slot11: one d2r-tools plugin at the menu on 1.3.1 and on 1.4.0, then restored and unlocked.
 
 ## Loader file set (1.3.1 vs 1.4.0)
@@ -438,9 +447,46 @@ fights), b3 visible stash tabs, c RR-01..08 and c2 RR-C2-01..09 beyond the load 
 - **"Startup complete in 7.32 s."** The main menu is up with all test characters. The graphics hang of the target install
   (CI-BIN-13) did **not** reproduce in the slot with the same plugin set and loader.
 
+## Phase R3 (request `loader140-R3`): bisect of R2-EXIT-1, Slot5 back on 1.3.1
+
+### R3-1 bisect of the `0xC0000409` exit (Slot5, loader 1.4.0, menu only, closed with the tooling's `stop` as in R2)
+
+The other mod plugin DLLs were moved to the backup folder's `staged-out\r3\` for each run and put back after it (17 in the slot
+after every run). Five starts, the limit.
+
+| Run | Plugins in the slot | Loaded | Exit | Monitor report | End of the loader log |
+|---|---|---|---|---|---|
+| a (void) | the four PD2R plugins, **plus the harness plugin**: the new lock had copied it back into the slot | 5 | `0xE0D2C001` during start | "unexpected process exit", "Startup: GameServices (10/13)" | "D2RCore.dll was changed in memory, so D2RLoader stopped the game." (R-HARNESS-1 again; harness moved out, run repeated) |
+| a2 | core-events, core-rules, core-ui, settings-host | 4 | **clean** | none | fingerprint table, "Setup checksum: not available ...", "D2R main loop ended." |
+| b | the 13 companions | 10, 3 failed | **`0xC0000409`** | "unexpected process exit", "Startup: Frontend (13/13) \| Running", "exited without a matching completed shutdown marker" | same lines, last "D2R main loop ended." |
+| c | Bind And Summon, Controller QOL Updates, Buff HUD, Left Click Auras, Cast Triggers, Pyre Loot Filter | 6 | **`0xC0000409`** | same as b | same |
+| d | Controller QOL Updates, Left Click Auras, Cast Triggers | 3 | **clean** | none | same, last "D2R main loop ended." |
+
+- **Result:** the PD2R plugins are not the cause. The exit comes from the companion half and, if one plugin alone causes it, that
+  plugin is **Bind And Summon, Buff HUD or Pyre Loot Filter**. Not separated further (start limit). A cause that needs two of
+  the six together is not excluded.
+- The loader log looks the same in clean and failing runs: it ends with "D2R main loop ended." and the process dies about two
+  seconds later, so the fault is in unload or process teardown. Only the monitor report and the exit code show it.
+- On 1.3.1 the same set closes cleanly. Evidence: scratch `R\runs\r3-a`, `r3-a2`, `r3-b`, `r3-c`, `r3-d` (loader log and monitor
+  report of each run).
+- Side finding for the tooling: `game_slots.py lock` puts the harness plugin back into a slot that lacks it, so on a 1.4.0 slot
+  it has to be moved out again after every new lock.
+
+### R3-2 restore of Slot5
+
+- Before the restore the 291 MB dump was moved from Slot5's `d2rloader\crashes` to
+  `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1\evidence\`.
+- `restore_slot.ps1 -Slot 5` with the game closed and the lock held. Checked afterwards against the backup, all equal:
+  `D2RLoader.exe`, `D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq` (file version 1.3.1-beta), root `d2rloader.toml`, loader
+  config folder (**no `trusted_mods` line any more**: the backed-up config is the 1.3.1 one), mod config, the 17 mod plugins,
+  game-wide plugins with `test-harness.dll`, test saves.
+- One normal harness start on 1.3.1: "18 plugins loaded; no memory patches", "D2R startup complete.", menu, `core-rules status`
+  answered "handled", stopped; saves still equal the backup. Lock released.
+
 ## Blockers and next steps
 
-- **R-BLOCK-1 (lifted in phase R2):** in phase R1 the target slot could not start with the PD2R plugins without one trust decision;
+- **R-BLOCK-1 (resolved):** no slot is on 1.4.0 any more. A new 1.4.0 target slot needs the trust line approved by the owner again
+  (steps in the slot state block). History: in phase R1 the target slot could not start with the PD2R plugins without one trust decision;
   this lane may not send input to the dialog and its own attempt to write the trust line was refused by the agent permission
   system (not retried). For phase R2 the orchestrator wrote `trusted_mods = ["PD2Resurrected"]` into Slot5's loader config and
   stated the owner's approval; this lane only checked that the line is there. Every player install on 1.4.0 still meets the
@@ -450,7 +496,8 @@ fights), b3 visible stash tabs, c RR-01..08 and c2 RR-C2-01..09 beyond the load 
   phase R2 is listed under R2-7, R2-8 and "Requests of other lanes still open".
 
 Next steps, in order: (1) make the harness work on 1.4.0 (R-BLOCK-2), then the feature sweep and the lanes' open requests.
-(2) Bisect R2-EXIT-1 (exit code `0xC0000409` on close with plugins). (3) TCP/IP across loaders (R2-8). (4) d2r-tools released
+(2) Finish R2-EXIT-1: one or two more starts separate Bind And Summon, Buff HUD and Pyre Loot Filter (R3-1). (3) TCP/IP across
+loaders (R2-8). (4) d2r-tools released
 plugin set in Slot10/11 with working test data.
 
 Scratch tools of this lane (read-only on the game): `memdump.py` (image dump by process id), `memdiff.py` (range list of two dumps),

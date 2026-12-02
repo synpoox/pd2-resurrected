@@ -60,4 +60,10 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
   Results (R2-1 to R2-8) in lanes/r-runtime.md: menu reached with all 17 plugins; join fault B1-01 confirmed; saves are one-way
   (1.3.1 hides a 1.4.0-saved character and rejects the 1.4.0-saved shared stash for every character); ABI 4 plugins can query
   the new services on 1.4.0.
+- 2026-12-02 lane R, end of phase R3: **Slot5 is back on loader 1.3.1** (`restore_slot.ps1 -Slot 5`, files, config, plugins with
+  the harness and saves equal the backup, one harness start passed, lock released); the trust line went with the restored config.
+  To make it a 1.4.0 target again: lock it, copy the target install's `D2RLoader.exe` (also as `D2RLoader-s5.exe`), `D2RCore.dll`
+  and `d2rloader.mpq` over the slot's, move `test-harness.dll` out of `d2rloader\plugins` (again after every new lock), start once
+  so 1.4.0 migrates the config, then the `trusted_mods` line **needs the owner's approval again**. Exit code `0xC0000409` on
+  close (R2-EXIT-1) is not from the PD2R plugins: it sits in Bind And Summon, Buff HUD or Pyre Loot Filter (R3-1).
 - 2026-12-02: owner asked to reconcile upstream-requests.md with issues already filed at the upstream SDK tracker (read-only; nothing posted); lane U running it.
