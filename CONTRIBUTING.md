@@ -39,7 +39,7 @@ When your toolkit checkout is not at `toolkit.version`, the doctor prints the tw
 | Capability | Work | Also needs |
 |---|---|---|
 | `docs` | docs, issues, reviews | nothing |
-| `data` | table builds (`modkit build`) | the toolkit's CascLib submodule and a built CascLib (or `MODKIT_CASCLIB`), and a vanilla data cache (`MODKIT_CACHE`) or a D2R install to fill it |
+| `data` | table builds (`modkit build`) | the toolkit's CascLib submodule, CMake, and a vanilla data cache (`MODKIT_CACHE`). With no cache yet: a built CascLib (or `MODKIT_CASCLIB`) and a D2R install to fill it |
 | `plugin` | `plugin\build.ps1` | the toolkit's PluginSDK submodule, CMake, Visual Studio (MSVC x64 C++ tools). No game install |
 | `game` | in-game checks | D2R and a testing config (see [QA](#qa-and-game-testing)) |
 | `re` | reverse engineering | Ghidra (`MODKIT_GHIDRA`), an analysed D2R project, CascLib |
