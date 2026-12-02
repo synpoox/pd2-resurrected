@@ -3,6 +3,16 @@
 Request `loader140-U`. Draft for the migration feasibility decision. Nothing here is implemented, and the decision to support loader
 1.4.0 has not been taken. Built on the lane files in `lanes/` and `change-index.md`; their IDs are cited, not repeated.
 
+**Revision U2 (reconciliation with upstream issues and lane R phase R2).** No row changed its class. `upstream-requests.md` now
+maps rows to existing upstream issues: RC-01, RC-02, RC-21, RC-23, RC-30 to #16; RC-10 to #14; RC-13 to #17; RC-22 to #19 (and
+`trusted_mods`, already supported, for test slots); RC-40 and RC-41 to #20. Its section 9 says per row whether to build now or wait.
+Runtime results since the first draft (lane R, R2-1 to R2-4): RC-01 confirmed (image mismatch, 361 of 367 addresses, engine parts
+off); RC-02 confirmed (fault at 0x34b440 two seconds after joining a game; stable with three parts on the off list); RC-04
+confirmed (dispatch signature has 0 matches); RC-06 confirmed to fail closed; RC-20 better than feared (config values kept and
+live in the first session, 26 stash pages kept); RC-24 confirmed (version word 5 to 6 written). The start-up hang did not
+reproduce. **New and not yet classified:** R2-EXIT-1, exit code 0xC0000409 when a 1.4.0 game with the plugins closes (saves
+complete, not bisected). RC-07, RC-08 and RC-12 are still unverified: their checks need a build whose guard accepts the image.
+
 ## 1. How to read this
 
 - One row per **root cause** (RC). Each row has exactly one class for the planned approach on today's evidence. Where a runtime check
