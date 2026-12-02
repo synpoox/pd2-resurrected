@@ -65,7 +65,7 @@ void Area(Game* g, Unit* unit, d2r::AreaCenter* center, int32_t range, uint32_t 
 		Check(callback(&context, reinterpret_cast<Unit*>(units[i].data())) == (i <= 2 ? 1 : 0));
 	}
 }
-template <typename Fn> void Bind(sigscan::Entry& e, Fn fn) { e.address = reinterpret_cast<uint64_t>(fn); }
+template <typename Fn> void Bind(sigscan::Entry& e, Fn fn) { e.address = reinterpret_cast<uint64_t>(fn); e.state = sigscan::State::Ok; }
 }
 
 int main() {

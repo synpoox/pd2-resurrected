@@ -52,17 +52,17 @@ auto OpenWounds(Game*, Unit*, Unit*, uint32_t stat) noexcept -> void {
 }
 
 int main() {
-    d2r::sig::UnitStat.address = reinterpret_cast<uint64_t>(&GetStat);
-    d2r::sig::MissileRecord.address = reinterpret_cast<uint64_t>(&GetMissile);
-    d2r::sig::MissileOwner.address = reinterpret_cast<uint64_t>(&GetOwner);
-    PetOwner.address = reinterpret_cast<uint64_t>(&GetPetOwner);
-    d2r::sig::UnitStateKey.address = reinterpret_cast<uint64_t>(&GetKey);
-    d2r::sig::SetUnitStateKey.address = reinterpret_cast<uint64_t>(&SetKey);
-    d2r::sig::HitEvents.address = reinterpret_cast<uint64_t>(&Hit);
-    d2r::sig::DealDamage.address = reinterpret_cast<uint64_t>(&Deal);
-    d2r::sig::UnitStateList.address = reinterpret_cast<uint64_t>(&StateList);
-    d2r::sig::ListStatValue.address = reinterpret_cast<uint64_t>(&ListStat);
-    d2r::sig::UnitSeed.address = reinterpret_cast<uint64_t>(&Seed);
+    d2r::sig::UnitStat.address = reinterpret_cast<uint64_t>(&GetStat); d2r::sig::UnitStat.state = sigscan::State::Ok;
+    d2r::sig::MissileRecord.address = reinterpret_cast<uint64_t>(&GetMissile); d2r::sig::MissileRecord.state = sigscan::State::Ok;
+    d2r::sig::MissileOwner.address = reinterpret_cast<uint64_t>(&GetOwner); d2r::sig::MissileOwner.state = sigscan::State::Ok;
+    PetOwner.address = reinterpret_cast<uint64_t>(&GetPetOwner); PetOwner.state = sigscan::State::Ok;
+    d2r::sig::UnitStateKey.address = reinterpret_cast<uint64_t>(&GetKey); d2r::sig::UnitStateKey.state = sigscan::State::Ok;
+    d2r::sig::SetUnitStateKey.address = reinterpret_cast<uint64_t>(&SetKey); d2r::sig::SetUnitStateKey.state = sigscan::State::Ok;
+    d2r::sig::HitEvents.address = reinterpret_cast<uint64_t>(&Hit); d2r::sig::HitEvents.state = sigscan::State::Ok;
+    d2r::sig::DealDamage.address = reinterpret_cast<uint64_t>(&Deal); d2r::sig::DealDamage.state = sigscan::State::Ok;
+    d2r::sig::UnitStateList.address = reinterpret_cast<uint64_t>(&StateList); d2r::sig::UnitStateList.state = sigscan::State::Ok;
+    d2r::sig::ListStatValue.address = reinterpret_cast<uint64_t>(&ListStat); d2r::sig::ListStatValue.state = sigscan::State::Ok;
+    d2r::sig::UnitSeed.address = reinterpret_cast<uint64_t>(&Seed); d2r::sig::UnitSeed.state = sigscan::State::Ok;
     auto* game = reinterpret_cast<Game*>(gameBytes.data());
     auto* unit = AsUnit(wearer);
     auto* target = AsUnit(enemy);

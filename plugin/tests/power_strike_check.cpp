@@ -47,7 +47,7 @@ void Queue(Game* g, Unit* u, Unit* t, void* p, uint8_t src) noexcept {
     Check(At<int32_t>(p, 0x148) == 0 && At<int32_t>(p, 0x14c) == 0); // EType conversion
     ++queued;
 }
-template <typename Fn> void Bind(sigscan::Entry& e, Fn fn) { e.address = reinterpret_cast<uint64_t>(fn); }
+template <typename Fn> void Bind(sigscan::Entry& e, Fn fn) { e.address = reinterpret_cast<uint64_t>(fn); e.state = sigscan::State::Ok; }
 void Cast() {
     uint32_t expectedSeed[2] {seed[0], seed[1]};
     expectedLight = result & 1 ? minimum + static_cast<int32_t>(d2r::RandomBelow(expectedSeed,
@@ -64,7 +64,7 @@ int main() {
     Bind(UsedSkill, Used); Bind(ElemMin, Min); Bind(ElemMax, Max);
     Bind(d2r::sig::SkillTargetUnit, Target); Bind(d2r::sig::SkillToHit, ToHit);
     Bind(d2r::sig::MeleeRoll, Roll); Bind(d2r::sig::UnitSeed, Seed); Bind(d2r::sig::QueueHit, Queue);
-    d2r::sig::MeleeRollFlagMask.address = reinterpret_cast<uint64_t>(&mask);
+    d2r::sig::MeleeRollFlagMask.address = reinterpret_cast<uint64_t>(&mask); d2r::sig::MeleeRollFlagMask.state = sigscan::State::Ok;
     // Poison the unused calcs and EType: no calc evaluator is bound, so either calc would fail this test.
     const int32_t calc = 99999;
     std::memcpy(skill.data() + d2r::rva::SkCalc1, &calc, sizeof(calc));
