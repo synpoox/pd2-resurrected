@@ -1,0 +1,13 @@
+plugin_site_rva	len	class_with_plugins	delta_range_rva	delta_len
+0x10ce6a	4	call>outside-modules	0x10ce7b	2
+0x12bbe0	4	call>outside-modules	0x12ba70	645
+0x2c1de1	4	call>outside-modules	0x2c1de1	2
+0x4518c9	5	jmp>outside-modules	0x4518c0	875
+0x495f51	4	call>outside-modules	0x495cd0	1188
+0x495f65	4	call>outside-modules	0x495cd0	1188
+0x4a9520	5	jmp>outside-modules	0x4a9520	209
+0x4ace80	5	jmp>outside-modules	0x4aaba0	9169
+0x4ba0f0	4	call>outside-modules	0x4b9df0	1928
+0x4bbad1	4	call>outside-modules	0x4bb600	2197
+0x4f2fa0	5	jmp>outside-modules	0x4f2fa0	402
+0x544c3b	4	jmp>outside-modules	0x544c3c	4
