@@ -1,0 +1,1 @@
+- Keep the original stash stack when a deposit can only take part of it (#2616).

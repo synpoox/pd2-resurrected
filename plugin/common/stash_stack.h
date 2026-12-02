@@ -36,10 +36,29 @@ constexpr auto TopUpOf(uint8_t count, int32_t quantity, int32_t limit) noexcept 
 }
 
 // Whether a deposit is taken at all: the local player's tops up (anything that fits), another player's only when the whole stack fits,
-// since the rest of a top-up is made again for the local player only (#1816)
+// maintaining the joined-player deposit policy (#1816)
 constexpr auto Takes(uint8_t count, int32_t quantity, int32_t limit, bool local) noexcept -> bool {
 	const TopUp t = TopUpOf(count, quantity, limit);
 	return t.added > 0 && (local || t.left == 0);
+}
+
+// The first native add has already succeeded. The caller publishes the last increment when we return success.
+template <typename AddOne, typename Publish, typename KeepSource>
+auto FinishTopUp(int32_t wanted, int32_t planned, AddOne addOne, Publish publish, KeepSource keepSource) noexcept -> bool {
+	int32_t added = 1;
+	for (; added < planned; ++added) {
+		publish();
+		if (!addOne()) {
+			keepSource(wanted - added);
+			return false;
+		}
+	}
+	if (added == wanted) {
+		return true;
+	}
+	publish();
+	keepSource(wanted - added);
+	return false;
 }
 
 }  // namespace pd2::stashstack

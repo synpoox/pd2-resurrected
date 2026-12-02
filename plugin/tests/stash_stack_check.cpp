@@ -26,6 +26,53 @@ int main() {
 	check("no limit key is 99", LimitOf(-1) == 99);
 	check("a limit of 300 is 255", LimitOf(300) == 255);
 	check("a limit of 120 stays", LimitOf(120) == 120);
+	// Match the native caller: after detaching the source, an add returning null puts it back.
+	// The placement does not depend on deferred SDK work.
+	const auto deposit = [](int32_t slot, int32_t source, int32_t limit, bool local, int32_t failAt) {
+		struct Result { int32_t slot, source, updates; bool putBack; };
+		Result result {slot, source, 0, false};
+		if (!Takes(static_cast<uint8_t>(slot), source, limit, local)) {
+			return result;
+		}
+		const int32_t planned = TopUpOf(static_cast<uint8_t>(slot), source, limit).added;
+		const auto addOne = [&]() {
+			if (result.slot - slot + 1 == failAt) {
+				return false;
+			}
+			++result.slot;
+			return true;
+		};
+		if (!addOne()) {
+			result.putBack = true;
+			return result;
+		}
+		const auto publish = [&]() { ++result.updates; };
+		const bool done = FinishTopUp(source, planned, addOne, publish, [&](int32_t left) { result.source = left; });
+		if (done) {
+			result.source = 0;
+			publish();
+		}
+		result.putBack = !done;
+		return result;
+	};
+	const auto firstAddFails = deposit(250, 5, 255, true, 1);
+	check("first add failure leaves the source whole",
+	      firstAddFails.slot == 250 && firstAddFails.source == 5 && firstAddFails.updates == 0 && firstAddFails.putBack);
+	const auto shortAdd = deposit(250, 50, 255, true, 3);
+	check("short add returns each unadded unit through native put-back",
+	      shortAdd.slot == 252 && shortAdd.source == 48 && shortAdd.updates == 2 && shortAdd.putBack);
+	const auto remoteShortAdd = deposit(250, 5, 255, false, 2);
+	check("joined player's short add returns the original remainder to that player",
+	      remoteShortAdd.slot == 251 && remoteShortAdd.source == 4 && remoteShortAdd.updates == 1 && remoteShortAdd.putBack);
+	const auto capped = deposit(250, 50, 255, true, 0);
+	check("local top-up fills the slot and returns the original remainder",
+	      capped.slot == 255 && capped.source == 45 && capped.updates == 5 && capped.putBack);
+	const auto whole = deposit(250, 5, 255, false, 0);
+	check("a whole deposit publishes every increment and consumes the source",
+	      whole.slot == 255 && whole.source == 0 && whole.updates == 5 && !whole.putBack);
+	const auto remotePartial = deposit(250, 50, 255, false, 0);
+	check("joined player's planned partial deposit is refused before the source moves",
+	      remotePartial.slot == 250 && remotePartial.source == 50 && remotePartial.updates == 0 && !remotePartial.putBack);
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }
