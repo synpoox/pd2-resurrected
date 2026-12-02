@@ -209,8 +209,10 @@ auto PatchMercGear(const D2RL::PluginContext* context) noexcept -> bool {
 		D2RL::Mutations::OperationHandle operation = 0;
 		staged = staged && mutations->stageBytePatch(context, transaction, &patch, &operation) == D2RL::Mutations::Result::Success;
 	}
-	D2RL::Mutations::CommitResult result {.structSize = D2RL::Mutations::CommitResultSize};
-	if (!staged || mutations->commit(context, transaction, &result) != D2RL::Mutations::Result::Success) {
+	D2RL::Mutations::CommitResult result {.structSize = D2RL::Mutations::CommitResultSize,
+	                                      .result = D2RL::Mutations::Result::InvalidState};
+	if (!staged || mutations->commit(context, transaction, &result) != D2RL::Mutations::Result::Success ||
+	    result.result != D2RL::Mutations::Result::Success) {
 		mutations->cancelTransaction(context, transaction);
 		return false;
 	}
@@ -248,6 +250,7 @@ auto InstallMercGear(const D2RL::PluginContext* context) noexcept -> void {
 		            "will close. Update PD2 Resurrected, or report this D2R version.",
 		            "PD2 Resurrected", MB_OK | MB_ICONERROR | MB_TOPMOST);
 		TerminateProcess(GetCurrentProcess(), 1);  // not ExitProcess: no DLL detach code runs while plugins load
+		return;
 	}
 	plog::Info("merc gear installed");
 }

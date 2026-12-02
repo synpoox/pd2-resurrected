@@ -316,6 +316,11 @@ target_include_directories(taunt_check PRIVATE "${D2R_TOOLKIT_DIR}/plugin-templa
 target_link_libraries(taunt_check PRIVATE core_common)
 core_options(taunt_check)
 
+# Mandatory mercenary inventory setup with an SDK service double (#2615).
+add_executable(merc_gear_check EXCLUDE_FROM_ALL tests/merc_gear_check.cpp)
+target_link_libraries(merc_gear_check PRIVATE core_common)
+core_options(merc_gear_check)
+
 add_executable(power_strike_check EXCLUDE_FROM_ALL tests/power_strike_check.cpp)
 target_include_directories(power_strike_check PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
 target_link_libraries(power_strike_check PRIVATE core_common)
