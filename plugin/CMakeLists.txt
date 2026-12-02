@@ -111,6 +111,7 @@ modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/key_drops.cpp
 	core-events/max_level_aura.cpp
 	core-events/lucion.cpp
+	core-events/altar_page.cpp
 	core-events/altar_panel.cpp
 	core-events/prime_minions.cpp
 	core-events/lucion_chests.cpp
@@ -369,6 +370,11 @@ add_executable(cube_leftover_check EXCLUDE_FROM_ALL tests/cube_leftover_check.cp
 target_include_directories(cube_leftover_check PRIVATE common)
 target_compile_features(cube_leftover_check PRIVATE cxx_std_20)
 core_options(cube_leftover_check)
+# The altar page registers without the altar part (#2667): altar_page.cpp against an inventory service double.
+add_executable(altar_page_check EXCLUDE_FROM_ALL tests/altar_page_check.cpp core-events/altar_page.cpp)
+target_include_directories(altar_page_check PRIVATE core-events)
+target_link_libraries(altar_page_check PRIVATE core_common)
+core_options(altar_page_check)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()

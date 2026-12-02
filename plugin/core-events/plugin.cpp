@@ -8,6 +8,7 @@
 #include <D2RLPlugin/api.h>
 
 #include "ai_hooks.h"
+#include "altar_page.h"
 #include "crash_guard.h"
 #include "property_ids.h"
 #include "entity_pool.h"
@@ -166,6 +167,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	}
 	propids::Init(context);
 	g_imageKnown = d2r::Bind(context->exeBase);
+	RegisterAltarPage(context);  // not a part: the page keeps its items when the altar part is off (#2667)
 	InstallParts(context);
 	return context->RegisterConsoleCommand(PluginName, StatusCommand,
 	                                       "PD2 Resurrected Core Events: every part and its counters; `life <percent> <class>` sets a ported boss's life, `life <percent> unit <id>` a monster's in the player's level, `kill <class>` or `kill unit <id>` kills one through the death path, `corrupt` / `desecrate` roll the held item, `event <word>` forces the next map's event (test aids; docs/console-commands.md).");

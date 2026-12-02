@@ -14,6 +14,8 @@
 // shortcut: host only (the SDK names the local player on the UI thread only), as the brick was; a remote use is refused in the log.
 #include "altar_panel.h"
 
+#include "altar_page.h"
+
 #include "pd2_engine.h"
 #include "log.h"
 #include "lucion.h"
@@ -42,8 +44,6 @@ namespace items = D2RL::Items;
 namespace inv = D2RL::Inventory;
 using d2r::At;
 
-// Never change PageId: saved characters key the page's items by it.
-constexpr char PageId[] = "sacrifice-altar";
 constexpr char PanelId[] = "SacrificeAltar";
 constexpr char SlotName[] = "core-maps/AltarSlot";
 constexpr char ConfirmText[] = "core-maps/AltarConfirm";
@@ -113,14 +113,6 @@ std::atomic<bool> g_returnFailLogged {false};
 std::atomic<uint32_t> g_acceptedId {0};  // the local player's unit id, set by PickPlayer
 uint32_t g_frames = 0;
 std::atomic<uint32_t> g_opened {0}, g_confirmed {0}, g_returned {0};
-
-auto OnItemPolicy(const D2RL::PluginContext*, const inv::ItemPolicyRequest* request, void*) noexcept -> inv::ItemPolicyDecision {
-	if (inv::ItemPolicyRequestMatchesType(request, inv::MakeItemTypeFourCC("amul"))) {
-		return inv::ItemPolicyDecision::Allow;
-	}
-	return request->reason == inv::ItemPlacementReason::SavedItemRestore ? inv::ItemPolicyDecision::RemoveOnly
-	                                                                      : inv::ItemPolicyDecision::Reject;
-}
 
 // The amulet on a custom page. charm-inv's page holds charms only, so the amulet code finds ours.
 auto FindAmulet(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> inv::IterationAction {
@@ -481,9 +473,7 @@ auto InstallAltarPanel(const D2RL::PluginContext* context, char* report, size_t 
 			plog::Info("altar: signature %s %s, no pad focus", e->name, sigscan::StateText(e->state));
 		}
 	}
-	inv::PageRegistrationHandle page = inv::InvalidHandle;
-	const inv::PlayerPageRegistration registration {.structSize = inv::PlayerPageRegistrationSize, .flags = 0, .logicalId = PageId};
-	const inv::PlayerPageConfiguration size {.structSize = inv::PlayerPageConfigurationSize, .flags = 0, .width = 1, .height = 1};
+	const inv::PageRegistrationHandle page = AltarPage();
 	const D2RL::Panels::PanelRegistration panel {.structSize = D2RL::Panels::PanelRegistrationSize,
 	                                             .flags = D2RL::Panels::PanelFlags::GameplayLeftSlot | D2RL::Panels::PanelFlags::CloseOnEscape,
 	                                             .localId = PanelId};
@@ -499,20 +489,16 @@ auto InstallAltarPanel(const D2RL::PluginContext* context, char* report, size_t 
 		std::snprintf(report, reportSize, "off: %s was refused (result %d)", step, code);
 		return 0;
 	};
-	if (const auto r = g_inventory->registerPlayerPage(context, &registration, &page); r != inv::Result::Success) return fail("registerPlayerPage", int(r));
-	if (const auto r = g_inventory->configurePlayerPage(context, page, &size); r != inv::Result::Success) return fail("configurePlayerPage", int(r));
+	if (page == inv::InvalidHandle) return fail("the altar page", 0);
 	if (const auto r = g_panels->registerPanel(context, &panel, &g_panel); r != D2RL::Panels::Result::Success) return fail("registerPanel", int(r));
-	const inv::PlayerPageItemPolicy policy {
-		.structSize = inv::PlayerPageItemPolicySize, .page = page, .callback = OnItemPolicy};
 	const D2RL::Panels::PlayerPageGridBinding binding {.structSize = D2RL::Panels::PlayerPageGridBindingSize,
 	                                                   .panel = g_panel,
 	                                                   .page = page,
 	                                                   .childName = SlotName};
-	if (const auto r = g_inventory->configurePlayerPageItemPolicy(context, &policy); r != inv::Result::Success) return fail("configurePlayerPageItemPolicy", int(r));
 	if (const auto r = g_panels->bindPlayerPageGrid(context, &binding); r != D2RL::Panels::Result::Success) return fail("bindPlayerPageGrid", int(r));
 	if (const auto r = events->registerUiMessageListener(context, &listener, &listenerHandle); r != D2RL::SharedEvents::Result::Success) return fail("registerUiMessageListener", int(r));
 	if (const auto r = overlay->registerFrameCallback(context, &frame, &frameHandle); r != D2RL::Overlay::Result::Success) return fail("registerFrameCallback", int(r));
-	std::snprintf(report, reportSize, "Sacrifice Altar panel: page %s, panel core-maps/%s, slot %s", PageId, PanelId, SlotName);
+	std::snprintf(report, reportSize, "Sacrifice Altar panel: page %s, panel core-maps/%s, slot %s", AltarPageId, PanelId, SlotName);
 	return 1;
 }
 
