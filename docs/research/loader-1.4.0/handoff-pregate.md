@@ -25,6 +25,7 @@ issue or comment.
 | 20: releases on 1.3.1 until the cutover | Continue, bug fixes and hotfixes only. No new features, no PD2 parity work. |
 | 24: interim notice | Not needed (launcher patch note and Discord cover it). M-PD-01's notice half is dropped. |
 | 22: image-check rule | Approved (keep fail-closed, add the loader identity check, stamp per consumer). Cutover work: in pre-gate you only make the existing check fail closed. |
+| 5, 10, 11, 14, 18, 21, 23 | Defaults approved 2026-12-02. None is pre-gate work. |
 | 12: upstream posts | Done by the audit session (comments on #16 and #20, new issues #22 and #23). Post nothing more. |
 
 ## 3. Work items
@@ -112,7 +113,7 @@ written down, and stop. Do not start the gate.
 You are the orchestrator for the "Loader 1.4.0 pre-gate" work on PD2 Resurrected.
 
 Read first, in this order:
-1. repos\lanes\pd2r-loader140\docs\research\loader-1.4.0\handoff-pregate.md (your brief; follow it)
+1. docs/research/loader-1.4.0/handoff-pregate.md in pd2-resurrected, branch next (your brief; follow it)
 2. epic.md in the same folder: section 2 for the items named in the handoff, section 4 "Phase 0" for acceptance
 3. AGENTS.md of pd2-resurrected, d2rAI-toolkit and d2r-test-harness, and the toolkit skills d2r-orchestrator,
    d2r-project-conventions and d2r-in-game-testing

@@ -386,6 +386,9 @@ log names its file `core-events-off.txt` while the file read is `core-maps-off.t
 
 Numbering is stable. "Settled" means the owner's policy decides it.
 
+**2026-12-02: the owner approved the default of every decision still marked Open below (5, 10, 11, 14, 18, 21, 23, and the
+second slot of 13).**
+
 1. **Hold the released line on loader 1.3.1.** Settled: the current line stays on 1.3.1 and is its last. Timing is decision 21.
 2. **Phase 0 work (section 6.4).** Settled 2026-12-02: approved; brief in [handoff-pregate.md](handoff-pregate.md). Merging the guard fix into #2614 is an engineering call, not a decision.
 3. **Trust line for a 1.4.0 test slot.** Settled 2026-12-02: approved for Slot5, test slot only. Before that: the slot was restored to 1.3.1 and the line is gone (runtime R3-2).
