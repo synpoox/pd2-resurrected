@@ -6,6 +6,17 @@ Changes: the bright metal is warmed to D2R's gold and bronze, the shackle stands
 bevel (light top-left, shade bottom-right). Frames go to the InventoryLock (0-1) and InventoryLockOn (2-3) ButtonWidgets.
 The legacy view gets the same four frames as a 28 px DC6 (#1659), on the act 1 palette.
 Needs Pillow and numpy. Run: py -3 tools/make_inventory_lock.py
+
+To remake a missing or replaced lock<frame>-<hash>.png: the frames come from PD2 S14's pd2assets.mpq
+data/global/ui/PANEL/buysellbtn.dc6, decoded on D2R 93847's units palette; <hash> is pd2_art.upscale's key of the
+decoded frame, so the four keys (32009ee3, 3fda9c7c, 519b1806, 062a5f31) come back only from that sheet and palette.
+From tools/, with REALESRGAN set (pd2_art) and SHEET the extracted buysellbtn.dc6, upscale any frame without art:
+
+    py -3 -c "import sys, pd2_art, pd2_table; dc6 = pd2_art.modkit()[0]; s = dc6.read(sys.argv[1])
+p = dc6.palette((pd2_table.D2R_DATA / 'global/palette/units/pal.dat').read_bytes())
+pd2_art.upscale(pd2_art.ROOT / 'merge/art', {f'ui/lock{k}': dc6.decode(s[k], p) for k in range(24, 28)})" SHEET
+
+then run this script and tools/tests/test_inventory_lock_art.py.
 """
 from pathlib import Path
 
