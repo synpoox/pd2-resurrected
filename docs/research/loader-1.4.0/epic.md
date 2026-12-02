@@ -7,6 +7,10 @@ issue, label, dependency or upstream message has been created.** It only becomes
 findings `V3-nn` are in [lanes/v-review-3.md](lanes/v-review-3.md); finding IDs come from the lane files and from lane K's
 [matrix.md](matrix.md), [findings.md](findings.md) and [report.md](report.md).
 
+> **Superseded in part, 2026-12-02.** The owner approved adoption of loader 1.4.0-beta at ABI 5 and chose an implementation-first
+> migration on `migration/loader-1.4.0`. Text below about a gate, "gate passed", decision 21 or "after the go" is history; G-1 to G-8
+> are acceptance criteria. Current brief: [handoff-migration.md](handoff-migration.md).
+
 Evidence labels: **runtime** = seen in a game slot with the audited build (lane R); **log** = a log of another build; **static**;
 **third-party**.
 
@@ -109,8 +113,7 @@ Goal: toolkit plugins build against the SDK that loader 1.4.0 ships and may use 
 Done when: the SDK submodule points at upstream `27491ca`; built manifests declare ABI 5; the template plugin loads at the menu
 on the target, registers one listener and logs that it fired. No query and size-check helper for older loaders is added.
 Needs: phase 1, required. Labels: `enhancement`, `area:plugin`. Tier: standard. Game check: yes, brief, target.
-Blocked by: M-TK-01, gate result G-7. Size: S. Re-pin to the tag when upstream #17 delivers one. The change can be prepared on a
-branch during the gate; it merges only after the go.
+Blocked by: M-TK-01 (G-7 is targeted validation, not a blocker). Size: S. Re-pin to the tag when upstream #17 delivers one.
 
 **M-TK-05 Image guard for the 1.4.0 image: stamp per consumer, loader identity check, fail-closed kept** (RC-01; V3-02, V3-03, V3-12; E-10)
 Goal: PD2R's parts run on game build 95032 under loader 1.4.0-beta and stay off on anything else, without moving any other
@@ -214,7 +217,7 @@ Goal: learn, before the branch leaves 1.3.1, whether PD2R with its engine parts 
 Done when: a throwaway build (expected stamp `0x69a774a9`, addresses re-found, parts on) runs in the target slot only; a scratch
 ABI 5 probe exercises one Combat listener, one Stat call, one client command wrapper, a `TownChanged` listener and `decideAura`;
 criteria G-1 to G-8 of migration-options section 6.3 are each recorded as pass or fail with evidence, against the same steps on
-the control; the control records are kept for the release-candidate sweep; a gate report goes to the owner (decision 21).
+the control; the control records are kept for the release-candidate sweep; an acceptance report goes to the owner before the integration merge.
 Needs: gate, required. Labels: `area:qa`, `area:plugin`. Tier: strongest (research and regression check). Game check: yes, the
 main consumer of the game lane; tooltips and monster name plates are the owner's. Blocked by: M-TK-01, M-PD-05 (so a refused
 part cannot fault), M-TH-01 or the owner at the controls for everything that needs a click, owner decision 3. Size: L.
@@ -253,19 +256,19 @@ on the gate's data. Size: S.
 Done when: the padlock works on the target for the host through the SDK wrapper; the old dispatch hook and its code are removed.
 The TCP/IP guest check is part of M-PD-13.
 Needs: phase 1, required. Labels: `enhancement`, `area:plugin`. Tier: standard implementer, strongest tier regression check.
-Game check: yes, target. Blocked by: M-PD-06, gate result G-7 (a wrapper sees a command). Size: M. Related: #2133.
+Game check: yes, target. Blocked by: M-PD-06, G-7 (probe df3efacb) (a wrapper sees a command). Size: M. Related: #2133.
 
 **M-PD-15 Shared life of the final boss pair through the Combat and Stat services** (RC-05)
 Done when: the pair's life behaves as in the control record in a PD2R slot fight; the old native path is removed.
 Needs: phase 1, required. Labels: `enhancement`, `area:plugin`. Tier: standard implementer, strongest tier regression check.
-Game check: yes, out of town in a PD2R slot; the owner after two or three failed tries. Blocked by: M-PD-06, gate result G-7 (a
+Game check: yes, out of town in a PD2R slot; the owner after two or three failed tries. Blocked by: M-PD-06, G-7 (probe df3efacb) (a
 Combat listener fires, a Stat call answers). Size: M. Related: #2136.
 
 **M-PD-17 Boss aura rule through `decideAura`** (RC-06; runtime R2-1: fails closed today)
 Done when: the boss aura on the target equals PD2R's rule in a fight; if the gate showed that PD2's second aura cannot be
 expressed, that one difference is a deviation row the owner approved.
 Needs: phase 1, required (owner policy: ABI 5, no deferral). Labels: `enhancement`, `area:plugin`. Tier: standard implementer,
-strongest tier regression check. Game check: yes, out of town in a PD2R slot. Blocked by: M-PD-06, gate result G-7. Size: M.
+strongest tier regression check. Game check: yes, out of town in a PD2R slot. Blocked by: M-PD-06, G-7 (probe df3efacb). Size: M.
 
 **M-PD-09 Release-candidate sweep on 1.4.0** (RC-07, RC-08, RC-12, RC-10)
 Goal: the build that will be released passes what the throwaway build passed.
@@ -379,7 +382,7 @@ PR; one game slot lane at a time; a release after every merged batch; toolkit pi
 | 2 | Phase 1, the cutover build | M-TK-04, M-TK-05, then **M-PD-06 (pin bump, the cutover merge)**, then M-PD-07 with M-PD-08; beside them, as lanes free: M-PD-14, M-PD-15, M-PD-17, M-TK-06, M-PD-10, M-PD-11, M-DT-02, M-DT-04, M-LA-01; M-PD-16 if opened | M-TK-05, M-PD-07, M-PD-08, M-PD-14, M-PD-15, M-PD-17, M-PD-09, M-PD-10, M-PD-11, M-DT-04 | M-PD-12 rehearsal; cutover acceptance; the first release for 1.4.0 only |
 | 3 | Phase 2 | M-PD-13, M-DT-01 if decided, M-DT-03 on its trigger, M-TK-07, M-TH-02 | M-PD-13 | before the first multiplayer release |
 
-Critical path: owner decision 3, M-TK-01, M-TH-01, M-PD-20 (click part), owner decision 21, M-TK-04 with M-TK-05, M-PD-06 (pin
+Critical path: owner decision 3, M-TK-01, M-TH-01, M-PD-20 (click part), M-TK-04 with M-TK-05, M-PD-06 (pin
 bump), M-PD-07 with M-PD-08, the game checks of M-PD-14, M-PD-15 and M-PD-17, M-PD-09, M-PD-10 with M-PD-11, M-PD-12.
 
 - About 29 working days in series if every verify row passes: about 13 before the cutover merge (3 + 4 + 6), about 16 after it
@@ -413,7 +416,7 @@ A release is not made until every line is recorded with evidence (log, screensho
 - The companion behind the exit fault is named (M-PD-21), or the runs are recorded as inconclusive.
 - CI `table-diff` and `unit` green; native tests pass.
 
-**The gate (no release; decides the cutover)**
+**Acceptance (no release; before the integration merge)**
 
 - G-1 to G-8 of migration-options section 6.3 are recorded with evidence as acceptance criteria (superseded 2026-12-02: not an
   adoption gate; the owner reads the acceptance report before the integration merge).

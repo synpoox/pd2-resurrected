@@ -11,7 +11,7 @@ Supersedes [handoff-gate.md](handoff-gate.md) (and the Codex gate handoff, which
   compatibility. Incompatibilities are found, fixed and tested incrementally. No exhaustive diagnostic sweep first; checks are
   not repeated unless evidence is invalidated.
 - Priorities: native hook correctness, save integrity, core gameplay, plugin stability. Integrity checks are never weakened.
-  Existing slot and save-copy rules apply. Approved companion exclusions and feature deviations (decision 8) apply.
+  Existing slot and save-copy rules apply. Approved companion exclusions and feature deviations (decision 8; docs/deviations.md) apply.
 - Opus: orchestration, research, complex RE, game validation, independent reviews. Sonnet: implementation. Reviewed dependency
   PRs (toolkit, harness) may merge under their existing safeguards.
 - No merges into `main`, no releases, no upstream posts.
@@ -23,7 +23,7 @@ Supersedes [handoff-gate.md](handoff-gate.md) (and the Codex gate handoff, which
 
 ## Lane map
 
-Epic #2673. M-PD-06 (#2679) needs only toolkit #389 (M-TK-04) and #390 (M-TK-05) merged. Then M-PD-07 and M-PD-08, with
+Epic #2673. M-PD-06 (#2679) needs only toolkit PRs d2rAI-toolkit#393 (#389, M-TK-04) and #394 (#390, M-TK-05) merged; both are open, not merged yet. Then M-PD-07 and M-PD-08, with
 M-PD-14, M-PD-15 and M-PD-17 beside them (#2680 and later depend on #2679). M-PD-16 takes the failed rows. M-PD-20 (#2677) is
 the acceptance sweep, last.
 

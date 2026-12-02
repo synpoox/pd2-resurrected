@@ -6,6 +6,10 @@ Built on the lane files in `lanes/`, [change-index.md](change-index.md), [remedi
 `V3-nn`). Consolidated views by lane K (older than runtime phases R2 and R3): [matrix.md](matrix.md), [findings.md](findings.md),
 [report.md](report.md). The proposed work breakdown is in [epic.md](epic.md).
 
+> **Superseded in part, 2026-12-02.** The owner approved adoption of loader 1.4.0-beta at ABI 5 and chose an implementation-first
+> migration on `migration/loader-1.4.0`. Text below about a gate, "gate passed", decision 21 or "after the go" is history; G-1 to G-8
+> are acceptance criteria. Current brief: [handoff-migration.md](handoff-migration.md).
+
 Evidence labels: **runtime** = seen in a game slot with the audited build (lane R); **log** = a log of another PD2R build;
 **static** = sources, headers, binaries, byte comparison; **third-party** = stated by the vendor or in upstream issues, not
 checked here.
@@ -16,7 +20,7 @@ Owner policy (2026-12-02, binding): PD2R is in alpha and gives no backwards-comp
 between its own versions. It targets exactly one loader version. No release supports two loaders.
 
 1. **Recommendation:** a clean, gated cutover. The current release line is the last for 1.3.1-beta. The next loader-relevant
-   release is for 1.4.0-beta only, built at plugin ABI 5. Do not cut over before the gate passes.
+   release is for 1.4.0-beta only, built at plugin ABI 5. Superseded 2026-12-02: adoption is approved; see the banner above.
 2. **Cutover gate (section 6.3):** a diagnostic build with the engine parts on, a harness that works on 1.4.0 (or the owner at
    the controls), and a paired feature sweep of every save-writing rule. Reason: no build with the parts on has run on 1.4.0
    (165 of 226 hook sites unseen, runtime), and after the cutover there is no loader to fall back to.
@@ -26,7 +30,7 @@ between its own versions. It targets exactly one loader version. No release supp
    the trust dialog's "Start without plugins" runs the mod's data alone and converts saves (runtime).
 5. **Interim notice:** worth it as a short text on the README and the release page (under half a day). A launcher message is
    not: it needs a launcher release and is moot at the cutover, when "update your loader" becomes the right advice.
-6. **Still the owner's choice:** when to cut over (decision 21), whether content releases continue on 1.3.1 until then (20), the
+6. **Still the owner's choice:** when to cut over (settled by the 2026-12-02 directive; decision 21 superseded), whether content releases continue on 1.3.1 until then (20), the
    image-check rule and its scope in the toolkit (22), which companions ship in the first 1.4.0 release (8).
 
 ## 0. What changed in revision M3
@@ -94,7 +98,7 @@ Phases used below. Days are the RC rows of remediation-classes.md, regrouped and
 - Allowed by the policy: the one loader stays 1.3.1. No cutover date.
 - Cost: every new install lands on 1.4.0 and cannot run PD2R as designed. Upstream has left the 1.3.1 line. Each new hook is
   written for an image identity that will be replaced.
-- Under the policy A is not a plan. It is the state until the gate passes.
+- Under the policy A is not a plan. It is the state until the integration merge (directive 2026-12-02).
 
 ### Option B: cut over now
 
@@ -108,7 +112,7 @@ Phases used below. Days are the RC rows of remediation-classes.md, regrouped and
 
 - Phase 0 on the 1.3.1 line, then the gate with a throwaway build, then phase 1 and a 1.4.0-only release. Never two loaders.
 - Content and data releases can continue on 1.3.1 until the first phase 1 merge (decision 20).
-- If the gate fails, nothing has moved: the line is still on 1.3.1 and the estimate is redone with real data.
+- If acceptance fails, nothing has moved in `next`: the line is still on 1.3.1 and the estimate is redone with real data.
 
 ### Option D: defer until upstream SDK capabilities exist
 
@@ -117,7 +121,7 @@ Phases used below. Days are the RC rows of remediation-classes.md, regrouped and
 - With ABI 5 allowed, the one request that mattered for parity (aura choice without the ABI gate, UR-4) is no longer needed.
 - D is right only for single rows where waiting costs nothing (section 5).
 
-**What the policy selects:** the end state of B, reached in the order of C. Recommended: **C, the gated cutover.** A is the
+**What the policy selects:** the end state of B, reached in the order of C. Recommended: **C, the cutover (the gate is now acceptance, 2026-12-02).** A is the
 waiting state, B is C without the gate, D is a per-row tool.
 
 ## 4. Comparison
@@ -394,7 +398,7 @@ Numbering is stable. "Settled" means the owner's policy decides it.
 **2026-12-02: the owner approved the default of every decision that was still open below (5, 10, 11, 14, 18, 21, 23, and the
 second slot of 13).**
 
-1. **Hold the released line on loader 1.3.1.** Settled: the current line stays on 1.3.1 and is its last. Timing is decision 21.
+1. **Hold the released line on loader 1.3.1.** Settled: the current line stays on 1.3.1 and is its last. Timing: the 2026-12-02 directive (integration branch, then the acceptance merge).
 2. **Phase 0 work (section 6.4).** Settled 2026-12-02: approved; brief in [handoff-pregate.md](handoff-pregate.md). Merging the guard fix into #2614 is an engineering call, not a decision.
 3. **Trust line for a 1.4.0 test slot.** Settled 2026-12-02: approved for Slot5, test slot only. Before that: the slot was restored to 1.3.1 and the line is gone (runtime R3-2).
    Default: approve it for one target slot; never for players.
@@ -415,7 +419,7 @@ second slot of 13).**
     question 7 later; UR-3 and UR-7 only if their checks fail. UR-4, question 1 and question 8 are not sent.
 13. **Slots.** Slot5 is the 1.4.0 target (2026-12-02). Settled 2026-12-02: more PD2R slots may move to 1.4.0, each with the trust line; Slot3 is the second 1.4.0 slot (TCP/IP check, parallel lanes); Slot4 stays the 1.3.1 control until the cutover. Was: which slot becomes the 1.4.0 target, and a second one later for the TCP/IP check. Goes with decision 3.
 14. **A 1.4.0 release during the alpha with multiplayer covered by a note.** Settled 2026-12-02: default (yes) approved.
-15. **Diagnostic build.** Not an owner decision (V3-25): it is phase work, test slot only. The go or no-go is decision 21.
+15. **Diagnostic build.** Not an owner decision (V3-25): it is phase work, test slot only. The go or no-go is settled by the 2026-12-02 directive.
 16. **Save protection for players.** Settled by policy: one release-note line; no launcher copy.
 17. **Off-list stopgap.** Settled: not shipped; test-slot tool only (V3-08).
 18. **Exit fault.** Settled 2026-12-02, default approved. It is the Bind And Summon companion, on 1.4.0 and on 1.3.1 alike (#2669); saves stay complete and no dialog shows, so it is kept. Once it is isolated: keep the companion with a
