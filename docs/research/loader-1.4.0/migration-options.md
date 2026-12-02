@@ -388,7 +388,7 @@ Numbering is stable. "Settled" means the owner's policy decides it.
 
 1. **Hold the released line on loader 1.3.1.** Settled: the current line stays on 1.3.1 and is its last. Timing is decision 21.
 2. **Phase 0 work (section 6.4).** Settled 2026-12-02: approved; brief in [handoff-pregate.md](handoff-pregate.md). Merging the guard fix into #2614 is an engineering call, not a decision.
-3. **Trust line for a 1.4.0 test slot.** Open again: the slot was restored to 1.3.1 and the line is gone (runtime R3-2).
+3. **Trust line for a 1.4.0 test slot.** Settled 2026-12-02: approved for Slot5, test slot only. Before that: the slot was restored to 1.3.1 and the line is gone (runtime R3-2).
    Default: approve it for one target slot; never for players.
 4. **How players get the loader.** No longer decides the plan. Only the wording of the interim notice depends on it.
 5. **Check and copy the owner's own save folder.** Open. Default: yes. The "ten backup sessions" figure is static, not measured.
@@ -402,9 +402,10 @@ Numbering is stable. "Settled" means the owner's policy decides it.
    expressed, it comes back as a deviation to approve.
 10. **Gold pool if RC-08 fails at the gate:** accept refuse-only deposits? Open. Default: accept, send UR-3.
 11. **Native option defaults (RC-11).** Open. Default: PD2 parity for every key; `item_percent_stat_fix` needs PD2 evidence.
-12. **Upstream contact.** Open: the owner posts nothing until the drafts are read (2026-12-02). Default: fix the drafts first (V3-19 to V3-22); then post the #16 and #20 comments; UR-6, UR-8 and
+12. **Upstream contact.** Settled 2026-12-02: approved; posted the #16 and #20 comments and new issues #22 (damage event) and
+    #23 (config sync), each naming PD2-Resurrected. Held until a run with the engine parts on: the #14 comment and UR-6. Old default: fix the drafts first (V3-19 to V3-22); then post the #16 and #20 comments; UR-6, UR-8 and
     question 7 later; UR-3 and UR-7 only if their checks fail. UR-4, question 1 and question 8 are not sent.
-13. **Slots.** Open: which slot becomes the 1.4.0 target, and a second one later for the TCP/IP check. Goes with decision 3.
+13. **Slots.** Slot5 is the 1.4.0 target (2026-12-02). Still open: a second one later for the TCP/IP check. Was: which slot becomes the 1.4.0 target, and a second one later for the TCP/IP check. Goes with decision 3.
 14. **A 1.4.0 release during the alpha with multiplayer covered by a note.** Open. Default: yes.
 15. **Diagnostic build.** Not an owner decision (V3-25): it is phase work, test slot only. The go or no-go is decision 21.
 16. **Save protection for players.** Settled by policy: one release-note line; no launcher copy.
@@ -419,7 +420,7 @@ Numbering is stable. "Settled" means the owner's policy decides it.
     work); pause plugin issues the cutover would redo (#2133, #2136, boss and padlock work).
 21. **New. Cutover go or no-go:** cut over when the gate of section 6.3 passes, or on a date? Default: on the gate, no date. The
     owner sees the gate report and decides.
-22. **New. Image-check rule and its scope (V3-03).** (a) Keep "unknown build, every part off" with the expected stamp
+22. **New. Image-check rule and its scope (V3-03).** Settled 2026-12-02: all three defaults approved. (a) Keep "unknown build, every part off" with the expected stamp
     `0x69a774a9`? Default: yes. (b) Add the D2RCore identity check before the release, knowing that every loader update then
     turns the parts off until PD2R lists it? Default: yes; the alternative is a logged warning only. (c) Make the stamp a value
     each toolkit consumer sets, default unchanged, so no other consumer is moved? Default: yes.

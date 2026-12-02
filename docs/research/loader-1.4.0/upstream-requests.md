@@ -166,6 +166,7 @@ All six keep their value under the single-loader policy. None exists only to run
   that differs). Lookup by call site (already in the issue).
 
 > **Draft comment, not posted.**
+> (Posted 2026-12-02, reworded to name PD2-Resurrected: https://github.com/D2RLoader/PluginSDK/issues/16#issuecomment-7357128077. The text below is the draft.)
 > Supplementary data from an audit of another mod on 1.4.0-beta. We measured only what is marked "measured".
 > Measured, on read-only dumps of the rebuilt image without plugins (game build 95032): the 1.4.0 image has 347 function entries
 > that jump to D2RCore. 242 go through `.maho`, 5 through `.koishi`, and 100 jump directly with no thunk. It also has 3,229
@@ -193,6 +194,7 @@ All six keep their value under the single-loader policy. None exists only to run
 - **Affected here.** RC-40 (4 days), RC-41.
 
 > **Draft comment, not posted.**
+> (Posted 2026-12-02, reworded to name PD2-Resurrected: https://github.com/D2RLoader/PluginSDK/issues/20#issuecomment-7357128713. The text below is the draft.)
 > Supplementary feedback from another test setup. Our harness fails for a different reason than the one described above.
 > Measured: our start tool waits for the old "D2R startup complete." line and times out on 1.4.0-beta, as the issue describes.
 > Not measured by us: the window title.
@@ -231,7 +233,7 @@ All six keep their value under the single-loader policy. None exists only to run
 - **Removes.** No work for the 1.4.0 cutover. At later cutovers, 70 slots and 34 writes stop depending on signatures.
 - **Send after** a run with the engine parts on confirms these writes install on 1.4.0. The request must not claim a break.
 
-### UR-8 Damage dealt after the total, on clients too (P2; nature: deficiency, header; policy effect: unchanged)
+### UR-8 Damage dealt after the total, on clients too (posted 2026-12-02 as upstream #22; P2; nature: deficiency, header; policy effect: unchanged)
 
 - **Affected.** d2r-tools dps-counter (one inline hook on damage application). Floating damage in a third-party companion.
 - **Limitation.** `combat.h` `DamageEvent` is one damage type before the total. It runs only in the hosting process.
@@ -239,7 +241,7 @@ All six keep their value under the single-loader policy. None exists only to run
   delivered for hits the client is told about.
 - **Removes.** 1 hook. No cutover work: runtime R2-1 shows the hook on at the same address on 1.4.0.
 
-### Question 7: config sync guarantees (documentation; absorbs old UR-10; nature: undocumented; policy effect: unchanged)
+### Question 7: config sync guarantees (posted 2026-12-02 as upstream #23; documentation; absorbs old UR-10; nature: undocumented; policy effect: unchanged)
 
 - Does the config sync ever remove or reset a key a mod sets, including unknown ones? When does a migrated value take effect?
 - Runtime (R-CFG-1, R2-4): the mod config was rewritten once. All values were kept and were live in the same session. The

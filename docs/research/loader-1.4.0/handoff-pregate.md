@@ -20,12 +20,12 @@ issue or comment.
 | Decision (migration-options.md section 7) | Answer |
 |---|---|
 | 2: pre-gate work | Approved. This handoff. |
-| 3 and 13: trust line and which slot is the 1.4.0 target | **Open.** Ask once, in one line, when the first item needs it. |
+| 3 and 13: trust line and which slot is the 1.4.0 target | Approved 2026-12-02: Slot5, test slot only. Do not ask again. |
 | 8: companions in the first 1.4.0 release | Yes: ship only what loads cleanly; six dropped as deviations. Cutover work, not yours. |
 | 20: releases on 1.3.1 until the cutover | Continue, bug fixes and hotfixes only. No new features, no PD2 parity work. |
 | 24: interim notice | Not needed (launcher patch note and Discord cover it). M-PD-01's notice half is dropped. |
-| 22: image-check rule | Open. Not needed for pre-gate work: you only make the existing check fail closed. |
-| 12: upstream posts | Not yet. The owner reads the drafts first. Post nothing. |
+| 22: image-check rule | Approved (keep fail-closed, add the loader identity check, stamp per consumer). Cutover work: in pre-gate you only make the existing check fail closed. |
+| 12: upstream posts | Done by the audit session (comments on #16 and #20, new issues #22 and #23). Post nothing more. |
 
 ## 3. Work items
 
@@ -37,10 +37,10 @@ Full text (goal, done when, evidence IDs) is in [epic.md](epic.md) section 2 und
 | M-TK-02 | d2rAI-toolkit (`main`) | Slot setup refuses a loader change without a flag; slot lock does not copy the harness into a 1.4.0 slot; save tools refuse an unknown version word | no | nothing |
 | M-TK-03 | d2rAI-toolkit (`main`) | plugin-common engine access returns "unavailable" at image base 0; thunk helpers write nothing; unit test | no | nothing |
 | M-PD-02 | pd2-resurrected (`next`) | The altar page is registered whenever core-events loads | no | nothing |
-| M-TK-01 | d2rAI-toolkit (`main`) | `start` recognises the 1.4.0 "Startup complete" line and the 1.3.1 line; `stop` verifies the process is gone; smoke asserts plugin count, crash and monitor reports, exit code | yes (target half) | decision 3 |
+| M-TK-01 | d2rAI-toolkit (`main`) | `start` recognises the 1.4.0 "Startup complete" line and the 1.3.1 line; `stop` verifies the process is gone; smoke asserts plugin count, crash and monitor reports, exit code | yes (target half) | nothing |
 | M-PD-04 | pd2-resurrected (`next`) | Toolkit pin bump to the commit with M-TK-02 and M-TK-03 | no | M-TK-02, M-TK-03 |
 | M-PD-05 | pd2-resurrected (`next`) | Native parts stay off and harmless on an unknown image; a failed patch disables its part instead of ending the game. **This is open issue #2614: extend it, do not open a second one** | yes | M-PD-04, M-TK-01 |
-| M-PD-21 | pd2-resurrected (`next`) | Name the companion behind exit code `0xC0000409` on 1.4.0 (Bind And Summon, Buff HUD or Pyre Loot Filter). Menu only, one or two starts. No code change expected | yes | decision 3, M-TK-01 |
+| M-PD-21 | pd2-resurrected (`next`) | Name the companion behind exit code `0xC0000409` on 1.4.0 (Bind And Summon, Buff HUD or Pyre Loot Filter). Menu only, one or two starts. No code change expected | yes | M-TK-01 |
 | M-TH-01 | d2r-test-harness (`main`) | Pointer and button input without writing into D2RCore. Time box: one day of spike, four days in all. If no route exists: stop, record the runs, tell the owner (the gate then runs with the owner at the controls) | yes | M-TK-01 |
 
 Order: start M-TK-02, M-TK-03, M-PD-02 and the control half of M-TK-01 at once, in parallel lanes. Everything else waits for
@@ -89,7 +89,7 @@ Nothing exists in any tracker yet except #2614. Repo rule: a PR opens with `Clos
     [lanes/r-runtime.md](lanes/r-runtime.md) (slot-state block). Backups: `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1`
     (`restore_slot.ps1 -Slot 5`).
   - It needs `trusted_mods = ["PD2Resurrected"]` in the slot's `d2rloader\config\d2rloader.toml`. **Write it only after the
-    owner says yes.** Without it the start stops at a dialog.
+    owner says yes.** Without it the start stops at a dialog. Approved for Slot5 on 2026-12-02; any other slot needs a new yes.
   - Until M-TK-02 and M-TH-01 land, move `test-harness.dll` out of the slot's `d2rloader\plugins` after every lock; with it the
     game stops (`0xE0D2C001`).
   - Saves written by 1.4.0 are version 6 and loader 1.3.1 refuses them. Work on save copies; restore from the backup before
@@ -122,8 +122,8 @@ Then:
   Create no gate or cutover issue.
 - Start M-TK-02, M-TK-03, M-PD-02 and the control half of M-TK-01 in parallel lanes (implementers on Sonnet, reviewers on
   Opus), each in its own worktree from the repository's development branch (`next` for pd2-resurrected, `main` for the others).
-- When an item first needs a slot on loader 1.4.0, ask the owner once, in one line: "Approve trusted_mods for PD2Resurrected in
-  Slot5 as the 1.4.0 test slot?" Keep working on everything that does not need it.
+- The owner approved trusted_mods for PD2Resurrected in Slot5, the 1.4.0 test slot (2026-12-02). Write the line when you
+  set the slot up; do not ask again. Any other slot needs a new yes.
 - Follow each repository's merge gate. Never merge into main, never publish a release, never post upstream.
 - Finish as section 6 of the handoff says, then stop. Do not start the gate.
 
