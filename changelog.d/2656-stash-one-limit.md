@@ -1,1 +1,1 @@
-- A stash top-up past D2RCore's own cap no longer loses the rest of the stack (#2656).
+- Stash tabs now stop a stack at D2RCore's own materials limit, so a top-up never loses runes or gems (#2656).
