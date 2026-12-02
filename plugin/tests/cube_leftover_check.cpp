@@ -151,6 +151,18 @@ int main() {
 		gate.Reset();
 		check("a Reset with nothing in flight keeps the gate open", !gate.Busy() && gate.Begin(fresh));
 	}
+	{
+		// Corruption with wss x5: step 1 keeps wss x4, step 2 (the outcome row) keeps nothing; both stay in the batch
+		int batch[3] = {};
+		int count = 0;
+		const int step1[] = {4}, step2[] = {7};
+		check("step 1's leftover is kept", Append(batch, count, 3, step1, 1) && count == 1 && batch[0] == 4);
+		check("a row that keeps nothing leaves the batch as it is", Append(batch, count, 3, step2, 0) && count == 1);
+		check("step 2's leftover joins step 1's, not over it",
+		      Append(batch, count, 3, step2, 1) && count == 2 && batch[0] == 4 && batch[1] == 7);
+		const int many[] = {1, 2};
+		check("a batch with no room refuses and adds nothing", !Append(batch, count, 3, many, 2) && count == 2);
+	}
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

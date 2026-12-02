@@ -416,7 +416,6 @@ auto Transmute(Game* game, Unit* player, const uint8_t* record, MatchOut* out) n
 		return 0;
 	}
 	const uint64_t made = g_executorOriginal(game, player, record, out);
-	MakeCubeLeftovers();
 	if (game == nullptr || player == nullptr || record == nullptr || !IsRollRow(record)) {
 		return made;
 	}
@@ -441,7 +440,6 @@ auto Transmute(Game* game, Unit* player, const uint8_t* record, MatchOut* out) n
 	}
 	++g_onePress;
 	g_executorOriginal(game, player, outcome, &again);
-	MakeCubeLeftovers();
 	return made;
 }
 
@@ -467,6 +465,7 @@ auto RunCubeRecipe(Game* game, Unit* player, const uint8_t* record) noexcept -> 
 		return false;
 	}
 	Transmute(game, player, record, &out);
+	MakeCubeLeftovers();  // after the second corruption step: a wss leftover made sooner breaks its outcome row's match
 	return true;
 }
 

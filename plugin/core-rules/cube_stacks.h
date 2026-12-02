@@ -13,7 +13,7 @@ auto InstallCubeStacks(const D2RL::PluginContext* context, char* report, size_t 
 // Before D2R's executor runs `record`: a row that leaves units of a stack is queued to run whole in a game-thread job
 // (#2658). False: run nothing now (deferred or refused). In that job: keeps the units for MakeCubeLeftovers, true.
 auto KeepCubeLeftovers(d2r::Game* game, d2r::Unit* player, const uint8_t* record) noexcept -> bool;
-// In cube_stacks' job, right after the executor: makes the units KeepCubeLeftovers kept back (no-op outside the job).
+// In cube_stacks' job, once the whole press ran (both corruption steps): makes the units KeepCubeLeftovers kept back (no-op outside the job).
 auto MakeCubeLeftovers() noexcept -> void;
 // cube_rules.cpp: the cube search again and, when it still finds `record`, the executor hook's body. False: nothing ran.
 auto RunCubeRecipe(d2r::Game* game, d2r::Unit* player, const uint8_t* record) noexcept -> bool;

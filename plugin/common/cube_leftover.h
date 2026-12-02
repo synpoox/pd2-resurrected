@@ -57,6 +57,19 @@ constexpr auto JobRuns(bool game, bool player, bool handle) noexcept -> bool {
 	return game && player && handle;
 }
 
+// A job's press can run two rows (a corruption and its outcome): each row's leftovers join the batch, made once at the
+// end. False and nothing added when the batch has no room for all of them.
+template <class T>
+constexpr auto Append(T* batch, int& count, int capacity, const T* found, int n) noexcept -> bool {
+	if (n < 0 || count + n > capacity) {
+		return false;
+	}
+	for (int i = 0; i < n; ++i) {
+		batch[count++] = found[i];
+	}
+	return true;
+}
+
 // One deferred press at a time, between the executor hook and its job (both on the game thread). Busy flag and session
 // generation share one word, so a Reset (UI thread) can never interleave with Begin or Finish. A new game drops queued
 // game work, so Reset frees the gate and makes the old job's ticket stale: it runs nothing in the new game.

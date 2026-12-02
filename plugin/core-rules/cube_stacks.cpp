@@ -22,6 +22,7 @@
 #include "log.h"
 #include "map_stack.h"
 #include "property_ids.h"
+#include "sig.h"
 #include "socket_rules.h"
 
 #include <D2RLPlugin/inventory.h>
@@ -273,11 +274,17 @@ auto Create(D2RL::PlayerHandle player, const Leftover& left, items::ItemContaine
 	return g_items->createItem(g_context, player, &spec, &made);
 }
 
+// The job's lookups; a press that leaves units is refused without them, so no job runs
+auto JobLookups() noexcept -> bool {
+	return d2r::sig::GameKey.state == sigscan::State::Ok && d2r::sig::GameById.state == sigscan::State::Ok &&
+	       d2r::sig::FindUnit.state == sigscan::State::Ok;
+}
+
 auto GameOf(uint32_t gameId) noexcept -> Game* {
 	using namespace d2r::rva;
 	const auto id = static_cast<uint16_t>(gameId);
-	const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(GameKey)(id);
-	Game* game = key != 0 ? d2r::Engine<Game* (*)(uint64_t) noexcept>(GameById)(key) : nullptr;
+	const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(id);
+	Game* game = key != 0 ? d2r::Engine<Game* (*)(uint64_t) noexcept>(d2r::sig::GameById)(key) : nullptr;
 	return game != nullptr && At<uint16_t>(game, GameIdField) == id ? game : nullptr;
 }
 
@@ -289,7 +296,7 @@ void RunDeferred(const D2RL::PluginContext* context, void* user) noexcept {
 	}
 	const Request request = g_request;
 	Game* game = GameOf(request.gameId);
-	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::rva::FindUnit)(game, 0, request.playerId)
+	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, request.playerId)
 	                               : nullptr;
 	D2RL::PlayerHandle handle = request.local ? g_localPlayer.load() : D2RL::InvalidPlayerHandle;
 	if (!request.local && !g_peers.handle(context, request.playerId, &handle)) {
@@ -404,9 +411,16 @@ auto KeepCubeLeftovers(Game* game, Unit* player, const uint8_t* record) noexcept
 		return true;
 	}
 	if (g_inJob) {
-		std::memcpy(g_pending, found, sizeof(Leftover) * count);
-		g_pendingCount = count;
-		return true;  // the job's own run: the executor now, MakeCubeLeftovers right after it
+		// the job's own run: the executor now, MakeCubeLeftovers once the whole press (both corruption steps) is done
+		if (!cl::Append(g_pending, g_pendingCount, Slots, found, count)) {
+			plog::Info("stacks: refused, no room to keep this row's leftovers");
+			return false;
+		}
+		return true;
+	}
+	if (!JobLookups()) {
+		plog::Info("stacks: refused, a game or unit lookup is not resolved");
+		return false;
 	}
 	// Decided before the executor consumes anything: a leftover nobody can make again refuses the transmute whole
 	const uint32_t id = At<uint32_t>(player, UnitIdField);
