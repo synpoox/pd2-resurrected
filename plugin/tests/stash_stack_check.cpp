@@ -1,4 +1,4 @@
-// Host self-check of common/stash_stack.h (#1537, #2616).
+// Host self-check of common/stash_stack.h (#1537, #2616, #2656).
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target stash_stack_check
 #include "socket_stack.h"
 #include "stash_stack.h"
@@ -34,6 +34,7 @@ int main() {
 	};
 	struct Faults {
 		bool discarded = false, fullInventory = false, addFails = false;
+		int32_t coreCap = 255;  // where D2RCore's add refuses
 	};
 	const auto click = [](World& w, int32_t limit, Faults f) {
 		const TopUp t = TopUpOf(static_cast<uint8_t>(w.slot), w.source, limit);
@@ -63,13 +64,16 @@ int main() {
 		const bool done = FinishTopUp(
 		    w.source, w.source,
 		    [&]() {
+			    if (w.slot + added + 1 >= f.coreCap) {
+				    return false;
+			    }
 			    ++added;
 			    return true;
 		    },
 		    [&]() { ++w.updates; }, [&](int32_t) {});
 		w.slot += added + 1;
 		w.updates += 1;
-		w.source = done ? 0 : w.source;
+		w.source = 0;  // the caller destroys the source, and a short add's put-back loses it (game check, #2616)
 		return done;
 	};
 	const auto run = [&](int32_t slot, int32_t source, int32_t limit, Faults f, bool again = true) {
@@ -113,19 +117,28 @@ int main() {
 	keptBack = -1;
 	check("a full plan keeps nothing back", FinishTopUp(4, 4, [&]() { return true; }, [&]() {}, [&](int32_t left) { keptBack = left; }) &&
 	                                            keptBack == -1);
-	// #2656: D2RCore's add stops at its own cap (5) below the limit the fit check used (10). 6 onto 3 passed Takes, so the
-	// top-up must still land all 6 and keep nothing back on the detached source, which the put-back would lose.
-	uint8_t cell = 3;
-	const auto coreAdd = [&]() { return cell < 5 ? (++cell, true) : false; };
-	keptBack = -1;
-	published = 0;
-	const bool mismatched = Takes(cell, 6, 10) && coreAdd() &&
-	                        FinishTopUp(6, TopUpOf(static_cast<uint8_t>(cell - 1), 6, 10).added, [&]() { return AddUnit(&cell, 10, coreAdd); },
-	                                    [&]() { ++published; }, [&](int32_t left) { keptBack = left; });
-	check("D2RCore's add capped below the limit still tops 3 up to 9 with nothing lost", mismatched && cell == 9 && keptBack == -1 &&
-	                                                                                        published == 5);
-	cell = 10;
-	check("the plugin's own limit still stops the byte", !AddUnit(&cell, 10, [] { return false; }) && cell == 10);
+	// #2656: D2RCore's own limit. The bytes of its count getter (0x3a0f20) and add (0x8262db) in D2RCore 0x6ab37824
+	const uint8_t getter[] = {0x55, 0x56, 0x48, 0x83, 0xec, 0x28, 0x48, 0x8d, 0x6c, 0x24, 0x20, 0x48, 0xc7, 0x45, 0x00, 0xfe, 0xff, 0xff,
+	                          0xff, 0x40, 0xb6, 0x63, 0x48, 0x85, 0xc9, 0x74, 0x22, 0xff, 0x15, 0xcf, 0xf6, 0x35, 0x00, 0x90, 0x48, 0x85,
+	                          0xc0, 0x74, 0x16, 0x8b, 0x0d, 0xd3, 0xca, 0x35, 0x00, 0x31, 0xd2, 0x39, 0x88, 0x9c, 0x00, 0x00, 0x00, 0xbe,
+	                          0x63, 0x00, 0x00, 0x00, 0x0f, 0x42, 0xf2, 0x89, 0xf0, 0x48, 0x83, 0xc4, 0x28, 0x5e, 0x5d, 0xc3};
+	const uint8_t add[] = {0x8b, 0x15, 0x3f, 0x77, 0xed, 0xff, 0x8b, 0x88, 0x9c, 0x00, 0x00, 0x00, 0x39, 0xd1, 0x73, 0x1d, 0xff, 0xc1};
+	const uint64_t dword = RipTarget(getter, sizeof getter, 0x3a0f20, CoreCountLimit);
+	check("the getter and the add load the same D2RCore dword", dword == 0x6fda20 && RipTarget(add, sizeof add, 0x8262db, CoreAddLimit) == dword);
+	uint8_t changed[sizeof getter];
+	for (size_t i = 0; i < sizeof getter; ++i) {
+		changed[i] = getter[i];
+	}
+	changed[47] = 0x3b;  // cmp ecx,[rax+0x9c]: another compare is not D2RCore's limit
+	check("a changed getter gives no limit", RipTarget(changed, sizeof changed, 0x3a0f20, CoreCountLimit) == 0);
+	check("D2RCore's limit is at most the saved 255", CoreLimit(300) == 255 && CoreLimit(30) == 30);
+	// The toml says 255 but D2RCore resolved 30: 20 onto 20 is refused before the source moves, then split to 10 for the next
+	// click. With the toml's 255 the fit check took it and D2RCore's add stopped at 30, losing the other 10.
+	const uint32_t coreDword = 30;  // the value at `dword`
+	const auto capped = run(20, 20, CoreLimit(coreDword), {.coreCap = 30});
+	check("D2RCore at 30: 20 onto 20 fills to 30 and keeps 10", capped.slot == 30 && capped.rest == 10 && kept(capped, 20, 20));
+	const auto tomlLimit = run(20, 20, 255, {.coreCap = 30}, false);
+	check("the toml's 255 against D2RCore's 30 would lose 10 (the bug)", tomlLimit.slot == 30 && !kept(tomlLimit, 20, 20));
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }
