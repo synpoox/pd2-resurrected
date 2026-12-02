@@ -1,8 +1,8 @@
 # pd2-resurrected: agent rules
 
 Stable rules only. Details live in the linked files: open one only when the task needs it.
-Toolkit paths below are relative to the toolkit checkout: `D2R_TOOLKIT`, else the `d2rAI-toolkit` folder beside the mod.
-The finder script is the toolkit's: from the mod root, `py -3 ../d2rAI-toolkit/tools/toolkit_path.py --from .` prints it.
+Toolkit paths below are relative to the toolkit checkout: `D2R_TOOLKIT`, else the first `d2rAI-toolkit` folder up the tree.
+From the mod root or any worktree, `py -3 -c "import sys, pathlib; sys.path.insert(0, 'tools'); import pd2_table; print(pd2_table.toolkit(pathlib.Path.cwd()))"` prints it.
 
 ## Issues and PRs
 
