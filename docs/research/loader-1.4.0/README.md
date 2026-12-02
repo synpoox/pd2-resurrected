@@ -1,4 +1,4 @@
-# D2RLoader 1.4.0-beta compatibility audit: handoff
+﻿# D2RLoader 1.4.0-beta compatibility audit: handoff
 
 Audit only: no production fixes, no merges, no releases. Started 2026-12-02. Branch `research/loader-1.4.0-audit`
 (same branch name in d2r-tools and d2rAI-toolkit worktrees). Lanes write only their own files; the orchestrator commits.
@@ -21,7 +21,7 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 | Lane | Scope | Evidence file | Status |
 |---|---|---|---|
 | A1 | Upstream SDK diff, ABI 5, changelog | [change-index.md](change-index.md) (SDK part) | done (static: ABI 4 plugins are layout-compatible with 1.4.0; open questions Q1-Q11 in the file) |
-| A2 | Loader binary diff (D2RCore, D2RLoader, loader folder) | [lanes/a2-binary.md](lanes/a2-binary.md) | running |
+| A2 | Loader binary diff (D2RCore, D2RLoader, loader folder) | [lanes/a2-binary.md](lanes/a2-binary.md) | done static (CI-BIN-01..14; loader-owned site table a2-loader-owned-131.tsv; 1.4.0 RVAs need lane R image dump; scripts in scripts/) |
 | B1 | PD2R plugins: core-events, core-ui, settings-host, placements, common, companions manifest | [lanes/b1-plugins.md](lanes/b1-plugins.md) | done static + compile (B1-01..; builds and 34/34 tests pass at pin and HEAD; runtime requests pending) |
 | B2 | PD2R core-rules (all rules, hooks, patches) | [lanes/b2-core-rules.md](lanes/b2-core-rules.md) | done static (B2-01..B2-09, 5 CSV inventories; not yet mapped to A2/B1 IDs; runtime requests R1-R4 pending) |
 | B3 | PD2R data, softcode, strings, assets, config, install layout | [lanes/b3-data.md](lanes/b3-data.md) | done static + offline (B3-01..B3-07; not mapped to A2 IDs; runtime requests pending) |

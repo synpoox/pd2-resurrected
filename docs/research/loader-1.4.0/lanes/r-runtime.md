@@ -70,7 +70,28 @@ not restore the mod data folder (`PD2Resurrected.mpq`): reinstall any build with
 
 ## Builds under test
 
-pending
+One build, installed into both slots with the documented route (`plugin\build.ps1`, then `tools\install.ps1 -Game <slot> -Data . -NoValidate`,
+toolkit at the pin `1c5ae85`, lock held). Source: this worktree, `research/loader-1.4.0-audit` at `f819bc7c` = `next` `562385d9` plus the
+docs-only handoff commit (no code or data change). Mod version in `metadata.json`: `0.3.1-alpha`.
+
+Verified after install: the 2,103 files of the mod data folder are byte-identical in Slot4 and Slot5 except `modinfo.json` (each slot's own
+savepath), and the plugin folders are byte-identical. Full hash lists: scratch `R\moddata-s4.sha256.txt`, `R\plugins-s4.sha256.txt` (and `-s5`).
+
+| Plugin DLL (mod `d2rloader\plugins`) | Bytes | SHA-256 |
+|---|---|---|
+| `aa-settings-host.dll` | 259,584 | `54773F15F7427253...` |
+| `core-events.dll` | 505,856 | `734446A95D24FCE0...` |
+| `core-rules.dll` | 684,544 | `E7E80F2679E1C0B3...` |
+| `core-ui.dll` | 473,088 | `BF77A17B5851B442...` |
+| 13 companion DLLs (pinned by `companions/manifest.json`) | | same files as before the install; hashes in the scratch list |
+| `test-harness.dll` (game-wide `d2rloader\plugins`, testing only) | 165,376 | `482979A77AA25D8C...` (Slot4's copy put into Slot5 too) |
+
+Placements is not a DLL in this build (four plugin DLLs: core-rules, core-events, core-ui, aa-settings-host).
+
+Saves: both slots run the same save set, a copy of Slot4's test saves mirrored into Slot5's save folder (both originals are in the backups).
+
+Install notes for other lanes (tooling, not loader): `plugin\build.ps1` refuses the nearest toolkit checkout when it is off the pin (set
+`D2R_TOOLKIT` to a pinned worktree), and the data build needs `MODKIT_CASCLIB` when that worktree has no CascLib build.
 
 ## Smoke differential
 
