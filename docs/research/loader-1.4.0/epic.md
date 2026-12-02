@@ -197,7 +197,7 @@ the log prints for it.
 **M-PD-21 Name the companion behind the exit fault on 1.4.0 (R2-EXIT-1)** (no RC row; runtime R3-1)
 Goal: know which companion makes a 1.4.0 game end with exit code `0xC0000409` on close.
 Known: the four PD2R plugins alone close cleanly; the fault needs Bind And Summon, Buff HUD or Pyre Loot Filter, or a pair among
-six companions; the same set closes cleanly on 1.3.1.
+six companions. Result (#2669): Bind And Summon, on 1.3.1 too; the earlier "closes cleanly on 1.3.1" was wrong.
 Done when: one or two more starts at the menu name the companion or the pair; it is recorded whether a player sees a dialog and
 whether saves are complete after an in-game session; the result goes to owner decision 18 (keep with a note, drop, or report to
 the author).

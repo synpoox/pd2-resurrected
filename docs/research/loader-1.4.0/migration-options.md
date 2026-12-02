@@ -394,7 +394,7 @@ second slot of 13).**
 3. **Trust line for a 1.4.0 test slot.** Settled 2026-12-02: approved for Slot5, test slot only. Before that: the slot was restored to 1.3.1 and the line is gone (runtime R3-2).
    Default: approve it for one target slot; never for players.
 4. **How players get the loader.** No longer decides the plan. Only the wording of the interim notice depends on it.
-5. **Check and copy the owner's own save folder.** Open. Default: yes. The "ten backup sessions" figure is static, not measured.
+5. **Check and copy the owner's own save folder.** Settled 2026-12-02: default (yes) approved. The "ten backup sessions" figure is static, not measured.
 6. **G1 experiment set.** Superseded by runtime phase R2.
 7. **End state for 1.3.1.** Settled by policy: one loader; 1.3.1 ends with the current release line; no overlap.
 8. **Companions in the first 1.4.0 release.** Settled 2026-12-02: yes, ship only what loads cleanly (Pyre Loot Filter, Buff HUD, Bind And
@@ -403,17 +403,17 @@ second slot of 13).**
    ships a 1.4.0 build. No in-house rebuild.
 9. **Boss auras.** Settled by policy: `decideAura` at ABI 5, in the cutover build. If the probe shows PD2's second aura cannot be
    expressed, it comes back as a deviation to approve.
-10. **Gold pool if RC-08 fails at the gate:** accept refuse-only deposits? Open. Default: accept, send UR-3.
-11. **Native option defaults (RC-11).** Open. Default: PD2 parity for every key; `item_percent_stat_fix` needs PD2 evidence.
+10. **Gold pool if RC-08 fails at the gate:** accept refuse-only deposits? Settled 2026-12-02: default (accept, send UR-3) approved.
+11. **Native option defaults (RC-11).** Settled 2026-12-02, default approved: PD2 parity for every key; `item_percent_stat_fix` needs PD2 evidence.
 12. **Upstream contact.** Settled 2026-12-02: approved; posted the #16 and #20 comments and new issues #22 (damage event) and
     #23 (config sync), each naming PD2-Resurrected. Held until a run with the engine parts on: the #14 comment and UR-6. Old default: fix the drafts first (V3-19 to V3-22); then post the #16 and #20 comments; UR-6, UR-8 and
     question 7 later; UR-3 and UR-7 only if their checks fail. UR-4, question 1 and question 8 are not sent.
-13. **Slots.** Slot5 is the 1.4.0 target (2026-12-02). Still open: a second one later for the TCP/IP check. Was: which slot becomes the 1.4.0 target, and a second one later for the TCP/IP check. Goes with decision 3.
-14. **A 1.4.0 release during the alpha with multiplayer covered by a note.** Open. Default: yes.
+13. **Slots.** Slot5 is the 1.4.0 target (2026-12-02). Settled 2026-12-02: more PD2R slots may move to 1.4.0, each with the trust line; Slot3 is the second 1.4.0 slot (TCP/IP check, parallel lanes); Slot4 stays the 1.3.1 control until the cutover. Was: which slot becomes the 1.4.0 target, and a second one later for the TCP/IP check. Goes with decision 3.
+14. **A 1.4.0 release during the alpha with multiplayer covered by a note.** Settled 2026-12-02: default (yes) approved.
 15. **Diagnostic build.** Not an owner decision (V3-25): it is phase work, test slot only. The go or no-go is decision 21.
 16. **Save protection for players.** Settled by policy: one release-note line; no launcher copy.
 17. **Off-list stopgap.** Settled: not shipped; test-slot tool only (V3-08).
-18. **Exit fault.** Open, changed: it is a companion, not PD2R (runtime R3-1). Once it is isolated: keep the companion with a
+18. **Exit fault.** Settled 2026-12-02, default approved. It is the Bind And Summon companion, on 1.4.0 and on 1.3.1 alike (#2669); saves stay complete and no dialog shows, so it is kept. Once it is isolated: keep the companion with a
     note, drop it, or report it to its author? Default: keep it if saves stay complete and the player sees no dialog; otherwise
     drop it for the first release. A report to the author needs the owner's approval.
 19. **Deferral list.** Settled by policy for the boss aura (not deferred). The rest (player trust to #19, unreleased d2r-tools
@@ -421,13 +421,13 @@ second slot of 13).**
 20. **New. Releases on 1.3.1 until the cutover:** continue content and data releases from the current line until the first phase
     1 merge, or freeze now? Settled 2026-12-02: continue, bug fixes and hotfixes only (no new features, no PD2 parity
     work); pause plugin issues the cutover would redo (#2133, #2136, boss and padlock work).
-21. **New. Cutover go or no-go:** cut over when the gate of section 6.3 passes, or on a date? Default: on the gate, no date. The
-    owner sees the gate report and decides.
+21. **New. Cutover go or no-go:** cut over when the gate of section 6.3 passes, or on a date? Settled 2026-12-02: on the gate, no date.
+    The go itself waits for the owner's reading of the gate report.
 22. **New. Image-check rule and its scope (V3-03).** Settled 2026-12-02: all three defaults approved. (a) Keep "unknown build, every part off" with the expected stamp
     `0x69a774a9`? Default: yes. (b) Add the D2RCore identity check before the release, knowing that every loader update then
     turns the parts off until PD2R lists it? Default: yes; the alternative is a logged warning only. (c) Make the stamp a value
     each toolkit consumer sets, default unchanged, so no other consumer is moved? Default: yes.
-23. **New. d2r-tools loader policy:** does the suite follow the same single-loader cutover at its next release, or keep ABI 4
+23. **New. d2r-tools loader policy:** (default approved 2026-12-02) does the suite follow the same single-loader cutover at its next release, or keep ABI 4
     builds that load on both loaders? Default: keep ABI 4 there until a plugin needs a 1.4.0 service; the two plugins PD2R
     bundles already run on 1.4.0 (runtime R2-1).
 24. **New. Interim notice:** Settled 2026-12-02: not needed. The patch in progress puts a note in the launcher and the owner

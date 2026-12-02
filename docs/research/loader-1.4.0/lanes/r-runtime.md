@@ -467,7 +467,7 @@ after every run). Five starts, the limit.
   the six together is not excluded.
 - The loader log looks the same in clean and failing runs: it ends with "D2R main loop ended." and the process dies about two
   seconds later, so the fault is in unload or process teardown. Only the monitor report and the exit code show it.
-- On 1.3.1 the same set closes cleanly. Evidence: scratch `R\runs\r3-a`, `r3-a2`, `r3-b`, `r3-c`, `r3-d` (loader log and monitor
+- On 1.3.1 the same set closes cleanly (corrected by #2669: Bind And Summon exits 0xC0000409 on 1.3.1 too). Evidence: scratch `R\runs\r3-a`, `r3-a2`, `r3-b`, `r3-c`, `r3-d` (loader log and monitor
   report of each run).
 - Side finding for the tooling: `game_slots.py lock` puts the harness plugin back into a slot that lacks it, so on a 1.4.0 slot
   it has to be moved out again after every new lock.
