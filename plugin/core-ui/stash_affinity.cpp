@@ -43,11 +43,31 @@ void ShowBase(uint32_t code) noexcept {
 	g_want.store(code);
 }
 
-void SetTabOpen(bool open, uint32_t page) noexcept {
+namespace {
+
+std::atomic<bool> g_tabOpen {false}, g_stashShown {false};
+std::atomic<uint32_t> g_tabPage {0};
+
+// A reserved tab counts as open only while the stash shows it (#2620): a closed stash keeps its tab, so it opens again with it
+void ApplyOpen() noexcept {
+	const bool open = g_tabOpen.load() && g_stashShown.load();
 	if (g_open.exchange(open) != open || g_tabDirty.load()) {
 		SendTabOpen(open);
 	}
-	g_viewPage.store(open ? page : 0);
+	g_viewPage.store(open ? g_tabPage.load() : 0);
+}
+
+}  // namespace
+
+void SetTabOpen(bool open, uint32_t page) noexcept {
+	g_tabOpen.store(open);
+	g_tabPage.store(open ? page : 0);
+	ApplyOpen();
+}
+
+void SetStashOpen(bool open) noexcept {
+	g_stashShown.store(open);
+	ApplyOpen();
 }
 
 auto ViewPage() noexcept -> uint32_t {

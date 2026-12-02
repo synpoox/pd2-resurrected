@@ -660,6 +660,7 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	if (std::strcmp(text, Panel) == 0) {
 		g_stashOpen = std::strcmp(event->command, "OpenPanel") == 0 || (g_stashOpen && std::strcmp(event->command, "ClosePanel") != 0);
 		g_cycleHeld = g_stashOpen && g_cycleHeld;  // a close with LB down sends no release
+		stash_affinity::SetStashOpen(g_stashOpen);  // a closed stash defers our tab's work until it shows again (#2620)
 		return Action::Continue;
 	}
 	if (std::strcmp(event->command, "OpenPanel") != 0 || std::strncmp(text, Prefix, sizeof Prefix - 1) != 0) {
@@ -761,6 +762,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		stash_affinity::TakeGlow();  // drops a glow routed as the last game ended
 		g_stashOpen = false;
 		g_cycleHeld = false;
+		stash_affinity::SetStashOpen(false);
 		stash_affinity::ShowBase(0);
 		stash_affinity::SetTabOpen(false);
 		g_request = 0;  // a command typed before the game ended must not fire in the next one

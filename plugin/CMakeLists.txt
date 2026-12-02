@@ -343,6 +343,12 @@ add_executable(install_report_check EXCLUDE_FROM_ALL tests/install_report_check.
 target_include_directories(install_report_check PRIVATE core-rules)
 target_compile_features(install_report_check PRIVATE cxx_std_20)
 core_options(install_report_check)
+
+# Stash affinity's watch and the stash tabs' open state, with SDK service doubles (#2620).
+add_executable(stash_affinity_check EXCLUDE_FROM_ALL tests/stash_affinity_check.cpp)
+target_include_directories(stash_affinity_check PRIVATE core-ui)
+target_link_libraries(stash_affinity_check PRIVATE core_common)
+core_options(stash_affinity_check)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()

@@ -24,6 +24,10 @@ void ShowBase(uint32_t code) noexcept;
 // and the message hook refuses a drop into a cell that is not the item's own (#1726).
 void SetTabOpen(bool open, uint32_t page = 0) noexcept;
 
+// Any thread (#2620): whether the stash panel is up. While it is closed no tab counts as open; it opens again on the tab
+// it kept.
+void SetStashOpen(bool open) noexcept;
+
 // Any thread: the shared page of the open Maps or Bossing tab, 0 when neither is open.
 auto ViewPage() noexcept -> uint32_t;
 

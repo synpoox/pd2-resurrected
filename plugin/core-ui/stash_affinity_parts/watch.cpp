@@ -62,15 +62,17 @@ void UpdatePeers() noexcept {
 			}
 			noted.item[noted.count++] = n;
 		}
-		peer.kept = kept;
-		peer.noted = noted;
 		if (big.count == 0) {
+			peer.kept = kept;
+			peer.noted = noted;
 			continue;
 		}
 		ResetPass();
 		if (g_inventory->forEachInventoryItem(g_context, player, &StashOnly, ReadStash, &g_pass) != D2RL::Inventory::Result::Success) {
-			continue;
+			continue;  // the lists stay: the next pass sees the same new stacks (#2620)
 		}
+		peer.kept = kept;
+		peer.noted = noted;
 		const uint32_t shown = g_shown;
 		g_shown = 0;
 		for (uint32_t i = 0; i < big.count; ++i) {
@@ -141,17 +143,19 @@ void Update(const D2RL::PluginContext*, void* user) noexcept {
 		}
 		noted.item[noted.count++] = n;
 	}
-	g_kept = kept;
-	g_noted = noted;
 	const uint32_t want = g_want.load();
-	const bool swap = want != g_shown, tidy = g_open.load() && update % TidyEvery == 0;
+	const bool swap = want != g_shown, tidy = open && update % TidyEvery == 0;
 	if (g_pass.gone.count == 0 && !swap && !tidy && big.count == 0) {
+		g_kept = kept;
+		g_noted = noted;
 		return;
 	}
 	ResetPass();
 	if (g_inventory->forEachInventoryItem(g_context, player, &StashOnly, ReadStash, &g_pass) != D2RL::Inventory::Result::Success) {
-		return;
+		return;  // the lists stay: the next pass sees the same gone items and new stacks (#2620)
 	}
+	g_kept = kept;
+	g_noted = noted;
 	if (swap) {
 		Swap(player, want);
 	}
