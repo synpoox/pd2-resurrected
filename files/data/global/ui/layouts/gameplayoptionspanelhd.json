@@ -713,9 +713,6 @@
                                         ],
                                         "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
                                         "text/style": "$StyleSettingsCarousel",
-                                        "text/style": {
-                                            "pointSize": "$MediumFontSize"
-                                        },
                                         "textColor": "$FontColorLightGold"
                                     }
                                 }
@@ -1479,9 +1476,6 @@
                                         ],
                                         "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
                                         "text/style": "$StyleSettingsCarousel",
-                                        "text/style": {
-                                            "pointSize": "$MediumFontSize"
-                                        },
                                         "textColor": "$FontColorLightGold"
                                     }
                                 }
@@ -1527,9 +1521,6 @@
                                         ],
                                         "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
                                         "text/style": "$StyleSettingsCarousel",
-                                        "text/style": {
-                                            "pointSize": "$MediumFontSize"
-                                        },
                                         "textColor": "$FontColorLightGold"
                                     }
                                 }
