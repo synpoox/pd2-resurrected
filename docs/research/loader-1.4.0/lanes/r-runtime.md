@@ -8,8 +8,9 @@ Scratch (range lists, log copies, scripts): session scratchpad, folder `R` (outs
 
 | Slot | Role | Loader now | Lock | Backup of replaced files | Notes |
 |---|---|---|---|---|---|
-| Slot4 | control | 1.3.1-beta (untouched) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot4-1.3.1` (saves, mod plugins, mod loader config) | |
-| Slot5 | target | **1.4.0-beta** (swapped 2026-12-02 10:52: `D2RLoader.exe`, `D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq`) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | |
+| Slot4 | control | 1.3.1-beta (untouched) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot4-1.3.1` (saves, mod plugins, mod loader config) | PD2R build `f819bc7c` installed, all plugins in place. Test saves were played by the control run (originals in the backup). |
+| Slot5 | target | **1.4.0-beta** (swapped 2026-12-02 10:52: `D2RLoader.exe`, `D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq`) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | Same PD2R build, the 17 mod plugins in place, loader config migrated by 1.4.0 (`trusted_mods = []`: a start shows the trust prompt). `test-harness.dll` is **out** of the slot's game-wide plugin folder (it ends a 1.4.0 game, R-HARNESS-1); the copy is in the backup folder under `staged-out\`. Saves: copy of Slot4's test saves, played once on 1.4.0 without plugins. |
+| Slot11 | d2r-tools control then target (menu only) | 1.3.1-beta; swapped to 1.4.0 only for one run, then restored | taken for the run only | `C:\D2RTestSlots\backups\loader140-Slot11-1.3.1` (loader files, loader config and data, game-wide plugins) | Restore: `restore_slot.ps1 -Slot 11 -Loader` from that folder's parent pattern (same script). No character is loaded, saves are not touched. |
 
 Restore commands: see "Restore the target slot" (written before the swap).
 
@@ -136,13 +137,87 @@ kept. New keys seen: `shared_stash_gold_per_tab`, `item_percent_stat_fix`, `relo
 `[d2rcore.shop]`, `[d2rcore.monster_hud]`, `custom_shader_cast_shadows`, `entity_pool_mb`, `ask_before_mod_extensions = true`,
 `trusted_mods = []`. The 1.3.1 file is in the backup; the restore script puts it back.
 
+### Bisect on the target slot (plugin folders staged out of the slot for the run, then put back)
+
+| Run | 1.4.0 with | Result |
+|---|---|---|
+| R-SMOKE-T2 | PD2R mod data, no mod plugins, test harness plugin (game-wide folder) | **Stopped by the loader 0.2 s after the plugin loaded**: "D2RCore.dll was changed in memory, so D2RLoader stopped the game ... section .rdata, RVA 0x007D0000 to 0x007D0FFF: the bytes are not the bytes of the D2RCore.dll file". Exit code `0xE0D2C001`, monitor report kind "unexpected process exit", start-up "GameServices (10/13)", an error dialog stays open until closed. |
+| R-SMOKE-T3 | PD2R mod data, no plugin at all | **Pass.** "Startup complete in 8.37 s. The game is running." Main menu, all eight test characters listed, a level-99 character loaded into Hell (Act 5 town), 60 s idle, Save and Exit wrote the save files, window close ended both processes, no crash file, no error or warning line in the loader log. |
+
+- **R-HARNESS-1 (confirmed, toolkit/test-harness regression):** the test harness plugin cannot run on 1.4.0. RVA 0x7D03F8 to 0x7D1638
+  of D2RCore.dll 1.4.0 is its import address table, and the harness source says it "swaps a few USER32 entries in the import tables
+  of the game image and D2RCore.dll" (cursor position and button state for clicks). The 1.4.0 integrity watcher (A2: CI-BIN-02)
+  treats that as tampering and ends the game. Until the harness stops patching D2RCore's imports, agent checks on 1.4.0 have keys
+  only (PostMessage): no clicks, no console commands, no cheats. This lane used Enter (Play), `H` (Hell), Esc, Up, Up, Enter (Save
+  and Exit) to get through the smoke.
+- **R-HARNESS-2 (confirmed, toolkit regression):** `game_ctl start` waits for the log line "D2R startup complete."; 1.4.0 prints
+  "Startup complete in N s. The game is running." instead, so `start` always times out after 120 s on 1.4.0 although the game is up.
+- Mod data alone is fine on 1.4.0: same compiled code page sizes for the mod's tables as on 1.3.1 (4924, 18905, 14364, 482, 0, 1144
+  bytes), "String table files loaded: 36 of 36 / 19 of 19", no string or table warning. 1.4.0 compiled 168 mod tables where 1.3.1
+  reported 167, and built a new base snapshot ("compiler snapshot 3.4.0 ... the D2RLoader version does not match") on its first start.
+  The log ends with "Setup checksum: not available ... unavailable=2:map-resource-set" (new 1.4.0 fingerprint block, not an error).
+- Start-up time, no plugins, to the menu: 1.3.1 10 s by the harness (R-SMOKE-C2, Slot4), 1.4.0 8.4 s by its own log.
+- The 1.4.0 hang of the target install in graphics start-up (A2: CI-BIN-13) did **not** reproduce with mod data only, so it needs
+  the plugins (or something of that install): open until R-BLOCK-1 is lifted.
+- Evidence: scratch `R\runs\target-2-noplugins\`, `R\runs\target-3-nothing\`, `R\runs\control-2-nothing\`.
+
+### Per-plugin load result
+
+| Plugin | Control (1.3.1, Slot4) | Target (1.4.0, Slot5) |
+|---|---|---|
+| core-rules, core-events, core-ui, aa-settings-host | loaded, status commands handled | not run: R-BLOCK-1 (trust prompt) |
+| 13 companion plugins | loaded, none failed | not run: R-BLOCK-1 |
+| test harness (game-wide) | loaded, works | loads, then the loader ends the game (R-HARNESS-1) |
+
+The only 1.4.0 evidence with the PD2R plugins is the target install's own log, read by lane A2 (three companions refuse to load, the
+four PD2R plugins load with most engine parts off, then the hang).
+
 ## Feature sweep
 
-pending
+Control (1.3.1): only the smoke steps were run. Target (1.4.0): not possible. It needs the plugins (R-BLOCK-1) and console commands
+and clicks (R-HARNESS-1). Not started on either side as a sweep, so there is no pair to compare.
 
 ## Memory differential
 
-pending
+Reading is allowed: `OpenProcess` with query and read rights and `ReadProcessMemory` on the 1.4.0 game process returned every page
+of the image (no unreadable page). All dumps are read-only snapshots at the main menu, slot game build 3.4.95032.
+
+| Dump (scratch `R\dumps\`) | Loader | Plugins | Image stamp | Image size |
+|---|---|---|---|---|
+| `131-noplug-menu` | 1.3.1 | none | `0x6ab3782c` | 0x5643000 |
+| `131-pd2r-menu` | 1.3.1 | 17 mod plugins + harness | `0x6ab3782c` | 0x5643000 |
+| `140-noplug-menu` | 1.4.0 | none | `0x69a774a9` | 0x3E30000 (`.maho`, `.seija`, `.koishi` thunk sections at the end) |
+
+Section layout of the game part is the same in both (`.text` RVA 0x1000, size 0x1CAF000). D2RCore.dll sits at `0xC0DE5000000` in both.
+
+**1.3.1 against 1.4.0, no plugins** (`R\ranges-131-vs-140-noplug.tsv`; executable sections, bytes compared 1:1 at the same RVA):
+
+- **8,511 ranges, 578,518 bytes differ.** By length: 3,838 ranges of 1 to 8 bytes (8,558 B; mostly call or jump displacements to
+  moved thunks), 1,067 of 9 to 64 bytes (23,480 B), 3,545 of 65 to 1,024 bytes (360,151 B), 61 above 1 KiB (186,329 B). A2's
+  16-byte row count for the same pair: 42,861 of 1,879,808 `.text` rows.
+- So 1.4.0 does not only add detours: it carries **rewritten game code**. Largest blocks (RVA, length): 0x644870 17,453;
+  0x4AABA0 9,169; 0x4BEA50 8,390; 0x4AE440 8,231; 0x642400 8,154; 0x4B6720 7,777; 0x4C3DC0 5,559; 0x4B2530 5,490; 0x4B0470 5,483.
+  Densest 64 KiB regions: 0x4B0000 (64,902 B), 0x4A0000, 0x120000, 0x640000, 0x4C0000, 0xE90000.
+- Loader-owned sites (A2's `loader_owned.py`, tables in scratch `R\loader-owned-140.tsv`, `R\loader-owned-131-b95032.tsv`, join
+  in `R\owned-diff-131-140.tsv`): 1.3.1 3,444 rows (same as A2's table from game build 93847 but one data slot: **the 1.3.1 image is
+  the same on both game builds**); 1.4.0 **3,839 rows, 620 pointers into D2RCore, 595 exports named**: 347 entry jumps (100 direct,
+  242 through `.maho`, 5 through `.koishi`), 3,229 redirected call sites, 25 call slots, 25 data slots. New in 1.4.0: 274 call sites,
+  11 entry jumps, 5 data slots, 2 call slots; gone: 56 call sites, 4 entry jumps.
+- Known addresses: 0x12BB40 lies in a 645-byte rewritten block (0x12BA70); 0x4F2FA0 (server message dispatch) starts a 402-byte
+  rewritten block; 0x433D20 is a loader jump in both versions; 0x437460 and the 13 signature sites A2 lists have unchanged first
+  16 bytes.
+- core-rules address constants (lane B2's `b2-core-rules-rvas.csv`, 68 rows of kind `address`): 62 have the same first 16 bytes
+  under both loaders; 6 are loader jumps under both (`CrushingBlowApply`, `ListStatValue`, `SetUnitStat`, `StatCallback`,
+  `UnitMaxLife`, `UnitStat`); none starts in a rewritten block. Run `rangestat.py` (scratch) with any other address list.
+
+**1.3.1 without against with the PD2R plugins** (`R\ranges-131-noplug-vs-plugins.tsv`): the 17 mod plugins and the harness change
+308 ranges (1,658 bytes) of game code: 137 jumps and 89 calls to trampolines, 82 other byte patches. Of those 226 detour sites,
+**12 sit in or within 16 bytes of bytes that 1.4.0 changed** (`R\plugin-sites-131-vs-loader-delta.tsv`): 0x10CE6A, 0x12BBE0,
+0x2C1DE1, 0x4518C9, 0x495F51, 0x495F65, 0x4A9520, 0x4ACE80, 0x4BA0F0, 0x4BBAD1, 0x4F2FA0, 0x544C3B. The other 214 land on bytes
+that are identical under 1.4.0. Trampolines are outside any module, so the list is per site, not per plugin.
+
+Not done: the 1.4.0 dump with the PD2R plugins loaded (R-BLOCK-1). Noise to ignore: the 1.3.1 no-plugin dump has one jump and one
+call into a third-party overlay DLL that was running on the machine.
 
 ## d2r-tools plugin set (Slot10/11)
 

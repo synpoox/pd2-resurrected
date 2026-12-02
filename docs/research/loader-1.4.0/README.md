@@ -30,7 +30,7 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 | E | Toolkit, test harness, plugin template, packaging, launcher, CI | toolkit `knowledge/` + [lanes/e-tooling.md](lanes/e-tooling.md) | done static + offline (E-01..E-12; toolkit tests 1151 pass; template builds at pin and HEAD; runtime requests pending) |
 | R | Runtime differential (one game lane at a time) | [lanes/r-runtime.md](lanes/r-runtime.md) | running |
 | V | Independent reviewers | [lanes/v-review-1.md](lanes/v-review-1.md), [lanes/v-review-2.md](lanes/v-review-2.md) | done (corrections to lane claims are authoritative where they cite sources) |
-| C2 | Third-party companions PD2R ships (gap found by review 2) | [lanes/c2-third-party-companions.md](lanes/c2-third-party-companions.md) | running |
+| C2 | Third-party companions PD2R ships (gap found by review 2) | [lanes/c2-third-party-companions.md](lanes/c2-third-party-companions.md) | done static + log evidence (C2-01..C2-09; 11 companions classified; runtime requests RR-C2-01..09 pending) |
 | U | Remediation by approach, upstream SDK capability gaps (drafts only, nothing submitted) | [remediation-classes.md](remediation-classes.md), [upstream-requests.md](upstream-requests.md) | running |
 | M | Migration feasibility: stay on 1.3.1 / migrate now / staged / defer (owner asked 2026-12-02; no assumption that 1.4.0 support is right) | [migration-options.md](migration-options.md) | after lane R and U |
 
