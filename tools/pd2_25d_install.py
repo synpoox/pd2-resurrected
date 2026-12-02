@@ -17,7 +17,8 @@ which gives the table a serial chain of them writes (#2463). The DS1 is read, ne
 Every output that git also holds must come out equal to git's copy (model_lod_desc.bin: every entry resolves the same),
 so the images on the player's machine are the ones built from the tested scene; else nothing is copied and it fails.
 The checked images go once per build key (these tools, the pins, the D2R build, the map files and tables in git) into
-CACHE/installed/<key>, read only (#2489; the newest KEEP_INSTALLED stay). The release lays a copy
+CACHE/installed/<key>, read only (#2489; the newest KEEP_INSTALLED stay), and a tree is reused only while it holds
+every file its manifest lists and git's scene files are the ones it was checked against (#2621). The release lays a copy
 of them in files/data (files there that the build did not write go); a dev install (--link, tools/install.ps1) points
 the mod's image folders at that tree with directory junctions instead, so a repeat install writes nothing. --unlink
 removes those junctions (never what they point at) before modkit's sync, which would walk into them. A new key reuses
@@ -637,9 +638,86 @@ def check_against_git(built: Path, data: Path, keep: Path) -> list:
     return images
 
 
+MANIFEST = ".manifest.json"   # in CACHE/installed/<key>: its image files and the git files it was checked against (#2621)
+
+
+def git_digests(data: Path, rels) -> dict:
+    """{rel: digest} of files/data's copies, compared as check_against_git compares them (model_lod_desc.bin by its
+    entries); None: absent."""
+    out = {}
+    for rel in sorted(rels):
+        f = data / rel
+        if not f.is_file():
+            out[rel] = None
+        elif rel == S.LOD_DESC:
+            out[rel] = sha_bytes(repr(sorted(S.lod_entries(f.read_bytes()).items())).encode("utf-8"))
+        else:
+            out[rel] = sha_bytes(f.read_bytes())
+    return out
+
+
+def inventory(tree: Path) -> dict:
+    """{rel: size} of the files below TREE's IMAGES."""
+    return {f.relative_to(tree).as_posix(): f.stat().st_size
+            for top in IMAGES if (tree / top).is_dir() for f in (tree / top).rglob("*") if f.is_file()}
+
+
+def scene_rels(MAPS: list) -> list:
+    """The files besides images a build of MAPS writes, which check_against_git holds to git's."""
+    rels = [S.LOD_DESC] if MAPS else []
+    for m in MAPS:
+        stem = Path(m["name"]).stem
+        rels += [f"global/tiles/{m['name']}", f"hd/env/preset/{m['name'][:-len('.ds1')]}.json",
+                 f"hd/env/biome/pd2r25d_{stem}.json", f"hd/env/vis/pd2r25d_{stem}.json"]
+    return rels
+
+
+def write_manifest(tree: Path, images: dict, checked: dict):
+    tmp = tree / f"{MANIFEST}.{os.getpid()}.tmp"
+    tmp.write_text(json.dumps({"images": images, "checked": checked}, sort_keys=True), "utf-8")
+    os.replace(tmp, tree / MANIFEST)   # another lane may write the same: whole or not at all
+
+
+def verify_installed(shared: Path, data: Path, MAPS: list):
+    """Whether CACHE/installed/<key> may be reused (#2621): its key leaves out the scene, biome and vis files the cold
+    path checks against git. -> None: no tree; False: incomplete (build it again); True: reuse. A tree checked against
+    other git files fails as the cold build's check_against_git would. A tree from before MANIFEST must hold every model
+    the committed scenes name, and then gets a manifest of what it holds, against today's git files."""
+    if not shared.is_dir():
+        return None
+    have = inventory(shared)
+    try:
+        rec = json.loads((shared / MANIFEST).read_text("utf-8"))
+    except FileNotFoundError:
+        rec = None
+    except (OSError, ValueError):
+        return False
+    if rec is None:
+        need = set()
+        for m in MAPS:
+            scene = data / "hd/env/preset" / (m["name"][:-len(".ds1")] + ".json")
+            if not scene.is_file():
+                return False
+            for dep in json.loads(scene.read_text("utf-8-sig")).get("dependencies", {}).get("models", ()):
+                rel = dep["path"][len("data/"):-len(".model")] + "_lod0.model"   # as check_references reads it
+                need |= {rel} if is_image(rel) else set()
+        if any(not any(r.startswith(top + "/") for r in have) for top in IMAGES) or need - have.keys():
+            return False
+        write_manifest(shared, have, git_digests(data, scene_rels(MAPS)))
+        return True
+    if not isinstance(rec, dict) or rec.get("images") != have or not isinstance(rec.get("checked"), dict):
+        return False
+    now = git_digests(data, rec["checked"])
+    changed = [r for r, d in sorted(rec["checked"].items()) if now[r] != d]
+    if changed:
+        raise InstallError(f"the cached images ({shared.name}) were checked against other map files than files/data's "
+                           "(a changed scene?); a build of this key fails the same check:\n  " + "\n  ".join(changed[:40]))
+    return True
+
+
 def lay(out: Path, data: Path) -> tuple:
     """Copy CACHE/out/<key> into files/data's IMAGES; drop what the build did not write. -> (copied, kept, removed)."""
-    want = {f.relative_to(out).as_posix() for f in out.rglob("*") if f.is_file() and f.name != ".done"}
+    want = set(inventory(out))
     copied = kept = removed = 0
     for top in IMAGES:
         for f in sorted((data / top).rglob("*")) if (data / top).exists() else ():
@@ -686,9 +764,10 @@ def writable(_f, path, _e):
     os.unlink(path)
 
 
-def publish(built: Path, images: list, shared: Path):
-    """The checked images into SHARED, whole or not at all (another lane may publish the same key). Copies, not links
-    into CACHE/maps, and read only: an older install's sync, which walks into a junction, fails instead of writing."""
+def publish(built: Path, images: list, shared: Path, data: Path, replace: bool = False):
+    """The checked images into SHARED, whole or not at all (another lane may publish the same key), with their MANIFEST.
+    Copies, not links into CACHE/maps, and read only: an older install's sync, which walks into a junction, fails
+    instead of writing. REPLACE: SHARED is an incomplete tree, swapped out (to <key>.<pid>.del, pruned) only now."""
     tmp = shared.with_name(f"{shared.name}.{os.getpid()}.tmp")
     shutil.rmtree(tmp, onexc=writable) if tmp.exists() else None
     for top in IMAGES:
@@ -697,6 +776,14 @@ def publish(built: Path, images: list, shared: Path):
         (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(built / rel, tmp / rel)
         os.chmod(tmp / rel, stat.S_IREAD)
+    checked = [f.relative_to(built).as_posix() for f in built.rglob("*") if f.is_file()]
+    write_manifest(tmp, inventory(tmp), git_digests(data, [r for r in checked if not is_image(r)]))
+    if replace and shared.is_dir():
+        try:
+            shared.rename(shared.with_name(f"{shared.name}.{os.getpid()}.del"))
+        except OSError as e:
+            shutil.rmtree(tmp, onexc=writable)
+            raise InstallError(f"{shared} is incomplete and cannot be replaced (a game holds it open?): {e}")
     try:
         tmp.rename(shared)
     except OSError:
@@ -763,9 +850,12 @@ def main(argv=None) -> int:
     key = cache_key({".build.info": sha_bytes((game / ".build.info").read_bytes())}, data, MXL_REV,
                     json.dumps(U.PINS, sort_keys=True), todo)
     shared = cache / "installed" / key
-    if shared.is_dir():
+    reuse = verify_installed(shared, data, todo)
+    if reuse:
         print(f"2.5D images cached ({key})")
     else:
+        if reuse is False:
+            print(f"2.5D images cached ({key}) are incomplete: building them again", flush=True)
         mxl = Path(os.environ["PD2R_MXL"]) if os.environ.get("PD2R_MXL") else fetch_zip(MXL_ZIP, cache / f"mxl-{MXL_REV[:12]}")
         mxl = pd2r_names(mxl, cache / f"pd2r25d-{MXL_REV[:12]}")
         if os.environ.get("PD2R_ESRGAN"):
@@ -776,7 +866,7 @@ def main(argv=None) -> int:
             d2r = Path(tmp) / "d2r"
             d2r_sha = d2r_extract(game, Path(a.toolkit) if a.toolkit else None, d2r, d2r_files(todo))
             built = build(data, d2r, mxl, esrgan, cache, Path(tmp) / "work", todo, d2r_sha)
-            publish(built, check_against_git(built, data, cache / "mismatch"), shared)
+            publish(built, check_against_git(built, data, cache / "mismatch"), shared, data, replace=reuse is False)
     os.utime(shared)
     prune_installed(shared.parent, key)
     if a.link:

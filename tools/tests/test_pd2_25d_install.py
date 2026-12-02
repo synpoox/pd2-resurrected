@@ -18,6 +18,12 @@ def put(root: Path, files: dict):
         (root / rel).write_bytes(data)
 
 
+def writable_tree(root: Path):
+    for f in root.rglob("*"):
+        if f.is_file():
+            os.chmod(f, stat.S_IWRITE)
+
+
 class CheckTests(unittest.TestCase):
     def test_images_pass_and_every_other_file_must_equal_git(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -380,17 +386,88 @@ class SharedTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             built, shared = Path(tmp) / "built", Path(tmp) / "installed" / "k"
             put(built, {"hd/env/model/pd2r25d/a.model": b"m", "hd/env/texture/pd2r25d/t.texture": b"t"})
-            I.publish(built, ["hd/env/model/pd2r25d/a.model"], shared)
+            I.publish(built, ["hd/env/model/pd2r25d/a.model"], shared, Path(tmp) / "data")
             f = shared / "hd/env/model/pd2r25d/a.model"
             self.assertNotEqual(f.stat().st_ino, (built / "hd/env/model/pd2r25d/a.model").stat().st_ino)
             with self.assertRaises(PermissionError):   # what an older install's sync through a junction would do
                 f.write_bytes(b"through the link")
             self.assertTrue((shared / "hd/env/texture/pd2r25d").is_dir())   # every junction has its target
             put(built, {"hd/env/model/pd2r25d/a.model": b"other"})
-            I.publish(built, ["hd/env/model/pd2r25d/a.model"], shared)   # another lane's publish of the same key
+            I.publish(built, ["hd/env/model/pd2r25d/a.model"], shared, Path(tmp) / "data")   # another lane's publish of the same key
             self.assertEqual(f.read_bytes(), b"m")
             self.assertEqual([p.name for p in shared.parent.iterdir()], ["k"])
             os.chmod(f, 0o666)
+
+    def run_main(self, tmp: Path, built: dict, maps=()):
+        """main in copy mode on a mocked build of BUILT (rel: bytes) -> the build mock."""
+        from unittest import mock
+        put(tmp / "game", {".build.info": b"v1"})
+        args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache")]
+        def build(*a):
+            out = tmp / "built"
+            if out.exists():
+                writable_tree(out)
+            put(out, built)
+            return out
+        with mock.patch.dict(os.environ, {"PD2R_MXL": str(tmp), "PD2R_ESRGAN": str(tmp / "x.exe")}),                 mock.patch.object(I, "maps", return_value=list(maps)),                 mock.patch.object(I, "cache_key", return_value="k"),                 mock.patch.object(I, "pd2r_names", side_effect=lambda m, d: m),                 mock.patch.object(I, "d2r_extract", return_value={}),                 mock.patch.object(I, "build", side_effect=build) as b:
+            I.main(args)
+        return b
+
+    def test_a_scene_changed_since_the_check_fails_warm_as_cold_and_lays_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            data, img = tmp / "proj/files/data", "hd/env/model/pd2r25d/a.model"
+            built = {img: b"m", "hd/env/texture/pd2r25d/t.texture": b"t", "hd/env/preset/pd2r25d/x.json": b"{}"}
+            put(data, {"hd/env/preset/pd2r25d/x.json": b"{}"})
+            self.assertEqual(self.run_main(tmp, built).call_count, 1)
+            self.assertEqual(self.run_main(tmp, built).call_count, 0)   # complete and matching: reused
+            put(data, {"hd/env/preset/pd2r25d/x.json": b"{1}"})   # a scene-only change: the key stays
+            with self.assertRaises(SystemExit) as warm:
+                self.run_main(tmp, built)
+            self.assertIn("x.json", str(warm.exception))
+            with self.assertRaises(SystemExit):   # the cold path refuses the same build
+                I.check_against_git(tmp / "built", data, tmp / "keep")
+            self.assertEqual((data / img).read_bytes(), b"m")   # what was laid stays
+            writable_tree(tmp / "cache")
+
+    def test_an_empty_or_partial_tree_is_built_again_and_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            img = "hd/env/model/pd2r25d/a.model"
+            built = {img: b"m", "hd/env/texture/pd2r25d/t.texture": b"t"}
+            shared = tmp / "cache/installed/k"
+            shared.mkdir(parents=True)   # an empty key folder
+            self.assertIs(I.verify_installed(shared, tmp / "proj/files/data", []), False)
+            self.assertEqual(self.run_main(tmp, built).call_count, 1)
+            self.assertEqual((tmp / "proj/files/data" / img).read_bytes(), b"m")
+            os.chmod(shared / img, stat.S_IWRITE)
+            (shared / img).unlink()   # damaged after publish
+            self.assertIs(I.verify_installed(shared, tmp / "proj/files/data", []), False)
+            self.assertEqual(self.run_main(tmp, built).call_count, 1)
+            self.assertEqual((shared / img).read_bytes(), b"m")
+            self.assertIs(I.verify_installed(shared, tmp / "proj/files/data", []), True)
+            writable_tree(tmp / "cache")
+
+    def test_a_tree_from_before_the_manifest_is_checked_by_its_scenes_models_then_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            data, shared = tmp / "data", tmp / "installed/k"
+            m = {"name": "pd2r25d/x.ds1"}
+            scene = {"dependencies": {"models": [{"path": "data/hd/env/model/pd2r25d/x/a.model"},
+                                                 {"path": "data/hd/env/model/stock/b.model"}]}}   # D2R's own: not ours
+            put(data, {"hd/env/preset/pd2r25d/x.json": json.dumps(scene).encode()})
+            put(shared, {"hd/env/model/pd2r25d/x/a_lod0.model": b"m", "hd/env/texture/pd2r25d/t.texture": b"t"})
+            self.assertIs(I.verify_installed(shared, data, [m]), True)   # no rebuild of today's trees
+            self.assertEqual(set(json.loads((shared / I.MANIFEST).read_text("utf-8"))["checked"]),
+                             set(I.scene_rels([m])))
+            self.assertIs(I.verify_installed(shared, data, [m]), True)
+            put(data, {"hd/env/preset/pd2r25d/x.json": b"{}"})
+            with self.assertRaises(SystemExit):
+                I.verify_installed(shared, data, [m])
+            (shared / I.MANIFEST).unlink()
+            (shared / "hd/env/model/pd2r25d/x/a_lod0.model").unlink()
+            put(data, {"hd/env/preset/pd2r25d/x.json": json.dumps(scene).encode()})
+            self.assertIs(I.verify_installed(shared, data, [m]), False)   # a model the scene names is missing
 
     def test_a_linked_file_is_unlinked_before_it_is_replaced(self):
         with tempfile.TemporaryDirectory() as tmp:
