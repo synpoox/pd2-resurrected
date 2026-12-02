@@ -4,31 +4,30 @@ Player-facing changes, newest first. Entries follow PD2 unless noted. Until mult
 
 ### 0.3.2-alpha (2026-12-02)
 
-- In a hosted game, a joined player's cube recipe on a stack keeps the unused units (#2129).
-- Release PRs are prepared by one command or workflow, which never publishes (#2447).
-
 #### Changed
 
+- Release PRs are prepared by one command or workflow, which never publishes (#2447).
 - Put the 2.5D map cache under PD2R_CACHE when PD2R_25D_CACHE is unset (#2558).
-- Fixed Amazons freezing after a dodge or avoid (#2581).
 - Verify mercenary gear protection before loading characters (#2615).
+- The Desecration guide now points to the Sacrifice Altar's panel, not the Horadric Cube (#2625).
+- Require CI to run every native plugin check (#2627).
+- Bug, feature, parity, test and visual reports now ask one question; the rest is optional (#2632).
+- The map cube recipes deviation now says core-events runs the 23 op-30 rows (#2650).
+
+#### Fixed
+
+- In a hosted game, a joined player's cube recipe on a stack keeps the unused units (#2129).
+- Fixed Amazons freezing after a dodge or avoid (#2581).
 - Stash deposits and socketing from a stack no longer lose items when a move cannot finish (#2616).
 - A manual install keeps both custom save folders even when the companion or map step fails (#2617).
 - Stash settings repair keeps a quoted add_shared_tabs or set_materials_limit key valid (#2618).
 - A stash hotkey bound to a left click now needs the stash open, as the right-click bind does (#2619).
 - A stack taken out of the stash is no longer lost after a failed stash read or a closed stash (#2620).
-
-#### Fixed
-
 - Check a cached 2.5D map image tree is whole and matches the map files before reusing it (#2621).
 - Switch both 2.5D map image links together, and keep the old ones if either switch fails (#2622).
 - 2.5D map stage manifests now record the preset tables they read and the real MXL commit (#2623).
-- The Desecration guide now points to the Sacrifice Altar's panel, not the Horadric Cube (#2625).
-- Require CI to run every native plugin check. (#2627)
 - Many stash items that cannot go home no longer write a log line every second (#2631).
-- Bug, feature, parity, test and visual reports now ask one question; the rest is optional (#2632).
 - Fixed the Core Rules game checks so they load and check the skill install summary again (#2635).
-- The map cube recipes deviation now says core-events runs the 23 op-30 rows (#2650).
 - Stash tabs now stop a stack at D2RCore's own materials limit, so a top-up never loses runes or gems (#2656).
 - A joined player's partial-stack transmute keeps the whole stack if they leave before it runs (#2658).
 
