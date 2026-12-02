@@ -47,3 +47,39 @@ The off-list reading is correct by code (V3-08).
 upstream-requests.md is stale on question 1 and its #16 and #20 drafts need trimming before any post (V3-17, V3-19 to V3-22).
 Strongest argument against the recommendation: listing both loaders invites players to move between them on one shared save folder, and one move locks it (R2-5).
 The documents answer this only for launcher starts (P10) and by notes; direct D2RLoader starts and "Start without plugins" are not covered (V3-07).
+
+## Under the single-loader policy
+
+Owner policy, received during this review: alpha, no backwards compatibility between loader or mod versions, one loader version
+per release, cutover to 1.4.0-beta. Effect on the findings: V3-07, V3-24 and V3-26 fall away. V3-04 matters less (an ABI 5 build
+needs no size checks against 1.3.1). V3-01 stays true but stops gating the release. V3-02 gets simpler, see below.
+
+**Image guard (point 2b) under one loader.** The RSDS key is not needed. The current guard already fits: swap the expected stamp
+to `0x69a774a9` and re-find the addresses for that image. That keeps fail-closed on every other loader build, which is what
+`build_guard.h` 1-8 and the AGENTS.md rule ask for. One catch: `ExpectedImage` comes from the toolkit's shared `rvas_93847.h`
+(`build_guard.h` 20, 28), so changing it in the toolkit moves every toolkit consumer off 1.3.1 at once. The stamp must become a
+per-plugin value or a list, or other mods that stay on 1.3.1 lose their engine parts.
+
+**Smallest set of work before a 1.4.0-only release.**
+1. Guard and addresses: accept stamp `0x69a774a9` (per plugin, see above), re-find the six missing addresses (RC-01, RC-03).
+2. Fail closed on an unknown image (RC-02): the fault on join must not return on the next loader update.
+3. SDK pin at `27491ca`, manifests at ABI 5 (RC-13).
+4. Loader-owned sites: padlock through the client command wrapper, shared life through Combat and Stat, boss aura through
+   `decideAura` (RC-04, RC-05, RC-06). Probe X5 first: whether PD2's second aura is expressible is not shown.
+5. Altar page registration outside the part gate (RC-09): item loss, not compatibility.
+6. Verify sweep with the parts on: RC-07, RC-08, RC-12, stash gold above the cap, visible tab count, altar item.
+7. Exit fault bisect (R2-EXIT-1).
+8. Native option choices and companion decisions as deviation rows (RC-11, RC-23).
+9. Release metadata, launcher manifest and guidance list 1.4.0 only (RC-21); one-line player note that saves become one-way.
+10. Tooling to run 6 and 7: start line and stop (RC-41), harness input (RC-40), or the owner at the controls.
+
+**What in the epic becomes unnecessary.** M-PD-19 and M-LA-02 (overlap); M-LA-03 and the release condition of M-PD-05 (save
+copy as a blocker; the note stays); the query and size-check helper of M-TK-04 and the "native path on 1.3.1" halves of M-PD-14
+and M-PD-15; the RSDS design of M-TK-05; M-TK-06's multi-version list (one value swap); the deferral of M-PD-17 (now required);
+M-PD-18 merges into the cutover; owner decisions 7, 16 and 19, and most of section 5's deferral table. M-TK-02 stays for test
+slots.
+
+**Most dangerous evidence gap.** No build with the engine parts on has ever run on 1.4.0: 165 of 226 detour sites, and every
+item and stash rule, are unseen there (RR 315-317; G2 not run). Four detour sites near changed bytes are unattributed (RC 44). A
+cutover has no older loader to fall back to, so a wrong write in the stash gold, the extra tabs or the altar page reaches every
+player's save. Run G2 with the harness working before anything else is sized.
