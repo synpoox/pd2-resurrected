@@ -32,7 +32,7 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 | V | Independent reviewers | [lanes/v-review-1.md](lanes/v-review-1.md), [lanes/v-review-2.md](lanes/v-review-2.md) | done (corrections to lane claims are authoritative where they cite sources) |
 | C2 | Third-party companions PD2R ships (gap found by review 2) | [lanes/c2-third-party-companions.md](lanes/c2-third-party-companions.md) | done static + log evidence (C2-01..C2-09; 11 companions classified; runtime requests RR-C2-01..09 pending) |
 | U | Remediation by approach, upstream SDK capability gaps (drafts only, nothing submitted) | [remediation-classes.md](remediation-classes.md), [upstream-requests.md](upstream-requests.md) | running |
-| M | Migration feasibility: stay on 1.3.1 / migrate now / staged / defer (owner asked 2026-12-02; no assumption that 1.4.0 support is right) | [migration-options.md](migration-options.md) | after lane R and U |
+| M | Migration feasibility: stay on 1.3.1 / migrate now / staged / defer (owner asked 2026-12-02; no assumption that 1.4.0 support is right) | [migration-options.md](migration-options.md), [epic.md](epic.md) | first version done (static evidence); to be revised after runtime phase 2 and upstream reconciliation |
 
 ## Central files
 
@@ -53,3 +53,5 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
   on 1.3.1, saves restored, lock released. Slot5 stays locked by `loader140-R`; no game is running. Slot11 was on 1.4.0 for one run and is restored to 1.3.1 and
   unlocked (backup `loader140-Slot11-1.3.1`). Open blockers R-BLOCK-1 (trust decision for Slot5) and R-BLOCK-2 (test harness and
   `start` do not work on 1.4.0) are in the lane file.
+- 2026-12-02: owner approved the trust line for the test slot; `trusted_mods = ["PD2Resurrected"]` written to Slot5's loader config; lane R phase 2 running (plugins on 1.4.0).
+- 2026-12-02: owner asked to reconcile upstream-requests.md with issues already filed at the upstream SDK tracker (read-only; nothing posted); lane U running it.
