@@ -23,7 +23,7 @@ Supersedes [handoff-gate.md](handoff-gate.md) (and the Codex gate handoff, which
 
 ## Lane map
 
-Epic #2673. M-PD-06 (#2679) needs only toolkit PRs d2rAI-toolkit#393 (#389, M-TK-04) and #394 (#390, M-TK-05) merged; both are open, not merged yet. Then M-PD-07 and M-PD-08, with
+Epic #2673. M-PD-06 (#2679) had toolkit PRs d2rAI-toolkit#393 (#389, M-TK-04) and #394 (#390, M-TK-05) as its only blockers; both merged (toolkit main ff7b249, runtime check passed on Slot3) and #389/#390 are closed. M-PD-06 is in progress on `migration/loader-1.4.0`. Then M-PD-07 and M-PD-08, with
 M-PD-14, M-PD-15 and M-PD-17 beside them (#2680 and later depend on #2679). M-PD-16 takes the failed rows. M-PD-20 (#2677) is
 the acceptance sweep, last.
 

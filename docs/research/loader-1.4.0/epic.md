@@ -229,7 +229,7 @@ integration merge into `next` after acceptance (M-PD-20) is what ends releases f
 **M-PD-06 Bump toolkit pin: SDK at ABI 5 and the new image guard (the cutover merge)** (pin step)
 Done when: the pin contains M-TK-04 and M-TK-05; PD2R sets the expected stamp and the accepted loader identity; all plugins build
 and declare ABI 5; native tests pass.
-Needs: phase 1, required. Tier: standard. Game check: smoke on the target. Blocked by: M-TK-04, M-TK-05 merging (toolkit #389, #390); the
+Needs: phase 1, required. Tier: standard. Game check: smoke on the target. Blocked by: M-TK-04, M-TK-05 (toolkit #389, #390: merged at ff7b249, closed; M-PD-06 in progress on `migration/loader-1.4.0`); the
 gate and decision 21 no longer block (owner directive 2026-12-02); decision 22 is settled. Size: S.
 
 **M-PD-07 Core plugins run on loader 1.4.0 with the parts on; code for the old loader is removed** (RC-01; absorbs M-PD-18)
