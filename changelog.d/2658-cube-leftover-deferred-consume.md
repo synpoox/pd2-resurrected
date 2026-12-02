@@ -1,0 +1,1 @@
+- A joined player's partial-stack transmute keeps the whole stack if they leave before it runs (#2658).

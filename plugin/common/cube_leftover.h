@@ -1,4 +1,4 @@
-// Cube leftovers in a hosted game (#2129): who the host makes a stack's leftover for, how many units come back, and the
+// Cube leftovers in a hosted game (#2129, #2658): who the host makes a stack's leftover for, how many units come back, and the
 // one-batch gate. No engine types, so plugin/tests/cube_leftover_check.cpp runs it on the host.
 #pragma once
 
@@ -33,42 +33,67 @@ constexpr auto Back(uint32_t original, uint32_t rest, int32_t now) noexcept -> u
 	return original > static_cast<uint32_t>(now) ? original - static_cast<uint32_t>(now) : 0;
 }
 
-// One batch in flight between the executor hook (server thread) and its queued job (game thread). A new game drops
-// queued game work, so Reset frees the gate and makes the old job's ticket stale: it makes nothing in the new game.
+// What the executor hook does with a press (#2658). A row that leaves units of a stack is not run in the press: the whole
+// transmute (consume and leftover) runs later in one game-thread job, so a job the SDK drops leaves the stack whole.
+enum class Press : uint8_t {
+	Run,     // nothing to make back, or already in the job: the executor runs now
+	Defer,   // nothing consumed now; the job runs the row again
+	Refuse,  // nobody could get the leftover back
+};
+
+constexpr auto OnPress(bool leavesUnits, bool inJob, Owner owner, bool localHandle) noexcept -> Press {
+	if (!leavesUnits || inJob) {
+		return Press::Run;
+	}
+	if (!MayConsume(owner) || (owner == Owner::Local && !localHandle)) {
+		return Press::Refuse;
+	}
+	return Press::Defer;
+}
+
+// The job runs the row again only when the game, the presser's unit and handle are still there (the search then has to
+// find the pressed row); otherwise it does nothing and the stack stays whole
+constexpr auto JobRuns(bool game, bool player, bool handle) noexcept -> bool {
+	return game && player && handle;
+}
+
+// One deferred press at a time, between the executor hook and its job (both on the game thread). Busy flag and session
+// generation share one word, so a Reset (UI thread) can never interleave with Begin or Finish. A new game drops queued
+// game work, so Reset frees the gate and makes the old job's ticket stale: it runs nothing in the new game.
 class Gate {
 public:
-	// Server thread: true and a ticket when no batch is in flight
+	// true and a ticket when no press is in flight
 	auto Begin(uint32_t& ticket) noexcept -> bool {
-		if (busy_.exchange(true, std::memory_order_acquire)) {
-			return false;
-		}
-		ticket = generation_.load(std::memory_order_acquire);
+		uint32_t state = state_.load(std::memory_order_acquire);
+		do {
+			if ((state & 1) != 0) {
+				return false;
+			}
+		} while (!state_.compare_exchange_weak(state, state | 1, std::memory_order_acq_rel));
+		ticket = state >> 1;
 		return true;
 	}
-	// The queued job: true when its batch is still this game's; frees the gate then
+	// The job: its press is still this session's and in flight
+	auto Live(uint32_t ticket) const noexcept -> bool {
+		return state_.load(std::memory_order_acquire) == ((ticket << 1) | 1);
+	}
+	// The job is done (or the press could not be queued): frees the gate when it is still this session's
 	auto Finish(uint32_t ticket) noexcept -> bool {
-		if (ticket != generation_.load(std::memory_order_acquire)) {
-			return false;
-		}
-		busy_.store(false, std::memory_order_release);
-		return true;
-	}
-	// The job could not be queued: nothing was consumed (the transmute is refused)
-	void Abort() noexcept {
-		busy_.store(false, std::memory_order_release);
+		uint32_t expected = (ticket << 1) | 1;
+		return state_.compare_exchange_strong(expected, ticket << 1, std::memory_order_acq_rel);
 	}
 	// A new game or a left one
 	void Reset() noexcept {
-		generation_.fetch_add(1, std::memory_order_acq_rel);
-		busy_.store(false, std::memory_order_release);
+		uint32_t state = state_.load(std::memory_order_acquire);
+		while (!state_.compare_exchange_weak(state, ((state >> 1) + 1) << 1, std::memory_order_acq_rel)) {
+		}
 	}
 	auto Busy() const noexcept -> bool {
-		return busy_.load(std::memory_order_acquire);
+		return (state_.load(std::memory_order_acquire) & 1) != 0;
 	}
 
 private:
-	std::atomic<bool> busy_ {false};
-	std::atomic<uint32_t> generation_ {0};
+	std::atomic<uint32_t> state_ {0};  // generation << 1 | busy
 };
 
 }  // namespace pd2::cubeleftover
