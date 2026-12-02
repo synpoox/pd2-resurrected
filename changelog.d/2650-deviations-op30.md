@@ -1,1 +1,1 @@
-The map cube recipes deviation now says core-events runs the 23 op-30 rows.
+- The map cube recipes deviation now says core-events runs the 23 op-30 rows (#2650).
