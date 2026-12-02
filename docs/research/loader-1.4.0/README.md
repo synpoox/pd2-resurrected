@@ -27,7 +27,7 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 | B3 | PD2R data, softcode, strings, assets, config, install layout | [lanes/b3-data.md](lanes/b3-data.md) | done static + offline (B3-01..B3-07; not mapped to A2 IDs; runtime requests pending) |
 | C | d2r-tools plugins and companion tools | d2r-tools `docs/reverse-engineering/loader-1.4.0/` + [lanes/c-companions.md](lanes/c-companions.md) | done static + compile (C-01..; all 11 build at pin and HEAD; runtime requests RR-01..RR-08 pending) |
 | D | Saves, custom pages, stash, TCP/IP, compatibility checks | [lanes/d-saves-mp.md](lanes/d-saves-mp.md) | done static (D-01..D-12; runtime requests R-D1..R-D5 pending in lane R) |
-| E | Toolkit, test harness, plugin template, packaging, launcher, CI | toolkit `knowledge/` + [lanes/e-tooling.md](lanes/e-tooling.md) | running |
+| E | Toolkit, test harness, plugin template, packaging, launcher, CI | toolkit `knowledge/` + [lanes/e-tooling.md](lanes/e-tooling.md) | done static + offline (E-01..E-12; toolkit tests 1151 pass; template builds at pin and HEAD; runtime requests pending) |
 | R | Runtime differential (one game lane at a time) | [lanes/r-runtime.md](lanes/r-runtime.md) | running |
 | V | Independent reviewers | [lanes/v-review.md](lanes/v-review.md) | after lanes |
 
