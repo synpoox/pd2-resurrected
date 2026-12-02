@@ -82,13 +82,16 @@ int main() {
 	GetTempPathW(MAX_PATH, dir);
 	const std::wstring config = std::wstring(dir) + L"image_gate_check_core-maps.toml";
 	const std::wstring offFile = std::wstring(dir) + L"image_gate_check_core-maps-off.txt";
-	FILE* f = nullptr;
-	if (_wfopen_s(&f, offFile.c_str(), L"wb") == 0 && f != nullptr) {
-		std::fputs("offprobe image\n", f);
-		std::fclose(f);
-	}
-	off_switch::Read(config.c_str());
-	_wremove(offFile.c_str());
+	const auto writeOff = [&](const char* words) {
+		FILE* f = nullptr;
+		if (_wfopen_s(&f, offFile.c_str(), L"wb") == 0 && f != nullptr) {
+			std::fputs(words, f);
+			std::fclose(f);
+		}
+		off_switch::Read(config.c_str());
+		_wremove(offFile.c_str());
+	};
+	writeOff("offprobe\n");
 
 	RefusedImage(context, 0, "image base 0");
 	WrongImage image;
@@ -100,12 +103,30 @@ int main() {
 	image.nt.OptionalHeader.SizeOfImage = sizeof(WrongImage);
 	RefusedImage(context, reinterpret_cast<uint64_t>(&image), "wrong image stamp");
 
-	// Under a policy d2r::Bind never reports the fixed RVAs usable, and the test process has no accepted D2RCore, so the
-	// expected game stamp alone is refused too (core identity unaccepted).
-	image.nt.FileHeader.TimeDateStamp = image_gate::GameStamp;
+	// An accepted image (empty coreStamps accept any D2RCore): the guard passes, but under a policy no fixed RVA is usable,
+	// so every part stays off until M-PD-07/08 port it, and none is called.
 	const uint64_t base = reinterpret_cast<uint64_t>(&image);
-	Check(!image_gate::Bind(base) && d2r::ImageGuardFailure() != nullptr, "expected game stamp without an accepted D2RCore is refused");
-	RefusedImage(context, base, "expected game stamp, unaccepted D2RCore");
+	image.nt.FileHeader.TimeDateStamp = image_gate::GameStamp;
+	const build_guard::Policy accept {image_gate::GameStamp, {}};
+	std::printf("accepted image\n");
+	g_installs = 0;
+	const bool known = image_gate::Bind(base, accept);
+	size_t count = 0;
+	parts::Part* list = Parts(&count);
+	image_gate::InstallAll(list, count, &context, "core-maps", known);
+	Check(image_gate::g_accepted && !known && d2r::ImageGuardFailure() == nullptr, "the guard accepts the image, no fixed RVA");
+	Check(g_installs == 0, "no part is called");
+	Check(std::strcmp(list[0].report, "off: 1.4.0: not yet ported") == 0 && std::strcmp(list[1].report, "off: 1.4.0: not yet ported") == 0, "every part is reported not yet ported");
+	// plugin-common's own installer, to prove the off list is named core-maps-off.txt
+	parts::InstallAll(list, count, &context, "core-maps", true);
+	Check(std::strcmp(list[2].report, "off: left out by core-maps-off.txt") == 0, "the off list is named core-maps-off.txt");
+
+	std::printf("accepted image with the word image in the off list\n");
+	writeOff("offprobe image\n");
+	Check(!image_gate::Bind(base, accept) && !image_gate::g_accepted && d2r::imageBase == 0, "the word refuses an accepted image");
+	g_installs = 0;
+	image_gate::InstallAll(list, count, &context, "core-maps", false);
+	Check(g_installs == 0 && AllOff(list, count), "every part is reported off for the image");
 
 	std::printf("%d failure(s)\n", g_failures);
 	return g_failures == 0 ? 0 : 1;

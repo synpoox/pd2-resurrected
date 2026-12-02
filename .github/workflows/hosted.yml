@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   hosted:
-    uses: synpoox/d2rAI-toolkit/.github/workflows/hosted-mod.yml@ff7b2499aba1b37259b5ead870d8a56379cf1f44
+    uses: synpoox/d2rAI-toolkit/.github/workflows/hosted-mod.yml@c03d0509e1465654224c2eb44b64d6c9e64e4937
     with:
       test-dir: tools/tests
       requirements: numpy==2.5.4 Pillow==13.0.0
