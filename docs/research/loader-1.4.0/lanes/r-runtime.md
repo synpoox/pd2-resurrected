@@ -10,7 +10,11 @@ Scratch (range lists, log copies, scripts): session scratchpad, folder `R` (outs
 |---|---|---|---|---|---|
 | Slot4 | control | 1.3.1-beta (untouched) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot4-1.3.1` (saves, mod plugins, mod loader config) | PD2R build `f819bc7c` installed, all plugins in place. Test saves were played by the control run (originals in the backup). |
 | Slot5 | target | **1.4.0-beta** (swapped 2026-12-02 10:52: `D2RLoader.exe`, `D2RLoader-s5.exe`, `D2RCore.dll`, `d2rloader.mpq`) | held by `loader140-R` | `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, loader config and data, saves, mod plugins) | Same PD2R build, the 17 mod plugins in place, loader config migrated by 1.4.0 (`trusted_mods = []`: a start shows the trust prompt). `test-harness.dll` is **out** of the slot's game-wide plugin folder (it ends a 1.4.0 game, R-HARNESS-1); the copy is in the backup folder under `staged-out\`. Saves: copy of Slot4's test saves, played once on 1.4.0 without plugins. |
-| Slot11 | d2r-tools control then target (menu only) | 1.3.1-beta; swapped to 1.4.0 only for one run, then restored | taken for the run only | `C:\D2RTestSlots\backups\loader140-Slot11-1.3.1` (loader files, loader config and data, game-wide plugins) | Restore: `restore_slot.ps1 -Slot 11 -Loader` from that folder's parent pattern (same script). No character is loaded, saves are not touched. |
+| Slot11 | d2r-tools control then target (menu only) | **1.3.1-beta again** (was on 1.4.0 for one run, restored with `restore_slot.ps1 -Slot 11 -Loader`, hashes checked) | released | `C:\D2RTestSlots\backups\loader140-Slot11-1.3.1` (loader files, loader config and data, game-wide plugins) | Back in its earlier state, harness in place. No character was loaded, saves untouched. |
+
+State at the end of phase R1 (2026-12-02): no game process running. Slot4 and Slot5 stay locked by `loader140-R` for the follow-up
+experiments (release with `game_slots.py unlock <N> loader140-R` under the PD2R testing config if this lane does not continue).
+To put a slot's test saves back: `restore_slot.ps1 -Slot <N> -Saves` from its backup folder.
 
 Restore commands: see "Restore the target slot" (written before the swap).
 
@@ -127,7 +131,9 @@ Steps (same on both): harness `start`, main menu, select the level-99 test sorce
 A 1.4.0 session is two processes (game and crash monitor, the same executable). Harness `stop` printed "killing pid ... slot 5
 stopped", but both processes were still running; `taskkill /PID <pid> /F` from the same user returned "Access is denied". Under 1.3.1
 the same call ends the game. So on 1.4.0 the harness reports a stop it did not achieve, and a hung game cannot be ended by a
-non-elevated agent: only a normal window close (or the dialog's Cancel) works. Tooling finding for lane E.
+non-elevated agent: only a normal window close (or the dialog's Cancel) works. Tooling finding for lane E. Seen once, while the
+trust dialog was open; a running 1.4.0 game (R-SMOKE-T3) and the error dialog of R-SMOKE-T2 closed normally on the window close
+that `stop` sends first, so the forced path was not needed again.
 
 ### Config migration by 1.4.0 (R-CFG-1)
 
@@ -221,7 +227,23 @@ call into a third-party overlay DLL that was running on the machine.
 
 ## d2r-tools plugin set (Slot10/11)
 
-not started
+Slot10 and Slot11 hold one d2r-tools plugin each (Cartographer 0.1.0, a work-in-progress build, different in the two slots), not the
+released set. Slot11 was run twice with that one plugin and the harness staged out: as is on 1.3.1, then swapped to 1.4.0, then
+restored to 1.3.1 (hashes checked), harness put back, lock released. Menu only, no character, saves untouched.
+
+| Step | 1.3.1 | 1.4.0 |
+|---|---|---|
+| Plugin discovery and load | "Cartographer 0.1.0 ... [global]", 1 plugin loaded | same, no trust prompt (game-wide folder), no ABI refusal |
+| Image stamp the plugin sees | `0x6ab3782c` | `0x69a774a9` |
+| Parts found by signature | 105 | 104 |
+| `LutUpload` / `LutSubmit` | found by signature, hooked | **R-TOOLS-1:** `LutUpload` "its entry bytes are not the recorded ones" -> not hooked, "map Hue and Saturation are off"; `LutSubmit` found, not hooked |
+| Game directory the plugin logs | `C:\D2RTestSlots\Slot11\...` | **R-PATH-1:** `F:\D2RTestSlots\Slot11\...`: the slot folder is a junction and 1.4.0 hands out the resolved target path |
+| Rest of the plugin log (133 lines) | | identical |
+| Reaching the menu | no: "Excel TXT table could not be loaded: SuperUniques.txt" (a row of the plugin's test data names a missing string key) | no: the same error, shown in a "D2RLoader Excel Error" dialog |
+
+The table error is the slot's own state and the same under both loaders, so it is not a loader finding, but it stopped the run
+before the menu on both sides. A real d2r-tools comparison needs the released plugin set installed in a slot (next step).
+Evidence: scratch `R\runs\tools-control\`, `R\runs\tools-target\`.
 
 ## Blockers and next steps
 
@@ -230,3 +252,13 @@ not started
   refused by the agent permission system, so it was not made and is not being worked around. Either the owner clicks "Always allow
   this mod" once in Slot5, or approves that config line for test slots. Until then: no 1.4.0 run with plugins, no feature sweep on
   1.4.0, no plugin-loaded memory diff.
+- **R-BLOCK-2 (open, toolkit):** R-HARNESS-1 and R-HARNESS-2. Even with trust given, a 1.4.0 slot has no clicks, no console and no
+  cheats until the harness plugin stops patching D2RCore's import table, and `start` needs the new "Startup complete" line.
+
+Next steps, in order: (1) lift R-BLOCK-1, then rerun the smoke on Slot5 with the plugins (keys only) and capture each plugin's log
+against scratch `R\runs\control-smoke\`; watch for the graphics hang of CI-BIN-13 and, if it comes, add the plugins one at a time.
+(2) Dump the 1.4.0 image with the plugins loaded and run `memdiff.py` against `140-noplug-menu`. (3) Feature sweep on both loaders
+once the harness works on 1.4.0. (4) Lane D's runtime requests R-D1 to R-D5. (5) d2r-tools released plugin set in Slot10/11.
+
+Scratch tools of this lane (read-only on the game): `memdump.py` (image dump by process id), `memdiff.py` (range list of two dumps),
+`rangestat.py` (summary, address list against a range list), `capture.py`, `backup_slot.ps1`, `restore_slot.ps1`.
