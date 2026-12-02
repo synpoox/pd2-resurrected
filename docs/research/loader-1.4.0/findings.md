@@ -57,7 +57,7 @@ Classification per component: [matrix.md](matrix.md). Upstream issue numbers (#n
 
 | ID | Statement | Severity | Conf. | Status | Link |
 |---|---|---|---|---|---|
-| B2-02 | "boss aura pick FAILED (umod 30 table entry is not a loader thunk)": the part fails closed. ABI 5 `decideAura` loads on 1.4.0 but is refused on 1.3.1, so it is optional while 1.3.1 is supported (UR-4) | High | high | confirmed at runtime | [r](lanes/r-runtime.md), [b2](lanes/b2-core-rules.md) |
+| B2-02 | "boss aura pick FAILED (umod 30 table entry is not a loader thunk)": the part fails closed. ABI 5 `decideAura` loads on 1.4.0 but is refused on 1.3.1, so under the single-loader policy the 1.4.0 build uses it directly | High | high | confirmed at runtime | [r](lanes/r-runtime.md), [b2](lanes/b2-core-rules.md) |
 
 ## RC-07 Item event dispatch
 
@@ -204,7 +204,7 @@ Classification per component: [matrix.md](matrix.md). Upstream issue numbers (#n
 
 | ID | Statement | Severity | Conf. | Status | Link |
 |---|---|---|---|---|---|
-| R2-EXIT-1 | Closing a 1.4.0 game with plugins ends with 0xC0000409 two seconds after "D2R main loop ended." and leaves a monitor report. The saves are complete. Closing is clean without plugins and on 1.3.1. Bisect pending | Medium | high | new (runtime) | [r](lanes/r-runtime.md) |
+| R2-EXIT-1 | Closing a 1.4.0 game with plugins ends with 0xC0000409 two seconds after "D2R main loop ended." and leaves a monitor report. The saves are complete. Closing is clean without plugins and on 1.3.1. Phase R3: the four PD2R plugins alone close cleanly; the fault sits in the companions (Bind And Summon, Buff HUD or Pyre Loot Filter, or a pair) | Medium | high | new (runtime) | [r](lanes/r-runtime.md) |
 | B2-07, CI-BIN-13 | The main install's first start with plugins ended in AppHangB1 with no FAULT line. It did not reproduce in the slot with the same plugins and loader. The main-install cause (environment, winhttp shim) is open | Critical if linked | low | not reproduced (slot); unresolved (main install) | [r](lanes/r-runtime.md), [a2](lanes/a2-binary.md) |
 | B3-07 | Tables and strings load on 1.4.0: with plugins, 188 tables (22 game, 166 mod; control 189/167). The missing table is the automap custom table of an off part | Info | high | resolved (runtime) | [r](lanes/r-runtime.md) |
 | R2-1 (part count) | The core-events off line says "30 parts" but lists 29 names (34 parts minus 5 on) | Info | high | unresolved (log wording) | [r](lanes/r-runtime.md) |

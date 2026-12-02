@@ -28,11 +28,11 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 | C | d2r-tools plugins and companion tools | d2r-tools `docs/reverse-engineering/loader-1.4.0/` + [lanes/c-companions.md](lanes/c-companions.md) | done static + compile (C-01..; all 11 build at pin and HEAD; runtime requests RR-01..RR-08 pending) |
 | D | Saves, custom pages, stash, TCP/IP, compatibility checks | [lanes/d-saves-mp.md](lanes/d-saves-mp.md) | done static (D-01..D-12; runtime requests R-D1..R-D5 pending in lane R) |
 | E | Toolkit, test harness, plugin template, packaging, launcher, CI | toolkit `knowledge/` + [lanes/e-tooling.md](lanes/e-tooling.md) | done static + offline (E-01..E-12; toolkit tests 1151 pass; template builds at pin and HEAD; runtime requests pending) |
-| R | Runtime differential (one game lane at a time) | [lanes/r-runtime.md](lanes/r-runtime.md) | phase 1 done: mod data only runs on 1.4.0; plugins NOT yet run on 1.4.0 (R-BLOCK-1 trust prompt needs the owner, R-BLOCK-2 harness); memory differential done; Slot5 left on 1.4.0 and locked |
-| V | Independent reviewers | [lanes/v-review-1.md](lanes/v-review-1.md), [lanes/v-review-2.md](lanes/v-review-2.md) | done (corrections to lane claims are authoritative where they cite sources) |
+| R | Runtime differential (one game lane at a time) | [lanes/r-runtime.md](lanes/r-runtime.md) | done: phases R1 to R3. PD2R plugins ran on 1.4.0 (image guard, join fault, one-way saves, ABI probes, exit-fault bisect); feature sweep blocked by the harness (R-BLOCK-2); Slot5 back on 1.3.1, unlocked |
+| V | Independent reviewers | [lanes/v-review-1.md](lanes/v-review-1.md), [lanes/v-review-2.md](lanes/v-review-2.md), [lanes/v-review-3.md](lanes/v-review-3.md) | done (three reviews; v-review-3 covers the decision documents; corrections are authoritative where they cite sources) |
 | C2 | Third-party companions PD2R ships (gap found by review 2) | [lanes/c2-third-party-companions.md](lanes/c2-third-party-companions.md) | done static + log evidence (C2-01..C2-09; 11 companions classified; runtime requests RR-C2-01..09 pending) |
-| U | Remediation by approach, upstream SDK capability gaps (drafts only, nothing submitted) | [remediation-classes.md](remediation-classes.md), [upstream-requests.md](upstream-requests.md) | running |
-| M | Migration feasibility: stay on 1.3.1 / migrate now / staged / defer (owner asked 2026-12-02; no assumption that 1.4.0 support is right) | [migration-options.md](migration-options.md), [epic.md](epic.md) | first version done (static evidence); to be revised after runtime phase 2 and upstream reconciliation |
+| U | Remediation by approach, upstream SDK capability gaps (drafts only, nothing submitted) | [remediation-classes.md](remediation-classes.md), [upstream-requests.md](upstream-requests.md) | done: revision U3 (reconciled with the upstream tracker, owner policy and third review applied; nothing posted) |
+| M | Migration feasibility: stay on 1.3.1 / migrate now / staged / defer (owner asked 2026-12-02; no assumption that 1.4.0 support is right) | [migration-options.md](migration-options.md), [epic.md](epic.md) | done: revision M3 (single-loader gated cutover per owner policy 2026-12-02; owner decisions listed in the file) |
 
 ## Central files
 
@@ -67,3 +67,5 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
   so 1.4.0 migrates the config, then the `trusted_mods` line **needs the owner's approval again**. Exit code `0xC0000409` on
   close (R2-EXIT-1) is not from the PD2R plugins: it sits in Bind And Summon, Buff HUD or Pyre Loot Filter (R3-1).
 - 2026-12-02: owner asked to reconcile upstream-requests.md with issues already filed at the upstream SDK tracker (read-only; nothing posted); lane U running it.
+- 2026-12-02: owner policy: PD2R targets one loader version and promises no compatibility across loader or mod versions (alpha). Plan rewritten as a gated clean cutover to 1.4.0 (migration-options.md M3, epic.md); matrix, findings and report updated with runtime phases R2 and R3.
+- Owner reading order: [migration-options.md](migration-options.md) (decision), [epic.md](epic.md), [upstream-requests.md](upstream-requests.md), [report.md](report.md). Nothing is filed, merged or sent upstream.

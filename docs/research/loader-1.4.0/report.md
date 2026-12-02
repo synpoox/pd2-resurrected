@@ -31,7 +31,7 @@ What does not work:
 - settings-host: off.
 - The parts that stay on call fixed addresses with a zero base. Joining a game faults at 0x34b440 two seconds in (RC-02, confirmed).
 - Saves move one way. One 1.4.0 session hides the character from 1.3.1. A 1.4.0-saved shared stash blocks every character of that save folder on 1.3.1 until it is restored (RC-24, confirmed). The loader's backup holds the v5 originals.
-- Closing a game with plugins exits with 0xC0000409 (R2-EXIT-1, bisect pending).
+- Closing a game with plugins exits with 0xC0000409 (R2-EXIT-1). Phase R3: not a PD2R plugin; the fault sits in the third-party companions.
 - Three companions refuse to load. Left Click Auras and Controller QOL lose most features. Cast Triggers is inert (pre-existing).
 
 Not yet tested at runtime (the harness does not work on 1.4.0, R-BLOCK-2):
@@ -41,10 +41,13 @@ Not yet tested at runtime (the harness does not work on 1.4.0, R-BLOCK-2):
 
 Counts (165 matrix rows): verified compatible 14, confirmed broken 36, partially functional 7, at risk 92, unresolved 1, superseded 2, untested-blocked 13.
 
-Lane M's recommendation, in short:
-- Hold the released line on 1.3.1.
-- Do stage 0 now: player notes and save protection, the altar page, then fail-closed guards.
-- Start stage 1 up to gate G2, and decide there whether a release lists 1.4.0.
+Owner policy (2026-12-02): PD2R is in alpha, promises no compatibility between loader versions or its own versions, and targets one loader version only.
+
+Recommendation under that policy (lane M, revision M3, after the third review):
+- A clean, gated cutover. The current release line is the last for 1.3.1. The next loader-relevant release is for 1.4.0 only, built at ABI 5.
+- Keep developing and releasing content on 1.3.1 until the cutover merge.
+- Do not cut over before the gate passes: a diagnostic build with the engine parts on, a harness that works on 1.4.0, and a paired sweep of every save-writing rule.
+- One-way saves are a release-note line, not a blocker.
 
 Details: [migration-options.md](migration-options.md), [epic.md](epic.md).
 
@@ -146,13 +149,13 @@ Kind of evidence: R2 = runtime on the audited build in Slot5; R1 = runtime in ph
 | RC-25 | TCP/IP | S | R2-8 blocked | cross-version play vs refused | Low now, High at MP; high | intentional upstream change |
 | RC-30..32 | Cartographer LutUpload, better-auras, better-xp-bar, better-automap, suite.json | R1 (Cartographer), S | Slot11 menu run | hook vs refused | Medium; high / medium | loader-induced |
 | RC-40/41 | `test-harness.dll` IAT patch; `game_ctl.py:758-790`, `testing_config.py:71` | R1, R2 | R-SMOKE-T2; any `start` | game runs vs stopped after 0.2 s; start times out | Critical for testing; high | loader-induced |
-| R2-EXIT-1 (no RC yet) | unknown plugin | R2 | close a 1.4.0 game with plugins | clean exit vs 0xC0000409 and a monitor report; saves complete | Medium; crash report on every close; high | unknown, bisect pending |
+| R2-EXIT-1 (RC-23) | third-party companions: Bind And Summon, Buff HUD or Pyre Loot Filter, or a pair (phase R3) | R2 | close a 1.4.0 game with plugins | clean exit vs 0xC0000409 and a monitor report; saves complete | Medium; crash report on every close; high | companion unload fault; not isolated to one |
 
 ## 5 Recommended fixes
 
 Detail: [remediation-classes.md](remediation-classes.md). Upstream status: [upstream-requests.md](upstream-requests.md). There are 20 tracker issues; nothing has been posted.
 
-Config-only stopgap. This is no code change, and players who start 1.4.0 today can use it:
+Config-only stopgap. This is no code change. It is a test-slot tool only: the off list has no loader check, so it would switch the same parts off on 1.3.1 (V3-08):
 - Put `nativestats nativearea ormusring` in the mod's `d2rloader\config\core-maps-off.txt`. This was verified stable in town at runtime (R2-JOIN-B). Out of town it is untested.
 - Set `item_percent_stat_fix = false` and the stash and gold keys in the mod toml (`loader_settings`).
 - Set `trusted_mods` for test slots only.
@@ -160,15 +163,15 @@ Config-only stopgap. This is no code change, and players who start 1.4.0 today c
 - What it does not fix: the guard-off parts stay off, and saves still move one way.
 
 Required remediation:
-1. RC-24 save protection and player notes; version-gated save tools (Q8 is a documentation question).
+1. RC-24: one release-note line (saves move one way; owner policy); version-gated save tools.
 2. RC-09: register the altar page outside the gate.
 3. RC-02: fail closed when the base is 0, and use live entries instead of `.rva`. Build this now (#16 covers the long-term registry).
 4. RC-40/41: a harness that does not patch D2RCore; accept "Startup complete in"; a supported stop. Build now; #20 is the upstream path.
-5. RC-13: build at 27491ca with ABI 4 held, and check `serviceSize` before each new field. Re-pin when #17 tags the SDK.
-6. RC-01: key the guard and the cache on the game stamp plus the loader build. Build now; adopt #16's identity field later.
+5. RC-13: build at 27491ca as ABI 5 (single-loader policy). Re-pin when #17 tags the SDK.
+6. RC-01: expect stamp 0x69a774a9 as a per-consumer value, keep fail-closed, add a D2RCore identity check before release (V3-02/03, owner decision 22); adopt #16's identity field later.
 7. RC-03: a new PathSetTargetXY call-site pattern, the poison signatures, and RecordOffsets. Then a DIAG run over the 165 unrun sites.
-8. Bisect R2-EXIT-1.
-9. RC-04/05/06: redo the padlock, poison and boss aura on 1.4.0 code. Boss aura waits on UR-4 while 1.3.1 is supported.
+8. R2-EXIT-1: isolate the companion (one or two more starts), then keep it with a note, drop it or report it to its author.
+9. RC-04/05/06: redo the padlock, poison and boss aura on 1.4.0 code. Boss aura uses ABI 5 `decideAura` directly.
 10. RC-20, RC-11: pin the keys through `loader_settings` / `required_settings`. Q7 asks upstream to document config sync.
 11. RC-23: track each author; decide each manifest entry (#16, #12, #6).
 12. RC-21: list 1.4.0 with sha256 pins in release.toml and the launcher manifest, staged from a 1.4.0 game.
@@ -176,8 +179,6 @@ Required remediation:
 14. RC-07 and RC-08: verify with DIAG. UR-7 and UR-3 are held unless these fail.
 
 Optional modernization:
-- RC-14: one ABI 4 binary for both loaders (now proven possible at runtime).
-- ABI 5 `decideAura` (UR-4).
 - StatService readUnitStat.
 - Key listeners for Tab.
 - Native pools (#14), native ranges and native merc gear in place of home-made code.
@@ -222,7 +223,7 @@ Experiments owed, in order:
 
 | # | Experiment | Prerequisites |
 |---|---|---|
-| 1 | R2-EXIT-1 bisect to a plugin (running) | none |
+| 1 | Isolate the exit-fault companion among three (phase R3 stopped at five starts) | a 1.4.0 target slot |
 | 2 | Restore run: the loader's v5 backup into 1.3.1 on copies (remainder of V2-X5) | none |
 | 3 | Save tools on the R2-5 v6 copies (D-09) | none |
 | 4 | TownChanged listener probe for ABI 4 | none |
