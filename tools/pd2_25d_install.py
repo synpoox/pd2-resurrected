@@ -665,20 +665,38 @@ def unlink(folder: Path):
         shutil.rmtree(folder, onexc=writable)   # a junction inside is unlinked, not entered; read-only copies (#2552) cleared
 
 
+ASIDE = ".old"   # <IMAGES folder>.old: a folder point() replaces, kept until every junction is made (#2622)
+
+
 def point(shared: Path, mod_data: Path) -> int:
-    """Each IMAGES folder of MOD_DATA a directory junction to SHARED's (#2489). -> the junctions made (0: all current)."""
-    made = 0
-    for top in IMAGES:
-        j, target = mod_data / top, shared / top
-        if j.is_junction() and os.path.realpath(j) == os.path.realpath(target):
-            continue
-        unlink(j)
-        j.parent.mkdir(parents=True, exist_ok=True)
-        r = subprocess.run(["cmd", "/c", "mklink", "/J", str(j), str(target)], capture_output=True, text=True)
-        if r.returncode:
-            raise InstallError(f"mklink /J {j} failed: {r.stdout}{r.stderr}")
-        made += 1
-    return made
+    """Each IMAGES folder of MOD_DATA a directory junction to SHARED's (#2489), all or none (#2622): the folders it
+    replaces are renamed aside first and come back if any junction fails, so the model and texture roots never point at
+    two trees. -> the junctions made (0: all current)."""
+    todo = [(mod_data / top, shared / top) for top in IMAGES
+            if not ((mod_data / top).is_junction() and os.path.realpath(mod_data / top) == os.path.realpath(shared / top))]
+    aside, made = [], []
+    try:
+        for j, target in todo:
+            old = j.with_name(j.name + ASIDE)
+            unlink(old)   # a leftover of a run that died
+            if os.path.lexists(j):
+                j.rename(old)
+                aside.append((old, j))
+            j.parent.mkdir(parents=True, exist_ok=True)
+            r = subprocess.run(["cmd", "/c", "mklink", "/J", str(j), str(target)], capture_output=True, text=True)
+            if r.returncode:
+                raise InstallError(f"mklink /J {j} failed: {r.stdout}{r.stderr}")
+            made.append(j)
+    except BaseException:
+        for j in made:
+            unlink(j)
+        for old, j in aside:
+            if not os.path.lexists(j):
+                old.rename(j)
+        raise
+    for old, _j in aside:
+        unlink(old)
+    return len(made)
 
 
 def writable(_f, path, _e):
@@ -752,6 +770,7 @@ def main(argv=None) -> int:
     if a.unlink:   # files/data's older copies would reach the mod through modkit build too
         for top in IMAGES:
             unlink(Path(a.unlink) / top)
+            unlink(Path(a.unlink) / (top + ASIDE))   # point()'s, had it died mid-switch
             unlink(data / top)
         return 0
     if not a.game:

@@ -475,6 +475,41 @@ class SharedTests(unittest.TestCase):
                 self.assertEqual((b / top / "f").read_bytes(), b"b")
 
 
+    @unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink)")
+    def test_a_refused_switch_of_either_root_leaves_both_where_they_were(self):
+        from unittest import mock
+        real = subprocess.run
+        for refuse in (1, 2):   # the model root's mklink, then the texture root's
+            for before in ("junction", "copy"):
+                with self.subTest(refuse=refuse, before=before), tempfile.TemporaryDirectory() as tmp:
+                    a, b, mod = Path(tmp) / "a", Path(tmp) / "b", Path(tmp) / "mod"
+                    for s in (a, b):
+                        put(s, {top + "/f": s.name.encode() for top in I.IMAGES})
+                    if before == "junction":
+                        I.point(a, mod)
+                    else:   # an older install's real folders
+                        put(mod, {top + "/f": b"copy" for top in I.IMAGES})
+                    calls = []
+
+                    def run(cmd, *args, **kw):
+                        calls.append(cmd)
+                        if len(calls) == refuse:
+                            return subprocess.CompletedProcess(cmd, 1, "", "refused")
+                        return real(cmd, *args, **kw)
+                    with mock.patch.object(I.subprocess, "run", side_effect=run), self.assertRaises(SystemExit):
+                        I.point(b, mod)
+                    for top in I.IMAGES:
+                        self.assertEqual((mod / top / "f").read_bytes(), b"a" if before == "junction" else b"copy")
+                        self.assertFalse(os.path.lexists(mod / (top + I.ASIDE)))
+                        self.assertEqual((b / top / "f").read_bytes(), b"b")
+                    self.assertEqual(I.point(b, mod), 2)   # then a switch that works moves both
+                    for top in I.IMAGES:
+                        self.assertEqual(os.path.realpath(mod / top), os.path.realpath(b / top))
+                        self.assertFalse(os.path.lexists(mod / (top + I.ASIDE)))
+                        I.unlink(mod / top)
+                    self.assertEqual((a / I.IMAGES[0] / "f").read_bytes(), b"a")
+
+
 class DefaultCacheTests(unittest.TestCase):
     def test_explicit_then_shared_then_checkout(self):
         from unittest import mock
