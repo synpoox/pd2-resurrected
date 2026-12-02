@@ -1,0 +1,1 @@
+- A stash top-up past D2RCore's own cap no longer loses the rest of the stack (#2656).

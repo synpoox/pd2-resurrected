@@ -43,6 +43,21 @@ constexpr auto Takes(uint8_t count, int32_t quantity, int32_t limit) noexcept ->
 	return t.added > 0 && t.left == 0;
 }
 
+// One more unit into a slot whose count byte is `count`: D2RCore's own add (`coreAdd`, which raises the byte), or, when
+// D2RCore's own cap stops it below `limit`, the byte itself, as an empty cell's deposit already writes it. So the limit the
+// fit check (Takes) used is the only one, and a top-up it took never stops short and loses the detached source (#2656).
+template <typename CoreAdd>
+auto AddUnit(uint8_t* count, int32_t limit, CoreAdd coreAdd) noexcept -> bool {
+	if (coreAdd()) {
+		return true;
+	}
+	if (count == nullptr || *count >= (limit > TabMax ? TabMax : limit)) {
+		return false;
+	}
+	++*count;
+	return true;
+}
+
 // The first native add has already succeeded. The caller publishes the last increment when we return success.
 template <typename AddOne, typename Publish, typename KeepSource>
 auto FinishTopUp(int32_t wanted, int32_t planned, AddOne addOne, Publish publish, KeepSource keepSource) noexcept -> bool {

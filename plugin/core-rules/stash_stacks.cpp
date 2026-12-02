@@ -171,15 +171,15 @@ auto Add(void* proxy, uint64_t itemClass, Unit* rbx, uint8_t* rbp) noexcept -> U
 	};
 	int32_t lost = 0;
 	const bool allAdded = FinishTopUp(
-	    wanted, units, [&]() { return g_add(proxy, itemClass) != nullptr; }, publish,
+	    wanted, units, [&]() { return AddUnit(count, g_limit, [&]() { return g_add(proxy, itemClass) != nullptr; }); }, publish,
 	    [&](int32_t left) {
 		    keepSource(left);
 		    lost = left;
 	    });
 	g_deposits.fetch_add(1);
 	if (!allAdded) {
-		// Takes passed, so only an add cap below g_limit gets here; the put-back then drops the detached source (#2616)
-		plog::Warn("stash tabs: a deposit stopped short, %d of %d units lost (set_materials_limit %d disagrees with D2RCore's add)",
+		// Takes passed and AddUnit writes past D2RCore's own cap, so only a missing count byte gets here (#2616, #2656)
+		plog::Warn("stash tabs: a deposit stopped short, %d of %d units lost (limit %d)",
 		           lost, wanted, g_limit);
 	}
 	return allAdded ? slot : nullptr;

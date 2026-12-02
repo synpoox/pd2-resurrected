@@ -113,6 +113,19 @@ int main() {
 	keptBack = -1;
 	check("a full plan keeps nothing back", FinishTopUp(4, 4, [&]() { return true; }, [&]() {}, [&](int32_t left) { keptBack = left; }) &&
 	                                            keptBack == -1);
+	// #2656: D2RCore's add stops at its own cap (5) below the limit the fit check used (10). 6 onto 3 passed Takes, so the
+	// top-up must still land all 6 and keep nothing back on the detached source, which the put-back would lose.
+	uint8_t cell = 3;
+	const auto coreAdd = [&]() { return cell < 5 ? (++cell, true) : false; };
+	keptBack = -1;
+	published = 0;
+	const bool mismatched = Takes(cell, 6, 10) && coreAdd() &&
+	                        FinishTopUp(6, TopUpOf(static_cast<uint8_t>(cell - 1), 6, 10).added, [&]() { return AddUnit(&cell, 10, coreAdd); },
+	                                    [&]() { ++published; }, [&](int32_t left) { keptBack = left; });
+	check("D2RCore's add capped below the limit still tops 3 up to 9 with nothing lost", mismatched && cell == 9 && keptBack == -1 &&
+	                                                                                        published == 5);
+	cell = 10;
+	check("the plugin's own limit still stops the byte", !AddUnit(&cell, 10, [] { return false; }) && cell == 10);
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }
