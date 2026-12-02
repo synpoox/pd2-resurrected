@@ -27,6 +27,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -40,6 +41,7 @@ LOD_DESC = "hd/model_lod_desc.bin"
 # only these, so a row added to any other table (automap, lvlwarp, lvlsub ...) cannot change a map (#2463).
 EXCEL_READ = ("itemtypes.txt", "levels.txt", "lvlmaze.txt", "lvlprest.txt", "lvltypes.txt", "missiles.txt", "monpreset.txt",
               "monstats.txt", "monstats2.txt", "objects.txt", "objpreset.txt", "overlay.txt", "skills.txt", "states.txt")
+REV_FILE = ".rev"   # in pd2_25d_install's renamed MXL copy: the commit it was copied from (#2623)
 LOD_ADD = "lod_add.json"   # OUT/: this map's model_lod_desc.add() arguments (#2463)
 DONOR = "data/hd/env/model/global/prop/objects/wood/wood_burning06"   # MXL walls_sprite.DONOR, 5 LODs
 SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES",
@@ -103,6 +105,12 @@ def check_inputs(a) -> dict:
         roles["dt1:" + rel.lower()] = sha(need(f, f"--dt1 {rel}"))
     for n in range(5):
         roles[f"donor_lod{n}"] = sha(d2r / f"{DONOR}_lod{n}.model")
+    for f in sorted(Path(a.excel).iterdir()):   # the tables build stages for MXL (#2623)
+        if f.name.lower() in EXCEL_READ:
+            roles["excel:" + f.name.lower()] = sha(f)
+    for f in sorted((d2r / "data/global/excel").iterdir()):   # D2R's own, which MXL reads too (objpreset.txt ...)
+        if f.is_file() and f.suffix.lower() == ".txt":
+            roles["d2r_excel:" + f.name.lower()] = sha(f)
     return roles
 
 
@@ -603,7 +611,7 @@ def build(a) -> dict:
     s = stats.get(name, next(v for k, v in stats.items() if k != "_all"))
     manifest = {
         "schema": "pd2r.25d-stage/1", "name": name, "act": a.act, "biome": a.biome, "hidden_cells_not_drawn": hidden, **({"flat_pieces_stacked": stacked} if stacked else {}), "dt1_order": rels, "inputs": roles,
-        "tools": {"mxl": _rev(a.mxl)},
+        "tools": {"mxl": mxl_rev(a.mxl)},
         "scene": {k: s.get(k) for k in ("wall_pieces", "distinct_tiles", "floor_cells", "floor_chunks", "entities",
                                          "capped", "base", "biome", "cells_without_floor", "scene_bytes")},
         "audit": {k: v for k, v in check.items() if k != "problems"},
@@ -613,9 +621,28 @@ def build(a) -> dict:
     return manifest
 
 
-def _rev(repo) -> str:
-    r = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True)
-    return r.stdout.strip() or "unknown"
+def mxl_rev(repo) -> str:
+    """The MXL2012-D2R commit REPO holds (#2623): the REV_FILE pd2_25d_install writes into its renamed copy (which has
+    no .git), else REPO's own git HEAD (never that of a repository it sits in), else the commit of the codeload zip
+    pd2_25d_install unpacked it from, else unknown."""
+    repo = Path(repo)
+    try:
+        return (repo / REV_FILE).read_text("utf-8").strip()
+    except OSError:
+        pass
+    r = subprocess.run(["git", "-C", str(repo), "rev-parse", "--show-toplevel", "HEAD"], capture_output=True, text=True)
+    top, head = (r.stdout.splitlines() + ["", ""])[:2]
+    try:
+        if not r.returncode and Path(top).samefile(repo):
+            return head.strip()
+    except OSError:
+        pass
+    try:
+        url = (repo / ".done").read_text("utf-8").strip()
+    except OSError:
+        url = ""
+    m = re.fullmatch(r"https://codeload\.github\.com/Nugwa628/mxl2012-d2r/zip/([0-9a-f]{40})", url)
+    return m.group(1) if m else "unknown"
 
 
 def filelist(a) -> int:

@@ -187,18 +187,33 @@ RENAMES = (("hd/env/model/mxl/", "hd/env/model/pd2r25d/"), ("hd/env/texture/mxl/
            ("mxl2012_classic_", "pd2r25d_"))
 
 
+def renamed(data: bytes) -> bytes:
+    for a, b in RENAMES:
+        data = data.replace(a.encode(), b.encode())
+    return data
+
+
 def pd2r_names(mxl: Path, dest: Path) -> Path:
-    """A copy of the MXL checkout at DEST (made once) whose tools write our output names. -> DEST."""
+    """A copy of the MXL checkout at DEST (made once) whose tools write our output names. -> DEST. The copy has no .git,
+    so DEST/S.REV_FILE records MXL's commit for the stage manifests (#2623); a copy made before it gets one once its
+    tools are MXL's, renamed."""
+    rev = S.mxl_rev(mxl)
     if (dest / ".done").exists():
+        if rev != "unknown" and not (dest / S.REV_FILE).exists() and all(
+                (dest / f.relative_to(mxl)).is_file() and (dest / f.relative_to(mxl)).read_bytes() == renamed(f.read_bytes())
+                for f in (mxl / "tools").rglob("*.py")):
+            tmp = dest / f"{S.REV_FILE}.{os.getpid()}.tmp"
+            tmp.write_text(rev, encoding="utf-8")
+            os.replace(tmp, dest / S.REV_FILE)
         return dest
     shutil.rmtree(dest, ignore_errors=True)
     shutil.copytree(mxl, dest, ignore=shutil.ignore_patterns(".git", "docs", "work", "downloader-repo", "__pycache__"))
     for f in (dest / "tools").rglob("*.py"):
-        data = old = f.read_bytes()
-        for a, b in RENAMES:
-            data = data.replace(a.encode(), b.encode())
-        if data != old:
-            f.write_bytes(data)
+        data = f.read_bytes()
+        if renamed(data) != data:
+            f.write_bytes(renamed(data))
+    if rev != "unknown":
+        (dest / S.REV_FILE).write_text(rev, encoding="utf-8")
     (dest / ".done").write_text("renamed", encoding="utf-8")
     return dest
 

@@ -122,6 +122,15 @@ class InputTests(unittest.TestCase):
             self.assertIn("dt1:act4/fort/plaza.dt1", roles)
             self.assertEqual(roles["ds1"], S.sha(root / "m.ds1"))
 
+    def test_each_staged_table_is_hashed(self):
+        for rel in ("excel/MonPreset.txt", "d2r/data/global/excel/objpreset.txt"):   # the mod's and D2R's preset tables
+            with self.subTest(rel), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self.layout(root)
+                before = S.check_inputs(self.args(root))
+                (root / rel).write_bytes(b"changed")
+                self.assertNotEqual(S.check_inputs(self.args(root)), before)
+
     def test_each_missing_input_is_named(self):
         cases = [("d2r/filelist.txt", "filelist.txt"), (f"d2r/{S.DONOR}_lod3.model", "_lod3"), ("p.dt1", "--dt1"),
                  ("lod.bin", "--lod-base"), ("excel/LvlPrest.txt", "lvlprest.txt"), ("mxl/tools/sprite_scene.py", "--mxl")]
@@ -146,6 +155,32 @@ class InputTests(unittest.TestCase):
                 S.check_inputs(self.args(root))
             with self.assertRaisesRegex(SystemExit, "REL=FILE"):
                 S.check_inputs(self.args(root, name="other.ds1", dt1=["nofile"]))
+
+
+class RevisionTests(unittest.TestCase):
+    """#2623: the manifest's MXL commit is MXL's, never that of a repository its copy sits in."""
+
+    def git(self, repo, *args):
+        import subprocess
+        return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def test_a_copy_inside_another_repository_names_its_own_commit_or_none(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            outer = Path(tmp) / "outer"
+            (outer / "copy/tools").mkdir(parents=True)
+            self.git(outer, "init", "-q")
+            self.git(outer, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x")
+            copy = outer / "copy"
+            self.assertEqual(S.mxl_rev(copy), "unknown")   # the enclosing repository's HEAD is not MXL's
+            (copy / S.REV_FILE).write_text("a" * 40)
+            self.assertEqual(S.mxl_rev(copy), "a" * 40)
+            self.assertEqual(S.mxl_rev(outer), self.git(outer, "rev-parse", "HEAD"))   # a checkout of its own
+
+    def test_the_downloaded_zip_names_its_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rev = "71a840313da4530f2bc4bf92b6513706fcf2364d"
+            (Path(tmp) / ".done").write_text(f"https://codeload.github.com/Nugwa628/mxl2012-d2r/zip/{rev}")
+            self.assertEqual(S.mxl_rev(tmp), rev)
 
 
 class HiddenTileTests(unittest.TestCase):

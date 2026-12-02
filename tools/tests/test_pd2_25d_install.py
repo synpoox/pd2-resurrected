@@ -57,6 +57,18 @@ class NamesTests(unittest.TestCase):
             self.assertEqual((got / "tools/a.py").read_bytes(),
                              b'M = "data/hd/env/model/pd2r25d/wallsprite/%s"; P = "pd2r25d_"; X = "mxl2012-art"')
             self.assertEqual((got / "tools/maps_upscale.py").read_bytes(), b"keep")
+            self.assertFalse((got / I.S.REV_FILE).exists())   # no commit known: none recorded
+            rev = "71a840313da4530f2bc4bf92b6513706fcf2364d"
+            (mxl / ".done").write_text(I.MXL_ZIP)
+            self.assertEqual(I.pd2r_names(mxl, view), view)   # an older copy of the same tools gets its commit
+            self.assertEqual(I.S.mxl_rev(view), rev)
+            other = Path(tmp) / "other"
+            I.pd2r_names(mxl, other)
+            self.assertEqual(I.S.mxl_rev(other), rev)
+            (mxl / "tools/a.py").write_bytes(b"changed")
+            (other / I.S.REV_FILE).unlink()
+            I.pd2r_names(mxl, other)   # its tools are not these: no commit recorded
+            self.assertEqual(I.S.mxl_rev(other), "unknown")
         found = I.maps(I.ROOT / "files" / "data")
         self.assertTrue(found and all(m["biome"] and m["stock_level"] for m in found))
         self.assertTrue(all((I.ROOT / "files/data/global/tiles" / m["name"]).is_file() for m in found))
