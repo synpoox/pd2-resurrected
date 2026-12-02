@@ -150,29 +150,33 @@ if ($Data) {
                     $companionsInstalled = $true
                 } finally { Pop-Location }
             }
+        } elseif ($companions) {
+            # The companion plugins are mandatory to play (#1188). companions.py install runs modkit install itself,
+            # so it is the one base install (#2617).
+            Push-Location $Data
+            try {
+                py -3 (Join-Path $Toolkit "release\companions.py") install --game $Game
+                if ($LASTEXITCODE -ne 0) { throw "companions install failed ($LASTEXITCODE)" }
+                $companionsInstalled = $true
+            } finally { Pop-Location }
         } else {
             py -3 -m modkit --game $Game install $Data
             if ($LASTEXITCODE -ne 0) { throw "modkit install failed ($LASTEXITCODE)" }
-            # The companion plugins are mandatory to play (#1188).
-            if ($companions) {
-                Push-Location $Data
-                try {
-                    py -3 (Join-Path $Toolkit "release\companions.py") install --game $Game
-                    if ($LASTEXITCODE -ne 0) { throw "companions install failed ($LASTEXITCODE)" }
-                    $companionsInstalled = $true
-                } finally { Pop-Location }
-            }
         }
         if (Test-Path $maps25d) {
             py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit --link $modData
             if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install failed ($LASTEXITCODE)" }
         }
-    } finally { Pop-Location }
-    foreach ($f in $saved.Keys) {
-        $info = Get-Content $f -Raw | ConvertFrom-Json
-        $info.savepath = $saved[$f]
-        [IO.File]::WriteAllText($f, ($info | ConvertTo-Json))  # UTF-8 without a BOM, as modkit writes it
-        Write-Output "savepath kept: $($saved[$f]) in $f"
+    } finally {
+        Pop-Location
+        # Put the savepaths back even when a later step failed: modkit install already reset them (#2617)
+        foreach ($f in $saved.Keys) {
+            if (-not (Test-Path $f)) { continue }
+            $info = Get-Content $f -Raw | ConvertFrom-Json
+            $info.savepath = $saved[$f]
+            [IO.File]::WriteAllText($f, ($info | ConvertTo-Json))  # UTF-8 without a BOM, as modkit writes it
+            Write-Output "savepath kept: $($saved[$f]) in $f"
+        }
     }
 }
 

@@ -1,0 +1,1 @@
+- A manual install keeps both custom save folders even when the companion or map step fails (#2617).
