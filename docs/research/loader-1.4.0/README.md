@@ -20,7 +20,7 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 
 | Lane | Scope | Evidence file | Status |
 |---|---|---|---|
-| A1 | Upstream SDK diff, ABI 5, changelog | [change-index.md](change-index.md) (SDK part) | running |
+| A1 | Upstream SDK diff, ABI 5, changelog | [change-index.md](change-index.md) (SDK part) | done (static: ABI 4 plugins are layout-compatible with 1.4.0; open questions Q1-Q11 in the file) |
 | A2 | Loader binary diff (D2RCore, D2RLoader, loader folder) | [lanes/a2-binary.md](lanes/a2-binary.md) | running |
 | B1 | PD2R plugins: core-events, core-ui, settings-host, placements, common, companions manifest | [lanes/b1-plugins.md](lanes/b1-plugins.md) | running |
 | B2 | PD2R core-rules (all rules, hooks, patches) | [lanes/b2-core-rules.md](lanes/b2-core-rules.md) | running |
@@ -41,3 +41,7 @@ Revisions audited: pd2-resurrected `next` 562385d9 (toolkit pin 1c5ae85), d2r-to
 ## Checkpoints
 
 - 2026-12-02: fingerprint done, worktrees made, lanes started.
+- 2026-12-02 lane R: Slot4 (control, loader 1.3.1) and Slot5 (target, to be swapped to 1.4.0) locked by `loader140-R`. Backups
+  `C:\D2RTestSlots\backups\loader140-Slot5-1.3.1` (loader files, config, data, saves, plugins) and `loader140-Slot4-1.3.1` (saves,
+  plugins). Put Slot5 back on 1.3.1: `powershell -ExecutionPolicy Bypass -File C:\D2RTestSlots\backups\loader140-Slot5-1.3.1\restore_slot.ps1 -Slot 5`
+  (game closed, lock held). Details and current state: [lanes/r-runtime.md](lanes/r-runtime.md).
