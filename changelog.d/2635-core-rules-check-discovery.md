@@ -1,1 +1,0 @@
-- Fixed the Core Rules game checks so they load and check the skill install summary again (#2635).

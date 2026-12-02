@@ -1,1 +1,0 @@
-- Require CI to run every native plugin check. (#2627)

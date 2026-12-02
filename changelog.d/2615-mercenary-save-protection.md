@@ -1,1 +1,0 @@
-- Verify mercenary gear protection before loading characters (#2615).

@@ -1,1 +1,0 @@
-- Fixed Amazons freezing after a dodge or avoid (#2581).

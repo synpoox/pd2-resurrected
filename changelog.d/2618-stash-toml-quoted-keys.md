@@ -1,1 +1,0 @@
-- Stash settings repair keeps a quoted add_shared_tabs or set_materials_limit key valid (#2618).

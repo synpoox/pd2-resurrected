@@ -1,1 +1,0 @@
-- In a hosted game, a joined player's cube recipe on a stack keeps the unused units (#2129).
