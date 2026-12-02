@@ -67,20 +67,18 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item) noexcept -> bool {
 	                                   .placement = items::Placement::Automatic};
 	const items::Result returned = Move(player, item.handle, back);
 	(returned == items::Result::Success ? g_returned : g_failed)++;
+	// at most 64 lines a game; the last says the rest are quiet (#2631)
 	using Say = pd2::LogCapped::Say;
-	const auto quiet = [](Say say) noexcept {
-		if (say == Say::Summary) {
-			plog::Info("affinity: more items could not go home; no more lines for them this game (counters: core-ui)");
+	constexpr const char* More = "; no more such lines this game (counters: core-ui)";
+	if (full && returned == items::Result::Success) {  // once per item
+		if (const Say say = g_failLogged.First(pd2::Key(item.runtimeId, 0xFFFFu)); say != Say::Quiet) {
+			plog::Info("affinity: the Maps tab is full: %08x stays in the inventory%s", item.code, say == Say::Summary ? More : "");
 		}
-		return say != Say::Line;
-	};
-	if (full && returned == items::Result::Success && !quiet(g_failLogged.First(pd2::Key(item.runtimeId, 0xFFFFu)))) {  // once per item
-		plog::Info("affinity: the Maps tab is full: %08x stays in the inventory", item.code);
 	}
 	// a stuck item retries about once a second: one line per item and page (#1705, #2094)
-	if (!quiet(g_failLogged.First(pd2::Key(item.runtimeId, home.page)))) {
-		plog::Info("affinity: %08x could not go to page %u (result %u); back to the inventory: result %u", item.code, home.page,
-		           static_cast<uint32_t>(moved), static_cast<uint32_t>(returned));
+	if (const Say say = g_failLogged.First(pd2::Key(item.runtimeId, home.page)); say != Say::Quiet) {
+		plog::Info("affinity: %08x could not go to page %u (result %u); back to the inventory: result %u%s", item.code, home.page,
+		           static_cast<uint32_t>(moved), static_cast<uint32_t>(returned), say == Say::Summary ? More : "");
 	}
 	// Unsupported: a stack count that could not be read; a page the stash has is full or its cell taken, not missing (#1705)
 	if (moved != items::Result::Unsupported && !stash_tabs::HasPage(home.page) && !g_hinted.exchange(true)) {

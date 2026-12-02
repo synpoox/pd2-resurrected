@@ -11,7 +11,7 @@ int g_lines = 0, g_summaries = 0;
 
 void LogInfo(const D2RL::PluginContext*, const char* line) noexcept {
 	g_lines += std::strstr(line, "could not go to page") != nullptr ? 1 : 0;
-	g_summaries += std::strstr(line, "no more lines") != nullptr ? 1 : 0;
+	g_summaries += std::strstr(line, "no more such lines") != nullptr ? 1 : 0;
 }
 
 // One retry pass over `items` stuck map materials
@@ -60,8 +60,8 @@ int main() {
 	for (int i = 0; i < 20; ++i) {
 		Pass(65);  // one more than the cache keeps
 	}
-	check("65 stuck items over 20 passes log 64 lines", g_lines == 64);
-	check("and one line for the rest", g_summaries == 1);
+	check("65 stuck items over 20 passes log 65 lines", g_lines == 65);
+	check("the last of them says the rest are quiet", g_summaries == 1);
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }
