@@ -3,6 +3,7 @@
 #include "cube_leftover.h"
 
 #include <cstdint>
+#include <initializer_list>
 #include <cstdio>
 
 namespace {
