@@ -11,8 +11,14 @@ It does **not** cover, and grants no rights to:
 
 - **Diablo II and Diablo II: Resurrected** game assets and data (Blizzard Entertainment). `files/data/` holds data derived
   from the game, modified for this mod; it remains Blizzard's and, where recreated from Project Diablo 2, the PD2 team's.
-- **Project Diablo 2**: its content, design and data, which this project recreates or builds on. This includes the upscaled PD2 item pictures in `merge/art/`. All credit for them goes to
-  the Project Diablo 2 team and its contributors.
+- **Project Diablo 2**: its content, design and data, which this project recreates or builds on. All credit for them goes
+  to the Project Diablo 2 team and its contributors.
+- **The classic pictures taken from PD2's game files** and their 4x upscales tracked in `merge/art/` (119 PNGs: 63 item
+  pictures in `merge/art/items/`, 52 skill icons in `merge/art/spells/`, the 4 inventory padlock frames in
+  `merge/art/ui/`). A picture shipped by PD2 is not always drawn by PD2: some are Blizzard's art or recolours of it (for
+  example the invader ears, [#1585](https://github.com/synpoox/pd2-resurrected/issues/1585)), and the original author of
+  the rest is still being checked ([#1545](https://github.com/synpoox/pd2-resurrected/issues/1545)). Credit goes to their
+  original creators: Blizzard Entertainment, and the Project Diablo 2 team and its contributors.
 - **The bundled companion plugins** below. Each belongs to its author and is under its own license (the four Pyre-Flies/D2R-Mods plugins remain under PyreFly's proprietary license; all rights stay with PyreFly); the release package
   only redistributes the builds pinned in [`companions/manifest.json`](companions/manifest.json).
 - **D2RLoader** and its PluginSDK (MIT, D2RLoader contributors), which plugins here are built with.
@@ -20,7 +26,8 @@ It does **not** cover, and grants no rights to:
   mxl2012-d2r contributors): `tools/pd2_25d_stage.py` runs them and reads `model_lod_desc.bin` by the layout of their
   `tools/model_lod_desc.py`. No Median XL content is used. `tools/pd2_25d_upscale.py` runs their `maps_upscale.py`.
 - **Real-ESRGAN** ncnn-vulkan v0.2.5.0 (MIT, Xintao Wang; models BSD-3-Clause; ncnn BSD-3-Clause, Tencent): run
-  locally by `tools/pd2_25d_upscale.py`. Neither the tool nor its output is in this repository.
+  locally by `tools/pd2_art.py` (the `merge/art/` upscales above) and `tools/pd2_25d_upscale.py`. The tool and its models
+  are not in this repository. Of its output, only the `merge/art/` PNGs are: the 2.5D map textures are built locally.
 
 | Companion | Source | Author | License |
 |---|---|---|---|
