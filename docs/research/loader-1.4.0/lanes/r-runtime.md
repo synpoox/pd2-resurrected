@@ -314,7 +314,7 @@ session had written are kept in scratch `R\saves-140-noplug\`.
   only the base is missing, as B1-01 says.
 - **R2-EXIT-1 (new):** closing the 1.4.0 game with the plugins loaded ends with exit code `0xC0000409` two seconds after "D2R main
   loop ended." and leaves a monitor report "unexpected process exit ... exited without a matching completed shutdown marker". The
-  no-plugin 1.4.0 session closed cleanly, and 1.3.1 closes cleanly with the plugins. Not bisected to a plugin. Saves were complete
+  no-plugin 1.4.0 session closed cleanly, and 1.3.1 closes cleanly with the plugins (corrected by #2669: not with Bind And Summon). Not bisected to a plugin. Saves were complete
   (written before the close).
 - A monitor session file (about 600 bytes) is present in `d2rloader\crashes` while a 1.4.0 game runs (lane E request 3).
 - Evidence: scratch `R\runs\target-4-plugins\crashes\`, `R\runs\target-5-offlist\`. The dump stays in Slot5's `d2rloader\crashes`.

@@ -25,11 +25,11 @@ Pre-gate parent [#2666](https://github.com/synpoox/pd2-resurrected/issues/2666):
 | M-TK-01 toolkit #381 | `start`, `stop` and exit codes work on 1.4.0 and 1.3.1 |
 | M-TK-02 toolkit #382 | slot setup refuses a loader change without `--allow-loader-change`; save tools refuse unknown version words. They refuse version 6 (`0x44520006`, written by 1.4.0) |
 | M-TK-03 toolkit #383 | `d2r::Engine` returns nullptr on an unknown image or an unresolved entry |
-| M-TH-01 harness #9 | on loader 1.4 or later the harness swaps only the import tables of the game image and the plugins, never D2RCore; clicks reach menu buttons on both loaders. Toolkit #387 copies it into 1.4.x slots again |
+| M-TH-01 harness #9 | on loader 1.4 or later the harness swaps only the import tables of the game image and the plugins, never D2RCore; clicks reach menu buttons on both loaders. Toolkit #387 (PR #388) copies it into 1.4.x slots again |
 | M-PD-02 #2667 | the altar page is registered whenever core-events loads |
 | M-PD-04 #2668 | toolkit pin at `069bf25a8fcb` |
 | M-PD-05 #2614 | on an unknown image every native part stays off with its reason; the merc gear stop stays (data-loss guard). Test-only off-list word `image` refuses a known image, for control runs |
-| M-PD-21 #2669 | the exit code `0xC0000409` at close is Bind And Summon, on 1.4.0 and 1.3.1 alike; saves complete, no dialog |
+| M-PD-21 #2669 | the exit code `0xC0000409` at close is Bind And Summon, on 1.4.0 and 1.3.1 alike, no dialog; saves complete with the parts off (#2672 check A); G-4 and G-8 re-check them with the parts on |
 
 Phase 0 acceptance (epic section 4): all recorded in the PRs above. One deviation: the control smoke does not exit cleanly, because
 of Bind And Summon (#2669), on 1.3.1 as before. No PD2R release was made for phase 0 (the owner releases).
@@ -66,13 +66,13 @@ Then write the gate report, name the result row of the 6.3 result table, and pos
 
 - Each repository's `AGENTS.md` and the toolkit skills `d2r-orchestrator`, `d2r-project-conventions` and `d2r-in-game-testing`.
   One worktree per branch under `repos\lanes`. Implementers on Sonnet; research, gate runs and reviews on Opus.
-- Nothing from the gate merges into `next`. Toolkit and harness PRs that the gate needs (tooling only) follow their gate:
+- Nothing from the gate merges into `next`. Toolkit and harness PRs that the gate needs (tooling only, not M-TK-04 or M-TK-05) follow their gate:
   Opus review, green CI, squash into their `main`. Never merge into pd2-resurrected `main`, never set `owner-approved`, publish no
   release, post nothing upstream.
 - Do not weaken or bypass the loader's integrity checks. A fault or integrity stop on a PD2R write gets one day to be isolated
   to a part (6.3).
-- Game checks: slots only, never the owner's installs or saves; work on save copies. PD2R slots may leave town for G-3's one
-  run outside town; after two or three failed tries out of town, ask the owner in one line. Tooltips and monster name plates are
+- Game checks: slots only, never the owner's installs or saves; work on save copies. PD2R slots may leave town for the gate's
+  checks (G-3 run, G-4 and G-6 maps, G-5 combat); after two or three failed tries out of town, ask the owner in one line. Tooltips and monster name plates are
   the owner's to judge.
 - Message the owner only on a blocker, in one line.
 
@@ -96,6 +96,7 @@ Read first, in this order:
 Then:
 - Build the diagnostic build and the ABI 5 probe on throwaway branches; run G-1 to G-3, then G-7, then G-4 to G-6 and G-8 on
   Slot5 (1.4.0) against Slot4 (1.3.1 control). Slot3 is a second 1.4.0 slot. One game lane per slot at a time.
+  PD2R slots may leave town for the gate's checks; after two or three failed tries out of town, ask the owner in one line.
 - Beside it, write the code of M-TK-04 and M-TK-05 on branches that do not merge.
 - Research, gate runs and reviews on Opus; implementers on Sonnet.
 - Nothing from the gate merges into next. Never merge into pd2-resurrected main, never publish a release, never post upstream.

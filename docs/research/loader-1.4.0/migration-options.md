@@ -332,7 +332,7 @@ owner at the controls with the same checklist.
 | G-8 | Companions kept for the release | each loads without a refusal or failed-patch line and is used once in play; the exit fault is isolated to a named companion |
 
 How G-4 is compared: with the save tools if they can read version 6 files, else by inspection in game. Whether the tools can read
-version 6 was not checked.
+version 6: they cannot; toolkit #386 refuses version 6 files.
 
 | Gate result | Then |
 |---|---|
@@ -386,7 +386,7 @@ log names its file `core-events-off.txt` while the file read is `core-maps-off.t
 
 Numbering is stable. "Settled" means the owner's policy decides it.
 
-**2026-12-02: the owner approved the default of every decision still marked Open below (5, 10, 11, 14, 18, 21, 23, and the
+**2026-12-02: the owner approved the default of every decision that was still open below (5, 10, 11, 14, 18, 21, 23, and the
 second slot of 13).**
 
 1. **Hold the released line on loader 1.3.1.** Settled: the current line stays on 1.3.1 and is its last. Timing is decision 21.
@@ -427,7 +427,7 @@ second slot of 13).**
     `0x69a774a9`? Default: yes. (b) Add the D2RCore identity check before the release, knowing that every loader update then
     turns the parts off until PD2R lists it? Default: yes; the alternative is a logged warning only. (c) Make the stamp a value
     each toolkit consumer sets, default unchanged, so no other consumer is moved? Default: yes.
-23. **New. d2r-tools loader policy:** (default approved 2026-12-02) does the suite follow the same single-loader cutover at its next release, or keep ABI 4
+23. **New. d2r-tools loader policy:** Settled 2026-12-02: default approved. Does the suite follow the same single-loader cutover at its next release, or keep ABI 4
     builds that load on both loaders? Default: keep ABI 4 there until a plugin needs a 1.4.0 service; the two plugins PD2R
     bundles already run on 1.4.0 (runtime R2-1).
 24. **New. Interim notice:** Settled 2026-12-02: not needed. The patch in progress puts a note in the launcher and the owner
