@@ -29,8 +29,21 @@ int main() {
 	// Match the native caller: after detaching the source, an add returning null puts it back.
 	// The placement does not depend on deferred SDK work.
 	const auto deposit = [](int32_t slot, int32_t source, int32_t limit, bool local, int32_t failAt) {
-		struct Result { int32_t slot, source, updates; bool putBack; };
-		Result result {slot, source, 0, false};
+		// slot 0 is an empty cell, which skips the count check and adopts the source item itself
+		struct Result { int32_t slot, source, updates; bool putBack, adopted; };
+		Result result {slot, source, 0, false, false};
+		if (slot == 0) {
+			if (!EmptyCellTakes(false, source, limit)) {
+				result.putBack = true;
+				return result;
+			}
+			if (failAt == 1) {
+				result.putBack = true;
+				return result;
+			}
+			result = {source, 0, 1, false, true};  // the first update carries the whole count
+			return result;
+		}
 		if (!Takes(static_cast<uint8_t>(slot), source, limit, local)) {
 			return result;
 		}
@@ -73,6 +86,34 @@ int main() {
 	const auto remotePartial = deposit(250, 50, 255, false, 0);
 	check("joined player's planned partial deposit is refused before the source moves",
 	      remotePartial.slot == 250 && remotePartial.source == 50 && remotePartial.updates == 0 && !remotePartial.putBack);
+	const auto emptyCell = deposit(0, 12, 99, true, 0);
+	check("an empty cell adopts the source item with its count and one update",
+	      emptyCell.adopted && emptyCell.slot == 12 && emptyCell.source == 0 && emptyCell.updates == 1);
+	const auto emptyFails = deposit(0, 12, 99, true, 1);
+	check("an empty cell whose add fails leaves the source whole",
+	      !emptyFails.adopted && emptyFails.slot == 0 && emptyFails.source == 12 && emptyFails.putBack);
+	const auto emptyOversized = deposit(0, 120, 99, true, 0);
+	check("an empty cell refuses a stack past the limit before anything moves",
+	      !emptyOversized.adopted && emptyOversized.slot == 0 && emptyOversized.source == 120 && emptyOversized.updates == 0);
+	const auto occupiedOversized = deposit(4, 120, 99, true, 0);
+	check("an occupied slot tops up a stack past the limit and puts the rest back on the source",
+	      occupiedOversized.slot == 99 && occupiedOversized.source == 25 && occupiedOversized.updates == 95 && occupiedOversized.putBack);
+	// the review's fixture: limit 5, four El in Runes, three on the source
+	const auto reviewFixture = deposit(4, 3, 5, true, 0);
+	check("limit 5: four in the tab plus three gives five and two back on the source",
+	      reviewFixture.slot == 5 && reviewFixture.source == 2 && reviewFixture.putBack);
+	const auto joinedRefused = deposit(4, 3, 5, false, 0);
+	check("limit 5: a joined player's three onto four is refused whole",
+	      joinedRefused.slot == 4 && joinedRefused.source == 3 && joinedRefused.updates == 0 && !joinedRefused.putBack);
+	const auto joinedFits = deposit(4, 1, 5, false, 0);
+	check("limit 5: a joined player's single that fits is taken", joinedFits.slot == 5 && joinedFits.source == 0);
+	// conservation: what the tab gained plus what stayed on the source is the whole source
+	const auto kept = [](const auto& r, int32_t slot, int32_t source) { return r.slot - slot + r.source == source; };
+	check("every unit is in the tab or on the source",
+	      kept(firstAddFails, 250, 5) && kept(shortAdd, 250, 50) && kept(remoteShortAdd, 250, 5) && kept(capped, 250, 50) &&
+	          kept(whole, 250, 5) && kept(remotePartial, 250, 50) && kept(emptyCell, 0, 12) && kept(emptyFails, 0, 12) &&
+	          kept(emptyOversized, 0, 120) && kept(occupiedOversized, 4, 120) && kept(reviewFixture, 4, 3) &&
+	          kept(joinedRefused, 4, 3) && kept(joinedFits, 4, 1));
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

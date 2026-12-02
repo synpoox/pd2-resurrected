@@ -260,6 +260,11 @@ target_include_directories(stash_stack_check PRIVATE common)
 target_compile_features(stash_stack_check PRIVATE cxx_std_20)
 core_options(stash_stack_check)
 
+add_executable(socket_stack_check EXCLUDE_FROM_ALL tests/socket_stack_check.cpp)
+target_include_directories(socket_stack_check PRIVATE common)
+target_compile_features(socket_stack_check PRIVATE cxx_std_20)
+core_options(socket_stack_check)
+
 # Log-once guard (#2094): plugin/common/log_once.h has no engine types.
 add_executable(log_once_check EXCLUDE_FROM_ALL tests/log_once_check.cpp)
 target_include_directories(log_once_check PRIVATE common)

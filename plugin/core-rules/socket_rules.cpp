@@ -14,14 +14,15 @@
 //
 // A stacked gem or rune goes into a socket one at a time (#2119). D2R's insert (93847: 0x46eb00, ItemMode.cpp; (game,
 // player, filler id, parent id, flag)) puts the whole filler unit in the socket: D2R's gems and runes never stack, PD2's
-// do. The hook sets the filler's quantity (stat 70) to 1 before the insert and, when it went in, makes the rest again on
-// the cursor through the SDK (createItem; the inventory, then the ground, when that fails). No SDK service sees socketing.
+// do. The hook refuses a stack (D2R's put-back stores it again), and the next game update splits one off onto the cursor
+// for the player's next click (#2616: socket_stack.h). No SDK service sees socketing.
 #include "socket_rules.h"
 
 #include "item_rules.h"
 #include "pd2_engine.h"
 #include "log.h"
 #include "sig_hook.h"
+#include "socket_stack.h"
 
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/inventory.h>
@@ -135,28 +136,31 @@ constexpr uint8_t InsertEntry[] = {0x40, 0x53, 0x55, 0x56, 0x57, 0x41, 0x56};
 // returns 1 when placed, 0 when refused: the packet handler (0x4fa29c) tests it and runs its put-back path on 0
 using InsertFn = int32_t (*)(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint8_t flag) noexcept;
 InsertFn g_insert = nullptr;
-constexpr int32_t ItemModeCursor = 4, ItemModeSocketed = 6;
-std::atomic<uint32_t> g_split {0}, g_refusedRemote {0};
+constexpr int32_t ItemModeCursor = 4;
+std::atomic<uint32_t> g_split {0}, g_deferred {0}, g_refused {0};
 
-// The rest of a socketed stack, made again on the game thread through the SDK. The local player's handle comes from the UI
-// thread (as stash_stacks.cpp); a remote player's from its peer (getPeerPlayer): each client's core-rules tells the host its
-// player unit id over a private channel once its player is ready. A remote stacked insert with no known peer is refused, so
-// nothing is lost. Leaving the game before the queued job runs (one update) loses the rest.
-struct Rest {
-	uint32_t code, quantity, itemLevel;
+// The hook refuses a stack and queues its split (socket_stack.h). The local player's handle comes from LocalPlayerReady; a
+// remote player's from its peer (getPeerPlayer): each client's core-rules tells the host its player unit id over a private
+// channel once its player is ready. Nothing is consumed before the split, so discarded work leaves the stack whole.
+struct Pending {
+	uint32_t owner, filler;
+	bool local;
 };
-constexpr int MaxRests = 16;
-Rest g_rests[MaxRests];
-int g_restCount = 0;
-std::mutex g_restLock;
+constexpr int MaxPending = 16;
+Pending g_pending[MaxPending];
+int g_pendingCount = 0;
+std::mutex g_pendingLock;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 void Reconnect(const D2RL::PluginContext* context) noexcept;
-// kept from LocalPlayerReady, so the rest is made on the next game update with no UI-thread hop first
 std::atomic<D2RL::PlayerHandle> g_localPlayer {D2RL::InvalidPlayerHandle};
 
 void KeepLocalPlayer(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent*, void*) noexcept {
+	{
+		std::lock_guard<std::mutex> lock(g_pendingLock);
+		g_pendingCount = 0;  // a new game: work queued in the old one was discarded
+	}
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	g_localPlayer = g_inventory->getLocalPlayer(context, &player) == D2RL::Inventory::Result::Success ? player
 	                                                                                                   : D2RL::InvalidPlayerHandle;
@@ -168,35 +172,6 @@ auto LocalPlayerId() noexcept -> uint32_t {
 	using namespace d2r::rva;
 	Unit* local = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
 	return local != nullptr ? At<uint32_t>(local, UnitIdField) : 0xffffffffu;
-}
-
-void PickPlayer(const D2RL::PluginContext*, void*) noexcept;
-
-// Game thread: one rest to the player's cursor, else the inventory, else the ground
-auto CreateRest(D2RL::PlayerHandle player, const Rest& rest) noexcept -> D2RL::Items::Result {
-	namespace items = D2RL::Items;
-	items::Result made = items::Result::Success;
-	for (const auto container : {items::ItemContainer::Cursor, items::ItemContainer::Inventory, items::ItemContainer::Ground}) {
-		const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
-		                                  .code = rest.code,
-		                                  .quality = items::Quality::Normal,
-		                                  .qualityRecordId = items::RandomQualityRecord,  // 0 is refused (InvalidArgument)
-		                                  .itemLevel = rest.itemLevel > 0 ? rest.itemLevel : 1,
-		                                  .seedMode = items::SeedMode::Random,
-		                                  // a single keeps the native default (the stat may be absent on one)
-		                                  .quantity = rest.quantity > 1 ? rest.quantity : items::DefaultValue,
-		                                  .durability = items::DefaultValue,
-		                                  .stateFlags = items::ItemStateIdentified,
-		                                  .destination = {.structSize = items::ItemDestinationSize,
-		                                                  .container = container,
-		                                                  .placement = items::Placement::Automatic}};
-		D2RL::ItemHandle item = D2RL::InvalidItemHandle;
-		made = g_items->createItem(g_context, player, &spec, &item);
-		if (made == items::Result::Success || made == items::Result::StaleHandle) {
-			break;
-		}
-	}
-	return made;
 }
 
 // Remote players (hosted TCP/IP game): unit id -> the peer that named it
@@ -213,12 +188,6 @@ struct PeerEntry {
 constexpr int MaxPeers = 16;
 PeerEntry g_peers[MaxPeers] {};
 std::mutex g_peerLock;
-struct RemoteRest {
-	Rest rest;
-	uint32_t owner;
-};
-RemoteRest g_remote[MaxRests];
-int g_remoteCount = 0;
 std::atomic<int> g_connectTries {0};
 
 auto PeerOf(uint32_t unitId) noexcept -> net::PeerHandle {
@@ -322,172 +291,104 @@ void Reconnect(const D2RL::PluginContext* context) noexcept {
 	Connect(context, nullptr);
 }
 
-// Game thread: each remote rest for its player's handle, named by the peer
-void MakeRemoteRests(const D2RL::PluginContext* context, void*) noexcept {
-	RemoteRest rests[MaxRests];
-	int count = 0;
-	{
-		std::lock_guard<std::mutex> lock(g_restLock);
-		std::memcpy(rests, g_remote, sizeof(RemoteRest) * g_remoteCount);
-		count = g_remoteCount;
-		g_remoteCount = 0;
-	}
-	for (int i = 0; i < count; ++i) {
-		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-		const net::PeerHandle peer = PeerOf(rests[i].owner);
-		const bool named = peer != net::InvalidPeerHandle &&
-		                   g_network->getPeerPlayer(context, g_channel, peer, &player) == net::Result::Success;
-		const D2RL::Items::Result made = named ? CreateRest(player, rests[i].rest) : D2RL::Items::Result::NotFound;
-		if (made != D2RL::Items::Result::Success) {
-			plog::Warn("sockets: the rest of player %u's stack, %.4s x%u, not made again: result %u", rests[i].owner,
-			           reinterpret_cast<const char*>(&rests[i].rest.code), rests[i].rest.quantity, static_cast<uint32_t>(made));
-		}
-	}
-}
-
-void QueueRemoteRest(Unit* filler, int32_t left, uint32_t owner) noexcept {
-	using namespace d2r::rva;
-	bool first = false;
-	{
-		std::lock_guard<std::mutex> lock(g_restLock);
-		if (g_remoteCount >= MaxRests) {
-			plog::Warn("sockets: too many rests queued; %d items lost", left);
-			return;
-		}
-		first = g_remoteCount == 0;
-		g_remote[g_remoteCount++] = {{d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(filler), static_cast<uint32_t>(left),
-		                              d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemLevel)(filler)},
-		                             owner};
-	}
-	if (first && g_threads->runOnGameThread(g_context, MakeRemoteRests, nullptr) != D2RL::Threads::Result::Success) {
-		plog::Warn("sockets: could not queue the rest of a remote stack; it is lost");
-		std::lock_guard<std::mutex> lock(g_restLock);
-		g_remoteCount = 0;
-	}
-}
-
-// Game thread: each rest to the cursor, else the inventory, else the ground
-void MakeRests(const D2RL::PluginContext*, void* user) noexcept {
+// Game thread: split one off each refused stack, now stored again by D2R's put-back, onto its player's free cursor
+void SplitStacks(const D2RL::PluginContext* context, void*) noexcept {
 	namespace items = D2RL::Items;
-	const auto player = reinterpret_cast<D2RL::PlayerHandle>(user);
-	Rest rests[MaxRests];
+	Pending pending[MaxPending];
 	int count = 0;
 	{
-		std::lock_guard<std::mutex> lock(g_restLock);
-		std::memcpy(rests, g_rests, sizeof(Rest) * g_restCount);
-		count = g_restCount;
-		g_restCount = 0;
+		std::lock_guard<std::mutex> lock(g_pendingLock);
+		std::memcpy(pending, g_pending, sizeof(Pending) * g_pendingCount);
+		count = g_pendingCount;
+		g_pendingCount = 0;
 	}
 	for (int i = 0; i < count; ++i) {
-		const items::Result made = CreateRest(player, rests[i]);
-		if (made == items::Result::StaleHandle && player == g_localPlayer.exchange(D2RL::InvalidPlayerHandle)) {
-			// the kept handle is from an earlier game: these rests go back through the UI thread for a fresh one
-			bool queued = false;
-			{
-				std::lock_guard<std::mutex> lock(g_restLock);
-				for (int k = i; k < count && g_restCount < MaxRests; ++k) {
-					g_rests[g_restCount++] = rests[k];
-				}
-				queued = g_threads->runOnUiThread(g_context, PickPlayer, nullptr) == D2RL::Threads::Result::Success;
-				if (!queued) {
-					g_restCount = 0;
-				}
-			}
-			if (!queued) {
-				plog::Warn("sockets: could not queue the rest of a stack; it is lost");
-			}
-			return;
+		const Pending& p = pending[i];
+		D2RL::PlayerHandle player = p.local ? g_localPlayer.load() : D2RL::InvalidPlayerHandle;
+		const net::PeerHandle peer = p.local ? net::InvalidPeerHandle : PeerOf(p.owner);
+		if (peer != net::InvalidPeerHandle && g_network->getPeerPlayer(context, g_channel, peer, &player) != net::Result::Success) {
+			player = D2RL::InvalidPlayerHandle;
 		}
-		if (made != items::Result::Success) {
-			plog::Warn("sockets: the rest of a stack, %.4s x%u (ilvl %u), not made again: result %u",
-			           reinterpret_cast<const char*>(&rests[i].code), rests[i].quantity, rests[i].itemLevel, static_cast<uint32_t>(made));
+		struct Found {
+			uint32_t runtimeId;
+			items::ItemInfo info;
+		} found {p.filler, {}};
+		const D2RL::Inventory::ItemFilter stored {.structSize = D2RL::Inventory::ItemFilterSize,
+		                                          .containerMask = items::ContainerBit(items::ItemContainer::Inventory) |
+		                                                           items::ContainerBit(items::ItemContainer::Cube) |
+		                                                           items::ContainerBit(items::ItemContainer::PersonalStash)};
+		D2RL::ItemHandle cursor = D2RL::InvalidItemHandle;
+		const bool cursorFree = player != D2RL::InvalidPlayerHandle &&
+		                        g_inventory->getCursorItem(context, player, &cursor) == D2RL::Inventory::Result::Success &&
+		                        cursor == D2RL::InvalidItemHandle;
+		if (cursorFree) {
+			g_inventory->forEachInventoryItem(
+			    context, player, &stored,
+			    [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
+				    auto* f = static_cast<Found*>(user);
+				    if (item->runtimeId != f->runtimeId) {
+					    return D2RL::Inventory::IterationAction::Continue;
+				    }
+				    f->info = *item;
+				    return D2RL::Inventory::IterationAction::Stop;
+			    },
+			    &found);
+		}
+		const auto split = pd2::socketstack::SplitOf(found.info.quantity, found.info.handle != D2RL::InvalidItemHandle, cursorFree);
+		items::SplitStackResult result {.structSize = items::SplitStackResultSize};
+		const items::SplitStackRequest request {.structSize = items::SplitStackRequestSize,
+		                                        .player = player,
+		                                        .sourceItem = found.info.handle,
+		                                        .quantity = split.toCursor};
+		const items::Result made = split.toCursor > 0 ? g_items->splitStack(context, &request, &result) : items::Result::NotFound;
+		if (made == items::Result::Success) {
+			g_split.fetch_add(1);
+		} else {
+			// nothing moved: the stack stays whole where the put-back stored it
+			plog::Warn("sockets: player %u's stack of %d was not split (result %u)", p.owner, found.info.quantity, static_cast<uint32_t>(made));
 		}
 	}
 }
 
-// UI thread: the SDK names the local player only here
-void PickPlayer(const D2RL::PluginContext*, void*) noexcept {
-	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	const bool named = g_inventory->getLocalPlayer(g_context, &player) == D2RL::Inventory::Result::Success;
-	if (named) {
-		g_localPlayer = player;
+// Game thread (the insert hook): queue a split, or false when none can be made (the stack then simply stays whole)
+auto Defer(const Pending& p) noexcept -> bool {
+	// splitStack was appended to the V1 table: an older loader has none
+	if (!D2RL::HasItemServiceField(g_items, D2RL::ItemServiceSplitStackFieldEnd) ||
+	    (p.local && g_localPlayer == D2RL::InvalidPlayerHandle) || (!p.local && PeerOf(p.owner) == net::InvalidPeerHandle)) {
+		return false;
 	}
-	if (!named || g_threads->runOnGameThread(g_context, MakeRests, reinterpret_cast<void*>(player)) != D2RL::Threads::Result::Success) {
-		plog::Warn("sockets: could not queue the rest of a stack; it is lost");
-		std::lock_guard<std::mutex> lock(g_restLock);
-		g_restCount = 0;
-	}
-}
-
-void QueueRest(Unit* filler, int32_t left) noexcept {
-	using namespace d2r::rva;
-	bool first = false;
 	{
-		std::lock_guard<std::mutex> lock(g_restLock);
-		if (g_restCount >= MaxRests) {
-			plog::Warn("sockets: too many rests queued; %d items lost", left);
-			return;
+		std::lock_guard<std::mutex> lock(g_pendingLock);
+		if (g_pendingCount >= MaxPending) {
+			return false;
 		}
-		first = g_restCount == 0;
-		g_rests[g_restCount++] = {d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(filler), static_cast<uint32_t>(left),
-		                          d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemLevel)(filler)};
+		g_pending[g_pendingCount++] = p;
 	}
-	if (!first) {
-		return;
+	if (g_threads->runOnGameThread(g_context, SplitStacks, nullptr) == D2RL::Threads::Result::Success) {
+		return true;
 	}
-	const D2RL::PlayerHandle kept = g_localPlayer;
-	const bool queued = kept != D2RL::InvalidPlayerHandle
-	                        ? g_threads->runOnGameThread(g_context, MakeRests, reinterpret_cast<void*>(kept)) == D2RL::Threads::Result::Success
-	                        : g_threads->runOnUiThread(g_context, PickPlayer, nullptr) == D2RL::Threads::Result::Success;
-	if (!queued) {
-		plog::Warn("sockets: could not queue the rest of a stack; it is lost");
-		std::lock_guard<std::mutex> lock(g_restLock);
-		g_restCount = 0;
+	std::lock_guard<std::mutex> lock(g_pendingLock);
+	if (g_pendingCount > 0) {
+		--g_pendingCount;  // only the game thread appends, so the last entry is this one
 	}
+	return false;
 }
 
 auto Quantity(Unit* item) noexcept -> int32_t {
 	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(item, d2r::rva::StatQuantity, 0);
 }
 
-void SetQuantity(Unit* item, int32_t value) noexcept {
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::rva::SetUnitStat)(item, d2r::rva::StatQuantity, value, 0);
-}
-
 auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint8_t flag) noexcept -> int32_t {
 	using namespace d2r::rva;
 	Unit* filler = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(FindUnit)(game, 4, fillerId);
 	// only a filler held on the cursor (mode 4): the save loaders (PlrSave.cpp) call the insert for socketed children too
-	const int32_t quantity = IsItem(filler) && At<int32_t>(filler, UnitMode) == ItemModeCursor ? Quantity(filler) : 0;
-	if (quantity <= 1 || player == nullptr) {
+	const bool onCursor = IsItem(filler) && At<int32_t>(filler, UnitMode) == ItemModeCursor;
+	if (player == nullptr || !pd2::socketstack::Refuses(onCursor ? Quantity(filler) : 0, onCursor)) {
 		return g_insert(game, player, fillerId, parentId, flag);
 	}
 	const uint32_t owner = At<uint32_t>(player, UnitIdField);
-	const bool local = owner == LocalPlayerId();
-	bool room = false;
-	{
-		std::lock_guard<std::mutex> lock(g_restLock);
-		room = (local ? g_restCount : g_remoteCount) < MaxRests;
-	}
-	if (!room || (!local && PeerOf(owner) == net::InvalidPeerHandle)) {
-		// no rest could be made (no handle for that player, or the queue is full), so refused: D2R's put-back keeps the stack whole
-		g_refusedRemote.fetch_add(1);
-		return 0;
-	}
-	SetQuantity(filler, 1);
-	const int32_t placed = g_insert(game, player, fillerId, parentId, flag);
-	// in a socket: the insert set its mode to 6 (a cursor item already has page 0xff, so the page tells nothing)
-	if (At<int32_t>(filler, UnitMode) == ItemModeSocketed) {
-		g_split.fetch_add(1);
-		if (local) {
-			QueueRest(filler, quantity - 1);
-		} else {
-			QueueRemoteRest(filler, quantity - 1, owner);
-		}
-	} else {
-		SetQuantity(filler, quantity);  // refused: the stack stays whole
-	}
-	return placed;
+	(Defer({owner, fillerId, owner == LocalPlayerId()}) ? g_deferred : g_refused).fetch_add(1);
+	return 0;  // refused: D2R's put-back stores the whole stack again
 }
 
 auto InstallStackInsert(const D2RL::PluginContext* context) noexcept -> bool {
@@ -500,16 +401,17 @@ auto InstallStackInsert(const D2RL::PluginContext* context) noexcept -> bool {
 		return false;
 	}
 	g_context = context;
-	// without it every rest takes the UI-thread path (PickPlayer)
+	// it names the local player and clears an old game's queue: without it the local player's stacks stay whole
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	const D2RL::Lifecycle::GameplayEventListener ready {.structSize = D2RL::Lifecycle::GameplayEventListenerSize,
 	                                                    .kind = D2RL::Lifecycle::GameplayEventKind::LocalPlayerReady,
 	                                                    .callback = KeepLocalPlayer};
 	D2RL::Lifecycle::ListenerHandle readyHandle = D2RL::Lifecycle::InvalidHandle;
-	if (context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize) ||
-	    lifecycle->registerGameplayEventListener(context, &ready, &readyHandle) != D2RL::Lifecycle::Result::Success) {
-		plog::Warn("sockets: no LocalPlayerReady listener; the rest of a stack takes the UI-thread path");
+	const bool tracked = context->QueryService(&lifecycle) == D2RL::ServiceQueryResult::Success &&
+	                     D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize) &&
+	                     lifecycle->registerGameplayEventListener(context, &ready, &readyHandle) == D2RL::Lifecycle::Result::Success;
+	if (!tracked) {
+		plog::Warn("sockets: no LocalPlayerReady listener; the local player's stacks are not split");
 	}
 	const net::ChannelRegistration channel {.structSize = net::ChannelRegistrationSize,
 	                                        .localChannelId = ChannelId,
@@ -567,6 +469,6 @@ auto SocketRuleCount() noexcept -> int {
 }
 
 auto SocketRuleCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "socketed fillers marked compact %u, stackables let roll sockets %u, stacks socketed one %u (remote refused %u)",
-	              g_marked.load(), g_stackRolls.load(), g_split.load(), g_refusedRemote.load());
+	std::snprintf(out, size, "socketed fillers marked compact %u, stackables let roll sockets %u, stacks socketed one %u (deferred %u, refused whole %u)",
+	              g_marked.load(), g_stackRolls.load(), g_split.load(), g_deferred.load(), g_refused.load());
 }

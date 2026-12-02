@@ -42,6 +42,12 @@ constexpr auto Takes(uint8_t count, int32_t quantity, int32_t limit, bool local)
 	return t.added > 0 && (local || t.left == 0);
 }
 
+// Whether a deposit into a cell may go ahead: an empty cell adopts the source item with its whole count, so it takes only
+// a stack within the limit; an occupied one tops up and the native put-back returns the rest on the source (#2616).
+constexpr auto EmptyCellTakes(bool occupied, int32_t units, int32_t limit) noexcept -> bool {
+	return occupied || units <= (limit > TabMax ? TabMax : limit);
+}
+
 // The first native add has already succeeded. The caller publishes the last increment when we return success.
 template <typename AddOne, typename Publish, typename KeepSource>
 auto FinishTopUp(int32_t wanted, int32_t planned, AddOne addOne, Publish publish, KeepSource keepSource) noexcept -> bool {

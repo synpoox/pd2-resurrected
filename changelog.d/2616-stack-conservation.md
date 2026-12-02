@@ -1,1 +1,1 @@
-- Keep the original stash stack when a deposit can only take part of it (#2616).
+- Stash deposits and socketing from a stack no longer lose items when a move cannot finish (#2616).

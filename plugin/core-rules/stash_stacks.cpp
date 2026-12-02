@@ -96,15 +96,17 @@ auto CountField(Unit* slot) noexcept -> uint8_t* {
 	return data != nullptr ? data + CountByte : nullptr;
 }
 
-// Empty cells bypass Count. Refuse an oversized stack before the native move can link it into the stash inventory.
+// Empty cells bypass Count, so Count marks an occupied slot for Add (the server game thread runs all three in turn).
+thread_local bool t_occupied = false;
+
 void Deposit(void* game, Unit* player, uint32_t itemId, uint32_t stashId, uint32_t ownerId, uint32_t position,
              int32_t access) noexcept {
 	const auto find = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit);
-	const int32_t units = Units(Quantity(game != nullptr ? find(game, 4, itemId) : nullptr));
-	if (units > g_limit || (units > 1 && !g_stacksReady)) {
+	if (!g_stacksReady && Units(Quantity(game != nullptr ? find(game, 4, itemId) : nullptr)) > 1) {
 		g_refused.fetch_add(1);
 		return;
 	}
+	t_occupied = false;
 	g_deposit(game, player, itemId, stashId, ownerId, position, access);
 }
 
@@ -120,6 +122,7 @@ auto Count(Unit* slotItem, uint64_t, Unit* rbx, uint8_t* rbp) noexcept -> uint8_
 	if (!g_stacksReady || reinterpret_cast<uint64_t>(_ReturnAddress()) != g_countCheckReturn) {
 		return g_count(slotItem);
 	}
+	t_occupied = true;
 	// the deposit check: the slot's own count byte (D2RCore's getter read 0 for a slot of 1 in game)
 	const auto* field = CountField(slotItem);
 	const uint8_t count = field != nullptr ? *field : 0;
@@ -133,11 +136,17 @@ auto Count(Unit* slotItem, uint64_t, Unit* rbx, uint8_t* rbp) noexcept -> uint8_
 }
 
 auto Add(void* proxy, uint64_t itemClass, Unit* rbx, uint8_t* rbp) noexcept -> Unit* {
+	const bool deposit = g_stacksReady && reinterpret_cast<uint64_t>(_ReturnAddress()) == g_serverAddReturn;
+	const int32_t wanted = deposit ? Units(Quantity(rbx)) : 1;
+	if (deposit && !EmptyCellTakes(t_occupied, wanted, g_limit)) {
+		// an empty cell would adopt the whole stack past the limit: a null add before anything moved is the native put-back
+		g_refused.fetch_add(1);
+		return nullptr;
+	}
 	Unit* slot = g_add(proxy, itemClass);
-	if (!g_stacksReady || reinterpret_cast<uint64_t>(_ReturnAddress()) != g_serverAddReturn || slot == nullptr) {
+	if (!deposit || slot == nullptr) {
 		return slot;
 	}
-	const int32_t wanted = Units(Quantity(rbx));
 	if (wanted == 1) {
 		g_deposits.fetch_add(1);
 		return slot;
