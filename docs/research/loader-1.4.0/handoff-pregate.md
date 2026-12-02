@@ -1,5 +1,7 @@
 # Loader 1.4.0 pre-gate work: handoff
 
+> Done 2026-12-02: results on #2666. This is history; the current brief is [handoff-gate.md](handoff-gate.md).
+
 For a fresh session. Written 2026-12-02 at the end of the audit. The audit changed no product code; this is the first
 implementation step. Everything here merges on the current line (loader 1.3.1-beta). None of it moves PD2R to loader 1.4.0.
 
