@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's pet leash before every think (#1989) and its mercenary follow rework (#1926).
 //
 // 1.13c's AI dispatcher (D2Game +0x9d3b0) runs a pre-think (+0x9cd90) before each think; non-zero skips the think. Its

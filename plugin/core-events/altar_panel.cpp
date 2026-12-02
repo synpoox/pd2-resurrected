@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // The Sacrifice Altar's panel (#1192). PD2's altar takes a corrupted amulet through a panel; this is the D2R version,
 // built only on SDK services: a 1x1 custom player page (InventoryService) bound to the grid of a left panel
 // (PanelService, layout files/data/global/ui/layouts/core-maps/SacrificeAltarhd.json), the buttons caught as UI messages

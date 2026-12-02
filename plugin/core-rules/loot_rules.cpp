@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's item generation and loot rules (IR8, #243):
 //
 // - the ethereal bonus: PD2's ApplyEthereal (ProjectDiablo.dll 0x102fb710) multiplies by 5/4 where D2R's (0x3d3510)

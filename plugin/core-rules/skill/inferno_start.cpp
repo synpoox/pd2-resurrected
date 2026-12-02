@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Inferno and Arctic Blast fire their PD2 line again when the channel goes on (#2024).
 //
 // 1.13c srvst 11 (D2Game +0x443f0) creates the inferno state (12) on the first start and returns; on a start with the

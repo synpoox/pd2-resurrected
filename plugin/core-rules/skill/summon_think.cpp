@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // summon_think
 #include "common.h"
 #include "registry.h"

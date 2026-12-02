@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // The map lane's portal operate and the boss-room keep (the uber areas' entry is uber_entry.cpp).
 //
 // PD2's map opening (item spell 12, moved to D2R's spell 16: a right-click on a PD2 map in Harrogath opened a red portal

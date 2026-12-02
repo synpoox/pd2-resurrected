@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's AI for the Altar of the Catalyst's guardian, GuardianOfFate, and its clone (ProjectDiablo.dll 0x1035a6b0, #609).
 // With a target, each think first blinks (Skill1) to a free spot within 8 subtiles when the last think summoned; then
 // one roll of 100: under the summon chance, while fewer than 6 summons were cast, the guardian casts Skill3

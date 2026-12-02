@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's Dclone AI (ProjectDiablo.dll 0x1035b3f0; docs/pd2/uber-bosses-dll.md, section 5) for uberdiablonew:
 // the heal when a player leaves, the immunity while his adds live, the three cold-nova phases at the arena centre, the
 // three skeleton waves (UberDiabSummon, srvdo 177) and his attack picks. Every other Trap-Melee monster keeps D2R's think.

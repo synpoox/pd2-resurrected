@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Native PD2 maps, B5 (#2364): Zhar's Sanctum's seals (docs/pd2/map-system-dll.md, section 6). Recovered from old
 // core-maps zhar.cpp (d50c5ecd^), levels re-keyed to the native block: the library hub (native 197, PD2 176) and three
 // wings (198-200, PD2 177-179). PD2's preset rewrite 0x1038bfc0 places their portals and tomes:

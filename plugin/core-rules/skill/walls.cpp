@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // walls
 #include "common.h"
 #include "registry.h"

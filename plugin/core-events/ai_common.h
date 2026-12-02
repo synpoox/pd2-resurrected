@@ -14,20 +14,26 @@ using d2r::At;
 using d2r::Game;
 using d2r::Unit;
 
+// Every entry the helpers below read; a part that calls them lists these in its `uses`.
+inline sigscan::Entry* const AiCommonEntries[] = {&d2r::sig::GameCounter, &d2r::sig::UnitRoom,    &d2r::sig::RoomLevelId,
+                                                  &d2r::sig::UnitDead,    &d2r::sig::AiIdle,      &d2r::sig::AiUseSkill,
+                                                  &d2r::sig::AiSetDelay,  &d2r::sig::SetUnitFlags, &d2r::sig::ModeCmdInit,
+                                                  &d2r::sig::MissileOwner, &d2r::sig::ModeCmdRun,  &d2r::sig::ClientUnit};
+
 inline std::atomic<uint32_t> g_casts {0};
 
 inline auto Counter(Game* game, uint32_t key) noexcept -> int32_t& {
-	return *d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::rva::GameCounter)(
+	return *d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
 		reinterpret_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
 }
 
 inline auto LevelOf(Unit* unit) noexcept -> int32_t {
-	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::rva::UnitRoom)(unit);
-	return room != nullptr ? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::rva::RoomLevelId)(room) : -1;
+	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(unit);
+	return room != nullptr ? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(room) : -1;
 }
 
 inline auto Dead(Unit* unit) noexcept -> bool {
-	return d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::UnitDead)(unit) != 0;
+	return d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(unit) != 0;
 }
 
 inline auto Dist2(Unit* unit, int32_t x, int32_t y) noexcept -> int32_t {
@@ -37,29 +43,29 @@ inline auto Dist2(Unit* unit, int32_t x, int32_t y) noexcept -> int32_t {
 }
 
 inline auto Idle(Game* game, Unit* unit, int32_t frames) noexcept -> void {
-	d2r::Engine<void (*)(Game*, Unit*, int32_t) noexcept>(d2r::rva::AiIdle)(game, unit, frames);
+	d2r::Engine<void (*)(Game*, Unit*, int32_t) noexcept>(d2r::sig::AiIdle)(game, unit, frames);
 }
 
 // PD2 0x103a1880 then 0x103a1910: cast, then think again after `frames`
 inline auto Cast(Game* game, Unit* unit, int32_t skill, int32_t mode, Unit* target, int32_t x, int32_t y,
           int32_t frames) noexcept -> int32_t {
 	const int32_t ok = d2r::Engine<int32_t (*)(Game*, Unit*, uint8_t, int32_t, Unit*, int32_t, int32_t, uint8_t) noexcept>(
-		d2r::rva::AiUseSkill)(game, unit, static_cast<uint8_t>(mode), skill, target, x, y, 0);
+		d2r::sig::AiUseSkill)(game, unit, static_cast<uint8_t>(mode), skill, target, x, y, 0);
 	++g_casts;
 	if (frames > 0) {  // 0: PD2 casts without 0x103a1910
-		d2r::Engine<void (*)(Game*, Unit*, int32_t) noexcept>(d2r::rva::AiSetDelay)(game, unit, frames);
+		d2r::Engine<void (*)(Game*, Unit*, int32_t) noexcept>(d2r::sig::AiSetDelay)(game, unit, frames);
 	}
 	return ok;
 }
 
 // PD2 0x10356e00, as lucion.cpp's KillQuietly: no drop, then the death mode
 inline auto KillQuietly(Game* game, Unit* monster) noexcept -> void {
-	using namespace d2r::rva;
-	d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(SetUnitFlags)(monster, UnitNoDrop, 1);
+	using namespace d2r::rva;  // offsets and constants only
+	d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::sig::SetUnitFlags)(monster, UnitNoDrop, 1);
 	alignas(8) uint8_t block[0x30] = {};
-	d2r::Engine<void (*)(Unit*, int32_t, void*) noexcept>(ModeCmdInit)(monster, ModeDeath, block);
-	*reinterpret_cast<void**>(block + 0x10) = d2r::Engine<void* (*)(Game*, Unit*) noexcept>(MissileOwner)(game, monster);
-	d2r::Engine<uint64_t (*)(Game*, void*, int32_t) noexcept>(ModeCmdRun)(game, block, 1);
+	d2r::Engine<void (*)(Unit*, int32_t, void*) noexcept>(d2r::sig::ModeCmdInit)(monster, ModeDeath, block);
+	*reinterpret_cast<void**>(block + 0x10) = d2r::Engine<void* (*)(Game*, Unit*) noexcept>(d2r::sig::MissileOwner)(game, monster);
+	d2r::Engine<uint64_t (*)(Game*, void*, int32_t) noexcept>(d2r::sig::ModeCmdRun)(game, block, 1);
 }
 
 struct Mon {
@@ -82,7 +88,7 @@ inline auto NearestPlayer(Game* game, Unit* unit, int32_t level) noexcept -> Uni
 	Unit* nearest = nullptr;
 	int32_t best = 0x7fffffff;
 	for (auto* client = At<uint8_t*>(game, GameClients); client != nullptr; client = At<uint8_t*>(client, ClientNext)) {
-		Unit* p = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(ClientUnit)(client, 0);
+		Unit* p = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::ClientUnit)(client, 0);
 		if (p != nullptr && !Dead(p) && LevelOf(p) == level && Dist2(p, sx, sy) < best) {
 			best = Dist2(p, sx, sy);
 			nearest = p;

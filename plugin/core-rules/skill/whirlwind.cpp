@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Whirlwind hit rate (#2015): PD2 replaces 1.13c's hit timer (D2Game +0x26e40, called at +0x28ce4 in Whirlwind's
 // do) with ProjectDiablo.dll 0x1036c780 (PD2.gpr 0x1036c710): a hit when the game frame reaches the unit skill's
 // next-hit frame (or none is set), then next = frame + the running skill's Param3 (6 for Whirlwind, 1 for MonWhirlwind),

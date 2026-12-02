@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Lock Inventory (#1578). The padlock is two ButtonWidgets at one spot in the HD and legacy inventory layouts, InventoryLock
 // (unlocked art) and InventoryLockOn (locked); a frame watch shows only the one matching the lock, because this loader's
 // widget service cannot set a toggle button's state (the controller layout keeps one button, for the pad focus, under a

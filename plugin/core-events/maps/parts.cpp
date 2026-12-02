@@ -1,5 +1,6 @@
 // Map events: the parts and status counters this lane installs, registered by order (parts.h; #943).
 // New parts register here or in a sibling file of this folder and never edit plugin.cpp. Orders are one global sequence.
+#include "require_entries.h"
 #include "part_registry.h"
 
 #include "anya_maps.h"
@@ -21,7 +22,7 @@ namespace {
 
 // The signature entries the Dark Wanderer part reads (wanderer.cpp, ai_hooks.cpp, level_fx.cpp): it installs on any image
 // where they all resolved, so it reads no fixed rva value.
-sigscan::Entry* const WandererUses[] = {
+sigscan::Entry* const WandererUses[] = {&pd2r::sig::NotPorted,
 	&d2r::sig::AiDarkWanderer, &d2r::sig::AiTable, &d2r::sig::GameKey, &d2r::sig::GameById, &d2r::sig::UnitStat,
 	&d2r::sig::SetUnitStat, &d2r::sig::UnitId, &d2r::sig::NewStatList, &d2r::sig::SetListState, &d2r::sig::SetListStat,
 	&d2r::sig::AttachStatList, &d2r::sig::SetStateBit, &d2r::sig::SetStateGfxFlag, &d2r::sig::QueueUnitUpdate,
@@ -105,8 +106,8 @@ void InstallOrmusRingPart(const D2RL::PluginContext* context, char* report, size
 	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
 }
 
-sigscan::Entry* const AnyamapsUses[] = {&d2r::sig::FindUnit, &d2r::sig::ItemRecord};
-sigscan::Entry* const OrmusRingUses[] = {&d2r::sig::FindUnit, &d2r::sig::ItemPage, &d2r::sig::UnitPackedXY};
+sigscan::Entry* const AnyamapsUses[] = {&pd2r::sig::NotPorted, &d2r::sig::FindUnit, &d2r::sig::ItemRecord};
+sigscan::Entry* const OrmusRingUses[] = {&pd2r::sig::NotPorted, &d2r::sig::FindUnit, &d2r::sig::ItemPage, &d2r::sig::UnitPackedXY};
 
 PartReg r240(240, "anyamaps", InstallAnyamapsPart, AnyamapsUses);
 CountersReg c240(240, AnyaMapsCounters);

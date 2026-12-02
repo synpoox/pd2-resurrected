@@ -15,6 +15,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
+#include <iterator>
 
 namespace image_gate {
 
@@ -22,9 +24,18 @@ inline constexpr uint32_t GameStamp = 0x69a774a9;
 inline constexpr uint32_t CoreStamps[] = {0x6b0f6e5b};
 inline const build_guard::Policy Policy {GameStamp, CoreStamps};
 
-// The 1.4.0 image shares 93847's compile, so the record offsets hold (toolkit #395); coreStamp 0 would never match a policy.
-inline const sigscan::CacheRow Rows[] = {{&d2r::sig::RecordOffsets, 0}};
-inline const sigscan::Cache Caches[] = {{GameStamp, Rows, 1, CoreStamps[0]}};
+// The paired build cache of the 1.4.0 image (tools/loader140_cache.py, generated from the clean dump): a row with expected
+// bytes per shared entry, so a configured consumer resolves from the cache (sigscan ignores rows without expected bytes
+// under a coreStamp). RecordOffsets has no code to check (toolkit #395: the record offsets hold), so its row has none.
+inline const sigscan::CacheRow Rows[] = {
+#define R(name, rva, bytes) {&d2r::sig::name, rva, bytes},
+#include "loader140_cache.inc"
+#undef R
+	{&d2r::sig::RecordOffsets, 0},
+};
+// RecordOffsets is the one entry the gate itself binds: it has a cache row and no code to scan.
+inline sigscan::Entry* const GateEntries[] = {&d2r::sig::RecordOffsets};
+inline const sigscan::Cache Caches[] = {{GameStamp, Rows, std::size(Rows), CoreStamps[0]}};
 
 // True after Bind() when the configured guard accepted the image and the off list does not refuse it.
 inline bool g_accepted = false;
@@ -43,18 +54,29 @@ inline auto Bind(uint64_t exeBase, const build_guard::Policy& policy = Policy) n
 	return fixedRvasOk && g_accepted;
 }
 
-// `offFile` names the plugin's off list without "-off.txt" (core-events reads core-maps-off.txt).
+// `offFile` names the plugin's off list without "-off.txt" (core-events reads core-maps-off.txt). A part is on only when it
+// lists `uses` and every entry resolved; a part without `uses` (or listing pd2r::sig::NotPorted) reads fixed RVAs or 93847
+// layouts that do not hold on 1.4.0 (the fault at 0x34b440), so it stays off with "not ported" until its lane ports it.
 inline void InstallAll(parts::Part* list, size_t count, const D2RL::PluginContext* context, const char* offFile,
-                       bool fixedRvasOk) noexcept {
-	// Every part reads fixed RVAs or 93847 layouts; M-PD-07/08 turn them on one at a time, so none installs until then.
-	if (g_accepted && fixedRvasOk) {
-		parts::InstallAll(list, count, context, offFile, true);
+                       bool /*fixedRvasOk*/) noexcept {
+	if (!g_accepted) {
+		for (size_t i = 0; i < count; ++i) {
+			std::snprintf(list[i].report, sizeof(list[i].report), "off: game image differs from the one this plugin was built for");
+			plog::Info("%s %s", list[i].word, list[i].report);
+		}
 		return;
 	}
-	const char* reason = g_accepted ? "off: 1.4.0: not yet ported" : "off: game image differs from the one this plugin was built for";
 	for (size_t i = 0; i < count; ++i) {
-		std::snprintf(list[i].report, sizeof(list[i].report), "%s", reason);
-		plog::Info("%s %s", list[i].word, list[i].report);
+		if (list[i].uses.empty()) {
+			list[i].engine = true;  // SkipReason gates an engine part on its `uses`; with none and imageOk false it stays off
+		}
+	}
+	parts::InstallAll(list, count, context, offFile, false);
+	for (size_t i = 0; i < count; ++i) {
+		parts::Part& p = list[i];
+		if (std::strncmp(p.report, "off: game image differs", 23) == 0 || std::strncmp(p.report, "off: engine address NotPorted", 29) == 0) {
+			std::snprintf(p.report, sizeof(p.report), "off: not ported (#2680)");
+		}
 	}
 }
 

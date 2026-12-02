@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // The Temple of the Triune's chests (ProjectDiablo.dll 0x103a94b0, read for #438). PD2 wraps the chest operate
 // (OperateFn 4): for its LucionChest (object 623) in mode 0 it plays the chest sound, sets mode 1,
 // drops LucionChestLow (at most 3 items) and LucionChestHigh (at most 2 + tier: 2, 3 or 4) at the item level of the

@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's uber tier scaling, state `uberscaling` (ProjectDiablo.dll 0x10381160, from 0x10371a70; docs/research/
 // pd2-uber-bosses-dll.md, section 4). PD2's monster spawn hook runs it after the map stats (0x1038af90) on every
 // monster spawning in a PD2 level, so it rides map_stats' spawn hook: no SDK service changes a spawning monster's

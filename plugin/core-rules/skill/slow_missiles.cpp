@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Slow Missiles skips prime evils (#2219). PD2 srvdo 6 (PD2.gpr 0x103ae7c0), callback 0x1036c920,
 // rejects state 87 on monsters whose monstats primeevil flag is set (D2Common #10278).
 // D2R srvdo 6 (93847 0x556f70), callback 0x559250, lacks that check. No SDK service filters this

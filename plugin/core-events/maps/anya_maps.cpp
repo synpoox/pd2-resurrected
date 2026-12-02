@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Anya's Hell reward (#1323; PD2: ProjectDiablo.dll 0x10372050, docs/research/maps/anya-maps.md). D2R queues Anya's class
 // item as a deferred event; its execute function (0x546cc0 in build 93847) makes the item. PD2 also gives, in Hell only,
 // 3 random T1 maps (item level 99, normal) in the player's inventory. This runs the original first, then does that.

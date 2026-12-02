@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // The Invaders map event (#224, MS10): PD2's invader portal think (ProjectDiablo.dll 0x1035dca0, the Overseer AI's portal
 // branch) and the invaders' death drops (0x10378250). Decoded in the issue comment on #224.
 //

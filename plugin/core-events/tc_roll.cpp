@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // The odds-only TC roll split out of key_drops.cpp (#943), unchanged (tc_roll.h).
 #include "tc_roll.h"
 

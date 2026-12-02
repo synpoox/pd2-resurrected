@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's item rules for Ormus' Robes (docs/research/items/p12-ormus-robes.md):
 //
 // - properties func 25 (`sorc-skill-rand-ctc`, ProjectDiablo.dll 0x103a12a0) in D2R's free property slot 26: one

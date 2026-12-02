@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // fire_claws
 #include "common.h"
 #include "registry.h"

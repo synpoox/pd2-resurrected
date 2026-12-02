@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's character screen skill damage lines (#2005). D2R's descdam dispatcher (93847 0x28a100, D2Client UI/SkillDesc.cpp) calls
 // table[descdam] (ids 1-28, 0x2368fe0) with (dataFlag, unit, skill, skills record, level, &line, &offhand line,
 // &colour, &offhand colour); a function writes the damage text ("min-max") and its colour. Its one caller is the

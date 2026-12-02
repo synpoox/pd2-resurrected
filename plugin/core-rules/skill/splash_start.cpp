@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // splash_start
 #include "common.h"
 #include "registry.h"

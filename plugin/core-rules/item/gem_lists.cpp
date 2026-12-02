@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Gem and rune magic lists (#2279): free the list InventoryRemove detaches, so D2Common's stat pool empties on exit.
 #include "shared.h"
 

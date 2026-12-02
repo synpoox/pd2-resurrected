@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's changes to the mercenary AI (#1803): monai row 61 Hireable, every hireling. ProjectDiablo.dll writes its own
 // think (0x1035a270) into the AI table; it runs a few rules, then jumps to 1.13c's Hireable think (D2Game +0x1dd40),
 // which its patch table patches in eight places. D2R's live think (0x5beac0, AI table row 61) is the same code as

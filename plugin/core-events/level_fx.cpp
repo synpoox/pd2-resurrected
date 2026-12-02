@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Level effects PD2 sends to players: the act's darkness (0x1037dc70) and a sound in a level (0x1037f240). Moved out of
 // lucion_ai.cpp (#606) for the Spire of Darkness map event (map_events.cpp). No PluginSDK service sends a packet or
 // switches an act's light, so these are engine calls.

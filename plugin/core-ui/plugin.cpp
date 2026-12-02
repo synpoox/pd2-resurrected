@@ -25,6 +25,7 @@
 #include "descdam_lines.h"
 #include "inventory_lock.h"
 #include "pd2_engine.h"
+#include "require_entries.h"
 #include "item_pictures.h"
 #include "item_quantity.h"
 #include "level_automap.h"
@@ -76,7 +77,7 @@ parts::Part g_parts[] = {
 	{"monsters", false, monsters_remaining::Install},
 	{"corrupt", true, corruption_marks::Install},
 	{"menunames", true, menu_names::Install},
-	{"descdam", true, descdam_lines::Install, nullptr, descdam_lines::Uses},
+	{"descdam", true, descdam_lines::Install, nullptr, pd2r::NotPortedUses},
 	{"automap", true, level_automap::Install},
 };
 

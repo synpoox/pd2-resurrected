@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Game-check aids: `core-events corrupt` and `core-events desecrate` act on the cursor item, else the inventory item at
 // cell (0,0), so a check needs no cube or altar-panel clicks (#1369). Both call the code the cube and the altar call
 // (CorruptFreshItem, Desecrate): no second copy of the rolls. The SDK names the local player on the UI thread only and

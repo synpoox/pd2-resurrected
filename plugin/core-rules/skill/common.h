@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Shared surface of core-rules' per-rule skill files (plugin/core-rules/skill/*.cpp): rules other core-rules code calls
 // into (item_rules.cpp's HitEvent relay). The installs register themselves (registry.h), so they are not declared here.
 #pragma once

@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Skill while equipped, phasing and zero-charge skills (docs/research/items/ir7-equipped-items.md, #1992).
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"

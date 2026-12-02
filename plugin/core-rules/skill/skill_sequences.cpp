@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's shorter player sequences: Jab 13/16/18 frames, Inferno 8, Arctic Blast 8, Blade Fury 11 (#2028).
 //
 // 1.13c's sequence lookup (D2Common +0x2e840) reads seqnum n's weapon-class rows from the table at +0x9cf40; PD2 sends

@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Native PD2 maps, B1 (#2360): item spell 16 opens a native PD2 map (docs/research/pd2-native-maps/phase0-runtime.md,
 // sections 2 and 3). A right-click on a map in Harrogath opens a red portal to the level its misc `len` names.
 //

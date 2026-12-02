@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // The Horadric Almanac (IR5, #240), in core-rules since #945. PD2's unlimited Tome of Identify (`rid`) identifies every
 // unidentified item on inventory page 0 and in the Cube at once, and leaves the stash, worn and belt items.
 //

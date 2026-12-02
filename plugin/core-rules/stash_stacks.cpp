@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's stacks in the RotW stash tabs (Gems, Materials, Runes; #1537). A tab slot is one item with a count byte (item
 // data +0x9c, at most 255, saved as 8 bits) that D2R's deposit raises by one and its withdraw lowers by one, handing out a
 // new single. PD2 makes gems, runes and the other AdvancedStashStackable rows stackable, so a deposited stack of 12

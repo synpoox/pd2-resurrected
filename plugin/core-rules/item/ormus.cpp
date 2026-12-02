@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Ormus' Robes: properties func 25, a random sorceress skill on cast (docs/research/items/p12-ormus-robes.md).
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"

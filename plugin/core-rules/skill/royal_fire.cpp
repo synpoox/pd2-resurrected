@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // royal_fire
 #include "common.h"
 #include "registry.h"

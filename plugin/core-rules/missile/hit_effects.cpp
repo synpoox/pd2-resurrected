@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // State on hit (shit 61), bolt splash (shit 62) and the uber immolation arrow (shit 64).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"

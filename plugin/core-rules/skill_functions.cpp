@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2 skill functions (skills.txt srvdofunc / cltdofunc / srvstfunc / cltstfunc) in D2R's free table slots, and the
 // install of those and of the missile functions (missile_functions.cpp).
 //

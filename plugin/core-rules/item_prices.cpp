@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's vendor and gamble prices (#1539, #1625, docs/research/items/item-prices.md). D2R's price function (93847: 0x36f0c0,
 // Items.cpp) differs from PD2's in four ways. Native: no PluginSDK service reaches any of these computations. Every rule
 // fails safe: a signature that does not match exactly once leaves that rule out.

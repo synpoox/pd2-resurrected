@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Horazon, split out of event_portals.cpp (#943). PD2's map event Horazon (ProjectDiablo.dll 0x10377ca0): when `summonerMap`
 // dies while the game's event is Horazon's, once per game, it drops six maps from PD2's `Map Tier 1`-`3` pools by the
 // map's tier (#2362) and opens a red portal to a second map. On a native map (171-223) the portal is D2R's red portal

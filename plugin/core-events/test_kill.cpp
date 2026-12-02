@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // A game-check aid: kill or wound a monster the way the game does, so clicking through a boss's hiding and adds is not needed.
 // The kill is the normal death path (KillQuietly's mode block, without UnitNoDrop): death listeners run and the treasure
 // class rolls. The console thread never writes a unit: the work runs on the game thread

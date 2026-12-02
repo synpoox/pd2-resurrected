@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // The map event's Gheed (#1842; PD2 ProjectDiablo.dll, PD2.gpr addresses; docs/features/map-system.md).
 //
 // Stock: PD2 0x103846d0 replaces 1.13c's gamble fill (D2Game +0xbe2a0) for NPC 147 in a map level whose event is Gheed.

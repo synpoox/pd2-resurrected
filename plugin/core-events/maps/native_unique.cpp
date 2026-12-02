@@ -20,6 +20,7 @@
 // A portal to a level whose DS1 is not installed is not made (native_open::LevelBuilt): it would crash on entry.
 // The trigger is the SDK's monster-death listener (key_drops.cpp); the portal, drop and kill are engine calls, as no SDK
 // service makes them at a dead monster. The uniques' bases are read from DataTableService after each table load.
+#include "require_entries.h"
 #include "native_unique.h"
 
 #include "native_map.h"
@@ -412,7 +413,7 @@ void NativeUniqueCounters(char* out, size_t size) noexcept {
 }
 
 // every engine entry this file and native_zhar.cpp call
-sigscan::Entry* const Uses[] = {&d2r::sig::ActSpawnSpot, &d2r::sig::AddUnitEvent, &d2r::sig::AttachStatList,
+sigscan::Entry* const Uses[] = {&pd2r::sig::NotPorted, &d2r::sig::ActSpawnSpot, &d2r::sig::AddUnitEvent, &d2r::sig::AttachStatList,
                                 &d2r::sig::ClientMessage, &d2r::sig::DropItemAt, &d2r::sig::GameCounter,
                                 &d2r::sig::ItemRowByCode, &d2r::sig::LevelBuild, &d2r::sig::LevelGet,
                                 &d2r::sig::LevelRoomExAt, &d2r::sig::NearRooms, &d2r::sig::NewStatList,

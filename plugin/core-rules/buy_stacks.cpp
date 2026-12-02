@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's vendor buy merge (#1916). 1.13c's buy (D2Game +0xbe640) sends a bought scroll into a held tome: the test
 // D2Common #10744(item, 0x16) at +0xbe872, then the finder +0xd1b20 (an inventory page 0 tome, same affixes, quantity
 // below its max), then it charges the gold and adds the count to that tome; the store keeps its item. PD2 rewrites both

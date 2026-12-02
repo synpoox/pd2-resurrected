@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Client hits around the hit point (W17) and the assassin charge-up finishers' client missiles (W30).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"

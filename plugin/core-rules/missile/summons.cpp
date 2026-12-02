@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Summon-on-hit missiles (shit 67) and Rathma's bone spear (dmg 18).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"

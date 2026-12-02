@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // PD2's map events (ProjectDiablo.dll; docs/pd2/map-system-dll.md, section 4) on PD2's native map levels (171-223,
 // maps/native_map.h). The first room of a native map rolls
 // one event for the game (0x10383060): rare and better 34%, magic 17%, normal 11%, always with `map_force_event`

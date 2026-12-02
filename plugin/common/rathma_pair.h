@@ -5,16 +5,20 @@
 #pragma once
 
 #include "pd2_engine.h"
+#include "sig.h"
 
 #include <cstdint>
 
 namespace pd2::rathma {
 
+// The entry Counter() reads; a caller lists it in its part's `uses` or a pd2r::Require.
+inline sigscan::Entry* const RathmaPairEntries[] = {&d2r::sig::GameCounter};
+
 inline constexpr int32_t BoneClone = 952, PoisonClone = 953;  // merged monstats ids (PD2 935, 936)
 inline constexpr uint32_t BossKey = 0x55425230;                // 'UBR0' / 'UBR1'
 
 inline auto Counter(d2r::Game* game, uint32_t key) noexcept -> int32_t {
-	return *d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::rva::GameCounter)(
+	return *d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
 		reinterpret_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
 }
 

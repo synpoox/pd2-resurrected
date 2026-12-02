@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // The Rathma fight's stages outside the AI (docs/pd2/uber-bosses-dll.md, sections 5 and 6).
 //
 // Room activation (ProjectDiablo.dll 0x1036fef0): the first room to activate in each Rathma level sets the stage
