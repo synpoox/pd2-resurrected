@@ -1,0 +1,129 @@
+"""prune_25d_cache (#2506): a dry run reports, live entries stay, and --delete never goes through a junction."""
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import prune_25d_cache as P  # noqa: E402
+
+OLD = 1_000_000_000   # 2001: older than any --min-age
+
+
+def junction(link: Path, target: Path):
+    link.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], capture_output=True, check=True)
+
+
+def entry(root: Path, files: dict, old=True) -> Path:
+    for rel, data in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data)
+    if old:
+        for p in [root, *root.rglob("*")]:
+            os.utime(p, (OLD, OLD))
+    return root
+
+
+@unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink) and kernel32")
+class PruneTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = Path(self.tmp.name)
+        self.cache, self.slots, self.outside = t / "cache", t / "slots", t / "outside"
+        c = self.cache
+        entry(c / "maps/live", {".done": b"live", "out/a": b"1" * 10})
+        entry(c / "maps/orphan", {".done": b"orphan", "out/a": b"2" * 100})
+        entry(c / "maps/new", {".done": b"new", "out/a": b"3"}, old=False)                  # a lane's fresh build
+        entry(c / f"maps/k.{os.getpid()}.tmp", {"out/a": b"4"})                              # a build in progress
+        entry(c / "maps/k.999999999.tmp", {"out/a": b"5" * 7})                               # its process died
+        entry(c / "installed/linked", {"hd/env/model/pd2r25d/m": b"6"})
+        entry(c / "installed/unlinked", {"hd/env/model/pd2r25d/m": b"7" * 1000})
+        entry(c / "esrgan/tiles/00", {"x.png": b"8" * 50})                                   # never a candidate
+        entry(c / "esrgan/tmp/tmpold", {"x": b"9" * 3})
+        entry(self.outside / "keep", {"f": b"outside"})
+        # Slot1's mods is a junction to another drive, whose model folder is a junction into the cache
+        (self.outside / "mods/m/data/hd/env").mkdir(parents=True)
+        junction(self.outside / "mods/m/data/hd/env/model", c / "installed/linked/hd/env/model")
+        self.slots.mkdir()
+        junction(self.slots / "Slot1/mods", self.outside / "mods")
+        junction(c / "maps/orphan/out/link", self.outside / "keep")                         # a junction inside an orphan
+        entry(c / "maps/orphan", {})   # old again
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_main(self, *extra, busy=(), failed=None):
+        out = io.StringIO()
+        with mock.patch.object(P, "live_keys", return_value=({"live"}, failed or {})), \
+                mock.patch.object(P, "running_builds", return_value=list(busy)), contextlib.redirect_stdout(out):
+            code = P.main(["--game", "g", "--cache", str(self.cache), "--slots", str(self.slots), "--checkout",
+                           str(self.outside / "nocheckout"), *extra])
+        text = out.getvalue()
+        return code, json.loads(text[:text.rindex("}") + 1]), text
+
+    def left(self):
+        return sorted(p.relative_to(self.cache).as_posix() for k in ("maps", "installed", "esrgan/tmp")
+                      for p in (self.cache / k).iterdir())
+
+    def test_a_dry_run_reports_the_orphans_and_deletes_nothing(self):
+        before = self.left()
+        code, r, _ = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertEqual(self.left(), before)
+        self.assertEqual(r["orphans"], {"maps": 2, "installed": 1, "esrgan tmp": 1})   # orphan, the dead .tmp; unlinked
+        self.assertEqual(r["kept"], {"maps key": 1, "maps recent": 1, "maps building": 1, "installed junction": 1})
+        self.assertEqual(r["reclaimable_bytes"], 100 + 6 + 7 + 1000 + 3)   # .done files count too; the junction does not
+        self.assertEqual(len(r["junction_targets"]), 1)
+
+    def test_a_file_also_linked_from_a_live_entry_frees_nothing(self):
+        os.link(self.cache / "maps/live/out/a", self.cache / "maps/orphan/out/b")
+        entry(self.cache / "maps/orphan", {})
+        _, r, _ = self.run_main()
+        self.assertEqual(r["orphan_bytes"] - r["reclaimable_bytes"], 10)
+
+    def test_delete_removes_only_the_orphans_and_never_enters_a_junction(self):
+        code, _, _ = self.run_main("--delete")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.left(), sorted(["maps/live", "maps/new", f"maps/k.{os.getpid()}.tmp", "installed/linked"]))
+        self.assertEqual((self.outside / "keep/f").read_bytes(), b"outside")
+        self.assertTrue((self.cache / "esrgan/tiles/00/x.png").is_file())
+
+    def test_delete_waits_for_running_builds_and_for_every_checkouts_keys(self):
+        before = self.left()
+        self.assertEqual(self.run_main("--delete", busy=["py -3 tools/pd2_25d_install.py --game x"])[0], 1)
+        self.assertEqual(self.run_main("--delete", failed={"lane": "no keys"})[0], 1)
+        self.assertEqual(self.left(), before)
+
+    def test_an_orphan_a_junction_points_at_after_the_inventory_stays(self):
+        real = P.junction_targets
+        calls = []
+
+        def later(roots, cache):   # a lane links the unlinked tree between the inventory and the delete
+            calls.append(1)
+            if len(calls) == 2:
+                junction(self.outside / "mods/x", self.cache / "installed/unlinked/hd")
+            return real(roots, cache)
+        with mock.patch.object(P, "junction_targets", side_effect=later):
+            self.run_main("--delete")
+        self.assertIn("installed/unlinked", self.left())
+
+
+class LiveKeyTests(unittest.TestCase):
+    def test_a_checkout_without_keys_blocks_and_a_removed_one_drops_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            broken = Path(tmp) / "broken"
+            (broken / "tools").mkdir(parents=True)
+            (broken / "tools/pd2_25d_install.py").write_text("raise SystemExit('old key code')\n", encoding="utf-8")
+            keys, failed = P.live_keys([broken, Path(tmp) / "gone"], Path(tmp), None, Path(tmp))
+        self.assertEqual((keys, list(failed)), (set(), [str(broken)]))
+
+
+if __name__ == "__main__":
+    unittest.main()
