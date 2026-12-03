@@ -79,9 +79,9 @@
     {
       "name": "Left Click Auras",
       "repo": "synpoox/d2r-tools",
-      "tag": "release-2026.12.03.2",
-      "asset": "left-click-auras-0.1.0.zip",
-      "sha256": "6821312fa5cd8811b183baac040ff430895cf717134a833325af4d99f99ae041",
+      "tag": "release-2026.12.03.3",
+      "asset": "left-click-auras-0.1.1.zip",
+      "sha256": "b122c9108df6ba4a48c2545e32c41db78b031b130482abaf98f77cde3de56d6d",
       "files": {
         "left-click-auras.dll": "d2rloader/plugins/left-click-auras.dll"
       }
