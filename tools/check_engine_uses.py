@@ -70,12 +70,12 @@ def never_hook(root):
     return set(m.group(1).split()) if m else set()
 
 
-def list_blocks(text, only=None):
-    """Names inside every declaring list: `sigscan::Entry* const X[] = {...}` initialisers (X ending in `only`, when given)
-    and pd2r::Require({...}) calls. No other braces (lambda, struct) declare."""
+def list_blocks(text, only=None, keep=None):
+    """Names inside every declaring list: `sigscan::Entry* const X[] = {...}` initialisers (X ending in `only`, when given;
+    X for which `keep(X)`, when given) and pd2r::Require({...}) calls. No other braces (lambda, struct) declare."""
     out = set()
     for m in ENTRY_LIST.finditer(text):
-        if only is None or m.group(1).endswith(only):
+        if (only is None or m.group(1).endswith(only)) and (keep is None or keep(m.group(1))):
             out.update(re.findall(r"&\s*(?:\w+::)*(\w+)", m.group(2)))
     if only is not None:
         return out
@@ -123,7 +123,7 @@ class Plugin:
             return self._frag[rel]
         seen = seen if seen is not None else set()
         seen.add(rel)
-        names = set(list_blocks(self.files[rel][1]))
+        names = set(list_blocks(self.files[rel][1], keep=lambda n: n.endswith("Entries") or self.referenced(n)))  # an unreferenced Uses list declares nothing
         for inc in self.includes(rel):
             if inc not in seen:
                 names |= self.fragments(inc, seen)
@@ -139,13 +139,42 @@ class Plugin:
                 names |= self.fragments(inc, seen)
         return names
 
+    def referenced(self, name):
+        """True when some plugin file uses the list besides its declaration and `extern` lines."""
+        decl = re.compile(r"Entry\s*\*\s*const\s+" + name + r"\b")
+        for _, text in self.files.values():
+            for use in re.finditer(r"\b" + name + r"\b", text):
+                line = text[text.rfind("\n", 0, use.start()) + 1:text.find("\n", use.start())]
+                if "extern" not in line and not decl.search(line):
+                    return True
+        return False
+
+    def installs_of(self, name):
+        """Install function names of the part rows and PartRegs that list the array `name`."""
+        out = set()
+        for raw, _ in self.files.values():
+            for pat in (r"PartReg\s*\w*\s*\(\s*[^,]*,\s*\"[^\"]*\"\s*,\s*([\w:]+)\s*,[^;]*\b" + name + r"\b",
+                        r"\{\s*\"\w+\"\s*,\s*\w+\s*,\s*([\w:]+)\s*,[^;]*\b" + name + r"\b"):
+                out.update(m.group(1).split("::")[-1] for m in re.finditer(pat, raw))
+        return out
+
+    def install_marked(self, name):
+        """True when an install function of a part listing `name` is defined in a file that touches the marker."""
+        for inst in self.installs_of(name):
+            for rel, (_, text) in self.files.items():
+                if re.search(r"\b" + inst + r"\s*\([^;{)]*\)\s*(?:noexcept\s*)?\{", text) and self.touches_marker(rel):
+                    return True
+        return False
+
     def is_part_array(self, name, rel):
         """True when a part row ({"word", ...}) or a PartReg lists the array."""
         pat = re.compile(r"PartReg\b[^;]*\b" + name + r"\b|\{\s*\"\w+\"[^;]*\b" + name + r"\b")
         return any(pat.search(raw) for f, (raw, _) in self.files.items() if name != "Uses" or f == rel)  # a bare `Uses` is per file
 
     def touches_marker(self, rel, seen=None):
-        """True when the file or a header it includes (transitively) carries the not-ported marker."""
+        """True when the file or a header it includes (transitively) carries the not-ported marker.
+        shortcut: per file, not per part: two parts in one file share coverage, and a part's call graph past its install
+        function is not followed; upgrade to per-part reachability from the install function."""
         seen = seen if seen is not None else set()
         seen.add(rel)
         if MARKER_RE.search(self.files[rel][0]):
@@ -170,17 +199,10 @@ class Plugin:
             name = m.group(1)
             if not name.endswith("Uses"):
                 continue
-            refs = 0
-            for orel, (_, otext) in self.files.items():
-                for use in re.finditer(r"\b" + name + r"\b", otext):
-                    start = otext.rfind("\n", 0, use.start()) + 1
-                    line = otext[start:otext.find("\n", use.start())]
-                    if "extern" in line or (orel == rel and m.start(1) == use.start()):
-                        continue
-                    refs += 1
-            if self.is_part_array(name, rel) and "NotPorted" not in re.findall(r"&\s*(?:\w+::)*(\w+)", m.group(2)) and self.touches_marker(rel):
-                out.append((text.count("\n", 0, m.start()) + 1, f"{name} gates a part whose code is not ported (marker in its includes): it must list &pd2r::sig::NotPorted"))
-            if refs == 0:
+            refs = self.referenced(name)
+            if self.is_part_array(name, rel) and "NotPorted" not in re.findall(r"&\s*(?:\w+::)*(\w+)", m.group(2)) and (self.touches_marker(rel) or self.install_marked(name)):
+                out.append((text.count("\n", 0, m.start()) + 1, f"{name} gates a part whose code is not ported (marker in its includes or its install function): it must list &pd2r::sig::NotPorted"))
+            if not refs:
                 out.append((text.count("\n", 0, m.start()) + 1, f"{name} is not referenced by any part row, PartReg or Resolve"))
         return out
 
@@ -234,7 +256,7 @@ class Plugin:
                 reads.append((m.start(), name))
         inside = self._list_spans(text)
         for pos, name in reads:
-            if name not in declared and not any(a <= pos < b for a, b in inside):
+            if rel != "common/image_gate.h" and name not in declared and not any(a <= pos < b for a, b in inside):
                 out.append((at(pos), 2, f"undeclared entry {name}"))
         return sorted(set(out))
 

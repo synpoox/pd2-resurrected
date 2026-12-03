@@ -150,9 +150,9 @@ sigscan::Entry LootConfig {"LootFilterConfig", "settings", sigscan::Kind::Rip, 1
 sigscan::Entry LootClear {"LootFilterClear", "settings", sigscan::Kind::Rip, 21, 25,
                           "80 7d 37 00 49 8b cf 74 0b 48 8d 55 0f e8 ?? ?? ?? ?? eb 05 e8 ?? ?? ?? ?? 80 7d 37 00"};
 sigscan::Entry* const YieldSigs[] = {&LootConfig, &LootClear};
-// The host part's entries: all six scan-resolve on D2R 1.4.0, so the part is gated by them (a miss turns the part off).
-sigscan::Entry* const HostUses[] = {&FetchPanel, &FindChild, &DropdownSelect, &DropdownStates, &LootConfig, &LootClear,
-                                   &d2r::sig::RecordOffsets};
+// The host part's gate is the image alone: the service must come up even when a dropdown or loot signature misses (those
+// rows alone drop, see InstallHost), so only the gate's RecordOffsets is listed, not the six native entries.
+sigscan::Entry* const HostUses[] = {&d2r::sig::RecordOffsets};
 constexpr size_t ActiveNameSize = 0x28;
 bool g_yield = false;  // both found: Pyre's rows replace D2R's filter screen
 
@@ -616,6 +616,7 @@ void InstallHost(const D2RL::PluginContext* context, char* report, size_t size) 
 		              shared, frames, comm);
 		return;
 	}
+	sigscan::Resolve(Sigs, std::size(Sigs), context->exeBase, nullptr, 0);
 	g_native = true;
 	for (const sigscan::Entry* e : Sigs) {
 		if (e->state != sigscan::State::Ok) {
@@ -623,6 +624,7 @@ void InstallHost(const D2RL::PluginContext* context, char* report, size_t size) 
 			plog::Info("signature %s %s: the dropdown rows are off", e->name, sigscan::StateText(e->state));
 		}
 	}
+	sigscan::Resolve(YieldSigs, std::size(YieldSigs), context->exeBase, nullptr, 0);
 	g_yield = true;
 	for (const sigscan::Entry* e : YieldSigs) {
 		if (e->state != sigscan::State::Ok) {
@@ -719,11 +721,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	                      D2RL::GetBuildVersion(context), image_gate::Policy);
 	plog::Info("%s loaded (mod %s, %s)", PluginVersion, context->activeMod != nullptr ? context->activeMod : "?", image);
 	off_switch::Read(context->pluginConfigPath);
-	const bool fixedRvasOk = image_gate::Bind(context->exeBase);
-	if (image_gate::g_accepted) {
-		sigscan::Resolve(HostUses, std::size(HostUses), context->exeBase, nullptr, 0);
-	}
-	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, fixedRvasOk);
+	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, image_gate::Bind(context->exeBase));
 	return context->RegisterConsoleCommand(PluginName, StatusCommand, "PD2 Resurrected Settings Host: its rows and clicks.");
 }
 

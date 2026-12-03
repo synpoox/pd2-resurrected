@@ -89,6 +89,18 @@ class CheckEngineUses(unittest.TestCase):
         fixed = marked.replace("{&d2r", "{&pd2r::sig::NotPorted, &d2r")
         self.assertEqual(check({"core-events/p.cpp": fixed}), [])
 
+    def test_unreferenced_list_does_not_declare(self):
+        use = "sigscan::Entry* const JunkUses[] = {&d2r::sig::UnitDead};\nvoid F() { d2r::Engine<int(*)()>(d2r::sig::UnitDead)(); }\n"
+        self.assertIn(2, {b[2] for b in check({"core-rules/a.cpp": use})})
+
+    def test_install_defined_in_a_marked_file_needs_the_sentinel(self):
+        row = 'sigscan::Entry* const PUses[] = {&d2r::sig::UnitDead};\nparts::Part g[] = {{"p", true, InstallP, nullptr, PUses}};\n'
+        impl = MARK + "void InstallP() { auto x = d2r::rva::GetSkillRecord; }\n"
+        bad = check({"core-rules/row.cpp": row, "core-rules/impl.cpp": impl})
+        self.assertEqual([(b[0], b[2]) for b in bad], [("core-rules/row.cpp", 5)])
+        fixed = row.replace("{&d2r", "{&pd2r::sig::NotPorted, &d2r")
+        self.assertEqual(check({"core-rules/row.cpp": fixed, "core-rules/impl.cpp": impl}), [])
+
     def test_cache_masks_loader_owned_bytes(self):
         text = (ROOT / "plugin" / "common" / "loader140_cache.inc").read_text(encoding="utf-8")
         hooks = re.search(r"^// never-hook: (.*)$", text, re.M).group(1).split()

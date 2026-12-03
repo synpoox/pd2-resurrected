@@ -37,8 +37,6 @@ inline const sigscan::CacheRow Rows[] = {
 #undef R
 	{&d2r::sig::RecordOffsets, 0},
 };
-// RecordOffsets is the one entry the gate itself binds: it has a cache row and no code to scan.
-inline sigscan::Entry* const GateEntries[] = {&d2r::sig::RecordOffsets};
 inline const sigscan::Cache Caches[] = {{GameStamp, Rows, std::size(Rows), CacheCoreStamp}};
 
 // D2RCore's version text (its `Version` export, as plugin-common logs it), null when unavailable.
@@ -68,6 +66,13 @@ inline char g_refusal[160] = "off: game image differs from the one this plugin w
 // True after Bind() when the configured guard accepted the image and the off list does not refuse it.
 inline bool g_accepted = false;
 
+// A refused image leaves no engine state bound: d2r::Bind already resolved the shared entries and filled d2r::api.
+inline void Unbind() noexcept {
+	d2r::imageBase = 0;
+	sigscan::Resolve(d2r::sig::Shared, std::size(d2r::sig::Shared), 0, nullptr, 0);
+	d2r::api = {};
+}
+
 // d2r::Bind(exeBase, Policy): returns whether the legacy fixed RVAs are usable (never under a policy, so parts without
 // `uses` stay off until their addresses are ported). The word `image` in the off list refuses even an accepted image (a
 // test-slot fixture for the wrong-identity control). Call after off_switch::Read.
@@ -81,7 +86,6 @@ inline auto Bind(uint64_t exeBase, const build_guard::Policy& policy = Policy,
 		           d2r::BoundCoreStamp().value_or(0));
 		if (!LoaderVersionOk(loaderVersion)) {
 			g_accepted = false;
-			d2r::imageBase = 0;
 			std::snprintf(g_refusal, sizeof(g_refusal), "off: loader version %s is not 1.4.x",
 			              loaderVersion != nullptr ? loaderVersion : "unavailable");
 			plog::Info("%s", g_refusal);
@@ -89,8 +93,15 @@ inline auto Bind(uint64_t exeBase, const build_guard::Policy& policy = Policy,
 	}
 	if (g_accepted && off_switch::Off("image")) {
 		g_accepted = false;
-		d2r::imageBase = 0;
 		plog::Info("image refused by the off list (test fixture)");
+	}
+	if (!g_accepted) {
+		Unbind();
+	} else {
+		// RecordOffsets holds on the pinned game image whatever D2RCore build is loaded (the cache row is keyed to one core
+		// stamp, so on another core build it would stay CacheOnly and switch off every part that lists it).
+		d2r::sig::RecordOffsets.state = sigscan::State::Ok;
+		d2r::sig::RecordOffsets.cached = true;
 	}
 	return fixedRvasOk && g_accepted;
 }
