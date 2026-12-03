@@ -1,6 +1,7 @@
 // Charm rows: a charm works only in the inventory's lower four rows (#358, #1358).
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
+#include "charm_relay.h"
 
 // --- Charm rows (#358) ---------------------------------------------------------------------------------------------
 // PD2's inventory is 10x8 and a charm works only in its lower four rows (the grid's y 4 to 7, by the charm's top row).
@@ -99,8 +100,8 @@ auto CharmTwinOff(Unit* item, Unit* player, uint32_t xy, uint8_t page, uint32_t*
 	       d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::UnitModeOf)(item) == 0 && CountTwins(item, player, unlinked) != 0;
 }
 
-auto CharmActiveInRow(Unit* item, Unit* player) noexcept -> int32_t {
-	const int32_t active = g_charmActiveOriginal(item, player);
+// PD2's answer from D2R's: active comes from IsCharmUsable (the swapped slot, or a relay's native answer)
+auto CharmAnswer(int32_t active, Unit* item, Unit* player) noexcept -> int32_t {
 	if (active == 0 || item == nullptr) {
 		return active;
 	}
@@ -122,6 +123,10 @@ auto CharmActiveInRow(Unit* item, Unit* player) noexcept -> int32_t {
 	return off ? 0 : active;
 }
 
+auto CharmActiveInRow(Unit* item, Unit* player) noexcept -> int32_t {
+	return CharmAnswer(g_charmActiveOriginal(item, player), item, player);
+}
+
 // The inventory widget's draw (93847: 0x2c3570) asks D2RCore's "requirements met for display" check for each stored
 // item (a .maho thunk, its slot swapped like the charm policy's) and draws the item's cell in D2R's red unusable tint
 // when it says no. A top-row charm gives no stats, so PD2 tints it red like any inactive item (#1358): the check says
@@ -134,16 +139,146 @@ constexpr uint32_t ReqDisplayCallOffset = 28;  // the E8 of the check in that si
 using ReqDisplayFn = int32_t (*)(Unit* item, Unit* player, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7) noexcept;
 ReqDisplayFn g_reqDisplayOriginal = nullptr;
 
-auto ReqDisplayInRow(Unit* item, Unit* player, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7) noexcept -> int32_t {
-	const int32_t ok = g_reqDisplayOriginal(item, player, a3, a4, a5, a6, a7);
+auto TintAnswer(int32_t ok, Unit* item, Unit* player) noexcept -> int32_t {
 	uint32_t xy = 0;
 	uint8_t page = 0;
 	// a same-name twin in rows 5-8 is switched off too (#1377); counted only, the draw never unlinks
 	return ok != 0 && (CharmSwitchedOff(item, player, xy, page) || (g_charmActiveOriginal(item, player) != 0 && CharmTwinOff(item, player, xy, page, nullptr))) ? 0 : ok;
 }
 
+auto ReqDisplayInRow(Unit* item, Unit* player, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7) noexcept -> int32_t {
+	return TintAnswer(g_reqDisplayOriginal(item, player, a3, a4, a5, a6, a7), item, player);
+}
 
-auto InstallCharmRows(const D2RL::PluginContext* context) noexcept -> bool {
+// --- Loader 1.4: relays after the calls (#2694) ---------------------------------------------------------------------
+// D2RLoader 1.4 owns the thunk slots, so the plugin patches D2R's own bytes after each IsCharmUsable call (the 12 below, every
+// caller of its thunk in 1.4.0) and after the draw's requirements check: a jmp to a stub that hands the native answer to
+// CharmRelay / TintRelay. The add path's jcc lands right after its call, so that site covers the argument setup instead and
+// the relay asks IsCharmUsable itself (read from the slot, call-only). All sites go in one transaction or none do.
+using pd2::charmrelay::NoJcc;
+using pd2::charmrelay::Reg;
+struct RelaySite {
+	sigscan::Entry* entry;
+	uint32_t call;  // the E8 in the entry's pattern
+	pd2::charmrelay::Site site;
+};
+// 1.4.0 dump rvas: client 0x1c39f5 .. 0x1c97e3; server identify 0x46e931 / 0x46eaab, refresh 0x470d9a, quest item 0x51771b,
+// NPC buy 0x53e6ba
+sigscan::Entry CharmClient1 {"CharmCallClient1", "charms", sigscan::Kind::Code, 0, 0, "49 8b d7 48 8b cf e8 ?? ?? ?? ?? 48 8b b4 24 b0 00 00 00"};
+sigscan::Entry CharmClient2 {"CharmCallClient2", "charms", sigscan::Kind::Code, 0, 0, "48 8b d5 48 8b cf e8 ?? ?? ?? ?? 85 c0 74 08 48 8b cd"};
+sigscan::Entry CharmClient3 {"CharmCallClient3", "charms", sigscan::Kind::Code, 0, 0, "49 8b d6 48 8b ce e8 ?? ?? ?? ?? 85 c0 74 08 49 8b ce"};
+sigscan::Entry CharmClient4 {"CharmCallClient4", "charms", sigscan::Kind::Code, 0, 0, "49 8b d6 48 8b ce e8 ?? ?? ?? ?? 85 c0 74 11 45 33 c9"};
+sigscan::Entry CharmClient5 {"CharmCallClient5", "charms", sigscan::Kind::Code, 0, 0, "b0 00 00 00 48 8b ce e8 ?? ?? ?? ?? 89 44 24 44 8b f8"};
+sigscan::Entry CharmClient6 {"CharmCallClient6", "charms", sigscan::Kind::Code, 0, 0, "48 8b d3 48 8b cf e8 ?? ?? ?? ?? 85 c0 74 3f 33 d2"};
+sigscan::Entry CharmIdentify1 {"CharmCallIdentify1", "charms", sigscan::Kind::Code, 0, 0,
+                               "49 8b d6 48 8b cd e8 ?? ?? ?? ?? 85 c0 74 31 41 0f b6 8f 06 01 00 00"};
+sigscan::Entry CharmIdentify2 {"CharmCallIdentify2", "charms", sigscan::Kind::Code, 0, 0,
+                               "48 8b d3 48 8b cf e8 ?? ?? ?? ?? 85 c0 74 30 0f b6 8e 06 01 00 00"};
+sigscan::Entry CharmRefresh {"CharmCallRefresh", "charms", sigscan::Kind::Code, 0, 0, "48 8b d7 48 8b cb e8 ?? ?? ?? ?? 85 c0 74 3c 33 d2"};
+sigscan::Entry CharmQuest {"CharmCallQuest", "charms", sigscan::Kind::Code, 0, 0, "48 8b d6 48 8b cf e8 ?? ?? ?? ?? 85 c0 74 11 45 33 c9"};
+sigscan::Entry CharmBuy {"CharmCallBuy", "charms", sigscan::Kind::Code, 0, 0, "54 24 58 49 8b ce e8 ?? ?? ?? ?? 85 c0 74 13 48 8b 54 24 58"};
+constexpr RelaySite CharmSites[] = {
+    {&CharmClient1, 6, {5, 8, NoJcc, Reg::Rdi, Reg::R15, 0, false}},
+    {&CharmClient2, 6, {5, 7, 2, Reg::Rdi, Reg::Rbp, 0, false}},
+    {&CharmClient3, 6, {5, 7, 2, Reg::Rsi, Reg::R14, 0, false}},
+    {&CharmClient4, 6, {5, 7, 2, Reg::Rsi, Reg::R14, 0, false}},
+    {&CharmClient5, 7, {5, 6, NoJcc, Reg::Rsi, Reg::R14, 0, false}},
+    {&CharmClient6, 6, {5, 6, 2, Reg::Rdi, Reg::Rbx, 0, false}},
+    {&CharmIdentify1, 6, {5, 12, 2, Reg::Rbp, Reg::R14, 0, false}},
+    {&CharmIdentify2, 6, {5, 11, 2, Reg::Rdi, Reg::Rbx, 0, false}},
+    {&CharmRefresh, 6, {5, 6, 2, Reg::Rbx, Reg::Rdi, 0, false}},
+    {&CharmCallSite, CharmCallOffset, {-6, 6, NoJcc, Reg::Rbx, Reg::Rdi, 0, true}},  // the add path: `mov rdx,rdi; mov rcx,rbx`
+    {&CharmQuest, 6, {5, 7, 2, Reg::Rdi, Reg::Rsi, 0, false}},
+    {&CharmBuy, 6, {5, 9, 2, Reg::R14, Reg::StackArg, 0x58, false}},
+};
+constexpr RelaySite TintSite {&ReqDisplaySite, ReqDisplayCallOffset, {5, 8, 2, Reg::Rdi, Reg::R12, 0, false}};
+constexpr size_t RelayCount = std::size(CharmSites) + 1;
+
+// native is IsCharmUsable's answer, or -1 when the stub skipped the call
+auto CharmRelay(int32_t native, Unit* item, Unit* player) noexcept -> int32_t {
+	return CharmAnswer(native < 0 ? g_charmActiveOriginal(item, player) : native, item, player);
+}
+
+auto TintRelay(int32_t native, Unit* item, Unit* player) noexcept -> int32_t {
+	return TintAnswer(native, item, player);
+}
+
+auto InstallCharmRelays(const D2RL::PluginContext* context, char* why, size_t whySize) noexcept -> bool {
+	sigscan::Entry* own[RelayCount];
+	for (size_t i = 0; i < std::size(CharmSites); ++i) {
+		own[i] = CharmSites[i].entry;
+	}
+	own[RelayCount - 1] = TintSite.entry;
+	sigscan::Resolve(own, RelayCount, context->exeBase, nullptr, 0);
+	const auto callOf = [](const RelaySite& s) { return d2r::imageBase + s.entry->rva + s.call; };
+	const auto thunkOf = [&](const RelaySite& s) {
+		const uint64_t call = callOf(s);
+		return call + 5 + *reinterpret_cast<const int32_t*>(call + 1);
+	};
+	for (const RelaySite& s : CharmSites) {
+		if (s.entry->state != sigscan::State::Ok || *reinterpret_cast<const uint8_t*>(callOf(s)) != 0xe8 ||
+		    thunkOf(s) != thunkOf(CharmSites[0])) {
+			std::snprintf(why, whySize, "%s %s", s.entry->name, sigscan::StateText(s.entry->state));
+			return false;
+		}
+	}
+	if (TintSite.entry->state != sigscan::State::Ok || *reinterpret_cast<const uint8_t*>(callOf(TintSite)) != 0xe8) {
+		std::snprintf(why, whySize, "%s %s", TintSite.entry->name, sigscan::StateText(TintSite.entry->state));
+		return false;
+	}
+	const uint64_t slot = ThunkSlotRva(CharmCallSite, CharmCallOffset);  // read only: the loader owns it
+	g_charmActiveOriginal = slot != 0 ? *reinterpret_cast<CharmActiveFn const*>(d2r::imageBase + slot) : nullptr;
+	if (g_charmActiveOriginal == nullptr) {
+		std::snprintf(why, whySize, "IsCharmUsable not found behind its thunk");
+		return false;
+	}
+	uint8_t* const page = AllocateRelay(context->exeBase);
+	if (page == nullptr) {
+		std::snprintf(why, whySize, "no relay page");
+		return false;
+	}
+	struct Patch {
+		uint8_t stock[16];
+		uint8_t bytes[16];
+	} patches[RelayCount] {};
+	D2RL::Mutations::BytePatchRequest requests[RelayCount] {};
+	bool fits = true;
+	for (size_t i = 0; i < RelayCount && fits; ++i) {
+		const RelaySite& s = i < std::size(CharmSites) ? CharmSites[i] : TintSite;
+		const uint64_t relay = i < std::size(CharmSites) ? reinterpret_cast<uint64_t>(&CharmRelay) : reinterpret_cast<uint64_t>(&TintRelay);
+		const uint64_t at = callOf(s) + s.site.patchAt;
+		uint8_t* const stub = page + i * pd2::charmrelay::StubSize;
+		std::memcpy(patches[i].stock, reinterpret_cast<const void*>(at), s.site.size);
+		fits = pd2::charmrelay::WriteStub(stub, reinterpret_cast<uint64_t>(stub), callOf(s), s.site, patches[i].stock, relay) != 0 &&
+		       pd2::charmrelay::WriteJump(patches[i].bytes, at, s.site.size, reinterpret_cast<uint64_t>(stub));
+		requests[i] = {.structSize = D2RL::Mutations::BytePatchRequestSize,
+		               .rva = at - d2r::imageBase,
+		               .expected = patches[i].stock,
+		               .expectedSize = s.site.size,
+		               .bytes = patches[i].bytes,
+		               .size = s.site.size};
+	}
+	DWORD old = 0;
+	if (!fits || VirtualProtect(page, 0x1000, PAGE_EXECUTE_READ, &old) == 0) {
+		VirtualFree(page, 0, MEM_RELEASE);
+		std::snprintf(why, whySize, "relay stubs do not fit");
+		return false;
+	}
+	if (!PatchBytesTogether(context, requests, RelayCount)) {  // the page stays: a failed commit may not have restored every site
+		std::snprintf(why, whySize, "relay patches refused");
+		return false;
+	}
+	plog::Info("charm rows: %zu relays in (IsCharmUsable thunk at image +0x%llx)", RelayCount,
+	           static_cast<unsigned long long>(thunkOf(CharmSites[0]) - d2r::imageBase));
+	return true;
+}
+
+
+auto InstallCharmRows(const D2RL::PluginContext* context, char* why, size_t whySize) noexcept -> bool {
+	if (LoaderOwnsThunkSlots()) {
+		return InstallCharmRelays(context, why, whySize);
+	}
+	std::snprintf(why, whySize, "signature or bytes differ");
 	sigscan::Entry* const own[] = {&CharmCallSite, &ReqDisplaySite};
 	sigscan::Resolve(own, 2, context->exeBase, nullptr, 0);
 	if (!SwapThunkSlot(context, CharmCallSite, CharmCallOffset,

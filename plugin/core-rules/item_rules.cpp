@@ -104,8 +104,11 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 	// none (core-events' hooks identify all), both with keep 1, so the book stays after its use
 	const bool unlimited = PatchUnlimitedBooks(context);
 	rule(unlimited, "unlimited books", " FAILED (entries not empty, or no mutation service)");
-	const bool charms = InstallCharmRows(context);
-	rule(charms, "charm rows", " FAILED (signature or bytes differ)");
+	char charmWhy[96] = "";
+	const bool charms = InstallCharmRows(context, charmWhy, sizeof(charmWhy));
+	char charmFail[128];
+	std::snprintf(charmFail, sizeof(charmFail), " FAILED: charms work in every inventory row (%s)", charmWhy);
+	rule(charms, "charm rows", charmFail);
 	const bool telekinesis = PatchTelekinesisArrows(context);
 	rule(telekinesis, "telekinesis no arrows", " FAILED (signature or bytes differ)");
 	const bool shrinePotions = PatchShrinePotions(context);

@@ -1,0 +1,1 @@
+- Charms work only in inventory rows 5-8 again on loader 1.4, with the red tint in rows 1-4 (#2694).

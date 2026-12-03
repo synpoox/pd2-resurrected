@@ -257,6 +257,12 @@ target_include_directories(stash_stack_check PRIVATE common)
 target_compile_features(stash_stack_check PRIVATE cxx_std_20)
 core_options(stash_stack_check)
 
+# Charm-row relay stubs for loader 1.4 (#2694): plugin/common/charm_relay.h has no engine types.
+add_executable(charm_relay_check EXCLUDE_FROM_ALL tests/charm_relay_check.cpp)
+target_include_directories(charm_relay_check PRIVATE common)
+target_compile_features(charm_relay_check PRIVATE cxx_std_20)
+core_options(charm_relay_check)
+
 add_executable(socket_stack_check EXCLUDE_FROM_ALL tests/socket_stack_check.cpp)
 target_include_directories(socket_stack_check PRIVATE common)
 target_compile_features(socket_stack_check PRIVATE cxx_std_20)
