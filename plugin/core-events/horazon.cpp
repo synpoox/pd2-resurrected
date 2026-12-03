@@ -13,6 +13,7 @@
 #include "log.h"
 #include "map_events.h"
 #include "maps/native_map.h"
+#include "maps/native_map_panel.h"
 #include "maps/native_open.h"
 
 #include <D2RLPlugin/lifecycle_events.h>
@@ -81,6 +82,7 @@ auto OpenNativePortal(Game* game, Unit* monster, int32_t level) noexcept -> void
 	const bool made = OpenEventPortal(game, room, xy[0], xy[1], to) != nullptr;
 	if (made) {
 		native_map::ApplyMapArea(game, to);  // the open map's area stats on the second map too (#2363)
+		native_map_panel::AddLevel(game, to);
 	}
 	plog::Info("horazon: %s from level %d to level %d (tier %d)", made ? "red portal" : "no portal (D2R refused)", level, to,
 	           native_map::NativeMapTier(to));

@@ -14,6 +14,7 @@
 
 #include "native_area.h"
 #include "native_map.h"
+#include "native_map_panel.h"
 #include "part_registry.h"
 
 #include "log.h"
@@ -238,7 +239,12 @@ void RouteMapStats(Game* game, Unit* item, int32_t level) noexcept {
 	};
 	const auto* entries = list != nullptr ? At<const Entry*>(list, d2r::rva::ListEntries) : nullptr;
 	const uint64_t count = entries != nullptr ? At<uint64_t>(list, d2r::rva::ListCount) : 0;
+	native_map_panel::Stat display[native_map_panel::MaxStats];
+	size_t displayed = 0;
 	for (uint64_t i = 0; i < count; ++i) {
+		if (displayed < native_map_panel::MaxStats) {
+			display[displayed++] = {entries[i].stat, entries[i].layer, entries[i].value};
+		}
 		const Out o = RouteOf(entries[i].stat, entries[i].layer, entries[i].value);
 		if (o.route == Route::Monster || o.route == Route::PhysAsExtra) {
 			Push(game, 'm', o.stat, o.layer, o.value);
@@ -267,6 +273,7 @@ void RouteMapStats(Game* game, Unit* item, int32_t level) noexcept {
 		}
 	}
 	native_map::ApplyMapArea(game, level);
+	native_map_panel::Open(game, level, display, displayed);
 	g_lastLevel = level;
 	g_lastCounts[0] = Count(game, 'm'), g_lastCounts[1] = Count(game, 'p'), g_lastCounts[2] = Count(game, 'r');
 	plog::Info("native map stats: level %d routes %llu stats: %d monster, %d player, %d area (%u maps)", level,
