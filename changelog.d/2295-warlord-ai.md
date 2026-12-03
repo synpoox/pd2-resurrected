@@ -1,0 +1,1 @@
+- The Warlord of Blood fights again with his PD2 attacks, blinks and arena immunity (#2295).
