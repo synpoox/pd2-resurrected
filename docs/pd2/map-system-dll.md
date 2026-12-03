@@ -34,7 +34,7 @@ Addresses are RVAs from the DLL's `0x10000000` base. Level ids are PD2's `levels
   level, and copies the map's area stats onto it.
 - **A plugin can open a red portal to a map area.** D2R's portal maker (`0x432ce0` in the 93847 dump) takes the
   destination level and object 60, the red portal. It needs the same act and a level id up to 255; the port's map
-  levels (Act V, about 139-212) fit both. PD2's own portal objects (`OperateFn` 77) do not exist in D2R's 75-entry
+  levels (Act V, 170-231, [level ids](../features/map-system.md#level-ids)) fit both. PD2's own portal objects (`OperateFn` 77) do not exist in D2R's 75-entry
   operate table, so the port uses object 60.
 
 ## 1. Opening a map
@@ -256,7 +256,7 @@ counterpart of PD2's `0x38a300`: it places the portal object, sets its destinati
 Object 60 is the red portal. D2R's limits that apply ([toolkit `engine-limits.md`](https://github.com/synpoox/d2rAI-toolkit/blob/ce0a3174ec1ca7c08a1d27d54e63ab1aa9e844d3/knowledge/engine-limits.md)):
 
 - Portals link levels **within one act**. Harrogath and all map areas are Act V.
-- The destination setter `0x34e9d0` keeps one byte. The port's map-area level ids (about 139-212) are below 256.
+- The destination setter `0x34e9d0` keeps one byte. The port's map-area level ids (170-231) are below 256.
 - PD2's portal objects (584 red, 585, 622 for keys) use `OperateFn` 77, past the end of D2R's 75-entry operate table.
   The port uses object 60, or its own object with a function written into a free operate slot (slot 60 is null).
 

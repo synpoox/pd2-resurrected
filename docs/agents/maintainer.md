@@ -72,4 +72,4 @@ build (#2353). Read it before designing or briefing build, cache or install work
   (#2489, #2521), never per-lane caches or copies.
 - A prewarm calls the install's own path with the same tables and export; prove 100% cache hits on one DS1 before
   running it wide.
-- Slots and checks install with plain `tools\install.ps1 -Data .`, never a hand-assembled tree.
+- Never hand-assemble an install tree for a slot or check (AGENTS.md's `install.ps1 -Data .`).
