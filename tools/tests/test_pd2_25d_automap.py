@@ -138,6 +138,12 @@ class OwnKeyTests(unittest.TestCase):
         names = [r.split("\t")[0] for r in A.append_rows(base, [("B", "fl", 0, 1, [4])]).splitlines()[1:]]
         self.assertEqual(names, ["A", "B", "B", "", "C"])
 
+    def test_a_short_row_before_a_later_level_name_column(self):
+        # LevelName in column 1: a comment row and a blank row inside B's block neither raise nor split it
+        base = "*c\tLevelName\tTileName\tStyle\tStartSequence\tEndSequence\tCel1\nx\tB\tfl\t0\t0\t0\t1\n*note\n\nx\tB\tfl\t1\t0\t0\t2\n"
+        text = A.append_rows(base, [("B", "fl", 2, 0, [3])])
+        self.assertEqual(text.splitlines()[-1], "\tB\tfl\t2\t0\t0\t3")
+
     def test_a_split_base_is_refused(self):
         base = automap(("4 Town", "fl", 0, 0, 0, 1), ("4 Mesa", "fl", 0, 0, 0, 2), ("4 Town", "fl", 0, 1, 1, 3))
         with self.assertRaises(A.AutomapError):

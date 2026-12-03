@@ -214,7 +214,8 @@ def append_rows(text: str, rows: list) -> str:
     lines = text.rstrip("\r\n").splitlines()
     col = head.index("LevelName")
     names = [(r.split("\t") + [""] * col)[col] for r in lines]
-    runs = [n for i, n in enumerate(names) if i and n and n != names[i - 1]]
+    typed = [n for n in names[1:] if n]  # blank rows end no block
+    runs = [n for i, n in enumerate(typed) if not i or n != typed[i - 1]]
     split = sorted({n for n in runs if runs.count(n) > 1})
     if split:  # D2R would already drop a block of these types: adding rows cannot fix that
         raise AutomapError("the base automap.txt splits %s into more than one block (#2561)" % ", ".join(split))
@@ -316,6 +317,7 @@ def build(a) -> dict:
     need(mxl / "tools" / "automap_rows.py", "--mxl (an MXL2012-D2R checkout)")
     d2r = Path(a.d2r).resolve()
     base = need(Path(a.base) if a.base else d2r / "data/global/excel/automap.txt", "the base automap.txt")
+    append_rows(base.read_bytes().decode("utf-8"), [])  # refuse a split base before MXL writes to --out
     need(d2r / "data/global/ui/automap/maximap.dc6", "D2R's automap art in --d2r (global/ui/automap, hd/global/ui/automap)")
     ds1, src_ds1, excel = need(a.ds1, "--ds1"), need(a.source_ds1, "--source-ds1"), need(a.excel, "--excel")
     out = Path(a.out)
