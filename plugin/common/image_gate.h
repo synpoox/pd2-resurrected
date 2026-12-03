@@ -66,17 +66,21 @@ inline void InstallAll(parts::Part* list, size_t count, const D2RL::PluginContex
 		}
 		return;
 	}
-	for (size_t i = 0; i < count; ++i) {
-		if (list[i].uses.empty()) {
-			list[i].engine = true;  // SkipReason gates an engine part on its `uses`; with none and imageOk false it stays off
-		}
-	}
-	parts::InstallAll(list, count, context, offFile, false);
+	// Every part is gated by its `uses` (SkipReason checks them on an engine part), so engine is true on every row; the one
+	// log line per part carries the final reason.
 	for (size_t i = 0; i < count; ++i) {
 		parts::Part& p = list[i];
-		if (std::strncmp(p.report, "off: game image differs", 23) == 0 || std::strncmp(p.report, "off: engine address NotPorted", 29) == 0) {
+		p.engine = true;
+		p.report[0] = '\0';
+		if (!parts::SkipReason(p, false, offFile, p.report, sizeof(p.report))) {
+			if (p.install != nullptr) {
+				p.install(context, p.report, sizeof(p.report));
+			}
+		} else if (std::strncmp(p.report, "off: game image differs", 23) == 0 ||
+		           std::strncmp(p.report, "off: engine address NotPorted", 29) == 0) {
 			std::snprintf(p.report, sizeof(p.report), "off: not ported (#2680)");
 		}
+		plog::Info("%s %s", p.word, p.report);
 	}
 }
 

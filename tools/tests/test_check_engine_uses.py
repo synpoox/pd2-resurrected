@@ -36,7 +36,7 @@ class CheckEngineUses(unittest.TestCase):
     def test_undeclared_sig_fails_and_declared_passes(self):
         use = "void F() { d2r::Engine<int(*)()>(d2r::sig::GetSkillRecord)(); }\n"
         self.assertEqual(check({"core-rules/a.cpp": use})[0][2], 2)
-        declared = "sigscan::Entry* const AUses[] = {&d2r::sig::GetSkillRecord};\n" + use
+        declared = "sigscan::Entry* const AUses[] = {&d2r::sig::GetSkillRecord};\nPartReg r(1, 'a', I, AUses);\n" + use
         self.assertEqual(check({"core-rules/a.cpp": declared}), [])
 
     def test_entries_fragment_of_an_included_header_declares(self):
@@ -47,6 +47,54 @@ class CheckEngineUses(unittest.TestCase):
     def test_marker_skips_a_file_and_a_clean_marked_file_fails(self):
         self.assertEqual(check({"core-rules/a.cpp": MARK + "auto x = d2r::rva::GetSkillRecord;\n"}), [])
         self.assertEqual(check({"core-rules/a.cpp": MARK + "int x = 1;\n"})[0][2], 3)
+
+    def test_fragment_must_be_spread_into_uses(self):
+        header = "sigscan::Entry* const HEntries[] = {&d2r::sig::UnitDead, &d2r::sig::AiIdle};\n"
+        part = '#include "h.h"\nsigscan::Entry* const PUses[] = {&d2r::sig::UnitDead};\nPartReg r(1, "p", Install, PUses);\n'
+        bad = check({"common/h.h": header, "core-events/p.cpp": part})
+        self.assertEqual([(b[2], "AiIdle" in b[3]) for b in bad], [(5, True)])
+        full = part.replace("{&d2r::sig::UnitDead}", "{&d2r::sig::UnitDead, &d2r::sig::AiIdle}")
+        self.assertEqual(check({"common/h.h": header, "core-events/p.cpp": full}), [])
+
+    def test_orphan_uses_array_fails(self):
+        bad = check({"core-events/p.cpp": "sigscan::Entry* const POrphanUses[] = {&d2r::sig::UnitDead};\n"})
+        self.assertEqual([b[2] for b in bad], [5])
+
+    def test_only_entry_lists_declare(self):
+        lambda_list = "auto XUses = [] { return std::array{&d2r::sig::UnitDead}; };\nvoid F() { d2r::sig::UnitDead.address; }\n"
+        self.assertEqual(check({"core-rules/a.cpp": lambda_list})[0][2], 2)
+
+    def test_sig_namespace_import_and_scan_unique_fail(self):
+        self.assertTrue(check({"core-rules/a.cpp": "using namespace d2r::sig;\n"}))
+        self.assertTrue(check({"core-rules/a.cpp": "namespace s = d2r::sig;\n"}))
+        self.assertTrue(check({"core-rules/a.cpp": "auto a = sigscan::ScanUnique(exeBase, 1, pat);\n"}))
+
+    def test_named_in_image_constant_without_call_token_fails(self):
+        self.assertTrue(check({"core-rules/a.cpp": "constexpr uint64_t Site = 0x493cc0;\nvoid F(uint64_t a) { a += Site; }\n"}))
+
+    def test_never_hook_entry_cannot_be_patched(self):
+        cache = "// never-hook: UnitStat\n"
+        use = "sigscan::Entry* const PUses[] = {&d2r::sig::UnitStat};\nPartReg r(1, \"p\", I, PUses);\nvoid I() { PatchWrite(d2r::sig::UnitStat, 1); }\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel, text in {"common/loader140_cache.inc": cache, "core-events/p.cpp": use}.items():
+                path = Path(tmp) / "plugin" / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            bad = cu.Plugin(tmp, KIT).check()
+        self.assertTrue(any("never-hook" in b[3] for b in bad))
+
+    def test_part_array_in_a_marked_file_needs_the_sentinel(self):
+        marked = MARK + "auto x = d2r::rva::GetSkillRecord;\n" + 'sigscan::Entry* const PUses[] = {&d2r::sig::UnitDead};\nPartReg r(1, "p", I, PUses);\n'
+        self.assertEqual(check({"core-events/p.cpp": marked})[0][2], 5)
+        fixed = marked.replace("{&d2r", "{&pd2r::sig::NotPorted, &d2r")
+        self.assertEqual(check({"core-events/p.cpp": fixed}), [])
+
+    def test_cache_masks_loader_owned_bytes(self):
+        text = (ROOT / "plugin" / "common" / "loader140_cache.inc").read_text(encoding="utf-8")
+        hooks = re.search(r"^// never-hook: (.*)$", text, re.M).group(1).split()
+        self.assertIn("UnitStat", hooks)
+        row = re.search(r'^R\(UnitStat, 0x[0-9a-f]+, "([^"]*)"\)', text, re.M).group(1).split()
+        self.assertEqual(row[:4], ["??"] * 4)  # the loader's `ff 25` thunk bytes
 
     def test_real_tree_passes(self):
         bad = cu.Plugin(ROOT, KIT).check()

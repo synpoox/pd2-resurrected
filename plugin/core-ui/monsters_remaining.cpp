@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Monsters remaining (#1534, #1656). PD2 shows "Monsters Remaining: N" in its screen info: its server (ProjectDiablo.dll
 // 0x103453f0, every 12 frames) sends packet 0xAD (flag, count) with the same ledger, spawned - killed, and BH.dll draws
 // it (docs/research/monsters-remaining.md). Here the line is the last row of D2R's own zone info block.

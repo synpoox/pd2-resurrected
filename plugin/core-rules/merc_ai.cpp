@@ -25,6 +25,7 @@
 // PD2 keys its rules on its own hireling ids and skill ids; ours are renumbered, so these key on the merc's skills and
 // monstats class. A merc without the skill (a Classic hireling row, another merc type) keeps D2R's think.
 #include "merc_ai.h"
+#include "require_entries.h"
 
 #include "item_rules.h"
 #include "log.h"
@@ -314,7 +315,7 @@ constexpr uint8_t SearchRollStock[] = {0x72, 0x74}, SearchRollNop[] = {0x66, 0x9
 
 }  // namespace
 
-sigscan::Entry* const MercAiUses[11] = {&d2r::sig::AiUseSkill,  &d2r::sig::UnitHasState, &d2r::sig::UnitDistance,
+sigscan::Entry* const MercAiUses[12] = {&pd2r::sig::NotPorted, &d2r::sig::AiUseSkill,  &d2r::sig::UnitHasState, &d2r::sig::UnitDistance,
                                         &d2r::sig::GetUnitSkill, &d2r::sig::UnitStat,     &d2r::sig::GetSkillRecord,
                                         &d2r::sig::RecordOffsets, &d2r::sig::UnitRoom,   &d2r::sig::RoomLevelId,
                                         &d2r::sig::UnitId,       &d2r::sig::AiIdle};

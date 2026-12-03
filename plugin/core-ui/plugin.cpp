@@ -77,7 +77,7 @@ parts::Part g_parts[] = {
 	{"monsters", false, monsters_remaining::Install},
 	{"corrupt", true, corruption_marks::Install},
 	{"menunames", true, menu_names::Install},
-	{"descdam", true, descdam_lines::Install, nullptr, pd2r::NotPortedUses},
+	{"descdam", true, descdam_lines::Install, nullptr, descdam_lines::Uses},
 	{"automap", true, level_automap::Install},
 };
 

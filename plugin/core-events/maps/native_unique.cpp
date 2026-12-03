@@ -424,7 +424,7 @@ sigscan::Entry* const Uses[] = {&pd2r::sig::NotPorted, &d2r::sig::ActSpawnSpot, 
                                 &d2r::sig::SetStateBit, &d2r::sig::SetStateGfxFlag, &d2r::sig::SetUnitStat,
                                 &d2r::sig::SpawnUnit, &d2r::sig::TeleportUnit, &d2r::sig::UnitCoords,
                                 &d2r::sig::UnitId, &d2r::sig::UnitRoom, &d2r::sig::UnitSeed, &d2r::sig::UnitStat,
-                                &d2r::sig::WarpToLevel};
+                                &d2r::sig::WarpToLevel, &d2r::sig::UnitDead, &d2r::sig::AiIdle, &d2r::sig::AiUseSkill, &d2r::sig::AiSetDelay, &d2r::sig::SetUnitFlags, &d2r::sig::ModeCmdInit, &d2r::sig::MissileOwner, &d2r::sig::ModeCmdRun, &d2r::sig::ClientUnit};
 // Order 9: after nativearea (8)
 PartReg r9(9, "nativeunique", InstallNativeUniquePart, Uses);
 CountersReg c9(9, NativeUniqueCounters);

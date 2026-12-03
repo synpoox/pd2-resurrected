@@ -17,10 +17,7 @@ namespace sig {
 // An entry that never resolves (nobody passes it to sigscan::Resolve): a part whose `uses` lists it stays off with the
 // report "off: not ported (#2680)" (image_gate::InstallAll). A lane turns its parts on by removing it from their `uses`.
 inline sigscan::Entry NotPorted {"NotPorted", "pd2r", sigscan::Kind::Code, 0, 0, ""};
-// A part row that is not ported: `{"word", true, Install, nullptr, pd2r::NotPortedUses}`
-inline sigscan::Entry* const NotPortedUsesArray[] = {&NotPorted};
 }  // namespace sig
-inline const std::span<sigscan::Entry* const> NotPortedUses {sig::NotPortedUsesArray};
 
 // True when every entry resolved; else false and `report` = "off: entry <name> <reason>".
 inline auto Require(char* report, size_t size, std::initializer_list<const sigscan::Entry*> entries) noexcept -> bool {

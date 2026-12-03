@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Sacrifice's self-hit takes the caster's damage reduction, as in PD2 (#2018).
 //
 // PD2's one patch is 1.13c D2Game +0x99364 (`push 0` -> `push 1`) in Sacrifice's srvdo 64 (+0x99290): the 3rd stack

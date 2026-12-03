@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Grim Ward takes corpses without the monstats2 `soft` flag too, as in PD2 (#2019).
 //
 // 1.13c: Grim Ward's srvdo 75 (D2Game +0x27c90) tests its corpse at +0x27cf7 with D2Common #10096: a dead monster

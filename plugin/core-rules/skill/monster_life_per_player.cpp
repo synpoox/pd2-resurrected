@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Monster life per extra player: +70% each (70, 140 ... 490% for players 2-8), as in PD2 (#2025).
 //
 // PD2 patches 1.13c D2Game's life-per-player table `+0xfb614` slots 2-8 (50, 100 ... 350 -> 70, 140 ... 490). D2R's

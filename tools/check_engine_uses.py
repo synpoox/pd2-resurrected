@@ -11,6 +11,11 @@ Checked in every plugin/**/*.{h,cpp} outside plugin/tests (a file carrying `// e
      `imageBase` appears outside common/image_gate.h; an in-image hex literal (0x10000-0x3e30000) feeds a call address.
   2. `sig::X`, an own `sigscan::Entry`, or a `d2r::api.<field>` is read and X is not declared (see above).
   3. the marker is present but the file has no violation left (ratchet: remove the marker with the port).
+  4. `using namespace d2r::sig` / a `d2r::sig` alias, a raw `ScanUnique` (addresses must come from entries), a named in-image
+     constant used anywhere but its declaration, and a hook or patch call on a never-hook entry (the header of
+     plugin/common/loader140_cache.inc lists the entries whose bytes the loader owns).
+  5. a file with `...Uses[]` arrays that includes a header with an `...Entries[]` fragment lists every fragment entry in them;
+     every `...Uses[]` array is referenced (a part row, a PartReg or a Resolve), none is an orphan.
 
   py -3 tools/check_engine_uses.py            check (exit 1 on any finding)
   py -3 tools/check_engine_uses.py --report   findings per plugin, per file, including the marked files
@@ -30,6 +35,8 @@ IMAGE_LO, IMAGE_HI = 0x10000, 0x3E30000
 API_FIELDS = ("getSkillRecord evalSkillCalc skillTargetXY skillTargetUnit createMissile missileRecord missileCount unitSeed "
               "setUnitSkillFlag applyMeleeHit unitStat unitStatNoParam summonPet setPetLevel petSkillStats addPetToParty "
               "pickSkillMissile unitDataFlag clientSkillTargetXY clientCreateMissile").split()
+HOOK_TOKENS = ("PatchWrite", "InstallInlineHook", "InstallHook", "HookBySignature", "MutationService", "Stage", "thunk")
+ENTRY_LIST = re.compile(r"Entry\s*\*\s*const\s+(\w+)\s*(?:\[[^\]]*\])?\s*=\s*\{(.*?)\}\s*;", re.S)
 CALL_TOKENS = ("Engine<", "exeBase", "imageBase", "InstallInlineHook", "PatchWrite", "InstallHook", "HookBySignature")
 
 _COMMENT_OR_STRING = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
@@ -56,11 +63,22 @@ def fixed_names(toolkit):
     return names
 
 
-def list_blocks(text):
-    """Names inside every declaring list: `...Uses[]`/`...Entries[]` initialisers and pd2r::Require({...}) / Join calls."""
+def never_hook(root):
+    """Entries whose bytes the loader owns: the `// never-hook:` line of the generated cache."""
+    path = Path(root) / "plugin" / "common" / "loader140_cache.inc"
+    m = re.search(r"^// never-hook:(.*)$", path.read_text(encoding="utf-8"), re.M) if path.is_file() else None
+    return set(m.group(1).split()) if m else set()
+
+
+def list_blocks(text, only=None):
+    """Names inside every declaring list: `sigscan::Entry* const X[] = {...}` initialisers (X ending in `only`, when given)
+    and pd2r::Require({...}) calls. No other braces (lambda, struct) declare."""
     out = set()
-    for m in re.finditer(r"\w*(?:Uses|Entries)\b[^;{]*\{(.*?)\}\s*;", text, re.S):
-        out.update(re.findall(r"&\s*(?:\w+::)*(\w+)", m.group(1)))
+    for m in ENTRY_LIST.finditer(text):
+        if only is None or m.group(1).endswith(only):
+            out.update(re.findall(r"&\s*(?:\w+::)*(\w+)", m.group(2)))
+    if only is not None:
+        return out
     for m in re.finditer(r"\bRequire\s*\(.*?\{(.*?)\}", text, re.S):
         out.update(re.findall(r"&\s*(?:\w+::)*(\w+)", m.group(1)))
     return out
@@ -70,6 +88,7 @@ class Plugin:
     def __init__(self, root, toolkit):
         self.root = Path(root)
         self.fixed = fixed_names(toolkit)
+        self.never = never_hook(root)
         self.files = {}
         for path in sorted((self.root / "plugin").rglob("*")):
             rel = path.relative_to(self.root / "plugin").as_posix()
@@ -107,9 +126,63 @@ class Plugin:
         names = set(list_blocks(self.files[rel][1]))
         for inc in self.includes(rel):
             if inc not in seen:
-                names |= self.declared(inc, seen)
+                names |= self.fragments(inc, seen)
         self._frag[rel] = names
         return names
+
+    def fragments(self, rel, seen):
+        """The `...Entries[]` fragments of a header and of the headers it includes."""
+        seen.add(rel)
+        names = set(list_blocks(self.files[rel][1], "Entries"))
+        for inc in self.includes(rel):
+            if inc not in seen:
+                names |= self.fragments(inc, seen)
+        return names
+
+    def is_part_array(self, name, rel):
+        """True when a part row ({"word", ...}) or a PartReg lists the array."""
+        pat = re.compile(r"PartReg\b[^;]*\b" + name + r"\b|\{\s*\"\w+\"[^;]*\b" + name + r"\b")
+        return any(pat.search(raw) for f, (raw, _) in self.files.items() if name != "Uses" or f == rel)  # a bare `Uses` is per file
+
+    def touches_marker(self, rel, seen=None):
+        """True when the file or a header it includes (transitively) carries the not-ported marker."""
+        seen = seen if seen is not None else set()
+        seen.add(rel)
+        if MARKER_RE.search(self.files[rel][0]):
+            return True
+        return any(self.touches_marker(inc, seen) for inc in self.includes(rel) if inc not in seen)
+
+    def spread_and_orphans(self, rel):
+        """Rule 5: [(line, text)] for one file."""
+        raw, text = self.files[rel]
+        out = []
+        mine = set()
+        for m in ENTRY_LIST.finditer(text):
+            if m.group(1).endswith("Uses"):
+                mine.update(re.findall(r"&\s*(?:\w+::)*(\w+)", m.group(2)))
+        if mine and MARKER_RE.search(raw) is None:
+            frag = set()
+            for inc in self.includes(rel):
+                frag |= self.fragments(inc, {rel})
+            for name in sorted(frag - mine):
+                out.append((1, f"the Uses[] of this file lacks {name}, an entry of an included Entries[] fragment"))
+        for m in ENTRY_LIST.finditer(text):
+            name = m.group(1)
+            if not name.endswith("Uses"):
+                continue
+            refs = 0
+            for orel, (_, otext) in self.files.items():
+                for use in re.finditer(r"\b" + name + r"\b", otext):
+                    start = otext.rfind("\n", 0, use.start()) + 1
+                    line = otext[start:otext.find("\n", use.start())]
+                    if "extern" in line or (orel == rel and m.start(1) == use.start()):
+                        continue
+                    refs += 1
+            if self.is_part_array(name, rel) and "NotPorted" not in re.findall(r"&\s*(?:\w+::)*(\w+)", m.group(2)) and self.touches_marker(rel):
+                out.append((text.count("\n", 0, m.start()) + 1, f"{name} gates a part whose code is not ported (marker in its includes): it must list &pd2r::sig::NotPorted"))
+            if refs == 0:
+                out.append((text.count("\n", 0, m.start()) + 1, f"{name} is not referenced by any part row, PartReg or Resolve"))
+        return out
 
     def findings(self, rel):
         """[(line, rule, text)] of one file, ignoring the marker."""
@@ -130,18 +203,24 @@ class Plugin:
         if rel != "common/image_gate.h":
             for m in re.finditer(r"\bimageBase\b", text):
                 out.append((at(m.start()), 1, "d2r::imageBase"))
-        # in-image hex literals feeding a call address: directly, or through a named constant
-        consts = self.literals
+        # in-image hex literals feeding a call address; a named in-image constant is flagged wherever it is used
         for stmt in re.finditer(r"[^;{}]+", text):
             s = stmt.group(0)
-            if not any(tok in s for tok in CALL_TOKENS):
-                continue
-            for lit in re.finditer(r"\b0x([0-9a-fA-F]+)\b", s):
-                if IMAGE_LO <= int(lit.group(1), 16) <= IMAGE_HI:
-                    out.append((at(stmt.start() + lit.start()), 1, f"in-image literal 0x{lit.group(1)}"))
-            for name, value in consts.items():
+            if any(tok in s for tok in CALL_TOKENS):
+                for lit in re.finditer(r"\b0x([0-9a-fA-F]+)\b", s):
+                    if IMAGE_LO <= int(lit.group(1), 16) <= IMAGE_HI:
+                        out.append((at(stmt.start() + lit.start()), 1, f"in-image literal 0x{lit.group(1)}"))
+            for name, value in self.literals.items():
                 for use in re.finditer(r"(?<![\w.])" + name + r"\b(?!\s*=\s*0x)", s):
-                    out.append((at(stmt.start() + use.start()), 1, f"in-image literal {name} = {value}"))
+                    out.append((at(stmt.start() + use.start()), 1, f"in-image constant {name} = {value}"))
+            if any(tok in s for tok in HOOK_TOKENS):
+                for name in self.never:
+                    if re.search(r"\bsig::" + name + r"\b", s):
+                        out.append((at(stmt.start()), 1, f"hook or patch on never-hook entry {name} (loader-owned bytes)"))
+        for m in re.finditer(r"using\s+namespace\s+(?:d2r::)?sig\s*;|namespace\s+\w+\s*=\s*(?:d2r::)?sig\s*;", text):
+            out.append((at(m.start()), 1, "d2r::sig namespace import or alias (name each entry as sig::X)"))
+        for m in re.finditer(r"\bScanUnique\b", text):
+            out.append((at(m.start()), 1, "raw ScanUnique address (declare a sigscan::Entry)"))
         # undeclared reads
         declared = self.declared(rel)
         reads = []
@@ -162,13 +241,15 @@ class Plugin:
     @staticmethod
     def _list_spans(text):
         spans = []
-        for m in re.finditer(r"\w*(?:Uses|Entries)\b[^;{]*\{(.*?)\}\s*;|\bRequire\s*\(.*?\{(.*?)\}", text, re.S):
+        for m in re.finditer(ENTRY_LIST.pattern + r"|\bRequire\s*\(.*?\{(.*?)\}", text, re.S):
             spans.append((m.start(), m.end()))
         return spans
 
     def check(self):
         """[(rel, line, rule, text)]: the findings that fail the build."""
         bad = []
+        for rel in self.files:
+            bad.extend((rel, line, 5, text) for line, text in self.spread_and_orphans(rel))
         for rel, (raw, _) in self.files.items():
             marked = MARKER_RE.search(raw) is not None
             found = self.findings(rel)

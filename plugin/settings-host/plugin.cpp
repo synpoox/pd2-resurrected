@@ -151,7 +151,8 @@ sigscan::Entry LootClear {"LootFilterClear", "settings", sigscan::Kind::Rip, 21,
                           "80 7d 37 00 49 8b cf 74 0b 48 8d 55 0f e8 ?? ?? ?? ?? eb 05 e8 ?? ?? ?? ?? 80 7d 37 00"};
 sigscan::Entry* const YieldSigs[] = {&LootConfig, &LootClear};
 // The host part's entries: all six scan-resolve on D2R 1.4.0, so the part is gated by them (a miss turns the part off).
-sigscan::Entry* const HostUses[] = {&FetchPanel, &FindChild, &DropdownSelect, &DropdownStates, &LootConfig, &LootClear};
+sigscan::Entry* const HostUses[] = {&FetchPanel, &FindChild, &DropdownSelect, &DropdownStates, &LootConfig, &LootClear,
+                                   &d2r::sig::RecordOffsets};
 constexpr size_t ActiveNameSize = 0x28;
 bool g_yield = false;  // both found: Pyre's rows replace D2R's filter screen
 

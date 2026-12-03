@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Native PD2 maps, B0 (#2359): the signatures the native parts read (native_map.h).
 // Hooks nothing: the nativemaps part resolves the entries, proves each matches once, and logs them.
 #include "native_map.h"

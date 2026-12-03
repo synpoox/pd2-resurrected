@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's shrine rules in D2R (#1143, docs/research/w37-server-rules.md "Gem shrine"). D2R does none of them:
 // - Shared boosters: shrine codes 6-15 run D2R's own effect on the user, then on every other player within a squared
 //   distance of 450 of the user (PD2 0x1037d840), through D2R's player iterator.

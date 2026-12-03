@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's character screen skill damage lines (#2005). D2R's descdam dispatcher (93847 0x28a100, D2Client UI/SkillDesc.cpp) calls
 // table[descdam] (ids 1-28, 0x2368fe0) with (dataFlag, unit, skill, skills record, level, &line, &offhand line,
 // &colour, &offhand colour); a function writes the damage text ("min-max") and its colour. Its one caller is the
@@ -19,6 +18,7 @@
 //   26 arrows        0x103ae000: (weapon + the skill's elemental) x SrcDam / 128, coloured by EType
 // Slots are written with PatchWriteU64, each expecting the pointer it holds at install (D2R's function).
 #include "descdam_lines.h"
+#include "require_entries.h"
 
 #include "kick_base.h"
 #include "log.h"
@@ -300,7 +300,7 @@ constexpr Handler Ours[std::size(Ids)] = {Vengeance, Throw, Kick, ChargeUp, Arro
 
 }  // namespace
 
-sigscan::Entry* const Uses[8] = {&d2r::sig::UnitStat,     &d2r::sig::UnitStateList, &d2r::sig::ListStatValue,
+sigscan::Entry* const Uses[9] = {&pd2r::sig::NotPorted, &d2r::sig::UnitStat,     &d2r::sig::UnitStateList, &d2r::sig::ListStatValue,
                                   &d2r::sig::UnitHasState, &d2r::sig::EvalSkillCalc,
                                   &d2r::sig::RecordOffsets, &d2r::sig::UnitInventory, &d2r::sig::ItemIsType};
 

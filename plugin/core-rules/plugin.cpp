@@ -152,7 +152,7 @@ parts::Part g_parts[] = {
 	{"loot", true, InstallLoot},
 	{"sockets", true, InstallSockets},
 	{"summons", true, InstallSummons},
-	{"mercai", true, InstallMercAiPart, nullptr, pd2r::NotPortedUses},
+	{"mercai", true, InstallMercAiPart, nullptr, MercAiUses},
 	{"bosses", true, InstallBossAura, BossAuraState, BossAuraUses},
 };
 

@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // A monster's mana steal and the Mana Burn boss mod take PD2's scales (#1995).
 //
 // 1.13c D2Game's hit damage +0xdd450 rolls a monster's (non-pet) life and mana steal stats through +0xdcd80, which

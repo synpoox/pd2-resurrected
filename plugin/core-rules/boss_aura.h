@@ -12,4 +12,4 @@ void InstallBossAura(const D2RL::PluginContext* context, char* report, size_t si
 // The status line: how many bosses got PD2's aura.
 void BossAuraState(const parts::Part& part, char* out, size_t size) noexcept;
 // The signature entries the part reads.
-extern sigscan::Entry* const BossAuraUses[3];
+extern sigscan::Entry* const BossAuraUses[4];

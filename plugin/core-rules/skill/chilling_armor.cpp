@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Chilling Armor's bolt starts at the attacker, as in PD2 (#2017).
 //
 // PD2's one patch is 1.13c D2Game +0x435bd (`44` -> `4c`) in aura event func 1 (`hitbymissile`, +0x434e0): the

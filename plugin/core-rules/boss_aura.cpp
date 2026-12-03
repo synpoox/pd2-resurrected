@@ -1,3 +1,4 @@
+// engine-uses: not ported (#2680)
 // Aura-enchanted bosses pick their aura as PD2 does (#1830).
 //
 // PD2 (ProjectDiablo.dll 0x1036f8e0 in PD2.gpr, over 1.13c D2Game +0x24e4d) gives a umod 30 boss: monster 704
@@ -21,6 +22,7 @@
 #include "item_rules.h"
 #include "log.h"
 #include "pd2_engine.h"
+#include "require_entries.h"
 
 #include <algorithm>
 #include <atomic>
@@ -136,7 +138,7 @@ auto UmodSlotRva(const D2RL::PluginContext* context) noexcept -> uint64_t {
 
 }  // namespace
 
-sigscan::Entry* const BossAuraUses[3] = {&d2r::sig::UnitDataFlag, &d2r::sig::GetSkillRecord, &d2r::sig::UnitStat};
+sigscan::Entry* const BossAuraUses[4] = {&pd2r::sig::NotPorted, &d2r::sig::UnitDataFlag, &d2r::sig::GetSkillRecord, &d2r::sig::UnitStat};
 
 void InstallBossAura(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	const char* failed = nullptr;
