@@ -1,8 +1,8 @@
 // Stopgap for D2RLoader 1.4's model-prep step (#2732): it prepares every mod model without a saved record and hangs once
 // their textures pass about 3 GiB, which the 2.5D maps' do. An upstream request is pending; this part comes out once the
 // loader fixes it. At plugin load (Phase 10, before the loader reads the records in Phase 11) it adds the mod's shipped
-// records (tools/model_lod_records.py) to <game>/d2rloader/data/model_lod_records.json. Add only: an existing record
-// is never changed or removed. No hooks and no D2RCore writes; on any error it changes nothing and says why once.
+// records (tools/model_lod_records.py) to <game>/d2rloader/data/model_lod_records.json and refreshes stale ones (#2736).
+// No hooks and no D2RCore writes; on any error it changes nothing and says why once.
 #include "lod_records.h"
 
 #include "../common/lod_records.h"
@@ -64,8 +64,8 @@ void InstallLodRecords(const D2RL::PluginContext* context, char* report, size_t 
 			return;
 		}
 		std::string merged;
-		size_t added = 0;
-		switch (pd2::lod_records::Merge(root, shipped, &merged, &added)) {
+		pd2::lod_records::Changes changes;
+		switch (pd2::lod_records::Merge(root, shipped, &merged, &changes)) {
 		case pd2::lod_records::Result::Current:
 			std::snprintf(report, size, "records current (%ls)", path.c_str());
 			return;
@@ -94,7 +94,7 @@ void InstallLodRecords(const D2RL::PluginContext* context, char* report, size_t 
 			std::snprintf(report, size, "off: write failed (%lu); %ls left as is", GetLastError(), path.c_str());
 			return;
 		}
-		std::snprintf(report, size, "%zu records added to %ls", added, path.c_str());
+		std::snprintf(report, size, "%zu records added, %zu replaced in %ls", changes.added, changes.replaced, path.c_str());
 	} catch (...) {
 		std::snprintf(report, size, "off: out of memory; records left as is");
 	}

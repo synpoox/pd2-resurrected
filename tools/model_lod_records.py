@@ -5,12 +5,12 @@
 D2RLoader 1.4 prepares every mod model that has no record in <game>/d2rloader/data/model_lod_records.json, and that
 step hangs once its textures pass about 3 GiB (the 2.5D maps' are far more). This writes the records the loader would
 save for each <name>_lod<k>.model below MOD_DATA/hd, read from the mod's own hd/model_lod_desc.bin and the model files,
-to MOD_DATA/RECORDS (or OUT). core-rules adds the missing ones to the game's file at load (lod_records.cpp).
+to MOD_DATA/RECORDS (or OUT). core-rules adds missing records and refreshes stale ones at load (lod_records.cpp).
 pd2_25d_install.py runs it after laying or linking the 2.5D images.
 
 A record: path, model_type and per LOD: lod, file_size, file_crc (crc32 of the file past its 104-byte header, the u32 the
 Granny header keeps at offset 40), mesh_flipbook and the 32-byte mesh records, all from the bin entry keyed by the
-FNV-1a 32 hash of the lower-case path. One model per line so the plugin can merge them without a JSON parser.
+FNV-1a 32 hash of the lower-case path.
 """
 import json
 import os
