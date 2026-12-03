@@ -1,0 +1,1 @@
+- Bind and Summon is no longer bundled: it crashed the game on exit. Summons no longer return after a rejoin (#2701).
