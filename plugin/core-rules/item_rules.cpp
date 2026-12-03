@@ -13,7 +13,7 @@
 // - critical and deadly strike (IR3, docs/research/items/ir3-combat-stats.md): PD2's roll and multipliers in place of
 //   D2R's, in WeaponDamage's roll block (a byte patch calling WeaponStrike) and D2R's missile roll.
 // - op bases, life steal cap and crushing blow (IR3): equipped_eth / missing_hp kept as base stats from the stat
-//   callback, lifedrain_percentcap on D2R's add-life, PD2's blow in CrushingBlowApply's jump slot, and its roll on
+//   callback, lifedrain_percentcap on D2R's add-life, PD2's blow amount in the loader's crushing blow event, and its roll on
 //   HitEvents' event 5/6 calls, where PD2's open wounds and deep wounds (event 15) run too.
 // - dual wield attack rate (#1867): a player's two weapons attack at the faster one's rate, in D2R's unit rate setter.
 #include "item/shared.h"
@@ -67,7 +67,7 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 	const bool lifeCap = context->InstallInlineHook(AddLife, AddLifeEntry, sizeof(AddLifeEntry),
 	                                                CappedAddLife, &g_addLifeOriginal);
 	rule(lifeCap, "life steal cap");
-	plog::Info("off: loader 1.4 owns CrushingBlowApply (.maho slot); crushing blow row off");
+	rule(InstallCrushingBlowListener(context), "crushing blow row", " FAILED (combat service)");
 	const bool curses = context->InstallInlineHook(ApplyCurse, ApplyCurseEntry, sizeof(ApplyCurseEntry), CurseApply,
 	                                               &g_applyCurseOriginal);
 	rule(curses, "curses");

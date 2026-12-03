@@ -7,7 +7,7 @@
 
 #include <cstddef>
 
-// Swaps the umod 30 thunk slot and redirects D2R's handler's add-skill and aura-start calls; `report` gets one entry.
+// Registers the Encounter service provider whose decideAura gives PD2's pick; `report` gets one entry.
 void InstallBossAura(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 // The status line: how many bosses got PD2's aura.
 void BossAuraState(const parts::Part& part, char* out, size_t size) noexcept;

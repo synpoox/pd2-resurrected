@@ -17,6 +17,7 @@
 #include "rathma_split.h"
 #include "log.h"
 
+#include <D2RLPlugin/combat.h>
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/mutations.h>
 #include <D2RLPlugin/threads.h>
@@ -72,6 +73,7 @@ auto BossCurse(Game* game, Unit* caster, Unit* target, int32_t level) noexcept -
 auto CappedAddLife(Unit* unit, int32_t amount) noexcept -> int32_t;
 auto ChargesReplenishEvent(Game* game, Unit* item, int32_t type) noexcept -> void;
 auto CrushingBlow(Game* game, Unit* unit, Unit* target, d2r::CrushingBlowArgs* args) noexcept -> int32_t;
+auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept -> bool;
 auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t;
 auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept -> void;
 auto EquipStatCallbackInit(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept -> uint64_t;

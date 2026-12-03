@@ -63,21 +63,49 @@ auto BlowEffectiveness(Game* game, Unit* unit) noexcept -> double {
 // item_crushingblow_efficiency + its per-hand sum (Two Hand Mastery's 2han layer), less the target's damageresist
 // percent, nothing at 100 or more; then the kill flag and the overlay. D2R's event 16 and Smite's roll
 // (skill_functions.cpp) both call it.
+auto BlowAmount(Game* game, Unit* unit, Unit* target, bool missile, double life) noexcept -> double {
+	const int32_t resist = Stat(target, StatDamageResist);
+	const double divisor = BlowDivisor(game, target) * (missile ? 1.5 : 1.0);
+	const int32_t efficiency = Stat(unit, StatCbEfficiency) + HandStatSum(unit, StatCbEfficiency);
+	const double blow = life / (divisor / (efficiency / 100.0 + BlowEffectiveness(game, unit)));
+	return blow - static_cast<int32_t>(static_cast<int64_t>(static_cast<int32_t>(blow)) * resist / 100);  // 0x1037c4c0
+}
+
+// The loader's crushing blow event (CombatService, #2695): the loader keeps the roll, the life write, the kill flag and
+// the overlay; the amount is PD2's. It runs for the loader's own roll (Smite's); the hit roll is HitEvent's below.
+// Gap: the loader's chance, not PD2's item_crushingblow plus per-hand sum, rolls the blow.
+void BlowListener(const D2RL::PluginContext*, D2RL::Combat::CrushingBlowEvent* event, void*) noexcept {
+	auto* game = static_cast<Game*>(event->game);
+	auto* unit = static_cast<Unit*>(event->attackerUnit);
+	auto* target = static_cast<Unit*>(event->targetUnit);
+	if (game == nullptr || unit == nullptr || target == nullptr) {
+		return;
+	}
+	const double life = event->life;
+	const double blow = Stat(target, StatDamageResist) >= 100 ? 0.0 : BlowAmount(game, unit, target, event->ranged != 0, life);
+	event->damage = static_cast<int32_t>(std::clamp(blow, 0.0, life));
+	++g_blows;
+}
+
+auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept -> bool {
+	const D2RL::CombatService* combat = nullptr;
+	D2RL::Combat::ListenerHandle handle = D2RL::Combat::InvalidHandle;
+	const D2RL::Combat::CrushingBlowListener listener {.structSize = D2RL::Combat::CrushingBlowListenerSize, .callback = BlowListener};
+	return context->QueryService(&combat) == D2RL::ServiceQueryResult::Success &&
+	       D2RL::HasCombatServiceField(combat, D2RL::CombatServiceRequiredSize) &&
+	       combat->registerCrushingBlowListener(context, &listener, &handle) == D2RL::Combat::Result::Success;
+}
+
 auto CrushingBlow(Game* game, Unit* unit, Unit* target, d2r::CrushingBlowArgs* args) noexcept -> int32_t {
 	using namespace d2r::rva;
 	if (game == nullptr || unit == nullptr || target == nullptr || args == nullptr) {
 		return 0;
 	}
-	const int32_t resist = Stat(target, StatDamageResist);
-	if (resist >= 100) {
+	if (Stat(target, StatDamageResist) >= 100) {
 		return 0;
 	}
-	const double divisor = BlowDivisor(game, target) * (args->missile != 0 ? 1.5 : 1.0);
-	const int32_t efficiency = Stat(unit, StatCbEfficiency) + HandStatSum(unit, StatCbEfficiency);
-	const double effectiveness = BlowEffectiveness(game, unit);
 	const double life = static_cast<uint32_t>(Stat(target, StatLife));
-	double blow = life / (divisor / (efficiency / 100.0 + effectiveness));
-	blow -= static_cast<int32_t>(static_cast<int64_t>(static_cast<int32_t>(blow)) * resist / 100);  // 0x1037c4c0
+	const double blow = BlowAmount(game, unit, target, args->missile != 0, life);
 	const int32_t after = std::max(static_cast<int32_t>(life - blow), 0);
 	d2r::Engine<void (*)(Unit*, uint32_t, int32_t, uint32_t) noexcept>(SetUnitStat)(target, StatLife, after, 0);
 	if (after < 1 && args->damage != nullptr) {
