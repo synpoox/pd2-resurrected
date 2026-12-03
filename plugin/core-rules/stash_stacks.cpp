@@ -31,12 +31,14 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
+#include <D2RLPlugin/mutations.h>
+
 #include <atomic>
 #include <cstdio>
 #include <cstring>
 
-// item/patches.cpp and item/crushing_blow.cpp: one MutationService byte patch; a page within rel32 reach of the image
-auto PatchBytes(const D2RL::PluginContext* context, uint64_t rva, const uint8_t* expected, const uint8_t* bytes, uint32_t size) noexcept
+// item/patches.cpp and item/crushing_blow.cpp: MutationService byte patches in one transaction; a page within rel32 reach
+auto PatchBytesTogether(const D2RL::PluginContext* context, const D2RL::Mutations::BytePatchRequest* patches, size_t count) noexcept
     -> bool;
 namespace itemrules {
 auto AllocateRelay(uint64_t image) noexcept -> uint8_t*;
@@ -159,11 +161,11 @@ auto CountRelay(uint64_t native, void* proxy, Unit* item, uint8_t* rbp, uint64_t
 	const auto* field = CountField(g_slotOf(proxy, static_cast<uint32_t>(itemClass)));
 	const uint8_t count = field != nullptr ? *field : 0;
 	const int32_t limit = Limit();
-	if (!Takes(count, Quantity(item), limit)) {
-		Refuse(Depositor(rbp), item != nullptr ? d2r::At<uint32_t>(item, d2r::rva::UnitIdField) : 0,
-		       TopUpOf(count, Quantity(item), limit).added);
+	const int32_t quantity = Quantity(item);
+	if (!Takes(count, quantity, limit)) {
+		Refuse(Depositor(rbp), item != nullptr ? d2r::At<uint32_t>(item, d2r::rva::UnitIdField) : 0, TopUpOf(count, quantity, limit).added);
 	}
-	return CountAnswer(count, Quantity(item), limit);
+	return CountAnswer(count, quantity, limit);
 }
 
 // The add relay, after D2RCore's first add returned `slot` (null: it failed) for the deposited item `rbx`
@@ -179,8 +181,9 @@ auto AddRelay(Unit* slot, void* proxy, uint64_t itemClass, Unit* rbx, uint8_t* r
 	auto* count = CountField(slot);
 	if (slot == rbx && count != nullptr) {
 		// The new slot owns this very item. Its first update carries the count byte to the client. Deposit refused a stack
-		// past Limit() before the source moved, so the byte stays within D2RCore's limit.
-		*count = static_cast<uint8_t>(wanted);
+		// past Limit() before the source moved; without that guard the byte may pass the limit (D2RCore then adds no more),
+		// which still keeps every unit (misc maxstack is at most 50).
+		*count = static_cast<uint8_t>(wanted > TabMax ? TabMax : wanted);
 		g_deposits.fetch_add(1);
 		g_emptyCells.fetch_add(1);
 		return slot;
@@ -217,38 +220,23 @@ auto AddRelay(Unit* slot, void* proxy, uint64_t itemClass, Unit* rbx, uint8_t* r
 	return allAdded ? slot : nullptr;
 }
 
-// Stubs, called by the patched sites (the return address is pushed, so the caller's [rsp+0x68] is the stub's [rsp+0xb8]
-// after `sub rsp,0x48`). Count: (rax, rdi, rbx, rbp, r15) -> CountRelay; then `mov rcx,[caller rsp+0x68]; cmp al,0x63`.
-constexpr uint8_t CountStubHead[] = {0x48, 0x83, 0xec, 0x48, 0x4c, 0x89, 0x7c, 0x24, 0x20, 0x48, 0x89, 0xc1, 0x48, 0x89,
-                                     0xfa, 0x49, 0x89, 0xd8, 0x49, 0x89, 0xe9, 0x48, 0xb8};
-constexpr uint8_t CountStubTail[] = {0xff, 0xd0, 0x48, 0x8b, 0x8c, 0x24, 0xb8, 0x00, 0x00, 0x00,
-                                     0x48, 0x83, 0xc4, 0x48, 0x3c, 0x63, 0xc3};
-// Add: (rax, rdi, r15, rbx, rbp) -> AddRelay; then `mov r15,rax; test rax,rax`.
-constexpr uint8_t AddStubHead[] = {0x48, 0x83, 0xec, 0x48, 0x48, 0x89, 0x6c, 0x24, 0x20, 0x48, 0x89, 0xc1, 0x48, 0x89,
-                                   0xfa, 0x4d, 0x89, 0xf8, 0x49, 0x89, 0xd9, 0x48, 0xb8};
-constexpr uint8_t AddStubTail[] = {0xff, 0xd0, 0x48, 0x83, 0xc4, 0x48, 0x49, 0x89, 0xc7, 0x48, 0x85, 0xc0, 0xc3};
-
-auto WriteStub(uint8_t* at, const uint8_t* head, size_t headSize, const void* target, const uint8_t* tail, size_t tailSize) noexcept
-    -> uint8_t* {
-	std::memcpy(at, head, headSize);
-	std::memcpy(at + headSize, &target, 8);
-	std::memcpy(at + headSize + 8, tail, tailSize);
-	return at;
-}
-
-// Points one site at its stub: a MutationService byte patch whose expected bytes are the live stock bytes
-auto PatchSite(const D2RL::PluginContext* context, const sigscan::Entry& site, uint32_t at, uint32_t size, uint32_t jccAt,
-               const uint8_t* stub) noexcept -> bool {
-	uint8_t stock[16] = {};
-	uint8_t bytes[16] = {};
+// One site's relay patch: its live stock bytes as expected, the call to `stub` and the same branch as the new bytes
+struct SitePatch {
+	uint8_t stock[16];
+	uint8_t bytes[16];
+	D2RL::Mutations::BytePatchRequest request;
+};
+auto PrepareSite(const sigscan::Entry& site, uint32_t at, uint32_t size, uint32_t jccAt, const uint8_t* stub, SitePatch& out) noexcept
+    -> bool {
 	const uint64_t rva = site.rva + at;
-	std::memcpy(stock, reinterpret_cast<const void*>(d2r::imageBase + rva), size);
-	if (!RelayPatch(d2r::imageBase + rva, reinterpret_cast<uint64_t>(stub), stock, jccAt, size, bytes) ||
-	    !PatchBytes(context, rva, stock, bytes, size)) {
-		return false;
-	}
-	plog::Info("stash tabs: %s relay at image +0x%llx", site.name, static_cast<unsigned long long>(rva));
-	return true;
+	std::memcpy(out.stock, reinterpret_cast<const void*>(d2r::imageBase + rva), size);
+	out.request = {.structSize = D2RL::Mutations::BytePatchRequestSize,
+	               .rva = rva,
+	               .expected = out.stock,
+	               .expectedSize = size,
+	               .bytes = out.bytes,
+	               .size = size};
+	return RelayPatch(d2r::imageBase + rva, reinterpret_cast<uint64_t>(stub), out.stock, jccAt, size, out.bytes);
 }
 
 // D2RCore's function behind the .maho thunk the E8 at `site` + `call` reaches; read only, never written (#2694)
@@ -266,25 +254,32 @@ auto InstallStashStacks(const D2RL::PluginContext* context, char* report, size_t
 	for (const sigscan::Entry* e : own) {
 		plog::Info("stash tabs: %s %s (rva 0x%llx)", e->name, sigscan::StateText(e->state), static_cast<unsigned long long>(e->rva));
 	}
-	// D2R's own deposit counts a stack as one and loses the rest, so the entry hook goes in first and alone refuses every
-	// stack while g_stacksReady is false (a partial installation included).
-	if (d2r::sig::FindUnit.state != sigscan::State::Ok ||
-	    !sigscan::HookBySignature(context, "StashTabDeposit", DepositPattern, 0, DepositEntry, sizeof(DepositEntry), &Deposit, &g_deposit)) {
-		std::snprintf(report, reportSize, "stash tabs FAILED (stack guard not installed)");
+	// D2R's own deposit counts a stack as one and loses the rest. Two guards, each enough alone: the entry hook refuses every
+	// stack while g_stacksReady is false, and the relays take stacks whole (the count relay refuses one that does not fit).
+	// No PluginSDK service can refuse a deposit into these tabs (DataTableService is read-only, item events skip them), so
+	// with neither guard the report says stacks are unsafe.
+	const bool guard = d2r::sig::FindUnit.state == sigscan::State::Ok &&
+	                   sigscan::HookBySignature(context, "StashTabDeposit", DepositPattern, 0, DepositEntry, sizeof(DepositEntry), &Deposit,
+	                                            &g_deposit);
+	const auto fail = [&](const char* why) {
+		if (guard) {
+			std::snprintf(report, reportSize, "stash tabs refuse stacks (%s)", why);
+		} else {
+			std::snprintf(report, reportSize, "stash tabs UNSAFE: stacks lose units (stack guard not installed; %s)", why);
+			plog::Error("stash tabs: no stack guard and no relays (%s): a stack put into a stash tab loses all but one unit", why);
+		}
 		return false;
-	}
+	};
 	if (SetSendingOnCall.rva == 0 || SendItemCall.rva == 0 || SetSendingOffCall.rva == 0 ||
 	    SetSendingOnCall.rva != SetSendingOffCall.rva || SlotOfCall.rva == 0) {
-		std::snprintf(report, reportSize, "stash tabs refuse stacks (send or slot functions not found)");
-		return false;
+		return fail("send or slot functions not found");
 	}
 	// Both sites must be in this function: the relays read its frame and Add relies on its null-slot path.
 	const auto insideDeposit = [](const sigscan::Entry& site) {
 		return DepositPrologue.rva != 0 && site.rva > DepositPrologue.rva && site.rva - DepositPrologue.rva < 0x1000;
 	};
 	if (!insideDeposit(CountCheckSite) || !insideDeposit(ServerAddSite) || d2r::sig::SetUnitStat.state != sigscan::State::Ok) {
-		std::snprintf(report, reportSize, "stash tabs refuse stacks (deposit function or item access differs)");
-		return false;
+		return fail("deposit function or item access differs");
 	}
 	g_count = reinterpret_cast<CountFn>(CoreFunction(CountCheckSite, CountCheckCall));
 	g_add = reinterpret_cast<AddFn>(CoreFunction(ServerAddSite, 6));
@@ -295,27 +290,36 @@ auto InstallStashStacks(const D2RL::PluginContext* context, char* report, size_t
 	};
 	const uint64_t countLimit = limitIn(reinterpret_cast<uint64_t>(g_count), CoreCountLimit);
 	if (countLimit == 0 || countLimit != limitIn(reinterpret_cast<uint64_t>(g_add), CoreAddLimit)) {
-		std::snprintf(report, reportSize, "stash tabs refuse stacks (D2RCore's materials limit not found)");
-		return false;
+		return fail("D2RCore's materials limit not found");
 	}
 	g_coreLimit = reinterpret_cast<const volatile uint32_t*>(countLimit);
 	plog::Info("stash stacks: D2RCore's set_materials_limit = %d", CoreLimit(*g_coreLimit));
 	uint8_t* const page = AllocateRelay(context->exeBase);
 	DWORD old = 0;
 	if (page == nullptr) {
-		std::snprintf(report, reportSize, "stash tabs refuse stacks (no relay page)");
-		return false;
+		return fail("no relay page");
 	}
-	const uint8_t* const countStub = WriteStub(page, CountStubHead, sizeof(CountStubHead), reinterpret_cast<const void*>(&CountRelay),
-	                                           CountStubTail, sizeof(CountStubTail));
-	const uint8_t* const addStub = WriteStub(page + 0x40, AddStubHead, sizeof(AddStubHead), reinterpret_cast<const void*>(&AddRelay),
-	                                         AddStubTail, sizeof(AddStubTail));
-	// shortcut: a stub page whose site patch failed stays allocated (4 KB), since a half-applied relay may still aim at it
-	g_stacksReady = VirtualProtect(page, 0x1000, PAGE_EXECUTE_READ, &old) != 0 &&
-	                PatchSite(context, CountCheckSite, CountPatchAt, CountPatchSize, CountJccAt, countStub) &&
-	                PatchSite(context, ServerAddSite, AddPatchAt, AddPatchSize, AddJccAt, addStub);
-	std::snprintf(report, reportSize, g_stacksReady ? "stash tabs take stacks whole" : "stash tabs refuse stacks (relay patches refused)");
-	return g_stacksReady;
+	WriteStub(page, CountStubHead, reinterpret_cast<uint64_t>(&CountRelay), CountStubTail);
+	WriteStub(page + StubSize, AddStubHead, reinterpret_cast<uint64_t>(&AddRelay), AddStubTail);
+	// Both sites in one transaction: either both relays are in, or neither is.
+	SitePatch count {};
+	SitePatch add {};
+	if (VirtualProtect(page, 0x1000, PAGE_EXECUTE_READ, &old) == 0 ||
+	    !PrepareSite(CountCheckSite, CountPatchAt, CountPatchSize, CountJccAt, page, count) ||
+	    !PrepareSite(ServerAddSite, AddPatchAt, AddPatchSize, AddJccAt, page + StubSize, add)) {
+		VirtualFree(page, 0, MEM_RELEASE);
+		return fail("relay patches do not fit");
+	}
+	const D2RL::Mutations::BytePatchRequest requests[] = {count.request, add.request};
+	if (!PatchBytesTogether(context, requests, 2)) {
+		VirtualFree(page, 0, MEM_RELEASE);
+		return fail("relay patches refused");
+	}
+	plog::Info("stash tabs: relays at image +0x%llx and +0x%llx", static_cast<unsigned long long>(count.request.rva),
+	           static_cast<unsigned long long>(add.request.rva));
+	g_stacksReady = true;
+	std::snprintf(report, reportSize, guard ? "stash tabs take stacks whole" : "stash tabs take stacks whole (relays only, no stack guard)");
+	return true;
 }
 
 auto StashStackCounters(char* out, size_t size) noexcept -> void {

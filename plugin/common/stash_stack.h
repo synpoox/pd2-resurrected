@@ -81,6 +81,34 @@ constexpr auto RelayPatch(uint64_t site, uint64_t relay, const uint8_t* stock, s
 	return true;
 }
 
+// The relay stubs the patched sites call (#2694); `target` is the C++ relay. The patched site's [rsp+0x68] is the stub's
+// [rsp+0xb8] after the pushed return address and `sub rsp,0x48`. Each stub is at most StubSize bytes.
+// Count: (rax, rdi, rbx, rbp, r15) -> relay; then `mov rcx,[caller rsp+0x68]; cmp al,0x63`, the instructions it replaced.
+inline constexpr uint8_t CountStubHead[] = {0x48, 0x83, 0xec, 0x48, 0x4c, 0x89, 0x7c, 0x24, 0x20, 0x48, 0x89, 0xc1,
+                                            0x48, 0x89, 0xfa, 0x49, 0x89, 0xd8, 0x49, 0x89, 0xe9, 0x48, 0xb8};
+inline constexpr uint8_t CountStubTail[] = {0xff, 0xd0, 0x48, 0x8b, 0x8c, 0x24, 0xb8, 0x00, 0x00, 0x00, 0x48, 0x83, 0xc4, 0x48, 0x3c, 0x63, 0xc3};
+// Add: (rax, rdi, r15, rbx, rbp) -> relay; then `mov r15,rax; test rax,rax`.
+inline constexpr uint8_t AddStubHead[] = {0x48, 0x83, 0xec, 0x48, 0x48, 0x89, 0x6c, 0x24, 0x20, 0x48, 0x89, 0xc1,
+                                          0x48, 0x89, 0xfa, 0x4d, 0x89, 0xf8, 0x49, 0x89, 0xd9, 0x48, 0xb8};
+inline constexpr uint8_t AddStubTail[] = {0xff, 0xd0, 0x48, 0x83, 0xc4, 0x48, 0x49, 0x89, 0xc7, 0x48, 0x85, 0xc0, 0xc3};
+inline constexpr size_t StubSize = 0x40;
+
+// Writes head, the 8-byte `mov rax,imm64` operand `target`, then tail; returns the bytes written
+template <size_t H, size_t T>
+constexpr auto WriteStub(uint8_t* out, const uint8_t (&head)[H], uint64_t target, const uint8_t (&tail)[T]) noexcept -> size_t {
+	static_assert(H + 8 + T <= StubSize);
+	for (size_t i = 0; i < H; ++i) {
+		out[i] = head[i];
+	}
+	for (size_t i = 0; i < 8; ++i) {
+		out[H + i] = static_cast<uint8_t>(target >> (8 * i));
+	}
+	for (size_t i = 0; i < T; ++i) {
+		out[H + 8 + i] = tail[i];
+	}
+	return H + 8 + T;
+}
+
 // D2RCore's own limit (#2656). Its count getter and its add, the two functions behind the deposit's thunks, compare the
 // slot's count with one dword of D2RCore's data, its set_materials_limit as D2RCore resolved it, read through a dword getter
 // (loader 1.4.0, D2RCore 0x6b0f6e5b: #109 0x47b200 `lea rcx,[rip+X] / xor ebx,ebx / xor edx,edx / call / cmp [rdi+0x9c],eax`;

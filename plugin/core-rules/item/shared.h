@@ -149,6 +149,8 @@ auto PatchUnlimitedBooks(const D2RL::PluginContext* context) noexcept -> bool;
 void PierceRoll(Game* game, Unit* missile, Unit* owner) noexcept;
 auto PatchBytes(const D2RL::PluginContext* context, uint64_t rva, const uint8_t* expected, const uint8_t* bytes,
                        uint32_t size) noexcept -> bool;
+auto PatchBytesTogether(const D2RL::PluginContext* context, const D2RL::Mutations::BytePatchRequest* patches, size_t count) noexcept
+    -> bool;
 extern ClientPierceRollFn g_clientPierceRollOriginal;
 extern ItemMakerFn g_itemMakerOriginal;
 extern std::atomic<uint32_t> g_mapMagicRefused;

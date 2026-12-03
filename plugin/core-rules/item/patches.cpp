@@ -13,6 +13,18 @@ constexpr int TelekinesisMissileAt = 15;  // the `lea edx,[rax+0x38]` inside the
 // One MutationService byte patch at `rva`, refused unless the live bytes are `expected`.
 auto PatchBytes(const D2RL::PluginContext* context, uint64_t rva, const uint8_t* expected, const uint8_t* bytes,
                        uint32_t size) noexcept -> bool {
+	const D2RL::Mutations::BytePatchRequest patch{.structSize = D2RL::Mutations::BytePatchRequestSize,
+	                                              .rva = rva,
+	                                              .expected = expected,
+	                                              .expectedSize = size,
+	                                              .bytes = bytes,
+	                                              .size = size};
+	return PatchBytesTogether(context, &patch, 1);
+}
+
+// Several byte patches in one MutationService transaction: all commit, or none does
+auto PatchBytesTogether(const D2RL::PluginContext* context, const D2RL::Mutations::BytePatchRequest* patches, size_t count) noexcept
+    -> bool {
 	const D2RL::MutationService* mutations = nullptr;
 	D2RL::Mutations::TransactionHandle transaction = 0;
 	if (context->QueryService(&mutations) != D2RL::ServiceQueryResult::Success ||
@@ -20,16 +32,15 @@ auto PatchBytes(const D2RL::PluginContext* context, uint64_t rva, const uint8_t*
 	    mutations->beginTransaction(context, &transaction) != D2RL::Mutations::Result::Success) {
 		return false;
 	}
-	const D2RL::Mutations::BytePatchRequest patch{.structSize = D2RL::Mutations::BytePatchRequestSize,
-	                                              .rva = rva,
-	                                              .expected = expected,
-	                                              .expectedSize = size,
-	                                              .bytes = bytes,
-	                                              .size = size};
-	D2RL::Mutations::OperationHandle operation = 0;
 	D2RL::Mutations::CommitResult result{.structSize = D2RL::Mutations::CommitResultSize};
-	if (mutations->stageBytePatch(context, transaction, &patch, &operation) != D2RL::Mutations::Result::Success ||
-	    mutations->commit(context, transaction, &result) != D2RL::Mutations::Result::Success) {
+	for (size_t i = 0; i < count; ++i) {
+		D2RL::Mutations::OperationHandle operation = 0;
+		if (mutations->stageBytePatch(context, transaction, &patches[i], &operation) != D2RL::Mutations::Result::Success) {
+			mutations->cancelTransaction(context, transaction);
+			return false;
+		}
+	}
+	if (mutations->commit(context, transaction, &result) != D2RL::Mutations::Result::Success) {
 		mutations->cancelTransaction(context, transaction);
 		return false;
 	}

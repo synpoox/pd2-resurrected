@@ -1,1 +1,1 @@
-- On loader 1.4, a whole stack goes into the Gems, Materials or Runes tab again, and one that does not fit stays in the inventory (#2694).
+- On loader 1.4, stacks go into the Gems, Materials and Runes tabs whole again (#2694).
