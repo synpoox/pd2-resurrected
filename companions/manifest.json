@@ -127,6 +127,16 @@
       }
     },
     {
+      "name": "Bind And Summon",
+      "repo": "synpoox/d2r-tools",
+      "tag": "release-2026.12.03.1",
+      "asset": "bind-and-summon-1.0.0.zip",
+      "sha256": "fbe23688f58da49c2ede8c0e46af1d783430e048630d3d81089fd250b1cfd880",
+      "files": {
+        "bind-and-summon.dll": "d2rloader/plugins/bind-and-summon.dll"
+      }
+    },
+    {
       "name": "Potion Counter",
       "repo": "synpoox/d2r-tools",
       "tag": "release-2026.11.18.2",
