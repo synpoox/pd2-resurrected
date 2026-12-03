@@ -305,6 +305,30 @@ class Bc1Tests(unittest.TestCase):
         self.assertTrue((old[opaque][:, :3] == new[opaque][:, :3]).all())   # bit-exact colour
         self.assertTrue((new[:8, :8] == 0).all())                            # fully cut: transparent black
 
+    def test_hand_made_blocks_take_the_mode_and_indices_bc1_needs(self):
+        def block(a0, a1, abits, c0, c1, cidx):   # BC3: alpha endpoints, 16 3-bit alpha indices, colour block
+            a = sum(i << 3 * k for k, i in enumerate(abits))
+            return bytes([a0, a1]) + a.to_bytes(6, "little") + struct.pack("<HH", c0, c1) +                 sum(i << 2 * k for k, i in enumerate(cidx)).to_bytes(4, "little")
+
+        def bc1(c0, c1, cidx):
+            return struct.pack("<HH", c0, c1) + sum(i << 2 * k for k, i in enumerate(cidx)).to_bytes(4, "little")
+        idx = [k % 4 for k in range(16)]
+        opaque = [0] * 16                                  # alpha index 0 = a0 = 255
+        half = [k % 2 for k in range(16)]                  # a0 = 255 > a1 = 0: odd pixels cut
+        cases = (
+            # opaque, c0 < c1: endpoints swapped, every index flipped (0<->1, 2<->3), the colours bit-exact
+            (block(255, 255, opaque, 0x10, 0x20, idx), bc1(0x20, 0x10, [i ^ 1 for i in idx])),
+            # opaque, c0 == c1: in BC1 that is the 3-colour mode, where index 3 is transparent: every index 0
+            (block(255, 255, opaque, 0x30, 0x30, idx), bc1(0x30, 0x30, [0] * 16)),
+            # opaque, c0 > c1: already BC1's 4-colour mode, unchanged
+            (block(255, 255, opaque, 0x20, 0x10, idx), bc1(0x20, 0x10, idx)),
+            # cut pixels, c0 > c1: 3-colour mode needs c0 <= c1, so swapped; 1/3 and 2/3 to the midpoint (2); cut -> 3
+            (block(255, 0, half, 0x20, 0x10, idx),
+             bc1(0x10, 0x20, [3 if k % 2 else {0: 1, 1: 0}.get(i, 2) for k, i in enumerate(idx)])),
+        )
+        for bc3, want in cases:
+            self.assertEqual(S.bc1_blocks(bc3).hex(), want.hex())
+
     def test_to_bc1_rewrites_the_header_and_every_mip(self):
         import numpy as np
         a = np.full((16, 16, 4), 200, np.uint8)
