@@ -1,1 +1,2 @@
 - Stash gold per tab is now set by the loader (25,000,000) instead of a PD2R patch (#2693).
+- Personal stash gold above 2,500,000 is lost on load: the loader has no personal stash limit (#2693).
