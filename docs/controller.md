@@ -93,7 +93,7 @@ orb names (#2249). Other item-name contexts keep their original formatting. No b
 - #1457: closed by #1480 (the altar tab is gone, so no "Missing string" tab).
 - #1463: stack split with modifier + A onto an occupied cell, and without Controller QoL. The slot 4 check (2026-11-18) reached neither case: the harness pad moved no inventory focus (#1449) and the free pad cursor would not land on a spawned item. From the code, `ModifierHeld()` falls back to LB when Controller QoL is absent, so LB + A on a held stack would split there too. Not proven in game.
 - #1466: Holy Sword parry is missing (PD2's class-5 parry roll).
-- #1468: Item Roll Ranges shows no ranges with the pad (RT is Controller QoL's page button).
+- #1468: the Item Roll Ranges companion is dropped on loader 1.4 ([#2687](https://github.com/synpoox/pd2-resurrected/issues/2687)); the loader's own item stat ranges are not yet game-checked on 1.4 with a pad.
 - #1469: Potion Counter shows no counts under the controller HUD.
 - #1513, #1514, #1515: PD2 pad bind gaps (belt potion to mercenary, multi-buy, stack-tab transfer); #1516: owner pad check of the Cube chord.
 - #1448: aim assist. Owner test of D2R's aim behaviour; Controller QoL's snap is untested.

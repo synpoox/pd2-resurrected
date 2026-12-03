@@ -1,0 +1,1 @@
+- The Item Roll Ranges row is gone from Options > Gameplay.

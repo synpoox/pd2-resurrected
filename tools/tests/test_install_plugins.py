@@ -123,5 +123,42 @@ class ManualInstallSavepaths(unittest.TestCase):
         self.assertNotEqual(self.install("maps"), 0)
 
 
+@unittest.skipUnless(shutil.which("powershell"), "stray_companions.ps1 needs Windows PowerShell")
+class DroppedCompanionCleanup(unittest.TestCase):
+    """#2687: the companions 1.4 dropped or replaced leave with their configs, whether or not the toolkit's prune
+    already deleted the DLL; retained companions and unrelated configs stay."""
+
+    DROPPED_DLLS = ("Item Roll Ranges.dll", "d2rl-mercenary-drop-on-hire.dll",
+                    "d2rl-celestialrayone-left-click-auras.dll", "BindAndSummon.dll")
+    DROPPED_CONFIGS = ("item-roll-ranges.toml", "celestialrayone.left-click-auras.toml", "bindandsummon.toml")
+    KEPT = ("plugins/left-click-auras.dll", "plugins/bind-and-summon.dll", "plugins/pyre-lootfilter.dll",
+            "config/pyre-lootfilter.toml", "config/d2rloader.toml")
+
+    def sweep(self, dlls):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        loader = tmp / "d2rloader"
+        files = [f"plugins/{n}" for n in dlls] + [f"config/{n}" for n in self.DROPPED_CONFIGS] + list(self.KEPT)
+        for rel in files:
+            (loader / rel).parent.mkdir(parents=True, exist_ok=True)
+            (loader / rel).write_text(rel, encoding="utf-8")
+        run = (f". '{TOOLS / 'stray_companions.ps1'}'; Move-UnlistedCompanions -Plugins '{loader / 'plugins'}' "
+               f"-Manifest '{TOOLS.parent / 'companions' / 'manifest.json'}' -Backup '{tmp / 'backup'}'")
+        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", run], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for rel in self.KEPT:
+            self.assertTrue((loader / rel).is_file(), rel)
+        for rel in files:
+            if rel not in self.KEPT:
+                self.assertFalse((loader / rel).exists(), rel)
+                self.assertEqual((tmp / "backup" / Path(rel).name).read_text(encoding="utf-8"), rel)
+
+    def test_dlls_and_configs_move(self):
+        self.sweep(self.DROPPED_DLLS)
+
+    def test_configs_move_after_the_dlls_were_pruned(self):
+        self.sweep(())
+
+
 if __name__ == "__main__":
     unittest.main()

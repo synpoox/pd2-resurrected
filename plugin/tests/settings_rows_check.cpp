@@ -10,7 +10,7 @@ int main() {
 	const std::string row = RowName("pyre-lootfilter", "pyre-lootfilter_selected_filter");
 	check("row name is plugin/key", row == "pyre-lootfilter/pyre-lootfilter_selected_filter");
 	check("Pyre's rows live in Esc > Loot Filter", std::string(PanelOf(row)) == LootFilterPanel &&
-	                                                   std::string(PanelOf("item-roll-ranges/display_always_show_ranges")) == OptionsPanel);
+	                                                   std::string(PanelOf("controller-qol-updates/aim_ground_reticle_color")) == OptionsPanel);
 	check("toggle buttons", ToggleWidget("a/b", true) == "a/b:on" && ToggleWidget("a/b", false) == "a/b:off");
 	const Dropdown* loot = FindDropdown("pyre-lootfilter/pyre-lootfilter_selected_filter");
 	check("the loot filter has a dropdown", loot != nullptr && loot->count == 8 && FindDropdown("a/b") == nullptr);
@@ -26,8 +26,7 @@ int main() {
 	                                                 StateFor(*loot, own, 1) == 8 && StateFor(*loot, own, 3) == 9 &&
 	                                                 StateFor(*loot, own, 2) == 1 && StateFor(*loot, own, 4) == -1);
 	check("an extra state picks its option", OptionOf(*loot, 9, own) == 3 && OptionOf(*loot, 8, own) == 1 && OptionOf(*loot, 10, own) == -1);
-	const Dropdown* ranges = FindDropdown("item-roll-ranges/display_always_show_ranges");
-	check("roll ranges has two states", ranges != nullptr && StateOf(*ranges, "Always Show") == 1);
+	check("the retired roll ranges row is gone", FindDropdown("item-roll-ranges/display_always_show_ranges") == nullptr);
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

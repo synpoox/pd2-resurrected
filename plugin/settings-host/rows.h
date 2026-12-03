@@ -51,14 +51,11 @@ inline constexpr const char* LootFilterStems[] = {"",
                                                   "pd2r-starter",     "pd2r-regular",     "pd2r-semi-strict",
                                                   "pd2r-strict",      "pd2r-very-strict", "pd2r-ultra-strict",
                                                   "pd2r-endgame"};
-inline constexpr const char* RollRangeLabels[] = {"Hold Ctrl / RT", "Always Show"};
 inline constexpr const char* GroundReticleLabels[] = {"Ice Blue", "Gold", "Emerald", "White", "Crimson", "Violet"};
 inline constexpr const char* LockReticleLabels[] = {"Gold", "Crimson", "Emerald", "Ice Blue", "White", "Orange"};
 inline constexpr Dropdown Dropdowns[] = {
 	{"pyre-lootfilter/pyre-lootfilter_selected_filter", "pyre-lootfilter:pyre-lootfilter_selected_filter", LootFilterLabels,
 	 LootFilterStems, static_cast<uint32_t>(std::size(LootFilterLabels))},
-	{"item-roll-ranges/display_always_show_ranges", "item-roll-ranges:display_always_show_ranges", RollRangeLabels, nullptr,
-	 static_cast<uint32_t>(std::size(RollRangeLabels))},
 	{"controller-qol-updates/aim_ground_reticle_color", "controller-qol-updates:aim_ground_reticle_color", GroundReticleLabels,
 	 nullptr, static_cast<uint32_t>(std::size(GroundReticleLabels))},
 	{"controller-qol-updates/aim_lock_reticle_color", "controller-qol-updates:aim_lock_reticle_color", LockReticleLabels, nullptr,

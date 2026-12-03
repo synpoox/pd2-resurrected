@@ -24,15 +24,47 @@ entering a game on 1.3.1. Keep your backup if you might go back.
 
 ## Bundled plugins that changed
 
-- **No longer bundled:** Mercenary Drop On Hire and Item Roll Ranges (D2RLoader 1.4's own options replace them; the
-  mod's loader config turns them on).
+- **No longer bundled:** Mercenary Drop On Hire (replaced by the loader's `drop_mercenary_equipment_on_hire`) and Item
+  Roll Ranges (the loader's `item_stat_ranges` replaces only part of it; see [deviations](deviations.md)). The mod's loader
+  config turns both options on, unless you already set them yourself. Neither is yet game-checked on 1.4.
 - **New builds for 1.4:** Bind and Summon (rewritten: it no longer crashes the game on exit), Left Click Auras, Pyre
   Loot Filter, Pyre Stash Search and Controller QOL Updates.
 
-The launcher removes the old files. With a manual install, delete these from
+The launcher removes files an earlier release installed, as long as you have not changed them; it never touches a file no
+release shipped, such as a config a plugin wrote itself. With a manual install, delete these from
 `mods\PD2Resurrected\d2rloader\plugins\` before unpacking, if they are there: `Item Roll Ranges.dll`,
-`d2rl-mercenary-drop-on-hire.dll`, `BindAndSummon.dll` and `d2rl-celestialrayone-left-click-auras.dll`. The old
-`d2rloader\config\bindandsummon.toml` is no longer used and can be deleted.
+`d2rl-mercenary-drop-on-hire.dll`, `BindAndSummon.dll` and `d2rl-celestialrayone-left-click-auras.dll`. These old files in
+`d2rloader\config\` are no longer read and can be deleted: `item-roll-ranges.toml`, `bindandsummon.toml` and
+`celestialrayone.left-click-auras.toml`. The repository's `tools\install.ps1` moves the DLLs and configs into its backup
+folder when it installs the companions (not with `-KeepExtras`).
+
+## Bundled companions on 1.4
+
+Pins are in [`companions/manifest.json`](../companions/manifest.json). Every load result below is on **D2RLoader
+1.4.0-beta** with D2R 3.4.0; no other 1.4.x build is tested. "Loads" is not a feature check: anything not listed as
+checked is **not yet game-checked on 1.4**.
+
+| Companion | Source and version | Load result on 1.4.0-beta | Known restrictions on 1.4 |
+|---|---|---|---|
+| Pyre Loot Filter | Pyre-Flies/D2R-Mods `release-2026.12.02.1`, 1.4.0+rev.0 | loads, no errors; reads the starter filter and registers `/filter` ([#2725][p2725]) | labels, filtering and sounds not yet game-checked on 1.4 |
+| Pyre Stash Search | same release, 1.4.0+rev.0 | loads, no errors ([#2725][p2725]) | searching not yet game-checked on 1.4 |
+| Controller QOL Updates | same release, 1.4.0+rev.0 | loads with one refused patch (RVA `0x4ACE80`) ([#2725][p2725]) | the Guided Arrow packet hook is off (native projection stays); warnings for UI scheduling and the reticle size row; the aim reticle overlay ships off because it faulted ([#2727][p2727]); pad features not yet game-checked on 1.4 |
+| Buff HUD | Pyre-Flies/d2rl-buff-hud `v1.3.1+rev.3` (a 1.3.1-era build) | loads ([runtime audit][r]) | the Blood Golem aura opt-out needs a 3.3 game; the HUD itself is not yet game-checked on 1.4 |
+| Left Click Auras | synpoox/d2r-tools `release-2026.12.03.3`, 0.1.1 | 0.1.0 loaded with every part on and passed a mouse and virtual-pad check ([#2738][p2738]) | the pinned 0.1.1 is not yet game-checked on 1.4; TCP/IP with several players is unchecked |
+| Cast Triggers | D2RLoader Hub, RuffnecKk 1.1.12 | **refuses**: loaded but inert ([runtime audit][r], [#2540][i2540]) | **C2-01:** skill on cast (Ormus' Robes and every cast-skill item) and skill on block do nothing; it also fails on D2R 3.4 under loader 1.3.1 |
+| Ethereal Item Rules | RuffDood/RuffnecKk-D2RLoader-Suite `v1.4.2`, 1.0.3 | loads, no problem line ([runtime audit][r]) | item results not yet game-checked on 1.4 |
+| Progressive Affixes | same suite, 0.3.5 | loads, no problem line ([runtime audit][r]) | item results not yet game-checked on 1.4 |
+| DPS Counter | synpoox/d2r-tools `release-2026.11.24.1`, 1.0.1 | loads, counter on ([runtime audit][r]) | the display is not yet game-checked on 1.4 |
+| Potion Counter | synpoox/d2r-tools `release-2026.11.18.2`, 1.0.1 | loads, counter on ([runtime audit][r]) | the display is not yet game-checked on 1.4; no counts under the controller HUD ([#1469][i1469]) |
+| Bind And Summon | synpoox/d2r-tools `release-2026.12.03.1`, 1.0.0 | source build `038113a2` loaded; summons and bound demons came back after a full restart, clean exits ([#2701][i2701]) | the check used that source build, not the release download; TCP/IP not yet game-checked on 1.4 |
+
+[r]: research/loader-1.4.0/lanes/r-runtime.md
+[p2725]: https://github.com/synpoox/pd2-resurrected/pull/2725
+[p2727]: https://github.com/synpoox/pd2-resurrected/pull/2727
+[p2738]: https://github.com/synpoox/pd2-resurrected/pull/2738
+[i1469]: https://github.com/synpoox/pd2-resurrected/issues/1469
+[i2540]: https://github.com/synpoox/pd2-resurrected/issues/2540
+[i2701]: https://github.com/synpoox/pd2-resurrected/issues/2701
 
 ## Multiplayer
 

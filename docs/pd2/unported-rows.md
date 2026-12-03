@@ -59,7 +59,7 @@ Out: rows owned by an open W, MS, UB, IR or WL item; the core-rules rows after t
     price columns are cut once it passes).
 - **List fixes ([UR1](https://github.com/synpoox/pd2-resurrected/issues/199)).** Gheed's event row names [MS8](https://github.com/synpoox/pd2-resurrected/issues/222). The "other classes" row points at [W11](https://github.com/synpoox/pd2-resurrected/issues/86)-[W35](https://github.com/synpoox/pd2-resurrected/issues/125). Guild halls name the
   beta. New approximated rows: the missile stand-ins (P10), Buff HUD (buff timers, mini skill icons, the skill bar) and
-  Item Roll Ranges (tooltip stat ranges).
+  the loader's `item_stat_ranges` (tooltip stat ranges; the Item Roll Ranges companion is dropped, [#2687](https://github.com/synpoox/pd2-resurrected/issues/2687)).
 - **Client UI.** The DPS counter is a new plugin built in `synpoox/d2r-tools` and pinned in
   `companions/manifest.json` ([UR9](https://github.com/synpoox/pd2-resurrected/issues/207)). The potion counter is a plugin built in `synpoox/d2r-tools` too, pinned in
   `companions/manifest.json` ([UR10](https://github.com/synpoox/pd2-resurrected/issues/208), [#1464](https://github.com/synpoox/pd2-resurrected/pull/1464)).

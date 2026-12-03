@@ -435,7 +435,7 @@ void RefreshAll() noexcept {
 
 // UI thread: each registered row shows the button that matches its value
 void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
-	// Clients that loaded first (the loader sorts file names case-sensitively: "Item Roll Ranges.dll" comes before
+	// Clients that loaded first (the loader sorts file names case-sensitively: "Controller QOL Updates.dll" comes before
 	// us) subscribed to "ready" and acquire the service when it fires. An acquire fails while our load call runs, so
 	// it fires on the first frame.
 	if (const D2RL::PluginCommunicationService* comms = g_comms.exchange(nullptr)) {

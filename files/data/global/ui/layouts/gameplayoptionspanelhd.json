@@ -676,48 +676,6 @@
                                 },
                             ]
                         },
-                        // PD2R #2237: aa-settings-host rows
-                        {
-                            "type": "TableRowWidget",
-                            "name": "Row item-roll-ranges/display_always_show_ranges",
-                            "children": [
-                                {
-                                    "type": "TextBoxWidget",
-                                    "name": "item-roll-ranges/display_always_show_ranges:text",
-                                    "fields": {
-                                        "text": "Item Roll Ranges",
-                                        "style": "$StyleSettingsText"
-                                    },
-                                    "children": [
-                                        {
-                                            "type": "Widget",
-                                            "name": "AutoPartyInvite"
-                                        }
-                                    ]
-                                },
-                                {
-                                    "type": "DropdownListWidget",
-                                    "name": "item-roll-ranges:display_always_show_ranges",
-                                    "fields": {
-                                        "rect": "$OptionsDropDownRect",
-                                        "background/rect": "$OptionsDropDownBackgroundRect",
-                                        "background/leftCapOffset": "$OptionsDropDownLeftCapOffset",
-                                        "background/rightCapOffset": "$OptionsDropDownRightCapOffset",
-                                        "pressedFrame": 1,
-                                        "disabledFrame": 2,
-                                        "hoveredFrame": 3,
-                                        "focusIndicatorFilename": "$OptionsDropDownFocusIndicatorFilename",
-                                        "states": [
-                                            "Hold Ctrl / RT",
-                                            "Always Show"
-                                        ],
-                                        "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
-                                        "text/style": "$StyleSettingsCarousel",
-                                        "textColor": "$FontColorLightGold"
-                                    }
-                                }
-                            ]
-                        },
                         {
                             "type": "TableRowWidget", "name": "Row Accessibility",
                             "children": [
