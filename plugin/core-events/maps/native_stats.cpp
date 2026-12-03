@@ -7,7 +7,7 @@
 //
 // Hooks: monsters ride core-events' spawn core hook (map_open.cpp's OnSpawnCore calls MonsterSpawned): MonsterSpawned
 // 0x494a60 is Cartographer's. Players hook the player tick on the toolkit's PlayerTick signature:
-// PlayerRegenEvent, the old site, is core-rules' gold pickup (gold_pickup.cpp). No SDK service reports a spawning
+// PlayerRegenEvent, the old site, is unhooked (core-rules' gold pickup was retired, #2717). No SDK service reports a spawning
 // monster or a player's frame.
 #include "require_entries.h"
 #include "native_stats.h"
