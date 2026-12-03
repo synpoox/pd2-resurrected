@@ -566,23 +566,33 @@ auto OnPadAction(int32_t id) noexcept -> bool {
 	}
 }
 
-bool g_shownSeen = false;  // UI thread: getWidgetState read the stash visible since its last OpenPanel
+bool g_shownSeen = false;   // UI thread: getWidgetState read the stash visible since its last OpenPanel
+bool g_syncClosed = false;  // UI thread: SyncStashOpen closed it, not a ClosePanel: a show without OpenPanel reopens it
 
 // UI thread: the stash shows or hides; our state follows it
 void SetOpen(bool open) noexcept {
 	g_stashOpen = open;
 	g_shownSeen = false;
+	g_syncClosed = false;
 	g_cycleHeld = open && g_cycleHeld;  // a close with LB down sends no release
 	stash_affinity::SetStashOpen(open);  // a closed stash defers our tab's work until it shows again (#2620)
 }
 
 // UI thread: a death or close-all may hide the stash with no ClosePanel (#1676). With getWidgetState (not in loader
-// 1.3.1) a stash seen visible since its OpenPanel and now hidden is closed; OpenPanel alone opens it, as the panel may
-// show a frame after the message. No field or a failed read: the Open/ClosePanel messages' flag stands.
+// 1.3.1) a stash seen visible since its OpenPanel and now hidden is closed. A hidden read never closes one not yet seen
+// (it may show a frame after OpenPanel), and a show reopens only a stash this closed (a panel briefly over it). No field
+// or a failed read: the Open/ClosePanel messages' flag stands.
 void SyncStashOpen() noexcept {
 	D2RL::Widgets::State state {};
-	if (!g_stashOpen || !g_hasWidgetState || g_panel == D2RL::Widgets::InvalidHandle ||
+	if (!(g_stashOpen || g_syncClosed) || !g_hasWidgetState || g_panel == D2RL::Widgets::InvalidHandle ||
 	    g_widgets->getWidgetState(g_context, g_panel, &state) != Result::Success) {
+		return;
+	}
+	if (!g_stashOpen) {
+		if (state.visible) {
+			SetOpen(true);
+			g_shownSeen = true;
+		}
 		return;
 	}
 	if (state.visible || !g_shownSeen) {
@@ -591,6 +601,7 @@ void SyncStashOpen() noexcept {
 	}
 	plog::Info("stash tabs: the stash hid without ClosePanel: its pad input is released");
 	SetOpen(false);
+	g_syncClosed = true;
 }
 
 void StashOnMessage(void* panel, const uint64_t* message) noexcept {
@@ -790,6 +801,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		}
 		stash_affinity::TakeGlow();  // drops a glow routed as the last game ended
 		g_stashOpen = false;
+		g_syncClosed = false;
 		g_cycleHeld = false;
 		stash_affinity::SetStashOpen(false);
 		stash_affinity::ShowBase(0);
