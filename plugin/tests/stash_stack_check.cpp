@@ -169,7 +169,6 @@ int main() {
 	uint8_t unused[16] = {};
 	check("a relay out of rel32 reach is refused", !RelayPatch(0x1404f9cd8, 0x1404f9cd8 + 0x100000000ull, addStock, 6, sizeof addStock, unused));
 	check("a site with no jcc where expected is refused", !RelayPatch(0x1404f9cd8, 0x1404f9000, addStock, 3, sizeof addStock, unused));
-	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	// the stubs, checked against their capstone disassembly (stash_stack.h): count `sub rsp,0x48; mov [rsp+0x20],r15;
 	// mov rcx,rax; mov rdx,rdi; mov r8,rbx; mov r9,rbp; mov rax,imm64; call rax; mov rcx,[rsp+0xb8]; add rsp,0x48;
 	// cmp al,0x63; ret`, add `... mov [rsp+0x20],rbp; ... mov r8,r15; mov r9,rbx; ...; add rsp,0x48; mov r15,rax; test rax,rax; ret`
@@ -184,5 +183,6 @@ int main() {
 	                                                       std::memcmp(stub, countStub, sizeof countStub) == 0);
 	check("the add stub is its disassembled bytes", WriteStub(stub, AddStubHead, 0x1122334455667788ull, AddStubTail) == sizeof addStub &&
 	                                                     std::memcmp(stub, addStub, sizeof addStub) == 0);
+	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }
