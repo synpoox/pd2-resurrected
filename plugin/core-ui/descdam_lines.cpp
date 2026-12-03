@@ -18,7 +18,6 @@
 //   26 arrows        0x103ae000: (weapon + the skill's elemental) x SrcDam / 128, coloured by EType
 // Slots are written with PatchWriteU64, each expecting the pointer it holds at install (D2R's function).
 #include "descdam_lines.h"
-#include "require_entries.h"
 
 #include "kick_base.h"
 #include "log.h"
@@ -300,7 +299,7 @@ constexpr Handler Ours[std::size(Ids)] = {Vengeance, Throw, Kick, ChargeUp, Arro
 
 }  // namespace
 
-sigscan::Entry* const Uses[9] = {&d2r::sig::UnitStat,     &d2r::sig::UnitStateList, &d2r::sig::ListStatValue,
+sigscan::Entry* const Uses[8] = {&d2r::sig::UnitStat,     &d2r::sig::UnitStateList, &d2r::sig::ListStatValue,
                                   &d2r::sig::UnitHasState, &d2r::sig::EvalSkillCalc,
                                   &d2r::sig::RecordOffsets, &d2r::sig::UnitInventory, &d2r::sig::ItemIsType};
 

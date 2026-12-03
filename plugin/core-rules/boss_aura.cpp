@@ -21,7 +21,6 @@
 #include "item_rules.h"
 #include "log.h"
 #include "pd2_engine.h"
-#include "require_entries.h"
 
 #include <algorithm>
 #include <atomic>
@@ -137,7 +136,7 @@ auto UmodSlotRva(const D2RL::PluginContext* context) noexcept -> uint64_t {
 
 }  // namespace
 
-sigscan::Entry* const BossAuraUses[4] = {&d2r::sig::UnitDataFlag, &d2r::sig::GetSkillRecord, &d2r::sig::UnitStat};
+sigscan::Entry* const BossAuraUses[3] = {&d2r::sig::UnitDataFlag, &d2r::sig::GetSkillRecord, &d2r::sig::UnitStat};
 
 void InstallBossAura(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	const char* failed = nullptr;
