@@ -1,1 +1,1 @@
-- The 2.5D automap tool adds its rows inside their level type's block, so no stock rows drop (#2563).
+- Fixes 2.5D maps cutting off other areas' automap marks when they add automap rows (#2563).

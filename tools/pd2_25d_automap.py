@@ -211,9 +211,14 @@ def append_rows(text: str, rows: list) -> str:
     (D2R keeps only a type's last contiguous run, #2561), a new type's as one block at the end; its own line ends."""
     nl = "\r\n" if "\r\n" in text else "\n"
     head = text.splitlines()[0].split("\t")
-    lines = text.rstrip("\r\n").split(nl)
+    lines = text.rstrip("\r\n").splitlines()
     col = head.index("LevelName")
-    last = {l.split("\t")[col]: i for i, l in enumerate(lines) if i}
+    names = [(r.split("\t") + [""] * col)[col] for r in lines]
+    runs = [n for i, n in enumerate(names) if i and n and n != names[i - 1]]
+    split = sorted({n for n in runs if runs.count(n) > 1})
+    if split:  # D2R would already drop a block of these types: adding rows cannot fix that
+        raise AutomapError("the base automap.txt splits %s into more than one block (#2561)" % ", ".join(split))
+    last = {n: i for i, n in enumerate(names) if i}
     after, tail = {}, {}  # line index -> rows to add after it; new type -> its rows at the end (both in given order)
     for lt, code, st, sq, cels in rows:
         v = {"LevelName": lt, "TileName": code, "Style": str(st), "StartSequence": str(sq), "EndSequence": str(sq),

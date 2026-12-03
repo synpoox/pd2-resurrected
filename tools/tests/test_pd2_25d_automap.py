@@ -132,6 +132,17 @@ class OwnKeyTests(unittest.TestCase):
         self.assertEqual(A.read_rows(text)["4 Town"], [("fl", 12, 4, 4, [1084]), ("fl", 11, 1, 1, [461]), ("fl", 11, 5, 5, [465])])
         self.assertEqual([r for r in text.splitlines() if "pd2r25d" not in r], base.splitlines())  # stock rows, same order
 
+    def test_mixed_line_ends_and_short_rows_keep_blocks(self):
+        head, a, b, c, _ = automap(("A", "fl", 0, 0, 0, 1), ("B", "fl", 0, 0, 0, 2), ("C", "fl", 0, 0, 0, 3)).split("\n")
+        base = head + "\r\n" + a + "\n" + b + "\r\n\r\n" + c + "\r\n"  # a stray LF and a blank row
+        names = [r.split("\t")[0] for r in A.append_rows(base, [("B", "fl", 0, 1, [4])]).splitlines()[1:]]
+        self.assertEqual(names, ["A", "B", "B", "", "C"])
+
+    def test_a_split_base_is_refused(self):
+        base = automap(("4 Town", "fl", 0, 0, 0, 1), ("4 Mesa", "fl", 0, 0, 0, 2), ("4 Town", "fl", 0, 1, 1, 3))
+        with self.assertRaises(A.AutomapError):
+            A.append_rows(base, [("4 Town", "fl", 11, 1, [461])])
+
 
 ROOT = Path(__file__).resolve().parents[2]
 # the build's own keys of level 170 (pd2_25d_automap build: no stock 4 Town map draws them; 4 Mesa's rows)
