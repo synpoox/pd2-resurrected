@@ -191,6 +191,107 @@ class StepKeyTests(unittest.TestCase):
         self.assertIn("pd2_25d_light.py", I.code_of("pd2_25d_stage.py"))   # stack_flat's model_class
 
 
+STAGE = b'''"""Stage."""
+import sys
+import pd2_25d_helper as H
+from pd2_25d_light import model_class
+SCALE = 4
+UNUSED = 1
+
+
+def build(a):
+    """Builds."""
+    return H.draw(a) * SCALE, model_class(a)   # a comment
+
+
+def spare():
+    return UNUSED
+
+
+def main():
+    return build(1)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+HELPER = b"import pd2_25d_deep\nOFF = 0\n\n\ndef draw(a):\n    return a + OFF\n\n\ndef other():\n    return 2\n"
+LIGHT = b"import sys\n\n\ndef model_class(p):\n    return p\n\n\ndef verify(a):\n    return a\n\n\ndef main():\n    return verify(model_class(1))\n\n\nif __name__ == '__main__':\n    sys.exit(main())\n"
+
+
+class FineKeyTests(unittest.TestCase):
+    """#2505: PD2R_25D_FINE_KEYS keys each step by the code it can run, not whole files."""
+    def setUp(self):
+        from unittest import mock
+        self.tmp = tempfile.TemporaryDirectory()
+        self.tools = Path(self.tmp.name)
+        put(self.tools, {"pd2_25d_stage.py": STAGE, "pd2_25d_helper.py": HELPER, "pd2_25d_light.py": LIGHT,
+                         "pd2_25d_deep.py": b"print('import time')\n", "pd2_25d_automap.py": b"x = 1\n"})
+        self.patch = mock.patch.object(I, "TOOLS", self.tools)
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+        self.tmp.cleanup()
+
+    def edit(self, name, old, new):
+        src = (self.tools / name).read_bytes()
+        self.assertIn(old, src)
+        (self.tools / name).write_bytes(src.replace(old, new))
+
+    def test_unreached_code_comments_and_docstrings_hit(self):
+        stage, light = I.code_used("pd2_25d_stage.py"), I.code_used("pd2_25d_light.py")
+        self.edit("pd2_25d_stage.py", b"return UNUSED", b"return UNUSED + 1")         # a function main never reaches
+        self.edit("pd2_25d_stage.py", b"UNUSED = 1", b"UNUSED = 2")                   # a constant only it reads
+        self.edit("pd2_25d_stage.py", b"# a comment", b"# another comment")
+        self.edit("pd2_25d_stage.py", b'"""Builds."""', b'"""Builds the map."""')
+        self.edit("pd2_25d_helper.py", b"return 2", b"return 3")                      # helper code the stage never calls
+        self.edit("pd2_25d_light.py", b"return a\n", b"return a + 1\n")               # light's verify: not the stage's
+        self.edit("pd2_25d_automap.py", b"x = 1", b"x = 2")                           # a module no step imports
+        self.assertEqual(I.code_used("pd2_25d_stage.py"), stage)
+        self.assertNotEqual(I.code_used("pd2_25d_light.py"), light)
+
+    def test_reached_code_misses(self):
+        for name, old, new in (("pd2_25d_stage.py", b"* SCALE", b"* SCALE * 1"),      # the entry's own function
+                               ("pd2_25d_stage.py", b"SCALE = 4", b"SCALE = 2"),      # a constant it reads
+                               ("pd2_25d_helper.py", b"a + OFF", b"a - OFF"),         # a module attribute it calls
+                               ("pd2_25d_helper.py", b"OFF = 0", b"OFF = 1"),         # ... and what that reads
+                               ("pd2_25d_light.py", b"return p", b"return p * 2"),    # a name it imports
+                               ("pd2_25d_deep.py", b"'import time'", b"'changed'")):  # import-time code, two modules down
+            before = I.code_used("pd2_25d_stage.py")
+            self.edit(name, old, new)
+            self.assertNotEqual(I.code_used("pd2_25d_stage.py"), before, (name, old))
+
+    def test_the_opt_in_switches_code_of_and_the_step_keys(self):
+        from unittest import mock
+        self.assertEqual(set(I.code_of("pd2_25d_stage.py")), {"pd2_25d_stage.py", "pd2_25d_helper.py",
+                                                               "pd2_25d_light.py", "pd2_25d_deep.py"})
+        with mock.patch.object(I, "FINE_KEYS", True):
+            self.assertEqual(I.code_of("pd2_25d_stage.py"), I.code_used("pd2_25d_stage.py"))
+            data = self.tools / "data"
+            put(data, {"global/tiles/pd2r25d/a.ds1": b"a", "global/excel/levels.txt": b"Id\tLevelType\r\n300\t28\r\n"})
+            A = dict(name="pd2r25d/a.ds1", dt1=[], act=4, biome="act4_lava", level=300, stock_level=104)
+            stage1 = I.map_key(A, data, {}, {})
+            self.edit("pd2_25d_light.py", b"return a\n", b"return a + 1\n")
+            self.assertEqual(I.map_key(A, data, {}, {}), stage1)
+            self.edit("pd2_25d_light.py", b"return p", b"return p * 2")
+            self.assertNotEqual(I.map_key(A, data, {}, {}), stage1)
+
+    def test_the_real_steps(self):
+        self.patch.stop()
+        try:
+            stage = I.code_used("pd2_25d_stage.py")
+            self.assertIn("pd2_25d_stage.py:build", stage)
+            self.assertIn("pd2_25d_stage.py:sprite_scene", stage)   # build runs it as its own subcommand
+            self.assertIn("pd2_25d_light.py:model_class", stage)
+            self.assertNotIn("pd2_25d_light.py:verify", stage)
+            self.assertIn("pd2_25d_light.py:verify", I.code_used("pd2_25d_light.py"))
+            self.assertIn("pd2_25d_upscale.py:atlas", I.code_used("pd2_25d_upscale.py"))
+            self.assertFalse([k for k in I.code_used("pd2_25d_install.py") if k.startswith("pd2_25d_automap")])
+        finally:
+            self.patch.start()
+
+
 class DevicesTests(unittest.TestCase):
     def test_a_cached_step_starts_no_probe_and_a_miss_probes_once(self):
         """#2492: the stored probe keys the steps; Real-ESRGAN starts only on a miss, and a stale store re-keys."""
