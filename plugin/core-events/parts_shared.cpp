@@ -14,7 +14,8 @@ namespace {
 
 void InstallPoolPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	(void)context;
-	InstallEntityPool(report, size);
+	// The loader rewrote the six engine pools this part grows (their bytes differ on 1.4.0): freeing into them faulted at exit.
+	std::snprintf(report, size, "off: loader 1.4 owns EntityPool, RendererPool, JsonPool, ObjectPool, JobsPool, TexturePool");
 }
 
 void InstallKeysPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
