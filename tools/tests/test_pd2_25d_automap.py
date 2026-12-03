@@ -122,6 +122,16 @@ class OwnKeyTests(unittest.TestCase):
         self.assertTrue(text.endswith("-1\r\n") and "\n" not in text.replace("\r\n", ""))
         self.assertEqual(A.read_rows(text)["4 Town"][-1], ("fl", 11, 1, 1, [461]))
 
+    def test_added_rows_join_their_own_level_type_block(self):
+        # D2R keeps only a type's last contiguous run (#2561, #2563): rows go at the end of their type's block
+        base = automap(("1 Wilderness", "fl", 0, 0, 0, 1), ("4 Town", "fl", 12, 4, 4, 1084), ("5 Mesa", "fl", 1, 0, 0, 7))
+        text = A.append_rows(base, [("5 Mesa", "wl", 2, 2, [8]), ("9 New", "fl", 0, 0, [3]), ("4 Town", "fl", 11, 1, [461]),
+                                    ("1 Wilderness", "fl", 0, 1, [2]), ("9 New", "fl", 0, 1, [4]), ("4 Town", "fl", 11, 5, [465])])
+        names = [r.split("\t")[0] for r in text.splitlines()[1:]]
+        self.assertEqual(names, ["1 Wilderness"] * 2 + ["4 Town"] * 3 + ["5 Mesa"] * 2 + ["9 New"] * 2)
+        self.assertEqual(A.read_rows(text)["4 Town"], [("fl", 12, 4, 4, [1084]), ("fl", 11, 1, 1, [461]), ("fl", 11, 5, 5, [465])])
+        self.assertEqual([r for r in text.splitlines() if "pd2r25d" not in r], base.splitlines())  # stock rows, same order
+
 
 ROOT = Path(__file__).resolve().parents[2]
 # the build's own keys of level 170 (pd2_25d_automap build: no stock 4 Town map draws them; 4 Mesa's rows)
