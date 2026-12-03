@@ -1,1 +1,1 @@
-- The Ruined Cistern hydra's bone spears are visible in HD again (#2261).
+- The Ruined Cistern hydra's bone spears now show in HD (#2261).
