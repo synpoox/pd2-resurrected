@@ -175,5 +175,5 @@ auto ItemRuleCounters(char* out, size_t size) noexcept -> void {
 	              g_rolls.load(), g_strikeRolls.load(), g_crits.load(), g_deadlyStrikes.load(), g_ethReads.load(),
 	              g_capChecks.load(), g_capBlocks.load(), g_blowRolls.load(), g_blows.load(),
 	              g_curses.load(), g_curseResisted.load(), g_curseGate.load(), g_equipCallbacks.load(), g_equipTicks.load(), g_phasing.load(),
-	              g_chargesReplenished.load(), g_mapStackRefused.load(), g_mapMagicRefused.load()));
+	              g_chargesReplenished.load(), g_mapStackRefused.load(), g_mapMagicRefused.load());
 }
