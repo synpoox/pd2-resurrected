@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Automap rows of one level (#2346, 2.5D track #2319). D2R looks a revealed tile's automap cel up by its level's type
 // only: the room reveal (93847 0xd5160) calls the lookup 0x32bdf0 (levelType, tileType, style, sequence) -> cel or -1,
 // which reads automap.txt's rows of that type with no level check. Level 170 (PD2's Dclone fort, the 2.5D test level)

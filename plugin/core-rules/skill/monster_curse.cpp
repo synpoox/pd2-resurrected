@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Monster curse cast (#2003): PD2's srvdo 112 (ProjectDiablo.dll 0x103b02d0, PD2.gpr; 0x103b0340 installed; Oblivion
 // Knights and the void knights) picks unit rand & 3 from {MonAmplifyDamage, MonWeaken, MonLowerRes, MonDecrepify}
 // (PD2 raw 424, 420, 585, 427 at 0x10450600) and fills 1.13c's curse context from that row: auralencalc frames,

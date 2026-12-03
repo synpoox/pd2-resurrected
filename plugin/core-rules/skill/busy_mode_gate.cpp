@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // busy_mode_gate
 #include "common.h"
 #include "registry.h"

@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // static_field
 #include "common.h"
 #include "registry.h"

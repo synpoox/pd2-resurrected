@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // blood_warp
 #include "common.h"
 #include "registry.h"

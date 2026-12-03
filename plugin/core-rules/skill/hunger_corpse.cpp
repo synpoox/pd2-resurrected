@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Hunger and fenris rage take corpses without the monstats2 `soft` flag on the client too, as in PD2 (#2067).
 //
 // 1.13c: cltst 51 (D2Client +0xc4990, Hunger and fenris rage) tests its target at +0xc49da with D2Common #10096 (bit 7

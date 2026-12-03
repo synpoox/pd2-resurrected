@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Ormus' Gidbinn ring is corrupted (#1950). PD2 redirects 1.13c's one quest item call in the Gidbinn reward (D2Game
 // +0xe97d7, the rare `rin `) to ProjectDiablo.dll 0x10372150, which makes the item, then runs its normal Corruption roll
 // (0x103649d0, flag 0) on it. D2R makes the ring in a deferred event's execute (0x5e9ba0 in build 93847: FindUnit, then

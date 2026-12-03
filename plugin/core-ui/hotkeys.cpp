@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's inventory hotkeys, configurable (#1567). Defaults, in the inventory, stash and Cube:
 //   Ctrl + right click          drop the item (with any panel open)
 //   Shift + right click         move it to the stash, or back to the inventory when it is in the stash or Cube

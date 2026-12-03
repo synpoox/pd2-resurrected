@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Hook helpers: swap a D2RLoader thunk slot, redirect a relay call.
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
@@ -21,6 +20,10 @@ auto ThunkSlotRva(const sigscan::Entry& entry, uint32_t callOffset) noexcept -> 
 
 auto SwapThunkSlot(const D2RL::PluginContext* context, const sigscan::Entry& entry, uint32_t callOffset, uint64_t wrapper,
                    uint64_t* original) noexcept -> bool {
+	if (LoaderOwnsThunkSlots()) {  // the loader refuses writes to its .maho slots on 1.4.0 (G-1)
+		plog::Info("off: loader 1.4 owns %s (.maho thunk slot)", entry.name);
+		return false;
+	}
 	const uint64_t slotRva = ThunkSlotRva(entry, callOffset);
 	if (slotRva == 0) {
 		return false;

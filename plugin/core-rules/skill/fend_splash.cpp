@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // fend_splash
 #include "common.h"
 #include "registry.h"

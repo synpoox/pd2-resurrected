@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The Dark Wanderer (#1006, #1064): PD2's buffed boss that spawns 85 frames after the Wanderer leaves, and his think.
 //
 // His think: D2R's think (monai row 91, d2r::sig::AiDarkWanderer) idles forever unless quest a3q7's intro byte is set,

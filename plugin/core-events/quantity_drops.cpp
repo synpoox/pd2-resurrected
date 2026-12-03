@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Item Quantity (#1596): a kill rolls the monster's own TC once more per 100 of the killer's item_quantity stat, plus a
 // percent chance of one more for the rest, so every item the TC can give is included. Cartographer puts the stat on the
 // player in an unidentified map (+30%); any item can carry it too (property `item-quantity`).

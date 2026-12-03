@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Melee reach (#1977): PD2 widens 1.13c's in-reach test by who owns the attacker. Decoded from the installed
 // ProjectDiablo.dll (sha256 e7eec256...; PD2.gpr addresses + 0x10 below 0x1035xxxx, + 0x70 above):
 // - D2Common #11138 (unit, target, range) at 41 of D2Game's 42 call sites -> 0x103049f0 (PD2.gpr 0x103049e0): the

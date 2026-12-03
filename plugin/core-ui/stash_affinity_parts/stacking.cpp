@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Merging a quick-moved stack into its cell's stack, and the map stack rules.
 // Moved verbatim from stash_affinity.cpp (#2198).
 #include "shared.h"

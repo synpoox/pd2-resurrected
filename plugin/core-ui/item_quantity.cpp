@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The quantity display, by a native hook (AGENTS.md: SDK first). Why a hook: D2RLoader 1.3.1's WidgetService has no
 // getWidgetScreenRect (64 bytes; core-ui logged `widget 1 (size 64, needs 208)`) and its OverlayService draws nothing,
 // so the SDK cannot place or draw the number (#359). The D2RLoader dev says the screen-rect call is coming; then this

@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The event Nihlathak AI: PD2's 0x1035bc60 nihlathakMap branch (map boss 0x39a, #538), split out of dclone_ai.cpp
 // (#943): stages of mob waves, then RathmaDeath. Registers on monai row 99 through ai_hooks (one AI registry).
 #include "nihlathak_ai.h"

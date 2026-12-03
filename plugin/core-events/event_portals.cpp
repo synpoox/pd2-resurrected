@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The red portal pair of PD2's map events that open areas, shared by Horazon (horazon.cpp) and the Void/Tomb event
 // (map_events.cpp). Split from Horazon in #943.
 #include "event_portals.h"

@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Blade Fury's fragment (W32) and Blessed Hammer (W20).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"

@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // W6 Amazon group: Exploding Arrow's spread (shit 63) and Multiple Shot's pierce falloff (dmg 20).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"

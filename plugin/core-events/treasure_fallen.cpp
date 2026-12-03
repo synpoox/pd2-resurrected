@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The Treasure Fallen's drops (#1153, docs/research/map-events-audit.md section 5). PD2's Fallen think (0x1035a3c0) drops
 // the monster's treasure class once for each 10% of life lost while it is hit (n counts them), and its death step
 // (0x10378d10) drops the rest, 9 - n times, so the stock death drop makes it 10 rolls in all. D2R does neither: one roll.

@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Decoy (Dopplezon, srvdo 49) on a controller and after a rejoin (#2068).
 //
 // Rejoin: Bind and Summon (a companion plugin) saves a player's pets and, when the character joins, casts their skills

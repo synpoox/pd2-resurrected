@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Throwing potions (shit 68, chit 72).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"

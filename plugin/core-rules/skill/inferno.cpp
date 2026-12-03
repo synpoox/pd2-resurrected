@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // inferno
 #include "common.h"
 #include "registry.h"

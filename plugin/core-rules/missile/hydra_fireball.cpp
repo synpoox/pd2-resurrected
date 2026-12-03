@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Sorceress Hydra fireball pierce: PD2's srvhit 1 kill rule, for the Hydra's fireball only (#2228).
 #include "shared.h"
 

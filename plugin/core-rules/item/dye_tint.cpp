@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Item dye tint: PD2's transform_dye recolours the item sprite (#1529).
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"

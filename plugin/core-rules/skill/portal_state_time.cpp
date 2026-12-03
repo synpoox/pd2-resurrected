@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Portals: the just-portaled state (state 102) lasts 15 frames, as in PD2 (#2022).
 //
 // PD2's one patch is 1.13c D2Game +0x6d5b4 (`add ebx, 0x4b` -> 0xf) in the portal operate (+0x6d0f0): ebx = frame + 75

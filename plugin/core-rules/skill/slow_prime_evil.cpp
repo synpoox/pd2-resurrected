@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Slow does not slow the prime evils, as in PD2 (#2004).
 //
 // PD2's aura event 19 (item_slow; ProjectDiablo.dll 0x10346df0 PD2.gpr, 0x10346e00 installed, over 1.13c's in D2Game's

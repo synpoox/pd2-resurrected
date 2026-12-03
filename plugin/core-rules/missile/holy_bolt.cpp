@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Holy Bolt, Fist of the Heavens' bolts and Holy Nova: PD2's srvhit 7 heal, here shit 70 (#2227).
 // docs/research/skills/holy-bolt-heal.md has the decode of both games' functions.
 #include "shared.h"

@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Lucion's death (ProjectDiablo.dll 0x10376560; docs/pd2/uber-bosses-dll.md, sections 5 and 6). When Lucion
 // dies PD2 opens a dark grey portal (object 622, the port's 625) at (0x6221, 0x17df) in his arena to the Temple of the
 // Triune, with its return portal in the Temple; at tiers 1-2 it drops a Demonic Cube (`imrn`) at 1 in (4 - tier) x 25;

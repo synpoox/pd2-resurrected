@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The split, all through the PluginSDK (no D2R hook): the SDK has no mouse event and no event for an item put down
 // from the cursor (ItemInteractionService skips cursor paths), so a UI-thread watch sees the cursor each update. When a
 // stack of N > 1 leaves it with Ctrl down, a game-thread job finds that same stack, whole, in a stored grid and

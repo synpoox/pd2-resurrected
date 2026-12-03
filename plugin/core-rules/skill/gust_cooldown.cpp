@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Twister/Tornado shorten Gust's running cooldown by Param6 frames (#2222, PD2 srvdo 118).
 // No SDK service edits skill delays. D2R stores local delays in state 185, stat 359 layered by skill:
 // srv setter 93847 0x439500 -> 0x339e60; client setter 0x217b90 uses milliseconds (40 per frame).

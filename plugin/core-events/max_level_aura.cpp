@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's max-level aura (#1838): a level 99 player wears state `maxlevelset` (overlay maxlevel_aura). PD2 sets it in the
 // level-up function (ProjectDiablo.dll 0x1036f8c0) and re-applies it through the marker function 0x10380a10, which also runs on
 // load. Here the state is derived from the level, with no save field: it is put back on the events that can lose it.

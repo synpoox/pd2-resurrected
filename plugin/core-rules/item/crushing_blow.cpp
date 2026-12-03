@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Crushing blow, open wounds and deep wounds (IR3): PD2's hit events in place of D2R's.
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"

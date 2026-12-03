@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Baal's throne: a wave comes 125 frames after Baal's taunt, as in PD2 (#2014).
 //
 // PD2's one patch is 1.13c D2Game +0xa8534 (`add ecx, 0xfa` -> 0x7d) in the BaalThrone AI (monai 134, +0xa8430). D2R's

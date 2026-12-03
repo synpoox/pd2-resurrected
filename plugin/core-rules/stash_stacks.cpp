@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's stacks in the RotW stash tabs (Gems, Materials, Runes; #1537). A tab slot is one item with a count byte (item
 // data +0x9c, at most 255, saved as 8 bits) that D2R's deposit raises by one and its withdraw lowers by one, handing out a
 // new single. PD2 makes gems, runes and the other AdvancedStashStackable rows stackable, so a deposited stack of 12
@@ -227,6 +226,12 @@ auto MakeStub(const void* target) noexcept -> uint64_t {
 }  // namespace
 
 auto InstallStashStacks(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+	// Both slots are .maho thunk slots the loader owns on 1.4.0 (IncrementAdvancedStashItemQuantity and its count twin).
+	if (LoaderOwnsThunkSlots()) {
+		std::snprintf(report, reportSize, "off: loader 1.4 owns IncrementAdvancedStashItemQuantity");
+		plog::Info("%s", report);
+		return false;
+	}
 	sigscan::Entry* const own[] = {&CountCheckSite, &ServerAddSite, &SetSendingOnCall, &SendItemCall, &SetSendingOffCall,
 	                               &DepositPrologue};
 	sigscan::Resolve(own, 6, context->exeBase, nullptr, 0);

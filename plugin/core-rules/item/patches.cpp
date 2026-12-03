@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Byte patches and small hooks: telekinesis, shrine potions, freeze, chill, stun, curse length, dual wield, pierce cap.
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"

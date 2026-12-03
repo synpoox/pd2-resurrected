@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The inventory gold cap is a flat 5,000,000 at every level, as in PD2 (#2027).
 //
 // PD2 NOPs D2Common #10049 (1.13c +0x31940, the cap: level (stat 12) x 10000) to `push eax; call 0x102fc790`, which does

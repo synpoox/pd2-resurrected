@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's stack-aware cube matching (ProjectDiablo.dll 0x364e30, #315). PD2 matches each input with its qty set to 1,
 // then takes the quantity (stat 70) of every stack it matched, one per other item, off the input's qty: the input
 // matches once nothing is left, so a stack of 3 El runes is 3 El. The row then matches only if every item in the cube

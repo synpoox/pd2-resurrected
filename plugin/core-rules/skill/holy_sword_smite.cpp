@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // holy_sword_smite
 #include "common.h"
 #include "registry.h"

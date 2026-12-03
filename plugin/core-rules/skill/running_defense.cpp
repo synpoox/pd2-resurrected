@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // A running player keeps their defense, as in PD2 (#2074).
 //
 // 1.13c's melee roll D2Game +0xde5a0 sets the hit flag without a to-hit roll when the defender is a player in mode 3

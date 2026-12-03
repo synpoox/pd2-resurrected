@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's item rules for Ormus' Robes (docs/research/items/p12-ormus-robes.md):
 //
 // - properties func 25 (`sorc-skill-rand-ctc`, ProjectDiablo.dll 0x103a12a0) in D2R's free property slot 26: one
@@ -68,12 +67,7 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 	const bool lifeCap = context->InstallInlineHook(AddLife, AddLifeEntry, sizeof(AddLifeEntry),
 	                                                CappedAddLife, &g_addLifeOriginal);
 	rule(lifeCap, "life steal cap");
-	// The slot holds whatever the image or D2RCore put there; PD2's blow replaces it whole, so it is not kept
-	const uint64_t blowSlot = *reinterpret_cast<const uint64_t*>(d2r::imageBase + CrushingBlowApplySlot);
-	using BlowFn = int32_t (*)(Game*, Unit*, Unit*, d2r::CrushingBlowArgs*) noexcept;
-	const bool blow = blowSlot != 0 && context->PatchWriteU64(CrushingBlowApplySlot, &blowSlot, sizeof(blowSlot),
-	                                                          reinterpret_cast<uint64_t>(static_cast<BlowFn>(CrushingBlow)));
-	rule(blow, "crushing blow", " FAILED (slot write)");
+	plog::Info("off: loader 1.4 owns CrushingBlowApply (.maho slot); crushing blow row off");
 	const bool curses = context->InstallInlineHook(ApplyCurse, ApplyCurseEntry, sizeof(ApplyCurseEntry), CurseApply,
 	                                               &g_applyCurseOriginal);
 	rule(curses, "curses");

@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Double Throw's bouncing missiles and Psychic Hammer's chain falloff (shit 66, dmg 21, dmg 22).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"

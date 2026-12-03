@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Skeleton Key Unlimited (#2030): PD2 sends 1.13c D2Game's key use (+0xd4140: the first type-41 key in the inventory
 // loses one quantity, or is removed at 1) from the chest operate (+0x6f09d) and the locked-door operate (+0x6aa53) to
 // ProjectDiablo.dll 0x10382c90 (PD2.gpr 0x10382c20). It walks the player's inventory list and returns 1 for an item

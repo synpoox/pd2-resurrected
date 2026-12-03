@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The Uber Tristram primes' drop (ProjectDiablo.dll 0x10377710; docs/pd2/uber-bosses-dll.md, section 6): each
 // death of Uber Mephisto, Diablo or Baal sets a bit in the game; once all three are set PD2 drops the Hellfire Torch
 // and the Black Soulstone at item level 130 and opens a permanent town portal (object 60) to Harrogath at the body.

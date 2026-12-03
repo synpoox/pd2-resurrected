@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Corruption markers (#2070). PD2 appends a red `*` to the property a corruption added or changed; here the whole line
 // is red (the owner's call on #2070), and nothing else is.
 //

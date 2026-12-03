@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Portals: the act-quest check of a portal's destination covers every portal class, and object 60 (the red portal)
 // skips it only into levels that are not maps, as in PD2 (#2021).
 //

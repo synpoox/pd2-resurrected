@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Taunt affects every eligible unit around the caster (PD2 srvdo 71, #2221).
 // PD2.gpr: 0x103b0080 -> area 0x103a1450 -> callback 0x1036f280; D2R 93847: 0x568ad0.
 // No SDK service exposes the area cast or Taunt's AI steps. Reuse D2R's per-unit tests/curse/AI helpers,

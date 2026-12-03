@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Split Throw's return missiles (shit 65, sdo 46, cdo 78).
 // Moved verbatim from missile_functions.cpp (#2198).
 #include "shared.h"

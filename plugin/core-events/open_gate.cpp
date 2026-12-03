@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // What the map opening and the uber entry share, split out of map_open.cpp (#943), unchanged (open_gate.h).
 #include "open_gate.h"
 

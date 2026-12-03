@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Self-registering rules, slot functions and routes of plugin/core-rules/skill/*.cpp (#2060, #2044).
 // New rule: one file skill/<rule>.cpp that defines `auto Install<Rule>(context, report, reportSize) noexcept -> bool`
 // and ends with `PD2R_RULE(Install<Rule>, <order>)` (a unique order, e.g. the next free multiple of 10).

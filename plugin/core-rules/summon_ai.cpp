@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's changes to the ShadowMaster summon AI (#1790): monai row 106, used by the Valkyrie, the Decoy (dopplezonnew) and
 // the Shadow Master. The tables equal PD2's; the difference is engine code. ProjectDiablo.dll keeps 1.13c's think
 // (D2Game +0xab580) and patches it (its patch table, docs/pd2/summon-ai.md):

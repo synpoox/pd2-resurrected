@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Leap Attack and Blade Shield do not wear the weapon (#2155).
 // skills.durability only checks broken weapons/ammo when an animation ends; it does not control hit wear.
 // Both native hits call ApplyMeleeHit(..., updateDurability=1), which calls 0x4526c0 -> WeaponDurabilityLoss.

@@ -34,14 +34,13 @@ void InstallProbe(const D2RL::PluginContext*, char* report, size_t size) noexcep
 void Log(const D2RL::PluginContext*, const char*) noexcept {}
 
 sigscan::Entry g_resolved {"ProbeResolved", "test", sigscan::Kind::Code, 0, 0, ""};
+sigscan::Entry g_unresolved {"ProbeUnresolved", "test", sigscan::Kind::Code, 0, 0, ""};
 sigscan::Entry* const ResolvedUses[] = {&g_resolved};
 
 // One of each kind that installs on a refused image without the gate, plus a plain engine part.
 PartReg g_uses(1, "usesprobe", InstallProbe, ResolvedUses);
 PartReg g_engine(2, "engineprobe", InstallProbe);
 PartReg g_listed(3, "offprobe", InstallProbe, ResolvedUses);
-sigscan::Entry* const NotPortedProbe[] = {&pd2r::sig::NotPorted, &g_resolved};
-PartReg g_sentinel(4, "sentinelprobe", InstallProbe, NotPortedProbe);
 // The settings-host form: the gate's RecordOffsets alone, so a missing native signature cannot turn the part off.
 sigscan::Entry* const GateUses[] = {&d2r::sig::RecordOffsets};
 PartReg g_gate(5, "gateprobe", InstallProbe, GateUses);
@@ -73,7 +72,7 @@ void RefusedImage(const D2RL::PluginContext& context, uint64_t base, const char*
 	Check(!known && d2r::imageBase == 0, "Bind refuses the image");
 	Check(d2r::Engine<void (*)()>(uint64_t {0x1000}) == nullptr, "a fixed RVA gives no address");
 	Check(g_installs == 0, "no part is called");
-	Check(count == 5 && AllOff(list, count) && AllOff(g_ui, std::size(g_ui)), "every part is reported off for the image");
+	Check(count == 4 && AllOff(list, count) && AllOff(g_ui, std::size(g_ui)), "every part is reported off for the image");
 }
 
 }  // namespace
@@ -109,8 +108,7 @@ int main() {
 	image.nt.OptionalHeader.SizeOfImage = sizeof(WrongImage);
 	RefusedImage(context, reinterpret_cast<uint64_t>(&image), "wrong image stamp");
 
-	// An accepted image (empty coreStamps accept any D2RCore): a part whose `uses` all resolved installs; a part without
-	// `uses` (even engine=false) or one listing pd2r::sig::NotPorted stays off as "not ported" until its lane ports it.
+	// An accepted image (empty coreStamps accept any D2RCore): a part installs with or without `uses`.
 	const uint64_t base = reinterpret_cast<uint64_t>(&image);
 	image.nt.FileHeader.TimeDateStamp = image_gate::GameStamp;
 	const build_guard::Policy accept {image_gate::GameStamp, {}};
@@ -122,17 +120,16 @@ int main() {
 	parts::Part* list = Parts(&count);
 	image_gate::InstallAll(list, count, &context, "core-maps", known);
 	image_gate::InstallAll(g_ui, std::size(g_ui), &context, "core-ui", known);
-	Check(image_gate::g_accepted && !known && d2r::ImageGuardFailure() == nullptr, "the guard accepts the image, no fixed RVA");
-	Check(g_installs == 2 && std::strcmp(list[0].report, "on") == 0, "the part whose uses resolved installs");
-	Check(std::strcmp(list[4].report, "on") == 0 && d2r::sig::RecordOffsets.state == sigscan::State::Ok,
+	Check(image_gate::g_accepted && known && d2r::imageBase == base && d2r::ImageGuardFailure() == nullptr, "the guard accepts the image and binds imageBase to exeBase");
+	Check(g_installs == 4 && std::strcmp(list[0].report, "on") == 0, "the part whose uses resolved installs");
+	Check(std::strcmp(list[3].report, "on") == 0 && d2r::sig::RecordOffsets.state == sigscan::State::Ok,
 	      "RecordOffsets is Ok on the pinned game image with a D2RCore other than the cache's");
-	Check(std::strcmp(list[1].report, "off: not ported (#2680)") == 0, "a part without uses is reported not ported");
-	Check(std::strcmp(g_ui[0].report, "off: not ported (#2680)") == 0, "an engine=false part without uses is not ported either");
+	Check(std::strcmp(list[1].report, "on") == 0, "a part without uses installs");
+	Check(std::strcmp(g_ui[0].report, "on") == 0, "an engine=false part without uses installs too");
 	Check(std::strcmp(list[2].report, "off: left out by core-maps-off.txt") == 0, "the off list is named core-maps-off.txt");
-	Check(std::strcmp(list[3].report, "off: not ported (#2680)") == 0, "a part listing NotPorted stays off");
 	// pd2r::Require reports the first entry that is not Ok
 	char why[128] = "";
-	Check(!pd2r::Require(why, sizeof(why), {&g_resolved, &pd2r::sig::NotPorted}) && std::strstr(why, "NotPorted") != nullptr, "Require names the failing entry");
+	Check(!pd2r::Require(why, sizeof(why), {&g_resolved, &g_unresolved}) && std::strstr(why, "ProbeUnresolved") != nullptr, "Require names the failing entry");
 	Check(pd2r::Require(why, sizeof(why), {&g_resolved}), "Require passes when every entry resolved");
 
 	// Any loader 1.4.x is accepted by its version text; anything else refuses every part with the reason.

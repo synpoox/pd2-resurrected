@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // lucion_client
 #include "common.h"
 #include "registry.h"

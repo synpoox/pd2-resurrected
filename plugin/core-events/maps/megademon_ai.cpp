@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's Megademon think (ProjectDiablo.dll 0x10357710, monai row 89; #1871) for megademonboss, Lieutenant of Sin, the
 // boss of Cartographer's m06. It acts only when the monster's monstats aip7(H) is not 0 (1.13c record +0x7e; PD2 reads
 // the Hell column whatever the difficulty) and counts down two cooldown stats, one step per think:

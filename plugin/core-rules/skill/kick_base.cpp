@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The kicks' base damage is PD2's (#2051): the unit's damage stats, not the skill's.
 //
 // PD2 patches 1.13c's kick fill (D2Game +0x92360) at its three callers (rel32 at +0x92c83 Dragon Talon's hit builder,

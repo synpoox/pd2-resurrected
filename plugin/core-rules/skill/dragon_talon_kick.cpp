@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // dragon_talon_kick
 #include "common.h"
 #include "registry.h"

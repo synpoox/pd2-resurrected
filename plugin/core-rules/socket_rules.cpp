@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Socketed gems and runes apply their gems.txt mods once (#450).
 //
 // Our merged misc.txt gives every gem and rune compactsave=0 (PD2's stacks need it). D2R then keeps the filler's own

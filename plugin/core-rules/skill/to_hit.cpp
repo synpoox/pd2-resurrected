@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's to-hit chance (#2010): ProjectDiablo.dll 0x10304e70 (installed; PD2.gpr 0x10304e60), called by PD2's to-hit
 // roll 0x10305140 (over 1.13c D2Game +0xdde90) as chance(defense, AR, defender level, attacker level), and by its
 // client display 0x10305340. D2R's roll (93847 0x44ba60) computes the chance inline: 100 x AR / (AR + def) x 2 x alvl /

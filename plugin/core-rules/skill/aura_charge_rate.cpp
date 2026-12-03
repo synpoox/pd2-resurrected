@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // An aura reaching a unit in state 18 (`skill_move`, Charge and Lucion Dash) does not refresh its animation rate, as in
 // PD2 (#1993).
 //

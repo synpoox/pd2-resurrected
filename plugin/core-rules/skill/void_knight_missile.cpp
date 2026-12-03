@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Void knights fire their own DoomKnightMissile variant (#2231).
 // PD2 srvdo 148 (PD2.gpr 0x103b0f00) and cltdo 94 (0x103ab180) fire the skill's missile + a variant: 0 / 1 / 2 / 3 for
 // the poison, fire, cold and phys void knights, any other monster its S3 component byte, as 1.13c. D2R's srvdo 148

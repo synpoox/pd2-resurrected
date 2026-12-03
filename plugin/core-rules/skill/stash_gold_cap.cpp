@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Stash gold as in PD2 (#2118): the personal stash and the whole shared stash each hold up to 25,000,000. The inventory
 // cap stays 5,000,000 (gold_cap.cpp, #2027).
 //

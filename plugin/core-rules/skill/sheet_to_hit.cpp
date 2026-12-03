@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // The character sheet's chance to hit is PD2's (#2048), the same Pd2Chance the server roll uses (to_hit.cpp, #2010).
 //
 // PD2's client 0x10305340 (installed ProjectDiablo.dll, sha256 e7eec256...; PD2.gpr 0x10305330) takes the AR its sheet

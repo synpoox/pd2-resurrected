@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Gold picks itself up near the player, as in PD2 (#1863).
 //
 // PD2's client (ProjectDiablo.dll 0x102ec230, every client frame from 0x102eb6d0) sends the pickup message 0x16 for the

@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Rooms: our map, uber and Zhar portals count as portals when their room is freed, as in PD2 (#2020).
 //
 // PD2 patches two sites of 1.13c D2Game with a call to installed 0x10371480 (PD2.gpr 0x10371410), a class test: 59, 60,

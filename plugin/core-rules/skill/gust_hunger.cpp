@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // gust_hunger
 #include "common.h"
 #include "registry.h"

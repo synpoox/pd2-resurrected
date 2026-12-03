@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Native PD2 maps, B2 (#2361): the open map's monster and player stats (docs/research/pd2-native-maps/phase0-runtime.md,
 // sections 2 and 3). Recovered from old core-maps map_stats.cpp (d50c5ecd^, #280/#382): when a map opens, each of its
 // stats goes by the route table (native_stats.h) into this game's monster or player list (or the area entries B3
@@ -214,7 +213,7 @@ void NativeStatsCounters(char* out, size_t size) noexcept {
 	              g_lastCounts[2].load(), g_monsters.load(), g_playersOn.load(), g_playersOff.load());
 }
 
-sigscan::Entry* const Uses[] = {&pd2r::sig::NotPorted, &d2r::sig::PlayerTick, &d2r::sig::GameCounter};
+sigscan::Entry* const Uses[] = {&d2r::sig::PlayerTick, &d2r::sig::GameCounter};
 // Order 7: after nativeopen (6), whose red portal routes the stats
 PartReg r7(7, "nativestats", InstallNativeStatsPart, Uses);
 CountersReg c7(7, NativeStatsCounters);

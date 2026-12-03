@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Routing a quick-moved item home, the withdraw, swap and tidy passes.
 // Moved verbatim from stash_affinity.cpp (#2198).
 #include "shared.h"

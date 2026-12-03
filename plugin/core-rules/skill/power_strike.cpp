@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Power Strike family, srvst 10 (#2224): ProjectDiablo.dll 0x103b5dd0.
 // PD2 rolls with SkillToHit and adds only the skill's lightning, without calc1 damage% or calc4/EType conversion.
 // D2R 93847's 0x558930 supplies the remaining start/queue layout. No SDK service exposes this melee start;

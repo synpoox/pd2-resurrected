@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2 event 6, ProjectDiablo.dll 0x10346140 (#2226), replacing D2R 93847's physical-only 0x582b20.
 // Item nodes run through D2RCore's private event table, reached from D2R's unit-stat event function 0x44d570.
 // No SDK service exposes these nodes: hook 0x44d570's entry (signature) and leave D2RCore's dispatch slot

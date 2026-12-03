@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 #include "item_pictures.h"
 
 #include "pd2_engine.h"

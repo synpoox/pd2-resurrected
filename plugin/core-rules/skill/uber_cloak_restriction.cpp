@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 #include "registry.h"
 
 #include "log.h"

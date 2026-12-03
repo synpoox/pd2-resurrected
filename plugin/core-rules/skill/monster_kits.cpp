@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // monster_kits
 #include "common.h"
 #include "registry.h"

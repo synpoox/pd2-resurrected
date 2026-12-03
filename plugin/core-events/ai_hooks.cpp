@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // PD2's boss helpers (ai_hooks.h). The think registry itself (the AiTable slot writes and trampolines) is the toolkit's
 // ai_registry; this file hooks the boss-life test aid into its before-think callback.
 #include "ai_hooks.h"

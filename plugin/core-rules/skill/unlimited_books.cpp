@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Navigator/Almanac skill picker (#2124). D2R's item-skill resolvers reject the books' ubru type before consulting
 // books.txt. Adding a scroll/book type changes the item save layout and hides existing characters, so leave the
 // data alone. The SDK has no inventory-item skill grant/use service: extend the two native resolvers by item code.

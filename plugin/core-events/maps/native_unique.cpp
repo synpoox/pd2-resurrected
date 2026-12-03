@@ -413,7 +413,7 @@ void NativeUniqueCounters(char* out, size_t size) noexcept {
 }
 
 // every engine entry this file and native_zhar.cpp call
-sigscan::Entry* const Uses[] = {&pd2r::sig::NotPorted, &d2r::sig::ActSpawnSpot, &d2r::sig::AddUnitEvent, &d2r::sig::AttachStatList,
+sigscan::Entry* const Uses[] = {&d2r::sig::ActSpawnSpot, &d2r::sig::AddUnitEvent, &d2r::sig::AttachStatList,
                                 &d2r::sig::ClientMessage, &d2r::sig::DropItemAt, &d2r::sig::GameCounter,
                                 &d2r::sig::ItemRowByCode, &d2r::sig::LevelBuild, &d2r::sig::LevelGet,
                                 &d2r::sig::LevelRoomExAt, &d2r::sig::NearRooms, &d2r::sig::NewStatList,

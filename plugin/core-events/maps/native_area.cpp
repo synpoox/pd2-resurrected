@@ -1,4 +1,3 @@
-// engine-uses: not ported (#2680)
 // Native PD2 maps, B3 (#2363): the open map's area stats, bosses and drops (docs/research/pd2-native-maps/
 // phase0-runtime.md, sections 2-3; the tables are native_area.h). Recovered from old core-maps (d50c5ecd^).
 //
@@ -225,7 +224,7 @@ void NativeAreaCounters(char* out, size_t size) noexcept {
 	              g_corrupted.load(), g_socketed.load(), g_extraDrops.load(), g_statDrops.load());
 }
 
-sigscan::Entry* const Uses[] = {&pd2r::sig::NotPorted, &d2r::sig::AreaMonsterLevelFn, &d2r::sig::DropItemAt, &d2r::sig::GameCounter,
+sigscan::Entry* const Uses[] = {&d2r::sig::AreaMonsterLevelFn, &d2r::sig::DropItemAt, &d2r::sig::GameCounter,
                                 &d2r::sig::DataTables, &d2r::sig::TcIndexByName, &d2r::sig::TcRecord,
                                 &d2r::sig::TcDrop, &d2r::sig::MonsterTcDrop};
 // Order 8: after nativestats (7), whose lists it reads
