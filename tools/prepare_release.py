@@ -25,6 +25,7 @@ import tomllib
 
 
 LEGACY_MIN_LAUNCHER = "0.1.9"   # schema 3, one 7z: the launcher before packs (#2427)
+SERIES_MIN_LAUNCHER = "0.2.1"   # catalog.loader_series (#2688): no schema-3 launcher before it reads the field
 # fragments only true of a pack release: a --no-packs release leaves them for the first pack release
 PACK_FRAGMENTS = {"2427-content-packs.md"}
 VERSION = r"(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?"
@@ -58,8 +59,8 @@ def prepare(root: Path, packs: bool = True) -> Path:
     if not packs:   # until the first pack release ships: schema 3, which every launcher since 0.1.9 installs
         # the whole [packs] table: the toolkit refuses groups without a fallback
         config, n = re.subn(r"^\[packs\]\n.*?(?=^\[|\Z)", "", config, flags=re.M | re.S)
-        config, m = re.subn(r'^min_launcher_version = "[^"]*"', f'min_launcher_version = "{LEGACY_MIN_LAUNCHER}"',
-                            config, flags=re.M)
+        legacy = SERIES_MIN_LAUNCHER if tomllib.loads(config)["catalog"].get("loader_series") else LEGACY_MIN_LAUNCHER
+        config, m = re.subn(r'^min_launcher_version = "[^"]*"', f'min_launcher_version = "{legacy}"', config, flags=re.M)
         if (n, m) != (1, 1):
             raise ValueError("release.toml must have one [packs] table and one catalog.min_launcher_version")
     repos = tomllib.loads(config)["repos"]

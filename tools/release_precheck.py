@@ -7,7 +7,8 @@ The release stages from out/data. `modkit build` deletes out/ and refills it fro
 a normal build carries no stale folder. The converter's folders still reach the 7z from an out/data staged without
 a fresh build, or from an old generated/data that the build copies over files/data. With --config in pack mode (packs.fallback
 set) the launcher's latest release (catalog.feed_repo, releases/latest) must be at least catalog.min_launcher_version:
-older launchers only say "update the launcher" for a schema-4 product. Off: prepare_release.py --no-packs.
+older launchers only say "update the launcher" for a schema-4 product. Off: prepare_release.py --no-packs. A release with
+catalog.loader_series (#2688) needs launcher 0.2.1 in either mode.
 """
 import argparse
 import json
@@ -20,6 +21,7 @@ from pathlib import Path
 import pd2_merge
 
 FIRST_PACK_LAUNCHER = "0.2.0"   # the first launcher that reads schema 4 (resurrected-launcher #295)
+FIRST_SERIES_LAUNCHER = "0.2.1"   # the first launcher that reads catalog.loader_series (resurrected-launcher #313)
 
 def version(text: str) -> tuple:
     m = re.search(r"(\d+)\.(\d+)\.(\d+)$", text)
@@ -38,12 +40,16 @@ def latest_launcher(repo: str) -> str:
 
 def launcher_problem(cfg: dict, latest=latest_launcher) -> str:
     """Why a release with this staging config would reach launchers that cannot install it ("" when fine)."""
-    if not cfg.get("packs", {}).get("fallback"):
-        return ""
     cat = cfg["catalog"]
-    need = max(cat["min_launcher_version"], FIRST_PACK_LAUNCHER, key=version)   # never below the first reader
+    packs, series = bool(cfg.get("packs", {}).get("fallback")), bool(cat.get("loader_series"))
+    if not (packs or series):
+        return ""
+    firsts = [v for v, on in ((FIRST_PACK_LAUNCHER, packs), (FIRST_SERIES_LAUNCHER, series)) if on]
+    need = max(cat["min_launcher_version"], *firsts, key=version)   # never below the first reader
     tag = latest(cat["feed_repo"])
     if version(tag) < version(need):
+        if series:   # every manifest carries it, so packs off does not help
+            return f"catalog.loader_series needs launcher {need}, the latest released is {tag}: wait for it"
         return (f"pack mode needs launcher {need}, the latest released is {tag}: "
                 "wait for it, or run the release with packs off (prepare_release.py --no-packs)")
     return ""

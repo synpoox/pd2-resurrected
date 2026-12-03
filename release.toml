@@ -10,10 +10,11 @@ website = "https://github.com/synpoox/pd2-resurrected"
 [game]
 version = "3.4.0"        # the game the release is tested on; 3.3.0 (93847) runs the same build (#1509)
 build = "95032"
-image_timestamp = "0x6ab3782c"  # D2RLoader's engine image, the same on 3.3 and 3.4
 
 [d2rloader]
-version = "1.3.1-beta"
+# The loader build this release is tested on (#2688): informational, for the release text. Players may run any 1.4.x
+# (catalog.loader_series); the plugins' image gate (plugin/common/image_gate.h) is the runtime check.
+version = "1.4.0-beta"
 url = "https://d2rloader.net/"
 
 [launch]
@@ -28,7 +29,6 @@ github = "synpoox/pd2-resurrected"
 plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host"]
 companions = true
 item_type_check = false   # not checked before the toolkit either: a mod table's item type ids are its own
-loader_from_game = true   # pin --game's official D2RLoader.exe in the catalog
 notes = "release/notes/{version}.md"   # launcher copy without issue numbers; originals in docs/release-notes
 
 # Files players may edit: shipped_default in the launcher manifest, kept on Update and Repair.
@@ -43,8 +43,9 @@ product_id = "pd2r"
 feed_url = "https://github.com/synpoox/resurrected-launcher/releases/download/catalog/feed.json"
 feed_repo = "synpoox/resurrected-launcher"
 feed_tag = "catalog"
-min_launcher_version = "0.2.0"  # the first launcher that reads schema 4 packs (launcher #295); 0.1.9 read save_format_version
-loader_versions = ["1.3.1-beta"]
+min_launcher_version = "0.2.1"  # the first launcher that reads loader_series (launcher #313); 0.2.0 read schema 4 packs
+# Any D2RLoader 1.4.x, prereleases included (#2688): no exact loader version or hash, so a loader patch needs no release.
+loader_series = ["1.4"]
 required_settings = [{file = "d2rloader/config/d2rloader.toml", key = "d2rcore.save_format.mode", value = "extended"}]
 save_breaking = false
 # The save format the launcher compares (#2149): raise it, with save_breaking = true and a notice, in each release

@@ -104,7 +104,7 @@ jobs:
             py -3 "$env:D2R_TOOLKIT\release\stage.py" --config dist/release-stage.toml --game "$env:MODKIT_GAME" --extra-game-exe "$env:EXTRA_GAME_EXE"
             if ($LASTEXITCODE) { throw "stage.py failed" }
           } else {
-            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.0 or later, at the path docs/process/maintainer-release.md (Release) names; or run with packs off" }
+            if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "packs on: set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.1 or later, at the path docs/process/maintainer-release.md (Release) names; or run with packs off" }
             py -3 tools/prepare_release.py; if ($LASTEXITCODE) { throw "release changelog preparation failed" }
             py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or packs before the launcher that reads them)" }
             # the last published manifest: its packs (and those it reused) are reused, not uploaded again; schema 3 has none

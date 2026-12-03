@@ -51,16 +51,16 @@ class PrepareRelease(unittest.TestCase):
             (root / "changelog.d/2427-content-packs.md").write_text("- Packs.\n")
             (root / "changelog.d/1-fix.md").write_text("- Fix.\n")
             packs = release_config.load(prepare(root))
-            self.assertEqual((packs["packs"]["fallback"], packs["catalog"]["min_launcher_version"]), ("core", "0.2.0"))
+            self.assertEqual((packs["packs"]["fallback"], packs["catalog"]["min_launcher_version"]), ("core", "0.2.1"))
             self.assertIs(packs["packs"]["complete_archive"], True)   # the README's manual install
             self.assertIn("2427-content-packs.md", [f.name for f in (root / packs["repos"]["fragments"]).iterdir()])
             legacy = release_config.load(prepare(root, packs=False))
             self.assertEqual((legacy["packs"]["fallback"], legacy["packs"]["groups"]), ("", []))
-            self.assertEqual(legacy["catalog"]["min_launcher_version"], "0.1.9")
+            self.assertEqual(legacy["catalog"]["min_launcher_version"], "0.2.1")   # loader_series needs it
             self.assertEqual([f.name for f in (root / legacy["repos"]["fragments"]).iterdir()], ["1-fix.md"])
             self.assertEqual({k: v for k, v in legacy.items() if k != "repos"},
                              {k: v for k, v in packs.items() if k not in ("repos", "packs", "catalog")}
-                             | {"packs": legacy["packs"], "catalog": {**packs["catalog"], "min_launcher_version": "0.1.9"}})
+                             | {"packs": legacy["packs"], "catalog": {**packs["catalog"], "min_launcher_version": "0.2.1"}})
 
 
 class ReleasePr(unittest.TestCase):

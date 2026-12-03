@@ -26,6 +26,14 @@ class LauncherGate(unittest.TestCase):
         cfg = {**self.cfg, "packs": {"fallback": ""}}
         self.assertEqual(launcher_problem(cfg, lambda repo: self.fail("no lookup without packs")), "")
 
+    def test_loader_series_waits_for_its_reader_with_or_without_packs(self):
+        for packs in ("core", ""):
+            cfg = {"catalog": {**self.cfg["catalog"], "loader_series": ["1.4"]}, "packs": {"fallback": packs}}
+            with self.subTest(packs=packs):
+                self.assertIn("0.2.1", launcher_problem(cfg, lambda repo: "launcher-v0.2.0"))
+                self.assertNotIn("--no-packs", launcher_problem(cfg, lambda repo: "launcher-v0.2.0"))
+                self.assertEqual(launcher_problem(cfg, lambda repo: "launcher-v0.2.1"), "")
+
 
 class ValidatorArgs(unittest.TestCase):
     def dist(self, tmp, packs, sums):

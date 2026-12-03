@@ -1,0 +1,1 @@
+- Supports any D2RLoader 1.4.x, prereleases included; 1.3.1 is no longer supported (#2688).
