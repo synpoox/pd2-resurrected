@@ -13,8 +13,8 @@ files, their textures and their model_lod_desc entries resolve, and that the mer
 the --lod-base table unchanged (the mod's own files/data/hd/model_lod_desc.bin: the overlay's copy replaces it in game). OUT/manifest.json records every input and output by sha256 (no local paths, no time), so two builds
 of the same inputs give the same manifest. --export writes the atlases in MXL's exchange format (<name>_atlas.png + .json,
 the input of tools/pd2_25d_upscale.py, #2323); --albedo builds from such a folder of whole-multiple (4x) atlases and checks
-that its tables match this build's layout and that every atlas texture is BC3 at the picture's size with the shared
-writer's mip count; a floor atlas picture over TEX_MAX_SIDE is cut into row bands, one texture each (#2438). Without --albedo the build is the 1x one, unchanged. `filelist` writes the filelist.txt that MXL casc_extract.py does not
+that its tables match this build's layout and that every atlas texture is BC1 (to_bc1, from MXL's BC3; #2507) at the
+picture's size with the shared writer's mip count; a floor atlas picture over TEX_MAX_SIDE is cut into row bands, one texture each (#2438). Without --albedo the build is the 1x one, unchanged. `filelist` writes the filelist.txt that MXL casc_extract.py does not
 (maps_hd.Inputs.load needs it): every CASC name, lower case, from the game's storage, read only.
 
 The level's table rows live in files/data (levels.txt 170, lvlprest.txt 1095); the outputs never go into Git.
@@ -49,6 +49,7 @@ SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012
 ATLAS_TEX = "hd/env/texture/pd2r25d/wallsprite/%s/%s_alb.texture"   # MXL sprite_scene ATLAS (t/) and FLOOR_ATLAS (m/)
 SET_MIPS = 5                     # MXL walls_sprite.SET_MIPS; sprite_scene.write_texture adds log2(scale)
 FMT_BC3 = 0x3E                   # MXL d2r_texture.FMT_BC3 (sRGB DXT5)
+FMT_BC1 = 0x3A                   # 58: sRGB DXT1, as D2R's own *_alb$rgb env textures (#2507)
 KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
 # #2438: the largest atlas side D2R loads. Cistern's 8192 x 8192 BC3 floor loads; an 8192 x 16384 one asserts
 # `size <= pageSize` (prism streaming_engine.cpp:158, D2R 0x107d53c; its page allocators are made with 1, 2 and 24 MB pages)
@@ -284,7 +285,7 @@ def no_key_specular(out_data: Path, d2r: Path, scene: Path) -> str:
 
 def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
     """With --albedo: every atlas this build made (`export`: its 1x tables) has a picture and the same table in `albedo`,
-    and its texture is BC3 at the picture's size with SET_MIPS + log2(scale) mips. -> {"atlases", "scale", "problems"}."""
+    and its texture is BC1 at the picture's size with SET_MIPS + log2(scale) mips. -> {"atlases", "scale", "problems"}."""
     from PIL import Image
     problems, scales = [], set()
     tables = sorted(Path(export).glob("*_atlas.json"))
@@ -313,10 +314,69 @@ def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
             v, tw, th = struct.unpack_from("<3I", head, 4)
             mips, want = (v >> 24) & 0xFF, SET_MIPS + scale.bit_length() - 1
             wh = (w, min(h, TEX_MAX_SIDE)) if bands else (w, h)
-            if head[:4] != b"<DE(" or v & 0xFF != FMT_BC3 or (tw, th) != wh or mips != want:
+            if head[:4] != b"<DE(" or v & 0xFF != FMT_BC1 or (tw, th) != wh or mips != want:
                 problems.append(f"atlas {name}: texture {t.name} is format {v & 0xFF}, {tw} x {th}, {mips} mips; "
-                                f"want {FMT_BC3} (BC3), {wh[0]} x {wh[1]}, {want} mips")
+                                f"want {FMT_BC1} (BC1), {wh[0]} x {wh[1]}, {want} mips")
     return {"atlases": len(tables), "scale": sorted(scales), "problems": problems}
+
+
+def bc1_blocks(bc3: bytes) -> bytes:
+    """One mip of BC3 blocks as BC1 blocks, without re-encoding (#2507; method: docs/research/pd2-original-maps-25d/
+    texture-footprint.md). A block with no cut pixel (alpha < 128) keeps its colour bit-exact in BC1's 4-colour mode
+    (endpoints swapped and indices flipped where it needs c0 > c1); one with cut pixels takes the 3-colour mode, both
+    endpoints exact, its 1/3 and 2/3 colours at the midpoint and its cut pixels transparent; a fully cut block is
+    transparent black. Integer arithmetic only: the same input gives the same bytes."""
+    import numpy as np
+    b = np.frombuffer(bc3, np.uint8).reshape(-1, 16)
+    a0, a1 = b[:, 0:1].astype(np.int32), b[:, 1:2].astype(np.int32)
+    bits = sum(b[:, 2 + k].astype(np.uint64) << np.uint64(8 * k) for k in range(6))
+    ai = ((bits[:, None] >> (np.uint64(3) * np.arange(16, dtype=np.uint64))) & np.uint64(7)).astype(np.intp)
+    w = np.arange(1, 7)
+    pal = np.where(a0 > a1, np.hstack([a0, a1, ((7 - w) * a0 + w * a1) // 7]),
+                   np.hstack([a0, a1, ((5 - w[:4]) * a0 + w[:4] * a1) // 5, np.zeros_like(a0), np.full_like(a0, 255)]))
+    cut = np.take_along_axis(pal, ai, 1) < 128
+    c0 = b[:, 8].astype(np.uint16) | b[:, 9].astype(np.uint16) << 8
+    c1 = b[:, 10].astype(np.uint16) | b[:, 11].astype(np.uint16) << 8
+    cbits = sum(b[:, 12 + k].astype(np.uint32) << np.uint32(8 * k) for k in range(4))
+    ci = ((cbits[:, None] >> (np.uint32(2) * np.arange(16, dtype=np.uint32))) & np.uint32(3)).astype(np.uint32)
+    some, every = cut.any(1), cut.all(1)
+    # opaque: 4-colour mode needs c0 > c1 (equal endpoints: every index draws the same colour, so index 0)
+    swap = np.where(some, c0 > c1, c0 < c1)[:, None]
+    ci = np.where(~some[:, None] & (c0 == c1)[:, None], 0, ci)
+    ci = np.where(some[:, None] & (ci >= 2), 2, ci)   # 3-colour mode: index 2 is the midpoint
+    ci = np.where(swap & (~some[:, None] | (ci < 2)), ci ^ 1, ci)
+    ci = np.where(cut, 3, ci)                           # transparent
+    lo, hi = np.where(swap[:, 0], c1, c0), np.where(swap[:, 0], c0, c1)
+    lo, hi = np.where(every, 0, lo), np.where(every, 0, hi)
+    packed = (ci << (np.uint32(2) * np.arange(16, dtype=np.uint32))).sum(1, dtype=np.uint32)
+    out = np.empty((len(b), 8), np.uint8)
+    out[:, 0], out[:, 1], out[:, 2], out[:, 3] = lo & 0xFF, lo >> 8, hi & 0xFF, hi >> 8
+    for k in range(4):
+        out[:, 4 + k] = (packed >> np.uint32(8 * k)) & 0xFF
+    return out.tobytes()
+
+
+def to_bc1(path: Path):
+    """A BC3 .texture (MXL d2r_texture's layout: header, a (size, offset) pair per mip, the mips largest first) rewritten
+    as BC1 (format 58), every mip kept; a BC1 one is left as it is."""
+    d = Path(path).read_bytes()
+    v, w, h = struct.unpack_from("<3I", d, 4)
+    if v & 0xFF == FMT_BC1:
+        return
+    if d[:4] != b"<DE(" or v & 0xFF != FMT_BC3:
+        raise StageError(f"{path}: format {v & 0xFF}, not BC3 ({FMT_BC3})")
+    n = (v >> 24) & 0xFF
+    mips = []
+    for i in range(n):
+        size, off = struct.unpack_from("<II", d, 0x24 + 8 * i)
+        mips.append(bc1_blocks(d[0x28 + 8 * i + off:0x28 + 8 * i + off + size]))
+    table, pos = b"", 0
+    for i, m in enumerate(mips):
+        table += struct.pack("<II", len(m), 0x24 + 8 * n + pos - (0x28 + 8 * i))
+        pos += len(m)
+    if os.path.lexists(path):
+        os.unlink(path)   # never write through a link
+    Path(path).write_bytes(d[:4] + struct.pack("<I", (v & ~0xFF) | FMT_BC1) + d[8:0x24] + table + b"".join(mips))
 
 
 def oversized(out_data: Path) -> list:
@@ -592,6 +652,9 @@ def build(a) -> dict:
             raise StageError("sprite_scene failed:\n" + (r.stdout + r.stderr)[-4000:])
         stats = json.loads(report.read_text("utf-8"))
         shutil.copyfile(stage / LOD_ADD, out / LOD_ADD)
+        if albedo:   # the 4x atlases (t/ walls, m/ floors) to BC1, top mip kept (#2507); the shared black_/flat_ maps stay
+            for t in sorted((out_data / "hd/env/texture/pd2r25d/wallsprite").glob("*/*_alb.texture")):
+                to_bc1(t)
         tex = atlas_textures(out_data, albedo, export) if albedo else None
     tiles = out_data / "global/tiles" / name
     tiles.parent.mkdir(parents=True, exist_ok=True)

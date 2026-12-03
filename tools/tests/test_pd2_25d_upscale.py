@@ -214,9 +214,9 @@ class CacheTests(unittest.TestCase):
 
 
 class AtlasTextureTests(unittest.TestCase):
-    """pd2_25d_stage.atlas_textures: a --albedo build's atlas textures are BC3, at the picture's size, with the mips."""
+    """pd2_25d_stage.atlas_textures: a --albedo build's atlas textures are BC1 (#2507), at the picture's size, with the mips."""
 
-    def layout(self, root, fmt=S.FMT_BC3, mips=S.SET_MIPS + 2, table=None):
+    def layout(self, root, fmt=S.FMT_BC1, mips=S.SET_MIPS + 2, table=None):
         from PIL import Image
         for d in ("export", "albedo", "out"):
             (root / d).mkdir(exist_ok=True)
@@ -234,12 +234,12 @@ class AtlasTextureTests(unittest.TestCase):
             self.layout(root, **kw)
             return S.atlas_textures(root / "out", root / "albedo", root / "export")
 
-    def test_a_4x_bc3_texture_passes(self):
+    def test_a_4x_bc1_texture_passes(self):
         r = self.check()
         self.assertEqual((r["problems"], r["scale"]), ([], [4]))
 
     def test_wrong_format_mips_or_layout_are_reported(self):
-        self.assertIn("want 62", self.check(fmt=0x3D)["problems"][0])
+        self.assertIn("want 58", self.check(fmt=S.FMT_BC3)["problems"][0])
         self.assertIn("7 mips", self.check(mips=5)["problems"][0])
         self.assertIn("layout", self.check(table={"atlas": "x_floor", "size": [8, 8], "tiles": {}})["problems"][0])
 

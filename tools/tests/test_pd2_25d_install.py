@@ -459,6 +459,33 @@ class MergeTests(unittest.TestCase):
         with self.assertRaises(I.InstallError):   # a writer that kept the shared name
             I.retexture(blob, "dclone", fake(lambda t: blob))
 
+    def test_exact_copies_of_an_atlas_go_and_their_models_name_the_kept_one(self):
+        """#2507: one file per distinct atlas, the first by path kept; a renamed wall model and a laid floor model are
+        re-pointed, and a model left naming a dropped atlas fails."""
+        import types
+        t, m = "hd/env/texture/pd2r25d/wallsprite/t/", "hd/env/texture/pd2r25d/wallsprite/m/"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            put(out, {t + "g-b_alb.texture": b"same", t + "g-a_alb.texture": b"same", t + "h-a_alb.texture": b"diff",
+                      m + "x_floor_alb.texture": b"floor", m + "xv2_floor_alb.texture": b"floor", m + "y_floor_alb.texture": b"flo2"})
+            alias = I.dup_atlases(out)
+            self.assertEqual(alias, {"data/" + t + "g-b_alb.texture": "data/" + t + "g-a_alb.texture",
+                                     "data/" + m + "xv2_floor_alb.texture": "data/" + m + "x_floor_alb.texture"})
+            self.assertEqual(sorted(f.name for f in out.rglob("*.texture")),
+                             ["g-a_alb.texture", "h-a_alb.texture", "x_floor_alb.texture", "y_floor_alb.texture"])
+        dm = types.SimpleNamespace(Gr2File=types.SimpleNamespace(read=lambda b: b), parse_tree=json.loads,
+                                   Writer=lambda g: types.SimpleNamespace(build=lambda tr: types.SimpleNamespace(
+                                       write=lambda: json.dumps(tr).encode())))
+        model = lambda alb: json.dumps({"Textures": [{"FromFileName": alb}], "Materials": []}).encode()  # noqa: E731
+        wall = json.loads(I.retexture(model("data/" + t + "g_alb.texture"), "b", dm, alias))
+        self.assertEqual(wall["Textures"][0]["FromFileName"], "data/" + t + "g-a_alb.texture")
+        floor = json.loads(I.retexture(model("data/" + m + "xv2_floor_alb.texture"), None, dm, alias))
+        self.assertEqual(floor["Textures"][0]["FromFileName"], "data/" + m + "x_floor_alb.texture")
+        stale = types.SimpleNamespace(**{**vars(dm), "Writer": lambda g: types.SimpleNamespace(
+            build=lambda tr: types.SimpleNamespace(write=lambda: model("data/" + m + "xv2_floor_alb.texture")))})
+        with self.assertRaises(I.InstallError):
+            I.retexture(model("data/" + m + "xv2_floor_alb.texture"), None, stale, alias)
+
     def test_jobs_default_every_core_but_two_and_the_env_overrides(self):
         import os
         from unittest import mock

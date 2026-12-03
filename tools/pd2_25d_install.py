@@ -25,7 +25,8 @@ the mod's image folders at that tree with directory junctions instead, so a repe
 removes those junctions (never what they point at) before modkit's sync, which would walk into them. A new key reuses
 each map step whose own inputs are unchanged (stage 1x, stage 4x, light) from CACHE/maps/<key>, and only the steps of
 new or changed maps run (#2459, #2463). Each step is keyed by the code it can run (code_used), not its whole files
-(#2505); PD2R_25D_FINE_KEYS=0 keys whole files again, as before #2505 (a rollback).
+(#2505); PD2R_25D_FINE_KEYS=0 keys whole files again, as before #2505 (a rollback). The stage writes the albedo atlases
+as BC1 (#2507), and the build keeps one file per distinct atlas (dup_atlases), its models re-pointed at it.
 
 Tools come from the cache: MXL2012-D2R at MXL_REV (PD2R_MXL: a checkout instead) and Real-ESRGAN (PD2R_ESRGAN: its exe
 instead), downloaded once. MXL2012-D2R (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md) does the drawing.
@@ -600,26 +601,40 @@ def own_groups_text(text: str, stem: str) -> str:
     return re.sub(r'[^"]*' + re.escape(WALL_GROUPS) + r'[^"]*', lambda m: own_group(m.group(0), stem), text)
 
 
-def retexture(blob: bytes, stem: str, dm) -> bytes:
-    """A .model with each wall atlas texture it names through own_group, written by MXL's own GR2 writer (d2r_model `dm`;
-    it rebuilds the file byte for byte, so only the names change)."""
+def retexture(blob: bytes, stem: str | None, dm, alias: dict = None) -> bytes:
+    """A .model with each wall atlas texture it names through own_group (STEM None: not renamed), then through ALIAS
+    (dup_atlases' {game path: kept game path}), written by MXL's own GR2 writer (d2r_model `dm`; it rebuilds the file
+    byte for byte, so only the names change)."""
+    alias = alias or {}
     gr2 = dm.Gr2File.read(blob)
     tree = dm.parse_tree(gr2)
     texs = list(tree["Textures"]) + [m["Texture"] for m in tree["Materials"] if m.get("Texture") is not None]
     for tex in {id(t): t for t in texs}.values():   # a material's texture is often one of tree["Textures"]: rename once
-        tex["FromFileName"] = own_group(tex["FromFileName"], stem)
+        name = own_group(tex["FromFileName"], stem) if stem else tex["FromFileName"]
+        tex["FromFileName"] = alias.get(name.lower(), name)
     out = dm.Writer(gr2).build(tree).write()
-    left = [r for r in S._texture_refs(out) if WALL_GROUPS.encode() in r and not r.endswith(f"-{stem}_alb.texture".encode())]
+    kept = {v.encode() for v in alias.values()}
+    left = [r for r in S._texture_refs(out) if r.decode().lower() in alias or stem and WALL_GROUPS.encode() in r
+            and not r.endswith(f"-{stem}_alb.texture".encode()) and r not in kept]
     if left:
-        raise InstallError(f"a {stem} model still names {left[0].decode()}")
+        raise InstallError(f"a {stem or 'map'} model still names {left[0].decode()}")
     return out
 
 
-def own_model(src: Path, out: Path, stem: str, mxl: Path):
-    """One renamed wall .model through retexture into OUT, in a worker process: 16k models were one core's 77 s (#2500)."""
+_ALIAS = {}   # dup_atlases' map in an own_model worker, set once per process (not pickled again for each model)
+
+
+def _set_alias(alias: dict):
+    global _ALIAS
+    _ALIAS = alias
+
+
+def own_model(src: Path, out: Path, stem: str | None, mxl: Path):
+    """One wall .model renamed (or, STEM None, only re-pointed at _ALIAS) through retexture into OUT, in a worker
+    process: 16k models were one core's 77 s (#2500)."""
     sys.path.insert(0, str(mxl / "tools"))
     import d2r_model   # the GR2 reader and writer sprite_scene wrote the models with
-    blob = retexture(src.read_bytes(), stem, d2r_model)
+    blob = retexture(src.read_bytes(), stem, d2r_model, _ALIAS)
     if os.path.lexists(out):
         os.unlink(out)   # never write through a link into the cache
     out.write_bytes(blob)
@@ -658,6 +673,32 @@ def lay_map(src: Path, dest: Path, stem: str, models: list, laid: dict) -> list:
     return json.loads(own_groups_text((src / S.LOD_ADD).read_text("utf-8"), stem))
 
 
+ATLASES = "hd/env/texture/pd2r25d/wallsprite"   # the albedo atlases: ATLASES/t/*_alb.texture, ATLASES/m/*_alb.texture
+
+
+def dup_atlases(out_data: Path) -> dict:
+    """Exact-duplicate albedo atlases of OUT_DATA (the v2/v3 variants of a level, a tileset in sibling maps) dropped, so
+    one file per distinct atlas ships (#2507): -> {dropped game path: kept game path}, the kept one the first of its
+    group by path, so a rerun keeps the same. Only the names at OUT_DATA go (links into the cache stay whole)."""
+    files = sorted((out_data / ATLASES).glob("*/*_alb.texture"))
+    by_size = {}
+    for f in files:
+        by_size.setdefault(f.stat().st_size, []).append(f)
+    same = [f for g in by_size.values() if len(g) > 1 for f in g]
+    with ThreadPoolExecutor(jobs()) as pool:   # hashlib frees the GIL: ~10 GB of atlases
+        digest = dict(zip(same, pool.map(lambda f: sha_bytes(f.read_bytes()), same)))
+    groups = {}
+    for f in same:
+        groups.setdefault(digest[f], []).append(f)
+    alias = {}
+    for g in groups.values():
+        keep, *rest = sorted(g, key=lambda f: f.relative_to(out_data).as_posix())
+        for f in rest:
+            alias["data/" + f.relative_to(out_data).as_posix().lower()] = "data/" + keep.relative_to(out_data).as_posix()
+            os.unlink(f)
+    return alias
+
+
 def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Path, MAPS: list, d2r_sha: dict) -> Path:
     """Every map of MAPS built at once (jobs() workers, each map on the mod's own LOD table) -> WORK/all/data: the maps
     laid in order and their LOD entries merged in order, as a serial chain of them lays it (#2463)."""
@@ -677,9 +718,15 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
     for m, src in zip(MAPS, built):
         adds.append(lay_map(src, merged / "data", Path(m["name"]).stem, models, laid))
     if MAPS:
+        alias = dup_atlases(merged / "data")
+        if alias:   # the laid models (not renamed) that name a dropped atlas: re-pointed like the renamed ones
+            for f in sorted((merged / "data/hd/env/model/pd2r25d").rglob("*.model")):
+                if any(r.decode().lower() in alias for r in S._texture_refs(f.read_bytes())):
+                    models.append((f, f, None))
+            print(f"atlases: {len(alias)} exact copies dropped", flush=True)
         sys.path.insert(0, str(mxl / "tools"))
         from model_lod_desc import add   # the add() sprite_scene ran
-        with ProcessPoolExecutor(jobs()) as pool:   # the models in workers while this process merges the LOD table
+        with ProcessPoolExecutor(jobs(), initializer=_set_alias, initargs=(alias,)) as pool:   # the models in workers
             done = pool.map(own_model, *zip(*models), [mxl] * len(models), chunksize=64) if models else ()
             (merged / "data" / S.LOD_DESC).unlink()   # a link to a map's cached table: write a new file
             (merged / "data" / S.LOD_DESC).write_bytes(merge_lod((data / S.LOD_DESC).read_bytes(), adds, add))

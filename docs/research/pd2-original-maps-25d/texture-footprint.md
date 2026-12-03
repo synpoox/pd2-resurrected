@@ -140,6 +140,12 @@ inputs and the cache key need not change for unchanged maps.
 3. **Keep the top mip.** Revisit only if download size outweighs detail.
 4. **Optional, larger:** shared per-tileset atlases (68% repeat of 1x tile area). A redesign, its own issue.
 
+Owner decision (2026-12-03): 1, 2 and 3 adopted. In the pipeline: `pd2_25d_stage.py` `to_bc1` converts each 4x atlas
+after MXL writes it (stage 4x step; `atlas_textures` now requires format 58), and `pd2_25d_install.py` `dup_atlases`
+drops the exact copies once all maps are laid and re-points their models (renamed wall models and laid floor models);
+the stage audit fails the build if a model still names a dropped atlas. Release packs: `group_files` puts every file of
+the tree in exactly one pack and the launcher installs every pack, so each kept atlas ships whatever pack it lands in.
+
 Together 1 + 2: installed 21.77 to 9.09 GiB, download 1.20 to 0.87 GB.
 
 ## Scripts (scratch, not in Git)

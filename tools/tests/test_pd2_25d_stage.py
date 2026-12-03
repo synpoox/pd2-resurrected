@@ -276,6 +276,58 @@ class ShipDt1Tests(unittest.TestCase):
             self.assertFalse((out / "global/tiles/act2").exists())
 
 
+class Bc1Tests(unittest.TestCase):
+    """#2507: BC3 atlases become BC1 without re-encoding, every mip kept, the same bytes on a rerun."""
+
+    @staticmethod
+    def bc3(a):
+        import io
+        from PIL import Image
+        bio = io.BytesIO()
+        Image.fromarray(a, "RGBA").save(bio, format="DDS", pixel_format="DXT5")
+        d = bio.getvalue()
+        return d[148:] if d[84:88] == b"DX10" else d[128:]
+
+    def test_cut_pixels_and_opaque_blocks_survive(self):
+        import numpy as np
+        from PIL import Image
+        rng = np.random.default_rng(1)
+        a = rng.integers(0, 256, (64, 64, 4), dtype=np.uint8)
+        a[..., 3] = np.where(rng.random((64, 64)) < 0.3, 0, 255)
+        a[:8, :8, 3], a[8:16, 8:16, 3], a[16:20, 16:20, :3] = 0, 255, 77   # cut, opaque, one flat colour
+        bc3 = self.bc3(a)
+        bc1 = S.bc1_blocks(bc3)
+        self.assertEqual((len(bc1), S.bc1_blocks(bc3)), (len(bc3) // 2, bc1))
+        old, new = (np.array(Image.frombytes("RGBA", (64, 64), d, "bcn", n)) for d, n in ((bc3, 3), (bc1, 1)))
+        cut = old[..., 3] < 128
+        self.assertTrue(((new[..., 3] < 128) == cut).all())
+        opaque = ~cut.reshape(16, 4, 16, 4).any((1, 3)).repeat(4, 0).repeat(4, 1)
+        self.assertTrue((old[opaque][:, :3] == new[opaque][:, :3]).all())   # bit-exact colour
+        self.assertTrue((new[:8, :8] == 0).all())                            # fully cut: transparent black
+
+    def test_to_bc1_rewrites_the_header_and_every_mip(self):
+        import numpy as np
+        a = np.full((16, 16, 4), 200, np.uint8)
+        mips = [self.bc3(a), self.bc3(a[:8, :8]), self.bc3(a[:4, :4])]
+        table, pos = b"", 0
+        for i, m in enumerate(mips):
+            table += struct.pack("<II", len(m), 0x24 + 8 * len(mips) + pos - (0x28 + 8 * i))
+            pos += len(m)
+        head = b"<DE(" + struct.pack("<8I", S.FMT_BC3 | 2 << 16 | 3 << 24, 16, 16, 1, 0, 0, 3, 4)
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp) / "x_alb.texture"
+            t.write_bytes(head + table + b"".join(mips))
+            S.to_bc1(t)
+            d = t.read_bytes()
+            S.to_bc1(t)   # already BC1: unchanged
+            self.assertEqual(t.read_bytes(), d)
+        v, w, h = struct.unpack_from("<3I", d, 4)
+        self.assertEqual((v & 0xFF, v >> 24, w, h), (S.FMT_BC1, 3, 16, 16))
+        for i, m in enumerate(mips):
+            size, off = struct.unpack_from("<II", d, 0x24 + 8 * i)
+            self.assertEqual(d[0x28 + 8 * i + off:][:size], S.bc1_blocks(m))
+
+
 class TextureLimitTests(unittest.TestCase):
     """#2438: no .texture over D2R's TEX_MAX_SIDE; a floor atlas over it is cut into bands without changing a pixel."""
 
