@@ -117,20 +117,21 @@ int main() {
 	keptBack = -1;
 	check("a full plan keeps nothing back", FinishTopUp(4, 4, [&]() { return true; }, [&]() {}, [&](int32_t left) { keptBack = left; }) &&
 	                                            keptBack == -1);
-	// #2656: D2RCore's own limit. The bytes of its count getter (0x3a0f20) and add (0x8262db) in D2RCore 0x6ab37824
-	const uint8_t getter[] = {0x55, 0x56, 0x48, 0x83, 0xec, 0x28, 0x48, 0x8d, 0x6c, 0x24, 0x20, 0x48, 0xc7, 0x45, 0x00, 0xfe, 0xff, 0xff,
-	                          0xff, 0x40, 0xb6, 0x63, 0x48, 0x85, 0xc9, 0x74, 0x22, 0xff, 0x15, 0xcf, 0xf6, 0x35, 0x00, 0x90, 0x48, 0x85,
-	                          0xc0, 0x74, 0x16, 0x8b, 0x0d, 0xd3, 0xca, 0x35, 0x00, 0x31, 0xd2, 0x39, 0x88, 0x9c, 0x00, 0x00, 0x00, 0xbe,
-	                          0x63, 0x00, 0x00, 0x00, 0x0f, 0x42, 0xf2, 0x89, 0xf0, 0x48, 0x83, 0xc4, 0x28, 0x5e, 0x5d, 0xc3};
-	const uint8_t add[] = {0x8b, 0x15, 0x3f, 0x77, 0xed, 0xff, 0x8b, 0x88, 0x9c, 0x00, 0x00, 0x00, 0x39, 0xd1, 0x73, 0x1d, 0xff, 0xc1};
-	const uint64_t dword = RipTarget(getter, sizeof getter, 0x3a0f20, CoreCountLimit);
-	check("the getter and the add load the same D2RCore dword", dword == 0x6fda20 && RipTarget(add, sizeof add, 0x8262db, CoreAddLimit) == dword);
+	// #2656: D2RCore's own limit. The bytes of its count getter (#109, 0x47b200) and add (0xa19132) in D2RCore 0x6b0f6e5b (loader 1.4.0)
+	const uint8_t getter[] = {0x55, 0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x28, 0x48, 0x8d, 0x6c, 0x24, 0x20, 0x48, 0xc7, 0x45, 0x00, 0xfe, 0xff,
+	                          0xff, 0xff, 0x40, 0xb6, 0x63, 0x48, 0x85, 0xc9, 0x74, 0x2d, 0xff, 0x15, 0x5d, 0x04, 0x44, 0x00, 0x90, 0x48, 0x89,
+	                          0xc7, 0x48, 0x85, 0xc0, 0x74, 0x1e, 0x48, 0x8d, 0x0d, 0x71, 0xe1, 0x43, 0x00, 0x31, 0xdb, 0x31, 0xd2, 0xe8, 0x04,
+	                          0x2f, 0xd8, 0xff, 0x39, 0x87, 0x9c, 0x00, 0x00, 0x00, 0xbe, 0x63, 0x00, 0x00, 0x00, 0x0f, 0x42, 0xf3, 0x89, 0xf0};
+	const uint8_t add[] = {0x48, 0x8d, 0x0d, 0x6b, 0x02, 0xea, 0xff, 0x31, 0xd2, 0xe8, 0x00, 0x50, 0x7e, 0xff,
+	                       0x8b, 0x8f, 0x9c, 0x00, 0x00, 0x00, 0x39, 0xc1, 0x73, 0x1d};
+	const uint64_t dword = RipTarget(getter, sizeof getter, 0x47b200, CoreCountLimit);
+	check("the getter and the add load the same D2RCore dword", dword == 0x8b93a4 && RipTarget(add, sizeof add, 0xa19132, CoreAddLimit) == dword);
 	uint8_t changed[sizeof getter];
 	for (size_t i = 0; i < sizeof getter; ++i) {
 		changed[i] = getter[i];
 	}
-	changed[47] = 0x3b;  // cmp ecx,[rax+0x9c]: another compare is not D2RCore's limit
-	check("a changed getter gives no limit", RipTarget(changed, sizeof changed, 0x3a0f20, CoreCountLimit) == 0);
+	changed[60] = 0x3b;  // cmp eax,[rdi+0x9c]: another compare is not D2RCore's limit
+	check("a changed getter gives no limit", RipTarget(changed, sizeof changed, 0x47b200, CoreCountLimit) == 0);
 	check("D2RCore's limit is at most the saved 255", CoreLimit(300) == 255 && CoreLimit(30) == 30);
 	// The toml says 255 but D2RCore resolved 30: 20 onto 20 is refused before the source moves, then split to 10 for the next
 	// click. With the toml's 255 the fit check took it and D2RCore's add stopped at 30, losing the other 10.
@@ -139,6 +140,34 @@ int main() {
 	check("D2RCore at 30: 20 onto 20 fills to 30 and keeps 10", capped.slot == 30 && capped.rest == 10 && kept(capped, 20, 20));
 	const auto tomlLimit = run(20, 20, 255, {.coreCap = 30}, false);
 	check("the toml's 255 against D2RCore's 30 would lose 10 (the bug)", tomlLimit.slot == 30 && !kept(tomlLimit, 20, 20));
+	// #2694: the count relay's answer to D2R's fixed `cmp al,0x63; jb accept`
+	check("the count relay takes a whole fit past 99", CountAnswer(150, 50, 255) == 0);
+	check("the count relay refuses a stack that does not fit whole", CountAnswer(250, 50, 255) == 255 && CountAnswer(99, 1, 99) == 255);
+	// #2694: the relay patches, on the stock bytes of both sites (95032 and 93847 alike: 0x4f989d, 0x4f9cd8)
+	const auto rel = [](const uint8_t* p) {
+		return static_cast<int32_t>(p[0] | p[1] << 8 | p[2] << 16 | static_cast<uint32_t>(p[3]) << 24);
+	};
+	const auto relays = [&](uint64_t site, const uint8_t* stock, size_t jccAt, size_t size, uint64_t target) {
+		uint8_t out[16] = {};
+		const uint64_t relay = site - 0x40000000;
+		if (!RelayPatch(site, relay, stock, jccAt, size, out)) {
+			return false;
+		}
+		bool nops = true;
+		for (size_t i = 11; i < size; ++i) {
+			nops = nops && out[i] == 0x90;
+		}
+		return out[0] == 0xe8 && site + 5 + rel(out + 1) == relay && out[5] == 0x0f && out[6] == stock[jccAt + 1] &&
+		       site + 11 + rel(out + 7) == target && nops;
+	};
+	const uint8_t countStock[] = {0x3c, 0x63, 0x0f, 0x82, 0xbf, 0x00, 0x00, 0x00, 0x48, 0x8b, 0x4c, 0x24, 0x68};
+	const uint8_t addStock[] = {0x4c, 0x8b, 0xf8, 0x48, 0x85, 0xc0, 0x0f, 0x85, 0xb7, 0x01, 0x00, 0x00};
+	check("the count site calls the relay, then jb to the same accept target",
+	      relays(0x1404f989d, countStock, 2, sizeof countStock, 0x1404f9964));
+	check("the add site calls the relay, then jne to the same success target", relays(0x1404f9cd8, addStock, 6, sizeof addStock, 0x1404f9e9b));
+	uint8_t unused[16] = {};
+	check("a relay out of rel32 reach is refused", !RelayPatch(0x1404f9cd8, 0x1404f9cd8 + 0x100000000ull, addStock, 6, sizeof addStock, unused));
+	check("a site with no jcc where expected is refused", !RelayPatch(0x1404f9cd8, 0x1404f9000, addStock, 3, sizeof addStock, unused));
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }
