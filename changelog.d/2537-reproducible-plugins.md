@@ -1,0 +1,1 @@
+- Plugin DLLs now rebuild byte for byte, so updates stop re-downloading unchanged plugins (#2537).

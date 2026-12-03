@@ -116,7 +116,7 @@ groups = [
   {name = "hd-ui", paths = ["PD2Resurrected.mpq/data/hd/global/ui/"]},
   # stage.py writes modVersion here, so a version-only release changes only this tiny pack
   {name = "release-meta", paths = ["d2rloader/metadata.json"]},
-  # the [stage] plugins this repo builds: not byte-reproducible, so a rebuild moves only this pack (companions stay in core)
+  # the [stage] plugins this repo builds: byte-reproducible (#2537), so this pack moves only when a plugin changes (companions stay in core)
   {name = "plugins", paths = ["d2rloader/plugins/aa-settings-host.dll", "d2rloader/plugins/core-events.dll",
                               "d2rloader/plugins/core-rules.dll", "d2rloader/plugins/core-ui.dll"]},
 ]
