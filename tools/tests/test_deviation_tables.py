@@ -32,7 +32,8 @@ class DeviationTables(unittest.TestCase):
     def test_automap_patterns_name_cells_not_level_types(self):
         # #2341: the automap patterns name PD2's differing cells, so an edit to any other automap.txt cell trips the gate
         pats = [p.lower() for p in re.findall(r"`(automap\.[^`]+)`", DOC.read_text(encoding="utf-8"))]
-        covered = lambda k: any(fnmatch.fnmatchcase(k, p) for p in pats)
+        def covered(k):
+            return any(fnmatch.fnmatchcase(k, p) for p in pats)
         for key in ("automap.36#5.*", "automap.1 catacombs#95.*", "automap.2 sewer#43.cel1"):  # PD2's, kept
             self.assertTrue(covered(key), key)
         for key in ("automap.1 town.cel1", "automap.1 barracks#3.style", "automap.1 catacombs#2.cel1",
