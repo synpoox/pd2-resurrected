@@ -533,9 +533,11 @@ auto Refuses(void* game, void* player, const uint8_t* message, int size) noexcep
 	return false;
 }
 
-// The host's game: offline and on a TCP/IP host there is one; its id is kept and checked on each message.
-std::atomic<uint32_t> g_gameId {0};
+}  // namespace
+
+// The host's game: offline and on a TCP/IP host there is one; its id is kept and checked on each call.
 auto HostGame() noexcept -> void* {
+	static std::atomic<uint32_t> g_gameId {0};
 	const auto at = [](uint32_t id) noexcept -> void* {
 		const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(static_cast<uint16_t>(id));
 		void* game = key != 0 ? d2r::Engine<void* (*)(uint64_t) noexcept>(d2r::sig::GameById)(key) : nullptr;
@@ -552,6 +554,8 @@ auto HostGame() noexcept -> void* {
 	}
 	return nullptr;
 }
+
+namespace {
 
 // Loader 1.4 replaced the server's client-message dispatch (93847 0x4f2fa0 is padding there), so the filter wraps the
 // opcodes it reads through the network service. shortcut: the sender is known only while the game has one client
