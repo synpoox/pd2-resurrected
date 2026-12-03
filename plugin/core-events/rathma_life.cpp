@@ -12,6 +12,7 @@
 // The slots are the AI's (rathma_ai.cpp): the unit ids its think keeps per game.
 #include "rathma_life.h"
 
+#include "loader_slots.h"
 #include "log.h"
 #include "pd2_engine.h"
 #include "rathma_pair.h"
@@ -93,11 +94,13 @@ auto InstallRathmaLife(const D2RL::PluginContext* context, char* report, size_t 
 	// D2RCore's step is in the slot; the wrapper calls it
 	g_stepOriginal = *reinterpret_cast<StepFn const*>(d2r::imageBase + DamageTypeStepSlot);
 	const uint64_t stepSlot = reinterpret_cast<uint64_t>(g_stepOriginal);
-	const bool step = stepSlot != 0 && context->PatchWriteU64(DamageTypeStepSlot, &stepSlot, sizeof(stepSlot),
-	                                                          reinterpret_cast<uint64_t>(&SharedStep));
+	const bool owned = LoaderOwnsThunkSlots();  // DamageTypeStepSlot is in the loader's .maho block
+	const bool step = !owned && stepSlot != 0 &&
+	                  context->PatchWriteU64(DamageTypeStepSlot, &stepSlot, sizeof(stepSlot), reinterpret_cast<uint64_t>(&SharedStep));
 	const bool poison = context->InstallInlineHook(PoisonApplyHook, PoisonApplyHookEntry, sizeof(PoisonApplyHookEntry),
 	                                               &SharedPoison, &g_poisonOriginal);
-	std::snprintf(report, reportSize, "damage step%s; poison%s", step ? "" : " FAILED (slot write)",
+	std::snprintf(report, reportSize, "damage step%s; poison%s",
+	              owned ? " off (loader 1.4 owns DamageTypeStepSlot)" : step ? "" : " FAILED (slot write)",
 	              poison ? "" : " FAILED (bytes differ)");
 	return (step ? 1 : 0) + (poison ? 1 : 0);
 }

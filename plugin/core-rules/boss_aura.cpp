@@ -139,6 +139,10 @@ auto UmodSlotRva(const D2RL::PluginContext* context) noexcept -> uint64_t {
 sigscan::Entry* const BossAuraUses[3] = {&d2r::sig::UnitDataFlag, &d2r::sig::GetSkillRecord, &d2r::sig::UnitStat};
 
 void InstallBossAura(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	if (LoaderOwnsThunkSlots()) {  // the umod 30 table entry is a loader .maho slot
+		std::snprintf(report, size, "off: loader 1.4 owns the umod 30 thunk slot");
+		return;
+	}
 	const char* failed = nullptr;
 	uint64_t handler = 0;
 	const uint64_t slotRva = UmodSlotRva(context);
