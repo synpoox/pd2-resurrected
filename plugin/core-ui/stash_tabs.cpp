@@ -68,6 +68,7 @@ constexpr uint32_t PerFrame = 10;    // queued page arrows sent each frame
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::WidgetService* g_widgets = nullptr;
 const D2RL::OverlayService* g_overlay = nullptr;
+bool g_hasWidgetState = false;  // the loader's widget service has getWidgetState (1.3.1's ends before it)
 
 // UI thread only
 View g_view = View::None;
@@ -565,6 +566,27 @@ auto OnPadAction(int32_t id) noexcept -> bool {
 	}
 }
 
+// UI thread: the stash shows or hides; our state follows it
+void SetOpen(bool open) noexcept {
+	g_stashOpen = open;
+	g_cycleHeld = open && g_cycleHeld;  // a close with LB down sends no release
+	stash_affinity::SetStashOpen(open);  // a closed stash defers our tab's work until it shows again (#2620)
+}
+
+// UI thread: the panel's own visibility when the loader has getWidgetState (#1676), as a death or close-all may send
+// no ClosePanel; a loader without the field (1.3.1) or a failed read keeps the Open/ClosePanel messages' flag.
+void SyncStashOpen() noexcept {
+	D2RL::Widgets::State state {};
+	if (!g_hasWidgetState || g_panel == D2RL::Widgets::InvalidHandle ||
+	    g_widgets->getWidgetState(g_context, g_panel, &state) != Result::Success || state.visible == g_stashOpen) {
+		return;
+	}
+	if (!state.visible) {
+		plog::Info("stash tabs: the stash hid without ClosePanel: its pad input is released");
+	}
+	SetOpen(state.visible);
+}
+
 void StashOnMessage(void* panel, const uint64_t* message) noexcept {
 	if (message != nullptr && message[0] == InputMessageHash && message[0x11] == ControllerActionEndHash) {
 		const auto* action = reinterpret_cast<const uint8_t*>(message[0x22]);
@@ -576,6 +598,7 @@ void StashOnMessage(void* panel, const uint64_t* message) noexcept {
 		if (action != nullptr && action[0x18] == 0 && !reinterpret_cast<bool (*)() noexcept>(MessageHandled.address)()) {
 			const int32_t id = *reinterpret_cast<const int32_t*>(action + 0x10);
 			g_cycleHeld = id == CycleLeft ? true : g_cycleHeld;
+			SyncStashOpen();
 			if (g_stashOpen && OnPadAction(id)) {
 				reinterpret_cast<void (*)() noexcept>(MarkHandled.address)();
 				return;
@@ -658,12 +681,9 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	if (std::strcmp(event->target, "PanelManager") != 0) {
 		return Action::Continue;
 	}
-	// Every close sends ClosePanel:BankExpansionLayout (seen for Esc, its X, I, pad B and pad Start). getWidgetState
-	// would read the panel's visibility, but D2RLoader 1.3.1's widget service ends before that field.
+	// Esc, its X, I, pad B and pad Start send ClosePanel:BankExpansionLayout; SyncStashOpen catches a close that sends none.
 	if (std::strcmp(text, Panel) == 0) {
-		g_stashOpen = std::strcmp(event->command, "OpenPanel") == 0 || (g_stashOpen && std::strcmp(event->command, "ClosePanel") != 0);
-		g_cycleHeld = g_stashOpen && g_cycleHeld;  // a close with LB down sends no release
-		stash_affinity::SetStashOpen(g_stashOpen);  // a closed stash defers our tab's work until it shows again (#2620)
+		SetOpen(std::strcmp(event->command, "OpenPanel") == 0 || (g_stashOpen && std::strcmp(event->command, "ClosePanel") != 0));
 		return Action::Continue;
 	}
 	if (std::strcmp(event->command, "OpenPanel") != 0 || std::strncmp(text, Prefix, sizeof Prefix - 1) != 0) {
@@ -775,6 +795,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		g_panel = D2RL::Widgets::InvalidHandle;
 		return;
 	}
+	SyncStashOpen();
 	RunRequest();
 	if (g_select && g_stashOpen) {
 		WrapOnMessage();
@@ -905,6 +926,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (a widget, lifecycle, event or overlay service is missing)");
 		return;
 	}
+	g_hasWidgetState = D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetWidgetStateFieldEnd);
 	const D2RL::Lifecycle::GameplayEventListener ready {.structSize = D2RL::Lifecycle::GameplayEventListenerSize,
 	                                                    .kind = D2RL::Lifecycle::GameplayEventKind::LocalPlayerReady,
 	                                                    .callback = OnPlayerReady};
@@ -927,8 +949,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (a listener was refused)");
 		return;
 	}
-	std::snprintf(report, size, "Maps and Bossing stash tabs on a row above the stock tabs; Shared tab select %s",
-	              g_select ? "by signature" : "off (signature not found: the tabs work from the Shared tab only)");
+	std::snprintf(report, size, "Maps and Bossing stash tabs on a row above the stock tabs; Shared tab select %s; stash shown by %s",
+	              g_select ? "by signature" : "off (signature not found: the tabs work from the Shared tab only)",
+	              g_hasWidgetState ? "getWidgetState" : "panel messages");
 }
 
 auto Console(const char* args, char* reply, size_t size) noexcept -> bool {

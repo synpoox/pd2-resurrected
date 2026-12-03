@@ -1,0 +1,1 @@
+- Pad LT/RT work again after the stash closes on death or a close-all (#1676).
