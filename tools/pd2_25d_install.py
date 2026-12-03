@@ -24,8 +24,8 @@ of them in files/data (files there that the build did not write go); a dev insta
 the mod's image folders at that tree with directory junctions instead, so a repeat install writes nothing. --unlink
 removes those junctions (never what they point at) before modkit's sync, which would walk into them. A new key reuses
 each map step whose own inputs are unchanged (stage 1x, stage 4x, light) from CACHE/maps/<key>, and only the steps of
-new or changed maps run (#2459, #2463). PD2R_25D_FINE_KEYS=1 keys each step by the code it can run (code_used), not its
-whole files (#2505); it re-keys every entry once, so it stays off until the owner approves that rebuild.
+new or changed maps run (#2459, #2463). Each step is keyed by the code it can run (code_used), not its whole files
+(#2505); PD2R_25D_FINE_KEYS=0 keys whole files again, as before #2505 (a rollback).
 
 Tools come from the cache: MXL2012-D2R at MXL_REV (PD2R_MXL: a checkout instead) and Real-ESRGAN (PD2R_ESRGAN: its exe
 instead), downloaded once. MXL2012-D2R (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md) does the drawing.
@@ -344,7 +344,7 @@ def map_key(m: dict, data: Path, d2r: dict, env: dict) -> str:
     return sha_bytes(blob.encode("utf-8"))[:24]
 
 
-FINE_KEYS = os.environ.get("PD2R_25D_FINE_KEYS") == "1"   # #2505: opt-in until the owner approves the one-time re-key
+FINE_KEYS = os.environ.get("PD2R_25D_FINE_KEYS") != "0"   # #2505: the default; =0 is the rollback to whole-file keys
 STEP_TOOLS = ("pd2_25d_stage.py", "pd2_25d_upscale.py", "pd2_25d_light.py")   # what the map steps run
 
 
@@ -430,7 +430,9 @@ def code_used(name: str) -> dict:
     """#2505: the code a step can run, not whole files: from NAME's top level (its `if __name__` call of main), each
     top-level def, class or assignment of a tools/ module that reached code names, transitively, hashed as its AST, so
     a comment, a docstring or a function no reached code names re-keys nothing. -> {"file:name": sha}, "file:" for a
-    reached module's import-time statements. A name read by string (getattr(module, "x")) is not followed."""
+    reached module's import-time statements, and "python": the interpreter's minor version, as ast.dump's output differs
+between them. Not keyed: a name read by string (getattr(module, "x")), and a top-level assignment no reached code names
+even when its right side has side effects (it runs on import, but only its name decides whether it is reached)."""
     graphs, out, todo = {}, {}, [(name, None), (name, "__main__")]
     while todo:
         mod, sym = todo.pop()
@@ -444,7 +446,7 @@ def code_used(name: str) -> dict:
                 continue   # a builtin, a local or an import's name: nothing of its own to hash
             out[key], refs = g[s]
             todo += refs
-    return out
+    return {**out, "python": "%d.%d" % sys.version_info[:2]}
 
 
 def tree_sha(root: Path) -> str:
@@ -936,7 +938,11 @@ def linked_trees(cache: Path, game: Path, toolkit: Path | None, link: str | None
     config's slots and LINK (#2757)."""
     import prune_25d_cache as P   # here: it imports this module
     slots = Path(os.environ["PD2R_SLOTS_DIR"]).glob("Slot*/mods") if os.environ.get("PD2R_SLOTS_DIR") else []
-    roots = [*slots, game / "mods", *(d / "mods" for d in P.config_slots(toolkit)), *([Path(link)] if link else [])]
+    config = P.config_slots(toolkit)
+    if os.environ.get("MODKIT_TESTING_CONFIG") and not config:
+        print(f"warning: MODKIT_TESTING_CONFIG is set but names no slot (--toolkit {toolkit}): its slots' trees are not "
+              "protected from the prune")
+    roots = [*slots, game / "mods", *(d / "mods" for d in config), *([Path(link)] if link else [])]
     return P.junction_targets(roots, cache)
 
 

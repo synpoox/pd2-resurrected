@@ -188,7 +188,10 @@ class StepKeyTests(unittest.TestCase):
                 self.assertNotEqual(I.light_key(A, data, {}, "other output", {}), lit)
 
     def test_every_step_key_holds_the_pd2_25d_modules_its_tool_imports(self):
-        self.assertIn("pd2_25d_light.py", I.code_of("pd2_25d_stage.py"))   # stack_flat's model_class
+        from unittest import mock
+        with mock.patch.object(I, "FINE_KEYS", False):
+            self.assertIn("pd2_25d_light.py", I.code_of("pd2_25d_stage.py"))   # stack_flat's model_class
+        self.assertIn("pd2_25d_light.py:model_class", I.code_of("pd2_25d_stage.py"))
 
 
 STAGE = b'''"""Stage."""
@@ -219,8 +222,25 @@ HELPER = b"import pd2_25d_deep\nOFF = 0\n\n\ndef draw(a):\n    return a + OFF\n\
 LIGHT = b"import sys\n\n\ndef model_class(p):\n    return p\n\n\ndef verify(a):\n    return a\n\n\ndef main():\n    return verify(model_class(1))\n\n\nif __name__ == '__main__':\n    sys.exit(main())\n"
 
 
+# code_used("pd2_25d_stage.py") of the fixture on Python 3.13 (#2505): the key format, pinned
+PINNED_STAGE_KEY = {
+    "pd2_25d_deep.py:": "d4634e5d990f6f4e562aafc95bed8d0e47e5d1e98499342b31c0c5f8458da0a8",
+    "pd2_25d_helper.py:": "cea7042f1e2cc9235396553863fcc59b7ae8e379d60db5f1202a7820a13aa40c",
+    "pd2_25d_helper.py:OFF": "855da1d69fedbb74b5195404d2eb46dc5e30d14ae3daf2811ac43b239c45bd92",
+    "pd2_25d_helper.py:draw": "f961b0b2da3e9bf403725ec974e495913bc6476eaff466a8829fe12593c1e6b7",
+    "pd2_25d_light.py:": "f7252e3c1dbe1d5edf1f34c020a58a05b55f706b2c1d9479eae91f9a9d4be275",
+    "pd2_25d_light.py:model_class": "0145501ddd0bee61044a529a6b24292d146f8816806268c5bd69c345f304e50f",
+    "pd2_25d_stage.py:": "67800d57ccacd8e99be73318647231d06da04d446f6d985b1023fca6287f44b1",
+    "pd2_25d_stage.py:SCALE": "71b7105bbe538e817835bac107f374d7650bd72cce7a9de5c8e54bb13e9670f3",
+    "pd2_25d_stage.py:__main__": "ccadb48a0e9e8f52be639870abfcc7790c9aedf12a9a68fb216b33610df6910e",
+    "pd2_25d_stage.py:build": "9a57c725ff1a717976c09bc2c1480a48a313d7a575cdf2752b95364fad93c268",
+    "pd2_25d_stage.py:main": "a860389230a609681dc6183d7263b2611dab8fefd5194b2d4c8143ccc103a37c",
+    "python": "3.13",
+}
+
+
 class FineKeyTests(unittest.TestCase):
-    """#2505: PD2R_25D_FINE_KEYS keys each step by the code it can run, not whole files."""
+    """#2505: each step is keyed by the code it can run, not whole files (PD2R_25D_FINE_KEYS=0: whole files)."""
     def setUp(self):
         from unittest import mock
         self.tmp = tempfile.TemporaryDirectory()
@@ -262,10 +282,11 @@ class FineKeyTests(unittest.TestCase):
             self.edit(name, old, new)
             self.assertNotEqual(I.code_used("pd2_25d_stage.py"), before, (name, old))
 
-    def test_the_opt_in_switches_code_of_and_the_step_keys(self):
+    def test_the_default_switches_code_of_and_the_step_keys(self):
         from unittest import mock
-        self.assertEqual(set(I.code_of("pd2_25d_stage.py")), {"pd2_25d_stage.py", "pd2_25d_helper.py",
-                                                               "pd2_25d_light.py", "pd2_25d_deep.py"})
+        with mock.patch.object(I, "FINE_KEYS", False):   # PD2R_25D_FINE_KEYS=0: the rollback
+            self.assertEqual(set(I.code_of("pd2_25d_stage.py")), {"pd2_25d_stage.py", "pd2_25d_helper.py",
+                                                                   "pd2_25d_light.py", "pd2_25d_deep.py"})
         with mock.patch.object(I, "FINE_KEYS", True):
             self.assertEqual(I.code_of("pd2_25d_stage.py"), I.code_used("pd2_25d_stage.py"))
             data = self.tools / "data"
@@ -276,6 +297,23 @@ class FineKeyTests(unittest.TestCase):
             self.assertEqual(I.map_key(A, data, {}, {}), stage1)
             self.edit("pd2_25d_light.py", b"return p", b"return p * 2")
             self.assertNotEqual(I.map_key(A, data, {}, {}), stage1)
+
+    def test_the_default_comes_from_the_environment(self):
+        import importlib.util
+        for env, fine in ((None, True), ("1", True), ("0", False)):
+            from unittest import mock
+            with mock.patch.dict(os.environ, {} if env is None else {"PD2R_25D_FINE_KEYS": env}):
+                if env is None:
+                    os.environ.pop("PD2R_25D_FINE_KEYS", None)
+                spec = importlib.util.spec_from_file_location("pd2_25d_install_env", Path(I.__file__))
+                m = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(m)
+                self.assertEqual(m.FINE_KEYS, fine, env)
+
+    @unittest.skipUnless(sys.version_info[:2] == (3, 13), "ast.dump differs between minor versions: pinned on 3.13")
+    def test_the_key_output_is_pinned(self):
+        """A change here re-keys every map's steps: make it on purpose (a new key costs one full rebuild)."""
+        self.assertEqual(I.code_used("pd2_25d_stage.py"), PINNED_STAGE_KEY)
 
     def test_the_real_steps(self):
         self.patch.stop()

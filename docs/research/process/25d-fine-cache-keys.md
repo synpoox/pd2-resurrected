@@ -9,15 +9,21 @@ module it imports, and the installed tree's key held every `pd2_25d_*.py`. So:
 - a comment, a docstring or a function no step runs re-keyed every map of that step;
 - an edit to `pd2_25d_automap.py` (it builds no image) re-keyed the installed tree.
 
-## What `PD2R_25D_FINE_KEYS=1` changes
+## What the fine keys change (the default since #2505's follow-up; `PD2R_25D_FINE_KEYS=0` rolls back)
 
 `code_used(tool)` starts at the tool's `if __name__ == "__main__"` block and follows, by name, every top-level def,
 class and assignment of a `tools/` module that reached code names (`H.draw`, `from M import x`, a bare name), plus each
-reached module's import-time statements. Each is hashed as its AST without docstrings. `code_of` returns it when the
-variable is set; the installed key then holds `code_used` of install and the three step tools instead of every file.
+reached module's import-time statements. Each is hashed as its AST without docstrings, and the key also holds the
+Python minor version (`"python": "3.13"`): `ast.dump` output differs between versions, so a lane on another Python
+misses instead of hitting an entry keyed by a different dump. `code_of` returns it unless `PD2R_25D_FINE_KEYS=0`; the
+installed key then holds `code_used` of install and the three step tools instead of every file. A unit test pins the
+key output of a fixture on 3.13: a change to it re-keys every map on purpose.
 
-Limits: a name read by string (`getattr(module, "x")`) is not followed (none of the step tools does this); toolkit and
-MXL code are keyed as before (MXL by its pinned files, the toolkit not at all).
+Limits:
+- a name read by string (`getattr(module, "x")`) is not followed (none of the step tools does this);
+- a top-level assignment that no reached code names is not keyed, even when its right side has side effects (it runs
+  on import);
+- toolkit and MXL code are keyed as before (MXL by its pinned files, the toolkit not at all).
 
 ## Measured (2026-12-03, `migration/loader-1.4.0` at cbe14c69)
 
@@ -36,6 +42,5 @@ Real-ESRGAN tile cache still hits, so no GPU drawing unless the atlases changed)
 Measured clean CPU time per map: 9 s (djinnsdomainboss) to 60 s (shadowsofwestmarchv1); the outputs were byte-identical
 to the cached ones (tree sha of every step). The old entries stay until pruned (#2506).
 
-To activate (owner approval first): set `PD2R_25D_FINE_KEYS=1` for every lane and install that shares
-`PD2R_25D_CACHE`, run one install, then make it the default in a follow-up PR. Lanes without the variable keep the
-current keys and still hit the old entries.
+The owner approved it; the fine keys are the default. Rollback: set `PD2R_25D_FINE_KEYS=0` for every lane and install
+that shares `PD2R_25D_CACHE` (whole-file keys, as before #2505). `prune_25d_cache.py` keeps the entries of both.
