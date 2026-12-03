@@ -49,6 +49,7 @@ auto Life(Unit* unit) noexcept -> int32_t {
 // The Combat service's damage listener (loader 1.4, #2681) runs after the resists, once per damage type of a hit. Gap:
 // it reports six types (physical, fire, lightning, cold, magic, poison); PD2's step also halves the three leech types.
 auto SharedStep(const D2RL::PluginContext*, D2RL::Combat::DamageEvent* event, void*) noexcept -> void {
+	using namespace d2r::rva;
 	Unit* other = pd2::rathma::Partner(static_cast<Game*>(event->game), static_cast<Unit*>(event->targetUnit));
 	if (other == nullptr || event->damage <= 0) {
 		return;
