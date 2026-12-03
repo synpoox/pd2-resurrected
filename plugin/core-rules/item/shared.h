@@ -136,7 +136,6 @@ void ClientPierceRoll(Unit* missile, Unit* owner) noexcept;
 void __cdecl HookMagicMaker(const D2RL::PluginContext* context, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept;
 auto InstallCharmRows(const D2RL::PluginContext* context) noexcept -> bool;
 auto InstallDyeTint(const D2RL::PluginContext* context) noexcept -> const char*;
-auto InstallGemLists(const D2RL::PluginContext* context) noexcept -> bool;
 auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t;
 auto MapStackEqual(Unit* a, Unit* b) noexcept -> int32_t;
 auto PatchChillRates(const D2RL::PluginContext* context) noexcept -> bool;
@@ -152,7 +151,6 @@ auto PatchBytes(const D2RL::PluginContext* context, uint64_t rva, const uint8_t*
                        uint32_t size) noexcept -> bool;
 extern ClientPierceRollFn g_clientPierceRollOriginal;
 extern ItemMakerFn g_itemMakerOriginal;
-extern std::atomic<uint32_t> g_gemListsFreed;
 extern std::atomic<uint32_t> g_mapMagicRefused;
 extern std::atomic<uint32_t> g_mapStackRefused;
 extern PierceRollFn g_pierceRollOriginal;
