@@ -336,6 +336,8 @@ readable; how the native runtime treats them is #2354's.
 
 ## 3. ID collisions and allocation
 
+The plan as of #2355. What shipped and the current rules: [map-system.md, Level ids](../../features/map-system.md#level-ids).
+
 `levels` and `lvlprest` ids must equal their row index; `lvlwarp` ids run on. Ids lists are append-only (ADR 0003), one
 PR at a time (`docs/cartographer/contracts.md`).
 

@@ -3,6 +3,9 @@
 Answers research ticket #146 (map #143). Inputs #151 (the level pipeline). Only names, counts and sizes are recorded
 here; no PD2 or Blizzard file is copied into the repo.
 
+**Ids here are PD2's** (`levels.txt` 137-210), recorded before the port. PD2R's ids, what shipped and the allocation
+rules: [map-system.md, Level ids](../../features/map-system.md#level-ids).
+
 ## Answer in brief
 
 - **74 PD2-only levels**, ids 137 to 210 in PD2's `levels.txt` (every row whose name D2R's `levels.txt` lacks). All are
@@ -193,7 +196,7 @@ These decide whether a DS1 imports "as is". None of them is about art.
 
 | Finding | Levels | Detail |
 |---|---|---|
-| Level ids shift | all 74 | D2R uses id 137 for Colossal Summit; PD2's 137-210 must move to 138 or later. Ids stay <= 255 and every `Layer` is < 100 (87 to 99, one 25) |
+| Level ids shift | all 74 | D2R uses id 137 for Colossal Summit; PD2's 137-210 moved to 170-231 ([level ids](../../features/map-system.md#level-ids)). Ids stay <= 255 and every `Layer` is < 100 (87 to 99, one 25) |
 | New level types 36-50 | 22 levels on 14 types (36-40, 42-50) | Past the automap's fixed 36 types (`engine-limits.md`: hook `0x32bdf0`). D2R's `lvltypes` is kept today (unported row "PD2 level types table") and must take PD2's rows. 17 vanilla type rows also name DT1 that PD2 ships (new or override) |
 | Negative object ids (type 2) | 40 | 194 distinct ids from -7 to -600. No D2R DS1 uses one. The names line up with `objects.txt` rows (-130 Well, -600 ZharTomeObject, -565 strlastcinematic), so it is likely a PD2 DLL convention, "negative id = objects.txt row". Not yet confirmed in `ProjectDiablo.dll` |
 | `objpreset` ids past D2R's rows | 7 (152, 159, 203-207) | act 1 ids 139-141, act 2 773, act 5 490 and 780 |

@@ -16,7 +16,7 @@ Git Bash: `export MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTes
 - No free slot: stop and file a `ready-for-agent` issue with the steps left (not `ready-for-human`).
 - No DS1 pinning (retired with the converter, #965): skip skill steps 3 and 9's `force_ds1`.
 - Character: reuse a level 99 save already in `%USERPROFILE%\Saved Games\Diablo II Resurrected\mods\PD2Resurrected-Slot<N>`. Only if none exists, make one with the skill's "The test character". No mercenary.
-- Cheats: `cheat nogethit 1`, `cheat speedup 300`, `cheat god 1`. Before spawning an item that must survive Save and Exit, `cheat savecheatitems 1` first (it applies at spawn time).
+- Cheats: `cheat god 1` (loader 1.4 has no `nogethit` or `speedup`; toolkit `knowledge/cheat-commands.md`). Before spawning an item that must survive Save and Exit, `cheat savecheatitems 1` first (it applies at spawn time).
 
 ## Proof
 
@@ -46,7 +46,7 @@ Full syntax: `docs/console-commands.md` (grep the command, don't read the whole 
 
 - Retired items: `uba`, `ubaa`, `ubab`, `ubac`, `ubtm`, `rtmf`. They don't split or stack like live items. Use runes (`r01` to `r33`).
 - A stack spawned above its `maxstack` is refused by D2R itself; it proves nothing.
-- Stash: `cheat goto 1` and walk to the real town stash; Click the chest and tabs. `core-ui stash personal` and a `cheat ospawn 267` chest take no harness clicks and break move hotkeys.
+- Stash: `goto 1` and walk to the real town stash; Click the chest and tabs. `core-ui stash personal` and a `cheat ospawn 267` chest take no harness clicks and break move hotkeys.
 
 ## Worktree hygiene
 

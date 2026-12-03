@@ -145,8 +145,48 @@ map and `t14` Sanatorium is tier 1. The research's "T4" and "T5" are only the it
   start, and maze routines that place stairs only for fixed level ids. If a build item hits an engine limit that we
   cannot solve, reverse engineering their `d2rl-maps.dll` with Ghidra becomes an investigation of its own. It is for
   knowledge only, and no code is copied.
-- **Level ids:** D2R's merged `levels` table has 138 rows, so PD2's 74 areas append to about ids 139-212, under the 255
-  limit.
+- **Level ids:** see [Level ids](#level-ids) below.
+
+## Level ids
+
+The one place for level id facts. The data is the source: `merge/ids-levels.tsv` maps each PD2 level (by name) to its
+PD2R id, and `files/data/global/excel/levels.txt` holds the rows. Fix a disagreement in the data, then here.
+
+**A PD2 id is not a PD2R id.** PD2 numbers its own areas 137-210, and D2R already uses 137 (Colossal Summit), so
+every PD2 area moved. PD2 DLL constants, PD2 `levels.txt` and `docs/research/` notes written before #2372 use PD2 ids;
+PD2R tables, `plugin/placements/`, misc `len` and `goto <level>` use PD2R ids. Name which one you mean, and convert
+through `merge/ids-levels.tsv`, never by an offset.
+
+| PD2R id | What | PD2 id | State |
+|---|---|---|---|
+| 0-137 | D2R's own levels | 0-136 | stock |
+| 138-144, 152-169 | Cartographer map slots | none | retired ([#2367](https://github.com/synpoox/pd2-resurrected/issues/2367)); no item opens them |
+| 145 | Cartographer's Diablo Clone arena | none | retired; the key's saved `len` 145 opens 170 |
+| 146-151 | Cartographer's Rathma, Lucion, Temple and Bitter Depths arenas | none | retired; those fights run on 224-228 and 220 |
+| 170 | Pandemonium Fortress (Diablo Clone) | 137 | native ([#2369](https://github.com/synpoox/pd2-resurrected/issues/2369)) |
+| 171 | Ruined Cistern | 174 | native ([#2372](https://github.com/synpoox/pd2-resurrected/issues/2372)) |
+| 172-223 | the other 52 map and event levels, in PD2's order (220 is the Tomb Event Map, Bitter Depths) | 139-210 | native ([#2372](https://github.com/synpoox/pd2-resurrected/issues/2372)) |
+| 224-228 | Necropolis Jungle, Swamp, Void (Rathma); Lucion Arena; Lucion Vault (the Temple) | 161-163, 188, 189 | native ([#2369](https://github.com/synpoox/pd2-resurrected/issues/2369)) |
+| 229-231 | Mesa, Palace, Monastery Map | 138, 140, 152 | native ([#2329](https://github.com/synpoox/pd2-resurrected/issues/2329)) |
+
+Not shipped (id `-` in `merge/ids-levels.tsv`): PvP Map, Pvp Map 2, BR Arena (157, 159, 166), Uber Ancients (168), the
+Butcher Event Map (173), Guild 1-5 (202-206), the Monastery Map Basement (153) and PD2's Pandemonium Finale (185).
+
+Related ids: lvlprest 1096-1156 (1096-1148 the 53 map and event levels, 1149-1153 the uber levels, 1154-1156 Mesa,
+Palace, Monastery), lvlwarp 85-89. lvltypes 36-47 are PD2's 36-40, 42-45 and 47-49 in order (PD2's 41, 46 and 50 are
+not shipped); their automap rows live in core-ui's `d2rloader/core-ui/automap.txt`, since D2R's automap knows 36 types
+([#2370](https://github.com/synpoox/pd2-resurrected/issues/2370)).
+
+Allocation rules:
+
+- **Append only** (ADR 0003). A new level takes the next id after the current maximum (232 at #2511); porting a cut
+  PD2 level turns its `-` into that id and changes no other line. A level type takes the next lvltypes id (48) and needs
+  a core-ui automap row.
+- **Never reuse 138-169.** Saves, `.ma0` automaps and saved items (the Diablo Clone key's `len` 145) key by level id.
+- **Stay under the engine limits:** level ids <= 255 (portal links are bytes) and `Layer` < 100 (toolkit
+  `knowledge/tables.md`).
+- Edit `files/data/` and `merge/ids-levels.tsv` in the same PR (ADR 0007); `tools/tests/test_port_rows.py` checks
+  `+` lines against the table.
 
 ## Work items
 

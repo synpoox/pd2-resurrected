@@ -22,7 +22,7 @@ What PD2R added on top of Cartographer, a pinned companion (0.1.2, #2197) until 
 | Acquisition pool | the committed `treasureclassex.txt` | `Act 1-5 (H) Good` slot `Item9` names `Map Tier 1` (PD2's; #1307). Horazon drops from PD2's `Map Tier 1`-`3` by the map's tier (#2362); the tierless `Cartographer Maps` pool is gone and PD2's row 121 `Act 1 Melee A` is back. |
 | Catalyst marker | the committed `itemstatcost.txt`, stat `map_force_event` (id 553) | `Save Param Bits` and `Send Param Bits` 6. The marker rides **layer 1** (`MarkerLayer`, [event-link](../features/event-link.md)). Lane B ticket 10 adapts the recipe and owns the game proof that the layer survives a save. |
 
-None of it reads PD2 map items, affixes or recipes. PD2's map rows, code and hooks are cut (#964): `tools/pd2_cutmaps.py` deletes the map items, recipes, properties and drop entries, and core-events hooks neither item spell dispatcher, so Cartographer owns both. Kept ids: the reserved levels 145-151 and stats 564-572, and the cut items' itemstatcost and itemtypes rows as inert numbers (ADR 0003). PD2's cut map and uber levels are not kept: #1231 deleted levels 138-201 (and their lvlprest rows and lvlwarp 85-89) outright, so the Cartographer levels moved from 202-215 to 138-151 (the owner's decision, 2026-11-16). `merge/ids-levels.tsv` and the other ids lists keep the PD2 names with id `-`.
+None of it reads PD2 map items, affixes or recipes. PD2's map rows, code and hooks are cut (#964): `tools/pd2_cutmaps.py` deletes the map items, recipes, properties and drop entries, and core-events hooks neither item spell dispatcher, so Cartographer owns both. Kept ids: the retired levels 138-169 and stats 564-572, and the cut items' itemstatcost and itemtypes rows as inert numbers (ADR 0003). PD2's cut map and uber levels are not kept: #1231 deleted levels 138-201 (and their lvlprest rows and lvlwarp 85-89) outright, so the Cartographer levels moved from 202-215 to 138-151 (the owner's decision, 2026-11-16). `merge/ids-levels.tsv` and the other ids lists keep the PD2 names with id `-`.
 
 ## Frozen consumer contracts
 
@@ -30,7 +30,7 @@ None of it reads PD2 map items, affixes or recipes. PD2's map rows, code and hoo
 - **Map item**: Cartographer's shape ([first-map](https://github.com/synpoox/d2r-tools/blob/main/docs/cartographer/first-map.md)); in PD2R misc type `t1m`/`t2m`/`t3m` (children of `cmap`). A map is a `maps.txt` row plus a misc row (clone `m01`).
 - **Opening**: Harrogath, Hell, red portal; one map per game is Cartographer's rule.
 - **Event link**: [event-link.md](../features/event-link.md) (#944). Metadata on layered stats only.
-- **Reserved ids**: levels 138-144 taken, 145-151 reserved for the private areas below (#947; 152 and up free; never build uber arena replacements: vanilla mini-ubers and D2R Tristram arena with PD2 bosses); stats 564-649 taken, 650 up free (none reserved: the fights keep state in game counters); item type 245 taken; magic affix groups 9201-9205 taken.
+- **Reserved ids**: levels 138-169 retired and never reused ([level ids](../features/map-system.md#level-ids); never build uber arena replacements: vanilla mini-ubers and D2R Tristram arena with PD2 bosses); stats 564-649 taken, 650 up free (none reserved: the fights keep state in game counters); item type 245 taken; magic affix groups 9201-9205 taken.
 - **Gapless `+` lines**: new ids run on after the current maximum in the `merge/ids-*.tsv` file, one lane at a time.
 
 ## Id and file rules
@@ -69,7 +69,7 @@ Reserved levels (appended in `merge/ids-levels.tsv`, so no later PR appends ther
 | 150 | `temple` | D #962 | retired: the Temple is PD2's own level 228 with PD2's DS1, its chests and altar not placed yet ([#2456](https://github.com/synpoox/pd2-resurrected/issues/2456)); 150 stays reserved |
 | 151 | `bitterdepths` | C #960 | retired: Bitter Depths is PD2's own level 220 with PD2's DS1 (#2369); 151 stays reserved |
 
-No bridge is justified (Horazon's #959 needs a second Cartographer map, which a fixed D2R level cannot be: d2r-tools#485; next free id 152). Frozen without a replacement arena: `miniuber1-3` = D2R levels 133-135 (vanilla, `miniubers.cpp`, bindings only), and `tristram` = D2R's Uber Tristram arena 136 with PD2's bosses (`Source::D2RTristram`, target 136; Tristram is now level 136 with no places (#957)). `harrogath` (109) holds the Blood Fountain and the three grey re-entry portals.
+No bridge is justified (Horazon's #959 needs a second Cartographer map, which a fixed D2R level cannot be: d2r-tools#485). Frozen without a replacement arena: `miniuber1-3` = D2R levels 133-135 (vanilla, `miniubers.cpp`, bindings only), and `tristram` = D2R's Uber Tristram arena 136 with PD2's bosses (`Source::D2RTristram`, target 136; Tristram is now level 136 with no places (#957)). `harrogath` (109) holds the Blood Fountain and the three grey re-entry portals.
 
 The placement files need no generated output: nothing in `plugin/` reads `generated/`, `out/` or any DT1/DS1/converter product, and `tools/tests/test_placements.py` checks the files against `merge/ids-levels.tsv` and every consumer lookup.
 

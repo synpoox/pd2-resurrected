@@ -34,7 +34,12 @@ grep it for the one command needed and read only those lines.
 
 Fixed rules:
 - Slots: Slot2-5 only. Name the slot every time; never `lock any`.
-- Character: level 99 (reuse an existing save), Hell, no mercenary unless the check requires it. Warp with `cheat goto`; prefer console over clicks.
+- Character: level 99 (reuse an existing save), Hell, no mercenary unless the check requires it. Warp with `goto <level>`
+  (no `cheat` prefix on loader 1.4; toolkit `knowledge/cheat-commands.md`); prefer console over clicks.
+- Scope: start, warp, one console proof of the claim. No walking to, fighting or killing a boss unless that is the claim.
+  A map check proves only: it opens from its item, its properties, the player's entry spot, the boss's spot.
+- Before queuing one, look for an earlier result: merged PRs, and the issue, its parent, sibling and gate issues.
+  Drop a check (or issue) that is already proven or moot. A lane posts its result table on the issue it proves.
 - Stop only after 5 minutes with no progress; then unlock and open a `ready-for-human` issue with the steps left.
 - Tooltips and monster name plates are the owner's.
 - Report in words. Never commit, push or upload a screenshot, to any branch.
@@ -51,3 +56,20 @@ Fixed rules:
 - Lanes message main with the PR URL as soon as the PR opens; the reviewer starts then, not at the lane's report.
 - Scratch scripts are named `l<issue>_*`; never run another lane's script.
 - Lane reports: PR URL, CI state, one line per check result. No logs, diffs or file dumps.
+- Agents finish their own CI waits before reporting, and every wait has a timeout. Stop any agent, watcher or
+  background shell as soon as its result is no longer needed (done, superseded or cut).
+
+## Build pipelines and caches
+
+Learned twice: [pd2-merge-speed.md](../research/process/pd2-merge-speed.md) (#803), then again in the 2.5D maps
+build (#2353). Read it before designing or briefing build, cache or install work.
+
+- Measure first (process CPU and IO, `cProfile`) before naming a cause or a fix.
+- A cache key covers only the code and inputs the step runs, not whole modules
+  ([#2505](https://github.com/synpoox/pd2-resurrected/issues/2505)). While a build runs, defer every edit to a file a
+  key covers (`pd2_25d_*.py` and what `code_of` reaches): one edit redoes every finished map.
+- Build a shared output once and point consumers at it: the shared 2.5D cache and the `installed/<key>` tree
+  (#2489, #2521), never per-lane caches or copies.
+- A prewarm calls the install's own path with the same tables and export; prove 100% cache hits on one DS1 before
+  running it wide.
+- Slots and checks install with plain `tools\install.ps1 -Data .`, never a hand-assembled tree.

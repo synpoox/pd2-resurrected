@@ -49,6 +49,9 @@ From the mod root or any worktree, `py -3 -c "import sys, pathlib; sys.path.inse
 
 - `files/data/` tables are the source (ADR 0007). Edit the table or JSON there; never add a JSON patch.
 - `install.ps1 -Data .` installs it. No `generated/` folder in a worktree.
+- Fix generated output at its source (generator, `merge/` rule or table) and regenerate in the same PR; never hand-edit it.
+- Ids: say whether an id is PD2's or PD2R's (levels: `docs/features/map-system.md`, Level ids). A PR that adds or
+  moves ids is covered by a test that reads the committed `files/data/` tables and fails on a collision.
 - **D2R JSON keys are case-sensitive.** Key `data/hd/character/monsters.json` by the exact monstats `Id`
   (`hellbovineMap`, not `hellbovinemap`). Lower-case only where D2R's own file does (uniques, sets).
 - Glossary: `GLOSSARY.md`. Decisions: `docs/adr/`.
