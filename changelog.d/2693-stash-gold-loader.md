@@ -1,0 +1,1 @@
+- Stash gold per tab is now set by the loader (25,000,000) instead of a PD2R patch (#2693).

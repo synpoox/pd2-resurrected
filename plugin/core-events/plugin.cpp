@@ -11,7 +11,6 @@
 #include "altar_page.h"
 #include "crash_guard.h"
 #include "property_ids.h"
-#include "entity_pool.h"
 #include "image_gate.h"
 #include "log.h"
 #include "map_events.h"
@@ -129,9 +128,6 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 	size_t count = 0;
 	const parts::Part* list = Parts(&count);
 	parts::WriteStatus(list, count, command);
-	std::snprintf(line, sizeof(line), "pool now %s", EntityPoolState());
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
 	size_t counterCount = 0;
 	const CountersFn* counters = Counters(&counterCount);
 	for (size_t i = 0; i < counterCount; ++i) {

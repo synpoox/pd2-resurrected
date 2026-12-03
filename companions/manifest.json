@@ -36,6 +36,12 @@
         "d2rcore.stash": {
           "add_shared_tabs": 19,
           "set_materials_limit": 255
+        },
+        "d2rcore.game_rules": {
+          "shared_stash_gold_per_tab": 25000000
+        },
+        "d2rloader.advanced": {
+          "entity_pool_mb": 2040
         }
       }
     },

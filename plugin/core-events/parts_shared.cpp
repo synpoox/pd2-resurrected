@@ -1,6 +1,5 @@
 // Lane S shared: the parts and status counters this lane installs, registered by order (parts.h; #943).
 // A lane adds its parts here, in its own folder, and never edits plugin.cpp. Orders are one global sequence.
-#include "entity_pool.h"
 #include "part_registry.h"
 
 #include "key_drops.h"
@@ -11,12 +10,6 @@
 #include <cstdio>
 
 namespace {
-
-void InstallPoolPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	(void)context;
-	// The loader rewrote the six engine pools this part grows (their bytes differ on 1.4.0): freeing into them faulted at exit.
-	std::snprintf(report, size, "off: loader 1.4 owns EntityPool, RendererPool, JsonPool, ObjectPool, JobsPool, TexturePool");
-}
 
 void InstallKeysPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	char rules[200] = "";
@@ -48,7 +41,6 @@ void PlacementsCounters(char* out, size_t size) noexcept {
 }
 
 PartReg r55(55, "placements", InstallPlacementsPart);
-PartReg r50(50, "pool", InstallPoolPart);
 PartReg r60(60, "keys", InstallKeysPart);
 PartReg r61(61, "maxlevel", InstallMaxLevelPart);
 CountersReg c50(50, KeyDropsCounters);
