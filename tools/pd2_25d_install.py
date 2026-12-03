@@ -53,6 +53,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import pd2_25d_stage as S  # noqa: E402
 import pd2_25d_upscale as U  # noqa: E402
+import model_lod_records as R  # noqa: E402
 
 MXL_REV = "71a840313da4530f2bc4bf92b6513706fcf2364d"
 MXL_ZIP = "https://codeload.github.com/Nugwa628/mxl2012-d2r/zip/" + MXL_REV
@@ -906,9 +907,11 @@ def main(argv=None) -> int:
     if a.link:
         made = point(shared, Path(a.link))
         print(f"2.5D images: {f'{made} junctions made' if made else 'junctions current'} -> {shared}")
+        print(f"model records: {R.write(Path(a.link))} -> {Path(a.link) / R.RECORDS}")   # #2732
         return 0
     copied, kept, removed = lay(shared, data)
     print(f"2.5D images: {copied} copied, {kept} unchanged, {removed} removed -> {data}")
+    print(f"model records: {R.write(data)} -> {data / R.RECORDS}")   # #2732: modkit build ships it in the mod
     return 0
 
 

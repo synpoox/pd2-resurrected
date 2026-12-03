@@ -1,0 +1,98 @@
+// Stopgap for D2RLoader 1.4's model-prep step (#2732): it prepares every mod model without a saved record and hangs once
+// their textures pass about 3 GiB, which the 2.5D maps' do. An upstream request is pending; this part comes out once the
+// loader fixes it. At plugin load (Phase 10, before the loader reads the records in Phase 11) it adds the mod's shipped
+// records (tools/model_lod_records.py) to <game>/d2rloader/data/model_lod_records.json. Add only: an existing record
+// is never changed or removed. No hooks and no D2RCore writes; on any error it changes nothing and says why once.
+#include "lod_records.h"
+
+#include "../common/lod_records.h"
+
+#include <windows.h>
+
+#include <cstdio>
+#include <string>
+
+namespace {
+
+auto ReadAll(const std::wstring& path, std::string* text) -> bool {
+	FILE* f = nullptr;
+	if (_wfopen_s(&f, path.c_str(), L"rb") != 0 || f == nullptr) {
+		return false;
+	}
+	text->clear();
+	char buf[65536];
+	for (size_t n; (n = std::fread(buf, 1, sizeof(buf), f)) > 0;) {
+		text->append(buf, n);
+	}
+	const bool ok = std::ferror(f) == 0;
+	std::fclose(f);
+	return ok;
+}
+
+}  // namespace
+
+void InstallLodRecords(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	try {
+		if (context->modDirectory == nullptr || context->modDirectory[0] == L'\0' || context->activeMod == nullptr) {
+			std::snprintf(report, size, "off: no mod folder");
+			return;
+		}
+		std::wstring mod;
+		for (const char* c = context->activeMod; *c != '\0'; ++c) {
+			mod += static_cast<wchar_t>(static_cast<unsigned char>(*c));
+		}
+		const std::wstring dir = context->modDirectory;
+		const std::wstring tail = L"\\data\\hd\\pd2r_model_lod_records.json";
+		std::string shipped;
+		if (!ReadAll(dir + L"\\" + mod + L".mpq" + tail, &shipped) && !ReadAll(dir + tail, &shipped)) {
+			std::snprintf(report, size, "off: no shipped records (%ls\\%ls.mpq%ls)", dir.c_str(), mod.c_str(), tail.c_str());
+			return;
+		}
+		wchar_t exe[MAX_PATH];
+		const DWORD n = GetModuleFileNameW(nullptr, exe, MAX_PATH);
+		std::wstring game(exe, n);
+		if (n == 0 || n >= MAX_PATH || game.find_last_of(L'\\') == std::wstring::npos) {
+			std::snprintf(report, size, "off: game folder unknown");
+			return;
+		}
+		game.resize(game.find_last_of(L'\\'));
+		const std::wstring path = game + L"\\d2rloader\\data\\model_lod_records.json";
+		std::string root;
+		if (!ReadAll(path, &root) && GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES) {
+			std::snprintf(report, size, "off: %ls unreadable", path.c_str());
+			return;
+		}
+		std::string merged;
+		size_t added = 0;
+		switch (pd2::lod_records::Merge(root, shipped, &merged, &added)) {
+		case pd2::lod_records::Result::Current:
+			std::snprintf(report, size, "records current (%ls)", path.c_str());
+			return;
+		case pd2::lod_records::Result::BadRoot:
+			std::snprintf(report, size, "off: %ls has a format this does not read; left as is", path.c_str());
+			return;
+		case pd2::lod_records::Result::BadShipped:
+			std::snprintf(report, size, "off: the shipped records have a format this does not read");
+			return;
+		case pd2::lod_records::Result::Merged:
+			break;
+		}
+		CreateDirectoryW((game + L"\\d2rloader\\data").c_str(), nullptr);   // the loader makes it too; exists: no-op
+		const std::wstring temp = path + L".pd2r.tmp";
+		FILE* out = nullptr;
+		if (_wfopen_s(&out, temp.c_str(), L"wb") != 0 || out == nullptr) {
+			std::snprintf(report, size, "off: cannot write %ls", temp.c_str());
+			return;
+		}
+		const bool wrote = std::fwrite(merged.data(), 1, merged.size(), out) == merged.size();
+		if (std::fclose(out) != 0 || !wrote ||
+		    !MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+			DeleteFileW(temp.c_str());
+			std::snprintf(report, size, "off: write failed (%lu); %ls left as is", GetLastError(), path.c_str());
+			return;
+		}
+		std::snprintf(report, size, "%zu records added to %ls", added, path.c_str());
+	} catch (...) {
+		std::snprintf(report, size, "off: out of memory; records left as is");
+	}
+}

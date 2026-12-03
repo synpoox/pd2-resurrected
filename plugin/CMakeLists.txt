@@ -48,6 +48,7 @@ target_link_libraries(core_common INTERFACE plugin_common)
 set(CORE_RULES_VERSION "0.3.2")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/plugin.cpp
+	core-rules/lod_records.cpp
 	core-rules/skill_functions.cpp
 	core-rules/missile_functions.cpp
 	core-rules/missile/amazon.cpp
@@ -199,6 +200,11 @@ add_executable(stash_toml_check EXCLUDE_FROM_ALL tests/stash_toml_check.cpp)
 target_include_directories(stash_toml_check PRIVATE common)
 target_compile_features(stash_toml_check PRIVATE cxx_std_20)
 core_options(stash_toml_check)
+# The model records merge (#2732): plugin/common/lod_records.h has no engine types.
+add_executable(lod_records_check EXCLUDE_FROM_ALL tests/lod_records_check.cpp)
+target_include_directories(lod_records_check PRIVATE common)
+target_compile_features(lod_records_check PRIVATE cxx_std_20)
+core_options(lod_records_check)
 # Rathma's clone split (#645): plugin/common/rathma_split.h has no engine types.
 add_executable(rathma_split_check EXCLUDE_FROM_ALL tests/rathma_split_check.cpp)
 target_include_directories(rathma_split_check PRIVATE common)

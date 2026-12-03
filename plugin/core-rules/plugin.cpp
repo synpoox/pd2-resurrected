@@ -23,6 +23,7 @@
 #include "item_rules.h"
 #include "image_gate.h"
 #include "log.h"
+#include "lod_records.h"
 #include "loot_rules.h"
 #include "merc_ai.h"
 #include "merc_rules.h"
@@ -140,6 +141,7 @@ void InstallArena(const D2RL::PluginContext* context, char* report, size_t size)
 }
 
 parts::Part g_parts[] = {
+	{"lodrecords", true, InstallLodRecords},  // first: no game code, only a file the loader reads in Phase 11 (#2732)
 	{"skills", true, InstallSkills},
 	{"arena", true, InstallArena},
 	{"items", true, InstallItems},
