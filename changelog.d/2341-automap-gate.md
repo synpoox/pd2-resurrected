@@ -1,0 +1,1 @@
+- Flags any automap table change outside PD2R's own rows in the table-diff gate (#2341).

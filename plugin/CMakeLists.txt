@@ -403,4 +403,9 @@ if(MODKIT_BUILD_TESTS)
 		set_property(TARGET "${_check}" PROPERTY EXCLUDE_FROM_ALL OFF)
 		add_test(NAME "${_check}" COMMAND "${_check}")
 	endforeach()
+	# The shipped DLLs rebuild byte for byte (#2537): linked /Brepro, no checkout or toolkit path inside.
+	find_package(Python3 REQUIRED COMPONENTS Interpreter)
+	add_test(NAME plugin_repro_check COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/../tools/check_plugin_repro.py"
+		--root "${CMAKE_CURRENT_SOURCE_DIR}/.." --root "${D2R_TOOLKIT_DIR}"
+		$<TARGET_FILE:plugin_core_rules> $<TARGET_FILE:plugin_core_events> $<TARGET_FILE:plugin_core_ui> $<TARGET_FILE:plugin_aa_settings_host>)
 endif()

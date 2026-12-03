@@ -1,131 +1,253 @@
-// The add-only merge of the mod's model records into D2RLoader's saved ones (#2732). No engine types, so
-// tests/lod_records_check.cpp builds it on the host.
-//
-// `root` is <game>/d2rloader/data/model_lod_records.json as the loader writes it: { "models": [ {...}, ... ] }, maybe
-// with a UTF-8 BOM ("" when the file is absent). `shipped` is tools/model_lod_records.py's output: one model object per
-// line. The merge keeps `root` byte for byte and inserts only the shipped models whose path (any case: the loader keys
-// a record by the lower-case path's hash, and the first one wins) root does not already have.
+// Merge shipped model records into D2RLoader's cache before model preparation (#2732, #2736).
 #pragma once
 
+#include <charconv>
 #include <cctype>
 #include <cstddef>
+#include <cstdint>
+#include <map>
 #include <string>
 #include <string_view>
-#include <unordered_set>
+#include <unordered_map>
+#include <utility>
+#include <vector>
 
 namespace pd2::lod_records {
 
 enum class Result { Merged, Current, BadRoot, BadShipped };
 
-inline auto Lower(std::string_view s) -> std::string {
-	std::string out(s);
+struct Changes {
+	size_t added = 0;
+	size_t replaced = 0;
+};
+
+inline auto Lower(std::string_view path) -> std::string {
+	std::string out(path);
 	for (char& c : out) {
 		c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
 	}
 	return out;
 }
 
-// The value of the first "path" key at or after `from` in `text`, or false (none, or an escape we do not read).
-inline auto NextPath(std::string_view text, size_t& from, std::string_view* path) -> bool {
-	for (size_t at; (at = text.find("\"path\"", from)) != std::string_view::npos;) {
-		size_t p = at + 6;
-		while (p < text.size() && std::isspace(static_cast<unsigned char>(text[p]))) ++p;
-		if (p >= text.size() || text[p] != ':') {
-			from = at + 6;
-			continue;
-		}
-		++p;
-		while (p < text.size() && std::isspace(static_cast<unsigned char>(text[p]))) ++p;
-		if (p >= text.size() || text[p] != '"') {
-			return false;
-		}
-		const size_t end = text.find('"', p + 1);
-		if (end == std::string_view::npos || text.substr(p + 1, end - p - 1).find('\\') != std::string_view::npos) {
-			return false;
-		}
-		*path = text.substr(p + 1, end - p - 1);
-		from = end + 1;
+// Read record boundaries without reserializing the loader's unrelated data.
+class Reader {
+public:
+	explicit Reader(std::string_view text) : text_(text) {}
+
+	auto Position() -> size_t {
+		at_ = text_.find_first_not_of(" \t\r\n", at_);
+		if (at_ == text_.npos) at_ = text_.size();
+		return at_;
+	}
+
+	auto End() const -> size_t { return at_; }
+
+	auto Take(char token) -> bool {
+		if (Position() == text_.size() || text_[at_] != token) return false;
+		++at_;
 		return true;
 	}
-	return false;
-}
 
-// Merged: `*out` is the new file and `*added` the models added. Current: nothing missing, `*out` untouched.
-inline auto Merge(std::string_view root, std::string_view shipped, std::string* out, size_t* added) -> Result {
-	*added = 0;
-	const bool bom = root.substr(0, 3) == "\xEF\xBB\xBF";
-	std::string_view body = bom ? root.substr(3) : root;
-	auto skipWs = [](std::string_view s, size_t p) {
-		while (p < s.size() && std::isspace(static_cast<unsigned char>(s[p]))) ++p;
-		return p;
-	};
-	size_t open = 0, close = 0;   // the models array's '[' and ']' in body
-	bool empty = true;
-	std::unordered_set<std::string> have;
-	if (skipWs(body, 0) < body.size()) {
-		size_t p = skipWs(body, 0);
-		if (body[p] != '{') return Result::BadRoot;
-		p = skipWs(body, p + 1);
-		if (body.substr(p, 8) != "\"models\"") return Result::BadRoot;
-		p = skipWs(body, p + 8);
-		if (p >= body.size() || body[p] != ':') return Result::BadRoot;
-		p = skipWs(body, p + 1);
-		if (p >= body.size() || body[p] != '[') return Result::BadRoot;
-		open = p;
-		size_t q = body.find_last_not_of(" \t\r\n");
-		if (q == std::string_view::npos || body[q] != '}') return Result::BadRoot;
-		q = body.find_last_not_of(" \t\r\n", q - 1);
-		if (q == std::string_view::npos || q <= open || body[q] != ']') return Result::BadRoot;
-		close = q;
-		empty = skipWs(body, open + 1) == close;
-		const std::string_view models = body.substr(open + 1, close - open - 1);
-		size_t count = 0;   // every model object has a path
-		for (size_t d = 0, depth = 0; d < models.size(); ++d) {
-			if (models[d] == '"') {
-				d = models.find('"', d + 1);
-				if (d == std::string_view::npos) return Result::BadRoot;
-			} else if (models[d] == '{' && depth++ == 0) {
-				++count;
-			} else if (models[d] == '}' && depth-- == 0) {
-				return Result::BadRoot;
+	auto String(std::string_view& value) -> bool {
+		if (!Take('"')) return false;
+		const size_t start = at_;
+		while (at_ < text_.size()) {
+			const unsigned char c = text_[at_++];
+			if (c == '"') {
+				value = text_.substr(start, at_ - start - 1);
+				return true;
+			}
+			if (c < 0x20) return false;
+			if (c != '\\') continue;
+			if (at_ == text_.size()) return false;
+			const char escaped = text_[at_++];
+			if (escaped == 'u') {
+				for (int i = 0; i < 4; ++i) {
+					if (at_ == text_.size() || !std::isxdigit(static_cast<unsigned char>(text_[at_++]))) return false;
+				}
+			} else if (std::string_view("\"\\/bfnrt").find(escaped) == text_.npos) {
+				return false;
 			}
 		}
-		std::string_view path;
-		size_t paths = 0;
-		for (size_t from = 0; NextPath(models, from, &path); ++paths) {
-			have.insert(Lower(path));
-		}
-		// one readable path per model, else a path it stopped at (an escape) would come in again as a duplicate
-		if (paths != count) return Result::BadRoot;
+		return false;
 	}
+
+	template <class ReadElement>
+	auto Array(ReadElement read) -> bool {
+		if (!Take('[')) return false;
+		if (Take(']')) return true;
+		do {
+			if (!read()) return false;
+		} while (Take(','));
+		return Take(']');
+	}
+
+	template <class ReadMember>
+	auto Object(ReadMember read) -> bool {
+		if (!Take('{')) return false;
+		if (Take('}')) return true;
+		do {
+			std::string_view key;
+			if (!String(key) || !Take(':') || !read(key)) return false;
+		} while (Take(','));
+		return Take('}');
+	}
+
+	auto Unsigned(uint32_t& value, bool& seen) -> bool {
+		if (seen || Position() == text_.size()) return false;
+		const char* start = text_.data() + at_;
+		const auto result = std::from_chars(start, text_.data() + text_.size(), value);
+		if (result.ec != std::errc{} || (*start == '0' && result.ptr != start + 1)) return false;
+		at_ += result.ptr - start;
+		seen = true;
+		return true;
+	}
+
+	auto SkipValue(unsigned depth = 0) -> bool {
+		if (depth == 32 || Position() == text_.size()) return false;
+		switch (text_[at_]) {
+		case '{': return Object([&](std::string_view) { return SkipValue(depth + 1); });
+		case '[': return Array([&] { return SkipValue(depth + 1); });
+		case '"': {
+			std::string_view unused;
+			return String(unused);
+		}
+		case 't': return Literal("true");
+		case 'f': return Literal("false");
+		case 'n': return Literal("null");
+		default: return Number();
+		}
+	}
+
+private:
+	auto Literal(std::string_view value) -> bool {
+		if (text_.substr(at_, value.size()) != value) return false;
+		at_ += value.size();
+		return true;
+	}
+
+	auto Digits() -> bool {
+		const size_t start = at_;
+		while (at_ < text_.size() && text_[at_] >= '0' && text_[at_] <= '9') ++at_;
+		return at_ != start;
+	}
+
+	auto Number() -> bool {
+		Literal("-");
+		if (!Literal("0") && !Digits()) return false;
+		if (Literal(".") && !Digits()) return false;
+		if (Literal("e") || Literal("E")) {
+			if (!Literal("+")) Literal("-");
+			if (!Digits()) return false;
+		}
+		return true;
+	}
+
+	std::string_view text_;
+	size_t at_ = 0;
+};
+
+struct Record {
+	std::string_view text;
+	std::string_view path;
+	std::map<uint32_t, std::pair<uint32_t, uint32_t>> lods;
+};
+
+inline auto ReadRecord(Reader& reader, Record& record) -> bool {
+	bool hasLods = false;
+	return reader.Object([&](std::string_view key) {
+		if (key.find('\\') != key.npos) return false;
+		if (key == "path") {
+			return record.path.empty() && reader.String(record.path) && !record.path.empty() &&
+			       record.path.find('\\') == record.path.npos;
+		}
+		if (key != "lods") return reader.SkipValue();
+		if (hasLods) return false;
+		hasLods = true;
+		return reader.Array([&] {
+			uint32_t lod = 0, size = 0, crc = 0;
+			bool hasLod = false, hasSize = false, hasCrc = false;
+			const bool fields = reader.Object([&](std::string_view field) {
+				if (field.find('\\') != field.npos) return false;
+				if (field == "lod") return reader.Unsigned(lod, hasLod);
+				if (field == "file_size") return reader.Unsigned(size, hasSize);
+				if (field == "file_crc") return reader.Unsigned(crc, hasCrc);
+				return reader.SkipValue();
+			});
+			return fields && hasLod && hasSize && hasCrc && record.lods.emplace(lod, std::pair{size, crc}).second;
+		});
+	}) && !record.path.empty() && hasLods;
+}
+
+inline auto ReadRecords(std::string_view body, std::vector<Record>& records, size_t& insertAt) -> bool {
+	Reader reader(body);
+	std::string_view key;
+	if (!reader.Take('{') || !reader.String(key) || key != "models" || !reader.Take(':')) return false;
+	insertAt = reader.Position() + 1;
+	const bool ok = reader.Array([&] {
+		const size_t start = reader.Position();
+		Record record;
+		if (!ReadRecord(reader, record)) return false;
+		insertAt = reader.End();
+		record.text = body.substr(start, insertAt - start);
+		records.push_back(std::move(record));
+		return true;
+	});
+	return ok && reader.Take('}') && reader.Position() == body.size();
+}
+
+// Emit only after both inputs have been read. Current leaves the output untouched.
+inline auto Merge(std::string_view root, std::string_view shipped, std::string* out, Changes* changes) -> Result {
+	*changes = {};
+	const std::string_view bom = "\xEF\xBB\xBF";
+	const auto body = root.starts_with(bom) ? root.substr(bom.size()) : root;
+	const bool absent = body.find_first_not_of(" \t\r\n") == body.npos;
+	std::vector<Record> existing;
+	std::vector<Record> incoming;
+	size_t insertAt = 0, unused = 0;
+	if (!absent && !ReadRecords(body, existing, insertAt)) return Result::BadRoot;
+	if (!ReadRecords(shipped, incoming, unused)) return Result::BadShipped;
+
+	std::unordered_map<std::string, const Record*> byPath;
+	for (const auto& record : incoming) {
+		byPath.try_emplace(Lower(record.path), &record);
+	}
+	std::vector<std::pair<std::string_view, std::string_view>> replacements;
+	for (const auto& record : existing) {
+		const auto it = byPath.find(Lower(record.path));
+		if (it == byPath.end()) continue;
+		if (record.lods != it->second->lods) replacements.emplace_back(record.text, it->second->text);
+		// Only the first record for this path is used by the loader.
+		byPath.erase(it);
+	}
+
 	std::string add;
-	for (size_t at = 0; at < shipped.size();) {
-		size_t nl = shipped.find('\n', at);
-		if (nl == std::string_view::npos) nl = shipped.size();
-		std::string_view line = shipped.substr(at, nl - at);
-		at = nl + 1;
-		while (!line.empty() && (line.back() == '\r' || line.back() == ',' || line.back() == ' ')) line.remove_suffix(1);
-		if (line.empty() || line.front() != '{' || line.substr(0, 9) == "{\"models\"") {
-			continue;   // the {"models": [ and ]} lines
-		}
-		std::string_view path;
-		size_t from = 0;
-		if (line.back() != '}' || !NextPath(line, from, &path)) return Result::BadShipped;
-		if (!have.insert(Lower(path)).second) continue;
-		add += add.empty() && empty ? "\n\t\t" : ",\n\t\t";
-		add.append(line);
-		++*added;
+	for (const auto& record : incoming) {
+		const auto it = byPath.find(Lower(record.path));
+		if (it == byPath.end()) continue;
+		add += add.empty() && existing.empty() ? "\n\t\t" : ",\n\t\t";
+		add.append(record.text);
+		++changes->added;
+		byPath.erase(it);
 	}
-	if (*added == 0) return Result::Current;
-	if (body.empty() || skipWs(body, 0) == body.size()) {
+	changes->replaced = replacements.size();
+	if (add.empty() && replacements.empty()) return Result::Current;
+	if (absent) {
 		*out = "{\n\t\"models\": [" + add + "\n\t]\n}\n";
 		return Result::Merged;
 	}
-	// after the last model (or the '['), before the whitespace that closes the array
-	const size_t cut = empty ? open + 1 : body.find_last_not_of(" \t\r\n", close - 1) + 1;
-	out->assign(root.substr(0, (bom ? 3 : 0) + cut));
+
+	out->assign(root.substr(0, root.size() - body.size()));
+	size_t cursor = 0;
+	for (const auto& [before, after] : replacements) {
+		const size_t start = before.data() - body.data();
+		out->append(body.substr(cursor, start - cursor));
+		out->append(after);
+		cursor = start + before.size();
+	}
+	out->append(body.substr(cursor, insertAt - cursor));
 	out->append(add);
-	out->append(body.substr(cut));
+	out->append(body.substr(insertAt));
 	return Result::Merged;
 }
 

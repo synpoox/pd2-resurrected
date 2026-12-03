@@ -201,7 +201,7 @@ These decide whether a DS1 imports "as is". None of them is about art.
 | Negative object ids (type 2) | 40 | 194 distinct ids from -7 to -600. No D2R DS1 uses one. The names line up with `objects.txt` rows (-130 Well, -600 ZharTomeObject, -565 strlastcinematic), so it is likely a PD2 DLL convention, "negative id = objects.txt row". Not yet confirmed in `ProjectDiablo.dll` |
 | `objpreset` ids past D2R's rows | 7 (152, 159, 203-207) | act 1 ids 139-141, act 2 773, act 5 490 and 780 |
 | `monpreset` ids past D2R's rows | 56 | D2R has 47/59/39/28/57 rows per act, PD2 60/80/60/53/71. PD2's acts 1-4 extend D2R's in place; act 3 id 168 and act 5 id 147 are past even PD2's rows |
-| Act 5 `monpreset` rows 51+ differ | 6 (139, 146, 149, 150, 160, 169) | PD2's act 5 rows from 51 are its own; D2R's 51-56 are other monsters (matches the unported row on `monpreset`) |
+| Act 5 `monpreset` rows 51+ differ | 6 (139, 146, 149, 150, 160, 169) | PD2's act 5 rows from 51 are its own; D2R's 51-56 are other monsters. The merge keeps PD2's rows at 51-70 and moves D2R's own six to 71-76 ([#2491](https://github.com/synpoox/pd2-resurrected/issues/2491)) |
 
 ## Open questions
 

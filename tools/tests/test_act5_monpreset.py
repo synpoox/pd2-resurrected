@@ -82,5 +82,28 @@ class Act5MonPreset(unittest.TestCase):
         self.assertEqual(got, (data_tables.DATA / "global/excel/monpreset.txt").read_bytes())
 
 
+class Act5ImportFixture(unittest.TestCase):
+    """The real seed and import (pd2_merge's --seed-ids, then its ids-monpreset.tsv rule) on invented tables shaped like
+    act 5's (51 shared rows, D2R's own six after them): PD2's rows must keep PD2's ids, not land 6 rows later (#2509)."""
+
+    def test_seed_then_import_keeps_pd2_ids(self):
+        shared = [f"shared{i}" for i in range(pd2_levels.MONPRESET_VANILLA["5"])]
+        pd2_rows = ["NewBoss", "NewBoss", "place_nothing"]   # a repeat Place too, so seeding names it NewBoss#2
+        d2r_own = [f"d2rown{i}" for i in range(6)]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for game, places in (("pd2", ["gheed"] + [f"5\t{p}" for p in shared + pd2_rows]),
+                                 ("d2r", ["gheed"] + [f"5\t{p}" for p in shared + d2r_own])):
+                excel = tmp / game / "global/excel"
+                excel.mkdir(parents=True)
+                (excel / "monpreset.txt").write_bytes(("Act\tPlace\r\n1\t" + "\r\n".join(places) + "\r\n").encode())
+            (tmp / "merge").mkdir()
+            self.assertEqual(pd2_levels.seed_list(tmp / "merge", tmp / "pd2", tmp / "d2r"), 1 + 51 + 3)
+            pd2_levels.apply_monpreset(tmp / "merge/ids-monpreset.tsv", tmp / "pd2", tmp / "d2r", tmp / "out")
+            out = (tmp / "out/global/excel/monpreset.txt").read_text("latin-1").splitlines()
+        got = [ln.split("	")[1] for ln in out[1:] if ln.startswith("5	")]
+        self.assertEqual(got, shared + pd2_rows + d2r_own)   # a PD2 DS1's act-5 id i names PD2's row i
+
+
 if __name__ == "__main__":
     unittest.main()
