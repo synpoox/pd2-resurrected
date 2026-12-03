@@ -54,7 +54,7 @@ Checked in slot 2 on build 93847 (Hell, Rogue Encampment, level 99 Necromancer),
 - Pyre Loot Filter: the ground label showed under the pad HUD. Its rule tabs and LB reorder were not tried.
 - Pyre Stash Search: needs keyboard (typed text). Not exercised in game; Pyre's notes say the controller stash layout has no search box.
 - Item Roll Ranges: fails with the pad. RT is taken by Controller QoL's menu page change, and RB (its README key for that case) showed no ranges on an identified ring. Not checked without Controller QoL. Issue #1468.
-- Left Click Auras: not verified. It logs "controller aura activation on", but the test class is a Necromancer and no aura could be put on the left skill; needs a Paladin-type character.
+- Left Click Auras: not verified with the original plugin. The d2r-tools replacement (#2714) was checked with the virtual pad on a Paladin: an aura bound to X on the left starts and keeps running (D2R alone sets it back to Attack).
 - Buff HUD: loaded (0 entries); no buff was active, so not verified.
 - Mass Identify: does not load on 93847 (stat compatibility admission failed), pad or not. Issue #1467.
 - DPS Counter: loaded; needs damage, which is not testable in town. Not verified.

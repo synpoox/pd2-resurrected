@@ -26,11 +26,11 @@ It does **not** cover, and grants no rights to:
 |---|---|---|---|
 | Pyre Loot Filter, Pyre Stash Search, Controller QOL Updates | [Pyre-Flies/D2R-Mods](https://github.com/Pyre-Flies/D2R-Mods) | PyreFly | [PyreFly's license](https://github.com/Pyre-Flies/D2R-Mods/blob/main/LICENSE) (proprietary) |
 | Buff HUD | [Pyre-Flies/d2rl-buff-hud](https://github.com/Pyre-Flies/d2rl-buff-hud) | PyreFly | [MIT](https://github.com/Pyre-Flies/d2rl-buff-hud/blob/main/LICENSE) |
-| Left Click Auras | [CelestialRayOne/d2rloader_plugins](https://github.com/CelestialRayOne/d2rloader_plugins) | CelestialRayOne | MIT |
 | Ethereal Item Rules, Progressive Affixes | [RuffDood/RuffnecKk-D2RLoader-Suite](https://github.com/RuffDood/RuffnecKk-D2RLoader-Suite) | RuffnecKk | MIT |
 | Cast Triggers | [d2rloader.net hub](https://d2rloader.net/) | RuffnecKk | No license stated |
 | DPS Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
 | Bind And Summon | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox (clean-room of yinyin333333's plugin) | MIT (our own plugin) |
+| Left Click Auras | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox (clean-room of CelestialRayOne's plugin) | MIT (our own plugin) |
 | Potion Counter | [synpoox/d2r-tools](https://github.com/synpoox/d2r-tools) | synpoox | MIT (our own plugin) |
 
 ## No affiliation

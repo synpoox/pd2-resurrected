@@ -78,12 +78,12 @@
     },
     {
       "name": "Left Click Auras",
-      "repo": "CelestialRayOne/d2rloader_plugins",
-      "commit": "924072545985e0d1bef58c3362c1c1572531aa2e",
-      "asset": "release/d2rl-celestialrayone-left-click-auras.dll",
-      "sha256": "1d3878e87a54648d048f4aa41f86d69a4e75caee86eb16a3269a4b19fcd242c1",
+      "repo": "synpoox/d2r-tools",
+      "tag": "release-2026.12.03.2",
+      "asset": "left-click-auras-0.1.0.zip",
+      "sha256": "6821312fa5cd8811b183baac040ff430895cf717134a833325af4d99f99ae041",
       "files": {
-        "release/d2rl-celestialrayone-left-click-auras.dll": "d2rloader/plugins/d2rl-celestialrayone-left-click-auras.dll"
+        "left-click-auras.dll": "d2rloader/plugins/left-click-auras.dll"
       }
     },
     {
