@@ -34,7 +34,7 @@ None of this needs the owner's drives, test slots, CI runners or any AI tool.
 py -3 ..\d2rAI-toolkit\tools\doctor.py --capability <docs|data|plugin|game|re> [--install]
 ```
 
-When your toolkit checkout is not at `toolkit.version`, the doctor prints the two commands for a detached worktree at the pin and the `D2R_TOOLKIT` setting; run them and rerun it. Its output (`OK`, `MISSING` with the fix, `OPTIONAL`) and the full list are in the toolkit's [docs/doctor.md](https://github.com/synpoox/d2rAI-toolkit/blob/c03d0509e1465654224c2eb44b64d6c9e64e4937/docs/doctor.md). In short, every capability needs Python 3.12+ (3.13 recommended), Git and the toolkit at the pin, and:
+When your toolkit checkout is not at `toolkit.version`, the doctor prints the two commands for a detached worktree at the pin and the `D2R_TOOLKIT` setting; run them and rerun it. Its output (`OK`, `MISSING` with the fix, `OPTIONAL`) and the full list are in the toolkit's [docs/doctor.md](https://github.com/synpoox/d2rAI-toolkit/blob/d5c04e2b8f4f4799d08975b80e9a6cd674245748/docs/doctor.md). In short, every capability needs Python 3.12+ (3.13 recommended), Git and the toolkit at the pin, and:
 
 | Capability | Work | Also needs |
 |---|---|---|
@@ -86,7 +86,7 @@ Put HD assets where the existing ones live (`art/`, `merge/art/`, `files/`); ask
 Open an issue with the steps to reproduce. Manual regression checks: [docs/testing/TESTING.md](docs/testing/TESTING.md). Console commands: [docs/console-commands.md](docs/console-commands.md). Never install into your own game: test in a copy of D2R.
 
 - **Manual development install:** `tools\install.ps1 -Game <your D2R copy> -Data .` into any D2R folder that is not a test slot. It keeps the copy's savepath and leaves unrelated plugins in its game-wide `d2rloader\plugins`; only our old copies move out.
-- **Test slots, at any path:** a slot is whatever your toolkit testing config names (`game.slots_dir`/`slot_dirs`; copy the toolkit's [`testing/testing.example.toml`](https://github.com/synpoox/d2rAI-toolkit/blob/c03d0509e1465654224c2eb44b64d6c9e64e4937/testing/testing.example.toml), see its `testing/README.md`). Set `MODKIT_TESTING_CONFIG` to it, lock the slot (`testing/game_slots.py lock <N> <you>`) and set `MODKIT_RUN=<you>`: `install.ps1` refuses an unlocked slot, the config's `install_dir` (your source game) and a slot of another config before writing anything, and installs into the slot's own save folder.
+- **Test slots, at any path:** a slot is whatever your toolkit testing config names (`game.slots_dir`/`slot_dirs`; copy the toolkit's [`testing/testing.example.toml`](https://github.com/synpoox/d2rAI-toolkit/blob/d5c04e2b8f4f4799d08975b80e9a6cd674245748/testing/testing.example.toml), see its `testing/README.md`). Set `MODKIT_TESTING_CONFIG` to it, lock the slot (`testing/game_slots.py lock <N> <you>`) and set `MODKIT_RUN=<you>`: `install.ps1` refuses an unlocked slot, the config's `install_dir` (your source game) and a slot of another config before writing anything, and installs into the slot's own save folder.
 - With no testing config found, only a `D2RLoader-s<N>.exe` in the folder (a slot's loader copy) keeps `install.ps1` off a slot. `-DryRun` on a slot still needs its lock.
 - `-DryRun` prints what would be copied and moved and writes nothing. Moved plugins go to `-BackupDir`, else `MODKIT_BACKUPS`, else `backups\` beside the testing config, else `~\.d2r-modkit\backups` (never inside the game folder).
 
