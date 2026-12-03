@@ -64,7 +64,8 @@ acceleration_seconds = 0.35
 snapping_enabled = true
 snap_radius = 6.0 # world tiles, 0.5..15
 switch_advantage = 1.5 # closer by this many tiles to steal the target, 0..15
-overlay_enabled = true
+# Off on loader 1.4.0: rev.0 draws it with no ImGui window and faults every frame (#2726).
+overlay_enabled = false
 # Reticle colors: quoted #RRGGBB or #RRGGBBAA (optional opacity).
 ground_reticle_color = "#8FE8FF"
 lock_reticle_color = "#FFD166"
