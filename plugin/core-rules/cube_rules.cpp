@@ -170,6 +170,7 @@ auto RerollSpec(const items::ItemInfo& old) noexcept -> items::ItemCreateSpec {
 // only refuse or destroy them. They come out of the old item before the transaction, so it is an empty input, and go
 // into the new item after it, or back into the old one if it fails. The item pointers come from editNativeItem.
 constexpr int MaxSocketed = 6;
+constexpr int MaxSocketRolls = 64;  // a 1-6 `sock` range misses the old count 64 times in a row about once in 100,000 presses
 
 struct Socketed {
 	Unit* items[MaxSocketed] {};
@@ -294,8 +295,17 @@ void RerollNow(const D2RL::PluginContext*, void* user) noexcept {
 	                                      .outputs = &spec,
 	                                      .outputItems = &newItem,
 	                                      .outputCapacity = 1};
-	items::TransactionResult result {.structSize = items::TransactionResultSize};
-	const items::Result status = g_items->executeTransaction(g_context, &transaction, &result);
+	// A row with its own `sock` range rolls it, and the SDK refuses an exact count that roll missed (Unsupported, #2769;
+	// editItem cannot change it either). A refused transaction changes nothing, so try again: each try rolls anew.
+	items::Result status;
+	int tries = 0;
+	do {
+		items::TransactionResult result {.structSize = items::TransactionResultSize};
+		status = g_items->executeTransaction(g_context, &transaction, &result);
+	} while (status == items::Result::Unsupported && old.socketCount > 0 && ++tries < MaxSocketRolls);
+	if (status == items::Result::Unsupported && old.socketCount > 0) {
+		plog::Info("reroll: refused, the row did not roll %u sockets in %d tries", old.socketCount, MaxSocketRolls);
+	}
 	// Into the new item, or back into the old one, which the failed transaction left as it was.
 	// shortcut: a socketed item that PlaceInSocket refuses, or all of them if the SDK refuses the edit, stays out of any
 	// inventory and is lost (the warning shows it); unlikely, since the SDK makes exactly the old item's socket count.
