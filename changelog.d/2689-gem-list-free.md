@@ -1,0 +1,1 @@
+- Fixed a crash at Save and Exit on loader 1.4 (gem list free rule turned off).

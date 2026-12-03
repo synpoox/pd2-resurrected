@@ -159,7 +159,12 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 	rule(mapMakerLog, "map maker log", " FAILED (signature or bytes differ)");
 	const bool goldPickup = InstallGoldPickup(context);
 	rule(goldPickup, "gold pickup range", " FAILED (signature or bytes differ)");
-	rule(InstallGemLists(context), "gem list free", " FAILED (signature or bytes differ)");
+	// Loader 1.4 changed InventoryRemove: the 1.3.1 gem-list free corrupts the stat pool and faults at Save and Exit.
+	if (LoaderOwnsThunkSlots()) {
+		rule(false, "gem list free", " off (loader 1.4 InventoryRemove, Save and Exit fault)");
+	} else {
+		rule(InstallGemLists(context), "gem list free", " FAILED (signature or bytes differ)");
+	}
 	g_itemTotal = total;
 	return installed;
 }
