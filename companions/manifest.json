@@ -1,5 +1,5 @@
 {
-  "_note": "Pinned companion plugins (issue #15). sha256 from each release's SHA256SUMS (a `commit` entry: of the file at that commit; a `url` entry: of the download). Our settings for a companion are in companions/config/, copied over the zip's. files: zip path -> path in the installed mod folder. Bump one companion per PR, after the coexistence check. Pyre Stash Search carries the mod's own add_shared_tabs (19: core-ui's reserved stash affinity pages, #1553, #2383), since loader_settings exist per entry only.",
+  "_note": "Pinned companion plugins (issue #15). sha256 from each release's SHA256SUMS (a `commit` entry: of the file at that commit; a `url` entry: of the download). Our settings for a companion are in companions/config/, copied over the zip's. files: zip path -> path in the installed mod folder. Bump one companion per PR, after the coexistence check. Pyre Loot Filter carries the mod's loader_settings (the installer merges every entry's; no mod-level spot exists). add_shared_tabs 19: core-ui's reserved stash affinity pages (#1553, #2383).",
   "config": [
     "companions/config/"
   ],
@@ -21,42 +21,27 @@
         "itemtypes",
         "skills",
         "itemstatcost"
-      ]
-    },
-    {
-      "name": "Pyre Stash Search",
-      "repo": "Pyre-Flies/D2R-Mods",
-      "tag": "release-2026.11.16.2",
-      "asset": "Pyre-Stash-Search-1.3.1+rev.7-PyreFly.zip",
-      "sha256": "4e115be27457e33ab9f84ac666c65ab6262cceaebd7d6619c5a91bf36aaba833",
-      "files": {
-        "d2rloader/plugins/pyre-stashsearch.dll": "d2rloader/plugins/pyre-stashsearch.dll"
-      },
+      ],
       "loader_settings": {
         "d2rcore.stash": {
           "add_shared_tabs": 19,
-          "set_materials_limit": 255
+          "set_materials_limit": 255,
+          "use_shared_gold_for_payments": false
         },
         "d2rcore.game_rules": {
           "shared_stash_gold_per_tab": 25000000
         },
-        "d2rloader.advanced": {
-          "entity_pool_mb": 2040
-        }
-      }
-    },
-    {
-      "name": "Item Roll Ranges",
-      "repo": "Pyre-Flies/D2R-Mods",
-      "tag": "release-2026.11.16.2",
-      "asset": "Item-Roll-Ranges-1.3.1+rev.61-PyreFly.zip",
-      "sha256": "88dee5a9772f6ae0cbb1642fad74502f6c53a84375f2ead32fe3e2303353242f",
-      "files": {
-        "d2rloader/plugins/Item Roll Ranges.dll": "d2rloader/plugins/Item Roll Ranges.dll"
-      },
-      "loader_settings": {
         "d2rcore.items": {
           "item_stat_ranges": true
+        },
+        "d2rcore.player": {
+          "drop_mercenary_equipment_on_hire": true
+        },
+        "d2rcore.gold": {
+          "enabled": false
+        },
+        "d2rloader.advanced": {
+          "entity_pool_mb": 2040
         }
       }
     },
@@ -79,26 +64,6 @@
       "files": {
         "d2rloader/plugins/d2rl-buffhud.dll": "d2rloader/plugins/d2rl-buffhud.dll",
         "d2rloader/plugins/d2rl-buffhud.mpq": "d2rloader/plugins/d2rl-buffhud.mpq"
-      }
-    },
-    {
-      "name": "Left Click Auras",
-      "repo": "CelestialRayOne/d2rloader_plugins",
-      "commit": "924072545985e0d1bef58c3362c1c1572531aa2e",
-      "asset": "release/d2rl-celestialrayone-left-click-auras.dll",
-      "sha256": "1d3878e87a54648d048f4aa41f86d69a4e75caee86eb16a3269a4b19fcd242c1",
-      "files": {
-        "release/d2rl-celestialrayone-left-click-auras.dll": "d2rloader/plugins/d2rl-celestialrayone-left-click-auras.dll"
-      }
-    },
-    {
-      "name": "Cast Triggers",
-      "url": "https://d2rloader.net/api/v1/hub/releases/8af875b3-3607-4542-bfb5-71b5d5f6cf54/download",
-      "asset": "RuffnecKk-cast-triggers-v1.1.12.zip",
-      "sha256": "17b341ad65cbb9b2c6ac39de7273aff80e3ecb4fa8ee53e75c4c2841e129d971",
-      "files": {
-        "plugins/d2rl-ruffneckk-cast-triggers.dll": "d2rloader/plugins/d2rl-ruffneckk-cast-triggers.dll",
-        "config/ruffneckk-cast-triggers.toml": "d2rloader/config/ruffneckk-cast-triggers.toml"
       }
     },
     {
@@ -129,16 +94,6 @@
       "sha256": "d3229d384abe3d199a714ec2893070267f5f0dfc0909060b6317ce45dfbe8157",
       "files": {
         "plugins/d2rl-ruffneckk-progressive-affixes.dll": "d2rloader/plugins/d2rl-ruffneckk-progressive-affixes.dll"
-      }
-    },
-    {
-      "name": "Mercenary Drop On Hire",
-      "repo": "yinyin333333/D2RL-yin-Junk-Room",
-      "commit": "6bfd66747104d158730f952b9448d9d857d58758",
-      "asset": "for d2rloader/mercenary drop on hire/d2rl-mercenary-drop-on-hire.dll",
-      "sha256": "b3a0f58cece53201426feb561c99cd34e2aeb29d9e196a2cd2f9e10b673b1715",
-      "files": {
-        "for d2rloader/mercenary drop on hire/d2rl-mercenary-drop-on-hire.dll": "d2rloader/plugins/d2rl-mercenary-drop-on-hire.dll"
       }
     },
     {

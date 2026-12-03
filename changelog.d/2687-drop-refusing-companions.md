@@ -1,0 +1,1 @@
+- Companions that refuse on loader 1.4.0 (Mercenary Drop On Hire, Stash Search, Item Roll Ranges, Left Click Auras, Cast Triggers) are no longer bundled.
