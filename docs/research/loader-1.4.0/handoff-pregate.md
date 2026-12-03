@@ -1,3 +1,5 @@
+> Superseded 2026-12-03: see README.md "Current scope". Kept as a record.
+
 # Loader 1.4.0 pre-gate work: handoff
 
 > Done 2026-12-02: results on #2666. This is history; the current brief is [handoff-gate.md](handoff-gate.md).

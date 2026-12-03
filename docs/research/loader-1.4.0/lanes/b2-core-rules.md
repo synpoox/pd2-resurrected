@@ -1,3 +1,5 @@
+> Superseded 2026-12-03: see ../README.md "Current scope". Kept as a record.
+
 # Lane B2: core-rules plugin on D2RLoader 1.4.0-beta
 
 Status: complete (static audit plus existing target/control logs). Audit only, no fixes. Revision: pd2-resurrected `next` 562385d9, toolkit 1c5ae85.

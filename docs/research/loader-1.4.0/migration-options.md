@@ -1,3 +1,5 @@
+> Superseded 2026-12-03: see README.md "Current scope". Kept as a record.
+
 # Loader 1.4.0 migration options (Lane M)
 
 Request `loader140-M`, revision M3. Decision document for the owner. **Nothing here is implemented, filed or sent upstream.**

@@ -1,3 +1,5 @@
+> Superseded 2026-12-03: see README.md "Current scope". Kept as a record.
+
 # Loader 1.4.0 migration: handoff
 
 Supersedes [handoff-gate.md](handoff-gate.md) (and the Codex gate handoff, which is not in this repository).
@@ -40,3 +42,9 @@ the acceptance sweep, last.
 
 G-1 to G-8 of migration-options section 6.3 as acceptance criteria: targeted validation while each part lands, then one
 consolidated regression sweep (M-PD-20) before the integration merge into `next`. The owner approves that merge.
+
+## Next steps (2026-12-03)
+
+- Parts still off after #2703: the list and issues are in #2689.
+- Exit crash: under investigation.
+- Loader config keys: #2693 (`shared_stash_gold_per_tab`), #2704 (`entity_pool_mb`), #2686, #2687.

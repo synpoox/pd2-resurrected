@@ -1,3 +1,5 @@
+> Superseded 2026-12-03: see README.md "Current scope". Kept as a record.
+
 > **Superseded 2026-12-02 by [handoff-migration.md](handoff-migration.md)** (implementation-first migration; the gate is now acceptance).
 
 # Loader 1.4.0 gate: handoff

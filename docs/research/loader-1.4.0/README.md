@@ -1,5 +1,10 @@
 # D2RLoader 1.4.0-beta compatibility audit: handoff
 
+## Current scope (2026-12-03)
+
+The game build is the same as on loader 1.3.1 and the fixed RVAs are identical, so the migration keeps the old fixed RVAs ([#2703](https://github.com/synpoox/pd2-resurrected/pull/2703)): the image gate sets imageBase once it accepts the pinned image plus any loader 1.4.x. Dropped: the gate, decision 21, converting addresses to signatures (that is #1080, separate), the engine-uses checker and per-part game checks. A port is proven by the console log showing every part installed with no fault. The parts still off and their issues are listed in [#2689](https://github.com/synpoox/pd2-resurrected/issues/2689); the epic is [#2680](https://github.com/synpoox/pd2-resurrected/issues/2680). The documents below that describe the dropped plan are kept as a record.
+
+
 Audit only: no production fixes, no merges, no releases. Started 2026-12-02. Branch `research/loader-1.4.0-audit`
 (same branch name in d2r-tools and d2rAI-toolkit worktrees). Lanes write only their own files; the orchestrator commits.
 

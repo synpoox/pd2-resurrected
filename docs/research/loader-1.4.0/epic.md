@@ -1,3 +1,5 @@
+> Superseded 2026-12-03: see README.md "Current scope". Kept as a record.
+
 # Loader 1.4.0 remediation epic (Lane M, proposal, not filed)
 
 Request `loader140-M`, revision M3 (owner policy of 2026-12-02, third review, runtime phase R3). **A proposal for the owner. No

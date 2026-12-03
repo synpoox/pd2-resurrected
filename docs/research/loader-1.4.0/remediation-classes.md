@@ -1,3 +1,5 @@
+> Superseded 2026-12-03: see README.md "Current scope". Kept as a record.
+
 # Loader 1.4.0 remediation classes (Lane U)
 
 Request `loader140-U`. Draft for the migration feasibility decision. Nothing here is implemented, and the decision to support loader
