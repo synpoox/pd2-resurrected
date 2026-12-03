@@ -8,6 +8,7 @@
 #include "../common/lod_records.h"
 
 #include <windows.h>
+#include <io.h>
 
 #include <cstdio>
 #include <string>
@@ -84,7 +85,9 @@ void InstallLodRecords(const D2RL::PluginContext* context, char* report, size_t 
 			std::snprintf(report, size, "off: cannot write %ls", temp.c_str());
 			return;
 		}
-		const bool wrote = std::fwrite(merged.data(), 1, merged.size(), out) == merged.size();
+		// on disk before the rename, so a crash never leaves a renamed but empty file
+		const bool wrote = std::fwrite(merged.data(), 1, merged.size(), out) == merged.size() && std::fflush(out) == 0 &&
+		                   FlushFileBuffers(reinterpret_cast<HANDLE>(_get_osfhandle(_fileno(out)))) != 0;
 		if (std::fclose(out) != 0 || !wrote ||
 		    !MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
 			DeleteFileW(temp.c_str());

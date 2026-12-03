@@ -91,10 +91,12 @@ inline auto Merge(std::string_view root, std::string_view shipped, std::string* 
 			}
 		}
 		std::string_view path;
-		for (size_t from = 0; NextPath(models, from, &path);) {
+		size_t paths = 0;
+		for (size_t from = 0; NextPath(models, from, &path); ++paths) {
 			have.insert(Lower(path));
 		}
-		if (have.size() > count || (count != 0 && have.empty())) return Result::BadRoot;
+		// one readable path per model, else a path it stopped at (an escape) would come in again as a duplicate
+		if (paths != count) return Result::BadRoot;
 	}
 	std::string add;
 	for (size_t at = 0; at < shipped.size();) {

@@ -43,7 +43,9 @@ int main() {
 	CHECK("unknown top-level shape", Merge("{\"version\": 2, \"models\": []}", kShipped, &out, &added) == Result::BadRoot);
 	CHECK("truncated root", Merge(kRoot.substr(0, kRoot.size() / 2), kShipped, &out, &added) == Result::BadRoot);
 	CHECK("root model without a path", Merge("{\"models\": [{\"p\": 1}]}", kShipped, &out, &added) == Result::BadRoot);
-	CHECK("escaped path", Merge("{\"models\": [{\"path\": \"a\\\\b\"}]}", kShipped, &out, &added) == Result::BadRoot);
+	CHECK("unreadable path after a good one: no merge (no duplicates)",
+	      Merge("{\"models\": [{\"path\": \"data/hd/x.model\"}, {\"path\": \"data/hd/b\\u002emodel\"}]}", kShipped, &out, &added) == Result::BadRoot);
+	CHECK("escaped path",Merge("{\"models\": [{\"path\": \"a\\\\b\"}]}", kShipped, &out, &added) == Result::BadRoot);
 	CHECK("bad shipped line", Merge(kRoot, "{\"models\": [\n{\"model_type\":1}\n]}\n", &out, &added) == Result::BadShipped);
 	CHECK("duplicate shipped path added once", Merge("", "{\"models\": [\n{\"path\":\"x\"},\n{\"path\":\"X\"}\n]}\n", &out, &added) == Result::Merged && added == 1);
 
