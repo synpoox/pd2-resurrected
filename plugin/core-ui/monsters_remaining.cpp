@@ -131,7 +131,8 @@ int32_t g_lastRemaining = -1, g_lastLevel = -1, g_lastMade = -1;  // game thread
 void __cdecl Refresh(const D2RL::PluginContext* context, void*) noexcept {
 	const int32_t level = g_level.load();
 	const auto* regions = g_regions.load(std::memory_order_relaxed);
-	const int32_t area = AreaLevel(level, LevelCount(context));
+	// towns show neither row, as before (a Classic town's MonLvl reads 25/50 in Nightmare/Hell)
+	const int32_t area = mc::IsTown(level) ? 0 : AreaLevel(level, LevelCount(context));
 	g_area.store(area > 0 ? 1ull << 63 | static_cast<uint64_t>(level & 0xffff) << 32 | static_cast<uint32_t>(area) : 0);
 	mc::Ledger ledger;
 	mc::Rooms rooms;
@@ -219,6 +220,10 @@ void OnSetText(void* box, const TextView* view) noexcept {
 		ours = panel != nullptr && box == Field<void*>(panel, PanelTextBox) && view != nullptr && view->length < MaxBlock;
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
 	}
+	if (!ours) {  // every other text box in the UI goes through here too
+		g_setText(box, view);
+		return;
+	}
 	char rows[96];  // "Area Level: N", then "Monsters Remaining: N", each for the current level only
 	size_t r = 0;
 	if ((area >> 63) != 0 && static_cast<int32_t>(area >> 32 & 0xffff) == level) {
@@ -231,7 +236,7 @@ void OnSetText(void* box, const TextView* view) noexcept {
 		mc::Text(static_cast<int32_t>(static_cast<uint32_t>(word)), (word >> 62 & 1) != 0, rows + r, sizeof rows - r);
 		r += std::strlen(rows + r);
 	}
-	if (!ours || r == 0) {
+	if (r == 0) {
 		g_setText(box, view);
 		return;
 	}
