@@ -153,7 +153,6 @@ target_link_libraries(plugin_core_events PRIVATE core_common)
 set(CORE_UI_VERSION "0.3.2")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.cpp
-	core-ui/item_pictures.cpp
 	core-ui/item_quantity.cpp
 	core-ui/stack_split.cpp
 	core-ui/controller_split.cpp

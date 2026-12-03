@@ -125,9 +125,10 @@ sigscan::Entry FloorGoneClients {"ItemFloorGoneClients", "invaders", sigscan::Ki
 // FUN_140348b00 (item): takes the item off its floor path
 sigscan::Entry FloorPathOff {"ItemFloorPathOff", "invaders", sigscan::Kind::Code, 0, 0,
                              "48 89 5c 24 10 48 89 6c 24 18 56 57 41 54 41 56 41 57 48 83 ec 30 48 8b d9 e8 ?? ?? ?? ?? 44 8b e0 48 85 db 75 13"};
-// FUN_14038efe0 (item): takes the item out of its room's unit list
-sigscan::Entry FloorRoomOff {"ItemFloorRoomOff", "invaders", sigscan::Kind::Code, 0, 0,
-                             "48 89 5c 24 10 48 89 74 24 18 57 48 83 ec 20 33 f6 48 8b d9 48 85 c9 75 1e"};
+// (item): takes the item out of its room's unit list. Read from the pickup's call to it (ItemMode 0x471ad2): FUN_14038efe0
+// on 1.3.1; loader 1.4 deleted it and its callers reach D2RCore's RemoveUnitFromRoom through a .maho thunk (#2696)
+sigscan::Entry FloorRoomOff {"ItemFloorRoomOff", "invaders", sigscan::Kind::Rip, 15, 19,
+                             "48 8b ce e8 ?? ?? ?? ?? 48 8b ce 4c 8b f8 e8 ?? ?? ?? ?? 33 d2 48 8b ce e8 ?? ?? ?? ??"};
 sigscan::Entry* const GearEntries[] = {&DropSpot, &DropOnFloor, &FloorGoneClients, &FloorPathOff, &FloorRoomOff};
 // unit flags (+0x124) the pickup clears and the floor drop sets (FUN_14034ee20 and FUN_14034ed80)
 constexpr uint32_t FloorUnitFlags = 0x2 | 0x2000000;

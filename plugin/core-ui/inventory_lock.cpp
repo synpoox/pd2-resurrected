@@ -9,8 +9,8 @@
 // on (0x10394bd0 and others) and play the "I can't" sound.
 //
 // Native: no SDK service sees a body-slot change. ItemInteractionService skips equipment and cursor paths, the
-// inventory item policies apply to custom pages only, and InputService sees bindings, not slot clicks. So the server's
-// client-message dispatch (PlrMsg, 93847 0x4f2fa0, by signature) drops the messages that change a body slot
+// inventory item policies apply to custom pages only, and InputService sees bindings, not slot clicks. So wrappers of the
+// server's client commands (NetworkService; loader 1.4 owns the dispatch) drop the messages that change a body slot
 // (ChangesEquipment) from the local player while locked; clicks, Ctrl/Shift clicks and the pad all send those. The
 // client marks the item pending and its timer clears it, as for any refused move.
 //
@@ -27,6 +27,7 @@
 
 #include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/lifecycle_events.h>
+#include <D2RLPlugin/network.h>
 #include <D2RLPlugin/overlay.h>
 #include <D2RLPlugin/shared_events.h>
 #include <D2RLPlugin/widgets.h>
@@ -315,12 +316,12 @@ void Load(void* player) noexcept {
 }
 
 sigscan::Entry* const Sigs[] = {&d2r::sig::FindUnit, &d2r::sig::ItemPage, &d2r::sig::UnitPackedXY, &d2r::sig::UnitClassOf,
-                                &d2r::sig::ItemRecord, &d2r::sig::UnitDataFlag, &d2r::sig::UnitInventory, &d2r::sig::UnitStat, &d2r::sig::ItemIsType};
+                                &d2r::sig::ItemRecord, &d2r::sig::UnitDataFlag, &d2r::sig::UnitInventory, &d2r::sig::UnitStat, &d2r::sig::ItemIsType,
+                                &d2r::sig::GameKey, &d2r::sig::GameById, &d2r::sig::ClientUnit};
 
-// 93847 0x4f2fa0, int (game, player, message, size): the server's client-message dispatch (PlrMsg handler table by id)
-using DispatchFn = int (*)(void*, void*, const uint8_t*, int) noexcept;
-DispatchFn g_dispatch = nullptr;
-constexpr uint8_t DispatchEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x20};
+// Every opcode Refuses reads: body slots, charm rows and the stash tabs' moves
+constexpr uint8_t Opcodes[] = {0x14, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x21, 0x22, 0x45,
+                               0x46, 0x51, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5a, 0x5b, 0x5c, 0x60};
 
 // charm family (itemtypes parents are walked); a non-charm in the charm rows stays movable (#2181)
 auto IsCharm(Unit* item) noexcept -> bool {
@@ -474,7 +475,8 @@ auto OnSwapTarget(void* inventory, Unit* item, int32_t x, int32_t y, uint32_t pa
 	return found;
 }
 
-auto OnMessage(void* game, void* player, const uint8_t* message, int size) noexcept -> int {
+// true: the message is dropped (the old dispatch hook returned 0 for it, as a handled message)
+auto Refuses(void* game, void* player, const uint8_t* message, int size) noexcept -> bool {
 	const bool local = player != nullptr && d2r::At<uint32_t>(player, d2r::rva::UnitIdField) == g_localId.load();
 	if (local && !g_named.load()) {
 		Load(player);
@@ -482,14 +484,14 @@ auto OnMessage(void* game, void* player, const uint8_t* message, int size) noexc
 	if (local && g_locked.load(std::memory_order_relaxed) && size > 0 && ChangesEquipment(message, static_cast<size_t>(size))) {
 		++g_refused;
 		plog::Info("inventory lock: refused message 0x%02x (%d bytes)", message[0], size);
-		return 0;
+		return true;
 	}
 	if (local && g_locked.load(std::memory_order_relaxed) && size > 0 &&
 	    TouchesCharmRows(message, static_cast<size_t>(size), [game](uint32_t id) noexcept { return RowOf(game, id); },
 	                    [game](uint32_t id) noexcept { return IsCharm(UnitOf(game, id)); })) {
 		++g_refused;
 		plog::Info("inventory lock: refused charm-row message 0x%02x (%d bytes)", message[0], size);
-		return 0;
+		return true;
 	}
 	const uint32_t view = stash_affinity::ViewPage();
 	const uint32_t page = local && size > 0 ? MessagePage(message, static_cast<size_t>(size), view,
@@ -505,7 +507,7 @@ auto OnMessage(void* game, void* player, const uint8_t* message, int size) noexc
 		const bool resent = stash_affinity::Resend(PendingItem(game, message));
 		plog::Info("stash tabs: refused message 0x%02x, not the item's own cell (page %u, open tab %u)%s", message[0], page, view,
 		           resent ? "; the item is sent again" : "; no resend queued");
-		return 0;
+		return true;
 	}
 	if (local && view != 0 && BigTake(message, static_cast<size_t>(size), [=](uint32_t owner) noexcept { return SharedPageOf(player, owner); },
 	                    [game](uint32_t id) noexcept { return BigStashStack(game, id); })) {
@@ -515,7 +517,7 @@ auto OnMessage(void* game, void* player, const uint8_t* message, int size) noexc
 			           view);
 		}
 		if (queued) {
-			return 0;
+			return true;
 		}
 	}
 	if (local && size > 0 && TabStack(message, static_cast<size_t>(size), view)) {
@@ -525,10 +527,48 @@ auto OnMessage(void* game, void* player, const uint8_t* message, int size) noexc
 			plog::Warn("stash tabs: stack message 0x21 onto page %u not queued, left to D2R", view);
 		}
 		if (queued) {
-			return 0;
+			return true;
 		}
 	}
-	return g_dispatch(game, player, message, size);
+	return false;
+}
+
+// The host's game: offline and on a TCP/IP host there is one; its id is kept and checked on each message.
+std::atomic<uint32_t> g_gameId {0};
+auto HostGame() noexcept -> void* {
+	const auto at = [](uint32_t id) noexcept -> void* {
+		const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(static_cast<uint16_t>(id));
+		void* game = key != 0 ? d2r::Engine<void* (*)(uint64_t) noexcept>(d2r::sig::GameById)(key) : nullptr;
+		return game != nullptr && d2r::At<uint16_t>(game, d2r::rva::GameIdField) == id ? game : nullptr;
+	};
+	if (void* game = at(g_gameId.load())) {
+		return game;
+	}
+	for (uint32_t id = 1; id <= 0x400; ++id) {  // GameKey takes ids 1 to 0x400
+		if (void* game = at(id)) {
+			g_gameId.store(id);
+			return game;
+		}
+	}
+	return nullptr;
+}
+
+// Loader 1.4 replaced the server's client-message dispatch (93847 0x4f2fa0 is padding there), so the filter wraps the
+// opcodes it reads through the network service. shortcut: the sender is known only while the game has one client
+// (offline, or a host alone), so with other players in the game every message passes; map clientId to its client if
+// online play needs the lock.
+auto OnCommand(const D2RL::PluginContext*, const D2RL::Network::ClientCommandRequest* request, void*) noexcept
+	-> D2RL::Network::ClientCommandOutcome {
+	void* game = HostGame();
+	auto* client = game != nullptr ? d2r::At<uint8_t*>(game, d2r::rva::GameClients) : nullptr;
+	void* player = client != nullptr && d2r::At<uint8_t*>(client, d2r::rva::ClientNext) == nullptr
+		? d2r::Engine<void* (*)(void*, int32_t) noexcept>(d2r::sig::ClientUnit)(client, 0)
+		: nullptr;
+	if (player != nullptr && Refuses(game, player, request->bytes, static_cast<int>(request->size))) {
+		return D2RL::Network::ClientCommandOutcome::Done;
+	}
+	request->callNext(request);
+	return D2RL::Network::ClientCommandOutcome::PassThrough;
 }
 
 auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessageEvent* event, void*) noexcept
@@ -618,12 +658,19 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 			return;
 		}
 	}
-	if (!sigscan::HookBySignature(context, "PlrMsgDispatch",
-	                              "48 89 5c 24 08 48 89 6c 24 10 48 89 74 24 20 57 41 54 41 55 41 56 41 57 48 83 ec 20 "
-	                              "41 0f b6 30 45 8b e1 4d 8b f8 48 8b fa 4c 8b e9 bb 01 00 00 00 40 80 fe 67",
-	                              0, DispatchEntry, sizeof DispatchEntry, OnMessage, &g_dispatch)) {
-		std::snprintf(report, size, "FAILED (the server message dispatch: signature or bytes differ)");
+	const D2RL::NetworkService* network = nullptr;
+	if (!Query(network, D2RL::HasNetworkServiceField, D2RL::NetworkServiceWrapClientCommandFieldEnd)) {
+		std::snprintf(report, size, "FAILED (no client command wrappers)");
 		return;
+	}
+	for (const uint8_t op : Opcodes) {
+		const D2RL::Network::ClientCommandWrapperRegistration wrap {
+			.structSize = D2RL::Network::ClientCommandWrapperRegistrationSize, .opcode = op, .callback = OnCommand};
+		D2RL::Network::ClientCommandWrapperHandle handle = D2RL::Network::InvalidClientCommandWrapperHandle;
+		if (network->wrapClientCommand(context, &wrap, &handle) != D2RL::Network::Result::Success) {
+			std::snprintf(report, size, "FAILED (client command 0x%02x not wrapped)", op);
+			return;
+		}
 	}
 	// the red cell (#1745) is a nicety: without it the server filter above still refuses the drop
 	const bool cells =

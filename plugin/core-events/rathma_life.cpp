@@ -7,8 +7,10 @@
 // (stat 6, not below 0). Poison (0x103055b0) puts the same poison (rate and length) on the other clone through
 // 0x10305460, under the same slot and mode tests and without the state 8 one.
 //
-// No SDK service reports damage. The step is D2RCore's, called through a slot (rva::DamageTypeStepSlot): the port
-// wraps the slot as item_rules.cpp wraps the event dispatcher, and hooks D2R's poison apply inline past its length test.
+// The step is D2RCore's, called through a slot (rva::DamageTypeStepSlot): the port wraps the slot as item_rules.cpp
+// wraps the event dispatcher (off on loader 1.4, which owns the slot). Loader 1.4 replaced D2R's poison apply with
+// D2RCore's ApplyPoison, so the poison copy listens to the combat service's timed states (state 2) and calls the
+// game's own call target (sig::PoisonApply, the thunk) for the other clone.
 // The slots are the AI's (rathma_ai.cpp): the unit ids its think keeps per game.
 #include "rathma_life.h"
 
@@ -17,6 +19,8 @@
 #include "pd2_engine.h"
 #include "rathma_pair.h"
 #include "rathma_split.h"
+
+#include <D2RLPlugin/combat.h>
 
 #include <algorithm>
 #include <atomic>
@@ -36,7 +40,7 @@ using StepFn = uint64_t (*)(uint8_t* ctx, uint8_t* type, uint32_t flag) noexcept
 using PoisonFn = void (*)(Unit* attacker, Unit* victim, int32_t rate, int32_t length, int32_t a5, int32_t a6,
                           int32_t a7) noexcept;
 StepFn g_stepOriginal = nullptr;
-PoisonFn g_poisonOriginal = nullptr;
+thread_local bool g_copying = false;  // the copy fires the listener again for the other clone
 
 std::atomic<uint32_t> g_hits {0};
 std::atomic<uint32_t> g_shared {0};
@@ -74,15 +78,18 @@ auto SharedStep(uint8_t* ctx, uint8_t* type, uint32_t flag) noexcept -> uint64_t
 	return halved;
 }
 
-auto SharedPoison(Unit* attacker, Unit* victim, int32_t rate, int32_t length, int32_t a5, int32_t a6,
-                 int32_t a7) noexcept -> void {
-	g_poisonOriginal(attacker, victim, rate, length, a5, a6, a7);
-	// The hook sits past the length test; PD2's own guard also wants the attacker
-	if (attacker == nullptr || victim == nullptr || (rate <= 0 && length <= 0)) {
+void SharedPoison(const D2RL::PluginContext*, D2RL::Combat::TimedStateEvent* event, void*) noexcept {
+	// PD2's own guard also wants the attacker
+	if (g_copying || event == nullptr || event->sourceUnit == nullptr || event->targetUnit == nullptr || event->value <= 0 ||
+	    event->duration <= 0) {
 		return;
 	}
-	if (Unit* other = pd2::rathma::Partner(At<Game*>(victim, d2r::rva::UnitGame), victim); other != nullptr) {
-		g_poisonOriginal(attacker, other, rate, length, a5, a6, a7);
+	auto* victim = static_cast<Unit*>(event->targetUnit);
+	if (Unit* other = pd2::rathma::Partner(static_cast<Game*>(event->game), victim); other != nullptr) {
+		g_copying = true;  // a5..a7 as the hit's own call (0x44d262): its skill, -1, -1
+		d2r::Engine<PoisonFn>(d2r::sig::PoisonApply)(static_cast<Unit*>(event->sourceUnit), other, event->value,
+		                                             event->duration, static_cast<int32_t>(event->skillId), -1, -1);
+		g_copying = false;
 		++g_poisons;
 	}
 }
@@ -97,11 +104,18 @@ auto InstallRathmaLife(const D2RL::PluginContext* context, char* report, size_t 
 	const bool owned = LoaderOwnsThunkSlots();  // DamageTypeStepSlot is in the loader's .maho block
 	const bool step = !owned && stepSlot != 0 &&
 	                  context->PatchWriteU64(DamageTypeStepSlot, &stepSlot, sizeof(stepSlot), reinterpret_cast<uint64_t>(&SharedStep));
-	const bool poison = context->InstallInlineHook(PoisonApplyHook, PoisonApplyHookEntry, sizeof(PoisonApplyHookEntry),
-	                                               &SharedPoison, &g_poisonOriginal);
+	const D2RL::CombatService* combat = nullptr;
+	const D2RL::Combat::TimedStateListener listener {.structSize = D2RL::Combat::TimedStateListenerSize,
+	                                                 .stateId = 2,  // poison
+	                                                 .callback = SharedPoison};
+	D2RL::Combat::ListenerHandle handle = D2RL::Combat::InvalidHandle;
+	const bool poison = d2r::sig::PoisonApply.state == sigscan::State::Ok &&
+	                    context->QueryService(&combat) == D2RL::ServiceQueryResult::Success &&
+	                    D2RL::HasCombatServiceField(combat, D2RL::CombatServiceRequiredSize) &&
+	                    combat->registerTimedStateListener(context, &listener, &handle) == D2RL::Combat::Result::Success;
 	std::snprintf(report, reportSize, "damage step%s; poison%s",
 	              owned ? " off (loader 1.4 owns DamageTypeStepSlot)" : step ? "" : " FAILED (slot write)",
-	              poison ? "" : " FAILED (bytes differ)");
+	              poison ? "" : " FAILED (no combat service or PoisonApply)");
 	return (step ? 1 : 0) + (poison ? 1 : 0);
 }
 

@@ -3,7 +3,7 @@
 // (ADR 0004, #1180). On a game image other than the one in rvas_*.h it loads, logs the stamp and leaves every part off.
 //
 // Parts, by their word for the log, the status command and core-ui-off.txt (<game>\mods\<mod>\d2rloader\config\core-ui-off.txt):
-//   pictures  HD pictures of PD2's 4-character item codes (#310, #298), and `cheat spawn` of them (#323)
+//   (pictures: retired on loader 1.4, which keeps 4-character item codes in items.json keys and `cheat spawn` itself)
 //   split     PD2's stack split: Ctrl+left-click with a stack held puts one item down (#316)
 //   padbinds  pad chords on an item: LB + RB + A sends a whole stack to the Cube (#1472)
 //   quantity  PD2's Show Item Quantity: each stack in an open grid shows its quantity on its picture (#359)
@@ -26,7 +26,6 @@
 #include "inventory_lock.h"
 #include "pd2_engine.h"
 #include "require_entries.h"
-#include "item_pictures.h"
 #include "item_quantity.h"
 #include "level_automap.h"
 #include "level_palette.h"
@@ -61,10 +60,9 @@ constexpr const char* PluginVersion = MODKIT_PLUGIN_VERSION;
 const D2RL::PluginContext* g_context = nullptr;
 char g_selfPath[520] = "?";
 
-// pictures, quantity and palette are native hooks (the SDK cannot place or draw them on D2RLoader 1.3.1, #359): they need
+// quantity and palette are native hooks (the SDK cannot place or draw them on D2RLoader 1.3.1, #359): they need
 // the known image. split is SDK only (no RVA), so it runs on any game image.
 parts::Part g_parts[] = {
-	{"pictures", true, item_pictures::Install},
 	{"split", false, stack_split::Install},
 	{"padbinds", false, pad_binds::Install},
 	{"hotkeys", false, hotkeys::Install},
