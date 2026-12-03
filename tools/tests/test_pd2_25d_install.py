@@ -607,6 +607,27 @@ class SharedTests(unittest.TestCase):
             I.prune_installed(root, "cur")
             self.assertEqual(sorted(o.name for o in root.iterdir()), ["c", "cur", "d", "e", f"k.{os.getpid()}.tmp"])
 
+    @unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink)")
+    def test_prune_keeps_a_tree_a_slot_junction_points_into(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            root = tmp / "cache/installed"
+            for i, n in enumerate(["old", "a", "b", "c", "d", "cur"]):
+                put(root / n, {I.IMAGES[0] + "/f": n.encode()})
+                os.utime(root / n, (1000 + i, 1000 + i))
+            (tmp / "slots/Slot3/mods").mkdir(parents=True)
+            link = tmp / "slots/Slot3/mods/pd2r"
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(root / "old" / I.IMAGES[0])],
+                           check=True, capture_output=True)
+            try:
+                with mock.patch.dict(os.environ, {"PD2R_SLOTS_DIR": str(tmp / "slots")}):
+                    linked = I.linked_trees(tmp / "cache", tmp / "game", None, None)
+                I.prune_installed(root, "cur", linked)
+                self.assertEqual(sorted(o.name for o in root.iterdir()), ["b", "c", "cur", "d", "old"])
+            finally:
+                os.rmdir(link)   # the junction only
+
     @unittest.skipUnless(os.name == "nt", "windows-only: junctions (cmd mklink) and kernel32")
     def test_main_builds_and_checks_a_key_once_then_only_points_the_junctions(self):
         import os

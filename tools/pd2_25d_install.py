@@ -17,8 +17,9 @@ which gives the table a serial chain of them writes (#2463). The DS1 is read, ne
 Every output that git also holds must come out equal to git's copy (model_lod_desc.bin: every entry resolves the same),
 so the images on the player's machine are the ones built from the tested scene; else nothing is copied and it fails.
 The checked images go once per build key (these tools, the pins, the D2R build, the map files and tables in git) into
-CACHE/installed/<key>, read only (#2489; the newest KEEP_INSTALLED stay), and a tree is reused only while it holds
-every file its manifest lists and git's scene files are the ones it was checked against (#2621). The release lays a copy
+CACHE/installed/<key>, read only (#2489; the newest KEEP_INSTALLED stay, and any a slot's junction points into, #2757),
+and a tree is reused only while it holds every file its manifest lists and git's scene files are the ones it was checked
+against (#2621). The release lays a copy
 of them in files/data (files there that the build did not write go); a dev install (--link, tools/install.ps1) points
 the mod's image folders at that tree with directory junctions instead, so a repeat install writes nothing. --unlink
 removes those junctions (never what they point at) before modkit's sync, which would walk into them. A new key reuses
@@ -930,10 +931,24 @@ def pid_running(pid: int) -> bool:
     return code.value == 259   # STILL_ACTIVE
 
 
-def prune_installed(root: Path, keep: str):
-    """Keep KEEP and the newest others of CACHE/installed (a use touches its tree); an older tree goes by rename first,
-    so a tree a running game holds open stays whole, and a junction to a removed one is re-pointed at the next install."""
-    trees = sorted((o for o in root.iterdir() if "." not in o.name and o.name != keep), key=lambda o: o.stat().st_mtime)
+def linked_trees(cache: Path, game: Path, toolkit: Path | None, link: str | None) -> set:
+    """prune_25d_cache's junction targets inside CACHE, from PD2R_SLOTS_DIR's Slot*/mods, GAME's mods, the testing
+    config's slots and LINK (#2757)."""
+    import prune_25d_cache as P   # here: it imports this module
+    slots = Path(os.environ["PD2R_SLOTS_DIR"]).glob("Slot*/mods") if os.environ.get("PD2R_SLOTS_DIR") else []
+    roots = [*slots, game / "mods", *(d / "mods" for d in P.config_slots(toolkit)), *([Path(link)] if link else [])]
+    return P.junction_targets(roots, cache)
+
+
+def prune_installed(root: Path, keep: str, linked: set = frozenset()):
+    """Keep KEEP, every tree a junction in LINKED (resolved, normcased paths) points into, and the newest others of
+    CACHE/installed (a use touches its tree); an older tree goes by rename first, so a tree a running game holds open
+    stays whole. A slot whose junction is not in LINKED is re-pointed at its next install."""
+    def used(o):
+        p = os.path.normcase(os.path.realpath(o))
+        return any(t == p or t.startswith(p + os.sep) for t in linked)
+    trees = sorted((o for o in root.iterdir() if "." not in o.name and o.name != keep and not used(o)),
+                   key=lambda o: o.stat().st_mtime)
     for old in trees[:max(0, len(trees) + 1 - KEEP_INSTALLED)] + [o for o in root.iterdir() if o.suffix == ".del"]:
         try:
             gone = old if old.suffix == ".del" else old.rename(old.with_name(old.name + ".del"))
@@ -994,7 +1009,7 @@ def main(argv=None) -> int:
             built = build(data, d2r, mxl, esrgan, cache, Path(tmp) / "work", todo, d2r_sha)
             publish(built, check_against_git(built, data, cache / "mismatch"), shared, data, replace=reuse is False)
     os.utime(shared)
-    prune_installed(shared.parent, key)
+    prune_installed(shared.parent, key, linked_trees(cache, game, Path(a.toolkit) if a.toolkit else None, a.link))
     if a.link:
         made = point(shared, Path(a.link))
         print(f"2.5D images: {f'{made} junctions made' if made else 'junctions current'} -> {shared}")
