@@ -29,7 +29,7 @@ Two parts: one new issue, one comment on #16.
 | 7 | Inline hook on the summon `0x4350e0` to move the pet to the warp point | none | covered by 6 (position argument) | new |
 | 8 | Bind Demon: SpawnMonster `0x492cf0` + 10 prep/post calls + bind `0x51ef90` | `EncounterService` (spawn only for tests) | bind a monster to a player as a pet | new |
 | 9 | Wraps srvst slot 15 and srvdo slot 31 with `PatchWriteU64` (corpse-free Raise Skeleton) | `CombatService` `SkillCostListener` (cost only), `PatchWrite` | a chainable start/do wrap per skill function; two plugins on one slot chain only by load order | partly #16 (comment) |
-| 10 | Three inline hooks by byte signature on functions a later loader may take over | `hooks.h` `InstallInlineHook` (used) | no way to know the loader owns a function | partly #16 (comment) |
+| 10 | Four inline hooks by byte signature on functions a later loader may take over | `hooks.h` `InstallInlineHook` (used) | no way to know the loader owns a function | partly #16 (comment) |
 | 11 | Own VEH crash guard, own pets file in the config folder | SDK not needed | | none |
 
 ---
