@@ -7,9 +7,9 @@
     {
       "name": "Pyre Loot Filter",
       "repo": "Pyre-Flies/D2R-Mods",
-      "tag": "release-2026.11.16.2",
-      "asset": "Pyre-Loot-Filter-1.3.1+rev.7-PyreFly.zip",
-      "sha256": "acc735aa7f379c48cf8fce208815f82d8c276b8a6b127f3dafddd568ef066afc",
+      "tag": "release-2026.12.02.1",
+      "asset": "Pyre-Loot-Filter-1.4.0+rev.0-PyreFly.zip",
+      "sha256": "8221fcedb126ef0df0602d151b96aea5fd4cd407fc50bd00def205e51094c34a",
       "files": {
         "d2rloader/plugins/pyre-lootfilter.dll": "d2rloader/plugins/pyre-lootfilter.dll",
         "Reimagined.mpq/data/hd/global/sfx/item/": "PD2Resurrected.mpq/data/hd/global/sfx/item/"
@@ -48,9 +48,9 @@
     {
       "name": "Pyre Stash Search",
       "repo": "Pyre-Flies/D2R-Mods",
-      "tag": "release-2026.11.16.2",
-      "asset": "Pyre-Stash-Search-1.3.1+rev.7-PyreFly.zip",
-      "sha256": "4e115be27457e33ab9f84ac666c65ab6262cceaebd7d6619c5a91bf36aaba833",
+      "tag": "release-2026.12.02.1",
+      "asset": "Pyre-Stash-Search-1.4.0+rev.0-PyreFly.zip",
+      "sha256": "65aea3f9354f8d1c6f3bce0caf080943b61bd70b033708dbe9ba9ba42ae253d2",
       "files": {
         "d2rloader/plugins/pyre-stashsearch.dll": "d2rloader/plugins/pyre-stashsearch.dll"
       }
@@ -58,9 +58,9 @@
     {
       "name": "Controller QOL Updates",
       "repo": "Pyre-Flies/D2R-Mods",
-      "tag": "release-2026.11.16.2",
-      "asset": "Controller-QOL-Updates-1.3.1+rev.100-PyreFly.zip",
-      "sha256": "2c7eac5e8397dd7894ba9d09156622eaf7559deba8be5c956cc08ded94348d06",
+      "tag": "release-2026.12.02.1",
+      "asset": "Controller-QOL-Updates-1.4.0+rev.0-PyreFly.zip",
+      "sha256": "c83ed2cf4111d934b27ff1e580ed521b37fa6d4f295a0d34f97083dc11b42dd6",
       "files": {
         "d2rloader/plugins/Controller QOL Updates.dll": "d2rloader/plugins/Controller QOL Updates.dll"
       }
