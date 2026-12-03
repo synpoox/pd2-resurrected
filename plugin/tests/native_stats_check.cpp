@@ -55,6 +55,10 @@ int main() {
 	      !ShowsRoll(DisplayRoute({481, 0, -20}), false));
 	check("corruption marker is not a property", !ShowsRoll(DisplayRoute({413, 0, 1}), true));
 
+	std::string decorated = "\xEE\x81\xBE" "0Magic Find:" "\xFF" "c3";
+	StripHudColors(decorated);
+	check("map HUD uses widget color without embedded control bytes", decorated == "Magic Find:");
+
 	// Table shape: each stat once, PD2 ids in their block, every translation lands on a routed stat
 	bool once = true, inBlock = true, lands = true;
 	for (const Routed& a : Routes) {

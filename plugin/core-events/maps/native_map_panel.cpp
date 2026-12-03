@@ -93,9 +93,7 @@ auto Localize(std::string_view key) -> std::string {
 		return {};
 	}
 	std::string result(text);
-	for (size_t at = result.find("ÿc"); at != std::string::npos; at = result.find("ÿc", at)) {
-		result.erase(at, 4);  // the HUD widget supplies the color
-	}
+	StripHudColors(result);
 	return result;
 }
 

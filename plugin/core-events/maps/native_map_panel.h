@@ -4,6 +4,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
+#include <string_view>
 
 namespace d2r {
 struct Game;
@@ -42,6 +44,16 @@ constexpr auto SameProperty(const Stat& first, const Stat& second) noexcept -> b
 		return false;
 	}
 	return a.route == Route::Player || a.route == Route::Monster ? a.stat == b.stat : first.id == second.id;
+}
+
+inline void StripHudColors(std::string& text) {
+	// Game strings may carry the native color lead or one of the legacy ÿc encodings.
+	constexpr std::string_view markers[] = {"\xEE\x81\xBE" "c", "\xEE\x81\xBE", "\xC3\xBF" "c", "\xFF" "c", "\xEF\xBF\xBD" "c"};
+	for (const auto marker : markers) {
+		for (size_t at = text.find(marker); at != std::string::npos; at = text.find(marker, at)) {
+			text.erase(at, marker.size() + 1);
+		}
+	}
 }
 
 // The item is about to be consumed. Only its rolled properties are copied.
