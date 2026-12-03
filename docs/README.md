@@ -4,6 +4,7 @@ Lane IDs (W36, IR3, MS4, UB2, ...) in file names are the research ticket codes; 
 
 ## Fixed top-level files
 
+- [loader-1.4.md](loader-1.4.md) — players: D2RLoader 1.4.x support, one-way saves, changed companions, multiplayer
 - [deviations.md](deviations.md) — every place the port differs from PD2 (CI gate input)
 - [roadmap.md](roadmap.md) — alpha roadmap, one row per issue with its merged PR
 - [adr/](adr/) — architecture decision records (0001-0007; 0002 and 0005 are superseded)

@@ -1,0 +1,1 @@
+- Runs on any D2RLoader 1.4.x; update the loader first and back up characters, saves are one-way (#2678).

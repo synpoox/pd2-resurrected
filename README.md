@@ -14,7 +14,8 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 
 - Windows and Diablo II: Resurrected 3.4.0 or 3.3.0 with Reign of the Warlock. One
   release runs on both: D2RLoader runs its own 3.3 engine image with the installed game's data.
-- [D2RLoader](https://d2rloader.net/) 1.3.1-beta.
+- [D2RLoader](https://d2rloader.net/) 1.4.x, prereleases included (tested on 1.4.0-beta); 1.3.1 is not supported.
+  Update the loader yourself before updating the mod, and read [docs/loader-1.4.md](docs/loader-1.4.md) first: saves are one-way.
 - Disk space: the mod takes about 24.5 GB, and a launcher install needs about 26 GB more free during the first install.
 
 Classic and Lord of Destruction characters use the mod's inventory layout with their native class and act rules.
