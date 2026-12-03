@@ -273,7 +273,7 @@ void RouteMapStats(Game* game, Unit* item, int32_t level) noexcept {
 		}
 	}
 	native_map::ApplyMapArea(game, level);
-	native_map_panel::Open(game, level, display, displayed);
+	native_map_panel::Open(game, level, item, display, displayed);
 	g_lastLevel = level;
 	g_lastCounts[0] = Count(game, 'm'), g_lastCounts[1] = Count(game, 'p'), g_lastCounts[2] = Count(game, 'r');
 	plog::Info("native map stats: level %d routes %llu stats: %d monster, %d player, %d area (%u maps)", level,

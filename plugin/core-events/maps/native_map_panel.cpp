@@ -34,15 +34,17 @@ namespace {
 
 using d2r::At;
 using d2r::Game;
+using d2r::Unit;
 using D2RL::Widgets::InvalidHandle;
 using D2RL::Widgets::Result;
 using D2RL::Widgets::WidgetHandle;
 using Route = native_stats::Route;
+static_assert(ItemQuantity == d2r::rva::StatItemQuantity);
 
 constexpr size_t HudChildren = 0x58, HudChildCount = 0x60;
 constexpr size_t HudInfo = 0x170, HudZone = 0x180, HudHostile = 0x188, HudDurability = 0x190;
 constexpr size_t WidgetParent = 0x30, WidgetVisible = 0x51, WidgetScale = 0x80;
-constexpr size_t MaxLines = 16;
+constexpr size_t MaxLines = 28;  // Cartographer: 12 monster properties and 16 player properties
 
 using HudUpdate = void (*)(void*) noexcept;
 using WidgetSize = void* (*)(void*, D2RL::Widgets::Rect*) noexcept;
@@ -62,6 +64,7 @@ struct Map {
 	Game* game {};
 	std::array<Stat, MaxStats> stats {};
 	size_t count {};
+	bool identified {};
 	std::array<int32_t, native_map::LastLevel - native_map::FirstLevel + 1> monsterLevels {};
 };
 
@@ -85,7 +88,7 @@ auto Localize(std::string_view key) -> std::string {
 	}
 	char text[512] {};
 	uint32_t required = 0;
-	if (g_localization->getStringByKey(g_context, std::string(key).c_str(), text, sizeof text, &required) !=
+	if (g_localization->getStringByKey(g_context, ("d2r:" + std::string(key)).c_str(), text, sizeof text, &required) !=
 	    D2RL::Localization::Result::Success) {
 		return {};
 	}
@@ -146,20 +149,35 @@ auto PropertyText(const Stat& stat) -> std::string {
 auto Format(const Map& map, int32_t monsterLevel) -> std::string {
 	std::string text = "Monster level " + std::to_string(monsterLevel);
 	std::array<std::string, MaxStats> monsters, players;
+	std::array<Stat, MaxStats> properties;
+	size_t propertyCount = 0;
 	size_t monsterCount = 0, playerCount = 0;
 	int32_t density = 0, rarity = 0;
 	for (size_t i = 0; i < map.count; ++i) {
 		const Stat& stat = map.stats[i];
-		const auto routed = native_stats::RouteOf(stat.id, stat.layer, stat.value);
-		if (routed.route == Route::Elsewhere || (routed.route == Route::Area && routed.stat == native_area::AreaLevel)) {
+		const auto routed = DisplayRoute(stat);
+		if (routed.route == Route::Area && routed.stat == native_area::AreaLevel) {
 			continue;
 		}
 		if (routed.route == Route::Area && routed.stat == native_area::Density) {
 			density = routed.value;
 		} else if (routed.route == Route::Area && routed.stat == native_area::Rarity) {
 			rarity = routed.value;
-		} else if (std::string line = PropertyText(stat); !line.empty()) {
-			if (routed.route == Route::Player) {
+		} else if (ShowsRoll(routed, map.identified)) {
+			// Old and native map rolls can both carry the same modifier, particularly Magic Find.
+			const auto end = properties.begin() + propertyCount;
+			const auto match = std::find_if(properties.begin(), end, [&](const Stat& prior) { return SameProperty(stat, prior); });
+			if (match == end) {
+				properties[propertyCount++] = stat;
+			} else {
+				match->value += stat.value;
+			}
+		}
+	}
+	for (size_t i = 0; i < propertyCount; ++i) {
+		const Stat& stat = properties[i];
+		if (std::string line = PropertyText(stat); !line.empty()) {
+			if (DisplayRoute(stat).route == Route::Player) {
 				players[playerCount++] = std::move(line);
 			} else {
 				monsters[monsterCount++] = std::move(line);
@@ -279,10 +297,12 @@ void Draw(void* self, const char* text) noexcept {
 			g_size(child == wrapper ? zone : child, &bounds);
 			const float scale = At<float>(child, WidgetScale);
 			const int32_t position[] = {-static_cast<int32_t>(bounds.width * scale), y};
+			if (child == wrapper && bounds.height > 0 && At<bool>(zone, WidgetVisible)) {
+				++g_shown;
+			}
 			g_move(child, position);
 			y += static_cast<int32_t>(bounds.height * scale);
 		}
-		++g_shown;
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
 		g_on = false;
 		plog::Error("native map panel: unexpected HUD layout; map display disabled");
@@ -334,8 +354,8 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		return;
 	}
 	uint64_t sizeRva = 0, moveRva = 0, shiftRva = 0;
-	if (sigscan::ScanUnique(context->exeBase, "40 53 48 83 EC 30 80 79 52 00 48 8B DA 74 2A 48 8B 49 30 48 8D 54 24 20 E8 ?? ?? ?? ?? 33 C0 48 89 03", 0, &sizeRva) != 1 ||
-	    sigscan::ScanUnique(context->exeBase, "48 89 5C 24 10 57 48 83 EC 20 80 79 52 00 48 8B FA 48 8B D9 74 14 48 8D 4C 24 30 C6 44 24 30 00", 0, &moveRva) != 1 ||
+	if (sigscan::ScanUnique(context->exeBase, "40 53 48 83 EC 30 80 79 52 00 48 8B DA 74 2A 48 8B 49 30 48 8D 54 24 20 E8 ?? ?? ?? ?? 33 C0 48 89 03 8B 44 24 28 89 43 08 8B 44 24 2C 89 43 0C 48 8B C3 48 83 C4 30 5B C3 0F 10 41", 0, &sizeRva) != 1 ||
+	    sigscan::ScanUnique(context->exeBase, "48 89 5C 24 10 57 48 83 EC 20 80 79 52 00 48 8B FA 48 8B D9 74 14 48 8D 4C 24 30 C6 44 24 30 00 E8 ?? ?? ?? ?? 84 C0 74 01 CC 48 8B 07 89 43 70 48 C1", 0, &moveRva) != 1 ||
 	    sigscan::ScanUnique(context->exeBase, "48 83 EC 38 44 8B 0D ?? ?? ?? ?? 41 8B C1 99 89 0D ?? ?? ?? ?? 83 E2 03 44 8D 14 02 41 C1 FA 02", 0, &shiftRva) != 1) {
 		std::snprintf(report, size, "FAILED (HUD layout signatures missing or ambiguous)");
 		return;
@@ -375,28 +395,38 @@ void Counters(char* out, size_t size) noexcept {
 	std::snprintf(out, size, "native map panel: %u HUD updates", g_shown.load());
 }
 
-auto MonsterLevel(Game* game, int32_t level) noexcept -> int32_t {
-	return static_cast<int32_t>(d2r::Engine<uint64_t (*)(Game*, int32_t, uint8_t, bool) noexcept>(d2r::sig::AreaMonsterLevelFn)(
-		game, level, At<uint8_t>(game, d2r::rva::GameDifficulty), true));
+void RememberLevels(Map& map, int32_t entry) noexcept {
+	const auto calculate = d2r::Engine<uint64_t (*)(Game*, int32_t, uint8_t, bool) noexcept>(d2r::sig::AreaMonsterLevelFn);
+	const uint8_t difficulty = At<uint8_t>(map.game, d2r::rva::GameDifficulty);
+	const auto add = [&](int32_t level) {
+		map.monsterLevels[level - native_map::FirstLevel] = static_cast<int32_t>(calculate(map.game, level, difficulty, true));
+	};
+	add(entry);
+	if (const int16_t* floors = native_area::OtherLevels(entry); floors != nullptr) {
+		for (size_t i = 0; i < 3 && floors[i] != 0; ++i) {
+			add(floors[i]);
+		}
+	}
 }
 
-sigscan::Entry* const Uses[] = {&d2r::sig::AreaMonsterLevelFn, &d2r::sig::RecordOffsets};
+sigscan::Entry* const Uses[] = {&d2r::sig::AreaMonsterLevelFn, &d2r::sig::ItemTestFlag, &d2r::sig::RecordOffsets};
 PartReg r390(390, "nativemappanel", Install, Uses);
 CountersReg c390(390, Counters);
 
 }  // namespace
 
-void Open(Game* game, int32_t level, const Stat* stats, size_t count) noexcept {
+void Open(Game* game, int32_t level, Unit* item, const Stat* stats, size_t count) noexcept {
 	if (!g_on || !native_map::IsNativeMapLevel(level)) {
 		return;
 	}
-	const int32_t monsterLevel = MonsterLevel(game, level);
 	std::lock_guard lock(g_lock);
 	g_map = {};
 	g_map.game = game;
+	g_map.identified = d2r::Engine<int32_t (*)(Unit*, uint32_t, int32_t, const char*) noexcept>(d2r::sig::ItemTestFlag)(
+		item, d2r::rva::ItemFlagIdentified, __LINE__, __FILE__) != 0;
 	g_map.count = std::min(count, MaxStats);
 	std::copy_n(stats, g_map.count, g_map.stats.begin());
-	g_map.monsterLevels[level - native_map::FirstLevel] = monsterLevel;
+	RememberLevels(g_map, level);
 	++g_revision;
 }
 
@@ -404,10 +434,9 @@ void AddLevel(Game* game, int32_t level) noexcept {
 	if (!g_on || !native_map::IsNativeMapLevel(level)) {
 		return;
 	}
-	const int32_t monsterLevel = MonsterLevel(game, level);
 	std::lock_guard lock(g_lock);
 	if (g_map.game == game) {
-		g_map.monsterLevels[level - native_map::FirstLevel] = monsterLevel;
+		RememberLevels(g_map, level);
 		++g_revision;
 	}
 }

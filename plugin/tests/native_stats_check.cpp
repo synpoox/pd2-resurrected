@@ -1,6 +1,7 @@
 // Host self-check of core-events/maps/native_stats.h (#2361): the route table and the Cartographer-stat translation.
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target native_stats_check
 #include "maps/native_stats.h"
+#include "maps/native_map_panel.h"
 
 #include <cstdio>
 
@@ -43,6 +44,16 @@ int main() {
 	check("651 splash level 2", is(RouteOf(651, 0, 1), Route::Monster, 412, 430 << 6 | 2, 100));
 	check("624 uniques as PD2's rarity (area slot 2)", is(RouteOf(624, 0, 50), Route::Area, 2, 0, 50));
 	check("625 extra groups goes nowhere", RouteOf(625, 0, 1).route == Route::Elsewhere);
+
+	// The HUD groups old/new aliases and keeps the visible rewards on unidentified maps.
+	using namespace native_map_panel;
+	check("legacy and native Magic Find share one property", SameProperty({80, 0, 20}, {423, 0, 30}));
+	check("different layered monster properties are distinct", !SameProperty({480, 1, 100}, {480, 2, 100}));
+	check("unidentified reveals MF, XP and Item Quantity", ShowsRoll(DisplayRoute({423, 0, 30}), false) &&
+	      ShowsRoll(DisplayRoute({426, 0, 5}), false) && ShowsRoll(DisplayRoute({652, 0, 10}), false));
+	check("unidentified hides monster and player penalties", !ShowsRoll(DisplayRoute({458, 0, 30}), false) &&
+	      !ShowsRoll(DisplayRoute({481, 0, -20}), false));
+	check("corruption marker is not a property", !ShowsRoll(DisplayRoute({413, 0, 1}), true));
 
 	// Table shape: each stat once, PD2 ids in their block, every translation lands on a routed stat
 	bool once = true, inBlock = true, lands = true;
