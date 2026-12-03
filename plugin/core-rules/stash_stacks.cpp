@@ -227,8 +227,14 @@ auto MakeStub(const void* target) noexcept -> uint64_t {
 
 auto InstallStashStacks(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	// Both slots are .maho thunk slots the loader owns on 1.4.0 (IncrementAdvancedStashItemQuantity and its count twin).
+	// D2R's own deposit would count a stack as one and lose the rest (#2694), so only the D2R.exe entry hook goes in: with
+	// g_stacksReady false, Deposit refuses every stack before it moves and singles deposit natively.
 	if (LoaderOwnsThunkSlots()) {
-		std::snprintf(report, reportSize, "off: loader 1.4 owns IncrementAdvancedStashItemQuantity");
+		const bool guard = d2r::sig::FindUnit.state == sigscan::State::Ok &&
+		                   sigscan::HookBySignature(context, "StashTabDeposit", DepositPattern, 0, DepositEntry, sizeof(DepositEntry), &Deposit,
+		                                            &g_deposit);
+		std::snprintf(report, reportSize, guard ? "stash tabs refuse stacks (loader 1.4 owns IncrementAdvancedStashItemQuantity)"
+		                                        : "stash tabs FAILED (stack guard not installed)");
 		plog::Info("%s", report);
 		return false;
 	}

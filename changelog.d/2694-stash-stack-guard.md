@@ -1,0 +1,1 @@
+- On loader 1.4, a stack put into the Gems, Materials or Runes tab stays in the inventory instead of losing units (#2694).
