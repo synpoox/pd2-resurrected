@@ -38,7 +38,7 @@
           "drop_mercenary_equipment_on_hire": true
         },
         "d2rcore.gold": {
-          "enabled": false
+          "enabled": true
         },
         "d2rloader.advanced": {
           "entity_pool_mb": 2040
