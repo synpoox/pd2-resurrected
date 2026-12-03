@@ -21,7 +21,7 @@ Two parts: one new issue, one comment on #16.
 | # | What #599 does natively | Closest SDK service | Missing | Upstream |
 |-|-|-|-|-|
 | 1 | Inline hook on the pet table free `0x4feec0` (player leaves, pets still in the game) | `LifecycleService` `GameLeft` | `GameLeft` is the local client's event, has no player handle, and comes after the pets are gone | new |
-| 2 | Inline hook on the pet warp `0x500a40` (player enters a game / changes act, at x/y) | `GameJoined`, `ActChanged`, `LocalPlayerReady` | not per player on the server, no arrival x/y | new |
+| 2 | Inline hooks on the pet warp `0x500a40` (player changes act, at x/y) and the save loader's bound demon record `0x531510` (player enters a game) | `GameJoined`, `ActChanged`, `LocalPlayerReady` | not per player on the server, no arrival x/y | new |
 | 3 | Reads the pet table (`PlayerData+0x98`), `FindUnit`, unit `+0`/`+4`/`+0x10`, player name | `handles.h` `PlayerHandle`, `stats.h` `ReadUnitStat(void* unit)` | no way to list a player's pets (unit, class, pet type, skill, level) | new |
 | 4 | Calls the skill level function `0x33d1e0`, walks the unit skill list `+0x100` | `GameRuleService::getRuntimeMaxSkillLevel` | a unit's own skill level (base + bonus) | new |
 | 5 | Reads skill record `+0x4c/+0x4e/+0x110/+0x112/+0x114` and the pet type table | `DataTableService` (`Skills`, `PetType`, `MonPet`) | nothing to ask: rows are there, offsets stay the plugin's | none |
@@ -42,7 +42,7 @@ Two parts: one new issue, one comment on #16.
 
 Server-side pet support: events when a player leaves a game with pets and arrives in a new one, a way to list a player's
 pets, and a call that summons or binds a pet the way the skill does. Today a plugin that keeps summons across games needs
-three inline hooks and about thirty native calls.
+four inline hooks and about thirty native calls.
 
 This is a feature request. Nothing is broken.
 
@@ -59,7 +59,7 @@ Game: D2R 3.4.0, build 95032. Addresses are RVAs in the D2R.exe image as D2RLoad
 | What | How |
 |-|-|
 | Player leaves with pets | inline hook on D2Game's pet table free (`0x4feec0`, `PlayerPets.cpp`), before it frees each pet |
-| Player arrives | inline hook after the pet warp (`0x500a40`, game, player, x, y), run on entering a game and on act changes |
+| Player arrives | inline hook after the pet warp (`0x500a40`, game, player, x, y) for act changes, and on the save loader's bound demon record (`0x531510`) for entering a game; pets come back on a later game update once the player has a room |
 | List pets | raw reads of the player's pet table (`PlayerData+0x98`) and FindUnit |
 | Skill level | direct call to the skill level function |
 | Summon | the skill's own srvdo from the live do table, plus an inline hook on the summon (`0x4350e0`) to put the pet at x/y; or the summon, pet level, skills-to-pet and pet AI called one by one |
@@ -137,9 +137,9 @@ Optional, for the corpse-free case: a chainable wrap of a skill's start and do f
 Supplementary data: two more kinds of target for the registry, from a summon-keeping plugin.
 
 - **Game functions hooked inline because no service covers them** (build 95032; RVAs in the 1.3.1-rebuilt image `0x6ab3782c`, all signatures also match under 1.4.0-beta): the pet table free
-  (`0x4feec0`), the pet warp (`0x500a40`) and the summon (`0x4350e0`). If a loader release takes one over, the plugin
+  (`0x4feec0`), the pet warp (`0x500a40`), the bound demon record load (`0x531510`) and the summon (`0x4350e0`). If a loader release takes one over, the plugin
   sees only an expected-bytes mismatch. The `kind` field and a `LoaderOwned` result from the earlier comment would cover
-  these too. Not checked on 1.4.0-beta.
+  these too.
 - **Game function tables, not thunks:** the plugin wraps two slots of the server skill start / do tables (Raise
   Skeleton's start and do) with `PatchWrite`. Two plugins on the same slot chain only by load order, as with the `.maho`
   slots. The same chainable wrap (`Wrap` / `next` / `Unwrap`) keyed by table and index would cover them.
