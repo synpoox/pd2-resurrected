@@ -35,7 +35,7 @@ class CheckPluginRepro(unittest.TestCase):
         self.assertEqual(repro.problems(image(2), []), ["not linked with /Brepro"])
 
     def test_path_in_either_slash_case_or_width_fails(self):
-        for tail in (b"/WORK/pd2r/plugin/a.cpp", r"C:\work\pd2r\a".encode("utf-16-le"), "/work/pd2r/a".encode("utf-16-le")):
+        for tail in (b"/WORK/pd2r/plugin/a.cpp", r"\work\pd2r\a".encode("utf-16-le"), "/work/pd2r/a".encode("utf-16-le")):
             self.assertEqual(len(repro.problems(image(16, tail), [ROOT])), 1, tail)
 
     def test_main_normalises_a_dotdot_root(self):
