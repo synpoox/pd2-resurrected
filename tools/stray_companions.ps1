@@ -6,8 +6,9 @@
 $RetiredCompanionConfigs = @{
     "Item Roll Ranges.dll"                     = "item-roll-ranges.toml"
     "d2rl-celestialrayone-left-click-auras.dll" = "celestialrayone.left-click-auras.toml"
-    "BindAndSummon.dll"                        = "bindandsummon.toml"
 }
+# Never moved: the retained Bind And Summon still reads the original BindAndSummon.dll's settings file.
+$StillReadConfigs = @("bindandsummon.toml")
 function Move-UnlistedCompanions {
     param([string]$Plugins, [string]$Manifest, [string]$Backup)
     $m = Get-Content $Manifest -Raw | ConvertFrom-Json
@@ -19,7 +20,7 @@ function Move-UnlistedCompanions {
     $paths = @($stray | ForEach-Object { $_.FullName; Join-Path $config (($_.BaseName -replace '^d2rl-', '') + ".toml") })
     $paths += @($RetiredCompanionConfigs.Keys | Where-Object { $listed -notcontains $_ } | ForEach-Object { Join-Path $config $RetiredCompanionConfigs[$_] })
     foreach ($p in ($paths | Sort-Object -Unique)) {
-        if (-not (Test-Path -LiteralPath $p)) { continue }
+        if ($StillReadConfigs -contains (Split-Path $p -Leaf) -or -not (Test-Path -LiteralPath $p)) { continue }
         New-Item -ItemType Directory -Force $Backup | Out-Null
         $dest = Join-Path $Backup (Split-Path $p -Leaf)
         if (Test-Path -LiteralPath $dest) { $dest = Join-Path $Backup "$([IO.Path]::GetFileNameWithoutExtension($p))-$(Get-Date -Format HHmmss)$([IO.Path]::GetExtension($p))" }

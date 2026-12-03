@@ -34,9 +34,10 @@ The launcher removes files an earlier release installed, as long as you have not
 release shipped, such as a config a plugin wrote itself. With a manual install, delete these from
 `mods\PD2Resurrected\d2rloader\plugins\` before unpacking, if they are there: `Item Roll Ranges.dll`,
 `d2rl-mercenary-drop-on-hire.dll`, `BindAndSummon.dll` and `d2rl-celestialrayone-left-click-auras.dll`. These old files in
-`d2rloader\config\` are no longer read and can be deleted: `item-roll-ranges.toml`, `bindandsummon.toml` and
-`celestialrayone.left-click-auras.toml`. The repository's `tools\install.ps1` moves the DLLs and configs into its backup
-folder when it installs the companions (not with `-KeepExtras`).
+`d2rloader\config\` are no longer read and can be deleted: `item-roll-ranges.toml` and
+`celestialrayone.left-click-auras.toml`. Keep `bindandsummon.toml`: the bundled Bind And Summon still reads it, and it wins
+over `bind-and-summon.toml`. The repository's `tools\install.ps1` moves the dropped DLLs and those two configs into its
+backup folder when it installs the companions (not with `-KeepExtras`).
 
 ## Bundled companions on 1.4
 

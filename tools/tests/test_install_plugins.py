@@ -130,9 +130,10 @@ class DroppedCompanionCleanup(unittest.TestCase):
 
     DROPPED_DLLS = ("Item Roll Ranges.dll", "d2rl-mercenary-drop-on-hire.dll",
                     "d2rl-celestialrayone-left-click-auras.dll", "BindAndSummon.dll")
-    DROPPED_CONFIGS = ("item-roll-ranges.toml", "celestialrayone.left-click-auras.toml", "bindandsummon.toml")
+    DROPPED_CONFIGS = ("item-roll-ranges.toml", "celestialrayone.left-click-auras.toml")
     KEPT = ("plugins/left-click-auras.dll", "plugins/bind-and-summon.dll", "plugins/pyre-lootfilter.dll",
-            "config/pyre-lootfilter.toml", "config/d2rloader.toml")
+            "config/pyre-lootfilter.toml", "config/d2rloader.toml",
+            "config/bindandsummon.toml")  # still read by the retained Bind And Summon
 
     def sweep(self, dlls):
         tmp = Path(tempfile.mkdtemp())
