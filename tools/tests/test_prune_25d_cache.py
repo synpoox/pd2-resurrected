@@ -59,11 +59,14 @@ class PruneTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_main(self, *extra, busy=(), failed=None):
+    def run_main(self, *extra, busy=(), failed=None, keep=0, game="g", builds=None, slots=()):
         out = io.StringIO()
+        running = {"side_effect": builds} if builds else {"return_value": list(busy)}
         with mock.patch.object(P, "live_keys", return_value=({"live"}, failed or {})), \
-                mock.patch.object(P, "running_builds", return_value=list(busy)), contextlib.redirect_stdout(out):
-            code = P.main(["--game", "g", "--cache", str(self.cache), "--slots", str(self.slots), "--checkout",
+                mock.patch.object(P, "running_builds", **running), \
+                mock.patch.object(P, "config_slots", return_value=list(slots)), \
+                mock.patch.object(P.I, "KEEP_INSTALLED", keep), contextlib.redirect_stdout(out):
+            code = P.main(["--game", str(game), "--cache", str(self.cache), "--slots", str(self.slots), "--checkout",
                            str(self.outside / "nocheckout"), *extra])
         text = out.getvalue()
         return code, json.loads(text[:text.rindex("}") + 1]), text
@@ -113,6 +116,46 @@ class PruneTests(unittest.TestCase):
         with mock.patch.object(P, "junction_targets", side_effect=later):
             self.run_main("--delete")
         self.assertIn("installed/unlinked", self.left())
+
+
+    def test_the_newest_installed_trees_stay_whatever_points_at_them(self):
+        os.utime(self.cache / "installed/unlinked", None)   # the newest tree
+        _, r, _ = self.run_main(keep=1)
+        self.assertEqual(r["kept"]["installed newest"], 1)
+        self.assertNotIn("installed", r["orphans"])
+
+    def test_a_tree_linked_from_the_games_or_a_config_slots_mods_stays(self):
+        for where in ("game", "config"):
+            other = Path(self.tmp.name) / f"{where}-slot"
+            junction(other / "mods/m/model", self.cache / "installed/unlinked/hd")
+            _, r, _ = self.run_main(**({"game": other} if where == "game" else {"slots": [other]}))
+            self.assertEqual(r["kept"]["installed junction"], 2, where)
+            os.rmdir(other / "mods/m/model")
+
+    def test_a_slots_folder_with_no_slot_mods_stops(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            P.main(["--game", "g", "--cache", str(self.cache), "--slots", str(self.outside), "--checkout", "x"])
+
+    def test_delete_stops_when_a_build_starts_midway(self):
+        with mock.patch.object(P, "CHECK_EVERY", 1):
+            code, _, text = self.run_main("--delete", builds=[[], ["py pd2_25d_install.py"]])
+        self.assertEqual(code, 1)
+        self.assertIn("stopped after 1 deletions", text)
+
+    def test_a_file_in_esrgan_tmp_is_unlinked_without_a_del_left(self):
+        entry(self.cache / "esrgan/tmp", {"tmpfile.png": b"x" * 4})
+        self.run_main("--delete")
+        self.assertEqual(list((self.cache / "esrgan/tmp").iterdir()), [])
+
+
+class RunningBuildTests(unittest.TestCase):
+    def test_a_process_list_that_fails_or_is_empty_counts_as_busy(self):
+        for rc, out in ((1, "x pd2_25d_install.py\n"), (0, ""), (0, "\n\n")):
+            with mock.patch.object(P.subprocess, "run", return_value=subprocess.CompletedProcess([], rc, out, "")):
+                self.assertTrue(P.running_builds(), (rc, out))
+        lines = "explorer.exe\npy -3 tools/pd2_25d_stage.py build\npy -3 tools/prune_25d_cache.py\n"
+        with mock.patch.object(P.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, lines, "")):
+            self.assertEqual(P.running_builds(), ["py -3 tools/pd2_25d_stage.py build"])
 
 
 class LiveKeyTests(unittest.TestCase):
