@@ -32,7 +32,7 @@ entering a game on 1.3.1. Keep your backup if you might go back.
 The launcher removes the old files. With a manual install, delete these from
 `mods\PD2Resurrected\d2rloader\plugins\` before unpacking, if they are there: `Item Roll Ranges.dll`,
 `d2rl-mercenary-drop-on-hire.dll`, `BindAndSummon.dll` and `d2rl-celestialrayone-left-click-auras.dll`. The old
-`d2rloader\configindandsummon.toml` is no longer used and can be deleted.
+`d2rloader\config\bindandsummon.toml` is no longer used and can be deleted.
 
 ## Multiplayer
 
