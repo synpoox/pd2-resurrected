@@ -194,7 +194,7 @@ None.
 ### Game check
 
 Slot per `docs/agents/game-check.md`, Hell, level-99 character, map with the event forced (the `wanderer` test aid,
-`ForceNextMapEvent`), or `cheat goto 110` + `cheat mspawn 938` for one Wanderer. The `MapEvent(game) == 14` gate means
+`ForceNextMapEvent`), or `goto 110` + `cheat mspawn 938` for one Wanderer. The `MapEvent(game) == 14` gate means
 an `mspawn` outside a Wanderer map leaves and spawns a boss but drops no shards; use a forced Wanderer map for the drop.
 Expected: 3 wanderers leave, 3 bosses spawn, and each boss kill drops N Worldstone Shards on the ground with
 4 <= N <= 10. Hover check (name plate) is the owner's.

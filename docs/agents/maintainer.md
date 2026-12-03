@@ -34,7 +34,7 @@ grep it for the one command needed and read only those lines.
 
 Fixed rules:
 - Slots: Slot2-5 only. Name the slot every time; never `lock any`.
-- Character: level 99 (reuse an existing save), Hell, no mercenary unless the check requires it. Warp with `cheat goto`; prefer console over clicks.
+- Character: level 99 (reuse an existing save), Hell, no mercenary unless the check requires it. Warp with `goto <level>`; prefer console over clicks.
 - Stop only after 5 minutes with no progress; then unlock and open a `ready-for-human` issue with the steps left.
 - Tooltips and monster name plates are the owner's.
 - Report in words. Never commit, push or upload a screenshot, to any branch.
