@@ -65,9 +65,7 @@ sigscan::Entry AiDoomKnight {"AiDoomKnight", "ai", sigscan::Kind::Code, 0, 0,
                              "48 8b e9 4d 8b 70 10 48 8b ca 49 8b f8 48 8b f2 e8 ?? ?? ?? ?? 4c 8b 57 28 48 8b d0 44 0f "
                              "b6 5f 38 8b 40 04 44 8b 0a 4d 69 c9 c5 90 c6 6a 85 db 74 51"};
 sigscan::Entry* const Own[] = {&AiDoomKnight};
-sigscan::Entry* const Uses[] = {&d2r::sig::AiTable,    &d2r::sig::AiApproach,  &d2r::sig::AiAttack,
-                                &d2r::sig::FindFreeSpot, &d2r::sig::UnitStat,  &d2r::sig::SetUnitStat,
-                                &d2r::sig::RecordOffsets};
+// No Uses list: ImmunityStates and ai_common call fixed 93847 RVAs, so the part stays on the image gate (as lucionai).
 
 // D2R's walk at a target (1.13c D2Game 0xf2540), the one AiApproach wraps: (game, unit, target, mode, x, y, steps, w).
 // AiApproach passes steps 1; PD2's 0x103186a0 call here passes 5. Taken from AiApproach's call at +0x1d.
@@ -239,7 +237,7 @@ void WarlordAiCounters(char* out, size_t size) noexcept {
 	              g_thinks.load(), g_phases.load(), g_blinks.load(), g_returns.load(), g_combat.load());
 }
 
-PartReg r285(285, "warlordai", InstallWarlordAiPart, Uses);
+PartReg r285(285, "warlordai", InstallWarlordAiPart);
 CountersReg c285(285, WarlordAiCounters);
 
 }  // namespace
