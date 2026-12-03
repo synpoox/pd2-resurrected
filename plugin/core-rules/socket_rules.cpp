@@ -234,20 +234,19 @@ void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t, c
 void Connect(const D2RL::PluginContext* context, void*) noexcept;
 std::atomic<bool> g_connected {false};
 
+// The side is not told by the peer: the loader's Connected event carries a peer (1) and the game's end a Disconnected
+// with none. g_connected stays set until the next game, or that end retried on the title screen and warned (#2719).
 void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent* event, void*) noexcept {
-	const bool clientSide = event->peer == net::InvalidPeerHandle;
-	if (clientSide && event->state == net::ConnectionState::Connected) {
+	if (event->state == net::ConnectionState::Connected) {
 		g_connected = true;
-	} else if (clientSide && !g_connected && (event->state == net::ConnectionState::Disconnected ||
-	                                          (event->state == net::ConnectionState::Rejected &&
-	                                           event->reason == net::RejectionReason::HostUnavailable))) {
+	} else if (!g_connected && (event->state == net::ConnectionState::Disconnected ||
+	                            (event->state == net::ConnectionState::Rejected &&
+	                             event->reason == net::RejectionReason::HostUnavailable))) {
 		// a time-out or HostUnavailable before connecting: connect again (README), within the same try budget
 		if (g_connectTries.fetch_add(1) < 600) {
 			g_threads->runOnUiThread(context, Connect, nullptr);
 		}
 		return;
-	} else if (clientSide && event->state == net::ConnectionState::Disconnected) {
-		g_connected = false;
 	}
 	if (event->state == net::ConnectionState::Connected) {
 		// client side (and the host's own in-process connection): name this player to the host
