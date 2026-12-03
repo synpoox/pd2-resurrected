@@ -1,1 +1,1 @@
-- Demonic Cube rerolls of uniques with built-in sockets, such as Black Hades, no longer fail at random (#2769).
+- Demonic Cube rerolls of uniques with built-in sockets no longer fail at random (#2769).

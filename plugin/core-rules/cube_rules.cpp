@@ -170,7 +170,9 @@ auto RerollSpec(const items::ItemInfo& old) noexcept -> items::ItemCreateSpec {
 // only refuse or destroy them. They come out of the old item before the transaction, so it is an empty input, and go
 // into the new item after it, or back into the old one if it fails. The item pointers come from editNativeItem.
 constexpr int MaxSocketed = 6;
-constexpr int MaxSocketRolls = 64;  // a 1-6 `sock` range misses the old count 64 times in a row about once in 100,000 presses
+// The widest `sock` range in the tables has 3 values, so 32 misses in a row come about once in 400,000 presses. A count
+// the row can never roll (a fixed `sock`, sockets added some other way) spends all 32 tries, then is refused as before.
+constexpr int MaxSocketRolls = 32;
 
 struct Socketed {
 	Unit* items[MaxSocketed] {};
