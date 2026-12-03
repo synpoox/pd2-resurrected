@@ -1,6 +1,6 @@
 """Inventory the shared 2.5D cache (PD2R_25D_CACHE) and, only with --delete, remove what nothing uses (#2506).
 
-    py -3 tools/prune_25d_cache.py --game D2R_DIR [--cache DIR] [--checkout DIR ...] [--slots DIR] [--delete]
+    py -3 tools/prune_25d_cache.py --game D2R_DIR [--cache DIR] [--checkout DIR ...] --slots DIR [--delete]
 
 A dry run by default: it prints what is live, what is orphaned and the bytes a delete would free (a file hard-linked
 from outside the orphans frees nothing). Live, so never deleted:
@@ -204,10 +204,13 @@ def main(argv=None) -> int:
     ap.add_argument("--cache", default=I.default_cache())
     ap.add_argument("--toolkit", help="the toolkit checkout with modkit (default: modkit importable)")
     ap.add_argument("--checkout", action="append", help="a checkout whose keys stay (repeat; default: every git worktree)")
-    ap.add_argument("--slots", default=r"C:\D2RTestSlots", help="the game slots; each Slot*/mods is scanned for junctions")
+    ap.add_argument("--slots", default=os.environ.get("PD2R_SLOTS_DIR"),
+                    help="the folder of the game slots (default: PD2R_SLOTS_DIR); each Slot*/mods is scanned for junctions")
     ap.add_argument("--min-age", type=float, default=24, help="hours: anything changed since stays")
     ap.add_argument("--delete", action="store_true", help="remove the orphans (default: report only)")
     a = ap.parse_args(argv)
+    if not a.slots:
+        ap.error("--slots (or PD2R_SLOTS_DIR) is required: the trees the slots' junctions point at must stay")
     cache, game = Path(a.cache), Path(a.game)
     trees = [Path(c) for c in a.checkout] if a.checkout else checkouts(TOOLS.parent)
     keys, failed = live_keys(trees, game, Path(a.toolkit) if a.toolkit else None, cache)
