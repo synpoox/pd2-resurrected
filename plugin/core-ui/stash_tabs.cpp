@@ -566,25 +566,31 @@ auto OnPadAction(int32_t id) noexcept -> bool {
 	}
 }
 
+bool g_shownSeen = false;  // UI thread: getWidgetState read the stash visible since its last OpenPanel
+
 // UI thread: the stash shows or hides; our state follows it
 void SetOpen(bool open) noexcept {
 	g_stashOpen = open;
+	g_shownSeen = false;
 	g_cycleHeld = open && g_cycleHeld;  // a close with LB down sends no release
 	stash_affinity::SetStashOpen(open);  // a closed stash defers our tab's work until it shows again (#2620)
 }
 
-// UI thread: the panel's own visibility when the loader has getWidgetState (#1676), as a death or close-all may send
-// no ClosePanel; a loader without the field (1.3.1) or a failed read keeps the Open/ClosePanel messages' flag.
+// UI thread: a death or close-all may hide the stash with no ClosePanel (#1676). With getWidgetState (not in loader
+// 1.3.1) a stash seen visible since its OpenPanel and now hidden is closed; OpenPanel alone opens it, as the panel may
+// show a frame after the message. No field or a failed read: the Open/ClosePanel messages' flag stands.
 void SyncStashOpen() noexcept {
 	D2RL::Widgets::State state {};
-	if (!g_hasWidgetState || g_panel == D2RL::Widgets::InvalidHandle ||
-	    g_widgets->getWidgetState(g_context, g_panel, &state) != Result::Success || state.visible == g_stashOpen) {
+	if (!g_stashOpen || !g_hasWidgetState || g_panel == D2RL::Widgets::InvalidHandle ||
+	    g_widgets->getWidgetState(g_context, g_panel, &state) != Result::Success) {
 		return;
 	}
-	if (!state.visible) {
-		plog::Info("stash tabs: the stash hid without ClosePanel: its pad input is released");
+	if (state.visible || !g_shownSeen) {
+		g_shownSeen = g_shownSeen || state.visible;
+		return;
 	}
-	SetOpen(state.visible);
+	plog::Info("stash tabs: the stash hid without ClosePanel: its pad input is released");
+	SetOpen(false);
 }
 
 void StashOnMessage(void* panel, const uint64_t* message) noexcept {
