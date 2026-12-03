@@ -114,7 +114,7 @@ int main() {
 	std::printf("accepted image\n");
 	g_installs = 0;
 	g_resolved.state = sigscan::State::Ok;
-	const bool known = image_gate::Bind(base, accept);
+	const bool known = image_gate::Bind(base, accept, "1.4.0-beta");
 	size_t count = 0;
 	parts::Part* list = Parts(&count);
 	image_gate::InstallAll(list, count, &context, "core-maps", known);
@@ -130,9 +130,25 @@ int main() {
 	Check(!pd2r::Require(why, sizeof(why), {&g_resolved, &pd2r::sig::NotPorted}) && std::strstr(why, "NotPorted") != nullptr, "Require names the failing entry");
 	Check(pd2r::Require(why, sizeof(why), {&g_resolved}), "Require passes when every entry resolved");
 
+	// Any loader 1.4.x is accepted by its version text; anything else refuses every part with the reason.
+	std::printf("loader versions\n");
+	for (const char* ok : {"1.4.0-beta", "1.4.2", "1.4", "v1.4.1"}) {
+		image_gate::Bind(base, accept, ok);
+		Check(image_gate::g_accepted, ok);
+	}
+	for (const char* bad : {"1.5.0", "1.3.1", "1.40.0", "", "2.4.0"}) {
+		image_gate::Bind(base, accept, bad);
+		image_gate::InstallAll(list, count, &context, "core-maps", false);
+		Check(!image_gate::g_accepted && d2r::imageBase == 0 && std::strstr(list[0].report, "is not 1.4.x") != nullptr &&
+		          std::strstr(list[0].report, bad) != nullptr,
+		      bad[0] != 0 ? bad : "(empty)");
+	}
+	image_gate::Bind(base, accept, nullptr);
+	Check(!image_gate::g_accepted, "an unavailable version is refused");
+
 	std::printf("accepted image with the word image in the off list\n");
 	writeOff("offprobe image\n");
-	Check(!image_gate::Bind(base, accept) && !image_gate::g_accepted && d2r::imageBase == 0, "the word refuses an accepted image");
+	Check(!image_gate::Bind(base, accept, "1.4.0-beta") && !image_gate::g_accepted && d2r::imageBase == 0, "the word refuses an accepted image");
 	g_installs = 0;
 	image_gate::InstallAll(list, count, &context, "core-maps", false);
 	Check(g_installs == 0 && AllOff(list, count), "every part is reported off for the image");
