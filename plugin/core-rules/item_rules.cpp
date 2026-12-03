@@ -106,7 +106,7 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 	rule(unlimited, "unlimited books", " FAILED (entries not empty, or no mutation service)");
 	char charmWhy[96] = "";
 	const bool charms = InstallCharmRows(context, charmWhy, sizeof(charmWhy));
-	char charmFail[128];
+	char charmFail[160];  // the fixed text plus charmWhy
 	std::snprintf(charmFail, sizeof(charmFail), " FAILED: charms work in every inventory row (%s)", charmWhy);
 	rule(charms, "charm rows", charmFail);
 	const bool telekinesis = PatchTelekinesisArrows(context);
