@@ -216,8 +216,8 @@ struct PutBack {
 };
 
 // Into the parent's sockets in their old order, as 0x46eb00 places them, with its SocketFillerMods step (pd2_engine.h):
-// the take-out's InventoryRemove frees a gem's or rune's magic lists on loader 1.4 (#2689), its gems.txt mods with them, so
-// they are applied again (#2312). A jewel keeps its own list; the same call only links it. Through #450's hook, so the
+// the take-out's InventoryRemove leaves a gem or rune without its magic list (#2689; freed on loader 1.4), so its gems.txt
+// mods are applied again (#2312). A jewel keeps its own list; the same call only links it. Through #450's hook, so the
 // filler is marked compact and the next save and load apply its mods once.
 void PutSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept {
 	using namespace d2r::rva;
@@ -252,7 +252,8 @@ void PutSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept 
 auto Put(D2RL::ItemHandle parent, const Socketed& taken, bool send) noexcept -> int {
 	PutBack put {.taken = &taken, .send = send};
 	if (taken.count > 0 && g_items->editNativeItem(g_context, parent, PutSocketed, &put) != items::Result::Success) {
-		return -1;
+		plog::Warn("reroll: socket edit refused, %d socketed items not placed", taken.count);
+		return 0;
 	}
 	return put.placed;
 }
@@ -296,8 +297,9 @@ void RerollNow(const D2RL::PluginContext*, void* user) noexcept {
 	items::TransactionResult result {.structSize = items::TransactionResultSize};
 	const items::Result status = g_items->executeTransaction(g_context, &transaction, &result);
 	// Into the new item, or back into the old one, which the failed transaction left as it was.
-	// shortcut: one that PlaceInSocket refuses stays out of any inventory (the warning shows it); unlikely, since the
-	// SDK makes exactly the old item's socket count. Upgrade if the warning is ever seen.
+	// shortcut: a socketed item that PlaceInSocket refuses, or all of them if the SDK refuses the edit, stays out of any
+	// inventory and is lost (the warning shows it); unlikely, since the SDK makes exactly the old item's socket count.
+	// Upgrade (drop them to the cube or ground) if the warning is ever seen.
 	const int placed = Put(status == items::Result::Success ? newItem : old.handle, taken, status == items::Result::Success);
 	if (placed != taken.count) {
 		plog::Warn("reroll: result %u, only %d of %d socketed items placed", static_cast<uint32_t>(status), placed, taken.count);
