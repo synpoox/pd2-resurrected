@@ -156,6 +156,7 @@ struct Record {
 inline auto ReadRecord(Reader& reader, Record& record) -> bool {
 	bool hasLods = false;
 	return reader.Object([&](std::string_view key) {
+		if (key.find('\\') != key.npos) return false;
 		if (key == "path") {
 			return record.path.empty() && reader.String(record.path) && !record.path.empty() &&
 			       record.path.find('\\') == record.path.npos;
@@ -167,6 +168,7 @@ inline auto ReadRecord(Reader& reader, Record& record) -> bool {
 			uint32_t lod = 0, size = 0, crc = 0;
 			bool hasLod = false, hasSize = false, hasCrc = false;
 			const bool fields = reader.Object([&](std::string_view field) {
+				if (field.find('\\') != field.npos) return false;
 				if (field == "lod") return reader.Unsigned(lod, hasLod);
 				if (field == "file_size") return reader.Unsigned(size, hasSize);
 				if (field == "file_crc") return reader.Unsigned(crc, hasCrc);

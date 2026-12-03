@@ -77,6 +77,12 @@ int main() {
 	CHECK("root model without a path", Merge("{\"models\":[{\"lods\":[]}]}", shipped, &out, &changes) == Result::BadRoot);
 	CHECK("unreadable path after a good one",
 	      Merge("{\"models\":[" + loader + ",{\"path\":\"data/hd/b\\u002emodel\",\"lods\":[]}]}", shipped, &out, &changes) == Result::BadRoot);
+	CHECK("escaped schema key cannot alias a model path",
+	      Merge(R"({"models":[{"path":"a","\u0070ath":"b","lods":[]}]})", shipped,
+	            &out, &changes) == Result::BadRoot && out == "unchanged");
+	CHECK("escaped schema key cannot alias a shipped CRC",
+	      Merge(root, R"({"models":[{"path":"a","lods":[{"lod":0,"file_size":1,"file_crc":2,"file_\u0063rc":3}]}]})",
+	            &out, &changes) == Result::BadShipped && out == "unchanged");
 	CHECK("bad shipped fingerprint leaves output untouched",
 	      Merge(root, "{\"models\":[" + current + ",{\"path\":\"bad\",\"lods\":[{\"lod\":0,\"file_size\":1,\"file_crc\":null}]}]}",
 	            &out, &changes) == Result::BadShipped && out == "unchanged");
