@@ -42,9 +42,9 @@ are listed in `dependencies.particles`.
 - **Meaning of `extra`:** the variant index (stat 364). State 220 on + stat 0 would mean variant 0 (blue).
 - **Can it go above 1:** in the data and render path, yes. The packet byte allows 0-255, the variant list grows. Only
   the `0x65` handler caps it (`extra <= 1`). An index at or past the list size hits the asserts in step 6; in a release
-  build they likely fall through to an out-of-range read **[unverified: assume a crash; keep every index inside the list]**.
+  build they likely fall through to an out-of-range read It crashes every client that draws the portal (runtime R10); keep every index inside the list.
 - **Who sees it:** the index rides in packet `0x82`. Whether the server sends it to every client in the game or only
-  the owner's is **[unverified]**: `FUN_14047a450` has no direct callers in the dump.
+  the owner's: every client in view, late joiners included (runtime R7, R8, R13).
 - **Other portals:** the class `0x3b` test means only object 59 uses the variant. Object 60 (permanent portal) and
   PD2's `xactportal_*` objects do not.
 
@@ -65,9 +65,9 @@ are listed in `dependencies.particles`.
      Chronicle, so this alone does not help);
    - or client-only, the `0x82` handler (only that player's view changes).
 
-Stat 364 has no `Save Bits`, so its value is not saved; whether state 220 itself survives a save is **[unverified]**. Where the Chronicle
-choice is restored at join is **[unverified]**: `FUN_1400942a0` (0x942a0) re-sends `0x65` for 0xda/0xdb on a timer,
-which looks like a test sequence, not a join sync. A plugin should apply the state at every game join.
+Stat 364 has no `Save Bits`, so its value is not saved; and neither is state 220 (runtime R9). The stock
+client sends its Chronicle choice again at join (runtime R12); `FUN_1400942a0` (0x942a0), which re-sends `0x65` for
+0xda/0xdb on a timer, is not that path. A plugin should apply the state at every game join.
 
 ## Signatures (each matches once in the dump)
 
@@ -94,10 +94,10 @@ Game runs for #1714's open points. Every claim in this section was seen in a run
 - Slots: Slot3 (host) and Slot4 (TCP/IP client, Direct Join `127.0.0.1`), both D2RLoader **1.4.0-beta**, D2R 3.4.95032,
   game image stamp `0x69a774a9`; the 1.4.0 test harness (d2r-test-harness #10, `test-harness.dll` sha256 `a74a275e…`)
   was already in both slots and drove clicks and console lines. Characters: the slots' level 99 `testpal` (host) and
-  `testama` (client), Hell, LAN game.
+  `testama` (client), Hell, LAN game. R11-R13 ran later with `testsor` (host) and `testpal` (client), same build.
 - Build: `origin/migration/loader-1.4.0` at `a41d6f62` plus two throwaway changes, removed from both slots afterwards
   (clean head reinstalled, saves restored from backup):
-  1. a `core-events portalvfx <0-255>|off|show` console command (source below);
+  1. a `core-events portalvfx <0-255>|off|show [player unit id]` console command (source below; no id = every player);
   2. `data/hd/objects/vfx_only/town_portal.json` = the stock file (from CASC) with two more `VfxVariantComponent.vfx`
      entries, `[2]` stock `vfx_town_portal_NewStuff_NewRed.particles` and `[3]` our own
      `vfx_invader_portal_black.particles`, both also added to `dependencies.particles`.
@@ -133,6 +133,9 @@ SetStateBit(player, 220, 1);
 | R8 | Client-owned portal (state set by the host's plugin on the client's server unit) | Red on the client and on the host; the host's open black portal stayed black on both | probe on both slots + screenshots |
 | R9 | Persistence | After Save and Exit on both and a new game, neither player had state 220 (`state 220 0, list no`). The state and stat are **not saved**: a plugin must apply them at every join | core-events log |
 | R10 | Out of range: index 4 with 4 entries | **Both games crashed**, host and client 80 ms apart (see below) | loader logs, crash reports |
+| R11 | Stock Chronicle toggle on 1.4.0 (no PoC call): `cheat chronicleFillRunewords 100` (plain `chronicleFill 100` printed "handled" but filled nothing), Esc > Chronicle > View Rewards, tick the portal reward (100%), close the panel | The server set state 220 with stat 364 = **1** when the panel closed (not at the tick); the next portal was gold, byte 1. D2RCore's replacement of the `0x65` gate passes the stock toggle | core-events `portalvfx show` before/after + probe + screenshot |
+| R12 | Stock choice after Save and Exit and a new game, nothing ticked again | State 220 with stat 364 = 1 was back on the server right after the join. The stock client keeps the Chronicle choice itself and sends it again at join (unlike R9, where only the PoC had set the state) | core-events log, fresh game |
+| R13 | Different index per owner at once: host (stock gold ticked) `portalvfx 3 1`, client `portalvfx 2 27`, both cast in Cold Plains | Host portal byte **3** (the plugin replaced the stock gold), client portal byte **2**, and both clients' tables hold both portals with those bytes | probe on both slots + screenshots |
 
 R10 in detail: `BC_ASSERT: vfxIndex < variantVfx->assets.size()`, then `BC_ASSERT: n < m_size` (`n = 4`, `m_size = 4`,
 `blz\vector.h:459`); Slot4 also `variantVfx->assets[vfxIndex]->IsReady()`. Release builds continue past the asserts.
@@ -160,23 +163,20 @@ replacements kept the behaviour this research needs: R3-R8 passed through them. 
 
 ### Proven, assumed, still open
 
-- **Proven (runtime, 1.4.0):** R1-R10 above; the variant byte reaches every client, including a late joiner; index 2+
-  needs only JSON; the variant is fixed at portal creation; the state is not saved; an index at or past the list size
-  crashes every client that renders the portal.
+- **Proven (runtime, 1.4.0):** R1-R13 above; the variant byte reaches every client, including a late joiner and a
+  client that enters the level after the cast (R8: on arrival in Cold Plains the client's table already held the host's
+  portal with byte 3, before any draw could use another value); index 2+ needs only JSON; the variant is fixed at portal
+  creation; each owner's portal keeps its own index; the state is not saved by the server, but the stock client re-sends
+  its own Chronicle choice at join; a plugin write replaces the stock value; an index at or past the list size crashes
+  every client that renders the portal.
 - **Proven (static, 1.3.1 dump; not re-run on 1.3.1):** the chain in "The chain". The 1.3.1 harness slot (Slot2) was not
   used for runs because the 1.4.0 slots had a working harness.
-- **Assumption:** the server sends `0x82` again when a portal comes into a client's view (R7's late join suggests it,
-  and no portal ever showed a wrong variant), so there is no window where a portal renders before its byte arrives.
-  Not traced in code under 1.4.0, because D2RCore owns the client handler.
-- **Not run:** the stock Chronicle toggle (`chronicleFill 100`, then the Town Portal reward checkbox). Its gate is
-  D2RCore's on 1.4.0, and R3 already shows gold through the same state and stat. Whether the stock client re-sends `0x65`
-  on its own at join (R9 means something must) was not checked. Steps if it is needed: host on Slot3, `chronicleFill 100`, open
-  the Chronicle panel, tick the Town Portal reward, cast, probe for byte 1; Save and Exit, rejoin, cast again without
-  ticking, probe.
+- **Assumption:** the server sends `0x82` again whenever a portal comes into view (R7, R8 and R13 never showed a
+  portal without its byte). The client handler is D2RCore's on 1.4.0, so it was not traced in code.
+- **Not observed, static only:** unticking the Chronicle reward sends `0x65` "off", which removes state 220 whatever set
+  it (the handler's "off" branch in "The chain").
 - **Not traced:** footprints (219) and backlight (218) carry no stat, so they have no variant index; the "Warlock
   Weapon VFX" panel was not traced.
-- **Not run:** a different index per player at the same time (the PoC sets one value for all players). Nothing in the
-  chain is shared between players: the stat is per player unit and the byte per portal object.
 
 ## Recommendation
 
@@ -195,6 +195,10 @@ Hookless, server-side, data-driven:
    choice from a newer build.
 4. **Where the choice lives:** not in the state (R9). Store it where the mod keeps per-character settings and re-apply
    it at join. Which store is a design choice for the implementation issue.
+5. **Living with the stock Chronicle toggle:** the stock client re-sends its own choice at join (R12) and on every
+   toggle; both reach the server's `0x65` handler, which replaces or removes our list. Apply after the join's own
+   `0x65` (the `LevelChanged` re-check covers a late one) and treat a player's stock toggle as their latest choice, or
+   hide the stock reward checkbox in the mod's Chronicle UI. A plugin write over the stock value works (R13).
 
 Why this route: it uses only SDK services (console, lifecycle, threads) plus the engine calls the plugins already make
 under both loaders, and adds no hook. On 1.4.0 the client `0x82` handler and the `0x65` gate, the two hook sites the
