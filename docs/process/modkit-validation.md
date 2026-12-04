@@ -11,6 +11,7 @@ Counts, full `validate.validate` list after `modkit build` ([#171](https://githu
 | Audit (2026-12-04) | 81 |
 | After the modkit false-positive fixes (Step 1) | 44 |
 | After the data fixes (Step 2) | 25 |
+| After the owner-approved fixes (Step 3) | 21 |
 
 320 findings "need a plugin" and 207 are warnings; neither fails the build. The plugins provide the former (function numbers above D2R's, free slots, extended saves, `mod.json` `pluginValues`).
 
@@ -37,17 +38,17 @@ Blank where PD2 names a row no table defines (1.13c finds no row, so the game be
 
 Also restored: the 18 `lvlmaze` rows of the retired Cartographer maze levels (138-141, 152-153, 158-169), exactly as before #2517 removed them. Their `levels` rows stay, and nothing leads to them: this does not make any map reachable.
 
-## Left alone (25)
+Owner-approved PD2-origin fixes ([origin-bugs](../pd2/origin-bugs.md)): monstats `NameStr` strings `Cantor Boss` and `Chain Lightning Sentry` added; skills `EType` `magic` -> `mag` on IskatuMagicOrb and SharptoothUnholyOrb (changes gameplay; not yet game-checked).
+
+## Left alone (21)
 
 | Errors | Where | Why |
 |---|---|---|
 | 9 | monstats `TreasureClass(H)`, `TreasureClassChamp(H)`, `TreasureClassUnique(H)` on ubermephisto, uberdiablo, uberbaal: `Uber Soul` | PD2 names a TC no table defines. An empty TC may not mean "no drop" in D2R, so blanking could change drops; needs a game check |
 | 3 | monstats tcextradrop TreasureClass, Champ, Unique: `Special` | same as above |
-| 2 | monstats NameStr chainlightningsentry, cantorboss | no such key in PD2's strings (1.13c shows "An evil force"); the fix is a name the owner picks |
 | 1 | monpreset row 3 `Place` `rathma` | names a monster id nobody defines; a spawn place, so blanking could change what spawns |
 | 3 | skills ItemTgtDo `10` (FingermageBossNova, RathmaTeethNova, LeoricSummonNova) | D2R allows 0 or 1; how 1.13c reads 10 as a flag is unchecked |
 | 2 | states restrict `2` (delerium, cowset) | outside D2R's range; behaviour unchecked |
 | 1 | states colorshift `115` (black) | outside D2R's list; behaviour unchecked |
 | 1 | uniqueitems String of Ears nolimit `6` | D2R allows 0 or 1; unchecked |
-| 2 | skills EType `magic` (IskatuMagicOrb, SharptoothUnholyOrb) | an empty EType means physical, which may not match 1.13c's "no row"; changing to `mag` needs live PD2 evidence |
 | 1 | skills calc2 Bone Wall `par34 in par34` | skills have no parameter 34; unchecked |

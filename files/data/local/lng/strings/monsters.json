@@ -11252,5 +11252,39 @@
     "ptBR": "Ascendant",
     "ruRU": "Ascendant",
     "zhCN": "Ascendant"
+  },
+  {
+    "id": 51687,
+    "Key": "Cantor Boss",
+    "enUS": "Cantor Boss",
+    "zhTW": "Cantor Boss",
+    "deDE": "Cantor Boss",
+    "esES": "Cantor Boss",
+    "frFR": "Cantor Boss",
+    "itIT": "Cantor Boss",
+    "koKR": "Cantor Boss",
+    "plPL": "Cantor Boss",
+    "esMX": "Cantor Boss",
+    "jaJP": "Cantor Boss",
+    "ptBR": "Cantor Boss",
+    "ruRU": "Cantor Boss",
+    "zhCN": "Cantor Boss"
+  },
+  {
+    "id": 51688,
+    "Key": "Chain Lightning Sentry",
+    "enUS": "Chain Lightning Sentry",
+    "zhTW": "Chain Lightning Sentry",
+    "deDE": "Chain Lightning Sentry",
+    "esES": "Chain Lightning Sentry",
+    "frFR": "Chain Lightning Sentry",
+    "itIT": "Chain Lightning Sentry",
+    "koKR": "Chain Lightning Sentry",
+    "plPL": "Chain Lightning Sentry",
+    "esMX": "Chain Lightning Sentry",
+    "jaJP": "Chain Lightning Sentry",
+    "ptBR": "Chain Lightning Sentry",
+    "ruRU": "Chain Lightning Sentry",
+    "zhCN": "Chain Lightning Sentry"
   }
 ]
