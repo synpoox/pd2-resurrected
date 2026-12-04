@@ -16,10 +16,21 @@ using d2r::Unit;
 
 constexpr int32_t CloakOfShadows = 264;
 constexpr int32_t SrvDoCloakSlot = 47;
+// Both PD2 srvdo 47 sets (#2220), resolved by name through merge/ids-levels.tsv.
 constexpr int32_t RestrictedLevels[] = {
-    145, 170,  // Dclone Arena: Cartographer's, and PD2's fortress (#2369)
-    224, 225, 226,  // Rathma Stages 1–3 (PD2's Necropolis levels, #2369)
-    227, 228,  // Lucion Arena and the Temple of the Triune (PD2's, #2369, #2456)
+    133, 134, 135, 136,  // Pandemonium mini-ubers and Uber Tristram
+    170,                 // Dclone's Pandemonium Fortress (PD2 137)
+    189, 190,            // Realm and Hole of Terror (PD2 164–165)
+    194, 195,            // Sanctuary of Sin and Black Abyss (PD2 171–172)
+    197, 198, 199, 200,  // Zhar Library, Rivers, Ice and Kurast (PD2 176–179)
+    201,                 // Outer Void (PD2 180)
+    202, 203,            // Hellcaves and Hellcave Fortress (PD2 181–182)
+    204, 205,            // Fallen Gardens and Diamond Gate (PD2 183–184)
+    206, 207,            // Kanemith Outside and Dungeon (PD2 186–187)
+    210, 212,            // Imperial Palace and its boss room (PD2 192, 194)
+    213, 214,            // Ureh City and Nemyr Monastery (PD2 195–196)
+    224, 225, 226,       // Rathma's Necropolis stages (PD2 161–163)
+    227, 228,            // Lucion Arena and Vault (PD2 188–189)
 };
 
 constexpr auto RefusesCloak(int32_t skillId, int32_t levelId) noexcept -> bool {
@@ -34,17 +45,24 @@ constexpr auto RefusesCloak(int32_t skillId, int32_t levelId) noexcept -> bool {
 	return false;
 }
 
-static_assert(RefusesCloak(264, 145) && RefusesCloak(264, 224) && RefusesCloak(264, 225));
-static_assert(RefusesCloak(264, 226) && RefusesCloak(264, 227) && RefusesCloak(264, 228));
-static_assert(!RefusesCloak(264, 146) && !RefusesCloak(264, 149) && !RefusesCloak(264, 150));
-static_assert(RefusesCloak(264, 170) && !RefusesCloak(264, 169) && !RefusesCloak(264, 220));
-static_assert(!RefusesCloak(264, 144) && !RefusesCloak(264, 151) && !RefusesCloak(264, 0));
-static_assert(!RefusesCloak(612, 145) && !RefusesCloak(253, 145));  // ZharCloak and Psychic Hammer
+static_assert(RefusesCloak(264, 133) && RefusesCloak(264, 134) && RefusesCloak(264, 135) && RefusesCloak(264, 136));
+static_assert(RefusesCloak(264, 170));
+static_assert(RefusesCloak(264, 189) && RefusesCloak(264, 190) && RefusesCloak(264, 194) && RefusesCloak(264, 195));
+static_assert(RefusesCloak(264, 197) && RefusesCloak(264, 198) && RefusesCloak(264, 199) && RefusesCloak(264, 200));
+static_assert(RefusesCloak(264, 201) && RefusesCloak(264, 202) && RefusesCloak(264, 203));
+static_assert(RefusesCloak(264, 204) && RefusesCloak(264, 205) && RefusesCloak(264, 206) && RefusesCloak(264, 207));
+static_assert(RefusesCloak(264, 210) && RefusesCloak(264, 212) && RefusesCloak(264, 213) && RefusesCloak(264, 214));
+static_assert(RefusesCloak(264, 224) && RefusesCloak(264, 225) && RefusesCloak(264, 226));
+static_assert(RefusesCloak(264, 227) && RefusesCloak(264, 228));
+static_assert(!RefusesCloak(264, 137) && !RefusesCloak(264, 145) && !RefusesCloak(264, 150));
+static_assert(!RefusesCloak(264, 2) && !RefusesCloak(264, 188) && !RefusesCloak(264, 211));
+static_assert(!RefusesCloak(264, 215) && !RefusesCloak(264, 220) && !RefusesCloak(264, 231));
+static_assert(!RefusesCloak(612, 197) && !RefusesCloak(253, 197));  // ZharCloak and Psychic Hammer
 
 SrvDoFn g_original = nullptr;
 D2RL::Reimplementations::GetLevelIdFromUnitFn g_getLevel = nullptr;
 
-// PD2 srvdo 47 refuses the cast before applying its states (#2220). ZharCloak shares this slot.
+// Refuse the player skill before it applies states. ZharCloak keeps the stock handler (#2298).
 auto SrvDoCloak(Game* game, Unit* caster, int32_t skillId, int32_t skillLevel) noexcept -> int64_t {
 	if (RefusesCloak(skillId, skillId == CloakOfShadows ? g_getLevel(caster) : 0)) {
 		return 0;
