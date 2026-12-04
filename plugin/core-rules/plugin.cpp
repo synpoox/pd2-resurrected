@@ -11,6 +11,7 @@
 #include "almanac.h"
 #include "boss_aura.h"
 #include "buy_stacks.h"
+#include "chat_commands.h"
 #include "shrine_rules.h"
 #include "crash_guard.h"
 #include "property_ids.h"
@@ -118,6 +119,10 @@ void InstallSockets(const D2RL::PluginContext* context, char* report, size_t siz
 	std::snprintf(report, size, "%d/%d installed: %s", installed, SocketRuleCount(), rules);
 }
 
+void InstallChat(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	InstallChatCommands(context, report, size);
+}
+
 void InstallLoot(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	char rules[200] = "";
 	const int installed = InstallLootRules(context, rules, sizeof(rules));
@@ -156,6 +161,7 @@ parts::Part g_parts[] = {
 	{"summons", true, InstallSummons},
 	{"mercai", true, InstallMercAiPart, nullptr, MercAiUses},
 	{"bosses", true, InstallBossAura, BossAuraState, BossAuraUses},
+	{"chat", true, InstallChat, nullptr, ChatCommandUses},  // after "sockets": its channel carries the commands (#1144)
 };
 
 // Cast Triggers allocates its 5 relay pages upward from the image (within +0x70000000) when tables load, and D2R's

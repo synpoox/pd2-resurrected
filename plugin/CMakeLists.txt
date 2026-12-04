@@ -77,6 +77,8 @@ modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/item/crafted_level_req.cpp
 	core-rules/merc_rules.cpp
 	core-rules/socket_rules.cpp
+	core-rules/chat_commands.cpp
+	core-rules/set_home.cpp
 	core-rules/cube_rules.cpp
 	core-rules/cube_stacks.cpp
 	core-rules/stash_stacks.cpp
@@ -281,6 +283,10 @@ add_executable(log_once_check EXCLUDE_FROM_ALL tests/log_once_check.cpp)
 target_include_directories(log_once_check PRIVATE common)
 target_compile_features(log_once_check PRIVATE cxx_std_20)
 core_options(log_once_check)
+add_executable(set_home_check EXCLUDE_FROM_ALL tests/set_home_check.cpp)
+target_include_directories(set_home_check PRIVATE common)
+target_compile_features(set_home_check PRIVATE cxx_std_20)
+core_options(set_home_check)
 
 # Corruption markers (#2070): plugin/common/corruption_lines.h has no engine types.
 add_executable(corruption_lines_check EXCLUDE_FROM_ALL tests/corruption_lines_check.cpp)

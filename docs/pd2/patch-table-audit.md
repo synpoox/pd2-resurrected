@@ -366,7 +366,7 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 1: D2Game call `+0x2e43e` (to `0x4b500`) -> PD2 `0x10371da0` | `+0x2e360` | start level (+0x2e43e to 10371da0) uses the player's set home | missing | [#1144](https://github.com/synpoox/pd2-resurrected/issues/1144) (W38b .set-home) | - |
+| 1: D2Game call `+0x2e43e` (to `0x4b500`) -> PD2 `0x10371da0` | `+0x2e360` | start level (+0x2e43e to 10371da0) uses the player's set home | built | [#1144](https://github.com/synpoox/pd2-resurrected/issues/1144) (W38b .set-home) | - |
 
 ### New character starting items
 

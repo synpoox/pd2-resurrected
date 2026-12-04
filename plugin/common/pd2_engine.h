@@ -84,3 +84,9 @@ inline constexpr int DrlgRoomLevel = 0x90;   // a drlg room's drlg level
 inline constexpr int DrlgRoomNext = 0x48;    // a drlg room's next room in its level's list
 
 }  // namespace d2r::rva
+
+// /set-home (#1144), read in 93847's save read 0x41df40 and its join (0x409305 state 1): the client's character name
+// (strncpy in 0x531e70) and its act, which SetAct 0x4860c0 writes (+0x2b9 = old act) and 0x485350 places the player by.
+namespace d2r::rva {
+inline constexpr int ClientName = 0x2c, ClientAct = 0x2b8, ClientPrevAct = 0x2b9;
+}

@@ -18,6 +18,8 @@
 // inventory, leaving one for the player's next click (#2616: socket_stack.h). No SDK service sees socketing.
 #include "socket_rules.h"
 
+#include "chat_commands.h"
+
 #include "item_rules.h"
 #include "pd2_engine.h"
 #include "log.h"
@@ -180,6 +182,7 @@ namespace net = D2RL::Network;
 constexpr uint16_t ChannelId = 1;
 constexpr uint64_t ChannelToken = 0x5044325232313139ull;  // "PD2R2119"; client and host must match
 constexpr uint16_t MessagePlayerId = 1;
+constexpr uint16_t MessageChatCommand = 2;  // a chat command for the host (#1144, chat_commands.cpp)
 const D2RL::NetworkService* g_network = nullptr;
 net::ChannelHandle g_channel = net::InvalidChannelHandle;
 struct PeerEntry {
@@ -201,9 +204,23 @@ auto PeerOf(uint32_t unitId) noexcept -> net::PeerHandle {
 	return net::InvalidPeerHandle;
 }
 
+auto UnitOfPeer(net::PeerHandle peer) noexcept -> uint32_t {
+	std::lock_guard<std::mutex> lock(g_peerLock);
+	for (const PeerEntry& e : g_peers) {
+		if (e.peer != net::InvalidPeerHandle && e.peer == peer) {
+			return e.unitId;
+		}
+	}
+	return 0xffffffffu;
+}
+
 // Host: a client names its player unit id (a later name for the same peer replaces the old one)
-void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHandle peer, uint16_t id, const void* data,
+void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle, net::PeerHandle peer, uint16_t id, const void* data,
                    uint32_t size, void*) noexcept {
+	if (id == MessageChatCommand && peer != net::InvalidPeerHandle) {
+		QueueHostChatCommand(context, UnitOfPeer(peer), static_cast<const char*>(data), size);
+		return;
+	}
 	if (id != MessagePlayerId || size != sizeof(uint32_t) || peer == net::InvalidPeerHandle) {
 		return;
 	}
@@ -453,6 +470,11 @@ auto InstallStackInsert(const D2RL::PluginContext* context) noexcept -> bool {
 
 auto QueueStackSplit(uint32_t owner, uint32_t item, int32_t keep) noexcept -> bool {
 	return Defer({owner, item, keep, owner == LocalPlayerId()});
+}
+
+auto SendChatCommandToHost(const D2RL::PluginContext* context, const char* text, uint32_t size) noexcept -> bool {
+	return g_network != nullptr && g_connected && size > 0 &&
+	       g_network->sendToHost(context, g_channel, MessageChatCommand, text, size) == net::Result::Success;
 }
 
 auto RemotePlayerNamed(uint32_t unitId) noexcept -> bool {

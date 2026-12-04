@@ -91,7 +91,7 @@ Server rules from [#3](https://github.com/synpoox/pd2-resurrected/issues/3), exi
 | Rule | Exists | Player sees it | Evidence |
 |---|---|---|---|
 | `.noexp` | yes | yes: "no longer gains experience" / "gains experience again" | chat strings |
-| `.set-home` | yes | yes: starting town on load | chat strings |
+| `.set-home` | yes | yes: starting town on load | chat strings; built as `/set-home` [#1144](https://github.com/synpoox/pd2-resurrected/issues/1144) |
 | `.kills`, `.deaths`, `.played`, `.age`, `.allstats`, `.accountstats` | yes | yes: counters in chat | chat strings; per-boss kill types (dclone, rathma, lucion, ubers, maps, dungeons) |
 | Teleport blocked | yes | yes | `TeleportBlocked`; PD2 levels.txt has the `Teleport` column D2R also reads |
 | Corrupted zones | yes | yes: zone notification | `pGame->nCorruptedZone`, `CorruptedZoneNotify` |
