@@ -24,7 +24,7 @@ plugin that sets the state and the stat itself skips that cap. The variant list 
 | 2. Toggle | `FUN_141484670` (0x1484670), Chronicle widget | Sends client packet `0x65` via `FUN_1400ec780` (#1714). The issue's "flag" `0xdc` is state id 220, and `FUN_1403351b0` (0x3351b0) is the state test (bit array at unit data `+0xaf0`, the state array D2RCore also reads; `knowledge/engine-re.md` section 5) |
 | 3. Server handler | `FUN_1404b67b0` (0x4b67b0), in `D2Game\src\Player\PlrMsg.cpp` (string at 0x1d33ac0, line 0x1f02) | Packet is 13 bytes (asserts size `0xd`): `+0` cmd, `+1` u32 state, `+5` u32 on/off, `+9` u32 `extra`. It accepts only state 0xda (reward type 1), 0xdb (type 0) or 0xdc (type 2). **For 0xdc it rejects `extra > 1`** (`0x4b6844: cmp [rsp+0x41],eax; jbe`, with eax = 1). Then `FUN_1403d8870(player, type)` must return at least `1.0f` (`DAT_141cba904`; the fraction of that Chronicle category completed). On "on", it creates a stat list (`FUN_1402f7300`), sets its state (`FUN_1402f72f0`), attaches it (`FUN_1402f2cb0`), sets **stat 0x16c = `extra`** (`FUN_1402f7c00(..., list, 0x16c, extra)`) and turns the state on (`FUN_1403354c0`). On "off", it removes the list (`FUN_1402f7920`, `FUN_1402f4180`) |
 | 4. Server sender | `FUN_14047a450` (0x47a450), in `D2Game\src\Game\SCmd.cpp` (line 0xcc1) | Builds packet `0x82`, 0x50 bytes, sent with `FUN_1404817f0(client, buf, 0x50)`: `+1` owner unit id, `+5` owner name (up to 0x3c chars), `+0x42` portal id, `+0x46` remote portal id, `+0x4a` u8, `+0x4b` u16, `+0x4d` u16 (callers' args, meaning not traced), **`+0x4f` = 0 unless the owner has state 0xdc; then it is stat 0x16c of that state's stat list** (`FUN_1402f5940(owner, 0xdc)` finds the list, `FUN_1402f5df0(..., list, 0x16c, 0)` reads the stat), truncated to a byte (`0x47a5e3: mov [rsp+0x7f], al`) |
-| 5. Client handler | `FUN_14012de40` (0x12de40) | Reads the same layout: owner name at `+5` (`FUN_1401cb070`), copies `+0x4b`/`+0x4d`/`+0x4a` to the portal unit `+0x1b6`/`+0x1b8`/`+0x1ba`, and **`+0x4f` to `+0x1bb` on both the local portal (`+0x42`) and the remote one (`+0x46`)**; then `FUN_140136940` (RosterLinkTownPortal). The opcode `0x82` is the server's (step 4). No table entry for this handler was found in the dump; the link from opcode to handler rests on the matching 0x50-byte layout **[unverified at runtime]** |
+| 5. Client handler | `FUN_14012de40` (0x12de40) | Reads the same layout: owner name at `+5` (`FUN_1401cb070`), copies `+0x4b`/`+0x4d`/`+0x4a` to the portal unit `+0x1b6`/`+0x1b8`/`+0x1ba`, and **`+0x4f` to `+0x1bb` on both the local portal (`+0x42`) and the remote one (`+0x46`)**; then `FUN_140136940` (RosterLinkTownPortal). The opcode `0x82` is the server's (step 4). No table entry for this handler was found in the dump; the link from opcode to handler rests on the matching 0x50-byte layout (1.3.1, static). On 1.4.0 this handler is blanked and D2RCore's own handler writes the byte: runtime R2-R8 read it at portal `+0x1bb` |
 | 6. Render pick | `FUN_140778e00` (0x778e00), HD unit setup | Looks up the unit (`FUN_14009a5d0(id, 2)`), and **only if unit type 2 and class `0x3b` (object 59, TownPortal)** reads `idx = byte [unit+0x1bb]` (`0x77903f`). Then it takes the entity's `VfxVariantStreamComponent` (`FUN_1406e5a10`), asserts `idx < size` (`FUN_14074a400`), asserts the stream's state byte `+200 == 4` (loaded) (`FUN_14074d9c0`), and creates the unit's effect from `streams[idx]` (`FUN_14073e130`, then `FUN_140eb2ba0`; the effect object itself was not traced) |
 | 7. Streams | `FUN_140d53bc0` (0xd53bc0) -> `FUN_140d30460` (0xd30460) | For every entity with a `VfxVariantComponent`, emplaces a `VfxVariantStreamComponent` (0x98 bytes) and fills it from the variant list (`FUN_140d4a250`) |
 | 8. Component | `FUN_140d3f500` (0xd3f500), `FUN_140d33380` (0xd33380), JSON reader `FUN_140d36f40` (0xd36f40) | `VfxVariantComponent` is 0xb98 bytes: a small vector of 0xb8-byte `VfxDefinitionComponent` entries, inline capacity 16 (`0x8000000000000010`), grown on the heap past that. No size cap was seen. entt storage: `FUN_14096a2c0` (0x96a2c0); type index `FUN_14096f460`; type hash `0xc7b32398` (FNV-1a of `struct VfxVariantComponent`). The hash `0x11058700` from #1714 is `struct VfxDefinitionComponent`, not the variant |
@@ -42,7 +42,7 @@ are listed in `dependencies.particles`.
 - **Meaning of `extra`:** the variant index (stat 364). State 220 on + stat 0 would mean variant 0 (blue).
 - **Can it go above 1:** in the data and render path, yes. The packet byte allows 0-255, the variant list grows. Only
   the `0x65` handler caps it (`extra <= 1`). An index at or past the list size hits the asserts in step 6; in a release
-  build they likely fall through to an out-of-range read It crashes every client that draws the portal (runtime R10); keep every index inside the list.
+  build they fall through to an out-of-range read, which crashes every client that draws the portal (runtime R10); keep every index inside the list.
 - **Who sees it:** the index rides in packet `0x82`. Whether the server sends it to every client in the game or only
   the owner's: every client in view, late joiners included (runtime R7, R8, R13).
 - **Other portals:** the class `0x3b` test means only object 59 uses the variant. Object 60 (permanent portal) and
@@ -64,6 +64,9 @@ are listed in `dependencies.particles`.
    - or the `0x65` gate, to let the client packet carry `extra > 1` (the stock widget only sends 0/1 and needs 100%
      Chronicle, so this alone does not help);
    - or client-only, the `0x82` handler (only that player's view changes).
+
+   On 1.4.0 the `0x65` gate and the client `0x82` handler are blanked (see "Loader 1.4.0: which part of the chain the
+   loader owns"); only the server sender is left.
 
 Stat 364 has no `Save Bits`, so its value is not saved; and neither is state 220 (runtime R9). The stock
 client sends its Chronicle choice again at join (runtime R12); `FUN_1400942a0` (0x942a0), which re-sends `0x65` for
@@ -130,7 +133,7 @@ SetStateBit(player, 220, 1);
 | R5 | Index 3 (a mod-shipped `.particles`) | Black portal, byte 3 | probe + screenshot |
 | R6 | State changed while a portal is open | The open portal keeps its old byte and look; only the next cast takes the new index. The variant is fixed when the portal object is created | probe: unit 23 stayed 0 after `portalvfx 1` |
 | R7 | Host-owned portal seen by a non-owner client | Client got byte 3 and showed it black. The client **joined after** the portal was cast, so the byte also reaches a late joiner | probe on Slot4 + screenshot |
-| R8 | Client-owned portal (state set by the host's plugin on the client's server unit) | Red on the client and on the host; the host's open black portal stayed black on both | probe on both slots + screenshots |
+| R8 | Client-owned portal (state set by the host's plugin on the client's server unit) | Red on the client and on the host; the host's open black portal stayed black on both. The client entered Cold Plains after the host had cast: on arrival its table already held the host's portal with byte 3 | probe on both slots + screenshots |
 | R9 | Persistence | After Save and Exit on both and a new game, neither player had state 220 (`state 220 0, list no`). The state and stat are **not saved**: a plugin must apply them at every join | core-events log |
 | R10 | Out of range: index 4 with 4 entries | **Both games crashed**, host and client 80 ms apart (see below) | loader logs, crash reports |
 | R11 | Stock Chronicle toggle on 1.4.0 (no PoC call): `cheat chronicleFillRunewords 100` (plain `chronicleFill 100` printed "handled" but filled nothing), Esc > Chronicle > View Rewards, tick the portal reward (100%), close the panel | The server set state 220 with stat 364 = **1** when the panel closed (not at the tick); the next portal was gold, byte 1. D2RCore's replacement of the `0x65` gate passes the stock toggle | core-events `portalvfx show` before/after + probe + screenshot |
@@ -156,7 +159,7 @@ Read in the live 1.4.0 image (Slot3) with the probe, against the "Signatures" ta
 | Server `0x82` sender `0x47a450`, its stat read `0x47a5b4` | match |
 | Server `0x65` handler `0x4b67b0` and its `extra <= 1` gate `0x4b6831` | **Blanked**: 0x4b60d2..0x4bdc10 (31,550 bytes) is all `cc` |
 
-The game build is the same under both loaders (same RSDS GUID, `findings.md` R2-3 on the migration branch), and the
+The game build is the same under both loaders (same RSDS GUID, `docs/research/loader-1.4.0/findings.md` R2-3), and the
 1.3.1 dump `D2RLoader_6ab3782c_dump.exe` still holds those bytes, so the blanking is 1.4.0's own. D2RCore's
 replacements kept the behaviour this research needs: R3-R8 passed through them. So on 1.4.0 any hook on the client
 `0x82` handler or on the `0x65` gate has no D2R bytes left to hook, while the hookless route touches neither.
@@ -164,8 +167,7 @@ replacements kept the behaviour this research needs: R3-R8 passed through them. 
 ### Proven, assumed, still open
 
 - **Proven (runtime, 1.4.0):** R1-R13 above; the variant byte reaches every client, including a late joiner and a
-  client that enters the level after the cast (R8: on arrival in Cold Plains the client's table already held the host's
-  portal with byte 3, before any draw could use another value); index 2+ needs only JSON; the variant is fixed at portal
+  client that enters the level after the cast (R8); index 2+ needs only JSON; the variant is fixed at portal
   creation; each owner's portal keeps its own index; the state is not saved by the server, but the stock client re-sends
   its own Chronicle choice at join; a plugin write replaces the stock value; an index at or past the list size crashes
   every client that renders the portal.
@@ -190,18 +192,25 @@ Hookless, server-side, data-driven:
    calls of D2R's own `0x65` handler (the PoC above). It must run at every join (R9). On a TCP/IP client
    `runOnGameThread` returns `Unavailable` and nothing is done there: only the host applies it, and the byte reaches
    every client (R7, R8).
+   **Known gap, multiplayer:** the SDK gameplay events fire on the UI thread for the host's own player only
+   (`max_level_aura.cpp`'s shortcut note). A remote player's join fires nothing on the host, and that player's stock
+   `0x65` at join (R12) then replaces any value already set. Not tested: a remote join with a plugin choice active
+   (R13 used console commands). The implementation needs a server-side per-client join trigger, or a periodic
+   game-thread re-check of each client's state 220 / stat 364, before multiplayer use.
 3. **Clamp:** never set N at or past the JSON's variant count (R10). Keep that count next to the JSON (one constant,
    checked by a test that reads `town_portal.json`), and fall back to 0 for anything out of range, such as a stored
-   choice from a newer build.
+   choice from a newer build. The crash happens on every client that draws the portal, so every player in a TCP/IP
+   game needs the same mod version (the same variant count); a host clamp cannot protect a client with fewer entries.
 4. **Where the choice lives:** not in the state (R9). Store it where the mod keeps per-character settings and re-apply
    it at join. Which store is a design choice for the implementation issue.
 5. **Living with the stock Chronicle toggle:** the stock client re-sends its own choice at join (R12) and on every
-   toggle; both reach the server's `0x65` handler, which replaces or removes our list. Apply after the join's own
-   `0x65` (the `LevelChanged` re-check covers a late one) and treat a player's stock toggle as their latest choice, or
-   hide the stock reward checkbox in the mod's Chronicle UI. A plugin write over the stock value works (R13).
+   toggle. Seen: stock-to-plugin replacement (R13). **[assumption, static 1.3.1 handler only]** a stock toggle after
+   the plugin's write replaces it, and "off" removes it; on 1.4.0 that handler is D2RCore's. Apply after the join's
+   own `0x65` (for the host, a `LevelChanged` re-check covers a late one; remote players need the trigger in step 2) and
+   treat a player's stock toggle as their latest choice, or hide the stock reward checkbox in the mod's Chronicle UI.
 
 Why this route: it uses only SDK services (console, lifecycle, threads) plus the engine calls the plugins already make
 under both loaders, and adds no hook. On 1.4.0 the client `0x82` handler and the `0x65` gate, the two hook sites the
 static pass listed, are blanked and run in D2RCore. The two sites this route depends on, the server sender and the
 render read, are D2R code unchanged under both loaders. Missing SDK capability: a state or stat service. With one, the
-five engine calls become a single SDK call (a request for the upstream drafts in `docs/research/loader-1.4.0/upstream-requests.md`).
+five engine calls become a single SDK call (a request still to be written in `docs/upstream-requests/drafts.md`).
