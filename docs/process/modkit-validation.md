@@ -13,6 +13,7 @@ Counts, full `validate.validate` list after `modkit build` ([#171](https://githu
 | After the data fixes (Step 2) | 25 |
 | After the owner-approved fixes (Step 3) | 21 |
 | After the flag values (Step 4) | 15 |
+| After the invalid TC names (Step 4) | 3 |
 
 320 findings "need a plugin" and 207 are warnings; neither fails the build. The plugins provide the former (function numbers above D2R's, free slots, extended saves, `mod.json` `pluginValues`).
 

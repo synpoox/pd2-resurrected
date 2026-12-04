@@ -32,4 +32,4 @@ hook.
 
 Nothing spawns `tcextradrop`. Its `Special` cells are blank (no TC drop either way, see
 [modkit-validation](../../process/modkit-validation.md)). If the owner ever wants the intended drop, the data-only way is
-`Countess (N)`/`(H)` with `Picks -4`, `Prob1 2`, `Prob2 2`: no dummy and no plugin.
+`Countess (N)`/`(H)` with `Picks -4`, `Prob1 2`, `Prob2 2`: no dummy and no plugin (the extra roll then uses the Countess's item level, not the dummy's).
