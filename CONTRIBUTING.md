@@ -40,9 +40,13 @@ When your toolkit checkout is not at `toolkit.version`, the doctor prints the tw
 |---|---|---|
 | `docs` | docs, issues, reviews | nothing |
 | `data` | table builds (`modkit build`) | the toolkit's CascLib submodule, CMake, and a vanilla data cache (`MODKIT_CACHE`). With no cache yet: a built CascLib (or `MODKIT_CASCLIB`) and a D2R install to fill it |
-| `plugin` | `plugin\build.ps1` | the toolkit's PluginSDK submodule, CMake, Visual Studio (MSVC x64 C++ tools). No game install |
+| `plugin` | `plugin\build.ps1` | the toolkit's PluginSDK submodule, CMake, Visual Studio (MSVC x64 C++ tools), and the pinned SQLite source archive. No game install |
 | `game` | in-game checks | D2R and a testing config (see [QA](#qa-and-game-testing)) |
 | `re` | reverse engineering | Ghidra (`MODKIT_GHIDRA`), an analysed D2R project, CascLib |
+
+CMake fetches and verifies the SQLite amalgamation on initial configure. Offline builds can pass
+`-DFETCHCONTENT_SOURCE_DIR_SQLITE=<unpacked amalgamation>` to CMake after verifying the archive against
+the SHA-256 in [plugin/CMakeLists.txt](plugin/CMakeLists.txt).
 
 The tool tests and plugin builds need no game install and no PD2 data. `plugin\build.ps1` stops at once when the toolkit it finds is off the pin and prints the same worktree commands.
 

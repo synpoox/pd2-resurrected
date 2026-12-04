@@ -20,7 +20,7 @@
 
 #include "image_gate.h"
 #include "log.h"
-#include "pd2_engine.h"
+#include "host_game.h"
 #include "stash_affinity.h"
 #include "stash_home.h"
 #include "sig_hook.h"
@@ -532,24 +532,8 @@ auto Refuses(void* game, void* player, bool local, bool locked, const uint8_t* m
 
 }  // namespace
 
-// The host's game: offline and on a TCP/IP host there is one; its id is kept and checked on each call.
 auto HostGame() noexcept -> void* {
-	static std::atomic<uint32_t> g_gameId {0};
-	const auto at = [](uint32_t id) noexcept -> void* {
-		const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(static_cast<uint16_t>(id));
-		void* game = key != 0 ? d2r::Engine<void* (*)(uint64_t) noexcept>(d2r::sig::GameById)(key) : nullptr;
-		return game != nullptr && d2r::At<uint16_t>(game, d2r::rva::GameIdField) == id ? game : nullptr;
-	};
-	if (void* game = at(g_gameId.load())) {
-		return game;
-	}
-	for (uint32_t id = 1; id <= 0x400; ++id) {  // GameKey takes ids 1 to 0x400
-		if (void* game = at(id)) {
-			g_gameId.store(id);
-			return game;
-		}
-	}
-	return nullptr;
+	return d2r::FindHostGame().game;
 }
 
 namespace {

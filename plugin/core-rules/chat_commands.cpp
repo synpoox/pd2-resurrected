@@ -1,6 +1,6 @@
 #include "chat_commands.h"
 
-#include "pd2_engine.h"
+#include "host_game.h"
 #include "player_persistence.h"
 #include "set_home.h"
 #include "socket_rules.h"
@@ -11,9 +11,11 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <mutex>
+#include <thread>
 
 namespace {
 
@@ -47,29 +49,6 @@ size_t g_pendingCount = 0;
 size_t g_completedCount = 0;
 uint64_t g_generation = 0;
 uint32_t g_localUnit = InvalidUnit;
-
-auto GameKey(uint16_t id) noexcept -> uint64_t {
-	return d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(id);
-}
-
-auto GameByKey(uint64_t key) noexcept -> Game* {
-	return key != 0 ? d2r::Engine<Game* (*)(uint64_t) noexcept>(d2r::sig::GameById)(key) : nullptr;
-}
-
-// As in inventory_lock.cpp, a mod running in the player process has at most one authoritative game.
-auto HostGame() noexcept -> Game* {
-	static uint16_t lastId = 0;  // game thread only
-	if (Game* game = GameByKey(GameKey(lastId))) {
-		return game;
-	}
-	for (uint16_t id = 1; id <= 0x400; ++id) {
-		if (Game* game = GameByKey(GameKey(id))) {
-			lastId = id;
-			return game;
-		}
-	}
-	return nullptr;
-}
 
 auto FindClient(Game* game, uint32_t unitId, Unit*& player) noexcept -> void* {
 	using namespace d2r::rva;
@@ -107,12 +86,10 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 		generation = g_generation;
 		localUnit = g_localUnit;
 	}
-	Game* game = HostGame();
+	const auto [game, gameId, gameKey] = d2r::FindHostGame();
 	if (game == nullptr || localUnit == InvalidUnit) {
 		return;
 	}
-	const auto gameId = At<uint16_t>(game, d2r::rva::GameIdField);
-	const auto gameKey = GameKey(gameId);
 	for (size_t i = 0; i < completedCount; ++i) {
 		const auto& [write, committed] = completed[i];
 		if (write.generation != generation || write.gameKey != gameKey || write.gameId != gameId) {
@@ -160,10 +137,24 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 }
 
 void OnWritten(const store::HomeWrite& write, bool committed) noexcept {
-	std::lock_guard lock(g_mail);
-	if (g_context != nullptr && write.generation == g_generation && g_completedCount < g_completed.size()) {
-		g_completed[g_completedCount++] = {write, committed};
-		g_threads->runOnGameThread(g_context, RunPending, nullptr);
+	bool queued = false;
+	for (;;) {
+		{
+			std::lock_guard lock(g_mail);
+			if (g_context == nullptr || write.generation != g_generation) {
+				return;
+			}
+			if (!queued && g_completedCount < g_completed.size()) {
+				g_completed[g_completedCount++] = {write, committed};
+				queued = true;
+			}
+			const auto result = g_threads->runOnGameThread(g_context, RunPending, nullptr);
+			if (queued && result != D2RL::Threads::Result::Busy) {
+				return;
+			}
+		}
+		// Only the writer waits while a full scheduler drains. GameLeft or unload ends the retry.
+		std::this_thread::sleep_for(std::chrono::milliseconds(10));
 	}
 }
 

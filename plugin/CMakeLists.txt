@@ -55,6 +55,14 @@ target_include_directories(player_store PUBLIC common PRIVATE "${sqlite_SOURCE_D
 target_compile_features(player_store PUBLIC cxx_std_20)
 target_compile_definitions(player_store PRIVATE SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0)
 core_options(player_store)
+if(MSVC)
+    # Match the toolkit's reproducible object flags for both the C amalgamation and its C++ wrapper.
+    target_compile_options(player_store PRIVATE /Brepro)
+    foreach(_root "${CMAKE_CURRENT_SOURCE_DIR}" "${sqlite_SOURCE_DIR}")
+        file(TO_NATIVE_PATH "${_root}" _root)
+        target_compile_options(player_store PRIVATE "/d1trimfile:${_root}")
+    endforeach()
+endif()
 
 # Bump with every release: Shared plugins must match between host and client.
 set(CORE_RULES_VERSION "0.3.2")

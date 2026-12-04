@@ -98,6 +98,8 @@ private:
 	sqlite3* db_;
 };
 
+auto Current(sqlite3* db) noexcept -> bool;
+
 class SqlitePlayerStore final : public PlayerStore {
 public:
 	explicit SqlitePlayerStore(Db db) : db_(std::move(db)) {}
@@ -123,7 +125,7 @@ public:
 			return false;
 		}
 		Transaction transaction(db_.get());
-		if (!transaction) {
+		if (!transaction || !Current(db_.get())) {
 			return false;
 		}
 		auto account = Prepare(db_.get(), "INSERT INTO account(id) VALUES(?1) ON CONFLICT(id) DO NOTHING");
@@ -158,11 +160,6 @@ auto OpenPlayerStore(const std::filesystem::path& path) -> std::unique_ptr<Playe
 	if (Current(db.get())) {
 		return Healthy(db.get()) ? std::make_unique<SqlitePlayerStore>(std::move(db)) : nullptr;
 	}
-	const int oldVersion = Integer(db.get(), "PRAGMA user_version");
-	const int oldApp = Integer(db.get(), "PRAGMA application_id");
-	if (oldVersion > 0 && oldVersion < SchemaVersion && oldApp == ApplicationId && !Snapshot(db.get(), path)) {
-		return nullptr;
-	}
 	{
 		Transaction transaction(db.get());
 		if (!transaction) {
@@ -173,6 +170,14 @@ auto OpenPlayerStore(const std::filesystem::path& path) -> std::unique_ptr<Playe
 		const bool empty = version == 0 && app == 0 && Integer(db.get(), "SELECT count(*) FROM sqlite_schema") == 0;
 		if (!empty && (app != ApplicationId || version < 1 || version > SchemaVersion)) {
 			return nullptr;
+		}
+		if (version > 0 && version < SchemaVersion) {
+			// The migration connection holds the writer reservation. A separate reader can
+			// snapshot the last committed schema without allowing another writer in between.
+			auto source = Connect(path, SQLITE_OPEN_READONLY);
+			if (!source || !Snapshot(source.get(), path)) {
+				return nullptr;
+			}
 		}
 		for (int index = version; index < SchemaVersion; ++index) {
 			if (!Exec(db.get(), Migrations[index])) {
@@ -190,7 +195,8 @@ auto OpenPlayerStore(const std::filesystem::path& path) -> std::unique_ptr<Playe
 
 auto ReadPlayerStore(const std::filesystem::path& path) -> std::unique_ptr<PlayerStore> {
 	auto db = Connect(path, SQLITE_OPEN_READONLY);
-	if (!db || !Exec(db.get(), "PRAGMA trusted_schema=OFF") || !Current(db.get())) {
+	if (!db || sqlite3_busy_timeout(db.get(), 30) != SQLITE_OK ||
+	    !Exec(db.get(), "PRAGMA trusted_schema=OFF") || !Current(db.get())) {
 		return nullptr;
 	}
 	return std::make_unique<SqlitePlayerStore>(std::move(db));
