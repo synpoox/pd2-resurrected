@@ -6,10 +6,62 @@
 
 #include <D2RLPlugin/api.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
 namespace inventory_lock {
+
+// One locked entry per connection. PlayerHandle values here come from getPeerPlayer.
+class GuestLocks {
+	struct Entry {
+		uint64_t peer = 0;
+		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	};
+	std::array<Entry, 8> entries {};
+
+public:
+	constexpr auto Contains(D2RL::PlayerHandle player) const noexcept -> bool {
+		for (const auto& entry : entries) {
+			if (player != D2RL::InvalidPlayerHandle && entry.player == player) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	constexpr void Remove(uint64_t peer) noexcept {
+		for (auto& entry : entries) {
+			if (entry.peer == peer) {
+				entry = {};
+				return;
+			}
+		}
+	}
+
+	template <typename IsConnected>
+	void Prune(IsConnected connected) noexcept {
+		for (auto& entry : entries) {
+			if (entry.peer != 0 && !connected(entry.peer, entry.player)) {
+				entry = {};
+			}
+		}
+	}
+
+	constexpr auto Set(uint64_t peer, D2RL::PlayerHandle player, bool locked) noexcept -> bool {
+		Remove(peer);
+		if (!locked) {
+			return true;
+		}
+		for (auto& entry : entries) {
+			if (entry.peer == 0) {
+				entry = {peer, player};
+				return true;
+			}
+		}
+		return false;
+	}
+};
 
 // The client-to-server messages (build 93847) that change a body slot. D2R's equipment slot widget (D2Client
 // 0x15c600) sends 0x1a put the cursor item on, 0x1b/0x1d/0x1e/0x21 swap it with the worn item(s), 0x1c take the worn

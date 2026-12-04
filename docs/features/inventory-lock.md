@@ -20,19 +20,18 @@ the mercenary's body slots. Click it again to unlock. Weapon swap (W) still work
 - **Toggle.** The click sends `PanelManager:OpenPanel:core-ui/InventoryLock`; core-ui's `lock` part catches it, flips the lock and
   consumes it. The lock carries over to the next game and is saved per character, as PD2 saves it: while locked,
   `<mod>/d2rloader/config/inventory-lock-<name>.locked` exists, and `inventory-lock.locked` holds the last lock in use, which the
-  padlock shows on entry. The first message from the local player in a game reads the character's name and loads its lock
-  (the log says `inventory lock: <name> is locked|unlocked`).
-- **Block.** core-ui hooks the server's client-message dispatch (93847 `0x4f2fa0`, by signature) and drops, from the local player
-  while locked, every message that changes a body slot (`ChangesEquipment` in `plugin/core-ui/inventory_lock.h`): 0x1a-0x1e,
+  padlock shows on entry. When the local character is ready, the plugin reads their saved lock.
+- **Block.** Core-ui uses the loader's client command wrappers to look up the sender and refuse moves for that player
+  while their lock is on. In TCP/IP, each guest sends their preference to the host over a private plugin channel.
+  The filter (`ChangesEquipment` in `plugin/core-ui/inventory_lock.h`) covers 0x1a-0x1e,
   0x21 and their player-id forms 0x56-0x5a (0x58 is Shift+click unequip); 0x51 and 0x5b for the mercenary's slots; 0x5c (drop to
-  the ground) only from a body slot; and the list forms 0x22 and 0x60 when they name a worn item. The log says
-  `inventory lock: refused message 0x..`. No SDK service sees these moves, so it is a native hook.
-- **Charm rows.** The same hook drops, while locked, the messages that take an item out of inventory rows 5-8 or swap one out:
+  the ground) only from a body slot; and the list forms 0x22 and 0x60 when they name a worn item.
+- **Charm rows.** The same wrappers drop, while locked, the messages that take an item out of inventory rows 5-8 or swap one out:
   0x19 (take it), 0x5c (Ctrl+click drop), 0x1f (swap with the cursor item, so a tall item dropped above row 5 onto a charm is
   refused too), and the list forms 0x22 and 0x60, each when a stored inventory item they name has its top row in rows 5-8
   (`TouchesCharmRows`; 0x22 at +1 and +5, 0x60 at +5 and +0x0d, offsets read in Ghidra; neither was seen in game). It also drops 0x18 (put the cursor item on a free cell) aimed at rows 5-8. Only charms count (item type charm, parents walked): a potion, gem or other item in rows 5-8 stays movable, and only a charm put is refused (#2181).
   Our own Shift+right-click (stash) and Ctrl+Shift+right-click (Cube) hotkeys refuse the same items (log `hotkeys: ... refused:
-  inventory lock`), as they never reach the dispatch. The log says `inventory lock: refused charm-row message 0x..`.
+  inventory lock`), as they never reach the command wrapper.
 - **PD2.** `ProjectDiablo.dll` keeps `equipment_lock` in its settings and sends it to the server (packet 0x5c); its wrappers of
   the 1.13c body-slot handlers refuse while it is on, and also refuse picking up magic or better charms from the inventory.
 
@@ -45,5 +44,5 @@ the mercenary's body slots. Click it again to unlock. Weapon swap (W) still work
 
 ## Differences
 
-Listed in [deviations](../deviations.md) (Lock Inventory): single player and host
-only, no sound.
+TCP/IP guest enforcement is enabled on the verified D2RLoader 1.4.0-beta build.
+See [deviations](../deviations.md) for the other differences from PD2.
