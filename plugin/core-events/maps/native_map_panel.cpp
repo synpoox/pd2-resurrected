@@ -65,7 +65,7 @@ struct Map {
 	std::array<Stat, MaxStats> stats {};
 	size_t count {};
 	bool identified {};
-	std::array<int32_t, native_map::LastLevel - native_map::FirstLevel + 1> monsterLevels {};
+	std::array<bool, native_map::LastLevel - native_map::FirstLevel + 1> levels {};  // the map's own levels (entry, floors)
 };
 
 std::mutex g_lock;
@@ -144,8 +144,9 @@ auto PropertyText(const Stat& stat) -> std::string {
 	return number + " " + label;
 }
 
-auto Format(const Map& map, int32_t monsterLevel) -> std::string {
-	std::string text = "Monster level " + std::to_string(monsterLevel);
+// The area level is core-ui's zone info row (#2194), not a line here.
+auto Format(const Map& map) -> std::string {
+	std::string text;
 	std::array<std::string, MaxStats> monsters, players;
 	std::array<Stat, MaxStats> properties;
 	size_t propertyCount = 0;
@@ -205,7 +206,7 @@ auto Format(const Map& map, int32_t monsterLevel) -> std::string {
 	if (monsterCount + playerCount > MaxLines) {
 		text += "\nand " + std::to_string(monsterCount + playerCount - MaxLines) + " more";
 	}
-	return text;
+	return text.empty() ? text : text.substr(1);  // every line was added with a leading newline
 }
 
 void ReleaseWidgets() noexcept {
@@ -246,8 +247,7 @@ auto CurrentText() -> const std::string& {
 		g_textRevision = g_revision;
 	}
 	g_textLevel = g_level;
-	const int32_t monsterLevel = map.monsterLevels[g_level - native_map::FirstLevel];
-	g_text = monsterLevel > 0 ? Format(map, monsterLevel) : std::string {};
+	g_text = map.levels[g_level - native_map::FirstLevel] ? Format(map) : std::string {};
 	return g_text;
 }
 
@@ -394,10 +394,10 @@ void Counters(char* out, size_t size) noexcept {
 }
 
 void RememberLevels(Map& map, int32_t entry) noexcept {
-	const auto calculate = d2r::Engine<uint64_t (*)(Game*, int32_t, uint8_t, bool) noexcept>(d2r::sig::AreaMonsterLevelFn);
-	const uint8_t difficulty = At<uint8_t>(map.game, d2r::rva::GameDifficulty);
-	const auto add = [&](int32_t level) {
-		map.monsterLevels[level - native_map::FirstLevel] = static_cast<int32_t>(calculate(map.game, level, difficulty, true));
+	const auto add = [&map](int32_t level) {
+		if (native_map::IsNativeMapLevel(level)) {
+			map.levels[level - native_map::FirstLevel] = true;
+		}
 	};
 	add(entry);
 	if (const int16_t* floors = native_area::OtherLevels(entry); floors != nullptr) {
@@ -407,7 +407,7 @@ void RememberLevels(Map& map, int32_t entry) noexcept {
 	}
 }
 
-sigscan::Entry* const Uses[] = {&d2r::sig::AreaMonsterLevelFn, &d2r::sig::ItemTestFlag, &d2r::sig::RecordOffsets};
+sigscan::Entry* const Uses[] = {&d2r::sig::ItemTestFlag, &d2r::sig::RecordOffsets};
 PartReg r390(390, "nativemappanel", Install, Uses);
 CountersReg c390(390, Counters);
 

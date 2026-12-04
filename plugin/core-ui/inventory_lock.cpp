@@ -530,9 +530,11 @@ auto Refuses(void* game, void* player, bool local, bool locked, const uint8_t* m
 	return false;
 }
 
-// The host's game: offline and on a TCP/IP host there is one; its id is kept and checked on each message.
-std::atomic<uint32_t> g_gameId {0};
+}  // namespace
+
+// The host's game: offline and on a TCP/IP host there is one; its id is kept and checked on each call.
 auto HostGame() noexcept -> void* {
+	static std::atomic<uint32_t> g_gameId {0};
 	const auto at = [](uint32_t id) noexcept -> void* {
 		const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(static_cast<uint16_t>(id));
 		void* game = key != 0 ? d2r::Engine<void* (*)(uint64_t) noexcept>(d2r::sig::GameById)(key) : nullptr;
@@ -549,6 +551,8 @@ auto HostGame() noexcept -> void* {
 	}
 	return nullptr;
 }
+
+namespace {
 
 static_assert([] {
 	GuestLocks locks;

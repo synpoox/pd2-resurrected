@@ -215,6 +215,9 @@ constexpr auto BigTake(const uint8_t* packet, size_t size, PageOf pageOf, Big bi
 	return page != 0 && page != UINT32_MAX && big(ReadU32(packet + 1));
 }
 
+// The host's game (offline or a TCP/IP host), null on a client or out of game. Signatures GameKey and GameById.
+auto HostGame() noexcept -> void*;
+
 // True while the padlock is on (hotkeys.cpp refuses its own moves from the charm rows then).
 auto IsLocked() noexcept -> bool;
 

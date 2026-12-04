@@ -25,11 +25,19 @@
 // it as the block's last row: same font, colour and right alignment, hidden with the automap (TAB), the terror-zone
 // lines below it.
 //
+// Area level (#2194): the same refresh reads the level's effective area level, D2R's own area monster level function
+// (AreaMonsterLevelFn, 93847 0x508f80 (game, level, difficulty, expansion)) on the host's game, so a native map level's
+// area level (core-events native_area.cpp hooks that function) and a terror zone's are in it. Its row, "Area Level: N",
+// goes on in the same text box hook, before the monsters row; a level change drops it until the next refresh.
+//
 // shortcut: single player and the host only.
 #include "monsters_remaining.h"
 
+#include "inventory_lock.h"  // HostGame
+
 #include "log.h"
 #include "monster_count.h"  // common/: the ledger read and its text
+#include "pd2_engine.h"
 #include "sig.h"
 #include "sig_hook.h"
 
@@ -61,6 +69,8 @@ std::atomic<const uint8_t* const*> g_regions {nullptr};  // *(game + 0x1d0): Mon
 std::atomic<int32_t> g_level {-1};
 std::atomic<uint32_t> g_spawns {0}, g_builds {0}, g_appended {0};
 std::atomic<uint64_t> g_text {0};  // published: see Pack
+std::atomic<uint64_t> g_area {0};  // published: valid | level << 32 | area level
+bool g_areaOn = false;  // its signatures resolved (set once in Install)
 std::atomic<uint64_t> g_lastQueued {0};  // the builder (UI thread) and spawns (game thread)
 
 // The published line: valid | explored | level | remaining, one word so the text box hook never reads half an update
@@ -100,11 +110,30 @@ auto LevelCount(const D2RL::PluginContext* context) noexcept -> int32_t {
 	return static_cast<int32_t>(view.rowCount);
 }
 
-// On the game thread: read the ledger and the level's rooms, publish the line
+// The level's area level on the host's game, 0 when there is none to read
+auto AreaLevel(int32_t level, int32_t levels) noexcept -> int32_t {
+	if (!g_areaOn || level < 0 || level >= levels) {
+		return 0;
+	}
+	__try {
+		void* game = inventory_lock::HostGame();
+		return game == nullptr ? 0
+		                       : static_cast<int32_t>(d2r::Engine<uint64_t (*)(void*, int32_t, uint8_t, bool) noexcept>(
+		                             d2r::sig::AreaMonsterLevelFn)(game, level, d2r::At<uint8_t>(game, d2r::rva::GameDifficulty),
+		                                                           d2r::At<uint8_t>(game, d2r::rva::GameDataFlag) != 1));
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return 0;
+	}
+}
+
+// On the game thread: read the area level, the ledger and the level's rooms, publish the rows
 int32_t g_lastRemaining = -1, g_lastLevel = -1, g_lastMade = -1;  // game thread only
 void __cdecl Refresh(const D2RL::PluginContext* context, void*) noexcept {
 	const int32_t level = g_level.load();
 	const auto* regions = g_regions.load(std::memory_order_relaxed);
+	// towns show neither row, as before (a Classic town's MonLvl reads 25/50 in Nightmare/Hell)
+	const int32_t area = mc::IsTown(level) ? 0 : AreaLevel(level, LevelCount(context));
+	g_area.store(area > 0 ? 1ull << 63 | static_cast<uint64_t>(level & 0xffff) << 32 | static_cast<uint32_t>(area) : 0);
 	mc::Ledger ledger;
 	mc::Rooms rooms;
 	bool read = false;
@@ -129,12 +158,15 @@ void __cdecl Refresh(const D2RL::PluginContext* context, void*) noexcept {
 void Forget(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*, void*) noexcept {
 	g_regions.store(nullptr);
 	g_text.store(0);
+	g_area.store(0);
 }
 
 void OnLevel(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {
 	if (event != nullptr) {
 		g_level.store(event->currentValue);
 		g_text.store(0);
+		g_area.store(0);
+		g_lastQueued.store(0);  // the next build refreshes at once, so the new level's rows come back without waiting
 	}
 }
 
@@ -180,13 +212,31 @@ void OnBuild(uint8_t* panel) noexcept {
 // builder returns), so the row goes on here: the panel's box gets text + "\n" + the row, in a copy (SetText copies).
 void OnSetText(void* box, const TextView* view) noexcept {
 	const uint64_t word = g_text.load();
+	const uint64_t area = g_area.load();
+	const int32_t level = g_level.load() & 0xffff;
 	uint8_t* panel = g_panel.load(std::memory_order_relaxed);
 	bool ours = false;
 	__try {
 		ours = panel != nullptr && box == Field<void*>(panel, PanelTextBox) && view != nullptr && view->length < MaxBlock;
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
 	}
-	if (!ours || (word >> 63) == 0 || static_cast<int32_t>(word >> 32 & 0xffff) != (g_level.load() & 0xffff)) {
+	if (!ours) {  // every other text box in the UI goes through here too
+		g_setText(box, view);
+		return;
+	}
+	char rows[96];  // "Area Level: N", then "Monsters Remaining: N", each for the current level only
+	size_t r = 0;
+	if ((area >> 63) != 0 && static_cast<int32_t>(area >> 32 & 0xffff) == level) {
+		r += std::snprintf(rows, sizeof rows, "Area Level: %u", static_cast<uint32_t>(area));
+	}
+	if ((word >> 63) != 0 && static_cast<int32_t>(word >> 32 & 0xffff) == level) {
+		if (r != 0) {
+			rows[r++] = '\n';
+		}
+		mc::Text(static_cast<int32_t>(static_cast<uint32_t>(word)), (word >> 62 & 1) != 0, rows + r, sizeof rows - r);
+		r += std::strlen(rows + r);
+	}
+	if (r == 0) {
 		g_setText(box, view);
 		return;
 	}
@@ -198,8 +248,8 @@ void OnSetText(void* box, const TextView* view) noexcept {
 	if (n != 0 && !trailing) {
 		block[n++] = '\n';
 	}
-	mc::Text(static_cast<int32_t>(static_cast<uint32_t>(word)), (word >> 62 & 1) != 0, block + n, sizeof block - n - 1);
-	n += std::strlen(block + n);
+	std::memcpy(block + n, rows, r);
+	n += r;
 	if (trailing) {
 		block[n++] = '\n';
 	}
@@ -247,6 +297,8 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (the monster ledger spawn call: signature or bytes differ)");
 		return;
 	}
+	g_areaOn = d2r::sig::AreaMonsterLevelFn.state == sigscan::State::Ok && d2r::sig::GameKey.state == sigscan::State::Ok &&
+	           d2r::sig::GameById.state == sigscan::State::Ok;
 	using Kind = D2RL::Lifecycle::GameplayEventKind;
 	const D2RL::Lifecycle::GameplayEventListener listeners[] = {
 		{.structSize = D2RL::Lifecycle::GameplayEventListenerSize, .kind = Kind::LevelChanged, .callback = OnLevel},
@@ -260,13 +312,15 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 			return;
 		}
 	}
-	std::snprintf(report, size, "the zone info ends with Monsters Remaining: N (50+ over 50 or under 90%% of the rooms made)");
+	std::snprintf(report, size, "the zone info ends with %sMonsters Remaining: N (50+ over 50 or under 90%% of the rooms made)",
+	              g_areaOn ? "Area Level: N and " : "(no area level: a signature is missing) ");
 }
 
 void Counters(char* out, size_t size) noexcept {
 	const uint64_t word = g_text.load();
-	std::snprintf(out, size, "monsters remaining: level %d, %u ledger spawns seen, %u zone info builds, %u rows added, showing %s%u%s",
-	              g_level.load(), g_spawns.load(), g_builds.load(), g_appended.load(), (word >> 63) != 0 ? "" : "nothing (",
+	const uint64_t area = g_area.load();
+	std::snprintf(out, size, "monsters remaining: level %d, area level %u, %u ledger spawns seen, %u zone info builds, %u rows added, showing %s%u%s",
+	              g_level.load(), (area >> 63) != 0 ? static_cast<uint32_t>(area) : 0u, g_spawns.load(), g_builds.load(), g_appended.load(), (word >> 63) != 0 ? "" : "nothing (",
 	              static_cast<uint32_t>(word), (word >> 63) != 0 ? "" : ")");
 }
 
