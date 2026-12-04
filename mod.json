@@ -5,5 +5,8 @@
   "version": "0.3.2-alpha",
   "extendedSaves": true,
   "plugins": [],
+  "pluginValues": {
+    "skills.ItemTarget": ["5"]
+  },
   "description": "Alpha 0.3.2 of Project Diablo II for Diablo II: Resurrected, offline single-player: every Project Diablo II class is complete, with maps and the uber bosses; the Warlock redesign comes in a later alpha."
 }

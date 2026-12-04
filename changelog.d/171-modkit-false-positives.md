@@ -1,0 +1,1 @@
+- Modkit validation no longer flags Invader item art, book names or Nova's plugin targeting (#171).
