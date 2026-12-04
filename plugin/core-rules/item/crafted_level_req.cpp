@@ -219,8 +219,11 @@ auto PatchCraftedLevelReq(const D2RL::PluginContext* context) noexcept -> bool {
 	}
 	g_levelReqNative = *reinterpret_cast<const LevelReqFn*>(thunk + 6 + *reinterpret_cast<const int32_t*>(thunk + 2));
 	g_maxLevel = reinterpret_cast<MaxLevelFn>(context->exeBase + maxLevel);
+	if (g_levelReqNative == nullptr) {
+		return false;
+	}
 	uint8_t* const relay = AllocateRelay(context->exeBase);
-	if (g_levelReqNative == nullptr || relay == nullptr) {
+	if (relay == nullptr) {
 		return false;
 	}
 	const uint64_t entry = reinterpret_cast<uint64_t>(&CraftedLevelReq);
