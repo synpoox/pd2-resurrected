@@ -1,0 +1,1 @@
+- Cleared 19 more data validation errors without changing how the game plays (#171).

@@ -433,7 +433,7 @@ map-mon-pierce-pois	518	1	1	map_mon_passive_pois_pierce																									
 map-play-res-all	519	1	1	map_play_fireresist			3	map_play_lightresist			3	map_play_coldresist			3	map_play_poisonresist																					0
 map-play-res-all-max	520	1	1	map_play_maxfireresist			3	map_play_maxlightresist			3	map_play_maxcoldresist			3	map_play_maxpoisonresist																					0
 map-mon-ed%	521	1	1	map_mon_ed%																																	0
-map-mon-splash	522	1	11	map_mon_splash	skill/chance/level																											splash	358	100	1		0
+map-mon-splash	522	1	11	map_mon_splash																												splash	358	100	1		0
 map-mon-phys-as-extra-ltng	523	1	1	map_mon_phys_as_extra_ltng																																	0
 map-mon-phys-as-extra-cold	524	1	1	map_mon_phys_as_extra_cold																																	0
 map-mon-phys-as-extra-fire	525	1	1	map_mon_phys_as_extra_fire																																	0
