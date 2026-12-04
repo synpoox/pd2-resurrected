@@ -27,6 +27,7 @@
 #include "pd2_engine.h"
 #include "require_entries.h"
 #include "item_quantity.h"
+#include "legacy_point_buttons.h"
 #include "level_automap.h"
 #include "level_palette.h"
 #include "image_gate.h"
@@ -77,6 +78,7 @@ parts::Part g_parts[] = {
 	{"menunames", true, menu_names::Install},
 	{"descdam", true, descdam_lines::Install, nullptr, descdam_lines::Uses},
 	{"automap", true, level_automap::Install},
+	{"legacy-points", true, legacy_point_buttons::Install},
 };
 
 constexpr D2RL::PluginInfo Info {
