@@ -42,7 +42,7 @@ Also restored: the 18 `lvlmaze` rows of the retired Cartographer maze levels (13
 Flag values set to 1: skills `ItemTgtDo` `10` (FingermageBossNova, RathmaTeethNova, LeoricSummonNova), states `restrict`
 `2` (delerium, cowset), uniqueitems `nolimit` `6` (String of Ears). All three columns are boolean bits (Excel field
 type `0x1d`; D2R 93847 descriptors: skills +0x24 bit 29, states +0x10 bit 18, uniqueitems +0x2c bit 1). D2R's Excel
-parser (`0xa12770`) reads the cell with atoi and sets the bit for any nonzero value (`0xa13258`: `test r9d,r9d`, then
+parser (`0xa12770`) reads the cell as a decimal number and sets the bit for any nonzero value (`0xa13258`: `test r9d,r9d`, then
 `0xa1ba30` ORs the bit, else `0xa1b810` clears it), so 10, 2 and 6 compile to the same record as 1. No plugin or tool
 reads the raw cells (core-rules reads the compiled ItemTgtDo bit, skill +0x27 bit 0x20).
 
