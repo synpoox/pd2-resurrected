@@ -17,7 +17,8 @@ int main() {
 	check("PD2's reached-act quests", ReachedQuest(0) == -1 && ReachedQuest(1) == 7 && ReachedQuest(2) == 15 &&
 	                                      ReachedQuest(3) == 23 && ReachedQuest(4) == 28 && ReachedQuest(5) == -2);
 	check("names", SafeName("Lutbag") && SafeName("a_b-c") && !SafeName("x") && !SafeName("..\\x") &&
-	                   !SafeName("a/b") && !SafeName("") && !SafeName(nullptr) && !SafeName("abcdefghijklmnop"));
+	                   !SafeName("a/b") && !SafeName("") && !SafeName(nullptr) && !SafeName("abcdefghijklmnop") && !SafeName("Con") && !SafeName("nUL") &&
+	                   SafeName("Cone") && SafeName("Bob"));
 	check("stored digit", ReadStored("2", 1) == 2 && ReadStored("5\r\n", 3) == 5 && ReadStored("0", 1) == 0 &&
 	                          ReadStored("9", 1) == 0 && ReadStored("", 0) == 0);
 	char path[64];

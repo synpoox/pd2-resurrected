@@ -37,7 +37,9 @@ auto ClientName(void* client, char (&name)[16]) noexcept -> bool {
 	return home::SafeName(name);
 }
 
-// <dir>\<name>.home: beside the .d2s when there is one, else in the fallback folder
+// <dir>\<name>.home: beside the .d2s when there is one, else in the fallback folder.
+// shortcut: a guest whose character shares a name with one of the host's saves uses that save's file; split guests
+// into the fallback folder if the client struct ever tells local from remote.
 auto HomePath(const char* name, wchar_t (&path)[600]) noexcept -> bool {
 	wchar_t d2s[600];
 	std::swprintf(d2s, 600, L"%ls\\%hs.d2s", g_saveDir, name);
@@ -88,7 +90,11 @@ auto WriteHome(const char* name, int act) noexcept -> bool {
 	DWORD written = 0;
 	const bool ok = WriteFile(file, &digit, 1, &written, nullptr) != FALSE && written == 1;
 	CloseHandle(file);
-	return ok && MoveFileExW(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
+	if (ok && MoveFileExW(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE) {
+		return true;
+	}
+	DeleteFileW(tmp);
+	return false;
 }
 
 // PD2's 0x1037f110: act (1-5) reached in the game's difficulty, by its "traveled to" quest flag
@@ -110,7 +116,10 @@ SaveReadFn g_saveRead = nullptr;
 
 auto SaveRead(Game* game, void* client, void* a3, Unit** player) noexcept -> uint64_t {
 	const uint64_t result = g_saveRead(game, client, a3, player);
-	g_game = game;
+	if (game != g_game) {
+		ClearHostChatCommands();  // unit ids restart in a new game: an old game's command must not reach its new owner
+		g_game = game;  // read only by queued commands, which run in this game's updates
+	}
 	char name[16];
 	if (static_cast<uint32_t>(result) == 0 && client != nullptr && player != nullptr && *player != nullptr &&
 	    ClientName(client, name)) {

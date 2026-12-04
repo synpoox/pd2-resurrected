@@ -106,6 +106,14 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 sigscan::Entry* const ChatCommandUses[4] = {&d2r::sig::ClientUnit, &d2r::sig::SendChat, &d2r::sig::QuestFlag,
                                             &d2r::sig::UnitPlayerData};
 
+void ClearHostChatCommands() noexcept {
+	std::lock_guard<std::mutex> lock(g_pendingLock);
+	g_pendingCount = 0;
+}
+
+// shortcut: the sender is the unit id its peer named on the sockets channel (first claim wins); the SDK gives a
+// peer's player handle but no unit id, so a modified guest that claims first could set another player's home. Check
+// getPeerPlayer against the found player if the SDK adds a handle -> unit id lookup.
 void QueueHostChatCommand(const D2RL::PluginContext* context, uint32_t unitId, const char* text, uint32_t size) noexcept {
 	// a guest's bytes: a known sender, at most MaxText, ending in its terminator
 	if (g_threads == nullptr || unitId == 0xffffffffu || text == nullptr || size == 0 || size > MaxText ||

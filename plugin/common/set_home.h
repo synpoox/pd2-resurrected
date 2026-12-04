@@ -44,6 +44,17 @@ inline auto SafeName(const char* name) noexcept -> bool {
 			return false;
 		}
 	}
+	if (n == 3) {  // Windows device names: "Con.home" opens the console, not a file
+		const auto is = [&](const char* d) {
+			for (int i = 0; i < 3; ++i) {
+				if ((name[i] | 0x20) != d[i]) {
+					return false;
+				}
+			}
+			return true;
+		};
+		return !is("con") && !is("prn") && !is("aux") && !is("nul");
+	}
 	return n >= 2;
 }
 

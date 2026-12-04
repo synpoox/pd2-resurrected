@@ -24,6 +24,8 @@ using HostChatCommandFn = void (*)(d2r::Game* game, void* client, d2r::Unit* pla
 auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int;
 // Host, any thread: a client's command text from the channel, run in a later game update.
 void QueueHostChatCommand(const D2RL::PluginContext* context, uint32_t unitId, const char* text, uint32_t size) noexcept;
+// Host game thread: drops queued commands (a new game started)
+void ClearHostChatCommands() noexcept;
 // The engine entries the commands call (the part is off when one does not resolve).
 extern sigscan::Entry* const ChatCommandUses[4];
 
