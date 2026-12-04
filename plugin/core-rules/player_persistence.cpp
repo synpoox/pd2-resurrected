@@ -1,6 +1,7 @@
 #include "player_persistence.h"
 
 #include "log.h"
+#include "lan_identity.h"
 #include "set_home.h"
 
 #include <D2RLPlugin/api.h>
@@ -13,6 +14,7 @@
 
 #include <condition_variable>
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <mutex>
 #include <thread>
@@ -103,7 +105,11 @@ void RunWriter() noexcept {
 			}
 		}
 		if (haveWrite) {
-			const bool committed = g_writer->WriteHome(write.identity.View(), write.act);
+			const auto authorize = [](const void* request) noexcept -> bool {
+				const auto& work = *static_cast<const HomeWrite*>(request);
+				return work.clientId == 0 || lan::TicketActive(work.ticket);
+			};
+			const bool committed = g_writer->WriteHome(write.identity.View(), write.act, authorize, &write);
 			changed |= committed;
 			g_complete(write, committed);
 		} else {
@@ -165,19 +171,9 @@ void StopPlayerPersistence() noexcept {
 	}
 }
 
-auto ResolveHomeIdentity(const char* name, bool local, HomeIdentity& identity) noexcept -> bool {
+auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity) noexcept -> bool {
 	if (g_saveDir.empty() || !sethome::SafeName(name)) {
 		return false;
-	}
-	identity.local = local;
-	if (!local) {
-		size_t i = 0;
-		for (; name[i] != '\0'; ++i) {
-			const char c = name[i];
-			identity.key[i] = c >= 'A' && c <= 'Z' ? static_cast<char>(c + ('a' - 'A')) : c;
-		}
-		identity.key[i] = '\0';
-		return true;
 	}
 	try {
 		const auto path = g_saveDir / (std::string(name) + ".d2s");
@@ -196,12 +192,18 @@ auto ResolveHomeIdentity(const char* name, bool local, HomeIdentity& identity) n
 		    info.CreationTime.QuadPart <= 0) {
 			return false;
 		}
-		int offset = std::snprintf(identity.key, sizeof(identity.key), "%016llx:%016llx:",
+		char fileKey[80];
+		int offset = std::snprintf(fileKey, sizeof(fileKey), "%016llx:%016llx:",
 		                           id.VolumeSerialNumber, static_cast<unsigned long long>(info.CreationTime.QuadPart));
 		for (const auto byte : id.FileId.Identifier) {
-			std::snprintf(identity.key + offset, 3, "%02x", static_cast<unsigned>(byte));
+			std::snprintf(fileKey + offset, 3, "%02x", static_cast<unsigned>(byte));
 			offset += 2;
 		}
+		auto store = ReadPlayerStore(g_database);
+		if (!store) return false;
+		const auto managed = store->ResolveIdentity(name, fileKey, digest, identity.account, identity.key);
+		if (managed != ManagedIdentity::Unmanaged) return managed == ManagedIdentity::Verified;
+		std::memcpy(identity.key, fileKey, static_cast<size_t>(offset) + 1);
 		return true;
 	} catch (...) {
 		return false;

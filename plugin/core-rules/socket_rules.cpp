@@ -18,7 +18,7 @@
 // inventory, leaving one for the player's next click (#2616: socket_stack.h). No SDK service sees socketing.
 #include "socket_rules.h"
 
-#include "chat_commands.h"
+#include "lan_identity.h"
 
 #include "item_rules.h"
 #include "pd2_engine.h"
@@ -193,6 +193,7 @@ constexpr int MaxPeers = 16;
 PeerEntry g_peers[MaxPeers] {};
 std::mutex g_peerLock;
 std::atomic<int> g_connectTries {0};
+bool g_tracksLocalPlayer = false;
 
 auto PeerOf(uint32_t unitId) noexcept -> net::PeerHandle {
 	std::lock_guard<std::mutex> lock(g_peerLock);
@@ -204,21 +205,11 @@ auto PeerOf(uint32_t unitId) noexcept -> net::PeerHandle {
 	return net::InvalidPeerHandle;
 }
 
-auto UnitOfPeer(net::PeerHandle peer) noexcept -> uint32_t {
-	std::lock_guard<std::mutex> lock(g_peerLock);
-	for (const PeerEntry& e : g_peers) {
-		if (e.peer != net::InvalidPeerHandle && e.peer == peer) {
-			return e.unitId;
-		}
-	}
-	return 0xffffffffu;
-}
-
 // Host: a client names its player unit id (a later name for the same peer replaces the old one)
-void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle, net::PeerHandle peer, uint16_t id, const void* data,
+void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle channel, net::PeerHandle peer, uint16_t id, const void* data,
                    uint32_t size, void*) noexcept {
 	if (id == MessageChatCommand && peer != net::InvalidPeerHandle) {
-		QueueHostChatCommand(context, UnitOfPeer(peer), static_cast<const char*>(data), size);
+		pd2::lan::RequestChat(context, channel, peer, static_cast<const char*>(data), size);
 		return;
 	}
 	if (id != MessagePlayerId || size != sizeof(uint32_t) || peer == net::InvalidPeerHandle) {
@@ -254,6 +245,9 @@ std::atomic<bool> g_connected {false};
 // The side is not told by the peer: the loader's Connected event carries a peer (1) and the game's end a Disconnected
 // with none. g_connected stays set until the next game, or that end retried on the title screen and warned (#2719).
 void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent* event, void*) noexcept {
+	if (event->state == net::ConnectionState::Disconnected || event->state == net::ConnectionState::Rejected) {
+		pd2::lan::PeerLeft(event->peer);
+	}
 	if (event->state == net::ConnectionState::Connected) {
 		g_connected = true;
 	} else if (!g_connected && (event->state == net::ConnectionState::Disconnected ||
@@ -448,6 +442,7 @@ auto InstallStackInsert(const D2RL::PluginContext* context) noexcept -> bool {
 	const bool tracked = context->QueryService(&lifecycle) == D2RL::ServiceQueryResult::Success &&
 	                     D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize) &&
 	                     lifecycle->registerGameplayEventListener(context, &ready, &readyHandle) == D2RL::Lifecycle::Result::Success;
+	g_tracksLocalPlayer = tracked;
 	if (!tracked) {
 		plog::Warn("sockets: no LocalPlayerReady listener; the local player's stacks are not split");
 	}
@@ -472,8 +467,12 @@ auto QueueStackSplit(uint32_t owner, uint32_t item, int32_t keep) noexcept -> bo
 	return Defer({owner, item, keep, owner == LocalPlayerId()});
 }
 
+auto SocketChatAvailable() noexcept -> bool {
+	return g_tracksLocalPlayer && g_network != nullptr && g_channel != net::InvalidChannelHandle;
+}
+
 auto SendChatCommandToHost(const D2RL::PluginContext* context, const char* text, uint32_t size) noexcept -> bool {
-	return g_network != nullptr && g_connected && size > 0 &&
+	return SocketChatAvailable() && size > 0 &&
 	       g_network->sendToHost(context, g_channel, MessageChatCommand, text, size) == net::Result::Success;
 }
 

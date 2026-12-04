@@ -1,0 +1,667 @@
+// The SDK supplies authoritative peers after placement. The native endpoint
+// and allocation hooks bridge the pre-placement gap measured in #2802.
+#define NOMINMAX
+#include <winsock2.h>
+#include <iphlpapi.h>
+#include <bcrypt.h>
+#include <sddl.h>
+
+#include "lan_identity.h"
+#include "chat_commands.h"
+#include "host_game.h"
+#include "image_gate.h"
+#include "sig_hook.h"
+#include "socket_rules.h"
+
+#include <D2RLPlugin/network.h>
+#include <D2RLPlugin/threads.h>
+
+#include <algorithm>
+#include <atomic>
+#include <cstring>
+#include <fstream>
+#include <mutex>
+#include <thread>
+#include <vector>
+
+namespace pd2::lan {
+namespace {
+
+namespace net = D2RL::Network;
+using d2r::At;
+using d2r::Game;
+using d2r::Unit;
+using persistence::HomeIdentity;
+using Endpoint = void (*)(void*, uint64_t, uint32_t, uint16_t) noexcept;
+using Allocate = void (*)(void*, uint64_t) noexcept;
+
+constexpr uint32_t InvalidClient = net::InvalidClientCommandClientId;
+constexpr uint16_t GamePort = 4000;
+constexpr uint64_t Lifetime = 8000;
+constexpr uint32_t Loopback = 0x0100007f;
+constexpr Ticket Empty {};
+constexpr size_t MaxText = 256;
+
+#pragma pack(push, 1)
+struct Frame {
+	uint8_t action;
+	uint16_t port;
+	std::array<uint8_t, 16> profile;
+	std::array<uint8_t, 16> character;
+	Digest digest;
+	Ticket token;
+};
+#pragma pack(pop)
+static_assert(sizeof(Frame) == 83);
+
+struct Admission {
+	Frame grant {};
+	DWORD relayPid {};
+	uint64_t deadline {};
+	void* provider {};
+	uint64_t key {};
+	uint32_t client = InvalidClient;
+	bool consumed {};
+	bool retired {};
+	Unit* unit {};
+	uint32_t unitId {};
+	net::PeerHandle peer {};
+};
+struct Request {
+	net::ChannelHandle channel;
+	net::PeerHandle peer;
+	uint64_t deadline;
+	uint64_t serial;
+	D2RL::PlayerHandle player;
+	uint32_t size;
+	char text[MaxText];
+};
+
+std::mutex g_lock;
+std::mutex g_allocateLock;
+std::array<Admission, 32> g_admissions {};
+std::array<Request, 16> g_requests {};
+Game* g_game = nullptr;
+uint64_t g_epoch = 0;
+void* g_provider = nullptr;
+bool g_providerAmbiguous = false;
+uint64_t g_nextRequest = 0;
+HANDLE g_stop = nullptr;
+HANDLE g_pipe = INVALID_HANDLE_VALUE;
+std::thread* g_worker = nullptr;
+std::atomic<bool> g_requested = false;
+std::atomic<bool> g_required = false;
+Endpoint g_endpoint = nullptr;
+Allocate g_allocate = nullptr;
+BCRYPT_ALG_HANDLE g_sha = nullptr;
+const D2RL::NetworkService* g_network = nullptr;
+const D2RL::ThreadService* g_threads = nullptr;
+
+auto Uuid(const std::array<uint8_t, 16>& bytes) noexcept -> bool {
+	return (bytes[6] & 0xf0) == 0x40 && (bytes[8] & 0xc0) == 0x80;
+}
+
+void FormatUuid(const std::array<uint8_t, 16>& bytes, char* out) noexcept {
+	constexpr char Hex[] = "0123456789abcdef";
+	for (size_t i = 0; i < bytes.size(); ++i) {
+		if (i == 4 || i == 6 || i == 8 || i == 10) *out++ = '-';
+		*out++ = Hex[bytes[i] >> 4];
+		*out++ = Hex[bytes[i] & 15];
+	}
+	*out = '\0';
+}
+
+void IdentityOf(const Admission& entry, HomeIdentity& identity) noexcept {
+	FormatUuid(entry.grant.profile, identity.account);
+	FormatUuid(entry.grant.character, identity.key);
+}
+
+void Expire() noexcept {
+	const uint64_t now = GetTickCount64();
+	for (auto& entry : g_admissions) {
+		if (!entry.consumed && entry.deadline < now) entry = {};
+	}
+	for (auto& request : g_requests) {
+		if (request.deadline < now) request = {};
+	}
+}
+
+// A consumed grant remains available to the synchronous native parser. A concurrent
+// retirement invalidates its future commands and takes effect once that parse returns.
+void Retire(Admission& entry) noexcept {
+	if (entry.consumed && !entry.unit) entry.retired = true;
+	else entry = {};
+}
+
+void PruneClosedBackends() noexcept;
+
+auto Handoff(const Frame& frame, DWORD relayPid) noexcept -> unsigned char {
+	std::lock_guard lock(g_lock);
+	if (!g_required || !g_game || g_providerAmbiguous || frame.port == 0 || frame.token == Empty || relayPid == 0) return 0;
+	Expire();
+	if (frame.action == 2) {
+		for (auto& entry : g_admissions) {
+			if (entry.grant.token == frame.token && entry.grant.port == frame.port && entry.relayPid == relayPid) {
+				Retire(entry);
+				break;
+			}
+		}
+		return 1;
+	}
+	if (frame.action != 1 || !Uuid(frame.profile) || !Uuid(frame.character)) return 0;
+	Admission* empty = nullptr;
+	for (auto& entry : g_admissions) {
+		if (entry.grant.port == frame.port || entry.grant.token == frame.token) return 0;
+		if (!empty && entry.grant.token == Empty) empty = &entry;
+	}
+	if (!empty) return 0;
+	*empty = {frame, relayPid, GetTickCount64() + Lifetime};
+	return 1;
+}
+
+auto WaitIo(OVERLAPPED& io, DWORD& transferred) noexcept -> bool {
+	const HANDLE events[] = {g_stop, io.hEvent};
+	if (WaitForMultipleObjects(2, events, FALSE, 2000) == WAIT_OBJECT_0 + 1) {
+		return GetOverlappedResult(g_pipe, &io, &transferred, FALSE) != FALSE;
+	}
+	CancelIoEx(g_pipe, &io);
+	GetOverlappedResult(g_pipe, &io, &transferred, TRUE);
+	return false;
+}
+
+void Serve() noexcept {
+	HANDLE event = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+	if (!event) return;
+	while (WaitForSingleObject(g_stop, 0) == WAIT_TIMEOUT) {
+		OVERLAPPED io {};
+		io.hEvent = event;
+		DWORD count = 0;
+		ResetEvent(event);
+		const BOOL connected = ConnectNamedPipe(g_pipe, &io);
+		const DWORD error = connected ? ERROR_SUCCESS : GetLastError();
+		if (connected || error == ERROR_PIPE_CONNECTED || (error == ERROR_IO_PENDING && WaitIo(io, count))) {
+			DWORD pid = 0;
+			Frame frame {};
+			ResetEvent(event);
+			const BOOL received = ReadFile(g_pipe, &frame, sizeof(frame), &count, &io);
+			if ((received || (GetLastError() == ERROR_IO_PENDING && WaitIo(io, count))) &&
+			    count == sizeof(frame) && GetNamedPipeClientProcessId(g_pipe, &pid)) {
+				const auto reply = Handoff(frame, pid);
+				ResetEvent(event);
+				if (!WriteFile(g_pipe, &reply, sizeof(reply), &count, &io) && GetLastError() == ERROR_IO_PENDING) {
+					WaitIo(io, count);
+				}
+				// Keep this instance alive until the client has read its receipt and closed.
+				char end;
+				ResetEvent(event);
+				if (!ReadFile(g_pipe, &end, 1, &count, &io) && GetLastError() == ERROR_IO_PENDING) {
+					WaitIo(io, count);
+				}
+			}
+		}
+		DisconnectNamedPipe(g_pipe);
+		PruneClosedBackends();
+	}
+	CloseHandle(event);
+}
+
+auto OpenPipe(const std::string& name) -> HANDLE {
+	HANDLE token = nullptr;
+	if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) return INVALID_HANDLE_VALUE;
+	alignas(TOKEN_USER) uint8_t storage[sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE] {};
+	DWORD size = 0;
+	const bool found = GetTokenInformation(token, TokenUser, storage, sizeof(storage), &size) != FALSE;
+	CloseHandle(token);
+	LPWSTR sid = nullptr;
+	if (!found || !ConvertSidToStringSidW(reinterpret_cast<const TOKEN_USER*>(storage)->User.Sid, &sid)) {
+		return INVALID_HANDLE_VALUE;
+	}
+	wchar_t acl[280];
+	swprintf_s(acl, L"D:P(A;;0x12019f;;;%ls)", sid);
+	LocalFree(sid);
+	PSECURITY_DESCRIPTOR descriptor = nullptr;
+	if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(acl, SDDL_REVISION_1, &descriptor, nullptr)) {
+		return INVALID_HANDLE_VALUE;
+	}
+	SECURITY_ATTRIBUTES security {sizeof(security), descriptor, FALSE};
+	const std::wstring path = L"\\\\.\\pipe\\" + std::wstring(name.begin(), name.end());
+	const HANDLE result = CreateNamedPipeW(path.c_str(),
+	    PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE,
+	    PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_REJECT_REMOTE_CLIENTS, 1, 128, 128, 0, &security);
+	LocalFree(descriptor);
+	return result;
+}
+
+class Connections {
+public:
+	Connections() {
+		ULONG bytes = 0;
+		GetExtendedTcpTable(nullptr, &bytes, FALSE, AF_INET, TCP_TABLE_OWNER_PID_CONNECTIONS, 0);
+		if (!bytes || bytes > 1024 * 1024) return;
+		buffer_.resize(bytes);
+		if (GetExtendedTcpTable(buffer_.data(), &bytes, FALSE, AF_INET, TCP_TABLE_OWNER_PID_CONNECTIONS, 0) != NO_ERROR) {
+			buffer_.clear();
+		}
+	}
+
+	auto Available() const noexcept -> bool { return !buffer_.empty(); }
+
+	auto Owner(uint16_t port) const noexcept -> DWORD {
+		if (!Available()) return 0;
+		const auto* table = reinterpret_cast<const MIB_TCPTABLE_OWNER_PID*>(buffer_.data());
+		for (DWORD i = 0; i < table->dwNumEntries; ++i) {
+			const auto& row = table->table[i];
+			if (row.dwState == MIB_TCP_STATE_ESTAB && row.dwLocalAddr == Loopback && row.dwRemoteAddr == Loopback &&
+			    ntohs(static_cast<uint16_t>(row.dwLocalPort)) == port &&
+			    ntohs(static_cast<uint16_t>(row.dwRemotePort)) == GamePort) return row.dwOwningPid;
+		}
+		return 0;
+	}
+
+private:
+	std::vector<uint8_t> buffer_;
+};
+
+void PruneClosedBackends() noexcept {
+	try {
+		std::lock_guard lock(g_lock);
+		Expire();
+		if (!std::any_of(g_admissions.begin(), g_admissions.end(), [](const Admission& a) { return a.unit != nullptr; })) return;
+		const Connections connections;
+		if (!connections.Available()) return;
+		for (auto& admission : g_admissions) {
+			if (admission.unit && connections.Owner(admission.grant.port) != admission.relayPid) Retire(admission);
+		}
+	} catch (...) {
+	}
+}
+
+auto NativeOwner(uint16_t port) noexcept -> DWORD {
+	// The dispatcher supplies the accepted endpoint. Windows confirms the
+	// connecting process owns the client half of that same TCP connection.
+	try {
+		return Connections{}.Owner(port);
+	} catch (...) {
+		return 0;
+	}
+}
+
+void OnEndpoint(void* provider, uint64_t key, uint32_t ip, uint16_t port) noexcept {
+	if (g_required && provider && key) {
+		std::lock_guard lock(g_lock);
+		Expire();
+		if (g_game) {
+			if (!g_provider) g_provider = provider;
+			else if (g_provider != provider) g_providerAmbiguous = true;
+		}
+		if (g_game && !g_providerAmbiguous && (ip == 0x7f000001 || ip == Loopback) && port) {
+			for (auto& entry : g_admissions) {
+				if (entry.provider == provider && entry.key == key) Retire(entry);
+			}
+			for (auto& entry : g_admissions) {
+				if (entry.grant.port == port && !entry.provider && entry.relayPid == NativeOwner(port)) {
+					entry.provider = provider;
+					entry.key = key;
+					break;
+				}
+			}
+		}
+	}
+	g_endpoint(provider, key, ip, port);
+}
+
+void OnAllocate(void* native, uint64_t key) noexcept {
+	if (!g_required || !native) {
+		g_allocate(native, key);
+		return;
+	}
+	std::lock_guard serialize(g_allocateLock);
+	constexpr size_t LastClient = 0x40398;
+	const auto before = At<uint32_t>(native, LastClient);
+	uint64_t epoch;
+	void* provider;
+	Ticket token {};
+	{
+		std::lock_guard lock(g_lock);
+		Expire();
+		epoch = g_epoch;
+		provider = g_provider;
+		if (provider && !g_providerAmbiguous && key) {
+			for (const auto& entry : g_admissions) {
+				if (entry.provider == provider && entry.key == key && entry.client == InvalidClient) {
+					token = entry.grant.token;
+					break;
+				}
+			}
+		}
+	}
+	g_allocate(native, key);
+	const auto after = At<uint32_t>(native, LastClient);
+	if (token == Empty || after == before || after == 0 || after == InvalidClient) return;
+	std::lock_guard lock(g_lock);
+	Expire();
+	if (g_epoch != epoch || g_provider != provider || g_providerAmbiguous) return;
+	for (auto& entry : g_admissions) {
+		if (entry.client == after) Retire(entry);
+	}
+	for (auto& entry : g_admissions) {
+		if (entry.grant.token == token && entry.client == InvalidClient) {
+			entry.client = after;
+			break;
+		}
+	}
+}
+
+auto GateHooks(const D2RL::PluginContext* context) noexcept -> bool {
+	constexpr uint8_t EndpointEntry[] {0x48,0x89,0x5c,0x24,0x18,0x48,0x89,0x6c,0x24,0x20,0x41,0x54,0x41,0x56};
+	constexpr uint8_t AllocateEntry[] {0x48,0x89,0x54,0x24,0x10,0x55,0x56,0x57,0x48,0x8b,0xec,0x48,0x81,0xec,0x80,0,0,0};
+	return sigscan::HookBySignature(context, "LAN native endpoint",
+	    "48 89 5c 24 18 48 89 6c 24 20 41 54 41 56 41 57 48 83 ec 30 45 0f b7 f1 48 c7 44 24 20 00 00 00 00 45 8b f8 4c 8b e2 48 8b e9 e8",
+	    0, EndpointEntry, sizeof(EndpointEntry), OnEndpoint, &g_endpoint) &&
+	    sigscan::HookBySignature(context, "LAN client allocation",
+	    "83 b9 38 00 02 00 02 48 8b fa 48 8b f1 0f 85 ?? ?? ?? ?? 48 85 d2 0f 84 ?? ?? ?? ?? 48 8b 91 48 00 02 00",
+	    -18, AllocateEntry, sizeof(AllocateEntry), OnAllocate, &g_allocate);
+}
+
+void ResolvePeer(const D2RL::PluginContext* context, void* token) noexcept {
+	const auto serial = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(token));
+	Request copy {};
+	{
+		std::lock_guard lock(g_lock);
+		Expire();
+		for (const auto& pending : g_requests) {
+			if (pending.serial == serial) copy = pending;
+		}
+	}
+	if (copy.peer == net::InvalidPeerHandle) return;
+	D2RL::PlayerHandle player {};
+	const bool resolved = g_network->getPeerPlayer(context, copy.channel, copy.peer, &player) == net::Result::Success &&
+	                      player != D2RL::InvalidPlayerHandle;
+	std::lock_guard lock(g_lock);
+	for (auto& pending : g_requests) {
+		if (pending.serial != serial) continue;
+		if (resolved) pending.player = player;
+		else pending = {};
+	}
+}
+
+auto OnNative(const D2RL::PluginContext* context, const net::ClientCommandRequest* request, void*) noexcept
+    -> net::ClientCommandOutcome {
+	constexpr auto Pass = net::ClientCommandOutcome::PassThrough;
+	if (!g_required || !request || request->structSize < net::ClientCommandRequestSize ||
+	    request->player == D2RL::InvalidPlayerHandle || request->clientId == 0 || request->clientId == InvalidClient) return Pass;
+
+	std::array<Request, 16> pending;
+	Game* game;
+	{
+		std::lock_guard lock(g_lock);
+		Expire();
+		pending = g_requests;
+		game = g_game;
+	}
+	if (!game) return Pass;
+	Request matched {};
+	for (const auto& candidate : pending) {
+		if (candidate.peer == net::InvalidPeerHandle) continue;
+		if (candidate.player == request->player) {
+			if (matched.peer != net::InvalidPeerHandle) return Pass;
+			matched = candidate;
+		}
+	}
+	if (matched.peer == net::InvalidPeerHandle || d2r::FindHostGame().game != game) return Pass;
+
+	Unit* player = nullptr;
+	void* client = nullptr;
+	const auto getUnit = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::ClientUnit);
+	auto* record = At<void*>(game, d2r::rva::GameClients);
+	for (unsigned i = 0; record && i < 16; ++i, record = At<void*>(record, d2r::rva::ClientNext)) {
+		if (At<uint32_t>(record, 0) == request->clientId) {
+			client = record;
+			player = getUnit(record, 0);
+			break;
+		}
+	}
+	if (!client || !player) return Pass;
+
+	const auto unit = At<uint32_t>(player, d2r::rva::UnitIdField);
+	Ticket ticket {};
+	HomeIdentity identity {};
+	{
+		std::lock_guard lock(g_lock);
+		if (g_game != game || matched.deadline < GetTickCount64()) return Pass;
+		for (auto& entry : g_admissions) {
+			if (entry.client == request->clientId && entry.unit == player && entry.unitId == unit) {
+				if (entry.peer != net::InvalidPeerHandle && entry.peer != matched.peer) return Pass;
+				entry.peer = matched.peer;
+				ticket = entry.grant.token;
+				IdentityOf(entry, identity);
+				break;
+			}
+		}
+		if (ticket == Empty) return Pass;
+		bool took = false;
+		for (auto& current : g_requests) {
+			if (current.peer == matched.peer && current.serial == matched.serial) {
+				current = {};
+				took = true;
+				break;
+			}
+		}
+		if (!took) return Pass;
+	}
+	QueueBoundHostChat(context, request->clientId, unit, ticket, identity, matched.text, matched.size);
+	return Pass;
+}
+
+}  // namespace
+
+void Start(const D2RL::PluginContext* context) noexcept {
+	const bool knownImage = build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase)) == image_gate::GameStamp &&
+	                        d2r::BoundCoreStamp().value_or(0) == image_gate::CacheCoreStamp;
+	if (knownImage) BCryptOpenAlgorithmProvider(&g_sha, BCRYPT_SHA256_ALGORITHM, nullptr, 0);
+	try {
+		if (!context->modDirectory) return;
+		const auto path = std::filesystem::path(context->modDirectory) / "pd2r-lan-host.txt";
+		g_requested = std::filesystem::exists(path);
+		if (!g_requested) return;
+		std::ifstream config(path);
+		if (!g_sha || !LanChatHostAvailable() || !SocketChatAvailable() || d2r::sig::ClientUnit.state != sigscan::State::Ok ||
+		    d2r::sig::GameKey.state != sigscan::State::Ok || d2r::sig::GameById.state != sigscan::State::Ok ||
+		    context->QueryService(&g_network) != D2RL::ServiceQueryResult::Success ||
+		    !D2RL::HasNetworkServiceField(g_network, D2RL::NetworkServiceUnwrapClientCommandFieldEnd) ||
+		    !g_network->getPeerPlayer || !g_network->wrapClientCommand ||
+		    context->QueryService(&g_threads) != D2RL::ServiceQueryResult::Success ||
+		    !D2RL::HasThreadServiceField(g_threads, D2RL::ThreadServiceRequiredSize) || !g_threads->runOnGameThread) {
+			plog::Warn("LAN identity: unsupported game, core, or SDK; relay unavailable");
+			return;
+		}
+		std::string name;
+		std::getline(config, name);
+		constexpr std::string_view Prefix = "pd2r-lan-";
+		if (!name.starts_with(Prefix) || name.size() <= Prefix.size() || name.size() > Prefix.size() + 48 ||
+		    name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != std::string::npos ||
+		    !GateHooks(context)) {
+			plog::Warn("LAN identity: invalid host configuration or native hooks");
+			return;
+		}
+		const net::ClientCommandWrapperRegistration walk {net::ClientCommandWrapperRegistrationSize, 0x01, OnNative, nullptr};
+		const net::ClientCommandWrapperRegistration run {net::ClientCommandWrapperRegistrationSize, 0x03, OnNative, nullptr};
+		net::ClientCommandWrapperHandle walkHandle {}, runHandle {};
+		if (g_network->wrapClientCommand(context, &walk, &walkHandle) != net::Result::Success ||
+		    g_network->wrapClientCommand(context, &run, &runHandle) != net::Result::Success) {
+			plog::Warn("LAN identity: command wrapper unavailable");
+			return;
+		}
+		g_stop = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+		g_pipe = OpenPipe(name);
+		if (!g_stop || g_pipe == INVALID_HANDLE_VALUE) {
+			plog::Warn("LAN identity: could not create the protected grant pipe");
+			return;
+		}
+		g_worker = new std::thread(Serve);
+		g_required = true;
+		plog::Info("LAN identity: authenticated admission is on");
+	} catch (...) {
+		plog::Warn("LAN identity: could not initialize authenticated admission");
+	}
+}
+
+void Stop() noexcept {
+	g_required = false;
+	g_requested = false;
+	if (g_stop) SetEvent(g_stop);
+	if (g_worker) {
+		g_worker->join();
+		delete g_worker;
+		g_worker = nullptr;
+	}
+	if (g_pipe != INVALID_HANDLE_VALUE) CloseHandle(g_pipe);
+	if (g_stop) CloseHandle(g_stop);
+	if (g_sha) BCryptCloseAlgorithmProvider(g_sha, 0);
+	g_pipe = INVALID_HANDLE_VALUE;
+	g_stop = nullptr;
+	g_sha = nullptr;
+	GameLeft();
+}
+
+void GameLeft() noexcept {
+	std::lock_guard lock(g_lock);
+	g_game = nullptr;
+	++g_epoch;
+	g_provider = nullptr;
+	g_providerAmbiguous = false;
+	g_admissions = {};
+	g_requests = {};
+}
+
+auto Snapshot(void* client, Digest& digest) noexcept -> bool {
+	if (!g_sha || !client || At<uint64_t>(client, 0x288) == 0) return false;
+	const auto* entry = At<void*>(client, 0x280);
+	if (!entry) return false;
+	auto* data = At<uint8_t*>(entry, 0);
+	const uint32_t size = At<uint32_t>(entry, 8);
+	return data && size >= 16 && size <= 4 * 1024 * 1024 &&
+	       BCryptHash(g_sha, nullptr, 0, data, size, digest.data(), static_cast<ULONG>(digest.size())) == 0;
+}
+
+auto BeforeSave(Game* game, void* client, const Digest* digest, Ticket& ticket) noexcept -> bool {
+	if (!g_requested) return true;
+	if (!game || !client) return false;
+	const auto id = At<uint32_t>(client, 0);
+	if (id == 0) {
+		GameLeft();
+		return true;
+	}
+	std::lock_guard lock(g_lock);
+	if (!g_required || game != g_game || g_providerAmbiguous || !digest) return false;
+	Expire();
+	for (auto& entry : g_admissions) {
+		if (entry.client != id || entry.consumed || entry.retired) continue;
+		entry.consumed = true;
+		if (entry.grant.digest != *digest) {
+			entry = {};
+			return false;
+		}
+		ticket = entry.grant.token;
+		return true;
+	}
+	return false;
+}
+
+auto AfterSave(Game* game, void* client, Unit* player, const Ticket& ticket, HomeIdentity& identity) noexcept -> bool {
+	if (!g_required) return false;
+	std::lock_guard lock(g_lock);
+	if (At<uint32_t>(client, 0) == 0) {
+		if (player) g_game = game;
+		return false;
+	}
+	if (g_game != game || ticket == Empty) return false;
+	for (auto& entry : g_admissions) {
+		if (entry.grant.token != ticket || entry.client != At<uint32_t>(client, 0)) continue;
+		if (!player || At<uint32_t>(player, 0) != 0) {
+			entry = {};
+			return false;
+		}
+		entry.unit = player;
+		entry.unitId = At<uint32_t>(player, d2r::rva::UnitIdField);
+		IdentityOf(entry, identity);
+		if (entry.retired) entry = {};
+		return true;
+	}
+	return false;
+}
+
+auto TicketActive(const Ticket& ticket) noexcept -> bool {
+	if (ticket == Empty) return false;
+	uint16_t port = 0;
+	DWORD pid = 0;
+	{
+		std::lock_guard lock(g_lock);
+		for (const auto& entry : g_admissions) {
+			if (entry.grant.token == ticket && entry.unit && !entry.retired) {
+				port = entry.grant.port;
+				pid = entry.relayPid;
+				break;
+			}
+		}
+	}
+	if (!port || NativeOwner(port) != pid) return false;
+	std::lock_guard lock(g_lock);
+	return std::any_of(g_admissions.begin(), g_admissions.end(), [&](const Admission& entry) {
+		return entry.grant.token == ticket && entry.unit && !entry.retired;
+	});
+}
+
+auto StillBound(Game* game, void* client, Unit* player, const Ticket& ticket) noexcept -> bool {
+	if (!client || !player || ticket == Empty) return false;
+	std::lock_guard lock(g_lock);
+	if (g_game != game) return false;
+	for (const auto& entry : g_admissions) {
+		if (entry.grant.token == ticket && entry.client == At<uint32_t>(client, 0) && entry.unit == player &&
+		    entry.unitId == At<uint32_t>(player, d2r::rva::UnitIdField)) return true;
+	}
+	return false;
+}
+
+void RequestChat(const D2RL::PluginContext* context, uint64_t channel, uint64_t peer,
+                 const char* text, uint32_t size) noexcept {
+	if (!g_required || peer == net::InvalidPeerHandle || !text || !size || size > MaxText || text[size - 1] != '\0') return;
+	uint64_t serial;
+	{
+		std::lock_guard lock(g_lock);
+		if (!g_game) return;
+		Expire();
+		Request* empty = nullptr;
+		for (auto& request : g_requests) {
+			if (request.peer == peer) {
+				empty = &request;
+				break;
+			}
+			if (!empty && request.peer == net::InvalidPeerHandle) empty = &request;
+		}
+		if (!empty) return;
+		serial = ++g_nextRequest;
+		*empty = {channel, peer, GetTickCount64() + Lifetime, serial, D2RL::InvalidPlayerHandle, size, {}};
+		std::memcpy(empty->text, text, size);
+	}
+	if (g_threads->runOnGameThread(context, ResolvePeer, reinterpret_cast<void*>(static_cast<uintptr_t>(serial))) !=
+	    D2RL::Threads::Result::Success) {
+		std::lock_guard lock(g_lock);
+		for (auto& request : g_requests) {
+			if (request.serial == serial) request = {};
+		}
+	}
+}
+
+void PeerLeft(uint64_t peer) noexcept {
+	if (peer == net::InvalidPeerHandle) return;
+	std::lock_guard lock(g_lock);
+	for (auto& entry : g_admissions) {
+		if (entry.peer == peer) Retire(entry);
+	}
+	for (auto& entry : g_requests) {
+		if (entry.peer == peer) entry = {};
+	}
+}
+
+}  // namespace pd2::lan

@@ -25,4 +25,5 @@ auto QueueStackSplit(uint32_t owner, uint32_t item, int32_t keep) noexcept -> bo
 auto RemotePlayerNamed(uint32_t unitId) noexcept -> bool;
 auto RemotePlayerHandle(const D2RL::PluginContext* context, uint32_t unitId, D2RL::PlayerHandle* player) noexcept -> bool;
 // Client: sends a chat command's text to the host over the sockets' channel (#1144); false when not connected.
+auto SocketChatAvailable() noexcept -> bool;
 auto SendChatCommandToHost(const D2RL::PluginContext* context, const char* text, uint32_t size) noexcept -> bool;

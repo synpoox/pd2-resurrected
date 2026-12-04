@@ -1,6 +1,7 @@
 #include "chat_commands.h"
 
 #include "host_game.h"
+#include "lan_identity.h"
 #include "player_persistence.h"
 #include "set_home.h"
 #include "socket_rules.h"
@@ -24,16 +25,21 @@ using d2r::Game;
 using d2r::Unit;
 namespace store = pd2::persistence;
 namespace home = pd2::sethome;
+namespace lan = pd2::lan;
 
 constexpr size_t MaxText = 256;
 constexpr uint32_t InvalidUnit = 0xffffffffu;
 const D2RL::ChatCommandService* g_chat = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::PluginContext* g_context = nullptr;
+bool g_writable = false;
 
 struct Pending {
 	uint32_t unitId;
 	bool local;
+	uint32_t clientId;
+	lan::Ticket ticket;
+	store::HomeIdentity identity;
 	char text[MaxText];
 };
 
@@ -49,11 +55,16 @@ size_t g_pendingCount = 0;
 size_t g_completedCount = 0;
 uint64_t g_generation = 0;
 uint32_t g_localUnit = InvalidUnit;
+Game* g_localGame = nullptr;
+Unit* g_localPlayer = nullptr;
+store::HomeIdentity g_localIdentity {};
 
-auto FindClient(Game* game, uint32_t unitId, Unit*& player) noexcept -> void* {
+auto FindClient(Game* game, uint32_t unitId, uint32_t clientId, Unit*& player) noexcept -> void* {
 	using namespace d2r::rva;
 	const auto clientUnit = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::ClientUnit);
-	for (auto* client = At<void*>(game, GameClients); client != nullptr; client = At<void*>(client, ClientNext)) {
+	auto* client = At<void*>(game, GameClients);
+	for (unsigned i = 0; client != nullptr && i < 16; ++i, client = At<void*>(client, ClientNext)) {
+		if (At<uint32_t>(client, 0) != clientId) continue;
 		player = clientUnit(client, 0);
 		if (player != nullptr && At<uint32_t>(player, UnitIdField) == unitId) {
 			return client;
@@ -96,8 +107,8 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 			continue;
 		}
 		Unit* player = nullptr;
-		void* client = FindClient(game, write.unitId, player);
-		if (client == nullptr) {
+		void* client = FindClient(game, write.unitId, write.clientId, player);
+		if (client == nullptr || (write.clientId != 0 && !lan::StillBound(game, client, player, write.ticket))) {
 			continue;
 		}
 		if (!committed) {
@@ -117,9 +128,9 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 			continue;  // Network claims cannot select the authoritative process's local save.
 		}
 		Unit* player = nullptr;
-		void* client = FindClient(game, unitId, player);
+		void* client = FindClient(game, unitId, command.clientId, player);
 		constexpr char Prefix[] = "set-home ";
-		if (client == nullptr || _strnicmp(command.text, Prefix, sizeof(Prefix) - 1) != 0) {
+		if (client == nullptr || (!command.local && !lan::StillBound(game, client, player, command.ticket)) || _strnicmp(command.text, Prefix, sizeof(Prefix) - 1) != 0) {
 			continue;
 		}
 		const int act = home::ParseAct(command.text + sizeof(Prefix) - 1);
@@ -127,10 +138,19 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 			Say(client, error);
 			continue;
 		}
-		char name[16] {};
-		std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name) - 1);
-		store::HomeWrite write {{}, generation, gameKey, gameId, unitId, act};
-		if (!store::ResolveHomeIdentity(name, command.local, write.identity) || !store::QueueHomeWrite(write)) {
+		if (command.local) {
+			if (HomePlacementAvailable()) {
+				std::lock_guard lock(g_mail);
+				if (g_localGame == game && g_localPlayer == player) command.identity = g_localIdentity;
+			} else {
+				char name[16] {};
+				std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name) - 1);
+				store::ResolveHomeIdentity(name, nullptr, command.identity);
+			}
+		}
+		const store::HomeWrite write {command.identity, generation, gameKey, gameId, unitId, act,
+		                              command.clientId, command.ticket};
+		if (!write.identity.key[0] || !store::QueueHomeWrite(write)) {
 			Say(client, "Could not save the home town.");
 		}
 	}
@@ -165,16 +185,23 @@ void OnSession(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*
 		++g_generation;
 		g_pendingCount = g_completedCount = 0;
 		g_localUnit = ready ? event->playerId : InvalidUnit;
+		if (!ready) {
+			g_localGame = nullptr;
+			g_localPlayer = nullptr;
+			g_localIdentity = {};
+		}
 	}
 	if (!ready) {
+		lan::GameLeft();
 		store::CheckpointPlayerPersistence();
 	}
 }
 
 auto Queue(const D2RL::PluginContext* context, uint32_t unitId, bool local, const char* text,
-           uint32_t size) noexcept -> D2RL::Threads::Result {
+           uint32_t size, uint32_t clientId = 0, const lan::Ticket& ticket = {},
+           const store::HomeIdentity& identity = {}) noexcept -> D2RL::Threads::Result {
 	std::lock_guard lock(g_mail);
-	if (g_context == nullptr || g_localUnit == InvalidUnit) {
+	if (g_context == nullptr || g_localUnit == InvalidUnit || (g_localGame == nullptr && HomePlacementAvailable())) {
 		return D2RL::Threads::Result::Unavailable;
 	}
 	if (g_pendingCount == g_pending.size()) {
@@ -185,6 +212,9 @@ auto Queue(const D2RL::PluginContext* context, uint32_t unitId, bool local, cons
 		Pending& pending = g_pending[g_pendingCount++];
 		pending.local = local;
 		pending.unitId = unitId;
+		pending.clientId = clientId;
+		pending.ticket = ticket;
+		pending.identity = identity;
 		std::memcpy(pending.text, text, size);
 	}
 	return scheduled;
@@ -201,8 +231,12 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void*) noex
 	const auto scheduled = Queue(context, InvalidUnit, true, text, size);
 	if (scheduled == D2RL::Threads::Result::Busy) {
 		g_chat->reply(context, "Could not save the home town.");
-	} else if (scheduled != D2RL::Threads::Result::Success && !SendChatCommandToHost(context, text, size)) {
-		g_chat->reply(context, "The host did not answer: PD2 Resurrected's core rules are not connected.");
+	} else if (scheduled != D2RL::Threads::Result::Success) {
+		if (SendChatCommandToHost(context, text, size)) {
+			g_chat->reply(context, "Request sent. Move within eight seconds and retry if the host does not reply.");
+		} else {
+			g_chat->reply(context, "The host did not answer: PD2 Resurrected's core rules are not connected.");
+		}
 	}
 }
 
@@ -232,15 +266,23 @@ auto InstallHostDispatch(const D2RL::PluginContext* context) noexcept -> bool {
 sigscan::Entry* const ChatCommandUses[4] = {
     &d2r::sig::ClientUnit, &d2r::sig::SendChat, &d2r::sig::GameKey, &d2r::sig::GameById};
 
-void QueueHostChatCommand(const D2RL::PluginContext* context, uint32_t unitId, const char* text, uint32_t size) noexcept {
-	if (unitId != InvalidUnit && text != nullptr && size > 0 && size <= MaxText && text[size - 1] == '\0') {
-		Queue(context, unitId, false, text, size);
-	}
+void QueueBoundHostChat(const D2RL::PluginContext* context, uint32_t clientId, uint32_t unitId,
+                        const lan::Ticket& ticket, const store::HomeIdentity& identity,
+                        const char* text, uint32_t size) noexcept {
+	Queue(context, unitId, false, text, size, clientId, ticket, identity);
+}
+
+void RememberLocalHome(Game* game, Unit* player, const store::HomeIdentity* identity) noexcept {
+	std::lock_guard lock(g_mail);
+	g_localGame = game;
+	g_localPlayer = player;
+	g_localIdentity = identity ? *identity : store::HomeIdentity{};
 }
 
 auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	const bool host = InstallHostDispatch(context);
 	const bool writable = host && store::StartPlayerPersistence(context, OnWritten);
+	g_writable = writable;
 	const bool registered = context->QueryService(&g_chat) == D2RL::ServiceQueryResult::Success &&
 	                        D2RL::HasChatCommandServiceField(g_chat, D2RL::ChatCommandServiceRequiredSize) &&
 	                        g_chat->registerCommand(context, "set-home", OnCommand, nullptr) ==
@@ -250,6 +292,8 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 	return registered && host && writable ? 1 : 0;
 }
 
+auto LanChatHostAvailable() noexcept -> bool { return g_writable; }
+
 void StopChatCommands() noexcept {
 	{
 		std::lock_guard lock(g_mail);
@@ -258,5 +302,6 @@ void StopChatCommands() noexcept {
 		g_pendingCount = g_completedCount = 0;
 		++g_generation;
 	}
+	lan::Stop();
 	store::StopPlayerPersistence();
 }

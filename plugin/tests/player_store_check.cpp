@@ -39,11 +39,36 @@ int main() {
 		return 1;
 	}
 	check("unset home", writer->ReadHome(local) == 0);
+	check("only the confirmed locator, file identity and snapshot resolve the UUID",
+	      execute("INSERT INTO identity_profile VALUES(1,'11111111-1111-4111-8111-111111111111');"
+	              "INSERT INTO identity_character(id,profile_id,locator,file_key) VALUES("
+	              "'22222222-2222-4222-8222-222222222222','11111111-1111-4111-8111-111111111111','Example','known');"
+	              "INSERT INTO identity_revision VALUES(1,'22222222-2222-4222-8222-222222222222',"
+	              "zeroblob(32),zeroblob(32),X'00',X'00');"
+	              "UPDATE identity_character SET current_revision=1;"));
+	std::array<uint8_t, 32> digest {}, wrong {};
+	wrong[0] = 1;
+	char owner[37] {}, id[80] {};
+	check("lookup verifies an enrolled local identity",
+	      writer->ResolveIdentity("example", "known", &digest, owner, id) == ManagedIdentity::Verified &&
+	      std::string_view(id) == "22222222-2222-4222-8222-222222222222" &&
+	      writer->ResolveIdentity("Example", "replacement", &digest, owner, id) == ManagedIdentity::Unverified &&
+	      writer->ResolveIdentity("Example", "known", &wrong, owner, id) == ManagedIdentity::Unverified &&
+	      writer->ResolveIdentity("Unenrolled", "known", &digest, owner, id) == ManagedIdentity::Unmanaged);
+	check("uncommitted destination does not fall back to the legacy key",
+	      execute("INSERT INTO identity_publish VALUES(1,'22222222-2222-4222-8222-222222222222',"
+	              "1,'Example','Destination',NULL,NULL);") &&
+	      writer->ResolveIdentity("Destination", "known", &digest, owner, id) == ManagedIdentity::Unverified &&
+	      execute("DELETE FROM identity_publish;"));
+
+
 	check("commits by character and account", writer->WriteHome(local, 5) && writer->WriteHome(guest, 2) &&
 	      writer->ReadHome(local) == 5 && writer->ReadHome(another) == 0 && writer->ReadHome(guest) == 2);
 	{
 		auto reader = ReadPlayerStore(path);
 		check("read-only join sees committed data", reader && reader->ReadHome(local) == 5);
+		check("stale write denied in transaction",
+		      !writer->WriteHome(local, 2, [](const void*) noexcept { return false; }) && writer->ReadHome(local) == 5);
 	}
 	check("force failure between account and character writes",
 	      execute("CREATE TRIGGER reject_character BEFORE INSERT ON character BEGIN SELECT RAISE(ABORT,'test'); END;") &&
@@ -66,7 +91,7 @@ int main() {
 	check("clear persists across reopen", reopened && reopened->ReadHome(local) == 0);
 	reopened.reset();
 	check("future version is preserved", execute("PRAGMA user_version=999") && !OpenPlayerStore(path) &&
-	      !BackupPlayerStore(path) && execute("PRAGMA user_version=1"));
+	      !BackupPlayerStore(path) && execute("PRAGMA user_version=2"));
 	const auto unrelated = root / "unrelated.sqlite3";
 	{
 		std::ofstream file(unrelated, std::ios::binary);

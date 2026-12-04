@@ -50,8 +50,11 @@ FetchContent_Declare(sqlite
     URL https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip
     URL_HASH SHA256=0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9)
 FetchContent_MakeAvailable(sqlite)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS common/player_identity.sql)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/common/player_identity.sql" PLAYER_IDENTITY_SQL)
+configure_file(common/player_identity_sql.h.in player_identity_sql.h @ONLY)
 add_library(player_store STATIC common/player_store.cpp "${sqlite_SOURCE_DIR}/sqlite3.c")
-target_include_directories(player_store PUBLIC common PRIVATE "${sqlite_SOURCE_DIR}")
+target_include_directories(player_store PUBLIC common PRIVATE "${sqlite_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_features(player_store PUBLIC cxx_std_20)
 target_compile_definitions(player_store PRIVATE SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0)
 core_options(player_store)
@@ -100,6 +103,7 @@ modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/chat_commands.cpp
 	core-rules/set_home.cpp
 	core-rules/player_persistence.cpp
+	core-rules/lan_identity.cpp
 	core-rules/cube_rules.cpp
 	core-rules/cube_stacks.cpp
 	core-rules/stash_stacks.cpp
@@ -122,7 +126,7 @@ target_sources(plugin_core_rules PRIVATE ${CORE_RULE_SOURCES})
 file(GLOB CORE_PLACEMENT_SOURCES CONFIGURE_DEPENDS placements/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
-target_link_libraries(plugin_core_rules PRIVATE core_common player_store)
+target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
 
 set(CORE_EVENTS_VERSION "0.3.2")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES

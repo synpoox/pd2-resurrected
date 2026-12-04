@@ -1,0 +1,33 @@
+#pragma once
+
+#include "player_persistence.h"
+
+#include <array>
+#include <cstdint>
+
+namespace d2r { struct Game; struct Unit; }
+namespace D2RL { struct PluginContext; }
+
+namespace pd2::lan {
+
+using Digest = std::array<uint8_t, 32>;
+using Ticket = std::array<uint8_t, 16>;
+
+void Start(const D2RL::PluginContext* context) noexcept;
+void Stop() noexcept;
+void GameLeft() noexcept;
+auto Snapshot(void* client, Digest& digest) noexcept -> bool;
+auto BeforeSave(d2r::Game* game, void* client, const Digest* digest, Ticket& ticket) noexcept -> bool;
+auto AfterSave(d2r::Game* game, void* client, d2r::Unit* player, const Ticket& ticket,
+               persistence::HomeIdentity& identity) noexcept -> bool;
+auto TicketActive(const Ticket& ticket) noexcept -> bool;
+auto StillBound(d2r::Game* game, void* client, d2r::Unit* player, const Ticket& ticket) noexcept -> bool;
+void RequestChat(const D2RL::PluginContext* context, uint64_t channel, uint64_t peer,
+                 const char* text, uint32_t size) noexcept;
+void PeerLeft(uint64_t peer) noexcept;
+
+}  // namespace pd2::lan
+
+void QueueBoundHostChat(const D2RL::PluginContext* context, uint32_t clientId, uint32_t unitId,
+                        const pd2::lan::Ticket& ticket, const pd2::persistence::HomeIdentity& identity,
+                        const char* text, uint32_t size) noexcept;

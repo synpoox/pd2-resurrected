@@ -1,7 +1,9 @@
 #include "player_store.h"
+#include "player_identity_sql.h"
 
 #include <sqlite3.h>
 
+#include <cstring>
 #include <iterator>
 #include <utility>
 #include <string>
@@ -15,7 +17,8 @@ constexpr const char* Migrations[] = {
     "CREATE TABLE account (id TEXT PRIMARY KEY) STRICT, WITHOUT ROWID;"
     "CREATE TABLE character (account_id TEXT NOT NULL REFERENCES account(id),"
     "id TEXT NOT NULL, home_act INTEGER NOT NULL CHECK(home_act BETWEEN 0 AND 5),"
-    "PRIMARY KEY(account_id, id)) STRICT, WITHOUT ROWID;"
+    "PRIMARY KEY(account_id, id)) STRICT, WITHOUT ROWID;",
+    PlayerIdentityMigration
 };
 constexpr int SchemaVersion = static_cast<int>(std::size(Migrations));
 
@@ -104,6 +107,36 @@ class SqlitePlayerStore final : public PlayerStore {
 public:
 	explicit SqlitePlayerStore(Db db) : db_(std::move(db)) {}
 
+	auto ResolveIdentity(std::string_view locator, std::string_view key, const std::array<uint8_t, 32>* digest,
+	                     char (&account)[37], char (&character)[80]) noexcept -> ManagedIdentity override {
+		auto stmt = Prepare(db_.get(),
+		    "SELECT c.profile_id,c.id,r.d2s_sha, EXISTS(SELECT 1 FROM identity_publish "
+		    "WHERE destination=?1 COLLATE NOCASE OR source=?1 COLLATE NOCASE), c.file_key "
+		    "FROM (SELECT ?1 AS name) LEFT JOIN identity_character c ON c.locator=name "
+		    "LEFT JOIN identity_revision r ON r.id=c.current_revision");
+		if (!stmt || !Bind(stmt.get(), 1, locator)) return ManagedIdentity::Unverified;
+		const int result = sqlite3_step(stmt.get());
+		if (result == SQLITE_ROW && !sqlite3_column_int(stmt.get(), 3) && sqlite3_column_type(stmt.get(), 0) == SQLITE_NULL) {
+			return ManagedIdentity::Unmanaged;
+		}
+		if (result != SQLITE_ROW || !digest || sqlite3_column_int(stmt.get(), 3) ||
+		    sqlite3_column_bytes(stmt.get(), 2) != 32 ||
+		    std::memcmp(sqlite3_column_blob(stmt.get(), 2), digest->data(), digest->size()) != 0) {
+			return ManagedIdentity::Unverified;
+		}
+		const auto* fileKey = reinterpret_cast<const char*>(sqlite3_column_text(stmt.get(), 4));
+		if (!fileKey || fileKey != key) return ManagedIdentity::Unverified;
+		const auto* owner = sqlite3_column_text(stmt.get(), 0);
+		const auto* id = sqlite3_column_text(stmt.get(), 1);
+		if (!owner || !id || sqlite3_column_bytes(stmt.get(), 0) != 36 || sqlite3_column_bytes(stmt.get(), 1) != 36) {
+			return ManagedIdentity::Unverified;
+		}
+		std::memcpy(account, owner, 36);
+		std::memcpy(character, id, 36);
+		account[36] = character[36] = '\0';
+		return ManagedIdentity::Verified;
+	}
+
 	auto ReadHome(CharacterKey key) noexcept -> std::optional<int> override {
 		auto stmt = Prepare(db_.get(), "SELECT home_act FROM character WHERE account_id=?1 AND id=?2");
 		if (!stmt || !Bind(stmt.get(), 1, key.account) || !Bind(stmt.get(), 2, key.character)) {
@@ -120,12 +153,13 @@ public:
 		return act >= 0 && act <= 5 ? std::optional{act} : std::nullopt;
 	}
 
-	auto WriteHome(CharacterKey key, int act) noexcept -> bool override {
+	auto WriteHome(CharacterKey key, int act, HomeAuthorization authorize,
+	               const void* request) noexcept -> bool override {
 		if (act < 0 || act > 5) {
 			return false;
 		}
 		Transaction transaction(db_.get());
-		if (!transaction || !Current(db_.get())) {
+		if (!transaction || !Current(db_.get()) || (authorize && !authorize(request))) {
 			return false;
 		}
 		auto account = Prepare(db_.get(), "INSERT INTO account(id) VALUES(?1) ON CONFLICT(id) DO NOTHING");
