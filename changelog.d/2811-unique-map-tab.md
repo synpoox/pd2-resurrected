@@ -1,0 +1,1 @@
+- Renamed the unique map stash tab from V to U (#2811).
