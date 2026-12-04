@@ -58,11 +58,6 @@ inline auto SafeName(const char* name) noexcept -> bool {
 	return n >= 2;
 }
 
-// The stored preference: one digit 1-5; anything else reads as none (0).
-inline auto ReadStored(const char* text, size_t size) noexcept -> int {
-	return size >= 1 && text[0] >= '1' && text[0] <= '5' ? text[0] - '0' : 0;
-}
-
 // modinfo.json's "savepath" value (d2r-tools multispec's ModinfoSavePath): "" when the key is missing, false when the
 // value does not fit or is not a string.
 inline auto SavePath(const char* json, char* out, size_t size) noexcept -> bool {

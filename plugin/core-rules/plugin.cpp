@@ -161,7 +161,8 @@ parts::Part g_parts[] = {
 	{"summons", true, InstallSummons},
 	{"mercai", true, InstallMercAiPart, nullptr, MercAiUses},
 	{"bosses", true, InstallBossAura, BossAuraState, BossAuraUses},
-	{"chat", true, InstallChat, nullptr, ChatCommandUses},  // after "sockets": its channel carries the commands (#1144)
+	{"chat", true, InstallChat, nullptr, ChatCommandUses},  // after "sockets": its channel carries guest commands (#1144)
+	{"home", true, InstallSetHomePlacement, nullptr, SetHomePlacementUses},
 };
 
 // Cast Triggers allocates its 5 relay pages upward from the image (within +0x70000000) when tables load, and D2R's
@@ -338,6 +339,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 }
 
 D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
+	StopChatCommands();
 	crash_guard::Remove();
 	g_context = nullptr;
 }

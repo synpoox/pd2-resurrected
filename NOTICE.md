@@ -15,6 +15,7 @@ It does **not** cover, and grants no rights to:
   the Project Diablo 2 team and its contributors.
 - **The bundled companion plugins** below. Each belongs to its author and is under its own license (the four Pyre-Flies/D2R-Mods plugins remain under PyreFly's proprietary license; all rights stay with PyreFly); the release package
   only redistributes the builds pinned in [`companions/manifest.json`](companions/manifest.json).
+- **SQLite** 3.54.1, which is [in the public domain](https://sqlite.org/copyright.html), is statically linked into core-rules.
 - **D2RLoader** and its PluginSDK (MIT, D2RLoader contributors), which plugins here are built with.
 - **MXL2012-D2R** tools ([Nugwa628/mxl2012-d2r](https://github.com/Nugwa628/mxl2012-d2r), MIT, Copyright (c) 2026
   mxl2012-d2r contributors): `tools/pd2_25d_stage.py` runs them and reads `model_lod_desc.bin` by the layout of their

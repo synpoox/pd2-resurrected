@@ -1,0 +1,236 @@
+#include "player_persistence.h"
+
+#include "log.h"
+#include "set_home.h"
+
+#include <D2RLPlugin/api.h>
+
+#include <windows.h>
+#include <knownfolders.h>
+#include <shlobj.h>
+#pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "ole32.lib")
+
+#include <condition_variable>
+#include <cstdio>
+#include <fstream>
+#include <mutex>
+#include <thread>
+
+namespace pd2::persistence {
+namespace {
+
+constexpr size_t MaxWrites = 16;
+std::filesystem::path g_saveDir;
+std::filesystem::path g_database;
+std::unique_ptr<PlayerStore> g_writer;
+HomeWriteComplete g_complete = nullptr;
+// Loader unload joins this thread. Process termination can bypass plugin unload.
+std::thread* g_worker = nullptr;
+std::mutex g_lock;
+std::condition_variable g_ready;
+HomeWrite g_writes[MaxWrites];
+size_t g_start = 0;
+size_t g_count = 0;
+bool g_stopping = false;
+bool g_checkpoint = false;
+
+auto SaveDirectory(const D2RL::PluginContext* context) -> std::filesystem::path {
+	if (context->modDirectory == nullptr || context->activeMod == nullptr || context->activeMod[0] == '\0') {
+		return {};
+	}
+	const std::filesystem::path mod = context->modDirectory;
+	std::ifstream info(mod / "modinfo.json", std::ios::binary);
+	if (!info) {
+		info.open(mod / (std::string(context->activeMod) + ".mpq") / "modinfo.json", std::ios::binary);
+	}
+	if (!info) {
+		return {};
+	}
+	char json[8192] {};
+	info.read(json, sizeof(json) - 1);
+	char savepath[260];
+	if (info.bad() || !info.eof() || !sethome::SavePath(json, savepath, sizeof(savepath))) {
+		return {};
+	}
+	const std::filesystem::path profile = savepath;
+	if (profile.has_root_path()) {
+		return {};
+	}
+	for (const auto& part : profile) {
+		if (part == ".." || part == ".") {
+			return {};
+		}
+	}
+	PWSTR raw = nullptr;
+	const auto result = SHGetKnownFolderPath(FOLDERID_SavedGames, 0, nullptr, &raw);
+	const std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> saved(raw, CoTaskMemFree);
+	if (FAILED(result) || !saved) {
+		return {};
+	}
+	const auto base = std::filesystem::path(saved.get()) / "Diablo II Resurrected";
+	return profile.empty() ? base : base / "mods" / profile;
+}
+
+auto Backup() noexcept -> bool {
+	try {
+		if (BackupPlayerStore(g_database)) {
+			return true;
+		}
+	} catch (...) {
+	}
+	plog::Warn("player persistence: could not update the SQLite backup");
+	return false;
+}
+
+void RunWriter() noexcept {
+	bool changed = false;
+	for (;;) {
+		HomeWrite write {};
+		bool haveWrite = false;
+		bool stopping = false;
+		{
+			std::unique_lock lock(g_lock);
+			g_ready.wait(lock, [] { return g_count != 0 || g_stopping || g_checkpoint; });
+			haveWrite = g_count != 0;
+			if (haveWrite) {
+				write = g_writes[g_start];
+				g_start = (g_start + 1) % MaxWrites;
+				--g_count;
+			} else {
+				stopping = g_stopping;
+				g_checkpoint = false;
+			}
+		}
+		if (haveWrite) {
+			const bool committed = g_writer->WriteHome(write.identity.View(), write.act);
+			changed |= committed;
+			g_complete(write, committed);
+		} else {
+			changed = changed && !Backup();
+			if (stopping) {
+				break;
+			}
+		}
+	}
+	g_writer.reset();
+}
+
+}  // namespace
+
+auto StartPlayerPersistence(const D2RL::PluginContext* context, HomeWriteComplete complete) noexcept -> bool {
+	try {
+		g_saveDir = SaveDirectory(context);
+		if (g_saveDir.empty()) {
+			plog::Warn("player persistence: could not resolve the mod's save directory");
+			return false;
+		}
+		std::filesystem::create_directories(g_saveDir);
+		g_database = g_saveDir / "pd2r-player.sqlite3";
+		g_writer = OpenPlayerStore(g_database);
+		if (g_writer) {
+			g_stopping = false;
+			g_complete = complete;
+			g_worker = new std::thread(RunWriter);
+			return true;
+		}
+	} catch (...) {
+		g_writer.reset();
+	}
+	plog::Warn("player persistence: could not open the profile database; see docs/player-persistence.md");
+	return false;
+}
+
+void CheckpointPlayerPersistence() noexcept {
+	{
+		std::lock_guard lock(g_lock);
+		if (g_stopping || g_worker == nullptr) {
+			return;
+		}
+		g_checkpoint = true;
+	}
+	g_ready.notify_one();
+}
+
+void StopPlayerPersistence() noexcept {
+	{
+		std::lock_guard lock(g_lock);
+		g_stopping = true;
+	}
+	g_ready.notify_one();
+	if (g_worker != nullptr) {
+		g_worker->join();
+		delete g_worker;
+		g_worker = nullptr;
+	}
+}
+
+auto ResolveHomeIdentity(const char* name, bool local, HomeIdentity& identity) noexcept -> bool {
+	if (g_saveDir.empty() || !sethome::SafeName(name)) {
+		return false;
+	}
+	identity.local = local;
+	if (!local) {
+		size_t i = 0;
+		for (; name[i] != '\0'; ++i) {
+			const char c = name[i];
+			identity.key[i] = c >= 'A' && c <= 'Z' ? static_cast<char>(c + ('a' - 'A')) : c;
+		}
+		identity.key[i] = '\0';
+		return true;
+	}
+	try {
+		const auto path = g_saveDir / (std::string(name) + ".d2s");
+		const HANDLE file = CreateFileW(path.c_str(), FILE_READ_ATTRIBUTES,
+		                                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+		                                FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+		if (file == INVALID_HANDLE_VALUE) {
+			return false;
+		}
+		FILE_ID_INFO id {};
+		FILE_BASIC_INFO info {};
+		const bool read = GetFileInformationByHandleEx(file, FileIdInfo, &id, sizeof(id)) != FALSE &&
+		                  GetFileInformationByHandleEx(file, FileBasicInfo, &info, sizeof(info)) != FALSE;
+		CloseHandle(file);
+		if (!read || (info.FileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) != 0 ||
+		    info.CreationTime.QuadPart <= 0) {
+			return false;
+		}
+		int offset = std::snprintf(identity.key, sizeof(identity.key), "%016llx:%016llx:",
+		                           id.VolumeSerialNumber, static_cast<unsigned long long>(info.CreationTime.QuadPart));
+		for (const auto byte : id.FileId.Identifier) {
+			std::snprintf(identity.key + offset, 3, "%02x", static_cast<unsigned>(byte));
+			offset += 2;
+		}
+		return true;
+	} catch (...) {
+		return false;
+	}
+}
+
+auto ReadHome(const HomeIdentity& identity) noexcept -> int {
+	if (g_database.empty()) {
+		return 0;
+	}
+	try {
+		auto reader = ReadPlayerStore(g_database);
+		return reader ? reader->ReadHome(identity.View()).value_or(0) : 0;
+	} catch (...) {
+		return 0;
+	}
+}
+
+auto QueueHomeWrite(const HomeWrite& write) noexcept -> bool {
+	{
+		std::lock_guard lock(g_lock);
+		if (g_stopping || g_worker == nullptr || g_count == MaxWrites) {
+			return false;
+		}
+		g_writes[(g_start + g_count) % MaxWrites] = write;
+		++g_count;
+	}
+	g_ready.notify_one();
+	return true;
+}
+
+}  // namespace pd2::persistence

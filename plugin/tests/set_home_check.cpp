@@ -19,8 +19,6 @@ int main() {
 	check("names", SafeName("Lutbag") && SafeName("a_b-c") && !SafeName("x") && !SafeName("..\\x") &&
 	                   !SafeName("a/b") && !SafeName("") && !SafeName(nullptr) && !SafeName("abcdefghijklmnop") && !SafeName("Con") && !SafeName("nUL") &&
 	                   SafeName("Cone") && SafeName("Bob"));
-	check("stored digit", ReadStored("2", 1) == 2 && ReadStored("5\r\n", 3) == 5 && ReadStored("0", 1) == 0 &&
-	                          ReadStored("9", 1) == 0 && ReadStored("", 0) == 0);
 	char path[64];
 	check("savepath", SavePath("{\"name\":\"x\",\"savepath\": \"PD2R/\"}", path, sizeof(path)) && std::strcmp(path, "PD2R") == 0);
 	check("savepath with a folder", SavePath("{\"savepath\":\"a/b\\\\c\"}", path, sizeof(path)) && std::strcmp(path, "a\\b\\c") == 0);

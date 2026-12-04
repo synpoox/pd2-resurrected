@@ -4,7 +4,7 @@
 # Build:  powershell -ExecutionPolicy Bypass -File build.ps1   (the toolkit's plugin-template build.ps1, see there)
 # Output: build/Release/core-rules.dll, core-events.dll and core-ui.dll -> tools/install.ps1 copies them to <game>/d2rloader/plugins/.
 cmake_minimum_required(VERSION 3.29)
-project(pd2_resurrected_plugins LANGUAGES CXX RC)
+project(pd2_resurrected_plugins LANGUAGES C CXX RC)
 
 function(core_options target)
 	if(MSVC)
@@ -44,6 +44,18 @@ add_library(core_common INTERFACE)
 target_include_directories(core_common INTERFACE common)
 target_link_libraries(core_common INTERFACE plugin_common)
 
+# SQLite is part of core-rules.dll. Only a build needs the pinned source archive.
+include(FetchContent)
+FetchContent_Declare(sqlite
+    URL https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip
+    URL_HASH SHA256=0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9)
+FetchContent_MakeAvailable(sqlite)
+add_library(player_store STATIC common/player_store.cpp "${sqlite_SOURCE_DIR}/sqlite3.c")
+target_include_directories(player_store PUBLIC common PRIVATE "${sqlite_SOURCE_DIR}")
+target_compile_features(player_store PUBLIC cxx_std_20)
+target_compile_definitions(player_store PRIVATE SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0)
+core_options(player_store)
+
 # Bump with every release: Shared plugins must match between host and client.
 set(CORE_RULES_VERSION "0.3.2")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
@@ -79,6 +91,7 @@ modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/socket_rules.cpp
 	core-rules/chat_commands.cpp
 	core-rules/set_home.cpp
+	core-rules/player_persistence.cpp
 	core-rules/cube_rules.cpp
 	core-rules/cube_stacks.cpp
 	core-rules/stash_stacks.cpp
@@ -101,7 +114,7 @@ target_sources(plugin_core_rules PRIVATE ${CORE_RULE_SOURCES})
 file(GLOB CORE_PLACEMENT_SOURCES CONFIGURE_DEPENDS placements/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
-target_link_libraries(plugin_core_rules PRIVATE core_common)
+target_link_libraries(plugin_core_rules PRIVATE core_common player_store)
 
 set(CORE_EVENTS_VERSION "0.3.2")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
@@ -287,6 +300,10 @@ add_executable(set_home_check EXCLUDE_FROM_ALL tests/set_home_check.cpp)
 target_include_directories(set_home_check PRIVATE common)
 target_compile_features(set_home_check PRIVATE cxx_std_20)
 core_options(set_home_check)
+add_executable(player_store_check EXCLUDE_FROM_ALL tests/player_store_check.cpp)
+target_include_directories(player_store_check PRIVATE "${sqlite_SOURCE_DIR}")
+target_link_libraries(player_store_check PRIVATE player_store)
+core_options(player_store_check)
 
 # Corruption markers (#2070): plugin/common/corruption_lines.h has no engine types.
 add_executable(corruption_lines_check EXCLUDE_FROM_ALL tests/corruption_lines_check.cpp)

@@ -1,0 +1,204 @@
+#include "player_store.h"
+
+#include <sqlite3.h>
+
+#include <iterator>
+#include <utility>
+#include <string>
+
+namespace pd2::persistence {
+namespace {
+
+constexpr int ApplicationId = 0x50443252;  // PD2R
+// Each entry upgrades the preceding version inside the same transaction as user_version.
+constexpr const char* Migrations[] = {
+    "CREATE TABLE account (id TEXT PRIMARY KEY) STRICT, WITHOUT ROWID;"
+    "CREATE TABLE character (account_id TEXT NOT NULL REFERENCES account(id),"
+    "id TEXT NOT NULL, home_act INTEGER NOT NULL CHECK(home_act BETWEEN 0 AND 5),"
+    "PRIMARY KEY(account_id, id)) STRICT, WITHOUT ROWID;"
+};
+constexpr int SchemaVersion = static_cast<int>(std::size(Migrations));
+
+using Db = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
+using Statement = std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)>;
+
+auto Connect(const std::filesystem::path& path, int flags) -> Db {
+	const auto utf8 = path.u8string();
+	sqlite3* db = nullptr;
+	const int result = sqlite3_open_v2(reinterpret_cast<const char*>(utf8.c_str()), &db, flags, nullptr);
+	Db connection(db, sqlite3_close);
+	if (result != SQLITE_OK) {
+		connection.reset();
+	}
+	return connection;
+}
+
+auto Exec(sqlite3* db, const char* sql) noexcept -> bool {
+	return sqlite3_exec(db, sql, nullptr, nullptr, nullptr) == SQLITE_OK;
+}
+
+auto Prepare(sqlite3* db, const char* sql) noexcept -> Statement {
+	sqlite3_stmt* stmt = nullptr;
+	sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+	return Statement(stmt, sqlite3_finalize);
+}
+
+auto Integer(sqlite3* db, const char* sql) noexcept -> int {
+	auto stmt = Prepare(db, sql);
+	return stmt && sqlite3_step(stmt.get()) == SQLITE_ROW ? sqlite3_column_int(stmt.get(), 0) : -1;
+}
+
+auto Bind(sqlite3_stmt* stmt, int index, std::string_view key) noexcept -> bool {
+	return !key.empty() && key.size() <= 128 &&
+	       sqlite3_bind_text(stmt, index, key.data(), static_cast<int>(key.size()), SQLITE_STATIC) == SQLITE_OK;
+}
+
+auto Healthy(sqlite3* db) noexcept -> bool {
+	auto stmt = Prepare(db, "PRAGMA quick_check(1)");
+	if (!stmt || sqlite3_step(stmt.get()) != SQLITE_ROW) {
+		return false;
+	}
+	const auto* result = reinterpret_cast<const char*>(sqlite3_column_text(stmt.get(), 0));
+	return result != nullptr && std::string_view(result) == "ok" && sqlite3_step(stmt.get()) == SQLITE_DONE;
+}
+
+auto Snapshot(sqlite3* source, std::filesystem::path path) -> bool {
+	if (!Healthy(source)) {
+		return false;
+	}
+	path += ".backup";
+	auto target = Connect(path, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
+	if (!target) {
+		return false;
+	}
+	// The backup API replaces the snapshot in one destination transaction.
+	auto* backup = sqlite3_backup_init(target.get(), "main", source, "main");
+	if (backup == nullptr) {
+		return false;
+	}
+	const int copied = sqlite3_backup_step(backup, -1);
+	return sqlite3_backup_finish(backup) == SQLITE_OK && copied == SQLITE_DONE;
+}
+
+class Transaction {
+public:
+	explicit Transaction(sqlite3* db) noexcept : db_(Exec(db, "BEGIN IMMEDIATE") ? db : nullptr) {}
+	~Transaction() { if (db_ != nullptr) Exec(db_, "ROLLBACK"); }
+	explicit operator bool() const noexcept { return db_ != nullptr; }
+
+	auto Commit() noexcept -> bool {
+		if (!Exec(db_, "COMMIT")) {
+			return false;
+		}
+		db_ = nullptr;
+		return true;
+	}
+
+private:
+	sqlite3* db_;
+};
+
+class SqlitePlayerStore final : public PlayerStore {
+public:
+	explicit SqlitePlayerStore(Db db) : db_(std::move(db)) {}
+
+	auto ReadHome(CharacterKey key) noexcept -> std::optional<int> override {
+		auto stmt = Prepare(db_.get(), "SELECT home_act FROM character WHERE account_id=?1 AND id=?2");
+		if (!stmt || !Bind(stmt.get(), 1, key.account) || !Bind(stmt.get(), 2, key.character)) {
+			return std::nullopt;
+		}
+		const int result = sqlite3_step(stmt.get());
+		if (result == SQLITE_DONE) {
+			return 0;
+		}
+		if (result != SQLITE_ROW || sqlite3_column_type(stmt.get(), 0) != SQLITE_INTEGER) {
+			return std::nullopt;
+		}
+		const int act = sqlite3_column_int(stmt.get(), 0);
+		return act >= 0 && act <= 5 ? std::optional{act} : std::nullopt;
+	}
+
+	auto WriteHome(CharacterKey key, int act) noexcept -> bool override {
+		if (act < 0 || act > 5) {
+			return false;
+		}
+		Transaction transaction(db_.get());
+		if (!transaction) {
+			return false;
+		}
+		auto account = Prepare(db_.get(), "INSERT INTO account(id) VALUES(?1) ON CONFLICT(id) DO NOTHING");
+		if (!account || !Bind(account.get(), 1, key.account) || sqlite3_step(account.get()) != SQLITE_DONE) {
+			return false;
+		}
+		auto character = Prepare(db_.get(),
+		                         "INSERT INTO character(account_id,id,home_act) VALUES(?1,?2,?3)"
+		                         "ON CONFLICT(account_id,id) DO UPDATE SET home_act=excluded.home_act");
+		return character && Bind(character.get(), 1, key.account) && Bind(character.get(), 2, key.character) &&
+		       sqlite3_bind_int(character.get(), 3, act) == SQLITE_OK && sqlite3_step(character.get()) == SQLITE_DONE &&
+		       transaction.Commit();
+	}
+
+private:
+	Db db_;
+};
+
+auto Current(sqlite3* db) noexcept -> bool {
+	return Integer(db, "PRAGMA application_id") == ApplicationId &&
+	       Integer(db, "PRAGMA user_version") == SchemaVersion;
+}
+
+}  // namespace
+
+auto OpenPlayerStore(const std::filesystem::path& path) -> std::unique_ptr<PlayerStore> {
+	auto db = Connect(path, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
+	if (!db || sqlite3_busy_timeout(db.get(), 1000) != SQLITE_OK ||
+	    !Exec(db.get(), "PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF; PRAGMA synchronous=FULL")) {
+		return nullptr;
+	}
+	if (Current(db.get())) {
+		return Healthy(db.get()) ? std::make_unique<SqlitePlayerStore>(std::move(db)) : nullptr;
+	}
+	const int oldVersion = Integer(db.get(), "PRAGMA user_version");
+	const int oldApp = Integer(db.get(), "PRAGMA application_id");
+	if (oldVersion > 0 && oldVersion < SchemaVersion && oldApp == ApplicationId && !Snapshot(db.get(), path)) {
+		return nullptr;
+	}
+	{
+		Transaction transaction(db.get());
+		if (!transaction) {
+			return nullptr;
+		}
+		const int version = Integer(db.get(), "PRAGMA user_version");
+		const int app = Integer(db.get(), "PRAGMA application_id");
+		const bool empty = version == 0 && app == 0 && Integer(db.get(), "SELECT count(*) FROM sqlite_schema") == 0;
+		if (!empty && (app != ApplicationId || version < 1 || version > SchemaVersion)) {
+			return nullptr;
+		}
+		for (int index = version; index < SchemaVersion; ++index) {
+			if (!Exec(db.get(), Migrations[index])) {
+				return nullptr;
+			}
+		}
+		const auto stamp = "PRAGMA application_id=" + std::to_string(ApplicationId) +
+		                   "; PRAGMA user_version=" + std::to_string(SchemaVersion);
+		if (!Exec(db.get(), stamp.c_str()) || !transaction.Commit()) {
+			return nullptr;
+		}
+	}
+	return std::make_unique<SqlitePlayerStore>(std::move(db));
+}
+
+auto ReadPlayerStore(const std::filesystem::path& path) -> std::unique_ptr<PlayerStore> {
+	auto db = Connect(path, SQLITE_OPEN_READONLY);
+	if (!db || !Exec(db.get(), "PRAGMA trusted_schema=OFF") || !Current(db.get())) {
+		return nullptr;
+	}
+	return std::make_unique<SqlitePlayerStore>(std::move(db));
+}
+
+auto BackupPlayerStore(const std::filesystem::path& path) -> bool {
+	auto db = Connect(path, SQLITE_OPEN_READONLY);
+	return db && Current(db.get()) && Snapshot(db.get(), path);
+}
+
+}  // namespace pd2::persistence
