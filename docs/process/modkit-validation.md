@@ -46,14 +46,21 @@ parser (`0xa12770`) reads the cell as a decimal number and sets the bit for any 
 `0xa1ba30` ORs the bit, else `0xa1b810` clears it), so 10, 2 and 6 compile to the same record as 1. No plugin or tool
 reads the raw cells (core-rules reads the compiled ItemTgtDo bit, skill +0x27 bit 0x20).
 
+Unknown TC names blanked: monstats `Uber Soul` in `TreasureClass(H)`, `TreasureClassChamp(H)`, `TreasureClassUnique(H)`
+(ubermephisto, uberdiablo, uberbaal) and `Special` in `TreasureClass`, `TreasureClassChamp`, `TreasureClassUnique`
+(tcextradrop). D2R's link lookup (`0xa121f0`) stores an unknown name as `0xFFFF` and an empty cell as TC 0, the empty row
+the TC table registers first (`0x3a7b30`). `TcRecord` (`0x397290`) returns null for both (0 silently, `0xFFFF` after an
+assert report), and `0x441300` drops only on a record, so both mean no TC drop; 1.13c's chooser (D2Game `0x6fc95680`) has
+no zero test either. D2R's own chooser (`0x3e2b45a`) jumps through a pointer decrypted at run time and was not read.
+The uber primes drop through plugin code by class id (`uber_tristram.cpp`, `uber_drops.cpp`), not these cells, and
+nothing spawns `tcextradrop` in PD2 or the port ([countess-extra-drop](../research/pd2/countess-extra-drop.md)).
+
 Owner-approved PD2-origin fixes ([origin-bugs](../pd2/origin-bugs.md)): monstats `NameStr` strings `Cantor Boss` and `Chain Lightning Sentry` added; skills `EType` `magic` -> `mag` on IskatuMagicOrb and SharptoothUnholyOrb (changes gameplay; not yet game-checked).
 
-## Left alone (15)
+## Left alone (3)
 
 | Errors | Where | Why |
 |---|---|---|
-| 9 | monstats `TreasureClass(H)`, `TreasureClassChamp(H)`, `TreasureClassUnique(H)` on ubermephisto, uberdiablo, uberbaal: `Uber Soul` | PD2 names a TC no table defines. An empty TC may not mean "no drop" in D2R, so blanking could change drops; needs a game check |
-| 3 | monstats tcextradrop TreasureClass, Champ, Unique: `Special` | same as above |
 | 1 | monpreset row 3 `Place` `rathma` | names a monster id nobody defines; a spawn place, so blanking could change what spawns |
 | 1 | states colorshift `115` (black) | outside D2R's list; behaviour unchecked |
 | 1 | skills calc2 Bone Wall `par34 in par34` | skills have no parameter 34; unchecked |

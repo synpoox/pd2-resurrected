@@ -135,6 +135,7 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 
 ## Research: PD2 server rules and unported rows
 
+- [research/pd2/countess-extra-drop.md](research/pd2/countess-extra-drop.md) — The Countess extra drop PD2 never wired
 - [research/pd2/remaining-unported-rows.md](research/pd2/remaining-unported-rows.md) — The remaining unported rows
 - [research/pd2/w37-server-rules.md](research/pd2/w37-server-rules.md) — PD2's unidentified server rules (W37)
 
