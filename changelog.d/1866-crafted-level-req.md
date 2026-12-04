@@ -1,0 +1,1 @@
+- Crafted items no longer add +10 and +3 per affix to their level requirement, as in PD2 (#1866).

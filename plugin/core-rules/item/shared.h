@@ -139,6 +139,7 @@ auto InstallDyeTint(const D2RL::PluginContext* context) noexcept -> const char*;
 auto MapItemMaker(void* game, Unit** item, void* request) noexcept -> uint64_t;
 auto MapStackEqual(Unit* a, Unit* b) noexcept -> int32_t;
 auto PatchChillRates(const D2RL::PluginContext* context) noexcept -> bool;
+auto PatchCraftedLevelReq(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchCurseLength(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchDualWieldRate(const D2RL::PluginContext* context) noexcept -> bool;
 auto PatchHalfFreeze(const D2RL::PluginContext* context) noexcept -> bool;

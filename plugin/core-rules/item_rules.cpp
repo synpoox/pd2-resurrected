@@ -113,6 +113,7 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 	rule(telekinesis, "telekinesis no arrows", " FAILED (signature or bytes differ)");
 	const bool shrinePotions = PatchShrinePotions(context);
 	rule(shrinePotions, "shrine potions", " FAILED (signature or bytes differ)");
+	rule(PatchCraftedLevelReq(context), "crafted level requirement", " FAILED: D2R's +10 +3 per affix stays (signature, thunk or relay)");
 	const bool curseLength = PatchCurseLength(context);
 	rule(curseLength, "curse length", " FAILED (signature, bytes or states.txt)");
 	const bool halfFreeze = PatchHalfFreeze(context);
