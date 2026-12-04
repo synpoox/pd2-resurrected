@@ -21,7 +21,12 @@ Rules that need the owner's machine, game slots, runners or AI orchestration. Mo
 
 - Ghidra per toolkit `knowledge/engine-re.md`; capstone only for quick byte checks.
 - D2R: `C:\ghidra-work\project\D2R.gpr`. PD2: `C:\ghidra-work\pd2-project\PD2.gpr`
-  (`ProjectDiablo.dll`, 1.13c `D2Game/D2Client/D2Common.dll`).
+  (1.13c `D2Game/D2Client/D2Common.dll` and two `ProjectDiablo.dll` builds).
+- For current PD2 research, `-Project PD2` defaults to `ProjectDiablo.dll`, whose SHA-256 matches
+  [`pd2-baseline.json`](../../pd2-baseline.json) (`e7eec256…`).
+- For historical `ProjectDiablo.dll` addresses labeled `PD2.gpr`, use
+  `-Project PD2 -Program ProjectDiablo-legacy-2ff6c327.dll`. It retains the original analysis
+  (`2ff6c327…`). The offsets between builds vary by address ([#1984](https://github.com/synpoox/pd2-resurrected/issues/1984)).
 - Query: toolkit `tools/ghidra_query.ps1 <Script.java> [-Project PD2 -Program D2Game.dll] <args>`.
 
 ## Game checks
