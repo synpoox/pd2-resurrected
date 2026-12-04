@@ -201,6 +201,19 @@ void TakeSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept
 	taken.ok = true;
 }
 
+// Counts them natively: ItemInfo.socketedItemCount reads 0 for the ones PutSocketed places (#2770) and for a reloaded
+// runeword (toolkit knowledge/runeword-stat-list.md), so a second press would destroy them with the old item.
+void CountSocketed(const D2RL::PluginContext*, void* native, void* user) noexcept {
+	using namespace d2r::rva;
+	auto& count = *static_cast<int*>(user);
+	if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(static_cast<Unit*>(native), __FILE__, __LINE__)) {
+		const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
+		for (Unit* s = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); s != nullptr; s = next(s)) {
+			++count;
+		}
+	}
+}
+
 Game* g_pressGame = nullptr;  // the executor's game and player, for SendItem (single player: one game at a time)
 Unit* g_pressPlayer = nullptr;
 
@@ -356,11 +369,16 @@ void RerollNow(const D2RL::PluginContext*, void* user) noexcept {
 		           scan.cubes.handle != D2RL::InvalidItemHandle ? "a" : "no");
 		return;
 	}
-	if (old.socketedItemCount > static_cast<uint32_t>(MaxSocketed)) {
-		plog::Info("reroll: refused, %u socketed items (more than %d)", old.socketedItemCount, MaxSocketed);
+	int socketed = 0;
+	if (g_items->editNativeItem(g_context, old.handle, CountSocketed, &socketed) != items::Result::Success) {
+		plog::Info("reroll: refused, could not read the socketed items");
 		return;
 	}
-	if (old.socketedItemCount > 0) {
+	if (socketed > MaxSocketed) {
+		plog::Info("reroll: refused, %d socketed items (more than %d)", socketed, MaxSocketed);
+		return;
+	}
+	if (socketed > 0) {
 		RerollSocketed(player, old, scan.cubes.handle, RerollSpec(old));
 		++g_rerolls;
 		return;
