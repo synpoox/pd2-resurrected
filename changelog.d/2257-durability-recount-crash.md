@@ -1,0 +1,1 @@
+- Fixed a crash when creating a game after gear durability changed in the last one. (#2257)

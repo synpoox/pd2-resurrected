@@ -39,13 +39,25 @@ auto SetPhasing(Unit* unit, bool on) noexcept -> void {
 	++g_phasing;
 }
 
-// The game the last durability callback came from; a session change discards the queued recounts with it
-Game* g_ethGame = nullptr;
+// The key carries the game's id, not its pointer: a recount queued as a game ends can run after D2R freed it, and
+// FindUnit on the kept pointer read freed memory on the next game's creation (#2257). The id finds the live game.
+auto RecountKey(Game* game, Unit* unit) noexcept -> uintptr_t {
+	using namespace d2r::rva;
+	return static_cast<uintptr_t>(At<uint16_t>(game, GameIdField)) << 48 |
+	       static_cast<uintptr_t>(At<uint16_t>(unit, UnitType)) << 32 | At<uint32_t>(unit, UnitIdField);
+}
 
 void RecountEthereal(const D2RL::PluginContext*, void* user) noexcept {
+	using namespace d2r::rva;
 	const auto key = reinterpret_cast<uintptr_t>(user);
-	Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::rva::FindUnit)(
-		g_ethGame, static_cast<int32_t>(key >> 32), static_cast<uint32_t>(key));
+	const auto id = static_cast<uint16_t>(key >> 48);
+	const uint64_t gameKey = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(id);
+	Game* game = gameKey != 0 ? d2r::Engine<Game* (*)(uint64_t) noexcept>(d2r::sig::GameById)(gameKey) : nullptr;
+	if (game == nullptr || At<uint16_t>(game, GameIdField) != id) {
+		return;  // the game is gone: its units with it
+	}
+	Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(
+		game, static_cast<int32_t>(static_cast<uint16_t>(key >> 32)), static_cast<uint32_t>(key));
 	if (unit != nullptr) {
 		RefreshOpBase(unit, StatEquippedEth);
 	}
@@ -118,11 +130,9 @@ auto EquipStatCallback(Game* game, Unit* unit, Unit* item, uint64_t statLayer, i
 	const uint64_t stat = statLayer >> 32;
 	if (unit != nullptr && stat == StatDurability) {  // fCallback only for the op bases: D2R has no case
 		// Counted at the next game update: while the callback runs, an item being taken off still sits in its slot
-		g_ethGame = game;
-		const uintptr_t key = static_cast<uintptr_t>(At<uint32_t>(unit, d2r::rva::UnitType)) << 32 |
-		                      At<uint32_t>(unit, d2r::rva::UnitIdField);
-		if (g_threads == nullptr ||
-		    g_threads->runOnGameThread(g_context, RecountEthereal, reinterpret_cast<void*>(key)) !=
+		if (game == nullptr || g_threads == nullptr || d2r::sig::GameKey.state != sigscan::State::Ok ||
+		    d2r::sig::GameById.state != sigscan::State::Ok ||
+		    g_threads->runOnGameThread(g_context, RecountEthereal, reinterpret_cast<void*>(RecountKey(game, unit))) !=
 		        D2RL::Threads::Result::Success) {
 			RefreshOpBase(unit, StatEquippedEth);
 		}
