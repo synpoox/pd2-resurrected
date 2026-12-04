@@ -1,0 +1,1 @@
+- The table-diff gate now catches table rows appended past PD2's count for a repeated key (#2754).
