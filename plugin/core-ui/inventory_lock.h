@@ -17,13 +17,14 @@ class GuestLocks {
 	struct Entry {
 		uint64_t peer = 0;
 		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+		uint64_t update = 0;  // Increasing sequence in the high bits, desired lock state in bit 0.
 	};
 	std::array<Entry, 8> entries {};
 
 public:
 	constexpr auto Contains(D2RL::PlayerHandle player) const noexcept -> bool {
 		for (const auto& entry : entries) {
-			if (player != D2RL::InvalidPlayerHandle && entry.player == player) {
+			if (player != D2RL::InvalidPlayerHandle && entry.player == player && (entry.update & 1) != 0) {
 				return true;
 			}
 		}
@@ -48,18 +49,24 @@ public:
 		}
 	}
 
-	constexpr auto Set(uint64_t peer, D2RL::PlayerHandle player, bool locked) noexcept -> bool {
-		Remove(peer);
-		if (!locked) {
-			return true;
-		}
+	constexpr auto Set(uint64_t peer, D2RL::PlayerHandle player, uint64_t update) noexcept -> uint64_t {
+		Entry* free = nullptr;
 		for (auto& entry : entries) {
-			if (entry.peer == 0) {
-				entry = {peer, player};
-				return true;
+			if (entry.peer == peer) {
+				if (entry.player != player || update > entry.update) {
+					entry = {peer, player, update};
+				}
+				return entry.update;
+			}
+			if (entry.peer == 0 && free == nullptr) {
+				free = &entry;
 			}
 		}
-		return false;
+		if (free != nullptr) {
+			*free = {peer, player, update};
+			return update;
+		}
+		return 0;
 	}
 };
 

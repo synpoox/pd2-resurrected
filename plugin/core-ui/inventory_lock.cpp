@@ -36,6 +36,7 @@
 #include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <mutex>
 #include <string>
 
 #include <windows.h>
@@ -232,9 +233,20 @@ std::atomic<uint64_t> g_session {0};
 const D2RL::NetworkService* g_network = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 net::ChannelHandle g_channel = net::InvalidChannelHandle;
-enum LockMessage : uint16_t { UnlockedState = 1, LockedState = 2 };
-std::atomic<uint16_t> g_acknowledged {0};
+constexpr uint16_t SetGuestLock = 1, AckGuestLock = 2;
+std::atomic<uint64_t> g_acknowledged {0};
+uint64_t g_update = 0;
 ULONGLONG g_retryAt = 0;
+bool g_remote = false;
+bool g_toggledBeforeName = false;
+
+// At most one queued update per peer. Queue tokens are values because the SDK can discard scheduled work.
+struct PendingUpdate {
+	net::PeerHandle peer = net::InvalidPeerHandle;
+	uint64_t value = 0;
+};
+std::array<PendingUpdate, 8> g_pending {};
+std::mutex g_pendingMutex;
 
 // The game thread owns the authoritative guest state.
 GuestLocks g_guests;
@@ -540,16 +552,16 @@ auto HostGame() noexcept -> void* {
 
 static_assert([] {
 	GuestLocks locks;
-	if (!locks.Set(1, 101, true) || !locks.Set(2, 102, false) ||
+	if (locks.Set(1, 101, 3) != 3 || locks.Set(2, 102, 2) != 2 ||
 	    !locks.Contains(101) || locks.Contains(102) || locks.Contains(D2RL::InvalidPlayerHandle)) {
 		return false;
 	}
-	if (!locks.Set(2, 102, true) || !locks.Set(1, 101, false) ||
-	    locks.Contains(101) || !locks.Contains(102)) {
+	if (locks.Set(2, 102, 5) != 5 || locks.Set(1, 101, 4) != 4 ||
+	    locks.Set(1, 101, 3) != 4 || locks.Contains(101) || !locks.Contains(102)) {
 		return false;
 	}
 	locks.Remove(2);
-	return locks.Set(3, 103, true) && !locks.Contains(102) && locks.Contains(103);
+	return locks.Set(3, 103, 7) == 7 && !locks.Contains(102) && locks.Contains(103);
 }());
 
 void RefreshGuestSession() noexcept {
@@ -560,22 +572,37 @@ void RefreshGuestSession() noexcept {
 	}
 }
 
-template <uint16_t State>
 void ApplyGuestState(const D2RL::PluginContext* context, void* token) noexcept {
 	const auto peer = static_cast<net::PeerHandle>(reinterpret_cast<uintptr_t>(token));
+	uint64_t update = 0;
+	{
+		const std::lock_guard lock(g_pendingMutex);
+		for (auto& pending : g_pending) {
+			if (pending.peer == peer) {
+				update = pending.value;
+				pending = {};
+				break;
+			}
+		}
+	}
+	if (update == 0) {
+		return;
+	}
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (g_network->getPeerPlayer(context, g_channel, peer, &player) != net::Result::Success ||
 	    player == D2RL::InvalidPlayerHandle) {
 		return;
 	}
 	RefreshGuestSession();
-	// A disconnected peer may no longer have a callback to clear its entry.
 	g_guests.Prune([context](net::PeerHandle candidate, D2RL::PlayerHandle saved) noexcept {
 		D2RL::PlayerHandle current = D2RL::InvalidPlayerHandle;
-		return g_network->getPeerPlayer(context, g_channel, candidate, &current) == net::Result::Success && current == saved;
+		const auto result = g_network->getPeerPlayer(context, g_channel, candidate, &current);
+		return result != net::Result::NotFound && result != net::Result::StaleHandle &&
+		       (result != net::Result::Success || current == saved);
 	});
-	if (g_guests.Set(peer, player, State == LockedState)) {
-		g_network->sendToClient(context, g_channel, peer, State, nullptr, 0);
+	const uint64_t applied = g_guests.Set(peer, player, update);
+	if (applied != 0) {
+		g_network->sendToClient(context, g_channel, peer, AckGuestLock, &applied, sizeof(applied));
 	}
 }
 
@@ -584,19 +611,48 @@ void ForgetGuest(const D2RL::PluginContext*, void* token) noexcept {
 	g_guests.Remove(static_cast<net::PeerHandle>(reinterpret_cast<uintptr_t>(token)));
 }
 
-void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle, net::PeerHandle peer, uint16_t state,
-                   const void*, uint32_t size, void*) noexcept {
-	if (peer == net::InvalidPeerHandle || size != 0 || (state != LockedState && state != UnlockedState)) {
-		return;
+auto LockUpdate(const void* data, uint32_t size) noexcept -> uint64_t {
+	uint64_t update = 0;
+	if (data != nullptr && size == sizeof(update)) {
+		std::memcpy(&update, data, sizeof(update));
 	}
-	const auto apply = state == LockedState ? ApplyGuestState<LockedState> : ApplyGuestState<UnlockedState>;
-	g_threads->runOnGameThread(context, apply, reinterpret_cast<void*>(static_cast<uintptr_t>(peer)));
+	return update;
 }
 
-void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t state, const void*, uint32_t size,
+void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle, net::PeerHandle peer, uint16_t message,
+                   const void* data, uint32_t size, void*) noexcept {
+	const uint64_t update = LockUpdate(data, size);
+	if (peer == net::InvalidPeerHandle || message != SetGuestLock || update < 2) {
+		return;
+	}
+	const std::lock_guard lock(g_pendingMutex);
+	PendingUpdate* free = nullptr;
+	for (auto& pending : g_pending) {
+		if (pending.peer == peer) {
+			if (update > pending.value) {
+				pending.value = update;
+			}
+			return;
+		}
+		if (pending.peer == net::InvalidPeerHandle && free == nullptr) {
+			free = &pending;
+		}
+	}
+	if (free != nullptr &&
+	    g_threads->runOnGameThread(context, ApplyGuestState, reinterpret_cast<void*>(static_cast<uintptr_t>(peer))) ==
+	        D2RL::Threads::Result::Success) {
+		*free = {peer, update};
+	}
+}
+
+void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t message, const void* data, uint32_t size,
                      void*) noexcept {
-	if (size == 0 && (state == LockedState || state == UnlockedState)) {
-		g_acknowledged.store(state);
+	if (message != AckGuestLock) {
+		return;
+	}
+	const uint64_t update = LockUpdate(data, size);
+	uint64_t previous = g_acknowledged.load();
+	while (update > previous && !g_acknowledged.compare_exchange_weak(previous, update)) {
 	}
 }
 
@@ -609,28 +665,47 @@ void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent
 	}
 }
 
-void SyncLock(bool locked) noexcept {
-	if (g_channel == net::InvalidChannelHandle || g_localId.load() == D2RL::Lifecycle::InvalidUnitId) {
+void PublishPreference() noexcept {
+	g_update = (g_update & ~uint64_t{1}) + 2 + g_locked.load();
+	g_retryAt = 0;
+}
+
+void SyncLock() noexcept {
+	if (!g_remote || g_localId.load() == D2RL::Lifecycle::InvalidUnitId) {
 		return;
 	}
 	const auto now = GetTickCount64();
 	if (now < g_retryAt) {
 		return;
 	}
-	g_retryAt = now + 1000;
-	const uint16_t state = locked ? LockedState : UnlockedState;
+	g_retryAt = now + 250;
 	net::ChannelInfo info {.structSize = net::ChannelInfoSize};
 	if (g_network->getChannelInfo(g_context, g_channel, &info) != net::Result::Success) {
 		return;
 	}
 	if (info.connectionState == net::ConnectionState::Connected) {
-		if (g_acknowledged.load() != state) {
-			g_network->sendToHost(g_context, g_channel, state, nullptr, 0);
+		if (g_acknowledged.load() != g_update) {
+			g_network->sendToHost(g_context, g_channel, SetGuestLock, &g_update, sizeof(g_update));
 		}
 	} else if (info.connectionState == net::ConnectionState::Disconnected ||
 	           (info.connectionState == net::ConnectionState::Rejected &&
 	            info.rejectionReason == net::RejectionReason::HostUnavailable)) {
 		g_network->connectToHost(g_context, g_channel);
+	}
+}
+
+void LoadPreference() noexcept {
+	if (!g_name.empty() || g_localId.load() == D2RL::Lifecycle::InvalidUnitId) {
+		return;
+	}
+	void* player = d2r::Engine<void* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ClientFindUnit)(g_localId.load(), 0);
+	g_name = NameOf(player);
+	if (!g_name.empty()) {
+		if (!g_toggledBeforeName) {
+			g_locked.store(Marked(SavePath("-" + g_name)));
+		}
+		Save(g_name, g_locked.load());
+		PublishPreference();
 	}
 }
 
@@ -678,9 +753,10 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	}
 	const bool locked = !g_locked.load();
 	g_locked.store(locked);
+	g_toggledBeforeName = g_name.empty();
 	Save(g_name, locked);
-	g_retryAt = 0;
-	SyncLock(locked);
+	PublishPreference();
+	SyncLock();
 	++g_toggles;
 	return D2RL::SharedEvents::UiMessageAction::Consume;
 }
@@ -690,8 +766,10 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 	if (++g_frames % WatchFrames != 0) {
 		return;
 	}
-	const bool locked = g_locked.load();
-	SyncLock(locked);
+	LoadPreference();
+	SyncLock();
+	// A guest shows a locked padlock only after the host confirms enforcement.
+	const bool locked = g_remote ? (g_acknowledged.load() & 1) != 0 : g_locked.load();
 	for (const char* name : Panels) {
 		D2RL::Widgets::WidgetHandle panel {}, off {}, on {};
 		if (g_widgets->findPanel(g_context, name, &panel) != D2RL::Widgets::Result::Success) {
@@ -711,16 +789,18 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 	}
 }
 
-void OnPlayerReady(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {
-	void* player = d2r::Engine<void* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ClientFindUnit)(event->playerId, 0);
-	g_name = NameOf(player);
-	if (!g_name.empty()) {
-		g_locked.store(Marked(SavePath("-" + g_name)));
-	}
+void OnPlayerReady(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {
 	g_session.store(event->sessionGeneration);
 	g_acknowledged.store(0);
-	g_retryAt = 0;
+	g_name.clear();
+	g_toggledBeforeName = false;
+	g_remote = g_channel != net::InvalidChannelHandle &&
+	           g_threads->runOnGameThread(context, [](const D2RL::PluginContext*, void*) noexcept {}, nullptr) ==
+	               D2RL::Threads::Result::Unavailable;
 	g_localId.store(event->playerId);
+	PublishPreference();
+	LoadPreference();
+	SyncLock();
 }
 
 void OnGameLeft(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*, void*) noexcept {
@@ -728,6 +808,9 @@ void OnGameLeft(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent
 	g_session.store(0);
 	g_acknowledged.store(0);
 	g_name.clear();
+	g_remote = false;
+	const std::lock_guard lock(g_pendingMutex);
+	g_pending = {};
 }
 
 template <class Service>
@@ -810,7 +893,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	// game generation and native unit ID. The public SDK does not promise cross-API equality.
 	// Keep guest sync off on unverified D2RCore builds.
 	const net::ChannelRegistration channel {.structSize = net::ChannelRegistrationSize,
-	                                        .localChannelId = 1,
+	                                        .localChannelId = 2,
 	                                        .compatibilityToken = 0x504432524c4f4301ULL,
 	                                        .hostMessage = OnHostMessage,
 	                                        .clientMessage = OnClientMessage,
