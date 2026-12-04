@@ -1,0 +1,1 @@
+- Rathma's first level opens its ghostly portal to Mendeln again (#2785).
