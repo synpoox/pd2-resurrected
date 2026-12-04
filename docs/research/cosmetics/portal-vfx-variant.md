@@ -1,8 +1,9 @@
 # Town portal VFX variant: how D2R picks blue or Chronicle gold
 
 Research for #1714 (map #1713). Build 93847, dump `C:/ghidra-work/D2RLoader_6ab3782c_dump.exe` (file offset == RVA),
-Ghidra project `C:\ghidra-work\project\D2R.gpr`. Every RVA below was read in that dump. Static analysis only: no game
-run. Anything not read in code is marked **[unverified]**.
+Ghidra project `C:\ghidra-work\project\D2R.gpr`. Every RVA below was read in that dump. The sections up to "Signatures"
+are the static pass. [Runtime validation](#runtime-validation-2026-12-03-loader-140-beta) holds the game runs that settle
+most of its **[unverified]** points, and [Recommendation](#recommendation) the route they support.
 
 ## Answer in one paragraph
 
@@ -56,7 +57,8 @@ are listed in `dependencies.particles`.
    does (step 3), so the sender (step 4) and every client after it need no change. The SDK has no state or stat
    service (`third_party/PluginSDK/include/D2RLPlugin/`: no state API in any header), so the plugin calls D2R's own
    functions: `FUN_1402f7300` / `FUN_1402f72f0` / `FUN_1402f2cb0` / `FUN_1402f7c00` / `FUN_1403354c0`, with the
-   argument counts read at the handler's call sites (`knowledge/engine-re.md` 4.7). Not yet tried **[unverified]**.
+   argument counts read at the handler's call sites (`knowledge/engine-re.md` 4.7). Tried since: it works on loader
+   1.4.0 (runtime R1-R8 below).
 3. **If a hook is wanted instead:**
    - Server sender, the stat read in `FUN_14047a450` (sets `+0x4f` for every receiver);
    - or the `0x65` gate, to let the client packet carry `extra > 1` (the stock widget only sends 0/1 and needs 100%
@@ -83,13 +85,119 @@ which looks like a test sequence, not a join sync. A plugin should apply the sta
 None of these entries starts with `FF 25` (no D2RLoader hook there). `FUN_1402f5df0` (the stat read) is a `jmp` through
 `_DAT_143e2a208` (likely set by D2RCore **[unverified]**), so do not hook it.
 
-## Still open
+## Runtime validation (2026-12-03, loader 1.4.0-beta)
 
-- In-game proof: `chronicleFill 100`, toggle the portal reward, cast a portal, see gold; then set stat 364 to 2 with a
-  third variant in `town_portal.json`.
-- Whether packet `0x82` goes to all clients (other players see the owner's colour).
-- What happens on an out-of-range index in release (assert fall-through).
-- When `FUN_140778e00` runs compared with packet `0x82`: if the HD unit is built before the packet arrives, the
-  portal may show variant 0 until it is rebuilt.
-- Footprints (219) and backlight (218) carry no stat, so they have no variant index; the "Warlock Weapon VFX" panel
-  was not traced.
+Game runs for #1714's open points. Every claim in this section was seen in a run unless marked **[assumption]**.
+
+### Setup (reproducible)
+
+- Slots: Slot3 (host) and Slot4 (TCP/IP client, Direct Join `127.0.0.1`), both D2RLoader **1.4.0-beta**, D2R 3.4.95032,
+  game image stamp `0x69a774a9`; the 1.4.0 test harness (d2r-test-harness #10, `test-harness.dll` sha256 `a74a275e…`)
+  was already in both slots and drove clicks and console lines. Characters: the slots' level 99 `testpal` (host) and
+  `testama` (client), Hell, LAN game.
+- Build: `origin/migration/loader-1.4.0` at `a41d6f62` plus two throwaway changes, removed from both slots afterwards
+  (clean head reinstalled, saves restored from backup):
+  1. a `core-events portalvfx <0-255>|off|show` console command (source below);
+  2. `data/hd/objects/vfx_only/town_portal.json` = the stock file (from CASC) with two more `VfxVariantComponent.vfx`
+     entries, `[2]` stock `vfx_town_portal_NewStuff_NewRed.particles` and `[3]` our own
+     `vfx_invader_portal_black.particles`, both also added to `dependencies.particles`.
+- Client-side proof: a read-only probe (`ReadProcessMemory` only, the toolkit's `unit_probe` table walk with the 1.4.0
+  stamp) that prints each client TownPortal unit (object 59) and its byte `+0x1bb`. On 1.4.0 the game runs inside the
+  loader executable, not `D2R.exe`, so the probe picks the slot process whose image stamp is the game's.
+
+The PoC command (core-events; `FirstGame`, the RVAs and `ThreadService` use are the ones `max_level_aura.cpp` and
+`maps/native_stats.cpp` already ship):
+
+```cpp
+// Game thread (SDK ThreadService::runOnGameThread), for every in-game client of the host's game:
+void* list = UnitStateList(player, 220);                       // replace an old one, as the 0x65 handler's "off"
+if (list) { SetStateBit(player, 220, 0); DetachStatList(player, list); FreeStatList(dataFlag, list); }
+list = NewStatList(0, 0, /*unit type*/ 0, unitId);
+SetListState(list, 220);
+AttachStatList(player, list, 1);
+SetListStat(dataFlag, list, 364, n, 0);                        // customization_index
+SetStateBit(player, 220, 1);
+```
+
+### Results
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| R1 | PoC on 1.4.0: SDK console command -> `ThreadService` game thread -> engine calls | **Works.** The core-events log printed `state 220 268435456, list yes, stat 364 = N` (bit 28 set, as the static pass predicted) | core-events log |
+| R2 | Index 0, no state | Blue portal, client byte 0 | probe + screenshot |
+| R3 | Index 1 (native gold) | Gold portal, byte 1 | probe + screenshot |
+| R4 | Index 2 (stock red particles in a new slot) | Red portal, byte 2 | probe + screenshot |
+| R5 | Index 3 (a mod-shipped `.particles`) | Black portal, byte 3 | probe + screenshot |
+| R6 | State changed while a portal is open | The open portal keeps its old byte and look; only the next cast takes the new index. The variant is fixed when the portal object is created | probe: unit 23 stayed 0 after `portalvfx 1` |
+| R7 | Host-owned portal seen by a non-owner client | Client got byte 3 and showed it black. The client **joined after** the portal was cast, so the byte also reaches a late joiner | probe on Slot4 + screenshot |
+| R8 | Client-owned portal (state set by the host's plugin on the client's server unit) | Red on the client and on the host; the host's open black portal stayed black on both | probe on both slots + screenshots |
+| R9 | Persistence | After Save and Exit on both and a new game, neither player had state 220 (`state 220 0, list no`). The state and stat are **not saved**: a plugin must apply them at every join | core-events log |
+| R10 | Out of range: index 4 with 4 entries | **Both games crashed**, host and client 80 ms apart (see below) | loader logs, crash reports |
+
+R10 in detail: `BC_ASSERT: vfxIndex < variantVfx->assets.size()`, then `BC_ASSERT: n < m_size` (`n = 4`, `m_size = 4`,
+`blz\vector.h:459`); Slot4 also `variantVfx->assets[vfxIndex]->IsReady()`. Release builds continue past the asserts.
+Both games then stopped with `0xC0000005` at `0x14077912E` (inside `FUN_140778e00`, the render pick), reading
+`0xFFFFFFFFFFFFFFFF`. Crash reports: `Slot3|Slot4\d2rloader\crashes\d2r-crash-report (2026_12_04 05_43_55_* UTC …).log`
+and the matching `d2r-monitor-crash-report`. No dump files. Every client that builds the portal crashes, so one bad
+index on the server takes down every player who sees that portal. The owner reported that the PC nearly locked up
+while both games crashed at once. **Do not repeat this test with two games**; it needs no repeat.
+
+### Loader 1.4.0: which part of the chain the loader owns
+
+Read in the live 1.4.0 image (Slot3) with the probe, against the "Signatures" table above:
+
+| Site | 1.4.0 |
+|---|---|
+| Client `0x82` handler `0x12de40` | **Blanked** (`int3`): 0x12cc95..0x130160 (13,515 bytes) is all `cc`; D2RCore runs its own client packet handlers there |
+| Render read `0x77902c` | matches |
+| Server `0x82` sender `0x47a450`, its stat read `0x47a5b4` | match |
+| Server `0x65` handler `0x4b67b0` and its `extra <= 1` gate `0x4b6831` | **Blanked**: 0x4b60d2..0x4bdc10 (31,550 bytes) is all `cc` |
+
+The game build is the same under both loaders (same RSDS GUID, `findings.md` R2-3 on the migration branch), and the
+1.3.1 dump `D2RLoader_6ab3782c_dump.exe` still holds those bytes, so the blanking is 1.4.0's own. D2RCore's
+replacements kept the behaviour this research needs: R3-R8 passed through them. So on 1.4.0 any hook on the client
+`0x82` handler or on the `0x65` gate has no D2R bytes left to hook, while the hookless route touches neither.
+
+### Proven, assumed, still open
+
+- **Proven (runtime, 1.4.0):** R1-R10 above; the variant byte reaches every client, including a late joiner; index 2+
+  needs only JSON; the variant is fixed at portal creation; the state is not saved; an index at or past the list size
+  crashes every client that renders the portal.
+- **Proven (static, 1.3.1 dump; not re-run on 1.3.1):** the chain in "The chain". The 1.3.1 harness slot (Slot2) was not
+  used for runs because the 1.4.0 slots had a working harness.
+- **Assumption:** the server sends `0x82` again when a portal comes into a client's view (R7's late join suggests it,
+  and no portal ever showed a wrong variant), so there is no window where a portal renders before its byte arrives.
+  Not traced in code under 1.4.0, because D2RCore owns the client handler.
+- **Not run:** the stock Chronicle toggle (`chronicleFill 100`, then the Town Portal reward checkbox). Its gate is
+  D2RCore's on 1.4.0, and R3 already shows gold through the same state and stat. Whether the stock client re-sends `0x65`
+  on its own at join (R9 means something must) was not checked. Steps if it is needed: host on Slot3, `chronicleFill 100`, open
+  the Chronicle panel, tick the Town Portal reward, cast, probe for byte 1; Save and Exit, rejoin, cast again without
+  ticking, probe.
+- **Not traced:** footprints (219) and backlight (218) carry no stat, so they have no variant index; the "Warlock
+  Weapon VFX" panel was not traced.
+- **Not run:** a different index per player at the same time (the PoC sets one value for all players). Nothing in the
+  chain is shared between players: the stat is per player unit and the byte per portal object.
+
+## Recommendation
+
+Hookless, server-side, data-driven:
+
+1. **Data:** extra variants are entries `[2]`, `[3]`, ... of `entity_root`'s `VfxVariantComponent.vfx` in our
+   `town_portal.json` (each `.particles` also in `dependencies.particles`); `[0]` blue and `[1]` gold stay.
+2. **Plugin, no hook, SDK services first:** the `max_level_aura.cpp` pattern. Register `GameJoined` (and `LevelChanged`,
+   as a cheap re-check) with the SDK lifecycle service; in the callback queue work with `ThreadService::runOnGameThread`;
+   there walk the game's clients and give each player who should have a colour state 220 with stat 364 = N, with the
+   calls of D2R's own `0x65` handler (the PoC above). It must run at every join (R9). On a TCP/IP client
+   `runOnGameThread` returns `Unavailable` and nothing is done there: only the host applies it, and the byte reaches
+   every client (R7, R8).
+3. **Clamp:** never set N at or past the JSON's variant count (R10). Keep that count next to the JSON (one constant,
+   checked by a test that reads `town_portal.json`), and fall back to 0 for anything out of range, such as a stored
+   choice from a newer build.
+4. **Where the choice lives:** not in the state (R9). Store it where the mod keeps per-character settings and re-apply
+   it at join. Which store is a design choice for the implementation issue.
+
+Why this route: it uses only SDK services (console, lifecycle, threads) plus the engine calls the plugins already make
+under both loaders, and adds no hook. On 1.4.0 the client `0x82` handler and the `0x65` gate, the two hook sites the
+static pass listed, are blanked and run in D2RCore. The two sites this route depends on, the server sender and the
+render read, are D2R code unchanged under both loaders. Missing SDK capability: a state or stat service. With one, the
+five engine calls become a single SDK call (a request for the upstream drafts in `docs/research/loader-1.4.0/upstream-requests.md`).
