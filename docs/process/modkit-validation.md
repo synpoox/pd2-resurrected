@@ -66,7 +66,8 @@ All three cells are now unreachable or compile to what PD2 ran, so nothing chang
 - **skills Bone Wall `calc2` `par34` -> `par3`.** D2R reads it: srvdo 60 (`0x55d1c0`) evaluates the formula at record
   `+0x194` (`calc2`, toolkit `offsets.h`), halves it and, above 1, spawns the two side wall-makers. PD2's shipped 1.13c
   `skills.bin`/`skillscode.bin` compile it to `04 0a 00` (push skill-calc code `0x0a`, end): 1.13c's 4-char code lookup
-  read `par34` as `par3` (Param3 = 8), so `par3` is PD2's runtime value.
+  read `par34` as `par3` (Param3 = 8), so `par3` is PD2's runtime value. Vanilla D2R's `ln34` with the same
+  Param3 8, Param4 0 is also 8.
 - **monpreset Act 3 `rathma` -> `place_nothing`.** No table defines `rathma`, PD2's own MonPreset has the same cell,
   and no DS1 (all 2,730 PD2 maps) or level places Act III preset 45, so 1.13c never spawned from it. `place_nothing`
   (already used 28 times here) keeps the row; a blank cell might make D2R drop the row and shift every later Act III
