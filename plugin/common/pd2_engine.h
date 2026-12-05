@@ -90,3 +90,23 @@ inline constexpr int DrlgRoomNext = 0x48;    // a drlg room's next room in its l
 namespace d2r::rva {
 inline constexpr int ClientName = 0x2c, ClientAct = 0x2b8, ClientPrevAct = 0x2b9;
 }
+
+namespace d2r {
+// --- Hidden item event nodes (#2849) ---
+// Crushing blow, Slow and Thorns change a node's event field around one D2RCore dispatch and then put it back. A handler
+// inside that dispatch can unlink and free a node (D2R's dispatcher defers the free only for the node it is running), and
+// a write through the saved pointer then lands in freed heap: the allocator crash of #2849. So the value goes back only
+// into a node still on the unit's list that still holds what was set (a freed node reused as a new one holds its own).
+inline auto RestoreEventNode(Unit* unit, uint8_t* node, uint16_t set, uint16_t restore) noexcept -> void {
+	int left = 256;  // a unit wears 12 items; the bound only guards a corrupt chain
+	for (auto* n = At<uint8_t*>(unit, rva::UnitEventNodes); n != nullptr && left-- > 0;
+	     n = At<uint8_t*>(n, rva::EventNodeNext)) {
+		if (n == node) {
+			if (At<uint16_t>(n, rva::EventNodeEvent) == set) {
+				*reinterpret_cast<uint16_t*>(n + rva::EventNodeEvent) = restore;
+			}
+			return;
+		}
+	}
+}
+}  // namespace d2r

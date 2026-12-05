@@ -204,9 +204,11 @@ auto GoldCapRva(const D2RL::PluginContext* context) noexcept -> uint64_t;
 // target is a prime evil, and shows them again for a splash hit on another unit inside an outer call that hid them.
 struct SlowNodes {
 	static constexpr int Max = 16;  // a unit wears 12 items; more only guards a corrupt chain
+	d2r::Unit* unit = nullptr;
 	uint8_t* node[Max];
 	uint16_t restore[Max];
 	int count = 0;
+	uint16_t event = 0;
 	int32_t outer = -1;
 };
 auto SlowPrimeEvilBegin(d2r::Game* game, int32_t event, d2r::Unit* unit, d2r::Unit* target, SlowNodes& nodes) noexcept -> void;

@@ -126,7 +126,7 @@ auto Wrap(DispatchFn original, Game* game, int32_t event, Unit* unit, Unit* targ
 	}
 	const int32_t result = original(game, event, unit, target, damage);
 	for (const auto& node : nodes) {
-		*reinterpret_cast<uint16_t*>(node.address + EventNodeEvent) = static_cast<uint16_t>(event);
+		d2r::RestoreEventNode(unit, node.address, 0xffff, static_cast<uint16_t>(event));
 	}
 	// Thorns reads the unit's total stat: one call per stat, however many items add a node for it
 	const bool phys = std::any_of(nodes.begin(), nodes.end(), [](const Node& n) { return n.stat == Physical; });

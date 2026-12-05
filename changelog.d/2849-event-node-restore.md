@@ -1,0 +1,1 @@
+- Fixed a rare crash after melee hits with crushing blow, open wounds, slow or thorns gear.

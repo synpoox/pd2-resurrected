@@ -39,6 +39,8 @@ auto IsPrimeEvil(Game* game, Unit* target) noexcept -> bool {
 auto SlowPrimeEvilBegin(Game* game, int32_t event, Unit* unit, Unit* target, SlowNodes& nodes) noexcept -> void {
 	using namespace d2r::rva;
 	nodes.count = 0;
+	nodes.unit = unit;
+	nodes.event = static_cast<uint16_t>(event);
 	nodes.outer = t_slowHidden;
 	const bool prime = IsPrimeEvil(game, target);
 	// A splash hit inside an outer dispatch that hid the nodes: a non-prime-evil target gets them back for its call
@@ -65,7 +67,9 @@ auto SlowPrimeEvilBegin(Game* game, int32_t event, Unit* unit, Unit* target, Slo
 
 auto SlowPrimeEvilEnd(const SlowNodes& nodes) noexcept -> void {
 	for (int i = 0; i < nodes.count; ++i) {
-		*reinterpret_cast<uint16_t*>(nodes.node[i] + d2r::rva::EventNodeEvent) = nodes.restore[i];
+		// Begin set the other of NoEvent and the event
+		const uint16_t set = nodes.restore[i] == NoEvent ? nodes.event : NoEvent;
+		d2r::RestoreEventNode(nodes.unit, nodes.node[i], set, nodes.restore[i]);
 	}
 	t_slowHidden = nodes.outer;
 }

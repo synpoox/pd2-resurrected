@@ -190,7 +190,7 @@ auto HitEvent(Game* game, int32_t event, Unit* unit, Unit* target, void* damage)
 	SlowPrimeEvilEnd(slow);
 	t_hiddenEvent = outerHidden;
 	for (int i = 0; i < count; ++i) {
-		*reinterpret_cast<uint16_t*>(hidden[i] + EventNodeEvent) = static_cast<uint16_t>(event);
+		d2r::RestoreEventNode(unit, hidden[i], NoEvent, static_cast<uint16_t>(event));
 	}
 	for (int i = 0; i < wounds; ++i) {
 		if (d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(target) == 0) {
