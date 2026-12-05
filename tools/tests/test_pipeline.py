@@ -5,6 +5,9 @@ import io
 import json
 import os
 import re
+import shutil
+import stat
+import subprocess
 import sys
 import tempfile
 import threading
@@ -104,6 +107,8 @@ class SharedExtractTests(unittest.TestCase):
             self.addCleanup(p.stop)
         os.environ.pop("GITHUB_ACTIONS", None)
         self.shared = self.kit / "extract" / hashlib.sha256(extract.stamp(b"B")).hexdigest()[:16]
+        if os.name == "nt":  # runs before tmp.cleanup: lift protect()'s deny-delete entries
+            self.addCleanup(subprocess.run, ["icacls", str(self.tmp), "/remove:d", "*S-1-1-0", "/t"], capture_output=True)
 
     def fill(self, folder: Path, stamp: bytes = b"B") -> None:
         (folder / "data" / "global" / "excel").mkdir(parents=True)
@@ -113,6 +118,44 @@ class SharedExtractTests(unittest.TestCase):
     def run_atomic(self, fake) -> int:
         with mock.patch.object(extract, "extract", fake), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             return pd2_extract.extract_atomic(Path("Q:/PD2"), self.shared, self.baseline)
+
+    def run_shared(self, fake) -> int:
+        with mock.patch.object(extract, "extract", fake), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            return pd2_extract.extract_atomic(Path("Q:/PD2"), self.shared, self.baseline, shared=True)
+
+    def test_a_shared_extract_is_written_once_and_read_only(self):
+        self.assertEqual(self.run_shared(lambda _i, out, _b: self.fill(out) or 0), 0)
+        files = [f for f in self.shared.rglob("*") if f.is_file()]
+        self.assertTrue(files)
+        self.assertTrue(all(not os.access(f, os.W_OK) for f in files))
+        self.assertEqual(pd2_table.pd2_excel(self.repo).joinpath("skills.txt").read_text(), "x")  # readers still read
+        self.assertEqual(self.run_shared(lambda *_: self.fail("current: never rewritten")), 0)
+
+    def test_a_shared_folder_from_another_extract_is_never_replaced(self):
+        self.fill(self.shared, b"A")
+        self.assertEqual(self.run_shared(lambda *_: self.fail("never replaced")), 1)
+        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"A")
+
+    def test_an_unfinished_read_only_new_folder_is_cleared(self):
+        new = self.shared.with_name(self.shared.name + ".new")
+        self.fill(new)
+        pd2_extract.read_only(new)
+        self.assertEqual(self.run_shared(lambda _i, out, _b: self.fill(out) or 0), 0)
+        self.assertFalse(new.exists())
+
+    @unittest.skipUnless(os.name == "nt", "the read-only attribute blocks deletes on Windows; POSIX checks the folder")
+    def test_a_recursive_delete_through_a_link_leaves_the_shared_extract(self):
+        self.assertEqual(self.run_shared(lambda _i, out, _b: self.fill(out) or 0), 0)
+        link = self.repo / "pd2-data"
+        cache.point(link, self.shared)  # what an older run left in a worktree
+        with self.assertRaises(PermissionError):
+            shutil.rmtree(link / "data")  # a plain recursive delete that reaches the extract through the link
+        f = link / "data" / "global" / "excel" / "skills.txt"
+        os.chmod(f, stat.S_IWRITE)  # what Git Bash rm -r and git worktree remove do first: the deny entry still holds
+        with self.assertRaises(PermissionError):
+            os.remove(f)
+        self.assertEqual((self.shared / "data" / "global" / "excel" / "skills.txt").read_text(), "x")
+        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")
 
     def test_readers_find_the_stamped_cache_folder_and_a_real_pd2_data_wins(self):
         self.assertEqual(pd2_table.pd2_extract(self.repo), self.shared)

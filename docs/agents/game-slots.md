@@ -71,7 +71,9 @@ The folder `PD2R_CACHE` names (opt-in: unset, every worktree works alone; the ow
 - `pd2_extract.py` (no `--out`; `pd2_import.py` runs it, the gate passes `--out pd2-data`) reads the PD2 install from `--install` or `PD2R_PD2_INSTALL` and extracts once per extract stamp into `extract\<key>\`.
   Every checkout finds that folder from its own `pd2-baseline.json` (`pd2_table.pd2_extract`): no worktree links to it, so deleting a
   worktree never empties it (#2858). It extracts into `<key>.new` and swaps it in when complete, so an interrupted run keeps the last
-  extract. A lock (`extract.lock`) lets one extract run at a time; the others wait, then skip. A checkout whose `pd2-data` is a real
+  extract. A finished `extract\<key>\` is write-once: never replaced, its files read-only and delete-denied for Everyone, so even
+  `rm -r` or `git worktree remove` through a link fails. Delete an old one on purpose with `icacls <folder> /remove:d *S-1-1-0 /t`,
+  then `attrib -r <folder>\* /s`. A lock (`extract.lock`) lets one extract run at a time; the others wait, then skip. A checkout whose `pd2-data` is a real
   folder reads that instead: delete it to use the cache. A `pd2-data` junction from an older run is unlinked (the link only).
 - `install.ps1` (modkit install) writes only the `out\data` files that differ from the slot's and touches nothing outside
   `<slot>\mods\PD2Resurrected`, so moving a slot between builds is quick.

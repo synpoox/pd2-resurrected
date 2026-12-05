@@ -14,7 +14,11 @@ slashes), then baseline.json last, which pd2_merge reads to refuse a stale extra
 and no --out, it fills the cache's extract for this stamp, <cache>/extract/<stamp>, which every checkout finds from its
 pd2-baseline.json (pd2_table.pd2_extract): no checkout links to it, so deleting a worktree never empties it (#2858). A
 run holds the cache's lock, so extracts never run at once (#440), and extracts into a sibling folder that replaces the
-old one only when complete, so an interrupted run leaves the previous extract in place.
+old one only when complete, so an interrupted run leaves the previous extract in place. The cache's extract is
+write-once and read-only: a finished one is never replaced (a new baseline is a new stamp, so a new folder) and its
+files are read-only and, on Windows, deny delete to everyone (protect), so a recursive delete that reaches it through a
+link fails instead of emptying it. To delete an old one on purpose: icacls <folder> /remove:d *S-1-1-0 /t, then
+attrib -r /s on its files.
 """
 from __future__ import annotations
 
@@ -22,6 +26,8 @@ import argparse
 import json
 import os
 import shutil
+import stat
+import subprocess
 import sys
 from pathlib import Path
 
@@ -47,12 +53,39 @@ def main(argv: list[str] | None = None) -> int:
     if cache.is_link(legacy):  # the junction older runs made (#2858): readers no longer follow it
         os.rmdir(legacy) if os.name == "nt" else legacy.unlink()  # the link only, never the target's files
         print(f"removed the link {legacy}")
-    return extract_atomic(install, a.out or pd2_table.pd2_extract(ROOT), a.baseline)
+    out = a.out or pd2_table.pd2_extract(ROOT)
+    kit = cache.root()
+    return extract_atomic(install, out, a.baseline, shared=bool(kit) and out.parent == kit / "extract")
 
 
-def extract_atomic(install: Path, out: Path, baseline: Path) -> int:
+def read_only(folder: Path) -> None:
+    for f in folder.rglob("*"):
+        if f.is_file():
+            os.chmod(f, stat.S_IREAD)
+
+
+def protect(folder: Path) -> None:
+    """Read-only files and, on Windows, a deny-delete entry for Everyone on everything under folder: Git Bash rm -r and
+    git worktree remove clear the read-only bit and delete anyway, the deny entry stops them too (#2858)."""
+    read_only(folder)
+    if os.name == "nt":
+        subprocess.run(["icacls", str(folder), "/deny", "*S-1-1-0:(OI)(CI)(IO)(DE)", "/deny", "*S-1-1-0:(OI)(CI)(DC)"],
+                       check=True, capture_output=True)
+
+
+def rmtree_writable(folder: Path) -> None:
+    """rmtree that clears the read-only bit first (an unfinished run's folder, after read_only)."""
+    def again(func, path, _exc) -> None:
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    shutil.rmtree(folder, **({"onexc": again} if sys.version_info >= (3, 12) else {"onerror": again}))
+
+
+def extract_atomic(install: Path, out: Path, baseline: Path, shared: bool = False) -> int:
     """The toolkit's extract into out.new, then swapped in for out, under the cache's lock (#440): the toolkit's
     extract() empties its folder first, so a run stopped there would leave every reader an empty extract (#2858).
+    shared (the cache's <stamp> folder): write-once and read-only. A finished one is never replaced, only made
+    read-only again, and a folder holding anything else is refused.
     shortcut: the swap lives here, not in the toolkit's extract(); move it upstream when another project needs it."""
     stamp = extract.stamp(baseline.read_bytes())
     new, old = out.with_name(out.name + ".new"), out.with_name(out.name + ".old")
@@ -65,19 +98,24 @@ def extract_atomic(install: Path, out: Path, baseline: Path) -> int:
             shutil.rmtree(old) if out.exists() else old.rename(out)
         done = out / "baseline.json"
         if done.is_file() and done.read_bytes() == stamp:
+            if shared:
+                protect(out)  # also an extract an older run left writable
             print(f"{out} is current, skipping extract")
             return 0
-        if out.is_dir() and any(out.iterdir()) and not done.is_file():
-            print(f"{out} holds files but no baseline.json, so it is not an extract: move it away by hand", file=sys.stderr)
+        if out.is_dir() and any(out.iterdir()) and (shared or not done.is_file()):
+            print(f"{out} holds files but not this baseline's extract, and is never replaced: move it away by hand",
+                  file=sys.stderr)
             return 1
         if new.exists():
-            shutil.rmtree(new)  # an unfinished run's
+            rmtree_writable(new)  # an unfinished run's
         rc = extract.extract(install, new, baseline)
         if rc:
             return rc
-        if out.exists():
+        if out.exists():  # a writable --out folder, or an empty shared one
             out.rename(old)
         new.rename(out)
+        if shared:
+            protect(out)
         shutil.rmtree(old, ignore_errors=True)
         print(f"{out} replaced")
         return 0
