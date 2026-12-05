@@ -563,16 +563,27 @@ def split_write_groups(ss, original):
 SPECIAL = frozenset((10, 11))   # special wall tiles: MXL draws them only on its DOOR_MAPS
 
 
-def drawn_walls(walls):
+def drawn_walls(ss, walls):
     """MXL MapHandle.walls without the cells whose tile has no pixel (#2452), and with the special tiles classic
-    draws (#2569). MXL keeps a tile whose blocks hold bytes (_has_pixels) even when they decode to index 0 only
+    draws (#2569) and the left part of each north corner (#2838). MXL keeps a tile whose blocks hold bytes (_has_pixels) even when they decode to index 0 only
     (Caldeum's town walls), and its atlas has no rect for it (walls_sprite.rect_of: min() of nothing); classic draws
     nothing there. Classic draws a special of style < 8 as a wall (207 Kanemith's warp corridor: an ice cliff;
-    without it the void behind shows black)."""
+    without it the void behind shows black). A DS1 stores a north corner once, as its right part (orientation 3);
+    classic adds the left part (4) of the same style and sequence at the cell, which MXL lists only where the DS1
+    stores it (frozenriver1's ice cliffs: a black triangle without it). It follows its right part, as classic adds it,
+    unless the cell already has that tile."""
     def wrapped(self, orientations, *args, **kwargs):
+        listed = walls(self, frozenset(orientations) | SPECIAL, *args, **kwargs)
+        seen, out = {(x, y, v.key) for x, y, _n, v in listed}, []
+        for x, y, n, v in listed:
+            out.append((x, y, n, v))
+            # 1.13c D2Common FUN_6fdb8f00 (rva 0x68f00): a wall of orientation 3 also adds one of orientation 4, same cell
+            left = (4,) + tuple(v.key[1:])
+            if v.key[0] == 3 and 4 in orientations and left in self.variants and (x, y, left) not in seen:
+                seen.add((x, y, left))
+                out.append((x, y, n, ss.pick(self.variants[left], x, y, n)))
         # 1.13c D2Common FUN_6fdb9820 (rva 0x69820): a special of style >= 8 is never added to the room
-        return [w for w in walls(self, frozenset(orientations) | SPECIAL, *args, **kwargs)
-                if w[3].pixels and (w[3].key[0] not in SPECIAL or w[3].key[1] < 8)]
+        return [w for w in out if w[3].pixels and (w[3].key[0] not in SPECIAL or w[3].key[1] < 8)]
     return wrapped
 
 
@@ -606,7 +617,7 @@ def sprite_scene(mxl: str, argv: list) -> int:
     import sprite_scene as ss
     ss.write_floor = split_write_floor(ss, ss.write_floor)
     ss.write_groups = split_write_groups(ss, ss.write_groups)
-    ss.MapHandle.walls = drawn_walls(ss.MapHandle.walls)
+    ss.MapHandle.walls = drawn_walls(ss, ss.MapHandle.walls)
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
     write_index = ss.Models.write_index
 
