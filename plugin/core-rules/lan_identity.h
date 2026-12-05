@@ -14,6 +14,7 @@ using Digest = std::array<uint8_t, 32>;
 using Ticket = std::array<uint8_t, 16>;
 
 inline constexpr char TimeBindPrefix[] = "time-bind ";
+inline constexpr char TimeDisplayPrefix[] = "time-display ";
 inline constexpr uint16_t TimeBindingMessage = 3;
 struct TimeBinding {
 	persistence::HomeIdentity identity;

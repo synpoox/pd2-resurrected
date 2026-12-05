@@ -114,7 +114,7 @@ These PD2 features are left out on purpose. Every deviation from PD2, cut or not
 - PvP: the PvP maps, the BR Arena and every PvP rule, including the arenas' life regen cap.
 - Corrupted zones: D2R's Terror Zones stand in.
 - PD2's Uber Ancients: D2R's own Uber Ancients stays.
-- Chat commands: `.kills`, `.deaths`, `.played`, `.age`, `.allstats` and `.accountstats`.
+- Chat commands: `.kills`, `.deaths`, `.allstats` and `.accountstats`.
 
 ## Bug reports
 

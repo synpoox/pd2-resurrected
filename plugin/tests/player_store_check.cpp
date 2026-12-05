@@ -1,4 +1,5 @@
 #include "player_store.h"
+#include "character_time_reply.h"
 
 #include <sqlite3.h>
 
@@ -33,6 +34,16 @@ int main() {
 		sqlite3_close(db);
 		return ok;
 	};
+	using pd2::playtime::GuestTimeReply;
+	using pd2::playtime::ParseGuestTimeReply;
+	const auto elapsedReply = ParseGuestTimeReply("0 30");
+	const auto usageReply = ParseGuestTimeReply("2 0");
+	check("guest time display accepts only fixed kinds and bounded nonnegative integers",
+	      elapsedReply && elapsedReply->kind == GuestTimeReply::Played && elapsedReply->value == 30 &&
+	      usageReply && usageReply->kind == GuestTimeReply::PlayedUsage &&
+	      !ParseGuestTimeReply("0 other player") && !ParseGuestTimeReply("0 30 extra") &&
+	      !ParseGuestTimeReply("0 -1") && !ParseGuestTimeReply("0 9223372036854775808") &&
+	      !ParseGuestTimeReply("2 42") && !ParseGuestTimeReply("5 0"));
 	auto writer = OpenPlayerStore(path);
 	check("version zero migrates to a writable schema", writer != nullptr);
 	if (!writer) {

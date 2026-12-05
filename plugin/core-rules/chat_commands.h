@@ -15,6 +15,7 @@ struct Unit;
 auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int;
 auto LanChatHostAvailable() noexcept -> bool;
 void StopChatCommands() noexcept;
+void NotifyGuestTimeBinding(void* nativeClient, bool verified) noexcept;
 extern sigscan::Entry* const ChatCommandUses[4];
 namespace pd2::persistence { struct HomeIdentity; }
 void RememberLocalHome(d2r::Game* game, d2r::Unit* player, const pd2::persistence::HomeIdentity* identity) noexcept;

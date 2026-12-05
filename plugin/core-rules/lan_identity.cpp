@@ -66,6 +66,7 @@ struct Admission {
 	Unit* unit {};
 	uint32_t unitId {};
 	net::PeerHandle peer {};
+	D2RL::PlayerHandle peerPlayer = D2RL::InvalidPlayerHandle;
 };
 struct Request {
 	net::ChannelHandle channel;
@@ -389,12 +390,34 @@ void ResolvePeer(const D2RL::PluginContext* context, void* token) noexcept {
 	D2RL::PlayerHandle player {};
 	const bool resolved = g_network->getPeerPlayer(context, copy.channel, copy.peer, &player) == net::Result::Success &&
 	                      player != D2RL::InvalidPlayerHandle;
-	std::lock_guard lock(g_lock);
-	for (auto& pending : g_requests) {
-		if (pending.serial != serial) continue;
-		if (resolved) pending.player = player;
-		else pending = {};
+	Ticket ticket {};
+	HomeIdentity identity {};
+	uint32_t client = InvalidClient;
+	uint32_t unit = 0;
+	{
+		std::lock_guard lock(g_lock);
+		for (auto& pending : g_requests) {
+			if (pending.serial != serial) continue;
+			if (!resolved) {
+				pending = {};
+				break;
+			}
+			pending.player = player;
+			if (std::strncmp(copy.text, TimeDisplayPrefix, sizeof(TimeDisplayPrefix) - 1) != 0) break;
+			for (const auto& entry : g_admissions) {
+				if (!entry.retired && entry.unit && entry.peer == copy.peer && entry.peerPlayer == player) {
+					ticket = entry.grant.token;
+					client = entry.client;
+					unit = entry.unitId;
+					IdentityOf(entry, identity);
+					pending = {};
+					break;
+				}
+			}
+			break;
+		}
 	}
+	if (ticket != Empty) QueueBoundHostChat(context, client, unit, ticket, identity, copy.text, copy.size);
 }
 
 auto OnNative(const D2RL::PluginContext* context, const net::ClientCommandRequest* request, void*) noexcept
@@ -446,6 +469,7 @@ auto OnNative(const D2RL::PluginContext* context, const net::ClientCommandReques
 			if (!entry.retired && entry.client == request->clientId && entry.unit == player && entry.unitId == unit) {
 				if (entry.peer != net::InvalidPeerHandle && entry.peer != matched.peer) return Pass;
 				entry.peer = matched.peer;
+				entry.peerPlayer = request->player;
 				ticket = entry.grant.token;
 				IdentityOf(entry, identity);
 				digest = entry.grant.digest;
@@ -471,7 +495,10 @@ auto OnNative(const D2RL::PluginContext* context, const net::ClientCommandReques
 		binding.digest = digest;
 		binding.unitId = unit;
 		std::memcpy(binding.nonce, matched.text + prefixSize, sizeof(binding.nonce));
-		g_network->sendToClient(context, matched.channel, matched.peer, TimeBindingMessage, &binding, sizeof(binding));
+		if (g_network->sendToClient(context, matched.channel, matched.peer, TimeBindingMessage,
+		                            &binding, sizeof(binding)) == net::Result::Success) {
+			NotifyGuestTimeBinding(client, true);
+		}
 	} else {
 		QueueBoundHostChat(context, request->clientId, unit, ticket, identity, matched.text, matched.size);
 	}

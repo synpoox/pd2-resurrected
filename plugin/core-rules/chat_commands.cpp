@@ -1,6 +1,7 @@
 #include "chat_commands.h"
 
 #include "character_time.h"
+#include "character_time_reply.h"
 
 #include "host_game.h"
 #include "lan_identity.h"
@@ -35,6 +36,10 @@ constexpr uint32_t InvalidUnit = 0xffffffffu;
 constexpr char Played[] = "played";
 constexpr char Age[] = "age";
 constexpr char TimeUnavailable[] = "Character time is unavailable.";
+constexpr char PlayedUsage[] = "Usage: /played";
+constexpr char AgeUsage[] = "Usage: /age";
+
+using characterTime::GuestTimeReply;
 const D2RL::ChatCommandService* g_chat = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::PluginContext* g_context = nullptr;
@@ -99,6 +104,42 @@ void Say(void* client, const char* text) noexcept {
 	packet[1] = 4;
 	std::snprintf(reinterpret_cast<char*>(packet + 0x47), 0xff, "%s", text);
 	d2r::Engine<void (*)(void*, uint8_t*) noexcept>(d2r::sig::SendChat)(client, packet);
+}
+
+auto SendGuestTimeReply(const D2RL::PluginContext* context, GuestTimeReply kind, int64_t value = 0) noexcept -> bool {
+	char command[64];
+	const int size = std::snprintf(command, sizeof(command), "%s%u %lld", lan::TimeDisplayPrefix,
+	                               static_cast<unsigned>(kind), static_cast<long long>(value));
+	return size > 0 && static_cast<size_t>(size) < sizeof(command) &&
+	       SendChatCommandToHost(context, command, static_cast<uint32_t>(size) + 1);
+}
+
+void SayGuestTime(void* client, std::string_view argument) noexcept {
+	// These are guest-local values for its own reply only. No progress or preference writes use this path.
+	const auto parsed = characterTime::ParseGuestTimeReply(argument);
+	if (!parsed) return;
+	const auto [kind, value] = *parsed;
+	char reply[96];
+	switch (kind) {
+	case GuestTimeReply::Played:
+		characterTime::FormatPlayed(value, reply, sizeof(reply));
+		break;
+	case GuestTimeReply::Age:
+		characterTime::FormatAge(value > 0 ? std::optional(value) : std::nullopt, reply, sizeof(reply));
+		break;
+	case GuestTimeReply::PlayedUsage:
+		Say(client, PlayedUsage);
+		return;
+	case GuestTimeReply::AgeUsage:
+		Say(client, AgeUsage);
+		return;
+	case GuestTimeReply::Unavailable:
+		Say(client, TimeUnavailable);
+		return;
+	default:
+		return;
+	}
+	Say(client, reply);
 }
 
 void RunPending(const D2RL::PluginContext*, void*) noexcept {
@@ -167,6 +208,13 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 		if (_stricmp(command.text, "noexp") == 0) {
 			Say(client, ToggleNoExp(player));
 			continue;
+		}
+		if (!command.local) {
+			const std::string_view text(command.text);
+			if (text.starts_with(lan::TimeDisplayPrefix)) {
+				SayGuestTime(client, text.substr(sizeof(lan::TimeDisplayPrefix) - 1));
+				continue;
+			}
 		}
 		const bool played = _stricmp(command.text, Played) == 0;
 		if (played || _stricmp(command.text, Age) == 0) {
@@ -331,28 +379,28 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 }
 
 void OnTimeCommand(const D2RL::PluginContext* context, const char* args, void* command) noexcept {
-	const auto* text = command ? Played : Age;
-	if (args && *args) {
-		g_chat->reply(context, command ? "Usage: /played" : "Usage: /age");
+	const bool played = command != nullptr;
+	const bool usage = args && *args;
+	if (characterTime::IsReplicaSession()) {
+		if (usage) {
+			SendGuestTimeReply(context, played ? GuestTimeReply::PlayedUsage : GuestTimeReply::AgeUsage);
+		} else if (const auto times = characterTime::ReadReplicaTimes()) {
+			SendGuestTimeReply(context, played ? GuestTimeReply::Played : GuestTimeReply::Age,
+			                   played ? times->playedSeconds : times->createdUnixSeconds.value_or(0));
+		} else if (!characterTime::RequestReplicaBinding(context)) {
+			SendGuestTimeReply(context, GuestTimeReply::Unavailable);
+		}
 		return;
 	}
-	const auto size = static_cast<uint32_t>(std::strlen(text) + 1);
-	const auto result = Queue(context, InvalidUnit, true, text, size);
-	if (result == D2RL::Threads::Result::Success) return;
-	if (result == D2RL::Threads::Result::Unavailable) {
-		if (const auto times = characterTime::ReadReplicaTimes()) {
-			char reply[96];
-			if (command) characterTime::FormatPlayed(times->playedSeconds, reply, sizeof(reply));
-			else characterTime::FormatAge(times->createdUnixSeconds, reply, sizeof(reply));
-			g_chat->reply(context, reply);
-			return;
-		}
-		if (characterTime::RequestReplicaBinding(context)) {
-			g_chat->reply(context, "Move within eight seconds to verify your LAN character, then retry.");
-			return;
-		}
+	if (usage) {
+		g_chat->reply(context, played ? PlayedUsage : AgeUsage);
+		return;
 	}
-	g_chat->reply(context, TimeUnavailable);
+	const auto* text = played ? Played : Age;
+	const auto size = static_cast<uint32_t>(std::strlen(text) + 1);
+	if (Queue(context, InvalidUnit, true, text, size) != D2RL::Threads::Result::Success) {
+		g_chat->reply(context, TimeUnavailable);
+	}
 }
 
 auto InstallHostDispatch(const D2RL::PluginContext* context) noexcept -> bool {
@@ -380,6 +428,13 @@ auto InstallHostDispatch(const D2RL::PluginContext* context) noexcept -> bool {
 
 sigscan::Entry* const ChatCommandUses[4] = {
     &d2r::sig::ClientUnit, &d2r::sig::SendChat, &d2r::sig::GameKey, &d2r::sig::GameById};
+
+void NotifyGuestTimeBinding(void* client, bool verified) noexcept {
+	if (d2r::sig::SendChat.state == sigscan::State::Ok) {
+		Say(client, verified ? "LAN character verified. Retry /played or /age."
+		                     : "For /played or /age, enter the command, move, then retry.");
+	}
+}
 
 void QueueBoundHostChat(const D2RL::PluginContext* context, uint32_t clientId, uint32_t unitId,
                         const lan::Ticket& ticket, const store::HomeIdentity& identity,

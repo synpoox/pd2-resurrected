@@ -3,6 +3,7 @@
 #include "host_game.h"
 #include "log.h"
 #include "socket_rules.h"
+#include "chat_commands.h"
 
 #include <D2RLPlugin/threads.h>
 
@@ -112,6 +113,7 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 	const auto getUnit = d2r::Engine<d2r::Unit* (*)(void*, int32_t) noexcept>(d2r::sig::ClientUnit);
 	const auto now = Clock::now();
 	std::array<store::LanWrite, 16> live {};
+	std::array<void*, 16> nativeClients {};
 	size_t count = 0;
 	auto* client = d2r::At<void*>(game, d2r::rva::GameClients);
 	for (unsigned i = 0; client && i < live.size(); ++i, client = d2r::At<void*>(client, d2r::rva::ClientNext)) {
@@ -124,7 +126,7 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 		} else if (!lan::ResolveProgressActor(game, unitId, write)) {
 			continue;
 		}
-		++count;
+		nativeClients[count++] = client;
 	}
 	std::lock_guard lock(g_lock);
 	if (!g_enabled || !g_ready || g_local.game != game) return;
@@ -154,6 +156,7 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 		                    BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) continue;
 		if (!write.guest) write.createdUnixSeconds = g_local.created;
 		*actor = {write, admission, now, now, now, 0};
+		if (write.guest) NotifyGuestTimeBinding(nativeClients[i], false);
 		Save(*actor, now);
 		++actor;
 	}
@@ -306,6 +309,11 @@ void LocalReady(uint32_t unitId) noexcept {
 	if (!g_ready || g_readyUnit != unitId || g_local.game) return;
 	std::memcpy(g_replicaName, name, sizeof(name));
 	std::snprintf(g_replicaNonce, sizeof(g_replicaNonce), "%016llx", static_cast<unsigned long long>(nonce));
+}
+
+auto IsReplicaSession() noexcept -> bool {
+	std::lock_guard lock(g_lock);
+	return g_ready && !g_local.game;
 }
 
 auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool {
