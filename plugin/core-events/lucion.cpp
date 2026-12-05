@@ -224,10 +224,9 @@ const D2RL::ItemService* g_items = nullptr;
 const uint32_t AmuletCode = items::MakeItemCode("amu");
 constexpr uint32_t BrickLevel = 99;
 std::atomic<uint32_t> g_bricks {0};
-Game* g_brickGame = nullptr;  // the confirm's game and player, for the rolls and SendItem
-Unit* g_brickPlayer = nullptr;
-
 struct Rolls {
+	Game* game;
+	Unit* player;
 	bool corrupted = false;
 	bool desecrated = false;
 };
@@ -237,10 +236,10 @@ void RollBrick(const D2RL::PluginContext*, void* native, void* user) noexcept {
 	using namespace d2r::rva;
 	auto* item = static_cast<Unit*>(native);
 	auto& rolls = *static_cast<Rolls*>(user);
-	rolls.corrupted = CorruptFreshItem(g_brickGame, item);
-	rolls.desecrated = DesecrateItem(g_brickGame, item);
+	rolls.corrupted = CorruptFreshItem(rolls.game, item);
+	rolls.desecrated = DesecrateItem(rolls.game, item);
 	d2r::Engine<void (*)(Game*, Unit*, Unit*, uint32_t, uint32_t, int32_t, uint8_t, uint8_t, uint32_t) noexcept>(SendItem)(
-		g_brickGame, g_brickPlayer, item, 1, 0, At<int32_t>(item, UnitMode), d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemPage)(item),
+		rolls.game, rolls.player, item, 1, 0, At<int32_t>(item, UnitMode), d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemPage)(item),
 		d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemStorePage)(item), d2r::Engine<uint32_t (*)(Unit*) noexcept>(UnitPackedXY)(item));
 }
 
@@ -252,8 +251,6 @@ auto BrickAmulet(Game* game, Unit* playerUnit, D2RL::PlayerHandle player, D2RL::
 		plog::Info("desecration: no brick, the SDK item services are off");
 		return false;
 	}
-	g_brickGame = game;
-	g_brickPlayer = playerUnit;
 	const items::TransactionInput input {
 		.item = old, .quantity = 1, .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty};
 	const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
@@ -283,7 +280,7 @@ auto BrickAmulet(Game* game, Unit* playerUnit, D2RL::PlayerHandle player, D2RL::
 		plog::Info("desecration: no brick, the transaction failed (%u); the amulet stays", static_cast<uint32_t>(status));
 		return false;
 	}
-	Rolls rolls;
+	Rolls rolls {game, playerUnit};
 	const items::Result edited = g_items->editNativeItem(g_context, brick, RollBrick, &rolls);
 	++g_bricks;
 	if (!rolls.corrupted || !rolls.desecrated) {
