@@ -292,6 +292,7 @@ void LocalReady(uint32_t unitId) noexcept {
 			if (g_local.unit == unitId && g_local.identity.key[0] && g_actors.front().write.session == store::ProgressSession{}) {
 				auto& actor = g_actors.front();
 				actor.write.identity = g_local.identity;
+				actor.write.mode = g_local.mode;
 				actor.write.session = actor.admittedSession = g_local.session;
 				actor.write.createdUnixSeconds = g_local.created;
 				actor.started = actor.lastSeen = actor.settled = Clock::now();

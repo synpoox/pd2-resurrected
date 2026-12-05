@@ -125,7 +125,7 @@ inline auto FormatKills(std::string_view type, const Totals& totals, char* out, 
 template<class Reply>
 void FormatAllStats(const Totals& totals, const char* name, const char* played, Reply reply, bool account = false) noexcept {
 	char line[255];
-	std::snprintf(line, sizeof(line), account ? "All Account stats for %s" : "All character stats for %s", name);
+	std::snprintf(line, sizeof(line), account ? "All Account stats for \xEE\x81\xBE" "4%s" : "All character stats for %s", name);
 	reply(line);
 	reply(played);
 	std::snprintf(line, sizeof(line), "Deaths: %lld", static_cast<long long>(totals[static_cast<size_t>(LanCounter::Deaths)]));

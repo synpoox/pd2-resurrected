@@ -229,7 +229,7 @@ int main() {
 		                            [&](const char* line) { lines.emplace_back(line); }, true);
 	}
 	check("accountstats uses the S14 account heading and all thirteen lines",
-	      lines == std::vector<std::string> {"All Account stats for Test", "Time Played: 20s", "Deaths: 0",
+	      lines == std::vector<std::string> {"All Account stats for \xEE\x81\xBE" "4Test", "Time Played: 20s", "Deaths: 0",
 	          "Monster Kills: 3", "Solo Diablo Clone Kills: 1, Tier 2: 1", "Solo Rathma Kills: 0, Tier 2: 0",
 	          "Solo Lucion Kills: 0, Tier 2: 0", "Uber Tristram Kills: 0", "Uber Ancients Kills: 0", "Map Boss Kills: 0",
 	          "Dungeon Boss Kills: 0", "Act Boss Kills: Andariel: 0, Duriel: 0, Mephisto: 0, Diablo: 0, Baal: 0",
