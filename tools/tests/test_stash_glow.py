@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HOME = ROOT / "plugin/common/stash_home.h"
-LAYOUTS = [ROOT / "files/data/global/ui/layouts/bankexpansionlayouthd.json",
+LAYOUTS = [ROOT / "files/data/global/ui/layouts/bankexpansionlayout.json",
+           ROOT / "files/data/global/ui/layouts/bankexpansionlayouthd.json",
            ROOT / "files/data/global/ui/layouts/controller/bankexpansionlayouthd.json"]
 WIDGET = re.compile(r'"type": "(\w+)", "name": "(pd2r(?:Tier|TierGlow|Base|BaseBox|BaseGlow)\d[\d_]*)"')
 RECT = re.compile(r'"x": (-?\d+), "y": (-?\d+)')

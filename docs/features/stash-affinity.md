@@ -4,10 +4,11 @@ The Map stash tab ([#1553](https://github.com/synpoox/pd2-resurrected/issues/155
 
 ## Tabs
 
-The **Maps** and **Bossing** tabs sit on a row above D2R's five stash tabs; one tab is lit at a time.
+The **Maps** and **Bossing** tabs sit above D2R's five stash tabs in HD and beside Personal and Shared in Legacy.
+Both graphics modes use the same shared pages, tier and base selection, and item routing.
 
 - **Maps** shows five tier buttons (Tier I-V, PD2's map tiers: each map by its misc `type` `t1m`-`t5m`, #2383), centred, then the selected tier's bases as a centred row of boxes (map
-  icons, the name on hover, a gold frame on the selected one). The selected base's maps sit in rows 2-3 above the Horadric
+  icons in HD, numbered buttons in Legacy, the name on hover, and a gold frame on the selected one). The selected base's maps sit in rows 2-3 above the Horadric
   Cube, which stays usable at its RotW-tab spot; the map currency fills fixed cells in two columns each side of the cube.
   On the left each plain orb has its ready orb beside it, a pair per row, then Scour and Upgrade Map; on the right
   Fortify, Dungeon Scarab and Force Mapevent Shard, then the invader ears (#1776).
@@ -20,8 +21,8 @@ The **Maps** and **Bossing** tabs sit on a row above D2R's five stash tabs; one 
   the Bossing page goes back to the inventory.
 - While Maps or Bossing is up, the stock page arrows are hidden, so the page stays put; a stock tab returns to D2R's tabs.
 
-core-ui's `tabs` part (`stash_tabs.cpp`) runs the buttons; the widgets are in `bankexpansionlayouthd.json`, all hidden until it
-shows them. A tab click switches the stash to Shared through D2R's tab-bar select (found by signature; no SDK service does
+core-ui's `tabs` part (`stash_tabs.cpp`) runs the buttons in `bankexpansionlayouthd.json` and `bankexpansionlayout.json`.
+`tools/make_legacy_stash.py` regenerates the Legacy layout and art from the stash page plan. A tab click switches the stash to Shared through D2R's tab-bar select (found by signature; no SDK service does
 it), then the stash's page arrows open the page.
 The tab's page is published to the drop filter (`ViewPage`) only once every arrow was sent (proof: the filter follows the open page);
 an arrow that fails is retried for 30 frames, then the page stays unknown (no filter) and a warning is logged. The stash's page count

@@ -8,7 +8,7 @@
 // through D2R's own tab-bar select (found by signature; no SDK service selects a tab, and the SDK's dispatchUiAction
 // cannot carry the tab index the stash's SelectTab reads), which sends the stash's SelectTab as a click on Shared does.
 // Then the stash's own page arrows (SharedStashLeft to page 1, where it stops, then SharedStashRight) open the tab's
-// page. The other widgets are in bankexpansionlayouthd.json, all hidden; a frame watch shows the ones the state wants,
+// page. The other widgets are in the HD and Legacy bank layouts; a frame watch shows the ones the state wants,
 // because this loader's widget service only shows, hides and enables. Hidden buttons still take clicks on this loader
 // (Slot2), so a hidden button is disabled too. Tier and base buttons (PanelManager:OpenPanel:core-ui/Stash..., caught
 // and consumed like the padlock's) pick what the Maps tab shows: a base asks stash_affinity to swap its maps onto the
@@ -137,7 +137,7 @@ void Glow(int i, bool on, float alpha = -1.0f) noexcept {
 	const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
 	int32_t tab = 1;
 	void* bar = find(panel, i == 0 ? "pd2rMapsTabs" : "pd2rBossingTabs");
-	if (bar == nullptr) {
+	if (bar == nullptr && find(panel, "pd2rPadTabs") != nullptr) {
 		bar = find(panel, "BankTabs");
 		tab = 5 + i;
 	}
@@ -164,6 +164,8 @@ bool g_wantShared = false;  // UI thread: our tab was clicked; the next frame se
 // UI thread: the stock tab named by the pad bar's SelectTab (0-4; the mouse's bar names none: -1), our pad tab (5 or 6)
 int32_t g_tab = 0, g_padTab = 0;
 bool g_stashOpen = false;           // UI thread
+void* g_activeTabBar = nullptr;
+bool g_legacyLayout = false;
 constexpr const char* TabNames[] = {"Personal", "Shared", "Gems", "Materials", "Runes"};
 
 // The player's page step on the stock Shared tab (`how` names a right step); false: it would reach a reserved page
@@ -351,6 +353,22 @@ auto Open(View view) noexcept -> bool {
 	return true;
 }
 
+// The mode switch can replace the BankTabs widget while keeping the stash open. Select Shared on
+// the new layout and replay the same page, with the drop filter suspended until paging completes.
+void SyncLayout() noexcept {
+	const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
+	void* panel = reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address)(Panel);
+	void* bar = panel != nullptr ? find(panel, "BankTabs") : nullptr;
+	if (bar == nullptr || bar == g_activeTabBar) {
+		return;
+	}
+	const bool hadLayout = std::exchange(g_activeTabBar, bar) != nullptr;
+	g_legacyLayout = find(panel, "pd2rLegacyStash") != nullptr;
+	if (hadLayout && g_view != View::None && Open(g_view)) {
+		g_wantShared = true;
+	}
+}
+
 void Click(const char* what) noexcept {
 	++g_clicks;
 	int32_t t = 0, i = 0;
@@ -503,13 +521,13 @@ auto PadTab(bool right) noexcept -> bool {
 		return false;  // no Shared select: our tabs are the mouse's only
 	}
 	if (g_view == View::None) {
-		if (g_tab != (right ? 4 : 0)) {
+		if (g_tab != (right ? (g_legacyLayout ? 1 : 4) : 0)) {
 			return false;  // the stock bar's own step
 		}
 		OpenPad(right ? View::Maps : View::Bossing);
 	} else if (g_view == View::Maps && !right) {
 		Leave();
-		SelectStock(4);
+		SelectStock(g_legacyLayout ? 1 : 4);
 	} else if (g_view == View::Bossing && right) {
 		Leave();
 		SelectStock(0);
@@ -679,7 +697,10 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	const char* text = event->text != nullptr ? event->text : "";
 	if (std::strcmp(event->target, "BankPanelMessage") == 0) {
 		const bool right = std::strcmp(event->command, "SharedStashRight") == 0;
-		if (!g_dispatching && g_view == View::None && (right || std::strcmp(event->command, "SharedStashLeft") == 0)) {
+		if (!g_dispatching && (right || std::strcmp(event->command, "SharedStashLeft") == 0)) {
+			if (g_view != View::None) {
+				return Action::Consume;  // Legacy can still send an arrow through a hidden parent.
+			}
 			g_tab = 1;  // the arrows are the Shared tab's
 			return PlayerPage(right, "right arrow") ? Action::Continue : Action::Consume;
 		}
@@ -760,6 +781,10 @@ void RunRequest() noexcept {
 			return;
 		}
 	} else if (what == 1 || what == 2) {
+		if (what == 2 && g_legacyLayout) {
+			plog::Info("stash tabs: the native Legacy layout has no Materials tab");
+			return;
+		}
 		Leave();
 		g_tab = what == 1 ? 0 : 3;
 		SelectStock(g_tab);
@@ -793,6 +818,9 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		g_view = View::None;
 		g_head = g_tail = g_page = g_sendFails = 0;
 		g_pending = false;
+		g_wantShared = false;
+		g_activeTabBar = nullptr;
+		g_legacyLayout = false;
 		g_tab = g_padTab = 0;  // a new game opens the stash on Personal
 		for (int i = 0; i < 2; ++i) {
 			if (std::exchange(g_glowLeft[i], 0.0f) > 0.0f) {
@@ -814,10 +842,11 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		return;
 	}
 	SyncStashOpen();
-	RunRequest();
 	if (g_select && g_stashOpen) {
+		SyncLayout();
 		WrapOnMessage();
 	}
+	RunRequest();
 	if (g_wantShared) {
 		g_wantShared = false;
 		SelectShared();
@@ -875,6 +904,8 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		Show(g_navigation, false);  // the page stays ours
 		ShowButton(g_cube, true);  // enabled too: off a RotW tab the stash disables it, and its grid and Transmute with it
 		Show(g_cubeWithdraw, false);  // the RotW tabs' Withdraw, not ours
+	} else if (g_legacyLayout) {
+		ShowButton(g_cube, false);
 	}
 	for (int t = 0; t < aff::Tiers; ++t) {
 		ShowButton(g_tiers[t].button, maps && g_tier != t);
@@ -967,7 +998,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (a listener was refused)");
 		return;
 	}
-	std::snprintf(report, size, "Maps and Bossing stash tabs on a row above the stock tabs; Shared tab select %s; stash shown by %s",
+	std::snprintf(report, size, "Maps and Bossing stash tabs in HD and Legacy; Shared tab select %s; stash shown by %s",
 	              g_select ? "by signature" : "off (signature not found: the tabs work from the Shared tab only)",
 	              g_hasWidgetState ? "getWidgetState" : "panel messages");
 }
