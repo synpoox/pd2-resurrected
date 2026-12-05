@@ -420,6 +420,59 @@ class FloorPaddingTests(unittest.TestCase):
         inside = before[..., 3] == 255
         np.testing.assert_array_equal(out[inside], before[inside])
 
+    def test_a_notch_that_passes_is_diamond_keeps_its_transparency(self):
+        """#2841 review: MXL's is_diamond accepts a mask with up to 7% missing; a cut deeper than the rim stays cut."""
+        import numpy as np
+
+        def diamond(h, w, scale, grow):   # maps_upscale.diamond_alpha > 127
+            yy, xx = np.mgrid[0:h * scale, 0:w * scale] + 0.5
+            return abs(xx - w * scale / 2) / (w * scale / 2 + grow * scale) + abs(yy - h * scale / 2) / (
+                h * scale / 2 + grow * scale / 2) <= 1
+
+        def is_diamond(t):                # maps_upscale.is_diamond
+            ideal, got = diamond(79, 160, 1, 2.0), t[..., 3] > 0
+            return (got & ideal).sum() / max((got | ideal).sum(), 1) > 0.93
+
+        pad, scale = 4, 4
+        classic = np.zeros((87, 168, 4), np.uint8)
+        tile = classic[pad:pad + 79, pad:pad + 160]
+        tile[diamond(79, 160, 1, 2.0)] = (60, 70, 80, 255)
+        tile[30:40, :35] = 0                                   # the review's notch
+        self.assertTrue(is_diamond(tile))
+        px = classic.repeat(scale, 0).repeat(scale, 1)         # a picture that kept the notch
+        px[pad * scale:(pad + 79) * scale, pad * scale:(pad + 160) * scale, 3] *= diamond(79, 160, 4, 1.5)
+        S.pad_floor_edges(px, classic, {0: (pad, pad)}, {0: (0, 0, 160, 79)}, scale, pad, is_diamond)
+        at = lambda x, y: px[int((pad + y) * scale), int((pad + x) * scale), 3]   # noqa: E731
+        self.assertEqual(at(30, 35), 0)       # inside the notch
+        self.assertEqual(at(80, 79.6), 255)   # the mesh's bottom tip, past the picture's diamond
+        self.assertEqual(at(159.8, 40), 255)  # the right tip
+
+    def test_a_contrasting_neighbour_stays_out_of_the_tips_through_mip_3(self):
+        """#2841 review: a white tile beside a black one, padded and box-filtered: its tips sample white through mip 3
+        (a mip-3 texel is 2 classic px, the pad 4). Coarser mips mix the pads, as before padding (then with black)."""
+        import numpy as np
+        pad, scale = 4, 4
+        places, rects = {"w": (pad, pad), "b": (160 + 3 * pad, pad)}, dict.fromkeys(("w", "b"), (0, 0, 160, 79))
+        H, W = 96, 2 * (160 + 2 * pad)   # rows to a multiple of 8, as real atlases (powers of two)
+        yy, xx = (np.mgrid[0:H * scale, 0:W * scale] + 0.5) / scale - pad
+        px = np.zeros((H * scale, W * scale, 4), np.uint8)
+        for k, v in (("w", 255), ("b", 0)):
+            x = xx - (places[k][0] - pad)
+            inside = abs(x - 80) / 81.5 + abs(yy - 39.5) / 40.25 <= 1
+            px[inside] = (v, v, v, 255)
+        S.pad_floor_edges(px, px[::scale, ::scale], places, rects, scale, pad, lambda t: True)
+        mip = px.astype(float)
+        for level in range(1, 4):
+            mip = mip.reshape(mip.shape[0] // 2, 2, mip.shape[1] // 2, 2, 4).mean((1, 3))
+            s = scale / 2 ** level
+            for cx, cy in ((pad + 159.9, pad + 40), (pad + 80, pad + 79.9)):   # right and bottom tips of "w"
+                x, y = cx * s - 0.5, cy * s - 0.5
+                x0, y0 = int(np.floor(x)), int(np.floor(y))
+                fx, fy = x - x0, y - y0
+                got = ((1 - fx) * (1 - fy) * mip[y0, x0] + fx * (1 - fy) * mip[y0, x0 + 1]
+                       + (1 - fx) * fy * mip[y0 + 1, x0] + fx * fy * mip[y0 + 1, x0 + 1])
+                self.assertTrue((got == 255).all(), (level, cx, cy, got))
+
     def test_full_size_cutout_is_left_alone(self):
         import numpy as np
 

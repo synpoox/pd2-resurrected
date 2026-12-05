@@ -54,6 +54,9 @@ KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
 # #2438: the largest atlas side D2R loads. Cistern's 8192 x 8192 BC3 floor loads; an 8192 x 16384 one asserts
 # `size <= pageSize` (prism streaming_engine.cpp:158, D2R 0x107d53c; its page allocators are made with 1, 2 and 24 MB pages)
 TEX_MAX_SIDE = 8192
+# #2841: classic px inside the mesh diamond that pad_floor_edges may fill: the upscaler's alpha ends up to 1.25 px
+# short of it and the classic staircase up to 2 px
+RIM_DEPTH = 3
 
 
 class StageError(SystemExit):
@@ -425,6 +428,12 @@ def pad_floor_edges(px, classic, places, rects, scale, pad, is_diamond):
         extend = (xs < first) | (xs > last) | (src_y != ys)[:, None]
         # Preserve any internal transparent features. A row wholly missing inside the tile also stays untouched.
         extend &= opaque.any(axis=1)[src_y, None]
+        # #2841: only the rim is filled. A cut that the classic art has deeper than RIM_DEPTH inside the mesh diamond
+        # (is_diamond accepts up to 7% of the mask missing) keeps its transparency.
+        cy, cx = (ys[:, None] + 0.5) / scale, (xs + 0.5) / scale
+        deep = (1 - abs(cx - 80) / 80 - abs(cy - 40) / 40) * 40 > RIM_DEPTH
+        cut = classic[y + cy.astype(int).clip(0, 78), x + cx.astype(int).clip(0, 159), 3] == 0
+        extend &= ~(deep & cut)
         target = px[top - gutter:top + height + gutter, left - gutter:left + width + gutter]
         target[extend, :3] = tile[src_y[:, None], xs.clip(first, last)][extend, :3]
         target[extend, 3] = 255
