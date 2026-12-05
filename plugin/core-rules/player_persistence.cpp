@@ -148,21 +148,10 @@ void RunWriter() noexcept {
 				events[i] = {entry.identity.View(), entry.session, entry.counter, entry.eventId, entry.amount, entry.guest, entry.createdUnixSeconds};
 			}
 			const auto work = std::span(events.data(), batchCount);
-			const bool includesTime = std::any_of(work.begin(), work.end(), [](const LanEvent& event) {
-				return event.counter == LanCounter::PlaytimeSeconds;
-			});
-			auto result = g_writer->WriteLanEvents(work);
-			unsigned retries = 0;
-			while (result == LanWriteResult::Retry) {
-				{
-					std::lock_guard lock(g_lock);
-					if ((g_stopping || !includesTime) && retries >= 3) break;
-				}
-				// Keep the accepted batch in order. Time intervals and creation use the same IDs on retry.
-				std::this_thread::sleep_for(std::chrono::milliseconds(50));
-				result = g_writer->WriteLanEvents(work);
-				if (retries < 3) ++retries;
-			}
+			const auto result = CommitProgressBatch(*g_writer, work, [] {
+				std::lock_guard lock(g_lock);
+				return g_stopping;
+			}, [] { std::this_thread::sleep_for(std::chrono::milliseconds(50)); });
 			if (result == LanWriteResult::Committed) {
 				changed = true;
 			} else if (!warned) {

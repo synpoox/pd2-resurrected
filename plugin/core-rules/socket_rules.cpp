@@ -497,8 +497,9 @@ auto SocketChatAvailable() noexcept -> bool {
 }
 
 auto SendCombatDisplay(const D2RL::PluginContext* context, const pd2::combat::Display& report) noexcept -> bool {
+	const auto display = pd2::combat::ReportForGuest(report);
 	return SocketChatAvailable() && g_network->sendToHost(context, g_channel, pd2::combat::DisplayMessage,
-	                                                     &report, sizeof(report)) == net::Result::Success;
+	                                                     &display, sizeof(display)) == net::Result::Success;
 }
 
 auto SendChatCommandToHost(const D2RL::PluginContext* context, const char* text, uint32_t size) noexcept -> bool {

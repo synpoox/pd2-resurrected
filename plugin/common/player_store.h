@@ -62,6 +62,20 @@ public:
 	                       const void* request = nullptr) noexcept -> bool = 0;
 };
 
+// Retain one accepted batch and its original event IDs while the writer is running.
+template<class Stopping, class Wait>
+auto CommitProgressBatch(PlayerStore& writer, std::span<const LanEvent> work, Stopping stopping, Wait wait) noexcept -> LanWriteResult {
+	auto result = writer.WriteLanEvents(work);
+	unsigned retries = 0;
+	while (result == LanWriteResult::Retry) {
+		if (retries >= 3 && stopping()) break;
+		wait();
+		result = writer.WriteLanEvents(work);
+		if (retries < 3) ++retries;
+	}
+	return result;
+}
+
 // Create or migrate on the calling thread. The returned writer belongs to one thread at a time.
 auto OpenPlayerStore(const std::filesystem::path& path) -> std::unique_ptr<PlayerStore>;
 auto ReadPlayerStore(const std::filesystem::path& path) -> std::unique_ptr<PlayerStore>;

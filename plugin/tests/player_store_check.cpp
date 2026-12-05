@@ -135,7 +135,11 @@ int main() {
 	      reserved && writer->WriteLanEvents(delayed) == LanWriteResult::Retry &&
 	      writer->WriteLanEvents(delayedBirth) == LanWriteResult::Retry &&
 	      writer->ReadLanTotal(firstGuest, counter) == 3 && writer->ReadTimes(host)->createdUnixSeconds == 0);
-	if (reserved) sqlite3_exec(lock, "ROLLBACK", nullptr, nullptr, nullptr);
+	unsigned attempts = 0;
+	const auto recovered = CommitProgressBatch(*writer, delayed, [] { return false; }, [&] {
+		if (++attempts == 5 && reserved) sqlite3_exec(lock, "ROLLBACK", nullptr, nullptr, nullptr);
+	});
+	check("accepted combat-only batch survives more than three busy retries", recovered == LanWriteResult::Committed && attempts == 5);
 	sqlite3_close(lock);
 	check("the same batch commits once after contention clears",
 	      writer->WriteLanEvents(delayed) == LanWriteResult::Committed &&
@@ -196,6 +200,20 @@ int main() {
 	      rejects([](auto& d) { d.totals[static_cast<size_t>(LanCounter::DiabloCloneTier2)] = 1; }) &&
 	      rejects([](auto& d) { d.totals[static_cast<size_t>(LanCounter::PlayerKills)] = 1; }) &&
 	      rejects([](auto& d) { d.totals[static_cast<size_t>(LanCounter::UberAncients)] = 1; }));
+	display.played = 25;
+	display.totals.fill(10);
+	display.view = pd2::combat::View::Deaths;
+	const auto deathsReport = pd2::combat::ReportForGuest(display);
+	display.view = static_cast<pd2::combat::View>(6); // /kills maps
+	const auto mapReport = pd2::combat::ReportForGuest(display);
+	display.view = pd2::combat::View::KillUsage;
+	const auto usageReport = pd2::combat::ReportForGuest(display);
+	check("narrow guest replies disclose only requested character history",
+	      deathsReport.played == 0 && std::ranges::count(deathsReport.totals, 10) == 1 &&
+	      deathsReport.totals[static_cast<size_t>(LanCounter::Deaths)] == 10 &&
+	      mapReport.played == 0 && std::ranges::count(mapReport.totals, 10) == 1 &&
+	      mapReport.totals[static_cast<size_t>(LanCounter::MapBosses)] == 10 &&
+	      usageReport.played == 0 && usageReport.totals == CombatTotals{});
 	std::vector<std::string> lines;
 	if (totals) {
 		pd2::combat::FormatAllStats(*totals, "Test", "Time Played: 20s",

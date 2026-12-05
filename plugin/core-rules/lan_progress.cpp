@@ -163,10 +163,9 @@ void OnMonsterDeath(const D2RL::PluginContext*, const D2RL::Lifecycle::MonsterDe
 	persistence::QueueLanWrites({writes.data(), count});
 }
 
-uint64_t g_nativeDeath = 0;
-void PlayerDeath(Game* game, Unit* player, Unit* killer) noexcept {
-	// 93847 PlrModes' mode 0 commits the real player death here after form-specific checks.
-	// The SDK exposes resurrection on the UI thread, which misses hardcore and disconnected players.
+}  // namespace
+
+void RecordPlayerDeath(Game* game, Unit* player) noexcept {
 	LanWrite write {};
 	if (game && player && At<int32_t>(player, d2r::rva::UnitType) == 0) {
 		const auto id = At<uint32_t>(player, d2r::rva::UnitIdField);
@@ -177,27 +176,17 @@ void PlayerDeath(Game* game, Unit* player, Unit* killer) noexcept {
 			persistence::QueueLanWrite(write);
 		}
 	}
-	reinterpret_cast<void (*)(Game*, Unit*, Unit*) noexcept>(g_nativeDeath)(game, player, killer);
 }
 
-}  // namespace
-
-sigscan::Entry* const CombatUses[6] = {
-    &d2r::sig::FindUnit, &d2r::sig::MissileOwner, &d2r::sig::GameCounter, &d2r::sig::UnitStat,
-    &d2r::sig::GameKey, &d2r::sig::GameById,
-};
-
-void InstallProgress(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+auto RegisterMonsterKills(const D2RL::PluginContext* context) noexcept -> bool {
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	const D2RL::Lifecycle::MonsterDeathListener listener {sizeof(listener), 0, OnMonsterDeath, nullptr};
 	D2RL::Lifecycle::ListenerHandle handle {};
-	const bool monsters = context->QueryService(&lifecycle) == D2RL::ServiceQueryResult::Success &&
+	return context->QueryService(&lifecycle) == D2RL::ServiceQueryResult::Success &&
 	    D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize) &&
 	    lifecycle->registerMonsterDeathListener &&
 	    lifecycle->registerMonsterDeathListener(context, &listener, &handle) == D2RL::Lifecycle::Result::Success;
-	const bool deaths = RedirectCall(context, "4C 8B C5 48 8B D7 48 8B CE E8 ?? ?? ?? ?? 45 33 C0 48 8B D7 48 8B CE E8 ?? ?? ?? ?? 48 8B CF E8 ?? ?? ?? ?? BA 08 00 00 00",
-	                                 9, reinterpret_cast<uint64_t>(&PlayerDeath), &g_nativeDeath);
-	std::snprintf(report, size, "monster kills %s, player deaths %s", monsters ? "on" : "off", deaths ? "on" : "off");
+
 }
 
 auto RecordProgress(d2r::Game* game, uint32_t playerId, persistence::LanCounter counter,

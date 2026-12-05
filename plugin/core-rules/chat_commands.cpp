@@ -6,6 +6,7 @@
 
 #include "host_game.h"
 #include "lan_identity.h"
+#include "lan_progress.h"
 #include "player_persistence.h"
 #include "set_home.h"
 #include "socket_rules.h"
@@ -149,6 +150,13 @@ void SayGuestTime(void* client, std::string_view argument) noexcept {
 
 constexpr char CombatUnavailable[] = "Character statistics are unavailable.";
 
+auto CombatSourceReady(pd2::combat::View view) noexcept -> bool {
+	using pd2::combat::View;
+	if (view == View::AllStats) return lan::MonsterKillsAvailable() && lan::PlayerDeathsAvailable();
+	if (view == View::Deaths) return lan::PlayerDeathsAvailable();
+	return static_cast<size_t>(view) >= std::size(pd2::combat::KillTypes) || lan::MonsterKillsAvailable();
+}
+
 auto QueryCombat(std::string_view command, const store::HomeIdentity& identity, pd2::combat::Display& result) noexcept -> bool {
 	using namespace pd2::combat;
 	const auto space = command.find(' ');
@@ -163,6 +171,7 @@ auto QueryCombat(std::string_view command, const store::HomeIdentity& identity, 
 		if (!args.empty()) { result.view = verb == "deaths" ? View::DeathUsage : View::AllUsage; return true; }
 		view = verb == "deaths" ? View::Deaths : View::AllStats;
 	} else return false;
+	if (!characterTime::IsReplicaSession() && !CombatSourceReady(view)) return true;
 	const auto totals = identity.key[0] ? store::ReadCombatTotals(identity.View()) : std::nullopt;
 	if (!totals) return true;
 	if (view == View::AllStats) {
@@ -283,6 +292,7 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 				Display report;
 				std::memcpy(&report, command.text + sizeof(DisplayPrefix)-1, sizeof(report));
 				if (ValidDisplay(report)) {
+					if (!CombatSourceReady(report.view)) report.view = View::Unavailable;
 					char name[16] {};
 					std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name)-1);
 					RenderCombat(report, name, [&](const char* line) { Say(client, line); });

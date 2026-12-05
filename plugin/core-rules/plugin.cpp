@@ -12,7 +12,6 @@
 #include "boss_aura.h"
 #include "buy_stacks.h"
 #include "chat_commands.h"
-#include "lan_progress.h"
 #include "shrine_rules.h"
 #include "crash_guard.h"
 #include "property_ids.h"
@@ -164,7 +163,6 @@ parts::Part g_parts[] = {
 	{"bosses", true, InstallBossAura, BossAuraState, BossAuraUses},
 	{"chat", true, InstallChat, nullptr, ChatCommandUses},  // after "sockets": its channel carries guest commands (#1144)
 	{"home", true, InstallSetHomePlacement, nullptr, SetHomePlacementUses},
-	{"combatstats", true, pd2::lan::InstallProgress, nullptr, pd2::lan::CombatUses},
 };
 
 // Cast Triggers allocates its 5 relay pages upward from the image (within +0x70000000) when tables load, and D2R's

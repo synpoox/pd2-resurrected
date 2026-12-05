@@ -31,6 +31,28 @@ struct Display {
 };
 static_assert(sizeof(Display) == 168 && std::is_trivially_copyable_v<Display>);
 
+inline auto ReportForGuest(const Display& source) noexcept -> Display {
+	if (source.view == View::AllStats) return source;
+	Display report;
+	report.view = source.view;
+	using enum LanCounter;
+	struct Range { LanCounter first, last; };
+	// KillTypes order followed by the independent deaths view.
+	constexpr Range fields[] = {
+	    {MonsterKills, MonsterKills}, {DiabloClone, DiabloCloneTier2}, {Rathma, RathmaTier2},
+	    {Lucion, LucionTier2}, {UberTristram, UberTristram}, {UberAncients, UberAncients},
+	    {MapBosses, MapBosses}, {DungeonBosses, DungeonBosses}, {Andariel, Baal},
+	    {PlayerKills, PlayerKills}, {Deaths, Deaths},
+	};
+	static_assert(std::size(fields) == static_cast<size_t>(View::Deaths) + 1);
+	const auto view = static_cast<size_t>(source.view);
+	if (view < std::size(fields)) {
+		const auto [first, last] = fields[view];
+		for (size_t i = static_cast<size_t>(first); i <= static_cast<size_t>(last); ++i) report.totals[i] = source.totals[i];
+	}
+	return report;
+}
+
 inline auto ValidDisplay(const Display& data) noexcept -> bool {
 	using enum LanCounter;
 	const auto value = [&](LanCounter counter) { return data.totals[static_cast<size_t>(counter)]; };
