@@ -594,13 +594,15 @@ void GameLeft() noexcept {
 	g_requests = {};
 }
 
-auto Snapshot(void* client, Digest& digest) noexcept -> bool {
-	if (!g_sha || !client || At<uint64_t>(client, 0x288) == 0) return false;
+auto Snapshot(void* client, Digest& digest, persistence::ProgressMode& mode) noexcept -> bool {
+	if (!client || At<uint64_t>(client, 0x288) == 0) return false;
 	const auto* entry = At<void*>(client, 0x280);
 	if (!entry) return false;
 	auto* data = At<uint8_t*>(entry, 0);
 	const uint32_t size = At<uint32_t>(entry, 8);
-	return data && size >= 16 && size <= 4 * 1024 * 1024 &&
+	if (!data || size < 16 || size > 4 * 1024 * 1024) return false;
+	mode = persistence::ModeFromSave({data, size});
+	return g_sha &&
 	       BCryptHash(g_sha, nullptr, 0, data, size, digest.data(), static_cast<ULONG>(digest.size())) == 0;
 }
 

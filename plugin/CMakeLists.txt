@@ -54,6 +54,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS common/player_ide
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/common/player_identity.sql" PLAYER_IDENTITY_SQL)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/common/lan_progress.sql" LAN_PROGRESS_SQL)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/common/character_time.sql" CHARACTER_TIME_SQL)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/common/account_stats.sql" ACCOUNT_STATS_SQL)
 configure_file(common/player_identity_sql.h.in player_identity_sql.h @ONLY)
 add_library(player_store STATIC common/player_store.cpp "${sqlite_SOURCE_DIR}/sqlite3.c")
 target_include_directories(player_store PUBLIC common PRIVATE "${sqlite_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")

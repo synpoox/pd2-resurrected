@@ -41,7 +41,8 @@ SaveReadFn g_saveRead = nullptr;
 
 auto SaveRead(Game* game, void* client, void* a3, Unit** player) noexcept -> uint64_t {
 	pd2::lan::Digest digest {};
-	const auto* snapshot = pd2::lan::Snapshot(client, digest) ? &digest : nullptr;
+	store::ProgressMode mode {};
+	const auto* snapshot = pd2::lan::Snapshot(client, digest, mode) ? &digest : nullptr;
 	pd2::lan::Ticket ticket {};
 	if (!pd2::lan::BeforeSave(game, client, snapshot, ticket)) {
 		if (player) *player = nullptr;
@@ -58,7 +59,7 @@ auto SaveRead(Game* game, void* client, void* a3, Unit** player) noexcept -> uin
 		std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name) - 1);
 		int64_t fileCreated = 0;
 		verified = store::ResolveHomeIdentity(name, snapshot, identity, &fileCreated);
-		pd2::playtime::RememberLocal(game, unit, verified ? identity : store::HomeIdentity{}, fileCreated);
+		pd2::playtime::RememberLocal(game, unit, verified ? identity : store::HomeIdentity{}, fileCreated, mode);
 		RememberLocalHome(game, unit, verified ? &identity : nullptr);
 		pd2::lan::RememberProgressHost(game, unit, verified ? identity : store::HomeIdentity{});
 	}

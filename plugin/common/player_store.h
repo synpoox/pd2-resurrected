@@ -23,6 +23,26 @@ enum class LanCounter : uint8_t {
 	PlayerKills = 18, PlaytimeSeconds = 100,
 };
 using CombatTotals = std::array<int64_t, static_cast<size_t>(LanCounter::PlayerKills) + 1>;
+enum class ProgressMode : uint8_t { Unknown, Softcore, Hardcore };
+
+inline auto ModeFromSave(std::span<const uint8_t> save) noexcept -> ProgressMode {
+	// D2R 3.4 retail and Loader extended v5/v6 use this status byte.
+	if (save.size() <= 0x14 || save[0] != 0x55 || save[1] != 0xaa || save[2] != 0x55 || save[3] != 0xaa)
+		return ProgressMode::Unknown;
+	constexpr std::array<uint8_t, 4> Retail {0x69, 0, 0, 0};
+	constexpr std::array<uint8_t, 4> Extended5 {5, 0, 0x52, 0x44};
+	constexpr std::array<uint8_t, 4> Extended6 {6, 0, 0x52, 0x44};
+	const std::array version {save[4], save[5], save[6], save[7]};
+	if (version != Retail && version != Extended5 && version != Extended6) return ProgressMode::Unknown;
+	return (save[0x14] & 4) ? ProgressMode::Hardcore : ProgressMode::Softcore;
+}
+
+struct AccountTotals {
+	CombatTotals combat;
+	int64_t playedSeconds;
+	int64_t sessionSeconds;
+};
+
 enum class LanWriteResult { Committed, Retry, Failed };
 using ProgressSession = std::array<uint8_t, 16>;
 
@@ -40,6 +60,7 @@ struct LanEvent {
 	uint32_t amount;
 	bool guest;
 	std::optional<int64_t> createdUnixSeconds {};
+	ProgressMode mode = ProgressMode::Unknown;
 };
 
 // The caller supplies authoritative identity. A missing preference reads as 0,
@@ -50,9 +71,12 @@ class PlayerStore {
 public:
 	virtual ~PlayerStore() = default;
 	virtual auto ResolveIdentity(std::string_view locator, std::string_view key, const std::array<uint8_t, 32>* digest,
-	                             char (&account)[37], char (&character)[80]) noexcept -> ManagedIdentity = 0;
-	// An empty character selects the profile's lifetime total. LAN totals are always unranked.
+	                             char (&account)[37], char (&character)[80],
+	                             ProgressMode* mode = nullptr) noexcept -> ManagedIdentity = 0;
+	// Account reports combine the local file keys and this database's managed profile.
 	virtual auto ReadCombatTotals(CharacterKey key) noexcept -> std::optional<CombatTotals> = 0;
+	virtual auto ReadAccountTotals(ProgressMode mode, const ProgressSession& session = {}) noexcept
+		-> std::optional<AccountTotals> = 0;
 	virtual auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t> = 0;
 	virtual auto WriteLanEvents(std::span<const LanEvent> events) noexcept -> LanWriteResult = 0;
 	// Zero is the PD2 fallback for a missing creation date.

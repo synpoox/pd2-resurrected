@@ -60,6 +60,22 @@ class ProgressChecks(unittest.TestCase):
         self.assertEqual(total, 20)
         self.assertEqual(progress.snapshots(self.root, self.claim, 0), (0, b""))
 
+    def test_account_mode_follows_verified_save_and_survives_retirement(self):
+        for suffix, data in zip(identity.EXTENSIONS, pair(9, hardcore=True)):
+            (self.root / ("Hard" + suffix)).write_bytes(data)
+        with identity.database(self.root) as db:
+            _, hardcore = identity.enroll(db, self.root, "Hard")
+            _, _, sha = identity.selected(db, self.root, hardcore)
+        hard_claim = UUID(self.profile).bytes + UUID(hardcore).bytes + sha
+        for claim, amount in ((self.claim, 3), (hard_claim, 12), (hard_claim, 12), (self.claim, 1)):
+            self.assertTrue(progress.apply(self.root, claim, self.packet(amount)))
+        with identity.database(self.root) as db:
+            db.execute("UPDATE identity_character SET locator=NULL WHERE id=?", (hardcore,))
+            rows = db.execute("SELECT mode,sum(amount) FROM progress_mode JOIN lan_progress "
+                              "USING(profile_id,character_id) GROUP BY mode ORDER BY mode")
+            self.assertEqual([tuple(row) for row in rows], [(1, 3), (2, 12)])
+        self.assertFalse(progress.apply(self.root, hard_claim, self.packet(15)))
+
     def test_wrong_subject_stale_revision_and_partial_batches_do_not_write(self):
         for claim in (uuid4().bytes + self.claim[16:], self.claim[:16] + uuid4().bytes + self.claim[32:],
                       self.claim[:32] + bytes(32)):

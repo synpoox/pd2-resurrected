@@ -20,7 +20,8 @@ constexpr const char* Migrations[] = {
     "PRIMARY KEY(account_id, id)) STRICT, WITHOUT ROWID;",
     PlayerIdentityMigration,
     LanProgressMigration,
-    CharacterTimeMigration
+    CharacterTimeMigration,
+    AccountStatsMigration
 };
 constexpr int SchemaVersion = static_cast<int>(std::size(Migrations));
 
@@ -110,10 +111,10 @@ public:
 	explicit SqlitePlayerStore(Db db) : db_(std::move(db)) {}
 
 	auto ResolveIdentity(std::string_view locator, std::string_view key, const std::array<uint8_t, 32>* digest,
-	                     char (&account)[37], char (&character)[80]) noexcept -> ManagedIdentity override {
+	                     char (&account)[37], char (&character)[80], ProgressMode* mode) noexcept -> ManagedIdentity override {
 		auto stmt = Prepare(db_.get(),
 		    "SELECT c.profile_id,c.id,r.d2s_sha, EXISTS(SELECT 1 FROM identity_publish "
-		    "WHERE destination=?1 COLLATE NOCASE OR source=?1 COLLATE NOCASE), c.file_key "
+		    "WHERE destination=?1 COLLATE NOCASE OR source=?1 COLLATE NOCASE), c.file_key, substr(r.d2s,1,21) "
 		    "FROM (SELECT ?1 AS name) LEFT JOIN identity_character c ON c.locator=name "
 		    "LEFT JOIN identity_revision r ON r.id=c.current_revision");
 		if (!stmt || !Bind(stmt.get(), 1, locator)) return ManagedIdentity::Unverified;
@@ -136,6 +137,11 @@ public:
 		std::memcpy(account, owner, 36);
 		std::memcpy(character, id, 36);
 		account[36] = character[36] = '\0';
+		if (mode) {
+			const auto* header = static_cast<const uint8_t*>(sqlite3_column_blob(stmt.get(), 5));
+			*mode = header ? ModeFromSave({header, static_cast<size_t>(sqlite3_column_bytes(stmt.get(), 5))})
+						   : ProgressMode::Unknown;
+		}
 		return ManagedIdentity::Verified;
 	}
 
@@ -152,6 +158,31 @@ public:
 		}
 		if (result != SQLITE_DONE) return std::nullopt;
 		return totals;
+	}
+
+	auto ReadAccountTotals(ProgressMode mode, const ProgressSession& session) noexcept -> std::optional<AccountTotals> override {
+		if (mode == ProgressMode::Unknown) return std::nullopt;
+		auto stmt = Prepare(db_.get(),
+			"SELECT p.counter,sum(p.amount),coalesce(sum(CASE WHEN p.session=?2 THEN p.amount END),0) "
+			"FROM progress_mode m JOIN lan_progress p USING(profile_id,character_id) "
+			"WHERE (m.profile_id='local' OR m.profile_id=(SELECT id FROM identity_profile WHERE slot=1)) "
+			"AND m.mode=?1 AND (p.counter BETWEEN 1 AND ?3 OR p.counter=?4) GROUP BY p.counter");
+		if (!stmt || sqlite3_bind_int(stmt.get(), 1, static_cast<int>(mode)) != SQLITE_OK ||
+			sqlite3_bind_blob(stmt.get(), 2, session.data(), static_cast<int>(session.size()), SQLITE_STATIC) != SQLITE_OK ||
+			sqlite3_bind_int(stmt.get(), 3, static_cast<int>(LanCounter::PlayerKills)) != SQLITE_OK ||
+			sqlite3_bind_int(stmt.get(), 4, static_cast<int>(LanCounter::PlaytimeSeconds)) != SQLITE_OK) return std::nullopt;
+		AccountTotals totals {};
+		int result;
+		while ((result = sqlite3_step(stmt.get())) == SQLITE_ROW) {
+			const auto counter = sqlite3_column_int(stmt.get(), 0);
+			if (counter == static_cast<int>(LanCounter::PlaytimeSeconds)) {
+				totals.playedSeconds = sqlite3_column_int64(stmt.get(), 1);
+				totals.sessionSeconds = sqlite3_column_int64(stmt.get(), 2);
+			} else {
+				totals.combat[static_cast<size_t>(counter)] = sqlite3_column_int64(stmt.get(), 1);
+			}
+		}
+		return result == SQLITE_DONE ? std::optional(totals) : std::nullopt;
 	}
 
 	auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t> override {
@@ -199,7 +230,10 @@ public:
 		    "INSERT INTO character_time VALUES(?1,?2,?3) ON CONFLICT(account_id,character_id) "
 		    "DO UPDATE SET created_unix_seconds=excluded.created_unix_seconds "
 		    "WHERE character_time.created_unix_seconds=0 AND excluded.created_unix_seconds>0");
-		if (!insert || !total || !local || !creation) return failure();
+		auto mode = Prepare(db_.get(),
+			"INSERT INTO progress_mode VALUES(?1,?2,?3) ON CONFLICT(profile_id,character_id) "
+			"DO UPDATE SET mode=excluded.mode WHERE progress_mode.mode=excluded.mode");
+		if (!insert || !total || !local || !creation || !mode) return failure();
 		for (const auto& event : events) {
 			const auto counter = static_cast<int>(event.counter);
 			const auto bindSession = [&](sqlite3_stmt* stmt, int index) noexcept {
@@ -216,6 +250,12 @@ public:
 			sqlite3_reset(local.get());
 			sqlite3_clear_bindings(local.get());
 			if (isLocal == event.guest) continue;  // A clone cannot contribute guest progress to the host profile.
+			if (event.mode != ProgressMode::Unknown) {
+				if (!Bind(mode.get(), 1, event.character.account) || !Bind(mode.get(), 2, event.character.character) ||
+					sqlite3_bind_int(mode.get(), 3, static_cast<int>(event.mode)) != SQLITE_OK ||
+					sqlite3_step(mode.get()) != SQLITE_DONE || sqlite3_changes(db_.get()) != 1) return failure();
+				sqlite3_reset(mode.get());
+			}
 			if (event.createdUnixSeconds) {
 				if (!Bind(creation.get(), 1, event.character.account) || !Bind(creation.get(), 2, event.character.character) ||
 				    sqlite3_bind_int64(creation.get(), 3, *event.createdUnixSeconds) != SQLITE_OK ||

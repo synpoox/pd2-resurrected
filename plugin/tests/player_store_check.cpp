@@ -63,7 +63,7 @@ int main() {
 	              "INSERT INTO identity_character(id,profile_id,locator,file_key) VALUES("
 	              "'22222222-2222-4222-8222-222222222222','11111111-1111-4111-8111-111111111111','Example','known');"
 	              "INSERT INTO identity_revision VALUES(1,'22222222-2222-4222-8222-222222222222',"
-	              "zeroblob(32),zeroblob(32),X'00',X'00');"
+	              "zeroblob(32),zeroblob(32),X'55AA55AA0600524400000000000000000000000004',X'00');"
 	              "UPDATE identity_character SET current_revision=1;"));
 	std::array<uint8_t, 32> digest {}, wrong {};
 	wrong[0] = 1;
@@ -223,6 +223,39 @@ int main() {
 	      lines.size() == 13 && lines.front() == "All character stats for Test" && lines[1] == "Time Played: 20s" &&
 	      lines[2] == "Deaths: 0" && lines[3] == "Monster Kills: 3" && lines[4] == "Solo Diablo Clone Kills: 1, Tier 2: 1" &&
 	      lines[8] == "Uber Ancients Kills: 0" && lines[12] == "Player Kills: 0");
+	lines.clear();
+	if (totals) {
+		pd2::combat::FormatAllStats(*totals, "Test", "Time Played: 20s",
+		                            [&](const char* line) { lines.emplace_back(line); }, true);
+	}
+	check("accountstats uses the S14 account heading and all thirteen lines",
+	      lines == std::vector<std::string> {"All Account stats for Test", "Time Played: 20s", "Deaths: 0",
+	          "Monster Kills: 3", "Solo Diablo Clone Kills: 1, Tier 2: 1", "Solo Rathma Kills: 0, Tier 2: 0",
+	          "Solo Lucion Kills: 0, Tier 2: 0", "Uber Tristram Kills: 0", "Uber Ancients Kills: 0", "Map Boss Kills: 0",
+	          "Dungeon Boss Kills: 0", "Act Boss Kills: Andariel: 0, Duriel: 0, Mephisto: 0, Diablo: 0, Baal: 0",
+	          "Player Kills: 0"});
+	display.view = pd2::combat::View::AccountStats;
+	check("account reports have no guest-to-host display message", !pd2::combat::ValidDisplay(display));
+
+	const ProgressSession accountSession {9};
+	const LanEvent accountEvents[] = {
+	    {local, accountSession, counter, 118, 5, false, {}, ProgressMode::Softcore},
+	    {another, accountSession, counter, 119, 7, false, {}, ProgressMode::Softcore},
+	    {host, accountSession, counter, 120, 11, false, {}, ProgressMode::Hardcore},
+	    {nextGuest, accountSession, counter, 121, 99, true, {}, ProgressMode::Softcore},
+	    {another, accountSession, clock, 122, 8, false, {}, ProgressMode::Softcore},
+	};
+	check("mode-tagging and duplicate events commit once",
+	      writer->WriteLanEvents(accountEvents) == LanWriteResult::Committed &&
+	      writer->WriteLanEvents(accountEvents) == LanWriteResult::Committed &&
+	      execute("UPDATE identity_character SET locator=NULL"));
+	const auto softcore = writer->ReadAccountTotals(ProgressMode::Softcore, accountSession);
+	const auto hardcore = writer->ReadAccountTotals(ProgressMode::Hardcore);
+	check("account includes multiple locals and retired managed progress and excludes guest profiles",
+	      softcore && hardcore && softcore->combat[1] == 15 && softcore->playedSeconds == 28 &&
+	      softcore->sessionSeconds == 8 && hardcore->combat[1] == 12 &&
+	      !writer->ReadAccountTotals(ProgressMode::Unknown));
+	check("restore test locator", execute("UPDATE identity_character SET locator='Example'"));
 	check("online backup sees committed data", BackupPlayerStore(path));
 	auto snapshot = ReadPlayerStore(backup);
 	check("backup opens on its own", snapshot && snapshot->ReadHome(local) == 5 &&
@@ -238,7 +271,7 @@ int main() {
 	      reopened->ReadLanTotal(local, clock) == 20 && reopened->ReadTimes(local)->createdUnixSeconds == 1000);
 	reopened.reset();
 	check("future version is preserved", execute("PRAGMA user_version=999") && !OpenPlayerStore(path) &&
-	      !BackupPlayerStore(path) && execute("PRAGMA user_version=4"));
+	      !BackupPlayerStore(path) && execute("PRAGMA user_version=5"));
 	const auto unrelated = root / "unrelated.sqlite3";
 	{
 		std::ofstream file(unrelated, std::ios::binary);
@@ -250,14 +283,15 @@ int main() {
 	check("restored backup recovers the preference", restored && restored->ReadHome(local) == 5);
 	restored.reset();
 	check("version three fixture retains a committed LAN event",
-	      execute("DELETE FROM lan_progress WHERE profile_id='local'; DROP TABLE character_time; PRAGMA user_version=3;"));
+	      execute("DELETE FROM lan_progress WHERE profile_id='local'; DROP TABLE progress_mode; DROP TABLE character_time; PRAGMA user_version=3;"));
 	auto migratedV3 = OpenPlayerStore(path);
 	check("version four migration retains committed LAN progress",
 	      migratedV3 && migratedV3->ReadLanTotal(firstGuest, counter) == 4 &&
-	      migratedV3->ReadLanTotal(firstGuest, clock) == 11);
+	      migratedV3->ReadLanTotal(firstGuest, clock) == 11 &&
+	      migratedV3->ReadAccountTotals(ProgressMode::Hardcore)->combat[1] == 12);
 	migratedV3.reset();
 	check("version two fixture retains an enrolled character and its preference",
-	      execute("DROP TABLE character_time; DROP TABLE lan_progress; DROP TABLE lan_event; PRAGMA user_version=2;"));
+	      execute("DROP TABLE progress_mode; DROP TABLE character_time; DROP TABLE lan_progress; DROP TABLE lan_event; PRAGMA user_version=2;"));
 	auto migrated = OpenPlayerStore(path);
 	check("version two migration keeps the identity and backs up the old schema",
 	      migrated && migrated->ResolveIdentity("Example", "known", &digest, owner, id) == ManagedIdentity::Verified &&
