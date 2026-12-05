@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     if cache.is_link(legacy):  # the junction older runs made (#2858): readers no longer follow it
         os.rmdir(legacy) if os.name == "nt" else legacy.unlink()  # the link only, never the target's files
         print(f"removed the link {legacy}")
-    out = a.out or pd2_table.pd2_extract(ROOT)
+    out = a.out or pd2_table.pd2_extract(ROOT, a.baseline)  # keyed by the baseline being extracted
     kit = cache.root()
     return extract_atomic(install, out, a.baseline, shared=bool(kit) and out.parent == kit / "extract")
 
@@ -82,10 +82,12 @@ def rmtree_writable(folder: Path) -> None:
 
 
 def extract_atomic(install: Path, out: Path, baseline: Path, shared: bool = False) -> int:
-    """The toolkit's extract into out.new, then swapped in for out, under the cache's lock (#440): the toolkit's
-    extract() empties its folder first, so a run stopped there would leave every reader an empty extract (#2858).
-    shared (the cache's <stamp> folder): write-once and read-only. A finished one is never replaced, only made
-    read-only again, and a folder holding anything else is refused.
+    """The toolkit's extract into out.new, then moved to out, under the cache's lock (#440): the toolkit's extract()
+    empties its folder first, so a run stopped there would leave every reader an empty extract (#2858).
+    shared (the cache's <stamp> folder): write-once and read-only. out.new is published only where out is absent or
+    empty; a finished one is never moved or replaced, only protected again, and a folder holding anything else is
+    refused. Otherwise (an --out folder its checkout owns) a finished out of another baseline is swapped out via
+    out.old, so out is missing for the moment between the two renames.
     shortcut: the swap lives here, not in the toolkit's extract(); move it upstream when another project needs it."""
     stamp = extract.stamp(baseline.read_bytes())
     new, old = out.with_name(out.name + ".new"), out.with_name(out.name + ".old")
@@ -111,13 +113,15 @@ def extract_atomic(install: Path, out: Path, baseline: Path, shared: bool = Fals
         rc = extract.extract(install, new, baseline)
         if rc:
             return rc
-        if out.exists():  # a writable --out folder, or an empty shared one
+        if shared and out.exists():
+            out.rmdir()  # empty (checked above): a shared extract is published, never swapped
+        elif out.exists():
             out.rename(old)
         new.rename(out)
         if shared:
             protect(out)
         shutil.rmtree(old, ignore_errors=True)
-        print(f"{out} replaced")
+        print(f"{out} published")
         return 0
 
 

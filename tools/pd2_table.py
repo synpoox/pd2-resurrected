@@ -64,25 +64,33 @@ cache.NOT_TRACED = ("pd2-data", "tools")
 D2R_DATA = Path(os.environ.get("MODKIT_CACHE") or toolkit(HERE.parent) / "d2r-data") / "93847" / "data"
 
 
-def pd2_extract(root: Path = HERE.parent) -> Path:
-    """The PD2 baseline extract the tools read (data/ and baseline.json; tools/pd2_extract.py writes it): root/pd2-data
-    when it is a real folder (pd2_extract --out, as CI does), else the shared cache's extract for pd2-baseline.json's
-    stamp, else root/pd2-data. Found, never linked: a recursive delete of a worktree follows a pd2-data junction and
-    empties the shared extract under every checkout (#2858)."""
+def pd2_extract(root: Path = HERE.parent, baseline: Path | None = None) -> Path:
+    """The PD2 baseline extract the tools read (data/ and baseline.json; tools/pd2_extract.py writes it): PD2R_PD2_DATA
+    when set, else root/pd2-data when it is a real folder (pd2_extract --out, as CI does), else the shared cache's
+    extract for the baseline's stamp (default root/pd2-baseline.json), else root/pd2-data. Found, never linked: a
+    recursive delete of a worktree follows a pd2-data junction and empties the shared extract, so a pd2-data link is a
+    ValueError (#2858)."""
     from shared.classic_import import extract  # here: pd2_table's importers need no mpq reader
+    if given := os.environ.get("PD2R_PD2_DATA"):
+        return Path(given)
     own, shared = root / "pd2-data", cache.root()
-    if not shared or (own.is_dir() and not cache.is_link(own)):
+    if cache.is_link(own):
+        raise ValueError(f"{own} is a link (#2858): remove only the link (cmd /c rmdir {own}, never rm -r) or run "
+                         "tools/pd2_extract.py, which unlinks it")
+    if not shared or own.is_dir():
         return own
-    return shared / "extract" / hashlib.sha256(extract.stamp((root / "pd2-baseline.json").read_bytes())).hexdigest()[:16]
+    stamp = extract.stamp((baseline or root / "pd2-baseline.json").read_bytes())
+    return shared / "extract" / hashlib.sha256(stamp).hexdigest()[:16]
 
 
 def pd2_excel(root: Path = HERE.parent) -> Path | None:
     """The extract's table folder. None (pd2-data tests skip) only where no PD2 data is set up: on CI, whose unit jobs
-    extract nothing, or with neither a cache root nor root/pd2-data. ValueError otherwise: an emptied or missing
-    extract fails loudly instead of skipping (#2858)."""
+    extract nothing, or with neither PD2R_PD2_DATA, a cache root nor root/pd2-data. ValueError otherwise: an emptied,
+    missing or misconfigured extract fails loudly instead of skipping (#2858)."""
     tables = pd2_extract(root) / "data" / "global" / "excel"
     if any(tables.glob("*.txt")):
         return tables
-    if os.environ.get("GITHUB_ACTIONS") or not (cache.root() or os.path.lexists(root / "pd2-data")):
+    if not os.environ.get("PD2R_PD2_DATA") and (
+            os.environ.get("GITHUB_ACTIONS") or not (cache.root() or os.path.lexists(root / "pd2-data"))):
         return None
     raise ValueError(f"no PD2 tables in {tables}: run tools/pd2_extract.py (#2858)")

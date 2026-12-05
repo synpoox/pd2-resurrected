@@ -90,7 +90,8 @@ class ExtractInstallTests(unittest.TestCase):
 
 class SharedExtractTests(unittest.TestCase):
     """#2858: readers find the shared extract from the stamp, never through a pd2-data junction a worktree delete
-    follows; an emptied extract fails loudly; an interrupted extract leaves the previous one in place."""
+    follows; an emptied extract fails loudly; the shared extract is write-once and delete-protected; an --out folder
+    is swapped, so an interrupted extract leaves the previous one in place."""
 
     def setUp(self):
         toolkit_or_skip(self)
@@ -107,6 +108,8 @@ class SharedExtractTests(unittest.TestCase):
             self.addCleanup(p.stop)
         os.environ.pop("GITHUB_ACTIONS", None)
         self.shared = self.kit / "extract" / hashlib.sha256(extract.stamp(b"B")).hexdigest()[:16]
+        self.out = self.repo / "pd2-data"  # an --out folder its checkout owns: replaced on a new baseline
+        os.environ.pop("PD2R_PD2_DATA", None)
         if os.name == "nt":  # runs before tmp.cleanup: lift protect()'s deny-delete entries
             self.addCleanup(subprocess.run, ["icacls", str(self.tmp), "/remove:d", "*S-1-1-0", "/t"], capture_output=True)
 
@@ -117,7 +120,7 @@ class SharedExtractTests(unittest.TestCase):
 
     def run_atomic(self, fake) -> int:
         with mock.patch.object(extract, "extract", fake), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-            return pd2_extract.extract_atomic(Path("Q:/PD2"), self.shared, self.baseline)
+            return pd2_extract.extract_atomic(Path("Q:/PD2"), self.out, self.baseline)
 
     def run_shared(self, fake) -> int:
         with mock.patch.object(extract, "extract", fake), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
@@ -130,6 +133,26 @@ class SharedExtractTests(unittest.TestCase):
         self.assertTrue(all(not os.access(f, os.W_OK) for f in files))
         self.assertEqual(pd2_table.pd2_excel(self.repo).joinpath("skills.txt").read_text(), "x")  # readers still read
         self.assertEqual(self.run_shared(lambda *_: self.fail("current: never rewritten")), 0)
+
+    def test_a_finished_writable_shared_extract_is_protected_on_the_next_run(self):
+        self.fill(self.shared)  # as an older run left it
+        self.assertEqual(self.run_shared(lambda *_: self.fail("current: never rewritten")), 0)
+        self.assertFalse(os.access(self.shared / "data" / "global" / "excel" / "skills.txt", os.W_OK))
+
+    def test_another_baseline_gets_its_own_folder_and_the_finished_one_is_untouched(self):
+        self.fill(self.shared)
+        alt = self.tmp / "alt-baseline.json"
+        alt.write_text("C")
+
+        def fake(_install, out, b):
+            self.assertEqual(b, alt)
+            self.fill(out, b"C")
+            return 0
+        with mock.patch.object(pd2_extract, "ROOT", self.repo), mock.patch.object(extract, "extract", fake),                 redirect_stdout(io.StringIO()):
+            self.assertEqual(pd2_extract.main(["--install", "Q:/PD2", "--baseline", str(alt)]), 0)
+        other = self.kit / "extract" / hashlib.sha256(extract.stamp(b"C")).hexdigest()[:16]
+        self.assertEqual((other / "baseline.json").read_bytes(), b"C")
+        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")
 
     def test_a_shared_folder_from_another_extract_is_never_replaced(self):
         self.fill(self.shared, b"A")
@@ -154,6 +177,7 @@ class SharedExtractTests(unittest.TestCase):
         os.chmod(f, stat.S_IWRITE)  # what Git Bash rm -r and git worktree remove do first: the deny entry still holds
         with self.assertRaises(PermissionError):
             os.remove(f)
+        os.rmdir(link)  # the link only
         self.assertEqual((self.shared / "data" / "global" / "excel" / "skills.txt").read_text(), "x")
         self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")
 
@@ -164,11 +188,23 @@ class SharedExtractTests(unittest.TestCase):
         with mock.patch.object(cache, "root", lambda: None):
             self.assertEqual(pd2_table.pd2_extract(self.repo), self.repo / "pd2-data")
 
-    def test_a_legacy_junction_is_not_followed(self):
+    def test_a_legacy_junction_is_refused_with_or_without_a_cache(self):
         target = self.tmp / "elsewhere"
         target.mkdir()
         cache.point(self.repo / "pd2-data", target)
-        self.assertEqual(pd2_table.pd2_extract(self.repo), self.shared)
+        with self.assertRaisesRegex(ValueError, "is a link"):
+            pd2_table.pd2_extract(self.repo)
+        with mock.patch.object(cache, "root", lambda: None), self.assertRaisesRegex(ValueError, "is a link"):
+            pd2_table.pd2_excel(self.repo)
+
+    def test_pd2r_pd2_data_overrides_and_a_missing_one_fails_even_on_ci(self):
+        os.environ["PD2R_PD2_DATA"] = str(self.tmp / "configured")
+        self.assertEqual(pd2_table.pd2_extract(self.repo), self.tmp / "configured")
+        os.environ["GITHUB_ACTIONS"] = "true"
+        with self.assertRaisesRegex(ValueError, "no PD2 tables"):
+            pd2_table.pd2_excel(self.repo)
+        self.fill(self.tmp / "configured")
+        self.assertEqual(pd2_table.pd2_excel(self.repo), self.tmp / "configured" / "data" / "global" / "excel")
 
     def test_an_empty_extract_fails_loudly_but_ci_and_unset_machines_skip(self):
         self.shared.mkdir(parents=True)
@@ -183,32 +219,32 @@ class SharedExtractTests(unittest.TestCase):
         self.assertEqual(pd2_table.pd2_excel(self.repo), self.shared / "data" / "global" / "excel")
 
     def test_an_interrupted_extract_leaves_the_previous_one(self):
-        self.fill(self.shared, b"A")  # last baseline's extract
+        self.fill(self.out, b"A")  # last baseline's extract
 
         def dies(_install, out, _b):
             (out / "data").mkdir(parents=True)  # the toolkit's extract stops part way
             raise KeyboardInterrupt
         with self.assertRaises(KeyboardInterrupt):
             self.run_atomic(dies)
-        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"A")
-        self.assertTrue((self.shared / "data" / "global" / "excel" / "skills.txt").is_file())
+        self.assertEqual((self.out / "baseline.json").read_bytes(), b"A")
+        self.assertTrue((self.out / "data" / "global" / "excel" / "skills.txt").is_file())
         self.assertEqual(self.run_atomic(lambda _i, out, _b: self.fill(out) or 0), 0)
-        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")
-        self.assertEqual(sorted(p.name for p in self.shared.parent.iterdir()), [self.shared.name])
+        self.assertEqual((self.out / "baseline.json").read_bytes(), b"B")
+        self.assertFalse(any(self.repo.glob("pd2-data.*")))
 
     def test_a_run_stopped_mid_swap_restores_the_old_extract(self):
-        old = self.shared.with_name(self.shared.name + ".old")
+        old = self.out.with_name(self.out.name + ".old")
         self.fill(old)
         self.assertEqual(self.run_atomic(lambda *_: self.fail("current: no extract")), 0)
-        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")
+        self.assertEqual((self.out / "baseline.json").read_bytes(), b"B")
         self.assertFalse(old.exists())
 
     def test_a_current_extract_or_a_folder_that_is_no_extract_is_left_alone(self):
-        self.fill(self.shared)
+        self.fill(self.out)
         self.assertEqual(self.run_atomic(lambda *_: self.fail("current: no extract")), 0)
-        (self.shared / "baseline.json").unlink()
+        (self.out / "baseline.json").unlink()
         self.assertEqual(self.run_atomic(lambda *_: self.fail("not an extract: never replaced")), 1)
-        self.assertTrue((self.shared / "data" / "global" / "excel" / "skills.txt").is_file())
+        self.assertTrue((self.out / "data" / "global" / "excel" / "skills.txt").is_file())
 
     def test_main_unlinks_a_legacy_junction_and_keeps_its_target(self):
         target = self.tmp / "elsewhere"
