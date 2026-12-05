@@ -7,8 +7,8 @@
 Use [Nugwa628's HDKit FX at 4029d2d](https://github.com/Nugwa628/d2rAI-toolkit/tree/4029d2dc6c986243fab55fab569c3ea61d7c4018/hdkit/fx), as in [the Invader portal work](invader-portal-particles.md). Extract `data/hd/vfx/particles/overlays/paladin/aura_fanatic/aura_fanatic.particles` from D2R CASC (authored against 3.4 build 95032). Run from the upstream toolkit:
 
 ```sh
-python -m hdkit.fx.cbvm tint aura_fanatic.particles mesh-green.particles 11 0.58 1.58 0.24 1
-python -m hdkit.fx.cbvm tint mesh-green.particles maxlevel_aura_green.particles A 0.52 1.58 0.72 1
+python -m hdkit.fx.cbvm tint aura_fanatic.particles mesh-green.particles 11 1.05 1.58 0.51 1
+python -m hdkit.fx.cbvm tint mesh-green.particles maxlevel_aura_green.particles A 0.92 1.58 1.29 1
 python -m hdkit.fx roundtrip maxlevel_aura_green.particles
 python -m hdkit.fx.cbvm check aura_fanatic.particles maxlevel_aura_green.particles
 ```
