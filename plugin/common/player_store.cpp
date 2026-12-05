@@ -18,7 +18,8 @@ constexpr const char* Migrations[] = {
     "CREATE TABLE character (account_id TEXT NOT NULL REFERENCES account(id),"
     "id TEXT NOT NULL, home_act INTEGER NOT NULL CHECK(home_act BETWEEN 0 AND 5),"
     "PRIMARY KEY(account_id, id)) STRICT, WITHOUT ROWID;",
-    PlayerIdentityMigration
+    PlayerIdentityMigration,
+    LanProgressMigration
 };
 constexpr int SchemaVersion = static_cast<int>(std::size(Migrations));
 
@@ -135,6 +136,65 @@ public:
 		std::memcpy(character, id, 36);
 		account[36] = character[36] = '\0';
 		return ManagedIdentity::Verified;
+	}
+
+	auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t> override {
+		auto stmt = Prepare(db_.get(), key.character.empty()
+		    ? "SELECT coalesce(sum(amount),0) FROM lan_progress WHERE profile_id=?1 AND counter=?2"
+		    : "SELECT coalesce(sum(amount),0) FROM lan_progress WHERE profile_id=?1 AND counter=?2 AND character_id=?3");
+		if (!stmt || !Bind(stmt.get(), 1, key.account) ||
+		    sqlite3_bind_int(stmt.get(), 2, static_cast<int>(counter)) != SQLITE_OK ||
+		    (!key.character.empty() && !Bind(stmt.get(), 3, key.character)) || sqlite3_step(stmt.get()) != SQLITE_ROW) {
+			return std::nullopt;
+		}
+		return sqlite3_column_int64(stmt.get(), 0);
+	}
+
+	auto WriteLanEvents(std::span<const LanEvent> events) noexcept -> LanWriteResult override {
+		const auto failure = [&]() noexcept {
+			const auto error = sqlite3_errcode(db_.get());
+			return error == SQLITE_BUSY || error == SQLITE_LOCKED ? LanWriteResult::Retry : LanWriteResult::Failed;
+		};
+		Transaction transaction(db_.get());
+		if (!transaction || !Current(db_.get())) return failure();
+		auto insert = Prepare(db_.get(),
+		    "INSERT INTO lan_event(session,counter,event) VALUES(?1,?2,?3) "
+		    "ON CONFLICT(session,counter,event) DO NOTHING");
+		auto total = Prepare(db_.get(),
+		    "INSERT INTO lan_progress VALUES(?1,?2,?3,?4,?5,?6) "
+		    "ON CONFLICT(profile_id,character_id,session,counter) DO UPDATE SET "
+		    "amount=lan_progress.amount+excluded.amount,revision=excluded.revision "
+		    "WHERE lan_progress.revision IS NOT NULL");
+		auto local = Prepare(db_.get(), "SELECT EXISTS(SELECT 1 FROM identity_profile WHERE id=?1)");
+		if (!insert || !total || !local) return failure();
+		for (const auto& event : events) {
+			const auto counter = static_cast<int>(event.counter);
+			const auto bindSession = [&](sqlite3_stmt* stmt, int index) noexcept {
+				return sqlite3_bind_blob(stmt, index, event.session.data(),
+				                         static_cast<int>(event.session.size()), SQLITE_TRANSIENT) == SQLITE_OK;
+			};
+			if (event.character.account.size() != 36 || event.character.character.size() != 36 ||
+			    event.session == ProgressSession{} || event.amount == 0 || counter == 0 ||
+			    !Bind(local.get(), 1, event.character.account) || sqlite3_step(local.get()) != SQLITE_ROW) return failure();
+			const bool isLocal = sqlite3_column_int(local.get(), 0) != 0;
+			sqlite3_reset(local.get());
+			sqlite3_clear_bindings(local.get());
+			if (isLocal == event.guest) continue;  // A clone cannot contribute guest progress to the host profile.
+			if (!bindSession(insert.get(), 1) || sqlite3_bind_int(insert.get(), 2, counter) != SQLITE_OK ||
+			    sqlite3_bind_int64(insert.get(), 3, event.eventId) != SQLITE_OK ||
+			    sqlite3_step(insert.get()) != SQLITE_DONE) return failure();
+			const bool fresh = sqlite3_changes(db_.get()) == 1;
+			sqlite3_reset(insert.get());
+			if (!fresh) continue;
+			if (!Bind(total.get(), 1, event.character.account) || !Bind(total.get(), 2, event.character.character) ||
+			    !bindSession(total.get(), 3) || sqlite3_bind_int(total.get(), 4, counter) != SQLITE_OK ||
+			    sqlite3_bind_int64(total.get(), 5, event.amount) != SQLITE_OK ||
+			    sqlite3_bind_int64(total.get(), 6, sqlite3_last_insert_rowid(db_.get())) != SQLITE_OK ||
+			    sqlite3_step(total.get()) != SQLITE_DONE || sqlite3_changes(db_.get()) != 1) return failure();
+			sqlite3_reset(total.get());
+			sqlite3_clear_bindings(total.get());
+		}
+		return transaction.Commit() ? LanWriteResult::Committed : failure();
 	}
 
 	auto ReadHome(CharacterKey key) noexcept -> std::optional<int> override {

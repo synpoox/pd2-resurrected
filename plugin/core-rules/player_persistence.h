@@ -26,6 +26,15 @@ struct HomeWrite {
 	std::array<uint8_t, 16> ticket;
 };
 
+struct LanWrite {
+	HomeIdentity identity;
+	ProgressSession session;
+	LanCounter counter;
+	uint32_t eventId;
+	uint32_t amount;
+	bool guest;
+};
+
 using HomeWriteComplete = void (*)(const HomeWrite&, bool committed) noexcept;
 
 auto StartPlayerPersistence(const D2RL::PluginContext* context, HomeWriteComplete complete) noexcept -> bool;
@@ -33,6 +42,8 @@ void CheckpointPlayerPersistence() noexcept;
 void StopPlayerPersistence() noexcept;
 auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity) noexcept -> bool;
 auto ReadHome(const HomeIdentity& identity) noexcept -> int;
+auto QueueLanWrite(const LanWrite& write) noexcept -> bool;
+auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t>;
 auto QueueHomeWrite(const HomeWrite& write) noexcept -> bool;
 
 }  // namespace pd2::persistence

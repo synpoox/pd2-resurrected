@@ -2,6 +2,7 @@
 // save-read hook for placement only. Commands resolve the current game independently.
 #include "chat_commands.h"
 #include "lan_identity.h"
+#include "lan_progress.h"
 
 #include "pd2_engine.h"
 #include "player_persistence.h"
@@ -57,6 +58,7 @@ auto SaveRead(Game* game, void* client, void* a3, Unit** player) noexcept -> uin
 		std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name) - 1);
 		verified = store::ResolveHomeIdentity(name, snapshot, identity);
 		RememberLocalHome(game, unit, verified ? &identity : nullptr);
+		pd2::lan::RememberProgressHost(game, unit, verified ? identity : store::HomeIdentity{});
 	}
 	if (verified) {
 		const int act = store::ReadHome(identity);
@@ -93,5 +95,7 @@ void InstallSetHomePlacement(const D2RL::PluginContext* context, char* report, s
 	                                "48 8b c4 48 89 58 08 48 89 68 10 56 57 41 56 48 83 ec 50 49 8b f9 48 8b f2 48 8b e9 4d 85 c9 75 12 48 8d 48 20 44 88 48 20 e8",
 	                                0, SaveReadEntry, sizeof(SaveReadEntry), SaveRead, &g_saveRead);
 	if (installed) pd2::lan::Start(context);
-	std::snprintf(report, reportSize, "home placement %s", installed ? "on" : "OFF");
+	const bool progress = installed && pd2::lan::InstallProgress(context);
+	std::snprintf(report, reportSize, "home placement %s, LAN progress %s",
+	              installed ? "on" : "OFF", progress ? "on" : "off");
 }

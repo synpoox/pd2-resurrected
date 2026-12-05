@@ -16,6 +16,9 @@ using Ticket = std::array<uint8_t, 16>;
 void Start(const D2RL::PluginContext* context) noexcept;
 void Stop() noexcept;
 void GameLeft() noexcept;
+auto ProgressAvailable() noexcept -> bool;
+void RememberProgressHost(d2r::Game* game, d2r::Unit* player, const persistence::HomeIdentity& identity) noexcept;
+auto ResolveProgressActor(d2r::Game* game, uint32_t unitId, persistence::LanWrite& write) noexcept -> bool;
 auto Snapshot(void* client, Digest& digest) noexcept -> bool;
 auto BeforeSave(d2r::Game* game, void* client, const Digest* digest, Ticket& ticket) noexcept -> bool;
 auto AfterSave(d2r::Game* game, void* client, d2r::Unit* player, const Ticket& ticket,

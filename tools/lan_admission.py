@@ -16,13 +16,20 @@ import struct
 import time
 from uuid import UUID
 
+import lan_progress
 from player_identity import database, selected, transaction
 
 LOOPBACK = "127.0.0.1"
 TIMEOUT = 8
 MAX_STREAMS = 16
-DOMAIN = b"PD2R-LAN\x01"
+DOMAIN = b"PD2R-LAN\x02"
 CHALLENGE_BYTES = 32
+RELAY_FRAME = struct.Struct("<BI")
+NATIVE_FRAME = 0
+PROGRESS_FRAME = 1
+ACK_FRAME = 2
+CURSOR = struct.Struct("<Q")
+MAX_NATIVE_FRAME = 65536
 GRANT_BYTES = struct.Struct("<BH16s16s32s16s")
 PIPE_PATTERN = r"pd2r-lan-[a-zA-Z0-9_-]{1,48}"
 
@@ -129,24 +136,88 @@ def ipc(pipe, operation, port, claim, token):
                 time.sleep(0.02)
     with channel:
         frame = GRANT_BYTES.pack(operation, port, claim[:16], claim[16:32], claim[32:], token)
-        if channel.write(frame) != len(frame) or channel.read(1) != b"\x01":
+        if channel.write(frame) != len(frame):
+            raise OSError("incomplete local admission handoff")
+        verdict = channel.read(1)
+        if operation == 3 and verdict == b"\x00":
+            return False
+        if verdict != b"\x01":
             raise OSError("game refused the local admission handoff")
+        return True
 
 
 async def read(reader, size):
     return await asyncio.wait_for(reader.readexactly(size), TIMEOUT)
 
 
-async def forward(reader, writer):
-    while chunk := await reader.read(65536):
-        writer.write(chunk)
-        await asyncio.wait_for(writer.drain(), TIMEOUT)
+async def write_frame(writer, kind, payload):
+    writer.write(RELAY_FRAME.pack(kind, len(payload)) + payload)
+    await asyncio.wait_for(writer.drain(), TIMEOUT)
 
 
-async def bridge(first, second, guard=None):
-    tasks = [asyncio.create_task(forward(first[0], second[1])), asyncio.create_task(forward(second[0], first[1]))]
-    if guard is not None:
-        tasks.append(asyncio.create_task(guard))
+async def forward_native_frames(reader, writer):
+    while chunk := await reader.read(MAX_NATIVE_FRAME):
+        await write_frame(writer, NATIVE_FRAME, chunk)
+
+
+async def receive_host_frames(reader, writer, updates):
+    while True:
+        header = await reader.readexactly(RELAY_FRAME.size)
+        kind, size = RELAY_FRAME.unpack(header)
+        if kind == NATIVE_FRAME and 0 < size <= MAX_NATIVE_FRAME:
+            writer.write(await read(reader, size))
+            await asyncio.wait_for(writer.drain(), TIMEOUT)
+        elif kind == PROGRESS_FRAME and CURSOR.size < size <= CURSOR.size + lan_progress.ROW.size * lan_progress.BATCH:
+            payload = await read(reader, size)
+            if not updates.full():
+                updates.put_nowait(payload)
+        else:
+            raise ValueError("invalid LAN relay frame")
+
+
+async def receive_guest_frames(reader, writer, receipt):
+    while True:
+        header = await reader.readexactly(RELAY_FRAME.size)
+        kind, size = RELAY_FRAME.unpack(header)
+        if kind == NATIVE_FRAME and 0 < size <= MAX_NATIVE_FRAME:
+            writer.write(await read(reader, size))
+            await asyncio.wait_for(writer.drain(), TIMEOUT)
+        elif kind == ACK_FRAME and size == CURSOR.size:
+            receipt.acknowledge(CURSOR.unpack(await read(reader, size))[0])
+        else:
+            raise ValueError("invalid LAN relay frame")
+
+
+class Receipt:
+    def __init__(self):
+        self.expected = 0
+        self.committed = asyncio.Event()
+
+    def acknowledge(self, revision):
+        if revision and revision == self.expected:
+            self.committed.set()
+
+
+async def apply_updates(updates, upstream, root, claim):
+    last_commit = 0
+    while True:
+        frame = await updates.get()
+        revision = CURSOR.unpack_from(frame)[0]
+        if not revision:
+            continue
+        if revision > last_commit:
+            try:
+                if not await asyncio.to_thread(lan_progress.apply, root, claim, frame[CURSOR.size:]):
+                    continue
+            except (sqlite3.Error, ValueError):
+                # The host resends the same batch when it receives no commit receipt.
+                continue
+            last_commit = revision
+        await write_frame(upstream, ACK_FRAME, frame[:CURSOR.size])
+
+
+async def bridge(*directions):
+    tasks = [asyncio.create_task(direction) for direction in directions]
     try:
         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         for task in done:
@@ -178,6 +249,26 @@ class Host:
                     return
             except (OSError, sqlite3.Error, ValueError):
                 return
+
+    async def sync_progress(self, writer, port, claim, token, receipt):
+        after = 0
+        while True:
+            await asyncio.sleep(1)
+            try:
+                if not await asyncio.to_thread(ipc, self.pipe, 3, port, claim, token):
+                    continue
+                revision, payload = await asyncio.to_thread(lan_progress.snapshots, self.root, claim, after)
+            except (OSError, sqlite3.Error, ValueError):
+                continue
+            if payload:
+                receipt.expected = revision
+                receipt.committed.clear()
+                await write_frame(writer, PROGRESS_FRAME, CURSOR.pack(revision) + payload)
+                try:
+                    await asyncio.wait_for(receipt.committed.wait(), TIMEOUT)
+                except TimeoutError:
+                    continue
+                after = revision
 
     async def accept(self, reader, writer):
         if self.active >= MAX_STREAMS:
@@ -222,7 +313,9 @@ class Host:
                 try:
                     writer.write(b"\x01")
                     await asyncio.wait_for(writer.drain(), TIMEOUT)
-                    await bridge((reader, writer), native, self.watch(claim, enrolled))
+                    receipt = Receipt()
+                    await bridge(receive_guest_frames(reader, native[1], receipt), forward_native_frames(native[0], writer),
+                                 self.watch(claim, enrolled), self.sync_progress(writer, port, claim, token, receipt))
                 finally:
                     await close(native[1])
             finally:
@@ -230,7 +323,13 @@ class Host:
                     await asyncio.to_thread(ipc, self.pipe, 2, port, claim, token)
 
 
-def guest_handler(context, remote, tls_port, tls_name, claim, key):
+def selected_claim(root, character):
+    with database(root) as db, transaction(db):
+        owner, character, sha = selected(db, root, character)
+    return uuid4_bytes(owner) + uuid4_bytes(character) + sha
+
+
+def guest_handler(context, remote, tls_port, tls_name, root, character, key):
     active = False
 
     async def accept(reader, writer):
@@ -240,6 +339,7 @@ def guest_handler(context, remote, tls_port, tls_name, claim, key):
             return
         active = True
         try:
+            claim = await asyncio.to_thread(selected_claim, root, character)
             secure = await asyncio.wait_for(
                 asyncio.open_connection(remote, tls_port, ssl=context, server_hostname=tls_name), TIMEOUT
             )
@@ -249,10 +349,12 @@ def guest_handler(context, remote, tls_port, tls_name, claim, key):
                 await asyncio.wait_for(secure[1].drain(), TIMEOUT)
                 if await read(secure[0], 1) != b"\x01":
                     raise ValueError("LAN authentication rejected")
-                await bridge((reader, writer), secure)
+                updates = asyncio.Queue(maxsize=1)
+                await bridge(forward_native_frames(reader, secure[1]), receive_host_frames(secure[0], writer, updates),
+                             apply_updates(updates, secure[1], root, claim))
             finally:
                 await close(secure[1])
-        except (OSError, EOFError, ValueError) as error:
+        except (OSError, EOFError, ValueError, sqlite3.Error) as error:
             print(f"LAN proxy ended ({type(error).__name__})", flush=True)
         finally:
             active = False
@@ -319,9 +421,8 @@ def main():
                 if args.action == "describe":
                     print(owner, character, sha.hex())
                     return
-                claim = uuid4_bytes(owner) + uuid4_bytes(character) + sha
                 handler = guest_handler(tls(False, args.certificate), args.remote, args.port, args.tls_name,
-                                        claim, hex32(getpass("Profile key: ")))
+                                        root, character, hex32(getpass("Profile key: ")))
                 asyncio.run(serve(handler, LOOPBACK, args.local_port))
             case "host":
                 if not re.fullmatch(PIPE_PATTERN, args.pipe):

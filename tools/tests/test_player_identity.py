@@ -30,6 +30,7 @@ def seed(root):
             + "CREATE TABLE account(id TEXT PRIMARY KEY);"
             "CREATE TABLE character(account_id TEXT, id TEXT, home_act INTEGER, PRIMARY KEY(account_id,id));"
             + (Path(__file__).resolve().parents[2] / "plugin/common/player_identity.sql").read_text()
+            + (Path(__file__).resolve().parents[2] / "plugin/common/lan_progress.sql").read_text()
         )
 
 

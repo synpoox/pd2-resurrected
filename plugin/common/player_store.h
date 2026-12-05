@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string_view>
 
 namespace pd2::persistence {
@@ -12,6 +13,19 @@ namespace pd2::persistence {
 struct CharacterKey {
 	std::string_view account;
 	std::string_view character;
+};
+
+enum class LanCounter : uint8_t { MonsterKills = 1 };
+enum class LanWriteResult { Committed, Retry, Failed };
+using ProgressSession = std::array<uint8_t, 16>;
+
+struct LanEvent {
+	CharacterKey character;
+	ProgressSession session;
+	LanCounter counter;
+	uint32_t eventId;
+	uint32_t amount;
+	bool guest;
 };
 
 // The caller supplies authoritative identity. A missing preference reads as 0,
@@ -23,6 +37,9 @@ public:
 	virtual ~PlayerStore() = default;
 	virtual auto ResolveIdentity(std::string_view locator, std::string_view key, const std::array<uint8_t, 32>* digest,
 	                             char (&account)[37], char (&character)[80]) noexcept -> ManagedIdentity = 0;
+	// An empty character selects the profile's lifetime total. LAN totals are always unranked.
+	virtual auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t> = 0;
+	virtual auto WriteLanEvents(std::span<const LanEvent> events) noexcept -> LanWriteResult = 0;
 	virtual auto ReadHome(CharacterKey key) noexcept -> std::optional<int> = 0;
 	virtual auto WriteHome(CharacterKey key, int act, HomeAuthorization authorize = nullptr,
 	                       const void* request = nullptr) noexcept -> bool = 0;

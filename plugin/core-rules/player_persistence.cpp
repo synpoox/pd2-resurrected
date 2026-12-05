@@ -12,6 +12,7 @@
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "ole32.lib")
 
+#include <chrono>
 #include <condition_variable>
 #include <cstdio>
 #include <cstring>
@@ -23,6 +24,8 @@ namespace pd2::persistence {
 namespace {
 
 constexpr size_t MaxWrites = 16;
+constexpr size_t MaxProgress = 1024;
+constexpr size_t ProgressBatch = 64;
 std::filesystem::path g_saveDir;
 std::filesystem::path g_database;
 std::unique_ptr<PlayerStore> g_writer;
@@ -34,6 +37,10 @@ std::condition_variable g_ready;
 HomeWrite g_writes[MaxWrites];
 size_t g_start = 0;
 size_t g_count = 0;
+LanWrite g_progress[MaxProgress];
+size_t g_progressStart = 0;
+size_t g_progressCount = 0;
+bool g_progressOverflow = false;
 bool g_stopping = false;
 bool g_checkpoint = false;
 
@@ -87,22 +94,38 @@ auto Backup() noexcept -> bool {
 
 void RunWriter() noexcept {
 	bool changed = false;
+	bool warned = false;
 	for (;;) {
 		HomeWrite write {};
 		bool haveWrite = false;
+		bool overflow = false;
+		std::array<LanWrite, ProgressBatch> batch;
+		size_t batchCount = 0;
 		bool stopping = false;
 		{
 			std::unique_lock lock(g_lock);
-			g_ready.wait(lock, [] { return g_count != 0 || g_stopping || g_checkpoint; });
+			g_ready.wait(lock, [] { return g_count || g_progressCount || g_stopping || g_checkpoint; });
+			overflow = g_progressOverflow;
+			g_progressOverflow = false;
 			haveWrite = g_count != 0;
 			if (haveWrite) {
 				write = g_writes[g_start];
 				g_start = (g_start + 1) % MaxWrites;
 				--g_count;
+			} else if (g_progressCount) {
+				while (batchCount < batch.size() && g_progressCount) {
+					batch[batchCount++] = g_progress[g_progressStart];
+					g_progressStart = (g_progressStart + 1) % MaxProgress;
+					--g_progressCount;
+				}
 			} else {
 				stopping = g_stopping;
 				g_checkpoint = false;
 			}
+		}
+		if (overflow && !warned) {
+			plog::Warn("LAN progress: writer queue full; some events were lost");
+			warned = true;
 		}
 		if (haveWrite) {
 			const auto authorize = [](const void* request) noexcept -> bool {
@@ -112,6 +135,23 @@ void RunWriter() noexcept {
 			const bool committed = g_writer->WriteHome(write.identity.View(), write.act, authorize, &write);
 			changed |= committed;
 			g_complete(write, committed);
+		} else if (batchCount) {
+			std::array<LanEvent, ProgressBatch> events;
+			for (size_t i = 0; i < batchCount; ++i) {
+				const auto& entry = batch[i];
+				events[i] = {entry.identity.View(), entry.session, entry.counter, entry.eventId, entry.amount, entry.guest};
+			}
+			auto result = g_writer->WriteLanEvents({events.data(), batchCount});
+			for (int retry = 0; result == LanWriteResult::Retry && retry < 3; ++retry) {
+				std::this_thread::sleep_for(std::chrono::milliseconds(50));
+				result = g_writer->WriteLanEvents({events.data(), batchCount});
+			}
+			if (result == LanWriteResult::Committed) {
+				changed = true;
+			} else if (!warned) {
+				plog::Warn("LAN progress: SQLite could not commit a batch");
+				warned = true;
+			}
 		} else {
 			changed = changed && !Backup();
 			if (stopping) {
@@ -219,6 +259,31 @@ auto ReadHome(const HomeIdentity& identity) noexcept -> int {
 		return reader ? reader->ReadHome(identity.View()).value_or(0) : 0;
 	} catch (...) {
 		return 0;
+	}
+}
+
+auto QueueLanWrite(const LanWrite& write) noexcept -> bool {
+	{
+		std::lock_guard lock(g_lock);
+		if (g_stopping || !g_worker) return false;
+		if (g_progressCount == MaxProgress) {
+			g_progressOverflow = true;
+			return false;
+		}
+		g_progress[(g_progressStart + g_progressCount) % MaxProgress] = write;
+		++g_progressCount;
+	}
+	g_ready.notify_one();
+	return true;
+}
+
+auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t> {
+	if (g_database.empty()) return std::nullopt;
+	try {
+		auto reader = ReadPlayerStore(g_database);
+		return reader ? reader->ReadLanTotal(key, counter) : std::nullopt;
+	} catch (...) {
+		return std::nullopt;
 	}
 }
 

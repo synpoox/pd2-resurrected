@@ -70,8 +70,9 @@ class AdmissionChecks(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(verdict, b"\x01")
         self.assertEqual((await self.connect(replay=proof))[2], b"\x00")
         self.assertEqual(self.handoff[0][2], self.accepted[0])
-        writer.write(b"native")
-        await writer.drain()
+        await lan.write_frame(writer, lan.NATIVE_FRAME, b"native")
+        self.assertEqual(lan.RELAY_FRAME.unpack(await lan.read(reader, lan.RELAY_FRAME.size)),
+                         (lan.NATIVE_FRAME, 6))
         self.assertEqual(await lan.read(reader, 6), b"native")
 
     async def test_rotation_and_revocation_disconnect_existing_streams(self):
@@ -85,6 +86,39 @@ class AdmissionChecks(unittest.IsolatedAsyncioTestCase):
         lan.credential(self.root, str(self.profile), None)
         self.assertEqual(await asyncio.wait_for(second.read(), 4), b"")
         self.assertEqual((await self.connect(key=b"n" * 32))[2], b"\x00")
+
+    async def test_progress_waits_for_native_admission_and_retries_until_receipt(self):
+        snapshot = lan.lan_progress.ROW.pack(uuid4().bytes, 1, 1)
+        ready = False
+
+        def ipc(_pipe, action, *_):
+            return action != 3 or ready
+
+        async def frame(reader):
+            kind, size = lan.RELAY_FRAME.unpack(await lan.read(reader, lan.RELAY_FRAME.size))
+            return kind, await lan.read(reader, size)
+
+        with patch.object(lan, "ipc", side_effect=ipc), patch.object(lan, "TIMEOUT", 2), patch.object(
+            lan.lan_progress, "snapshots", side_effect=lambda _root, _claim, after: (1 if not after else after,
+                                                                                    snapshot if not after else b""),
+        ) as feed:
+            reader, writer, verdict, _ = await self.connect()
+            self.assertEqual(verdict, b"\x01")
+            with self.assertRaises(TimeoutError):
+                await asyncio.wait_for(frame(reader), 1.2)
+            feed.assert_not_called()
+            ready = True
+            update = (lan.PROGRESS_FRAME, lan.CURSOR.pack(1) + snapshot)
+            self.assertEqual(await frame(reader), update)
+            await lan.write_frame(writer, lan.NATIVE_FRAME, b"still playing")
+            self.assertEqual(await frame(reader), (lan.NATIVE_FRAME, b"still playing"))
+            self.assertEqual(await asyncio.wait_for(reader.readexactly(lan.RELAY_FRAME.size), 4),
+                             lan.RELAY_FRAME.pack(lan.PROGRESS_FRAME, len(update[1])))
+            self.assertEqual(await lan.read(reader, len(update[1])), update[1])
+            await lan.write_frame(writer, lan.ACK_FRAME, lan.CURSOR.pack(1))
+            with self.assertRaises(TimeoutError):
+                await asyncio.wait_for(frame(reader), 1.2)
+            self.assertEqual(feed.call_args.args[-1], 1)
 
     async def test_two_active_sockets_have_distinct_handoffs(self):
         left, right = await asyncio.gather(self.connect(), self.connect())

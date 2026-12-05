@@ -82,6 +82,10 @@ std::mutex g_allocateLock;
 std::array<Admission, 32> g_admissions {};
 std::array<Request, 16> g_requests {};
 Game* g_game = nullptr;
+Unit* g_progressHost = nullptr;
+HomeIdentity g_progressHostIdentity {};
+persistence::ProgressSession g_progressSession {};
+bool g_hadGuest = false;
 uint64_t g_epoch = 0;
 void* g_provider = nullptr;
 bool g_providerAmbiguous = false;
@@ -139,6 +143,14 @@ auto Handoff(const Frame& frame, DWORD relayPid) noexcept -> unsigned char {
 	std::lock_guard lock(g_lock);
 	if (!g_required || !g_game || g_providerAmbiguous || frame.port == 0 || frame.token == Empty || relayPid == 0) return 0;
 	Expire();
+	if (frame.action == 3) {
+		for (const auto& entry : g_admissions) {
+			if (entry.grant.token == frame.token && entry.grant.port == frame.port && entry.relayPid == relayPid &&
+			    entry.grant.profile == frame.profile && entry.grant.character == frame.character &&
+			    entry.grant.digest == frame.digest && entry.unit && !entry.retired) return 1;
+		}
+		return 0;
+	}
 	if (frame.action == 2) {
 		for (auto& entry : g_admissions) {
 			if (entry.grant.token == frame.token && entry.grant.port == frame.port && entry.relayPid == relayPid) {
@@ -527,6 +539,10 @@ void Stop() noexcept {
 void GameLeft() noexcept {
 	std::lock_guard lock(g_lock);
 	g_game = nullptr;
+	g_progressHost = nullptr;
+	g_progressHostIdentity = {};
+	g_progressSession = {};
+	g_hadGuest = false;
 	++g_epoch;
 	g_provider = nullptr;
 	g_providerAmbiguous = false;
@@ -584,9 +600,57 @@ auto AfterSave(Game* game, void* client, Unit* player, const Ticket& ticket, Hom
 		}
 		entry.unit = player;
 		entry.unitId = At<uint32_t>(player, d2r::rva::UnitIdField);
+		if (entry.retired) {
+			entry = {};
+			return false;
+		}
 		IdentityOf(entry, identity);
-		if (entry.retired) entry = {};
+		g_hadGuest = true;
 		return true;
+	}
+	return false;
+}
+
+auto ProgressAvailable() noexcept -> bool { return g_required; }
+
+void RememberProgressHost(Game* game, Unit* player, const HomeIdentity& identity) noexcept {
+	if (!g_required) return;
+	persistence::ProgressSession session {};
+	if (BCryptGenRandom(nullptr, session.data(), static_cast<ULONG>(session.size()),
+	                    BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) return;
+	std::lock_guard lock(g_lock);
+	if (g_game != game) return;
+	g_progressHost = player;
+	g_progressHostIdentity = identity;
+	g_progressSession = session;
+}
+
+auto ResolveProgressActor(Game* game, uint32_t unitId, persistence::LanWrite& write) noexcept -> bool {
+	if (!g_required || !game) return false;
+	std::lock_guard lock(g_lock);
+	if (g_game != game || !g_hadGuest || g_providerAmbiguous || g_progressSession == persistence::ProgressSession{}) {
+		return false;
+	}
+	const auto getUnit = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::ClientUnit);
+	auto* client = At<void*>(game, d2r::rva::GameClients);
+	for (unsigned i = 0; client && i < 16; ++i, client = At<void*>(client, d2r::rva::ClientNext)) {
+		auto* player = getUnit(client, 0);
+		if (!player || At<uint32_t>(player, 0) != 0 || At<uint32_t>(player, d2r::rva::UnitIdField) != unitId) continue;
+		const auto id = At<uint32_t>(client, 0);
+		write.session = g_progressSession;
+		write.guest = id != 0;
+		if (id == 0) {
+			if (player != g_progressHost || !g_progressHostIdentity.account[0]) return false;
+			write.identity = g_progressHostIdentity;
+			return true;
+		}
+		for (const auto& entry : g_admissions) {
+			if (!entry.retired && entry.client == id && entry.unit == player && entry.unitId == unitId &&
+			    entry.provider == g_provider) {
+				IdentityOf(entry, write.identity);
+				return true;
+			}
+		}
 	}
 	return false;
 }

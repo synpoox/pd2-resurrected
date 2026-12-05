@@ -14,7 +14,7 @@ import sys
 from uuid import uuid4
 
 APP_ID = 0x50443252
-SCHEMA = 2
+SCHEMA = 3
 MAX_SAVE = 4 * 1024 * 1024
 EXTENSIONS = (".d2s", ".d2rl")
 
@@ -105,8 +105,9 @@ def verified_members(root, name, expected_key=None):
 
 
 @contextmanager
-def database(root):
-    uri = (root.resolve() / "pd2r-player.sqlite3").as_uri() + "?mode=rw"
+def database(root, *, read_only=False):
+    mode = "ro" if read_only else "rw"
+    uri = (root.resolve() / "pd2r-player.sqlite3").as_uri() + f"?mode={mode}"
     db = sqlite3.connect(uri, uri=True, isolation_level=None, timeout=5)
     db.row_factory = sqlite3.Row
     try:

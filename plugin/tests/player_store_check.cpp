@@ -77,10 +77,53 @@ int main() {
 	              "AND EXISTS(SELECT 1 FROM account WHERE id='rollback') BEGIN SELECT RAISE(ABORT,'leaked'); END;"
 	              "DROP TRIGGER reject_character;") &&
 	      writer->WriteHome({"rollback", "save-a"}, 3));
+	const CharacterKey host {owner, id};
+	const CharacterKey firstGuest {"33333333-3333-4333-8333-333333333333", id};
+	const CharacterKey nextGuest {"44444444-4444-4444-8444-444444444444", id};
+	const auto counter = LanCounter::MonsterKills;
+	const ProgressSession firstSession {1};
+	const ProgressSession nextSession {2};
+	const LanEvent events[] = {{host, firstSession, counter, 28, 1, false},
+	                           {firstGuest, firstSession, counter, 29, 1, true},
+	                           {nextGuest, firstSession, counter, 30, 1, true},
+	                           {firstGuest, nextSession, counter, 29, 1, true}};
+	check("host and same character ID under independent profiles stay separate",
+	      writer->WriteLanEvents(events) == LanWriteResult::Committed && writer->ReadLanTotal(host, counter) == 1 &&
+	      writer->ReadLanTotal(firstGuest, counter) == 2 && writer->ReadLanTotal(nextGuest, counter) == 1);
+	const LanEvent duplicate[] = {{nextGuest, firstSession, counter, 29, 7, true},
+	                              {host, nextSession, counter, 28, 7, true}};
+	check("replay and host-profile guest clone cannot inflate totals",
+	      writer->WriteLanEvents(events) == LanWriteResult::Committed && writer->WriteLanEvents(duplicate) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal(host, counter) == 1 &&
+	      writer->ReadLanTotal({firstGuest.account, {}}, counter) == 2 &&
+	      writer->ReadLanTotal(nextGuest, counter) == 1);
+	const LanEvent rollback[] = {{firstGuest, nextSession, counter, 31, 1, true},
+	                             {nextGuest, nextSession, counter, 32, 1, true}};
+	check("failed batch rolls back the dedup ledger and all totals",
+	      execute("CREATE TRIGGER reject_progress BEFORE INSERT ON lan_progress "
+	              "WHEN NEW.profile_id='44444444-4444-4444-8444-444444444444' "
+	              "BEGIN SELECT RAISE(ABORT,'test'); END;") &&
+	      writer->WriteLanEvents(rollback) == LanWriteResult::Failed && writer->ReadLanTotal(firstGuest, counter) == 2 &&
+	      execute("DROP TRIGGER reject_progress;") && writer->WriteLanEvents(rollback) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal(firstGuest, counter) == 3 && writer->ReadLanTotal(nextGuest, counter) == 2);
+	sqlite3* lock = nullptr;
+	const bool opened = sqlite3_open(path.string().c_str(), &lock) == SQLITE_OK;
+	const bool reserved = opened && sqlite3_exec(lock, "BEGIN IMMEDIATE", nullptr, nullptr, nullptr) == SQLITE_OK;
+	const LanEvent delayed[] = {{firstGuest, nextSession, counter, 33, 1, true}};
+	check("SQLite contention asks for retry without consuming the event",
+	      reserved && writer->WriteLanEvents(delayed) == LanWriteResult::Retry &&
+	      writer->ReadLanTotal(firstGuest, counter) == 3);
+	if (reserved) sqlite3_exec(lock, "ROLLBACK", nullptr, nullptr, nullptr);
+	sqlite3_close(lock);
+	check("the same batch commits once after contention clears",
+	      writer->WriteLanEvents(delayed) == LanWriteResult::Committed &&
+	      writer->WriteLanEvents(delayed) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal(firstGuest, counter) == 4);
 	check("bad value leaves the committed row", !writer->WriteHome(local, 6) && writer->ReadHome(local) == 5);
 	check("online backup sees committed data", BackupPlayerStore(path));
 	auto snapshot = ReadPlayerStore(backup);
-	check("backup opens on its own", snapshot && snapshot->ReadHome(local) == 5);
+	check("backup opens on its own", snapshot && snapshot->ReadHome(local) == 5 &&
+	      snapshot->ReadLanTotal(firstGuest, counter) == 4);
 	snapshot.reset();
 	auto second = OpenPlayerStore(path);
 	check("two connections see committed updates", second && second->WriteHome(local, 0) &&
@@ -91,7 +134,7 @@ int main() {
 	check("clear persists across reopen", reopened && reopened->ReadHome(local) == 0);
 	reopened.reset();
 	check("future version is preserved", execute("PRAGMA user_version=999") && !OpenPlayerStore(path) &&
-	      !BackupPlayerStore(path) && execute("PRAGMA user_version=2"));
+	      !BackupPlayerStore(path) && execute("PRAGMA user_version=3"));
 	const auto unrelated = root / "unrelated.sqlite3";
 	{
 		std::ofstream file(unrelated, std::ios::binary);
@@ -102,6 +145,21 @@ int main() {
 	auto restored = ReadPlayerStore(path);
 	check("restored backup recovers the preference", restored && restored->ReadHome(local) == 5);
 	restored.reset();
+	check("version two fixture retains an enrolled character and its preference",
+	      execute("DROP TABLE lan_progress; DROP TABLE lan_event; PRAGMA user_version=2;"));
+	auto migrated = OpenPlayerStore(path);
+	check("version two migration keeps the identity and backs up the old schema",
+	      migrated && migrated->ResolveIdentity("Example", "known", &digest, owner, id) == ManagedIdentity::Verified &&
+	      migrated->ReadHome(local) == 5 && migrated->ReadLanTotal(firstGuest, counter) == 0);
+	sqlite3* older = nullptr;
+	sqlite3_stmt* version = nullptr;
+	check("pre-migration backup still has schema two",
+	      sqlite3_open_v2(backup.string().c_str(), &older, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK &&
+	      sqlite3_prepare_v2(older, "PRAGMA user_version", -1, &version, nullptr) == SQLITE_OK &&
+	      sqlite3_step(version) == SQLITE_ROW && sqlite3_column_int(version, 0) == 2);
+	sqlite3_finalize(version);
+	sqlite3_close(older);
+	migrated.reset();
 	fs::remove_all(root);
 	return failures == 0 ? 0 : 1;
 }
