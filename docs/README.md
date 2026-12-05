@@ -153,6 +153,7 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 ## Research: process and tooling
 
 - [research/process/pd2-merge-speed.md](research/process/pd2-merge-speed.md) — pd2_merge speed (#803)
+- [research/architecture/assessment-2026-12/](research/architecture/assessment-2026-12/README.md) — repository structure assessment, refreshed 2026-12-05, and the open owner decisions (#2856)
 
 ## Research: multiplayer
 

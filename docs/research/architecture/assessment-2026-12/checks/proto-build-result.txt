@@ -1,0 +1,26 @@
+Globbed plugin/CMakeLists.txt prototype, re-run 2026-12-05 at next 97b356d0 (scratch export, nothing integrated).
+Toolkit: pinned worktree at 62ef396b. Command: plugin/build.ps1 -Tests in the scratch copy.
+CMakeLists.txt: 464 lines -> 158 lines (CMakeLists.proto.txt beside this file).
+
+First run, with the 2026-12-02 check loop: all four DLLs built; 3 checks failed to link because checks added since
+2026-12-02 need extra production sources or SQLite:
+  image_gate_check (core-events/part_registry.cpp), altar_page_check (core-events/altar_page.cpp),
+  player_store_check (player_store library and the SQLite include).
+Second run, with those as PD2R_CHECK_EXTRA_<name> lines and one link line:
+  built: core-rules.dll, core-events.dll, core-ui.dll, aa-settings-host.dll
+  100% tests passed out of 43 (42 native checks + plugin_repro_check)
+  (plugin_repro_check first failed only because the scratch export lacked tools/check_plugin_repro.py; passed once added.)
+
+Python tests run against the prototype tree (the three that read plugin/CMakeLists.txt): 7 tests, 6 pass.
+Fails as expected: test_core_events_parts.test_cmake_builds_every_cpp (asserts each root source is named in the file).
+
+Hash comparison with today's list-based CMakeLists.txt, built the same way in a second scratch export (43 of 43 CTests):
+  aa-settings-host.dll  identical (9876b9b1...)   one source, so no link-order change
+  core-events.dll       differs  (list 84666ef9..., glob c633de6b...)
+  core-rules.dll        differs  (list 11f4a45b..., glob d2bb787f...)
+  core-ui.dll           differs  (list bd6f91c0..., glob d0767a6b...)
+The differences are what the link-order change predicts: the hand lists are in append order, a glob links sorted.
+Hence the two-step W2 in plan.md: W2a reorders the hand lists into the glob order (one game check); W2b swaps to globs and
+must then be byte-identical. W2b's byte identity is predicted, not yet built.
+
+Not done: a game check of the prototype DLLs.
