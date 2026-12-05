@@ -8,7 +8,8 @@ files = [f for f in subprocess.run(["git", "ls-files"], capture_output=True, tex
 text_ext = (".md", ".py", ".ps1", ".yml", ".toml", ".json", ".txt", ".cpp", ".h", ".allow")
 texts = {}
 for f in files:
-    if (f.endswith(text_ext) or f.endswith("CMakeLists.txt")) and not f.startswith("files/"):
+    # The assessment folder names every path it maps; counting it would count the map itself.
+    if (f.endswith(text_ext) or f.endswith("CMakeLists.txt")) and not f.startswith(("files/", "docs/research/architecture/")):
         texts[f] = pathlib.Path(f).read_text(encoding="utf-8", errors="replace")
 
 
@@ -71,10 +72,10 @@ print("# core-events stems by owner:", dict(count), file=__import__("sys").stder
 print("# stays in root:", sorted(s for s in stems if final[s] == "root"), file=__import__("sys").stderr)
 
 # --- docs and release moves ---
-for v in ("0.2.7", "0.2.8", "0.3.0", "0.3.1"):
+for v in ("0.2.7", "0.2.8", "0.3.0", "0.3.1", "0.3.2"):
     rows.append(("W6", f"docs/release-notes/{v}-alpha.md", f"release/notes/{v}-alpha.md", "delete duplicate"))
 rows += [
-    ("W1", "docs/agents/next-main-cutover.md", "docs/process/next-main-cutover.md", "git mv (after #2449)"),
+    ("W1", "docs/agents/next-main-cutover.md", "docs/process/next-main-cutover.md", "git mv (cutover done)"),
     ("W1", "docs/agents/contributor-qualification.md", "docs/process/contributor-qualification.md", "git mv"),
     ("W1", "docs/testing/TESTING.md", "docs/features/ (three notes, one per feature doc)", "fold"),
     ("W1", "docs/features/core-rules-inventory.md", "docs/research/skills/core-rules-inventory.md", "git mv"),

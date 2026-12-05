@@ -12,29 +12,29 @@ W6	docs/release-notes/0.2.8-alpha.md	release/notes/0.2.8-alpha.md	delete duplica
 W6	docs/release-notes/0.3.0-alpha.md	release/notes/0.3.0-alpha.md	delete duplicate	0	0	0	0	unblocked (#2449, #2450 closed)
 W6	docs/release-notes/0.3.1-alpha.md	release/notes/0.3.1-alpha.md	delete duplicate	0	0	0	0	unblocked (#2449, #2450 closed)
 W6	docs/release-notes/0.3.2-alpha.md	release/notes/0.3.2-alpha.md	delete duplicate	0	0	0	0	unblocked (#2449, #2450 closed)
-W7	plugin/core-events/cube_ops.cpp	plugin/core-events/generic/cube_ops.cpp	git mv	1	2	1	0	declined (D9): kept for reference
-W7	plugin/core-events/cube_ops.h	plugin/core-events/generic/cube_ops.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/dclone_ai.cpp	plugin/core-events/ubers/dclone_ai.cpp	git mv	1	0	1	0	declined (D9): kept for reference
-W7	plugin/core-events/dclone_ai.h	plugin/core-events/ubers/dclone_ai.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/guardian_ai.cpp	plugin/core-events/maps/guardian_ai.cpp	git mv	1	0	1	0	declined (D9): kept for reference
-W7	plugin/core-events/guardian_ai.h	plugin/core-events/maps/guardian_ai.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/horazon.cpp	plugin/core-events/maps/horazon.cpp	git mv	1	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/horazon.h	plugin/core-events/maps/horazon.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/lucion_ai.cpp	plugin/core-events/ubers/lucion_ai.cpp	git mv	1	0	1	0	declined (D9): kept for reference
-W7	plugin/core-events/lucion_ai.h	plugin/core-events/ubers/lucion_ai.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/lucion_chests.cpp	plugin/core-events/ubers/lucion_chests.cpp	git mv	1	1	1	0	declined (D9): kept for reference
-W7	plugin/core-events/lucion_chests.h	plugin/core-events/ubers/lucion_chests.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/nihlathak_ai.cpp	plugin/core-events/ubers/nihlathak_ai.cpp	git mv	1	0	2	0	declined (D9): kept for reference
-W7	plugin/core-events/nihlathak_ai.h	plugin/core-events/ubers/nihlathak_ai.h	git mv	2	0	1	0	declined (D9): kept for reference
-W7	plugin/core-events/prime_minions.cpp	plugin/core-events/ubers/prime_minions.cpp	git mv	1	0	1	0	declined (D9): kept for reference
-W7	plugin/core-events/prime_minions.h	plugin/core-events/ubers/prime_minions.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/rathma_life.cpp	plugin/core-events/ubers/rathma_life.cpp	git mv	1	0	2	0	declined (D9): kept for reference
-W7	plugin/core-events/rathma_life.h	plugin/core-events/ubers/rathma_life.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/treasure_fallen.cpp	plugin/core-events/maps/treasure_fallen.cpp	git mv	1	0	2	0	declined (D9): kept for reference
-W7	plugin/core-events/treasure_fallen.h	plugin/core-events/maps/treasure_fallen.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/treasure_fallen_movement.h	plugin/core-events/maps/treasure_fallen_movement.h	git mv	2	0	0	0	declined (D9): kept for reference
-W7	plugin/core-events/uber_tristram.cpp	plugin/core-events/ubers/uber_tristram.cpp	git mv	1	1	1	0	declined (D9): kept for reference
-W7	plugin/core-events/uber_tristram.h	plugin/core-events/ubers/uber_tristram.h	git mv	3	0	0	0	declined (D9): kept for reference
+W7	plugin/core-events/cube_ops.cpp	plugin/core-events/generic/cube_ops.cpp	git mv	1	2	1	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/cube_ops.h	plugin/core-events/generic/cube_ops.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/dclone_ai.cpp	plugin/core-events/ubers/dclone_ai.cpp	git mv	1	0	1	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/dclone_ai.h	plugin/core-events/ubers/dclone_ai.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/guardian_ai.cpp	plugin/core-events/maps/guardian_ai.cpp	git mv	1	0	1	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/guardian_ai.h	plugin/core-events/maps/guardian_ai.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/horazon.cpp	plugin/core-events/maps/horazon.cpp	git mv	1	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/horazon.h	plugin/core-events/maps/horazon.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/lucion_ai.cpp	plugin/core-events/ubers/lucion_ai.cpp	git mv	1	0	1	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/lucion_ai.h	plugin/core-events/ubers/lucion_ai.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/lucion_chests.cpp	plugin/core-events/ubers/lucion_chests.cpp	git mv	1	1	1	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/lucion_chests.h	plugin/core-events/ubers/lucion_chests.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/nihlathak_ai.cpp	plugin/core-events/ubers/nihlathak_ai.cpp	git mv	1	0	2	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/nihlathak_ai.h	plugin/core-events/ubers/nihlathak_ai.h	git mv	2	0	1	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/prime_minions.cpp	plugin/core-events/ubers/prime_minions.cpp	git mv	1	0	1	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/prime_minions.h	plugin/core-events/ubers/prime_minions.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/rathma_life.cpp	plugin/core-events/ubers/rathma_life.cpp	git mv	1	0	2	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/rathma_life.h	plugin/core-events/ubers/rathma_life.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/treasure_fallen.cpp	plugin/core-events/maps/treasure_fallen.cpp	git mv	1	0	2	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/treasure_fallen.h	plugin/core-events/maps/treasure_fallen.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/treasure_fallen_movement.h	plugin/core-events/maps/treasure_fallen_movement.h	git mv	2	0	0	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/uber_tristram.cpp	plugin/core-events/ubers/uber_tristram.cpp	git mv	1	1	1	0	recommend decline (D9 open): reference only
+W7	plugin/core-events/uber_tristram.h	plugin/core-events/ubers/uber_tristram.h	git mv	3	0	0	0	recommend decline (D9 open): reference only
 W10	plugin/core-events/part_registry.cpp	<toolkit>/shared/plugin-common/src/part_registry.cpp	upstream, then delete	1	0	1	0	valid; not upstream at 62ef396b
 W10	plugin/core-events/part_registry.h	<toolkit>/shared/plugin-common/src/part_registry.h	upstream, then delete	16	0	0	0	valid; not upstream at 62ef396b
 W10	tools/ci_toolkit.ps1	<toolkit>/tools/	upstream, then delete	0	0	2	3	valid; not upstream at 62ef396b
