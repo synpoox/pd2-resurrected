@@ -202,14 +202,17 @@ auto GoldCapRva(const D2RL::PluginContext* context) noexcept -> uint64_t;
 // --- Slow skips the prime evils (#2004, slow_prime_evil.cpp) ---
 // Hides the attacker's item_slow event nodes for one event 5/6 dispatch (item_rules.cpp's HitEvent relay) when the
 // target is a prime evil, and shows them again for a splash hit on another unit inside an outer call that hid them.
-struct SlowNodes {
-	static constexpr int Max = 16;  // a unit wears 12 items; more only guards a corrupt chain
+// Which unit's slow nodes for which event are hidden on this thread, and what one Begin changed (End undoes it). No node
+// pointer is kept: a node can be freed and another registered during the dispatch (#2849).
+struct SlowHidden {
 	d2r::Unit* unit = nullptr;
-	d2r::EventNodeRef node[Max];
-	uint16_t restore[Max];
-	int count = 0;
-	uint16_t event = 0;
-	int32_t outer = -1;
+	int32_t event = -1;
+};
+struct SlowNodes {
+	d2r::Unit* unit = nullptr;
+	int32_t event = -1;
+	int change = 0;  // 1: Begin hid the unit's slow nodes; -1: it showed them for a splash target
+	SlowHidden outer;
 };
 auto SlowPrimeEvilBegin(d2r::Game* game, int32_t event, d2r::Unit* unit, d2r::Unit* target, SlowNodes& nodes) noexcept -> void;
 auto SlowPrimeEvilEnd(const SlowNodes& nodes) noexcept -> void;
