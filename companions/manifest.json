@@ -88,12 +88,15 @@
     },
     {
       "name": "Cast Triggers",
-      "url": "https://d2rloader.net/api/v1/hub/releases/8af875b3-3607-4542-bfb5-71b5d5f6cf54/download",
-      "asset": "RuffnecKk-cast-triggers-v1.1.12.zip",
-      "sha256": "17b341ad65cbb9b2c6ac39de7273aff80e3ecb4fa8ee53e75c4c2841e129d971",
+      "repo": "synpoox/d2r-tools",
+      "tag": "release-2026.12.05.1",
+      "asset": "cast-triggers-1.2.0.zip",
+      "sha256": "e931b40991797163a4ae3b0d68de35fad723a7baf39192956a9fe33bab8f7086",
       "files": {
-        "plugins/d2rl-ruffneckk-cast-triggers.dll": "d2rloader/plugins/d2rl-ruffneckk-cast-triggers.dll",
-        "config/ruffneckk-cast-triggers.toml": "d2rloader/config/ruffneckk-cast-triggers.toml"
+        "d2rl-ruffneckk-cast-triggers.dll": "d2rloader/plugins/d2rl-ruffneckk-cast-triggers.dll",
+        "config/ruffneckk-cast-triggers.toml": "d2rloader/config/ruffneckk-cast-triggers.toml",
+        "LICENSE": "d2rloader/licenses/cast-triggers/LICENSE",
+        "THIRD_PARTY_NOTICES.md": "d2rloader/licenses/cast-triggers/THIRD_PARTY_NOTICES.md"
       }
     },
     {
