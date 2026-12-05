@@ -92,7 +92,7 @@ Player-facing changes, newest first. Entries follow PD2 unless noted. Until mult
 - Restored HD tree canopies and walls that the 2.5D scene cap dropped on seven outdoor maps.
 - Fixed a rare crash after melee hits with crushing blow, open wounds, slow or thorns gear.
 - Delirium's Delirium Form and Cow King's Leathers' Cow Form oskills now survive a save and reload.
-- Saves played on 0.4.0 can't go back to 0.3.x; back up saves and spend stash gold over 2.5M first.
+- Saves played on 0.4.0 can't go back to 0.3.x; back up saves and spend personal-stash gold over 2.5M first.
 - Tools read the shared PD2 extract without a worktree junction, so removing a worktree no longer empties it.
 
 ### 0.3.2-alpha (2026-12-02)
