@@ -1,4 +1,5 @@
 #include "chat_commands.h"
+#include "combat_stats.h"
 
 #include "character_time.h"
 #include "character_time_reply.h"
@@ -47,6 +48,7 @@ bool g_writable = false;
 bool g_timeAvailable = false;
 
 struct Pending {
+	uint32_t size;
 	uint32_t unitId;
 	bool local;
 	uint32_t clientId;
@@ -60,20 +62,23 @@ struct Completion {
 	bool committed;
 };
 
-struct TimeRequest {
+struct StatRequest {
 	store::HomeWrite target;
-	bool played;
+	char command[MaxText];
+	char name[16];
 };
-struct TimeReply {
+struct StatReply {
 	store::HomeWrite target;
-	char text[96];
+	static constexpr size_t MaxLines = 3 + std::size(pd2::combat::KillTypes);
+	size_t count;
+	char lines[MaxLines][255];
 };
 
 std::mutex g_mail;
-std::array<TimeRequest, 8> g_timeRequests;
-std::array<TimeReply, 8> g_timeReplies;
-size_t g_timeRequestCount = 0;
-size_t g_timeReplyCount = 0;
+std::array<StatRequest, 8> g_statRequests;
+std::array<StatReply, 8> g_statReplies;
+size_t g_statRequestCount = 0;
+size_t g_statReplyCount = 0;
 std::array<Pending, 8> g_pending;
 std::array<Completion, 32> g_completed;
 size_t g_pendingCount = 0;
@@ -142,11 +147,72 @@ void SayGuestTime(void* client, std::string_view argument) noexcept {
 	Say(client, reply);
 }
 
+constexpr char CombatUnavailable[] = "Character statistics are unavailable.";
+
+auto QueryCombat(std::string_view command, const store::HomeIdentity& identity, pd2::combat::Display& result) noexcept -> bool {
+	using namespace pd2::combat;
+	const auto space = command.find(' ');
+	const auto verb = command.substr(0, space);
+	const auto args = space == command.npos ? std::string_view{} : command.substr(space + 1);
+	View view;
+	if (verb == "kills") {
+		const auto type = std::ranges::find(KillTypes, args);
+		if (type == std::end(KillTypes)) { result.view = View::KillUsage; return true; }
+		view = static_cast<View>(type - std::begin(KillTypes));
+	} else if (verb == "deaths" || verb == "allstats") {
+		if (!args.empty()) { result.view = verb == "deaths" ? View::DeathUsage : View::AllUsage; return true; }
+		view = verb == "deaths" ? View::Deaths : View::AllStats;
+	} else return false;
+	const auto totals = identity.key[0] ? store::ReadCombatTotals(identity.View()) : std::nullopt;
+	if (!totals) return true;
+	if (view == View::AllStats) {
+		const auto times = characterTime::ReadCharacterTimes(identity.View());
+		if (!times) return true;
+		result.played = times->playedSeconds;
+	}
+	result.view = view;
+	result.totals = *totals;
+	return true;
+}
+
+template<class Reply>
+void RenderCombat(const pd2::combat::Display& data, const char* name, Reply reply) noexcept {
+	using namespace pd2::combat;
+	char line[255] {};
+	switch (data.view) {
+	case View::KillUsage: reply(KillUsage); return;
+	case View::DeathUsage: reply("Usage: /deaths"); return;
+	case View::AllUsage: reply("Usage: /allstats"); return;
+	case View::Unavailable: reply(CombatUnavailable); return;
+	case View::Deaths:
+		std::snprintf(line, sizeof(line), "%s has died %lld times", name,
+		              static_cast<long long>(data.totals[static_cast<size_t>(store::LanCounter::Deaths)]));
+		break;
+	case View::AllStats:
+		characterTime::FormatPlayed(data.played, line, sizeof(line));
+		FormatAllStats(data.totals, name, line, reply);
+		return;
+	default:
+		char result[220];
+		FormatKills(KillTypes[static_cast<size_t>(data.view)], data.totals, result, sizeof(result));
+		std::snprintf(line, sizeof(line), "%s: %s", name, result);
+	}
+	reply(line);
+}
+
+template<class Reply>
+auto ShowCombat(std::string_view command, const store::HomeIdentity& identity, const char* name, Reply reply) noexcept -> bool {
+	pd2::combat::Display report;
+	if (!QueryCombat(command, identity, report)) return false;
+	RenderCombat(report, name, reply);
+	return true;
+}
+
 void RunPending(const D2RL::PluginContext*, void*) noexcept {
 	decltype(g_pending) pending;
 	decltype(g_completed) completed;
-	decltype(g_timeReplies) timeReplies;
-	size_t timeCount;
+	decltype(g_statReplies) statReplies;
+	size_t statCount;
 	size_t pendingCount, completedCount;
 	uint64_t generation;
 	uint32_t localUnit;
@@ -154,9 +220,9 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 		std::lock_guard lock(g_mail);
 		pendingCount = g_pendingCount;
 		completedCount = g_completedCount;
-		timeCount = g_timeReplyCount;
-		std::copy_n(g_timeReplies.begin(), timeCount, timeReplies.begin());
-		g_timeReplyCount = 0;
+		statCount = g_statReplyCount;
+		std::copy_n(g_statReplies.begin(), statCount, statReplies.begin());
+		g_statReplyCount = 0;
 		std::copy_n(g_pending.begin(), pendingCount, pending.begin());
 		std::copy_n(g_completed.begin(), completedCount, completed.begin());
 		g_pendingCount = g_completedCount = 0;
@@ -167,12 +233,14 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 	if (game == nullptr || localUnit == InvalidUnit) {
 		return;
 	}
-	for (size_t i = 0; i < timeCount; ++i) {
-		const auto& [target, text] = timeReplies[i];
+	for (size_t i = 0; i < statCount; ++i) {
+		const auto& [target, count, lines] = statReplies[i];
 		if (target.generation != generation || target.gameKey != gameKey || target.gameId != gameId) continue;
 		Unit* player = nullptr;
 		void* client = FindClient(game, target.unitId, target.clientId, player);
-		if (client && (target.clientId == 0 || lan::StillBound(game, client, player, target.ticket))) Say(client, text);
+		if (client && (target.clientId == 0 || lan::StillBound(game, client, player, target.ticket))) {
+			for (size_t row = 0; row < count; ++row) Say(client, lines[row]);
+		}
 	}
 	for (size_t i = 0; i < completedCount; ++i) {
 		const auto& [write, committed] = completed[i];
@@ -210,6 +278,17 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 			continue;
 		}
 		if (!command.local) {
+			using namespace pd2::combat;
+			if (command.size == EnvelopeSize && std::memcmp(command.text, DisplayPrefix, sizeof(DisplayPrefix)-1) == 0) {
+				Display report;
+				std::memcpy(&report, command.text + sizeof(DisplayPrefix)-1, sizeof(report));
+				if (ValidDisplay(report)) {
+					char name[16] {};
+					std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name)-1);
+					RenderCombat(report, name, [&](const char* line) { Say(client, line); });
+				}
+				continue;
+			}
 			const std::string_view text(command.text);
 			if (text.starts_with(lan::TimeDisplayPrefix)) {
 				SayGuestTime(client, text.substr(sizeof(lan::TimeDisplayPrefix) - 1));
@@ -217,22 +296,28 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 			}
 		}
 		const bool played = _stricmp(command.text, Played) == 0;
-		if (played || _stricmp(command.text, Age) == 0) {
+		const std::string_view text(command.text);
+		const auto verb = text.substr(0, text.find(' '));
+		const bool combat = verb == "kills" || verb == "deaths" || verb == "allstats";
+		if (played || _stricmp(command.text, Age) == 0 || combat) {
 			store::LanWrite clock {};
 			if (!g_timeAvailable || !command.local || !characterTime::ResolveLocalProgress(game, unitId, clock)) {
-				Say(client, TimeUnavailable);
+				Say(client, combat ? CombatUnavailable : TimeUnavailable);
 				continue;
 			}
 			bool queued = false;
 			{
 				std::lock_guard lock(g_mail);
-				if (g_timeRequestCount < g_timeRequests.size()) {
-					g_timeRequests[g_timeRequestCount++] = {{clock.identity, generation, gameKey, gameId, unitId, 0,
-					                                        command.clientId, command.ticket}, played};
+				if (g_statRequestCount < g_statRequests.size()) {
+					auto& request = g_statRequests[g_statRequestCount++];
+					request.target = {clock.identity, generation, gameKey, gameId, unitId, 0, command.clientId, command.ticket};
+					std::snprintf(request.command, sizeof(request.command), "%s", command.text);
+					std::memcpy(request.name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(request.name) - 1);
+					request.name[sizeof(request.name) - 1] = 0;
 					queued = true;
 				}
 			}
-			if (!queued) Say(client, TimeUnavailable);
+			if (!queued) Say(client, combat ? CombatUnavailable : TimeUnavailable);
 			continue;
 		}
 		constexpr char Prefix[] = "set-home ";
@@ -260,29 +345,38 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 	}
 }
 
-void ReadTimeRequests(const D2RL::PluginContext* context) noexcept {
-	decltype(g_timeRequests) requests;
+void ReadStatRequests(const D2RL::PluginContext* context) noexcept {
+	decltype(g_statRequests) requests;
 	size_t count = 0;
 	{
 		std::lock_guard lock(g_mail);
 		if (!g_context) return;
-		count = (std::min)(g_timeRequestCount, g_timeReplies.size() - g_timeReplyCount);
-		std::copy_n(g_timeRequests.begin(), count, requests.begin());
-		std::move(g_timeRequests.begin() + count, g_timeRequests.begin() + g_timeRequestCount, g_timeRequests.begin());
-		g_timeRequestCount -= count;
+		count = (std::min)(g_statRequestCount, g_statReplies.size() - g_statReplyCount);
+		std::copy_n(g_statRequests.begin(), count, requests.begin());
+		std::move(g_statRequests.begin() + count, g_statRequests.begin() + g_statRequestCount, g_statRequests.begin());
+		g_statRequestCount -= count;
 	}
 	for (size_t i = 0; i < count; ++i) {
-		const auto& [target, played] = requests[i];
-		TimeReply reply {target, {}};
-		const auto times = characterTime::ReadCharacterTimes(target.identity.View());
-		if (!times) std::snprintf(reply.text, sizeof(reply.text), "%s", TimeUnavailable);
-		else if (played) characterTime::FormatPlayed(times->playedSeconds, reply.text, sizeof(reply.text));
-		else characterTime::FormatAge(times->createdUnixSeconds, reply.text, sizeof(reply.text));
+		const auto& [target, command, name] = requests[i];
+		StatReply reply {target, 0, {}};
+		const auto append = [&](const char* line) {
+			if (reply.count < reply.MaxLines) std::snprintf(reply.lines[reply.count++], sizeof(reply.lines[0]), "%s", line);
+		};
+		if (!ShowCombat(command, target.identity, name, append)) {
+			const auto times = characterTime::ReadCharacterTimes(target.identity.View());
+			char line[96];
+			if (!times) append(TimeUnavailable);
+			else {
+				if (_stricmp(command, Played) == 0) characterTime::FormatPlayed(times->playedSeconds, line, sizeof(line));
+				else characterTime::FormatAge(times->createdUnixSeconds, line, sizeof(line));
+				append(line);
+			}
+		}
 		std::lock_guard lock(g_mail);
-		if (g_context && target.generation == g_generation) g_timeReplies[g_timeReplyCount++] = reply;
+		if (g_context && target.generation == g_generation) g_statReplies[g_statReplyCount++] = reply;
 	}
 	std::lock_guard lock(g_mail);
-	if (g_context && g_timeReplyCount) g_threads->runOnGameThread(context, RunPending, nullptr);
+	if (g_context && g_statReplyCount) g_threads->runOnGameThread(context, RunPending, nullptr);
 }
 
 void OnWritten(const store::HomeWrite& write, bool committed) noexcept {
@@ -312,7 +406,7 @@ void OnSession(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*
 	{
 		std::lock_guard lock(g_mail);
 		++g_generation;
-		g_pendingCount = g_completedCount = g_timeRequestCount = g_timeReplyCount = 0;
+		g_pendingCount = g_completedCount = g_statRequestCount = g_statReplyCount = 0;
 		g_localUnit = ready ? event->playerId : InvalidUnit;
 		if (!ready) {
 			g_localGame = nullptr;
@@ -342,6 +436,7 @@ auto Queue(const D2RL::PluginContext* context, uint32_t unitId, bool local, cons
 	const auto scheduled = g_threads->runOnGameThread(context, RunPending, nullptr);
 	if (scheduled == D2RL::Threads::Result::Success) {
 		Pending& pending = g_pending[g_pendingCount++];
+		pending.size = size;
 		pending.local = local;
 		pending.unitId = unitId;
 		pending.clientId = clientId;
@@ -376,6 +471,27 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 			g_chat->reply(context, "The host did not answer: PD2 Resurrected's core rules are not connected.");
 		}
 	}
+}
+
+void OnCombatCommand(const D2RL::PluginContext* context, const char* args, void* tag) noexcept {
+	const auto* verb = static_cast<const char*>(tag);
+	char text[MaxText];
+	const int size = std::snprintf(text, sizeof(text), "%s%s%s", verb, args && *args ? " " : "", args ? args : "");
+	if (characterTime::IsReplicaSession()) {
+		const auto replica = characterTime::ReadReplicaCharacter();
+		pd2::combat::Display report;
+		QueryCombat(text, replica.identity, report);
+		if (report.view == pd2::combat::View::Unavailable && !replica.identity.key[0] &&
+		    characterTime::RequestReplicaBinding(context)) return;
+		SendCombatDisplay(context, report);
+		return;
+	}
+	if (size < 0 || static_cast<size_t>(size) >= sizeof(text)) {
+		g_chat->reply(context, "That command is too long.");
+		return;
+	}
+	if (Queue(context, InvalidUnit, true, text, static_cast<uint32_t>(size + 1)) != D2RL::Threads::Result::Success)
+		g_chat->reply(context, CombatUnavailable);
 }
 
 void OnTimeCommand(const D2RL::PluginContext* context, const char* args, void* command) noexcept {
@@ -462,14 +578,22 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 	                   g_chat->registerCommand(context, "noexp", OnCommand, &noExpCommand) == D2RL::ChatCommands::Result::Success;
 	SetNoExpCommandAvailable(noExp);
 	static char playedTag;
-	g_timeAvailable = writable && characterTime::Start(context, g_threads, ReadTimeRequests);
+	g_timeAvailable = writable && characterTime::Start(context, g_threads, ReadStatRequests);
 	const bool played = g_timeAvailable && chatAvailable && g_chat->registerCommand(context, Played, OnTimeCommand, &playedTag) ==
 	                         D2RL::ChatCommands::Result::Success;
 	const bool age = g_timeAvailable && chatAvailable && g_chat->registerCommand(context, Age, OnTimeCommand, nullptr) ==
 	                       D2RL::ChatCommands::Result::Success;
-	std::snprintf(report, reportSize, "/noexp %s, /set-home %s, /played %s, /age %s, host dispatch %s, persistence %s, clock %s",
+	static char verbs[][9] = {"kills", "deaths", "allstats"};
+	bool combat = g_timeAvailable && chatAvailable;
+	if (combat) {
+		for (auto& verb : verbs) {
+			const auto result = g_chat->registerCommand(context, verb, OnCombatCommand, verb);
+			combat &= result == D2RL::ChatCommands::Result::Success;
+		}
+	}
+	std::snprintf(report, reportSize, "/noexp %s, /set-home %s, /played %s, /age %s, host dispatch %s, persistence %s, clock %s, combat stats %s",
 	              noExp ? "on" : "OFF", registered ? "on" : "OFF", played ? "on" : "OFF", age ? "on" : "OFF",
-	              host ? "on" : "OFF", writable ? "on" : "OFF", g_timeAvailable ? "on" : "OFF");
+	              host ? "on" : "OFF", writable ? "on" : "OFF", g_timeAvailable ? "on" : "OFF", combat ? "on" : "OFF");
 	return registered && host && writable ? 1 : 0;
 }
 
@@ -481,7 +605,7 @@ void StopChatCommands() noexcept {
 		std::lock_guard lock(g_mail);
 		g_context = nullptr;
 		g_localUnit = InvalidUnit;
-		g_pendingCount = g_completedCount = g_timeRequestCount = g_timeReplyCount = 0;
+		g_pendingCount = g_completedCount = g_statRequestCount = g_statReplyCount = 0;
 		++g_generation;
 	}
 	characterTime::Stop();

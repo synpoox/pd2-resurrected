@@ -17,6 +17,7 @@
 // do. The hook refuses a stack (D2R's put-back keeps it on the cursor), and the next game update moves the rest to the
 // inventory, leaving one for the player's next click (#2616: socket_stack.h). No SDK service sees socketing.
 #include "socket_rules.h"
+#include "combat_stats.h"
 
 #include "lan_identity.h"
 #include "character_time.h"
@@ -209,7 +210,23 @@ auto PeerOf(uint32_t unitId) noexcept -> net::PeerHandle {
 // Host: a client names its player unit id (a later name for the same peer replaces the old one)
 void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle channel, net::PeerHandle peer, uint16_t id, const void* data,
                    uint32_t size, void*) noexcept {
+	if (id == pd2::combat::DisplayMessage && peer != net::InvalidPeerHandle) {
+		using namespace pd2::combat;
+		if (!data || size != sizeof(Display)) return;
+		Display report;
+		std::memcpy(&report, data, sizeof(report));
+		if (!ValidDisplay(report)) return;
+		// Only the host creates this tagged envelope. RequestChat copies its exact size through
+		// ResolvePeer and the same ticket-validated native client dispatch as the time display.
+		char command[EnvelopeSize] {};
+		std::memcpy(command, DisplayPrefix, sizeof(DisplayPrefix) - 1);
+		std::memcpy(command + sizeof(DisplayPrefix) - 1, &report, sizeof(report));
+		pd2::lan::RequestChat(context, channel, peer, command, sizeof(command));
+		return;
+	}
 	if (id == MessageChatCommand && peer != net::InvalidPeerHandle) {
+		if (data && size >= sizeof(pd2::combat::DisplayPrefix) - 1 &&
+		    std::memcmp(data, pd2::combat::DisplayPrefix, sizeof(pd2::combat::DisplayPrefix) - 1) == 0) return;
 		pd2::lan::RequestChat(context, channel, peer, static_cast<const char*>(data), size);
 		return;
 	}
@@ -477,6 +494,11 @@ auto QueueStackSplit(uint32_t owner, uint32_t item, int32_t keep) noexcept -> bo
 
 auto SocketChatAvailable() noexcept -> bool {
 	return g_tracksLocalPlayer && g_network != nullptr && g_channel != net::InvalidChannelHandle;
+}
+
+auto SendCombatDisplay(const D2RL::PluginContext* context, const pd2::combat::Display& report) noexcept -> bool {
+	return SocketChatAvailable() && g_network->sendToHost(context, g_channel, pd2::combat::DisplayMessage,
+	                                                     &report, sizeof(report)) == net::Result::Success;
 }
 
 auto SendChatCommandToHost(const D2RL::PluginContext* context, const char* text, uint32_t size) noexcept -> bool {

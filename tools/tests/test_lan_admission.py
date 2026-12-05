@@ -119,7 +119,7 @@ class AdmissionChecks(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(TimeoutError):
                 await asyncio.wait_for(frame(reader), 1.2)
             self.assertEqual(feed.call_args.args[-1], 1)
-            self.assertEqual(feed.call_args.kwargs, {'playtime': False})
+            self.assertEqual(feed.call_args.kwargs, {'playtime': False, 'combat': False})
 
     async def test_two_active_sockets_have_distinct_handoffs(self):
         left, right = await asyncio.gather(self.connect(), self.connect())

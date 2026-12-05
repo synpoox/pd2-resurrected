@@ -26,4 +26,6 @@ auto RemotePlayerNamed(uint32_t unitId) noexcept -> bool;
 auto RemotePlayerHandle(const D2RL::PluginContext* context, uint32_t unitId, D2RL::PlayerHandle* player) noexcept -> bool;
 // Client: sends a chat command's text to the host over the sockets' channel (#1144); false when not connected.
 auto SocketChatAvailable() noexcept -> bool;
+namespace pd2::combat { struct Display; }
+auto SendCombatDisplay(const D2RL::PluginContext* context, const pd2::combat::Display& report) noexcept -> bool;
 auto SendChatCommandToHost(const D2RL::PluginContext* context, const char* text, uint32_t size) noexcept -> bool;

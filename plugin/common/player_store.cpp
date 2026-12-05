@@ -139,6 +139,21 @@ public:
 		return ManagedIdentity::Verified;
 	}
 
+	auto ReadCombatTotals(CharacterKey key) noexcept -> std::optional<CombatTotals> override {
+		auto stmt = Prepare(db_.get(), "SELECT counter,sum(amount) FROM lan_progress "
+		                               "WHERE profile_id=?1 AND character_id=?2 AND counter BETWEEN 1 AND ?3 "
+		                               "GROUP BY counter");
+		CombatTotals totals {};
+		if (!stmt || !Bind(stmt.get(), 1, key.account) || !Bind(stmt.get(), 2, key.character) ||
+		    sqlite3_bind_int(stmt.get(), 3, static_cast<int>(LanCounter::PlayerKills)) != SQLITE_OK) return std::nullopt;
+		int result;
+		while ((result = sqlite3_step(stmt.get())) == SQLITE_ROW) {
+			totals[static_cast<size_t>(sqlite3_column_int(stmt.get(), 0))] = sqlite3_column_int64(stmt.get(), 1);
+		}
+		if (result != SQLITE_DONE) return std::nullopt;
+		return totals;
+	}
+
 	auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t> override {
 		auto stmt = Prepare(db_.get(), key.character.empty()
 		    ? "SELECT coalesce(sum(amount),0) FROM lan_progress WHERE profile_id=?1 AND counter=?2"

@@ -26,6 +26,11 @@ void LocalReady(uint32_t unitId) noexcept;
 auto IsReplicaSession() noexcept -> bool;
 auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool;
 void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept;
+struct ReplicaCharacter {
+	persistence::HomeIdentity identity;
+	char name[16];
+};
+auto ReadReplicaCharacter() noexcept -> ReplicaCharacter;
 auto ReadReplicaTimes() noexcept -> std::optional<CharacterTimes>;
 void RememberLocal(d2r::Game* game, d2r::Unit* unit, const persistence::HomeIdentity& identity,
                    int64_t fileCreatedUnixSeconds) noexcept;

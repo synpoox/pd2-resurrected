@@ -334,6 +334,13 @@ void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept {
 	g_replicaBinding = binding;
 }
 
+auto ReadReplicaCharacter() noexcept -> ReplicaCharacter {
+	std::lock_guard lock(g_lock);
+	ReplicaCharacter out {g_replica, {}};
+	std::memcpy(out.name, g_replicaName, sizeof(out.name));
+	return out;
+}
+
 auto ReadReplicaTimes() noexcept -> std::optional<CharacterTimes> {
 	store::HomeIdentity identity {};
 	int64_t created = 0;

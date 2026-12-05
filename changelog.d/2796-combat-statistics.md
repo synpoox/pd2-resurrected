@@ -1,0 +1,1 @@
+- Restored /kills, /deaths, and /allstats for single-player and authenticated TCP/IP characters.

@@ -7,6 +7,7 @@
 #include <sddl.h>
 
 #include "lan_identity.h"
+#include "combat_stats.h"
 #include "chat_commands.h"
 #include "host_game.h"
 #include "image_gate.h"
@@ -403,7 +404,10 @@ void ResolvePeer(const D2RL::PluginContext* context, void* token) noexcept {
 				break;
 			}
 			pending.player = player;
-			if (std::strncmp(copy.text, TimeDisplayPrefix, sizeof(TimeDisplayPrefix) - 1) != 0) break;
+			const bool time = std::strncmp(copy.text, TimeDisplayPrefix, sizeof(TimeDisplayPrefix) - 1) == 0;
+			const bool combat = copy.size == pd2::combat::EnvelopeSize &&
+			                    std::memcmp(copy.text, pd2::combat::DisplayPrefix, sizeof(pd2::combat::DisplayPrefix) - 1) == 0;
+			if (!time && !combat) break;
 			for (const auto& entry : g_admissions) {
 				if (!entry.retired && entry.unit && entry.peer == copy.peer && entry.peerPlayer == player) {
 					ticket = entry.grant.token;

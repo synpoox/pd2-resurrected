@@ -40,6 +40,15 @@ class ProgressChecks(unittest.TestCase):
         self.assertEqual(self.rows(), [(self.profile, self.character, count, None) for count in (1, 3)])
         self.assertEqual(progress.snapshots(self.root, self.claim, 0), (0, b""))
 
+    def test_combat_counter_snapshots_advance_independently_under_replay(self):
+        for amount in (1, 3, 2):
+            payload = b"".join(progress.ROW.pack(self.session, counter, amount)
+                               for counter in progress.COMBAT_COUNTERS)
+            self.assertTrue(progress.apply(self.root, self.claim, payload))
+        with identity.database(self.root) as db:
+            rows = db.execute("SELECT counter,amount FROM lan_progress ORDER BY counter").fetchall()
+        self.assertEqual([tuple(row) for row in rows], [(counter, 3) for counter in progress.COMBAT_COUNTERS])
+
     def test_playtime_sums_distinct_sessions_without_counting_replayed_snapshots(self):
         other_session = uuid4().bytes
         for session, amount in ((self.session, 12), (other_session, 8), (self.session, 12), (self.session, 10)):
@@ -92,7 +101,7 @@ class ProgressChecks(unittest.TestCase):
         subject = str(remote), self.character
         claim = remote.bytes + self.claim[16:]
         with identity.database(self.root) as db, identity.transaction(db):
-            for revision, counter in ((1, progress.PLAYTIME_SECONDS), (2, progress.MONSTER_KILLS)):
+            for revision, counter in ((1, progress.PLAYTIME_SECONDS), (2, progress.MONSTER_KILLS), (3, 2)):
                 db.execute("INSERT INTO lan_event VALUES(?,?,?,?)", (revision, self.session, counter, 0))
                 db.execute("INSERT INTO lan_progress VALUES(?,?,?,?,?,?)",
                            (*subject, self.session, counter, 1, revision))
@@ -101,6 +110,10 @@ class ProgressChecks(unittest.TestCase):
         self.assertEqual(cursor, 2)
         self.assertEqual([row[1] for row in progress.ROW.iter_unpack(batch)],
                          [progress.PLAYTIME_SECONDS, progress.MONSTER_KILLS])
+
+        cursor, batch = progress.snapshots(self.root, claim, 0, playtime=True, combat=True)
+        self.assertEqual(cursor, 3)
+        self.assertEqual([row[1] for row in progress.ROW.iter_unpack(batch)], [progress.PLAYTIME_SECONDS, progress.MONSTER_KILLS, 2])
 
     def test_progress_frames_are_consumed_by_proxy_and_never_forwarded_to_loader(self):
         class NativeWriter:

@@ -3,7 +3,7 @@
 // Cartographer is retired (#2367): the native parts always install; test_hook_owners.py holds the one-owner-per-site table.
 #pragma once
 
-#include "open_gate.h"  // OpenKey: the shared 'MAPS' counter (one map per game)
+#include "../open_gate.h"  // OpenKey: the shared 'MAPS' counter (one map per game)
 #include "pd2_engine.h"
 
 #include <D2RLPlugin/api.h>

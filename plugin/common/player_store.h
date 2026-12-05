@@ -15,7 +15,14 @@ struct CharacterKey {
 	std::string_view character;
 };
 
-enum class LanCounter : uint8_t { MonsterKills = 1, PlaytimeSeconds = 100 };
+// Values are durable database and relay IDs.
+enum class LanCounter : uint8_t {
+	MonsterKills = 1, Deaths = 2, DiabloClone = 3, DiabloCloneTier2 = 4,
+	Rathma = 5, RathmaTier2 = 6, Lucion = 7, LucionTier2 = 8, UberTristram = 9, UberAncients = 10,
+	MapBosses = 11, DungeonBosses = 12, Andariel = 13, Duriel = 14, Mephisto = 15, Diablo = 16, Baal = 17,
+	PlayerKills = 18, PlaytimeSeconds = 100,
+};
+using CombatTotals = std::array<int64_t, static_cast<size_t>(LanCounter::PlayerKills) + 1>;
 enum class LanWriteResult { Committed, Retry, Failed };
 using ProgressSession = std::array<uint8_t, 16>;
 
@@ -29,7 +36,7 @@ struct LanEvent {
 	CharacterKey character;
 	ProgressSession session;
 	LanCounter counter;
-	uint32_t eventId;
+	uint64_t eventId;
 	uint32_t amount;
 	bool guest;
 	std::optional<int64_t> createdUnixSeconds {};
@@ -45,6 +52,7 @@ public:
 	virtual auto ResolveIdentity(std::string_view locator, std::string_view key, const std::array<uint8_t, 32>* digest,
 	                             char (&account)[37], char (&character)[80]) noexcept -> ManagedIdentity = 0;
 	// An empty character selects the profile's lifetime total. LAN totals are always unranked.
+	virtual auto ReadCombatTotals(CharacterKey key) noexcept -> std::optional<CombatTotals> = 0;
 	virtual auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t> = 0;
 	virtual auto WriteLanEvents(std::span<const LanEvent> events) noexcept -> LanWriteResult = 0;
 	// Zero is the PD2 fallback for a missing creation date.

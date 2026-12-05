@@ -30,7 +30,7 @@ struct LanWrite {
 	HomeIdentity identity;
 	ProgressSession session;
 	LanCounter counter;
-	uint32_t eventId;
+	uint64_t eventId;
 	uint32_t amount;
 	bool guest;
 	std::optional<int64_t> createdUnixSeconds {};
@@ -44,6 +44,8 @@ void StopPlayerPersistence() noexcept;
 auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity, int64_t* fileCreatedUnixSeconds = nullptr) noexcept -> bool;
 auto ReadHome(const HomeIdentity& identity) noexcept -> int;
 auto QueueLanWrite(const LanWrite& write, bool finalTime = false) noexcept -> bool;
+auto QueueLanWrites(std::span<const LanWrite> writes, bool finalTime = false) noexcept -> bool;
+auto ReadCombatTotals(CharacterKey key) noexcept -> std::optional<CombatTotals>;
 auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t>;
 auto ReadTimes(CharacterKey key, const ProgressSession& session) noexcept -> std::optional<StoredTimes>;
 auto QueueHomeWrite(const HomeWrite& write) noexcept -> bool;
