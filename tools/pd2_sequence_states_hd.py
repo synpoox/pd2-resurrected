@@ -8,8 +8,8 @@ the skill runs while the body plays no clip. Each new state copies a D2R state w
   Blade Dance (452, seq 10) <- Whirlwind (151, seq 10): the only Assassin state on sequence 10, a claw spin clip.
   Talic's MonWhirlwind (495) <- Whirlwind (151): D2R's Talic spins with Whirlwind (#1858).
   Korlic's Leap Attack Korlic (602) <- MonLeapAttack (367): D2R's Korlic leaps with MonLeapAttack, four steps (#1858).
-  Decoy's DoppleZonStrafe (557) uses a two-shot HD clip for the rogue body and each Navi bow. The sequence starts
-    once at step 0. The client Strafe follow-up requires a nearby retarget, so it cannot drive every Decoy arrow (#2156).
+  Decoy's DoppleZonStrafe (557) draws at SQ step 0. The client rule sends steps 2 and 3 on the two missile events.
+    Navi's body and both bows release at those steps, including when a slow changes the gap between arrows (#2156).
   The A1 merc's Strafe (26) runs in plain Attack1 (mode 4). D2R keys a monster state by skill only in Cast (7) and SQ (14)
     (other modes key by mode alone, first state wins), so the merc gets only the follow-up, as a Cast-mode state (#2156).
   Duriel's MonCharge (486), MonJab (484), MonSmite (485) <- Charge (107), Jab (10), Smite (97): D2R's Duriel (#2083).
@@ -70,6 +70,7 @@ MONSTER_CAST_MODE = 7
 DECOY_STRAFE_SKILL = 557
 DECOY_STRAFE_CLIP = "dopplezon_strafe"
 DECOY_STRAFE_ANIMATION = Path("hd/character/enemy/roguehire/animation") / DECOY_STRAFE_CLIP
+DECOY_STRAFE_STAGES = (("draw", 0), ("release_draw", 2), ("release", 3))
 NAVI_BOWS = ("long_bow", "short_battle_bow")
 
 
@@ -197,13 +198,10 @@ def add_follow_up(sm: dict, first_id: int, name: str, suffix: str) -> None:
 
 
 def bind_decoy_strafe(sm: dict, clip: str) -> dict:
-    """Replace the copied SQ pair with one clip that contains both releases."""
+    """Use separate HD phases for the draw and the two client missile events."""
     states = [s for s in sm["states"] if s["modeId"] == MONSTER_SEQUENCE_MODE and s["skillIndex"] == DECOY_STRAFE_SKILL]
     first, follow = sorted(states, key=lambda state: state["stepIndex"])
     bank = DECOY_STRAFE_ANIMATION if clip == DECOY_STRAFE_CLIP else DECOY_STRAFE_ANIMATION / clip
-    sm["animations"].append({"type": "AnimationItem", "name": clip,
-                             "filename": f"data/{(bank / (clip + '.animation')).as_posix()}"})
-    first["animationBindings"] = {cls: [clip] for cls in first["animationBindings"]}
     first["name"] = "State_DopplezonStrafe"
     sm["states"].remove(follow)
     sm["transitions"] = [group for group in sm["transitions"] if group["from"] != follow["stateId"]]
@@ -212,6 +210,32 @@ def bind_decoy_strafe(sm: dict, clip: str) -> dict:
         for transition in group["settings"]:
             if transition["to"] == first["stateId"]:
                 transition["crossfadeSeconds"] = 0.01
+
+    outgoing = next(group for group in sm["transitions"] if group["from"] == first["stateId"])
+    requests = []
+    next_id = max(s["stateId"] for s in sm["states"]) + 1
+    for phase, step in DECOY_STRAFE_STAGES:
+        name = f"{clip}_{phase}"
+        sm["animations"].append({"type": "AnimationItem", "name": name,
+                                 "filename": f"data/{(bank / (name + '.animation')).as_posix()}"})
+        state = first
+        if step:
+            state = copy.deepcopy(first)
+            state.update(stateId=next_id, stepIndex=step, _name=f"{first['_name']}_{phase}",
+                         name=f"{first['name']}_{phase}")
+            sm["states"].append(state)
+            own = copy.deepcopy(outgoing)
+            own.update(**{"from": next_id, "name": f"{outgoing['name']}_{phase}"})
+            sm["transitions"].append(own)
+            requests.append((step, next_id))
+            next_id += 1
+        state["animationBindings"] = {cls: [name] for cls in state["animationBindings"]}
+
+    for group in sm["transitions"]:
+        for step, target in requests:
+            if group["from"] != target:
+                group["settings"].append({"type": "AnimationTransitionItem", "name": f"DecoyStrafeNotify{step}",
+                                          "crossfadeSeconds": 0.008, "to": target})
     return sm
 
 

@@ -1,4 +1,4 @@
-"""Rebuild Decoy's two-shot body and bow banks from the pinned D2R extraction.
+"""Rebuild Decoy's draw and release banks from the pinned D2R extraction.
 
     py -3 tools/pd2_decoy_strafe_hd.py --d2r <extracted data directory>
 
@@ -12,10 +12,9 @@ import sys
 from pathlib import Path
 
 import pd2_table
-from pd2_sequence_states_hd import DECOY_STRAFE_ANIMATION, DECOY_STRAFE_CLIP, ROOT
+from pd2_sequence_states_hd import DECOY_STRAFE_ANIMATION, DECOY_STRAFE_CLIP, DECOY_STRAFE_STAGES, ROOT
 
 SOURCE_FPS = 60
-SEQUENCE_FPS = 25
 SAMPLE_FPS = 200
 NAVI = Path("hd/character/npc/navi/animation")
 
@@ -27,18 +26,28 @@ SOURCES = {
 }
 
 
-def visual_schedule(table: Path) -> tuple[int, tuple[float, float]]:
+def validate_sequence(table: Path) -> None:
     with table.open(encoding="utf-8-sig", newline="") as stream:
         rows = [row for row in csv.DictReader(stream, delimiter="\t") if row["sequence"] == "seq_dopplestrafe"]
     steps = tuple(i for i, row in enumerate(rows) if row["event"] == "2")
     if len(rows) != 12 or steps != (2, 6):
         raise ValueError(f"Decoy SQ schedule changed: {len(rows)} steps, releases {steps}")
-    # SQ starts before the HD clip reaches its first sampled draw and still has a recovery window after
-    # the second missile. These authored offsets align both stock Navi release poses with the live SQ events.
-    return len(rows) + 2, (steps[0] + 0.9, steps[1] + 0.45)
 
 
-def write_banks(d2r: Path, out: Path, frames: int, releases: tuple[float, float]) -> None:
+def phase_timing(step: int, peak: float, release: float, end: float):
+    # Finish each draw just before the donor's string snap. The client event advances the phase,
+    # so a mid-burst chill can lengthen the held draw without releasing early.
+    peak /= SOURCE_FPS
+    held = (release - 0.7) / SOURCE_FPS
+    released = (release + 0.9) / SOURCE_FPS
+    if step == 0:
+        return (0, .082, .115, .155), (0, peak, held, held)
+    if step == 2:
+        return (0, .014, .047, .052, .106, .131, .155), (held, released, end, 0, peak, held, held)
+    return (0, .014, .068, .142), (held, released, (released + end) / 2, end)
+
+
+def write_banks(d2r: Path, out: Path) -> None:
     toolkit = pd2_table.toolkit(ROOT)
     sys.path.insert(0, str(toolkit / "tools" / "hdkit"))
     import numpy as np
@@ -46,7 +55,7 @@ def write_banks(d2r: Path, out: Path, frames: int, releases: tuple[float, float]
     from hdkit.monster3d.s5_death import ClipWriter
     from hdkit.view import gr2
 
-    def retime(writer, wrapper, dimension, times, source_times, quaternion=False):
+    def retime(wrapper, dimension, times, source_times, quaternion=False):
         curve = gr2.curves.decode(wrapper, dimension)
         if curve.controls is None or len(curve.controls) < 2:
             return
@@ -61,31 +70,28 @@ def write_banks(d2r: Path, out: Path, frames: int, releases: tuple[float, float]
 
     _, donor = gr2.load_tree((d2r / NAVI / "combined.animations").read_bytes())
     writer = ClipWriter(donor)
-    middle = sum(releases) / 2
-    duration = frames / SEQUENCE_FPS
-    times = np.arange(round(duration * SAMPLE_FPS) + 1) / SAMPLE_FPS
-    anchors = np.array((0, releases[0] - 0.5, releases[0], middle,
-                        releases[1] - 0.5, releases[1], frames)) / SEQUENCE_FPS
-    half = np.searchsorted(times, middle / SEQUENCE_FPS)
-
     for name, (folder, stock_name, peak, release) in SOURCES.items():
-        model, tree = gr2.load_tree((d2r / folder / "combined.animations").read_bytes())
-        attack = next(clip for clip in tree["Animations"] if clip["Name"] == stock_name)
-        source = (0, peak / SOURCE_FPS, release / SOURCE_FPS, attack["Duration"])
-        source_times = np.concatenate((np.interp(times[:half], anchors[:4], source),
-                                       np.interp(times[half:], anchors[3:], source)))
-        for group in attack["TrackGroups"]:
-            for track in group["TransformTracks"]:
-                retime(writer, track["OrientationCurve"], 4, times, source_times, quaternion=True)
-                retime(writer, track["PositionCurve"], 3, times, source_times)
-                retime(writer, track["ScaleShearCurve"], 9, times, source_times)
-            for track in group["VectorTracks"]:
-                retime(writer, track["ValueCurve"], track["Dimension"], times, source_times)
-        attack["Name"] = name
-        attack["Duration"] = float(times[-1])
-        attack["TimeStep"] = 1 / SAMPLE_FPS
-        tree["Animations"] = [attack]
-        tree["TrackGroups"] = attack["TrackGroups"]
+        source_bank = (d2r / folder / "combined.animations").read_bytes()
+        clips = []
+        for phase, step in DECOY_STRAFE_STAGES:
+            model, tree = gr2.load_tree(source_bank)
+            clip = next(a for a in tree["Animations"] if a["Name"] == stock_name)
+            authored, source = phase_timing(step, peak, release, clip["Duration"])
+            times = np.arange(round(authored[-1] * SAMPLE_FPS) + 1) / SAMPLE_FPS
+            source_times = np.interp(times, authored, source)
+            for group in clip["TrackGroups"]:
+                for track in group["TransformTracks"]:
+                    retime(track["OrientationCurve"], 4, times, source_times, quaternion=True)
+                    retime(track["PositionCurve"], 3, times, source_times)
+                    retime(track["ScaleShearCurve"], 9, times, source_times)
+                for track in group["VectorTracks"]:
+                    retime(track["ValueCurve"], track["Dimension"], times, source_times)
+            clip["Name"] = f"{name}_{phase}"
+            clip["Duration"] = float(times[-1])
+            clip["TimeStep"] = 1 / SAMPLE_FPS
+            clips.append(clip)
+        tree["Animations"] = clips
+        tree["TrackGroups"] = [group for clip in clips for group in clip["TrackGroups"]]
         tree["FromFileName"] = DECOY_STRAFE_CLIP
         bank = DECOY_STRAFE_ANIMATION if name == DECOY_STRAFE_CLIP else DECOY_STRAFE_ANIMATION / name
         target = out / bank / "combined.animations"
@@ -98,8 +104,8 @@ def main() -> None:
     parser.add_argument("--d2r", default=pd2_table.D2R_DATA, type=Path)
     parser.add_argument("--out", default=ROOT / "files" / "data", type=Path)
     args = parser.parse_args()
-    schedule = visual_schedule(ROOT / "files" / "data" / "global" / "excel" / "monseq.txt")
-    write_banks(args.d2r, args.out, *schedule)
+    validate_sequence(ROOT / "files" / "data" / "global" / "excel" / "monseq.txt")
+    write_banks(args.d2r, args.out)
 
 
 if __name__ == "__main__":
