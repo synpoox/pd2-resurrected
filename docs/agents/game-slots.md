@@ -70,8 +70,8 @@ The folder `PD2R_CACHE` names (opt-in: unset, every worktree works alone; the ow
 
 - `pd2_extract.py` (no `--out`; `pd2_import.py` runs it, the gate passes `--out pd2-data`) reads the PD2 install from `--install` or `PD2R_PD2_INSTALL` and extracts once per extract stamp into `extract\<key>\`.
   Every checkout finds that folder from its own `pd2-baseline.json` (`pd2_table.pd2_extract`): no worktree links to it, so deleting a
-  worktree never empties it (#2858). It extracts into `<key>.new` and renames it into place when complete, so an interrupted run leaves no
-  extract. A finished `extract\<key>\` is write-once: never replaced, its files read-only and delete-denied for Everyone, so even
+  worktree never empties it (#2858). It extracts into `<key>.new` and renames it into place when complete, so an interrupted run never leaves a
+  half extract there. A finished `extract\<key>\` is write-once: never replaced, its files read-only and delete-denied for Everyone, so even
   `rm -r` or `git worktree remove` through a link fails. Delete an old one on purpose with `icacls <folder> /remove:d *S-1-1-0 /t`,
   then `attrib -r <folder>\* /s`. A lock (`extract.lock`) lets one extract run at a time; the others wait, then skip. `PD2R_PD2_DATA` names another extract folder
   outright; else a checkout whose `pd2-data` is a real folder reads that instead: delete it to use the cache. A `pd2-data` link stops
