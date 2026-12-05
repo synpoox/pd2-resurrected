@@ -1,1 +1,0 @@
-- Gold pickup near the player now uses the loader's own pickup instead of a PD2R rule (#2717).

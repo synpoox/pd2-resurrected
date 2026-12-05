@@ -1,1 +1,0 @@
-- 2.5D map art installs in about 9 GB instead of 22 GB, with a smaller download (#2507).

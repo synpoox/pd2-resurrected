@@ -1,1 +1,0 @@
-- Personal stash gold above 2,500,000 is lost on load: the personal cap returns to 2,500,000 (#2693).

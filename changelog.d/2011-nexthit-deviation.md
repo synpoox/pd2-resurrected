@@ -1,1 +1,0 @@
-- Documented that each cast keeps its own Next Hit Delay. (#2011)

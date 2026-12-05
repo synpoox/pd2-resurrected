@@ -1,1 +1,0 @@
-- Demonic Cube rerolls no longer lose the gems, runes or jewels socketed in the item (#2770).

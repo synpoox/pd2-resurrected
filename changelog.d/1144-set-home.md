@@ -1,1 +1,0 @@
-- `/set-home 0-5` picks the town a character starts in when joining a game.

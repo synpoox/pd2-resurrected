@@ -1,1 +1,0 @@
-- Save home town preferences in the mod's shared player database. (#2793)

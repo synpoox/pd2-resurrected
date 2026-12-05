@@ -1,1 +1,0 @@
-- Restored map properties in the right-side automap panel on Loader 1.4 (#2724).

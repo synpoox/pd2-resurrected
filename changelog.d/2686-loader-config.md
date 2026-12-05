@@ -1,1 +1,0 @@
-- The loader's config now sets mercenary gear drop on rehire, Item Stat Ranges, gold pickup and shared gold payments to PD2 behaviour.

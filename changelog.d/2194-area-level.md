@@ -1,1 +1,0 @@
-- The zone info shows the area's level, map area level included; map info no longer repeats it (#2194).

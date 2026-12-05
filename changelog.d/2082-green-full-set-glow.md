@@ -1,1 +1,0 @@
-- Restore the green full-set glow for level 99 characters in HD. (#2082)

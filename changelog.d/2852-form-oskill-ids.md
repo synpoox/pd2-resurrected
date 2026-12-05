@@ -1,1 +1,0 @@
-- Delirium's Delirium Form and Cow King's Leathers' Cow Form oskills now survive a save and reload.

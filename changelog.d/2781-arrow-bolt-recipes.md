@@ -1,1 +1,0 @@
-- Magic arrows and bolts no longer convert in the Horadric Cube, as in PD2 (#2781).

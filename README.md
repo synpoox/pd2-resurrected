@@ -4,7 +4,7 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 
 [Discord](https://discord.com/invite/KWGqVxmpDR) | [Launcher](https://github.com/synpoox/resurrected-launcher)
 
-**Status: alpha 0.3.2** Â· Single-player and TCP/IP co-op (beta) playable
+**Status: alpha 0.4.0** Â· Single-player and TCP/IP co-op (beta) playable
 
 [Install](#install) Â· [Roadmap](#roadmap) Â· [Upcoming content](#upcoming-content) Â· [Changelog](CHANGELOG.md) Â· [Known differences](docs/deviations.md)
 

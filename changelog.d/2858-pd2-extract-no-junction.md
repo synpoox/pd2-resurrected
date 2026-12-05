@@ -1,1 +1,0 @@
-- Tools read the shared PD2 extract without a worktree junction, so removing a worktree no longer empties it.

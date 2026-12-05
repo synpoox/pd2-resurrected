@@ -1,1 +1,0 @@
-- Controller-bound left auras stay selected when joining a TCP/IP game.

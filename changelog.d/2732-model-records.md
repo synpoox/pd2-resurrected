@@ -1,1 +1,0 @@
-- Loader 1.4 no longer hangs at "Preparing new model files" on a full install with the 2.5D maps (#2732).

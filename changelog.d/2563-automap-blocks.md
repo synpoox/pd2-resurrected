@@ -1,1 +1,0 @@
-- Fixes 2.5D maps cutting off other areas' automap marks when they add automap rows (#2563).

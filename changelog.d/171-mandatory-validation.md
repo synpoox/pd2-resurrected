@@ -1,1 +1,0 @@
-- Builds, installs and releases now stop on any data validation error (#171).

@@ -1,1 +1,0 @@
-- Give managed characters stable IDs and authenticate direct TCP/IP joins. (#2812)

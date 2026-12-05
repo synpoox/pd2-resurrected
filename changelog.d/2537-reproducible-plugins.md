@@ -1,1 +1,0 @@
-- Plugin DLLs now rebuild byte for byte from the same source and version (#2537).

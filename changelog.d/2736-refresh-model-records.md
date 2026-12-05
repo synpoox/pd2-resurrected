@@ -1,1 +1,0 @@
-- Prevent startup hangs after updates change 2.5D map models (#2736).

@@ -1,1 +1,0 @@
-- Leaving a game no longer logs a false 'sockets: no host channel' warning (#2719).

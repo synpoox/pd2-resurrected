@@ -1,1 +1,0 @@
-- Loader 1.4.0: inventory lock, Rathma's shared poison and invader gear at spawn work again (#2689).

@@ -1,1 +1,0 @@
-- Fixed Iskatu and Sharptooth orbs' magic damage type and two missing monster names (#171).

@@ -1,1 +1,0 @@
-- On loader 1.4, stacks go into the Gems, Materials and Runes tabs whole again (#2694).

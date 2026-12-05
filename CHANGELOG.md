@@ -2,6 +2,99 @@
 
 Player-facing changes, newest first. Entries follow PD2 unless noted. Until multiplayer, a build may break characters (ADR 0003).
 
+### 0.4.0-alpha (2026-12-05)
+
+- `/set-home 0-5` picks the town a character starts in when joining a game.
+- Pad LT/RT work again after the stash closes on death or a close-all (#1676).
+- Cleared 6 more data validation errors without changing how the game plays (#171).
+- Cleared 12 more data validation errors without changing any drops (#171).
+- Cleared the last three data validation errors without changing gameplay (#171).
+- Builds, installs and releases now stop on any data validation error (#171).
+- Cleared 19 more data validation errors without changing how the game plays (#171).
+- Modkit validation no longer flags Invader item art, book names or Nova's plugin targeting (#171).
+- Fixed Iskatu and Sharptooth orbs' magic damage type and two missing monster names (#171).
+- Crafted items no longer add +10 and +3 per affix to their level requirement, as in PD2 (#1866).
+- Documented that each cast keeps its own Next Hit Delay. (#2011)
+- Restore the green full-set glow for level 99 characters in HD. (#2082)
+- Animate both bow draws and releases when Decoy uses Strafe. (#2156)
+- The zone info shows the area's level, map area level included; map info no longer repeats it (#2194).
+- Fixed a crash when creating a game after gear durability changed in the last one. (#2257)
+- The Ruined Cistern hydra's bone spears now show in HD (#2261).
+
+#### Fixes
+
+- Fixed War Cry's HD shockwave to follow its damaging missiles (#2278).
+- Makes the Warlord of Blood fight again with his PD2 attacks, blinks and arena immunity (#2295).
+- Block Cloak of Shadows in the same playable uber and map areas as in PD2 (#2298).
+- Demonic Cube rerolls keep the bonuses of socketed gems and runes without a reload (#2312).
+- Flags any automap table change outside PD2R's own rows in the table-diff gate (#2341).
+- The 2.5D map cache keys each build step by only the code it runs, so unrelated tool edits rebuild nothing (#2505).
+- A dry-run report of the 2.5D cache shows unused builds; deleting them needs an explicit flag (#2506).
+- 2.5D map art installs in about 9 GB instead of 22 GB, with a smaller download (#2507).
+- Show the Secret Cow Level by name in Terror Zone announcements. (#2532)
+- Plugin DLLs now rebuild byte for byte from the same source and version (#2537).
+- PD2 Resurrected bundles Cast Triggers from D2R Tools for the loader 1.4 migration.
+- Fixes 2.5D maps cutting off other areas' automap marks when they add automap rows (#2563).
+- Keeps PD2R safely off on an unsupported game or loader version instead of crashing (#2614).
+- Players keep an amulet left on the Sacrifice Altar page even when the altar is off (#2667).
+- Update D2RLoader before the mod and back up your characters first: saves are one-way (#2678).
+- Loader 1.4.0 support: parts run again on the verified game image (#2680).
+- The loader's config now sets mercenary gear drop on rehire, Item Stat Ranges, gold pickup and shared gold payments to PD2 behaviour.
+- Mercenary Drop On Hire and Item Roll Ranges are no longer bundled; the loader's own options replace them.
+- Controller-bound left auras stay selected when joining a TCP/IP game.
+- The Item Roll Ranges row is gone from Options > Gameplay.
+- Supports any D2RLoader 1.4.x, prereleases included; 1.3.1 is no longer supported (#2688).
+- Fixed a crash at Save and Exit on loader 1.4: the loader now frees gem and rune stat lists itself.
+- Loader 1.4.0: inventory lock, Rathma's shared poison and invader gear at spawn work again (#2689).
+- Crushing blow, boss auras and Rathma's shared life run again on loader 1.4 (#2689).
+- Personal stash gold above 2,500,000 is lost on load: the personal cap returns to 2,500,000 (#2693).
+- Stash gold per tab is now set by the loader (25,000,000) instead of a PD2R patch (#2693).
+- Charms work only in inventory rows 5-8 again on loader 1.4, with the red tint in rows 1-4 (#2694).
+- On loader 1.4, stacks go into the Gems, Materials and Runes tabs whole again (#2694).
+- Bind And Summon is back as a rewrite that no longer crashes the game when it closes (#2701).
+- Engine memory pools are now grown by the loader instead of a PD2R part (#2704).
+- Fixed the inventory padlock for TCP/IP hosts and guests (#2710).
+- Pyre Loot Filter, Pyre Stash Search and Controller QOL Updates now use their loader 1.4.0 builds.
+- Auras on the left skill work again on the new loader, including with a controller.
+- Gold pickup near the player now uses the loader's own pickup instead of a PD2R rule (#2717).
+- Leaving a game no longer logs a false 'sockets: no host channel' warning (#2719).
+- Restored map properties in the right-side automap panel on Loader 1.4 (#2724).
+- The Controller QOL aim reticle is off on loader 1.4.0, which stops a fault every frame (#2726).
+- Loader 1.4 no longer hangs at "Preparing new model files" on a full install with the 2.5D maps (#2732).
+- Upstream D2RLoader and PluginSDK request drafts now live in one docs folder for batch sending.
+- Maps and Bossing stash tabs are now available in Legacy graphics.
+- Prevent startup hangs after updates change 2.5D map models (#2736).
+- The table-diff gate now catches table rows appended past PD2's count for a repeated key (#2754).
+- The 2.5D install no longer deletes an older map build that a game slot still uses (#2757).
+- Demonic Cube rerolls of uniques with built-in sockets no longer fail at random (#2769).
+- Demonic Cube rerolls no longer lose the gems, runes or jewels socketed in the item (#2770).
+- Legacy stat and skill buttons light up again when unspent points become available.
+- Magic arrows and bolts no longer convert in the Horadric Cube, as in PD2 (#2781).
+- Rathma's first level opens its ghostly portal to Mendeln again (#2785).
+- Fixed stale Sacrifice Altar confirmations after changing games (#2789).
+- Map event notices now reach every player in a TCP/IP game.
+- Save home town preferences in the mod's shared player database. (#2793)
+- Save and sync unranked monster kills in authenticated TCP/IP games. (#2794)
+- Added /played and /age to show character playtime and age.
+- Restored /kills, /deaths, and /allstats for single-player and authenticated TCP/IP characters.
+- Restored /noexp to toggle kill experience for the current character.
+- Use /accountstats to see your profile's lifetime softcore or hardcore totals.
+- Give Tier IV dungeon maps purple icons and every unique map its own artwork (#2810).
+- Renamed the unique map stash tab from V to U (#2811).
+- Give managed characters stable IDs and authenticate direct TCP/IP joins. (#2812)
+- Guard against stale Legacy textures when changing graphics modes or leaving a game. (#2826)
+- Fix invalid Legacy stash tab sprite frames when switching graphics.
+- Draw the HD Invader portal as a see-through dark portal with a black rim, as in Legacy. (#2833)
+- The pinned toolkit now includes HDKit for editing HD sprites, effects and particles.
+- The 2.5D maps now draw both faces of north-corner walls, as legacy does.
+- Fixed dark floor tile seams in the verified Ancestral Trial and Ruined Cistern layouts.
+- HD floors on every PD2 map no longer show dark seams where floor tiles meet.
+- Restored HD tree canopies and walls that the 2.5D scene cap dropped on seven outdoor maps.
+- Fixed a rare crash after melee hits with crushing blow, open wounds, slow or thorns gear.
+- Delirium's Delirium Form and Cow King's Leathers' Cow Form oskills now survive a save and reload.
+- Saves played on 0.4.0 can't go back to 0.3.x; back up saves and spend stash gold over 2.5M first.
+- Tools read the shared PD2 extract without a worktree junction, so removing a worktree no longer empties it.
+
 ### 0.3.2-alpha (2026-12-02)
 
 #### Changed

@@ -1,1 +1,0 @@
-- Demonic Cube rerolls keep the bonuses of socketed gems and runes without a reload (#2312).

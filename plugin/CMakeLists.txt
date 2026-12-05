@@ -71,7 +71,7 @@ if(MSVC)
 endif()
 
 # Bump with every release: Shared plugins must match between host and client.
-set(CORE_RULES_VERSION "0.3.2")
+set(CORE_RULES_VERSION "0.4.0")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/plugin.cpp
 	core-rules/lod_records.cpp
@@ -133,7 +133,7 @@ target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
 target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
 
-set(CORE_EVENTS_VERSION "0.3.2")
+set(CORE_EVENTS_VERSION "0.4.0")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/plugin.cpp
 	core-events/cube_ops.cpp
@@ -182,7 +182,7 @@ target_include_directories(plugin_core_events PRIVATE core-events)
 target_link_libraries(plugin_core_events PRIVATE core_common)
 
 # Client-only: not Shared, so its version need not match between host and client.
-set(CORE_UI_VERSION "0.3.2")
+set(CORE_UI_VERSION "0.4.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.cpp
 	core-ui/item_quantity.cpp
@@ -209,7 +209,7 @@ modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 
 # The settings host Pyre-Flies' companions look for (#2237): SDK only, client-only. Its id is the provider id they acquire.
-set(SETTINGS_HOST_VERSION "0.3.2")
+set(SETTINGS_HOST_VERSION "0.4.0")
 modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 	settings-host/plugin.cpp
 	settings-host/plugin.rc

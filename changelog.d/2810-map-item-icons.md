@@ -1,1 +1,0 @@
-- Give Tier IV dungeon maps purple icons and every unique map its own artwork (#2810).

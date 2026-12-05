@@ -1,1 +1,0 @@
-- The Controller QOL aim reticle is off on loader 1.4.0, which stops a fault every frame (#2726).

@@ -1,1 +1,0 @@
-- Pyre Loot Filter, Pyre Stash Search and Controller QOL Updates now use their loader 1.4.0 builds.

@@ -1,1 +1,0 @@
-- Block Cloak of Shadows in the same playable uber and map areas as in PD2 (#2298).

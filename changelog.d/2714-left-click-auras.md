@@ -1,1 +1,0 @@
-- Auras on the left skill work again on the new loader, including with a controller.

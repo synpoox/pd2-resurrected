@@ -1,1 +1,0 @@
-- The 2.5D install no longer deletes an older map build that a game slot still uses (#2757).
