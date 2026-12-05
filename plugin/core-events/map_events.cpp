@@ -150,7 +150,12 @@ auto NotifyKeyText(Game* game, int32_t event, const char* key) noexcept -> void 
 	packet[1] = 4;
 	packet[8] = 1;
 	std::memcpy(packet + 0x47, text, sizeof(text) - 1);
-	d2r::Engine<void (*)(void*, uint8_t*) noexcept>(d2r::rva::SendChat)(At<void*>(game, d2r::rva::GameClients), packet);
+	using namespace d2r::rva;
+	for (auto* client = At<uint8_t*>(game, GameClients); client != nullptr; client = At<uint8_t*>(client, ClientNext)) {
+		if (At<int32_t>(client, ClientState) == ClientInGame) {
+			d2r::Engine<void (*)(void*, uint8_t*) noexcept>(SendChat)(client, packet);
+		}
+	}
 	++g_notified;
 }
 
