@@ -47,7 +47,7 @@ class SequenceStates(unittest.TestCase):
         rows = list(csv.reader((FILES / "global/excel/skills.txt").open(encoding="utf-8-sig"), delimiter="\t"))
         ids = {row[0]: int(row[1]) for row in rows[1:]}
         for unit, skill, steps in (("ancientbarb1", "MonWhirlwind", 1), ("ancientbarb3", "Leap Attack Korlic", 4),
-                                  ("roguehire", "DoppleZonStrafe", 2), ("duriel", "MonCharge", 1),
+                                  ("roguehire", "DoppleZonStrafe", 1), ("duriel", "MonCharge", 1),
                                   ("duriel", "MonJab", 1), ("duriel", "MonSmite", 1),
                                   # #2092
                                   ("ancientbarb1", "UberTalicWhirlwind", 1), ("ancientbarb3", "Leap Attack", 4),
@@ -80,12 +80,40 @@ class SequenceStates(unittest.TestCase):
         import pd2_sequence_states_hd as gen
         if not gen.D2R_DATA.is_dir():
             self.skipTest(f"trusted-tier: no D2R data at {gen.D2R_DATA}")
-        for (kind, unit), spec in gen.STATES.items():
+        for kind, unit in gen.STATES:
             with self.subTest(unit):
                 sm = json.loads((gen.D2R_DATA / gen.hd(kind, unit)).read_text("utf-8-sig"))
-                for one in spec if isinstance(spec, list) else [spec]:
-                    sm = gen.build(sm, *one)
+                sm = gen.build_unit(sm, kind, unit)
                 self.assertEqual((FILES / gen.hd(kind, unit)).read_text("utf-8"), json.dumps(sm, separators=(",", ":")))
+        for bow in gen.NAVI_BOWS:
+            with self.subTest(bow):
+                path = gen.navi_bow_state_machine(bow)
+                stock = gen.D2R_DATA / path
+                if stock.exists():
+                    sm = json.loads(stock.read_text("utf-8-sig"))
+                    self.assertEqual(json.loads((FILES / path).read_text("utf-8")), gen.build_navi_bow(sm, bow))
+
+    def test_decoy_strafe_timeline_and_bindings(self):
+        with (FILES / "global/excel/monseq.txt").open(encoding="utf-8-sig", newline="") as stream:
+            rows = [row for row in csv.DictReader(stream, delimiter="\t") if row["sequence"] == "seq_dopplestrafe"]
+        self.assertEqual([row["mode"] for row in rows], ["A1"] * 12)
+        self.assertEqual([(i, row["frame"]) for i, row in enumerate(rows) if row["event"] == "2"], [(2, "5"), (6, "5")])
+
+        banks = {"dopplezon_strafe": "hd/character/enemy/roguehire/roguehire_state_machine.json"}
+        for bow in ("long_bow", "short_battle_bow"):
+            banks[bow] = f"hd/items/weapon/bow/{bow}/{bow}_navi_state_machine.json"
+        for clip, path in banks.items():
+            with self.subTest(clip):
+                sm = json.loads((FILES / path).read_text("utf-8"))
+                (strafe,) = (s for s in sm["states"] if s["modeId"] == 14 and s["skillIndex"] == 557)
+                self.assertEqual((strafe["stepIndex"], strafe["loopCount"]), (0, 1))
+                self.assertTrue(strafe["animationBindings"])
+                self.assertTrue(all(binding == [clip] for binding in strafe["animationBindings"].values()))
+                normal = next(s for s in sm["states"] if s["modeId"] == 4 and s["skillIndex"] == -1)
+                self.assertTrue(all(clip not in binding for binding in normal["animationBindings"].values()))
+                (animation,) = (a for a in sm["animations"] if a["name"] == clip)
+                bank = FILES / Path(animation["filename"]).relative_to("data").with_name("combined.animations")
+                self.assertGreater(bank.stat().st_size, 0)
 
     def test_a1_merc_strafe_follow_up(self):
         # #2156: D2R keys a monster state by (skill, step) only in Cast (7) and SQ (14); other modes key by mode alone

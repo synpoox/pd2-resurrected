@@ -8,9 +8,8 @@ the skill runs while the body plays no clip. Each new state copies a D2R state w
   Blade Dance (452, seq 10) <- Whirlwind (151, seq 10): the only Assassin state on sequence 10, a claw spin clip.
   Talic's MonWhirlwind (495) <- Whirlwind (151): D2R's Talic spins with Whirlwind (#1858).
   Korlic's Leap Attack Korlic (602) <- MonLeapAttack (367): D2R's Korlic leaps with MonLeapAttack, four steps (#1858).
-  Decoy's DoppleZonStrafe (557) <- the rogue's Attack1 (mode 4): D2R's rogue has no sequence state (#1964). It gets the
-    player's Strafe pair (#2156): a first state and a follow-up state (step 1) that restarts the clip with a 0.01 s blend.
-    D2R's client Strafe (cltdofunc 20) asks for the follow-up (skill, step 1) per extra arrow, for any unit.
+  Decoy's DoppleZonStrafe (557) uses a two-shot HD clip for the rogue body and each Navi bow. The sequence starts
+    once at step 0. The client Strafe follow-up requires a nearby retarget, so it cannot drive every Decoy arrow (#2156).
   The A1 merc's Strafe (26) runs in plain Attack1 (mode 4). D2R keys a monster state by skill only in Cast (7) and SQ (14)
     (other modes key by mode alone, first state wins), so the merc gets only the follow-up, as a Cast-mode state (#2156).
   Duriel's MonCharge (486), MonJab (484), MonSmite (485) <- Charge (107), Jab (10), Smite (97): D2R's Duriel (#2083).
@@ -47,10 +46,14 @@ D2R_DATA = pd2_table.D2R_DATA
 
 
 def read_state_machine(d2r: Path, kind: str, unit: str) -> dict:
+    return read_hd_state_machine(d2r, hd(kind, unit))
+
+
+def read_hd_state_machine(d2r: Path, relative: Path) -> dict:
     """The unit's D2R state machine; a default `modkit fetch` skips per-unit folders, so fetch the missing one."""
-    path = d2r / hd(kind, unit)
+    path = d2r / relative
     if not path.exists():
-        cmd = [sys.executable, "-m", "modkit", "fetch", "--prefix", f"data/{hd(kind, unit).as_posix()}"]
+        cmd = [sys.executable, "-m", "modkit", "fetch", "--prefix", f"data/{relative.as_posix()}"]
         try:
             subprocess.run(cmd, cwd=pd2_table.toolkit(ROOT), check=True)
         except (subprocess.CalledProcessError, OSError, ValueError) as e:
@@ -64,6 +67,14 @@ def read_state_machine(d2r: Path, kind: str, unit: str) -> dict:
 PLAYER_SEQUENCE_MODE = 18
 MONSTER_SEQUENCE_MODE = 14
 MONSTER_CAST_MODE = 7
+DECOY_STRAFE_SKILL = 557
+DECOY_STRAFE_CLIP = "dopplezon_strafe"
+DECOY_STRAFE_ANIMATION = Path("hd/character/enemy/roguehire/animation") / DECOY_STRAFE_CLIP
+NAVI_BOWS = ("long_bow", "short_battle_bow")
+
+
+def navi_bow_state_machine(bow: str) -> Path:
+    return Path("hd/items/weapon/bow") / bow / f"{bow}_navi_state_machine.json"
 
 
 def mon(new_skill: int, src_skill: int, name: str) -> tuple:
@@ -82,7 +93,7 @@ STATES = {
                                 mon(143, 367, "UberLeapAttack")],
     # Decoy (dopplezonnew) draws the rogue merc's model; its Strafe sequence repeats A1 frames. The A1 merc's Strafe (26)
     # starts in plain Attack1, so it needs only the follow-up (#2156)
-    ("enemy", "roguehire"): [(MONSTER_SEQUENCE_MODE, 557, -1, "Seq_DoppleZonStrafe", "_dopplestrafe", 4, True),
+    ("enemy", "roguehire"): [(MONSTER_SEQUENCE_MODE, DECOY_STRAFE_SKILL, -1, "Seq_DoppleZonStrafe", "_dopplestrafe", 4, True),
                              (MONSTER_CAST_MODE, 26, -1, "Strafe_FollowUp", "_strafe", 4, False, True)],
     ("enemy", "duriel"): [
         (MONSTER_SEQUENCE_MODE, 486, 107, "Ability_MONCHARGE_Sequence", "_moncharge"),
@@ -185,22 +196,60 @@ def add_follow_up(sm: dict, first_id: int, name: str, suffix: str) -> None:
             g["settings"].append({"type": "AnimationTransitionItem", "name": g["name"] + "_first", "crossfadeSeconds": 0.2, "to": first_id})
 
 
+def bind_decoy_strafe(sm: dict, clip: str) -> dict:
+    """Replace the copied SQ pair with one clip that contains both releases."""
+    states = [s for s in sm["states"] if s["modeId"] == MONSTER_SEQUENCE_MODE and s["skillIndex"] == DECOY_STRAFE_SKILL]
+    first, follow = sorted(states, key=lambda state: state["stepIndex"])
+    bank = DECOY_STRAFE_ANIMATION if clip == DECOY_STRAFE_CLIP else DECOY_STRAFE_ANIMATION / clip
+    sm["animations"].append({"type": "AnimationItem", "name": clip,
+                             "filename": f"data/{(bank / (clip + '.animation')).as_posix()}"})
+    first["animationBindings"] = {cls: [clip] for cls in first["animationBindings"]}
+    first["name"] = "State_DopplezonStrafe"
+    sm["states"].remove(follow)
+    sm["transitions"] = [group for group in sm["transitions"] if group["from"] != follow["stateId"]]
+    for group in sm["transitions"]:
+        group["settings"] = [transition for transition in group["settings"] if transition["to"] != follow["stateId"]]
+        for transition in group["settings"]:
+            if transition["to"] == first["stateId"]:
+                transition["crossfadeSeconds"] = 0.01
+    return sm
+
+
+def build_unit(sm: dict, kind: str, unit: str) -> dict:
+    spec = STATES[kind, unit]
+    for one in spec if isinstance(spec, list) else [spec]:
+        sm = build(sm, *one)
+    if (kind, unit) == ("enemy", "roguehire"):
+        sm = bind_decoy_strafe(sm, DECOY_STRAFE_CLIP)
+    return sm
+
+
+def build_navi_bow(sm: dict, bow: str) -> dict:
+    sm = build(sm, *STATES["enemy", "roguehire"][0])
+    return bind_decoy_strafe(sm, bow)
+
+
+def write_state_machine(out: Path, sm: dict) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(sm, separators=(",", ":")), "utf-8")
+    print(f"wrote {out}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--d2r", type=Path, default=D2R_DATA)
     ap.add_argument("--out", type=Path, default=ROOT / "files" / "data")
     ap.add_argument("--only", nargs="*", help="unit names to write (default: all)")
     a = ap.parse_args()
-    for (kind, unit), spec in STATES.items():
+    for kind, unit in STATES:
         if a.only and unit not in a.only:
             continue
         sm = read_state_machine(a.d2r, kind, unit)
-        out = a.out / hd(kind, unit)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        for one in spec if isinstance(spec, list) else [spec]:
-            sm = build(sm, *one)
-        out.write_text(json.dumps(sm, separators=(",", ":")), "utf-8")
-        print(f"wrote {out}")
+        write_state_machine(a.out / hd(kind, unit), build_unit(sm, kind, unit))
+    if not a.only or "roguehire" in a.only:
+        for bow in NAVI_BOWS:
+            path = navi_bow_state_machine(bow)
+            write_state_machine(a.out / path, build_navi_bow(read_hd_state_machine(a.d2r, path), bow))
 
 
 if __name__ == "__main__":

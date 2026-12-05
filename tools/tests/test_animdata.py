@@ -24,6 +24,14 @@ PD2 = file(rec("$7A1HTH", 10), rec("AMA1XBW", 20, 294), rec("SKNUHTH", 8, 128), 
 
 
 class MergeTests(unittest.TestCase):
+    def test_rogue_a1_keeps_legacy_attack_timing(self):
+        data = Path(__file__).resolve().parents[2] / "files" / "data" / A.FILE
+        records = [rec for bucket in A.read(data.read_bytes()) for rec in bucket if A.name_of(rec) == "RGA1HTH"]
+        self.assertTrue(records)
+        for record in records:
+            self.assertEqual(struct.unpack_from("<II", record, 8), (15, 256))
+            self.assertEqual([index for index, event in enumerate(record[16:31]) if event == 2], [6])
+
     def test_adds_new_codes_and_takes_changes_but_kept(self):
         data, added, changed = A.merge(D2R, PD2, {"AMA1XBW"})
         self.assertEqual((added, changed), (1, 1))
