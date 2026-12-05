@@ -19,3 +19,12 @@ The five stock portal effects are PopcornFX 2.9.5 containers with magic `0xCA000
 ## Evidence
 
 Matched offline renders at 0.5, 2 and 5 seconds showed the red flare and ring in the stock effect. Zeroing RGB removed the flare and left a faint ring. Alpha blending the four shape layers produced a black centre with an animated dark rim. The edited container and its scripts round-tripped byte-for-byte, and the offline VM ran the stock and edited variants.
+
+## Legacy parity (#2833)
+
+[#2833](https://github.com/synpoox/pd2-resurrected/issues/2833) reported that the effect above draws a hard, opaque black oval in game, while Legacy draws a see-through dark portal with a thick black smoky rim. Legacy measures ground ≈27, rim ≈0 and interior ≈18 (67% of the ground).
+
+- Cause: `portalBack` is a `Diablo_Smoke_Mesh` sphere (`fx_mesh_portalSphere_01`) whose textures are all `default/White`. Its `Color.Color` is constant slot 4, so at `(0, 0, 0, 1)` with alpha blending it covers the portal completely. The dark wavelet rim then draws black on black and disappears. An offline render of the #2193 file matches the reported in-game shot.
+- Fill: slot 4 alpha 1 → 0.45 in both `portalBack` layer objects (157 and 4493, all four platform graphs). Offline, the interior reads 65% of the ground.
+- Rim: the multiply by `(0, 0, 0, 1)` that #2193 put before the colour store in the 12 `New Wavelets` and `Overlapping Wavelets` scripts becomes `(0, 0, 0, 4)`. Their black ring then stacks to Legacy's thickness, with the same meshes, masks and animation. RGB stays 0, and the weighted OIT resolve (`accum.rgb / accum.a`) of a black layer can only darken, so alpha above 1 cannot brighten anything.
+- Checks: the file round-trips byte for byte. A CPU VM diff over every layer field at 0.5, 2 and 5 s changes only `portalBack` field `3` and the two wavelet colour streams `15`. Plateau-shaped fade curves and `copy_layer` duplicates were tried and dropped: the curves made no visible difference, and the duplicates attached to the wrong spawn event.
