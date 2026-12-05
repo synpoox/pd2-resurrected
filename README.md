@@ -4,9 +4,9 @@ Project Diablo II rebuilt as a Diablo II: Resurrected mod.
 
 [Discord](https://discord.com/invite/KWGqVxmpDR) | [Launcher](https://github.com/synpoox/resurrected-launcher)
 
-**Status: alpha 0.3.2** Â· Single-player and TCP/IP co-op (beta) playable
+**Status: alpha 0.3.2** · Single-player and TCP/IP co-op (beta) playable
 
-[Install](#install) Â· [Roadmap](#roadmap) Â· [Upcoming content](#upcoming-content) Â· [Changelog](CHANGELOG.md) Â· [Known differences](docs/deviations.md)
+[Install](#install) · [Roadmap](#roadmap) · [Upcoming content](#upcoming-content) · [Changelog](CHANGELOG.md) · [Known differences](docs/deviations.md)
 
 **Alpha notice:** Back up characters before updating; save compatibility is not guaranteed. TCP/IP co-op is in beta; bugs and incomplete functionality may remain.
 
@@ -54,9 +54,9 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 
 - All seven original PD2 classes and the adapted Warlock.
 - PD2 items, runewords, crafting and corruption.
-- Tier Iâ€“III maps, map events and invaders.
+- Tier I–III maps, map events and invaders.
 - Uber Tristram, Diablo Clone, Rathma and Mendeln, and Lucion with Desecration (testing and polish remain).
-- 10Ã—8 inventory, charm rows, 4Ã—4 Cube and dedicated stash tabs.
+- 10×8 inventory, charm rows, 4×4 Cube and dedicated stash tabs.
 - Seven loot filters and controller improvements.
 - TCP/IP co-op (beta).
 
@@ -84,7 +84,7 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 
 No fixed release dates have been announced. Features can progress in parallel and plans may change as testing progresses.
 
-[Technical roadmap](docs/roadmap.md) Â· [Detailed differences from PD2](docs/deviations.md)
+[Technical roadmap](docs/roadmap.md) · [Detailed differences from PD2](docs/deviations.md)
 
 ## Loot Filters
 
