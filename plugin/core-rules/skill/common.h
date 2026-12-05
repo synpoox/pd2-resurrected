@@ -205,7 +205,7 @@ auto GoldCapRva(const D2RL::PluginContext* context) noexcept -> uint64_t;
 struct SlowNodes {
 	static constexpr int Max = 16;  // a unit wears 12 items; more only guards a corrupt chain
 	d2r::Unit* unit = nullptr;
-	uint8_t* node[Max];
+	d2r::EventNodeRef node[Max];
 	uint16_t restore[Max];
 	int count = 0;
 	uint16_t event = 0;

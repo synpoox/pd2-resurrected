@@ -113,12 +113,12 @@ auto Wrap(DispatchFn original, Game* game, int32_t event, Unit* unit, Unit* targ
 	if (game == nullptr || unit == nullptr || target == nullptr || (event != 0 && event != 3)) {
 		return original(game, event, unit, target, damage);
 	}
-	struct Node { uint8_t* address; int32_t stat; };
+	struct Node { uint8_t* address; int32_t stat; d2r::EventNodeRef ref; };
 	std::vector<Node> nodes;
 	for (auto* node = At<uint8_t*>(unit, UnitEventNodes); node != nullptr; node = At<uint8_t*>(node, EventNodeNext)) {
 		const int32_t stat = At<int32_t>(node, EventNodeStat);
 		if (At<uint16_t>(node, EventNodeEvent) == event && (stat == Physical || stat == Lightning)) {
-			nodes.push_back({node, stat});
+			nodes.push_back({node, stat, d2r::RefEventNode(node)});
 		}
 	}
 	for (const auto& node : nodes) {
@@ -126,7 +126,7 @@ auto Wrap(DispatchFn original, Game* game, int32_t event, Unit* unit, Unit* targ
 	}
 	const int32_t result = original(game, event, unit, target, damage);
 	for (const auto& node : nodes) {
-		d2r::RestoreEventNode(unit, node.address, 0xffff, static_cast<uint16_t>(event));
+		d2r::RestoreEventNode(unit, node.ref, 0xffff, static_cast<uint16_t>(event));
 	}
 	// Thorns reads the unit's total stat: one call per stat, however many items add a node for it
 	const bool phys = std::any_of(nodes.begin(), nodes.end(), [](const Node& n) { return n.stat == Physical; });

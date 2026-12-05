@@ -394,6 +394,10 @@ target_link_libraries(power_strike_check PRIVATE core_common)
 core_options(power_strike_check)
 
 # PD2's thorns handler and item dispatch, with host engine probes (#2226).
+add_executable(slow_prime_evil_check EXCLUDE_FROM_ALL tests/slow_prime_evil_check.cpp)
+target_include_directories(slow_prime_evil_check PRIVATE core-rules/skill "${D2R_TOOLKIT_DIR}/plugin-template/src")
+target_link_libraries(slow_prime_evil_check PRIVATE core_common)
+core_options(slow_prime_evil_check)
 add_executable(thorns_check EXCLUDE_FROM_ALL tests/thorns_check.cpp)
 target_include_directories(thorns_check PRIVATE core-rules/skill "${D2R_TOOLKIT_DIR}/plugin-template/src")
 target_link_libraries(thorns_check PRIVATE core_common)

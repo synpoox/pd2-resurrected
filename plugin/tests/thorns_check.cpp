@@ -137,5 +137,27 @@ int main() {
     g_dispatch = FreeingDispatch;
     Check(Dispatch(game, 3, unit, target, aura) == 7 && At<uint16_t>(thorns.data(), EventNodeEvent) == 3 &&
         At<uint16_t>(thorns2.data(), EventNodeEvent) == 0x1234, "a node freed during dispatch is not written (#2849)");
+    // RestoreEventNode itself (#2849): the value check, the identity check, and looping chains
+    std::array<uint8_t, 0x40> first{}, second{}, stray{};
+    Put(unit, UnitEventNodes, first.data());
+    Put(first.data(), EventNodeNext, second.data());
+    Put(second.data(), EventNodeEvent, uint16_t{0xffff});
+    Put(second.data(), EventNodeStat, int32_t{Lightning});
+    const auto ref = d2r::RefEventNode(second.data());
+    Put(second.data(), EventNodeEvent, uint16_t{0});  // registered again at the same address, for event 0
+    d2r::RestoreEventNode(unit, ref, 0xffff, 3);
+    Check(At<uint16_t>(second.data(), EventNodeEvent) == 0, "a node no longer holding the set value is not written");
+    Put(second.data(), EventNodeEvent, uint16_t{0xffff});
+    Put(second.data(), EventNodeStat, int32_t{198});
+    d2r::RestoreEventNode(unit, ref, 0xffff, 3);
+    Check(At<uint16_t>(second.data(), EventNodeEvent) == 0xffff, "another stat's node at the same address is not written");
+    Put(second.data(), EventNodeStat, int32_t{Lightning});
+    d2r::RestoreEventNode(unit, ref, 0xffff, 3);
+    Check(At<uint16_t>(second.data(), EventNodeEvent) == 3, "the node itself is restored");
+    Put(second.data(), EventNodeNext, first.data());
+    d2r::RestoreEventNode(unit, d2r::RefEventNode(stray.data()), 0, 3);
+    Put(first.data(), EventNodeNext, first.data());
+    d2r::RestoreEventNode(unit, d2r::RefEventNode(stray.data()), 0, 3);
+    Check(At<uint16_t>(stray.data(), EventNodeEvent) == 0, "a looping chain ends the walk unwritten");
     return 0;
 }

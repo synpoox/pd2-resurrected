@@ -58,7 +58,7 @@ auto SlowPrimeEvilBegin(Game* game, int32_t event, Unit* unit, Unit* target, Slo
 		if (*slot != want) {
 			continue;
 		}
-		nodes.node[nodes.count] = node;
+		nodes.node[nodes.count] = d2r::RefEventNode(node);
 		nodes.restore[nodes.count++] = want;
 		*slot = prime ? NoEvent : static_cast<uint16_t>(event);
 	}
