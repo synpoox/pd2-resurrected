@@ -484,6 +484,13 @@ class TextureLimitTests(unittest.TestCase):
         self.assertEqual(walls(h, {3, 4}), [(40, 50, 0, right), (40, 50, 0, left), (41, 50, 0, right), (41, 50, 0, left)])
         self.assertEqual(walls(h, {3}), [(40, 50, 0, right), (41, 50, 0, right)])   # 4 not asked for: not drawn
 
+    def test_a_north_corner_on_two_layers_draws_two_left_parts(self):
+        import types   # fortress1 (174,15): layers 0 and 1 both store (3, 1, 0), neither its left part
+        right = types.SimpleNamespace(key=(3, 1, 0), pixels=[(0, 0, 5)])
+        left = types.SimpleNamespace(key=(4, 1, 0), pixels=[(1, 0, 9)])
+        walls, h = self.north_corner_walls([(174, 15, 0, right), (174, 15, 1, right)], {(3, 1, 0): [right], (4, 1, 0): [left]})
+        self.assertEqual(walls(h, {3, 4}), [(174, 15, 0, right), (174, 15, 0, left), (174, 15, 1, right), (174, 15, 1, left)])
+
     def test_an_authored_left_part_is_not_drawn_twice(self):
         import types
         right = types.SimpleNamespace(key=(3, 0, 5), pixels=[(0, 0, 5)])

@@ -574,13 +574,13 @@ def drawn_walls(ss, walls):
     unless the cell already has that tile."""
     def wrapped(self, orientations, *args, **kwargs):
         listed = walls(self, frozenset(orientations) | SPECIAL, *args, **kwargs)
-        seen, out = {(x, y, v.key) for x, y, _n, v in listed}, []
+        authored, out = {(x, y, v.key) for x, y, _n, v in listed}, []
         for x, y, n, v in listed:
             out.append((x, y, n, v))
-            # 1.13c D2Common FUN_6fdb8f00 (rva 0x68f00): a wall of orientation 3 also adds one of orientation 4, same cell
+            # 1.13c D2Common FUN_6fdb8f00 (rva 0x68f00): each wall of orientation 3 also adds one of orientation 4, same
+            # cell and layer (fortress1 (174,15) stores the same corner on two layers: two left parts)
             left = (4,) + tuple(v.key[1:])
-            if v.key[0] == 3 and 4 in orientations and left in self.variants and (x, y, left) not in seen:
-                seen.add((x, y, left))
+            if v.key[0] == 3 and 4 in orientations and left in self.variants and (x, y, left) not in authored:
                 out.append((x, y, n, ss.pick(self.variants[left], x, y, n)))
         # 1.13c D2Common FUN_6fdb9820 (rva 0x69820): a special of style >= 8 is never added to the room
         return [w for w in out if w[3].pixels and (w[3].key[0] not in SPECIAL or w[3].key[1] < 8)]
