@@ -17,6 +17,8 @@ GRID_X, GRID_Y = 15, 63
 TAB_Y = 29  # leaves room for Pyre's search overlay above BankTabs
 PREFIX = "PanelManager:OpenPanel:core-ui/Stash"
 TAB_SHEET = r"PANEL\buyselltabs"
+# A negative Legacy DC6 frame index can overwrite the frame offset table.
+INACTIVE_TAB_FRAME = 4
 
 
 def rect(x, y, width=None, height=None):
@@ -65,7 +67,7 @@ def make_layout(tiers):
         widget("InventoryGridWidget", "grid", rect=rect(GRID_X, GRID_Y),
                cellCount={"x": 10, "y": 10}, cellSize="$ItemCellSize"),
         widget("TabBarWidget", "BankTabs", rect=rect(0, TAB_Y), tabCount=2, filename=TAB_SHEET,
-               inactiveFrames=[4, 5], activeFrames=[0, 1], disabledFrames=[-1, 5],
+               inactiveFrames=[INACTIVE_TAB_FRAME, 5], activeFrames=[0, 1], disabledFrames=[INACTIVE_TAB_FRAME, 5],
                textStrings=["@personal", "@shared"], tabSize={"x": 79, "y": 24},
                tabPadding={"x": 1, "y": 0},
                tabMessages=["BankPanelMessage:SelectTab:Personal", "BankPanelMessage:SelectTab:Shared"]),
@@ -107,7 +109,9 @@ def make_layout(tiers):
         name = f"pd2r{tab}Tabs"
         widgets += [
             widget("TabBarWidget", name, rect=rect(x - 4079, TAB_Y), tabCount=2, filename=TAB_SHEET,
-                   inactiveFrames=[-1, 4], activeFrames=[-1, 4], disabledFrames=[-1, 4],
+                   inactiveFrames=[INACTIVE_TAB_FRAME, INACTIVE_TAB_FRAME],
+                   activeFrames=[INACTIVE_TAB_FRAME, INACTIVE_TAB_FRAME],
+                   disabledFrames=[INACTIVE_TAB_FRAME, INACTIVE_TAB_FRAME],
                    textStrings=["", label], tabSize={"x": 79, "y": 24}, tabPadding={"x": 4000, "y": 0},
                    onSwitchTabMessage="BankPanelMessage:SelectTab",
                    tabMessages=[PREFIX + "Hidden", PREFIX + "Tab" + tab],

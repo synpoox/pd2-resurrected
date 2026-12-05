@@ -1,1 +1,1 @@
-- Add opt-in tracing for Legacy texture cleanup.
+- Fix invalid Legacy stash tab sprite frames when switching graphics.

@@ -7,6 +7,7 @@
 #include <D2RLPlugin/api.h>
 
 #include <atomic>
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -27,14 +28,19 @@ using LoadCell = const std::byte* (*)(const char*) noexcept;
 using UploadFrame = uint16_t (*)(Pool*, void*, void*, const std::byte*, const void*, size_t, uint32_t,
                                 uint32_t) noexcept;
 using ClientTeardown = void* (*)(uint64_t, void*, uint32_t*) noexcept;
+using DestroyCell = void (*)(const std::byte*) noexcept;
 LoadCell g_loadCell = nullptr;
 UploadFrame g_uploadFrame = nullptr;
 ClientTeardown g_clientTeardown = nullptr;
+DestroyCell g_destroyCell = nullptr;
+thread_local const std::byte* g_destroyingCell = nullptr;
+thread_local uint32_t g_destroyingFrame = 0;
 
 struct Asset {
 	char path[260];
 	const std::byte* cell;
 	uint32_t frameCount;
+	std::array<uint32_t, 16> offsets{};
 };
 
 struct FrameTrace {
@@ -54,6 +60,8 @@ constexpr size_t Dc6PoolCount = 4;
 std::atomic<bool> g_tracing {false};
 std::mutex g_traceMutex;
 std::unordered_map<const uint32_t*, FrameTrace> g_frames;
+std::unordered_map<const std::byte*, std::shared_ptr<const Asset>> g_cellsWith16Frames;
+thread_local std::shared_ptr<const Asset> g_destroyingAsset;
 uint64_t g_teardownResets = 0;
 unsigned g_traceReports = 0;
 bool g_traceSaturated = false;
@@ -91,6 +99,10 @@ auto OnLoadCell(const char* path) noexcept -> const std::byte* {
 		asset->cell = cell;
 		asset->frameCount = static_cast<uint32_t>(frameCount);
 		const std::lock_guard lock(g_traceMutex);
+		if (frameCount == asset->offsets.size() && g_cellsWith16Frames.size() < MaxTrackedFrames) {
+			std::memcpy(asset->offsets.data(), cell + 0x18, sizeof asset->offsets);
+			g_cellsWith16Frames.insert_or_assign(cell, asset);
+		}
 		for (uint32_t i = 0; i < asset->frameCount; ++i) {
 			const uint32_t offset = ReadWord(cell + 0x18 + i * sizeof(uint32_t));
 			const auto field = reinterpret_cast<const uint32_t*>(reinterpret_cast<uintptr_t>(cell) + offset +
@@ -142,7 +154,41 @@ auto OnClientTeardown(uint64_t state, void* result, uint32_t* argument) noexcept
 	return returned;
 }
 
+void OnDestroyCell(const std::byte* cell) noexcept {
+	if (!g_tracing) {
+		g_destroyCell(cell);
+		return;
+	}
+	const auto previousCell = g_destroyingCell;
+	const auto previousFrame = g_destroyingFrame;
+	auto previousAsset = std::move(g_destroyingAsset);
+	{
+		const std::lock_guard lock(g_traceMutex);
+		if (auto it = g_cellsWith16Frames.find(cell); it != g_cellsWith16Frames.end()) {
+			g_destroyingAsset = std::move(it->second);
+			g_cellsWith16Frames.erase(it);
+		}
+	}
+	g_destroyingCell = cell;
+	g_destroyingFrame = 0;
+	g_destroyCell(cell);
+	if (g_destroyingAsset) {
+		const std::lock_guard lock(g_traceMutex);
+		for (uint32_t offset : g_destroyingAsset->offsets) {
+			const auto field = reinterpret_cast<const uint32_t*>(reinterpret_cast<uintptr_t>(cell) + offset +
+			                                                     FrameHandleOffset);
+			if (auto it = g_frames.find(field); it != g_frames.end() && it->second.asset == g_destroyingAsset) {
+				g_frames.erase(it);
+			}
+		}
+	}
+	g_destroyingCell = previousCell;
+	g_destroyingFrame = previousFrame;
+	g_destroyingAsset = std::move(previousAsset);
+}
+
 void TraceRelease(const uint32_t* field, uint32_t packed, bool invalid) noexcept {
+	const uint32_t frameIndex = g_destroyingCell ? g_destroyingFrame++ : 0;
 	FrameTrace record;
 	uint64_t resetCount;
 	bool saturated;
@@ -163,6 +209,18 @@ void TraceRelease(const uint32_t* field, uint32_t packed, bool invalid) noexcept
 		const auto offset = reinterpret_cast<uintptr_t>(field) - reinterpret_cast<uintptr_t>(record.asset->cell);
 		plog::Warn("legacy cel trace: asset=%s cell=%p frame=%u/%u field-offset=0x%zx", record.asset->path,
 		           record.asset->cell, record.index + 1, record.asset->frameCount, offset);
+	}
+	if (g_destroyingCell) {
+		const auto offset = reinterpret_cast<uintptr_t>(field) - reinterpret_cast<uintptr_t>(g_destroyingCell);
+		plog::Warn("legacy cel trace: destroying cell=%p version=%u flags=0x%x directions=%u frames-per-direction=%u "
+		           "release-index=%u field-offset=0x%zx",
+		           g_destroyingCell, ReadWord(g_destroyingCell), ReadWord(g_destroyingCell + 4),
+		           ReadWord(g_destroyingCell + 0x10), ReadWord(g_destroyingCell + 0x14), frameIndex, offset);
+		if (g_destroyingAsset && frameIndex < g_destroyingAsset->offsets.size()) {
+			plog::Warn("legacy cel trace: loaded cell asset=%s release-index=%u loaded-field-offset=0x%x",
+			           g_destroyingAsset->path, frameIndex, g_destroyingAsset->offsets[frameIndex] +
+			           static_cast<uint32_t>(FrameHandleOffset));
+		}
 	}
 	plog::Warn("legacy cel trace: field=%p observed=0x%08x asset-tracked=%u upload-tracked=%u before-upload=0x%08x "
 	           "expected-after-upload=0x%08x completed-teardowns-at-upload=%llu completed-teardowns-at-cleanup=%llu "
@@ -193,7 +251,14 @@ auto InstallTrace(const D2RL::PluginContext* context) noexcept -> bool {
 	const bool reset = sigscan::HookBySignature(context, "TraceLegacyPoolReset",
 	    "48 89 6c 24 18 48 89 74 24 20 48 89 4c 24 08 57 48 83 ec 20 41 8b 00 33 ed 41 89 28 48 8b f2",
 	    0, TeardownEntry, sizeof TeardownEntry, OnClientTeardown, &g_clientTeardown);
-	g_tracing = load && upload && reset;
+	// Start after the null check, before the prologue changes RSP. The trampoline need not relocate the branch.
+	constexpr uint8_t DestroyEntry[] = {0x56, 0x48, 0x83, 0xec, 0x30, 0x83, 0x39, 0x06,
+	                                    0x48, 0x8b, 0xf1, 0x48, 0x89, 0x5c, 0x24, 0x48};
+	const bool destroy = sigscan::HookBySignature(context, "TraceLegacyCellDestroy",
+	    "48 85 c9 0f 84 ?? ?? ?? ?? 56 48 83 ec 30 83 39 06 48 8b f1 48 89 5c 24 48 "
+	    "48 89 6c 24 50 4c 89 74 24 20",
+	    9, DestroyEntry, sizeof DestroyEntry, OnDestroyCell, &g_destroyCell);
+	g_tracing = load && upload && reset && destroy;
 	return g_tracing;
 }
 
