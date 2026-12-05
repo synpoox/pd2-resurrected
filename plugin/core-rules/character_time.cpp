@@ -1,6 +1,7 @@
 #include "character_time.h"
 
 #include "host_game.h"
+#include "log.h"
 #include "socket_rules.h"
 
 #include <D2RLPlugin/threads.h>
@@ -31,6 +32,7 @@ struct Actor {
 	Clock::time_point settled;
 	Clock::time_point started;
 	Clock::time_point lastSeen;
+	uint32_t nextEvent;
 };
 struct Local {
 	d2r::Game* game;
@@ -43,8 +45,9 @@ struct Local {
 std::mutex g_lock;
 Local g_local {};
 std::array<Actor, 16> g_actors {};
+std::array<Actor, 64> g_finalTime {};
+bool g_finalOverflow = false;
 std::jthread g_clock;
-uint32_t g_event = 0;
 bool g_enabled = false;
 bool g_ready = false;
 bool g_sampleQueued = false;
@@ -65,13 +68,36 @@ auto Save(Actor& actor, Clock::time_point now, bool settle = false) noexcept -> 
 	if (elapsed < (settle ? 1s : 15s) && !actor.write.createdUnixSeconds) return true;
 	auto write = actor.write;
 	write.counter = Counter;
-	write.eventId = g_event;
+	write.eventId = actor.nextEvent;
 	write.amount = static_cast<uint32_t>(elapsed.count());
 	if (!store::QueueLanWrite(write, settle)) return false;
-	++g_event;
+	++actor.nextEvent;
 	actor.settled += elapsed;
 	actor.write.createdUnixSeconds.reset();
 	return true;
+}
+
+void Finish(Actor& actor) noexcept {
+	if (Save(actor, actor.lastSeen, true)) return;
+	const auto slot = std::find_if(g_finalTime.begin(), g_finalTime.end(), [](const auto& item) {
+		return item.write.session == store::ProgressSession{};
+	});
+	if (slot != g_finalTime.end()) {
+		*slot = actor;
+	} else {
+		g_finalOverflow = true;
+	}
+}
+
+auto DrainFinalTime() noexcept -> bool {
+	std::lock_guard lock(g_lock);
+	bool pending = false;
+	for (auto& actor : g_finalTime) {
+		if (actor.write.session == store::ProgressSession{}) continue;
+		if (Save(actor, actor.lastSeen, true)) actor = {};
+		else pending = true;
+	}
+	return pending;
 }
 
 void Sample(const D2RL::PluginContext*, void*) noexcept {
@@ -123,14 +149,11 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 		});
 		if (actor == g_actors.end()) break;
 		const auto admission = write.session;
-		if (write.guest) {
-			// A reconnect opens another time stream, so queued time from the earlier connection is independent.
-			if (BCryptGenRandom(nullptr, write.session.data(), static_cast<ULONG>(write.session.size()),
-			                    BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) continue;
-		} else {
-			write.createdUnixSeconds = g_local.created;
-		}
-		*actor = {write, admission, now, now, now};
+		// A returning unit opens another stream, so its earlier queued checkpoints keep their IDs.
+		if (BCryptGenRandom(nullptr, write.session.data(), static_cast<ULONG>(write.session.size()),
+		                    BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) continue;
+		if (!write.guest) write.createdUnixSeconds = g_local.created;
+		*actor = {write, admission, now, now, now, 0};
 		Save(*actor, now);
 		++actor;
 	}
@@ -193,6 +216,7 @@ auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* thread
 			while (!stop.stop_requested()) {
 				std::this_thread::sleep_for(250ms);
 				if (stop.stop_requested()) break;
+				DrainFinalTime();
 				VerifyReplicaBinding();
 				read(context);
 				std::lock_guard lock(g_lock);
@@ -212,7 +236,10 @@ void GameLeft() noexcept {
 	std::lock_guard lock(g_lock);
 	const auto now = Clock::now();
 	for (auto& actor : g_actors) {
-		if (actor.write.session != store::ProgressSession{}) Save(actor, actor.write.guest ? actor.lastSeen : now, true);
+		if (actor.write.session != store::ProgressSession{}) {
+			if (!actor.write.guest) actor.lastSeen = now;
+			Finish(actor);
+		}
 		actor = {};
 	}
 	g_ready = false;
@@ -224,7 +251,6 @@ void GameLeft() noexcept {
 	g_replicaNonce[0] = '\0';
 	g_replicaBinding = {};
 	g_local = {};
-	g_event = 0;
 }
 
 void Stop() noexcept {
@@ -233,8 +259,19 @@ void Stop() noexcept {
 		g_clock.join();
 	}
 	GameLeft();
-	std::lock_guard lock(g_lock);
-	g_enabled = false;
+	const auto deadline = Clock::now() + 250ms;
+	while (DrainFinalTime() && Clock::now() < deadline) std::this_thread::sleep_for(25ms);
+	bool lost = false;
+	{
+		std::lock_guard lock(g_lock);
+		g_enabled = false;
+		lost = g_finalOverflow || std::any_of(g_finalTime.begin(), g_finalTime.end(), [](const auto& actor) {
+			return actor.write.session != store::ProgressSession{};
+		});
+		g_finalTime = {};
+		g_finalOverflow = false;
+	}
+	if (lost) plog::Warn("character time: pending departures could not reach the persistence writer");
 }
 
 void LocalReady(uint32_t unitId) noexcept {
@@ -313,7 +350,7 @@ void RememberLocal(d2r::Game* game, d2r::Unit* unit, const store::HomeIdentity& 
 
 auto ResolveLocalProgress(d2r::Game* game, uint32_t unitId, store::LanWrite& write) noexcept -> bool {
 	std::lock_guard lock(g_lock);
-	if (g_local.game != game || g_local.unit != unitId || !g_local.identity.key[0]) return false;
+	if (!g_enabled || !g_ready || g_local.game != game || g_local.unit != unitId || !g_local.identity.key[0]) return false;
 	write.identity = g_local.identity;
 	write.session = g_local.session;
 	write.guest = false;
@@ -324,6 +361,7 @@ auto ReadCharacterTimes(store::CharacterKey key) noexcept -> std::optional<Chara
 	if (key.character.empty()) return std::nullopt;
 	store::ProgressSession session {};
 	int64_t observed = 0;
+	int64_t observedCreation = 0;
 	{
 		std::lock_guard lock(g_lock);
 		for (const auto& actor : g_actors) {
@@ -331,6 +369,7 @@ auto ReadCharacterTimes(store::CharacterKey key) noexcept -> std::optional<Chara
 			    actor.write.identity.View().character != key.character) continue;
 			session = actor.write.session;
 			observed = duration_cast<seconds>(actor.lastSeen - actor.started).count();
+			if (!actor.write.guest) observedCreation = g_local.created;
 			break;
 		}
 	}
@@ -338,7 +377,8 @@ auto ReadCharacterTimes(store::CharacterKey key) noexcept -> std::optional<Chara
 	if (!stored) return std::nullopt;
 	int64_t played = stored->playedSeconds;
 	if (observed > stored->sessionSeconds) played += observed - stored->sessionSeconds;
-	return CharacterTimes {played, stored->createdUnixSeconds ? std::optional(stored->createdUnixSeconds) : std::nullopt};
+	const auto created = stored->createdUnixSeconds ? stored->createdUnixSeconds : observedCreation;
+	return CharacterTimes {played, created > 0 ? std::optional(created) : std::nullopt};
 }
 
 void FormatPlayed(int64_t seconds, char* text, size_t capacity) noexcept {

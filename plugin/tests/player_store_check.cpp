@@ -139,6 +139,11 @@ int main() {
 	      writer->ReadLanTotal({local.account, {}}, clock) == 20 &&
 	      writer->ReadLanTotal(firstGuest, clock) == 11 && writer->ReadTimes(firstGuest)->createdUnixSeconds == 0 &&
 	      writer->ReadLanTotal(firstGuest, counter) == 4);
+	const auto firstClock = writer->ReadTimes(local, firstSession);
+	const auto nextClock = writer->ReadTimes(local, nextSession);
+	check("the active session subtotal is distinct from the lifetime total",
+	      firstClock && nextClock && firstClock->playedSeconds == 20 && firstClock->sessionSeconds == 12 &&
+	      nextClock->playedSeconds == 20 && nextClock->sessionSeconds == 8);
 	check("online backup sees committed data", BackupPlayerStore(path));
 	auto snapshot = ReadPlayerStore(backup);
 	check("backup opens on its own", snapshot && snapshot->ReadHome(local) == 5 &&
