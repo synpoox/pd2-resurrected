@@ -202,6 +202,7 @@ modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/menu_names.cpp
 	core-ui/descdam_lines.cpp
 	core-ui/level_automap.cpp
+	core-ui/legacy_cel_cache.cpp
 	core-ui/legacy_point_buttons.cpp
 	core-ui/plugin.rc
 )
@@ -435,6 +436,11 @@ add_executable(warlord_rules_check EXCLUDE_FROM_ALL tests/warlord_rules_check.cp
 target_include_directories(warlord_rules_check PRIVATE common)
 target_compile_features(warlord_rules_check PRIVATE cxx_std_20)
 core_options(warlord_rules_check)
+add_executable(legacy_cel_cache_check EXCLUDE_FROM_ALL tests/legacy_cel_cache_check.cpp)
+target_include_directories(legacy_cel_cache_check PRIVATE core-ui)
+target_compile_features(legacy_cel_cache_check PRIVATE cxx_std_20)
+core_options(legacy_cel_cache_check)
+
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()

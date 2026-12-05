@@ -1,0 +1,1 @@
+- Guard against stale Legacy textures when changing graphics modes or leaving a game. (#2826)
