@@ -35,6 +35,12 @@ The relay authenticates a fresh TLS challenge against the host's grant for the p
 
 The SDK opens the command channel after placement. The host rechecks the command sender against the previously bound native client and player. Missing bindings leave guest persistence unavailable. Unknown builds or missing hooks and SDK services leave the relay unavailable. When the shared SaveRead hook is available, a configured host refuses unverified guests even if its relay setup fails. Without that hook the native game owns admission and the relay has no grant pipe. Ordinary Loader sessions without the host configuration still use native guest admission and placement. The LAN credential store applies only to these direct sessions.
 
+## Experience toggle
+
+Enter **/noexp** to turn kill experience off for the current character. Enter it again to resume. Experience starts enabled on older characters. The game server changes the character's base stat and confirms the change in chat. Authenticated TCP/IP guests use the same movement confirmation as **/set-home**.
+
+The ordinary native character save records the flag on its next save. Exit through Save & Exit before switching games or hosts. A forced exit before the native save can lose a change. Mercenary experience, corpse recovery and the Ancients quest reward use separate game routines.
+
 ## Unranked TCP/IP progress
 
 The supported host records a kill when the authoritative SDK monster-death event identifies a direct player killer with a current authenticated connection or a verified enrolled host character. Host accounting starts after the first authenticated guest is admitted in that game. Each new host game gets a random session ID, so a reused native unit number cannot replay a kill from an earlier game. The admission adapter still handles native names, save digests, and connection retirement. Relay disconnection leaves committed progress under the durable profile and character UUIDs that earned it.
@@ -48,7 +54,6 @@ A forced process exit can lose queued events before SQLite commits them. The hos
 ### Downstream integration
 
 - **#2795 and #2796** can record host-observed facts through `pd2::lan::RecordProgress`. Supply a stable ID from the event source within the host game and counter. Choose the event semantics in gameplay code and add an explicit relay counter definition when extending the schema. Read character totals through `pd2::persistence::ReadLanTotal` off the gameplay hot path.
-- **#2797** can reuse the existing authenticated command routing and the typed preference pattern used by `/set-home`. Apply the preference on the authoritative game thread and confirm the command after the serialized store commits.
 - **#2798** can read the unranked profile total through the same reader with an empty character key. Add the PD2 hardcore and softcore partition and any other counter dimensions when implementing the reporting rules. Count each origin session once.
 
 ## SQLite recovery

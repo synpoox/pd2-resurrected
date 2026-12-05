@@ -130,9 +130,14 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 		Unit* player = nullptr;
 		void* client = FindClient(game, unitId, command.clientId, player);
 		constexpr char Prefix[] = "set-home ";
-		if (client == nullptr || (!command.local && !lan::StillBound(game, client, player, command.ticket)) || _strnicmp(command.text, Prefix, sizeof(Prefix) - 1) != 0) {
+		if (client == nullptr || (!command.local && !lan::StillBound(game, client, player, command.ticket))) {
 			continue;
 		}
+		if (_stricmp(command.text, "noexp") == 0) {
+			Say(client, ToggleNoExp(player));
+			continue;
+		}
+		if (_strnicmp(command.text, Prefix, sizeof(Prefix) - 1) != 0) continue;
 		const int act = home::ParseAct(command.text + sizeof(Prefix) - 1);
 		if (const char* error = ValidateHomeCommand(game, player, act)) {
 			Say(client, error);
@@ -220,9 +225,15 @@ auto Queue(const D2RL::PluginContext* context, uint32_t unitId, bool local, cons
 	return scheduled;
 }
 
-void OnCommand(const D2RL::PluginContext* context, const char* args, void*) noexcept {
+void OnCommand(const D2RL::PluginContext* context, const char* args, void* userData) noexcept {
+	const bool noExp = userData != nullptr;
+	if (noExp && args && *args) {
+		g_chat->reply(context, "Use /noexp without arguments.");
+		return;
+	}
 	char text[MaxText];
-	const int n = std::snprintf(text, sizeof(text), "set-home %s", args != nullptr ? args : "");
+	const int n = noExp ? std::snprintf(text, sizeof(text), "noexp") :
+	                      std::snprintf(text, sizeof(text), "set-home %s", args ? args : "");
 	if (n <= 0 || static_cast<size_t>(n) >= sizeof(text)) {
 		g_chat->reply(context, "That command is too long.");
 		return;
@@ -230,7 +241,7 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void*) noex
 	const auto size = static_cast<uint32_t>(n) + 1;
 	const auto scheduled = Queue(context, InvalidUnit, true, text, size);
 	if (scheduled == D2RL::Threads::Result::Busy) {
-		g_chat->reply(context, "Could not save the home town.");
+		g_chat->reply(context, noExp ? "Experience toggle is busy." : "Could not save the home town.");
 	} else if (scheduled != D2RL::Threads::Result::Success) {
 		if (SendChatCommandToHost(context, text, size)) {
 			g_chat->reply(context, "Request sent. Move within eight seconds and retry if the host does not reply.");
@@ -283,11 +294,15 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 	const bool host = InstallHostDispatch(context);
 	const bool writable = host && store::StartPlayerPersistence(context, OnWritten);
 	g_writable = writable;
-	const bool registered = context->QueryService(&g_chat) == D2RL::ServiceQueryResult::Success &&
-	                        D2RL::HasChatCommandServiceField(g_chat, D2RL::ChatCommandServiceRequiredSize) &&
+	const bool chat = context->QueryService(&g_chat) == D2RL::ServiceQueryResult::Success &&
+	                  D2RL::HasChatCommandServiceField(g_chat, D2RL::ChatCommandServiceRequiredSize);
+	const bool registered = chat &&
 	                        g_chat->registerCommand(context, "set-home", OnCommand, nullptr) ==
 	                            D2RL::ChatCommands::Result::Success;
-	std::snprintf(report, reportSize, "/set-home: registration %s, host dispatch %s, persistence %s",
+	static char noExpCommand;
+	const bool noExp = chat && InstallNoExp(context) &&
+	                   g_chat->registerCommand(context, "noexp", OnCommand, &noExpCommand) == D2RL::ChatCommands::Result::Success;
+	std::snprintf(report, reportSize, "/noexp %s, /set-home: registration %s, host dispatch %s, persistence %s", noExp ? "on" : "OFF",
 	              registered ? "on" : "OFF", host ? "on" : "OFF", writable ? "on" : "OFF");
 	return registered && host && writable ? 1 : 0;
 }
