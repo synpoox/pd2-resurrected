@@ -352,6 +352,31 @@ class Bc1Tests(unittest.TestCase):
             size, off = struct.unpack_from("<II", d, 0x24 + 8 * i)
             self.assertEqual(d[0x28 + 8 * i + off:][:size], S.bc1_blocks(m))
 
+    def test_a_floor_atlas_keeps_only_the_mips_its_gutters_isolate(self):
+        """#2841: a 4x floor texture (SET_MIPS + 2 = 7 mips) keeps floor_mips(4) = 4, both mip counts rewritten."""
+        import numpy as np
+        mips = [self.bc3(np.full((8, 8, 4), 10 * i, np.uint8)) for i in range(S.SET_MIPS + 2)]
+        table, pos = b"", 0
+        for i, m in enumerate(mips):
+            table += struct.pack("<II", len(m), 0x24 + 8 * len(mips) + pos - (0x28 + 8 * i))
+            pos += len(m)
+        head = b"<DE(" + struct.pack("<8I", S.FMT_BC3 | 2 << 16 | len(mips) << 24, 8, 8, 1, 0, 0, len(mips), 4)
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp) / "m" / "x_floor_alb.texture"
+            t.parent.mkdir()
+            t.write_bytes(head + table + b"".join(mips))
+            S.to_bc1(t, floor=True)
+            d = t.read_bytes()
+        n = S.floor_mips(4)
+        v, w, h, _one, _z0, _z1, again = struct.unpack_from("<7I", d, 4)
+        self.assertEqual((n, v & 0xFF, v >> 24, (v >> 16) & 0xFF, w, h, again), (4, S.FMT_BC1, n, 2, 8, 8, n))
+        end = 0
+        for i, m in enumerate(mips[:n]):
+            size, off = struct.unpack_from("<II", d, 0x24 + 8 * i)
+            self.assertEqual(d[0x28 + 8 * i + off:][:size], S.bc1_blocks(m))
+            end = 0x28 + 8 * i + off + size
+        self.assertEqual(end, len(d))
+
 
 class FloorPaddingTests(unittest.TestCase):
     def test_full_floor_fills_its_gutter_without_changing_interior_or_partial_tiles(self):
@@ -447,31 +472,42 @@ class FloorPaddingTests(unittest.TestCase):
         self.assertEqual(at(80, 79.6), 255)   # the mesh's bottom tip, past the picture's diamond
         self.assertEqual(at(159.8, 40), 255)  # the right tip
 
-    def test_a_contrasting_neighbour_stays_out_of_the_tips_through_mip_3(self):
-        """#2841 review: a white tile beside a black one, padded and box-filtered: its tips sample white through mip 3
-        (a mip-3 texel is 2 classic px, the pad 4). Coarser mips mix the pads, as before padding (then with black)."""
+    def test_a_contrasting_neighbour_stays_out_of_the_tips_at_every_emitted_mip(self):
+        """#2841 review: a white tile beside a black one, padded, box-filtered as MXL d2r_texture.mip_chain, encoded BC3
+        then BC1 as the stage ships it: bilinear taps at its tips read white at every mip floor_mips keeps, the last
+        included. Placed where the taps fall worst (tip 3 classic px past a 4-px boundary), one more mip reads grey."""
         import numpy as np
+        from PIL import Image
         pad, scale = 4, 4
-        places, rects = {"w": (pad, pad), "b": (160 + 3 * pad, pad)}, dict.fromkeys(("w", "b"), (0, 0, 160, 79))
-        H, W = 96, 2 * (160 + 2 * pad)   # rows to a multiple of 8, as real atlases (powers of two)
-        yy, xx = (np.mgrid[0:H * scale, 0:W * scale] + 0.5) / scale - pad
+        places = {"w": (7, pad), "b": (7 + 160 + 2 * pad, pad)}
+        rects = dict.fromkeys(places, (0, 0, 160, 79))
+        H, W = 96, 352   # sides a multiple of 16: whole BC1 blocks down to mip 4
+        gy, gx = (np.mgrid[0:H * scale, 0:W * scale] + 0.5) / scale
         px = np.zeros((H * scale, W * scale, 4), np.uint8)
         for k, v in (("w", 255), ("b", 0)):
-            x = xx - (places[k][0] - pad)
-            inside = abs(x - 80) / 81.5 + abs(yy - 39.5) / 40.25 <= 1
+            inside = abs(gx - places[k][0] - 80) / 81.5 + abs(gy - places[k][1] - 39.5) / 40.25 <= 1
             px[inside] = (v, v, v, 255)
         S.pad_floor_edges(px, px[::scale, ::scale], places, rects, scale, pad, lambda t: True)
-        mip = px.astype(float)
-        for level in range(1, 4):
-            mip = mip.reshape(mip.shape[0] // 2, 2, mip.shape[1] // 2, 2, 4).mean((1, 3))
+        tips = ((7 + 159.9, pad + 40), (7 + 80, pad + 79.9))   # right and bottom tips of "w"
+        n = S.floor_mips(scale)
+        mip, got = px, {}
+        for level in range(n + 1):
+            if level:
+                f = mip.astype(np.float32).reshape(mip.shape[0] // 2, 2, mip.shape[1] // 2, 2, 4).mean((1, 3))
+                mip = np.clip(np.rint(f), 0, 255).astype(np.uint8)
+            size = mip.shape[1], mip.shape[0]
+            dec = np.array(Image.frombytes("RGBA", size, S.bc1_blocks(Bc1Tests.bc3(mip)), "bcn", 1)).astype(float)
             s = scale / 2 ** level
-            for cx, cy in ((pad + 159.9, pad + 40), (pad + 80, pad + 79.9)):   # right and bottom tips of "w"
+            for cx, cy in tips:
                 x, y = cx * s - 0.5, cy * s - 0.5
                 x0, y0 = int(np.floor(x)), int(np.floor(y))
                 fx, fy = x - x0, y - y0
-                got = ((1 - fx) * (1 - fy) * mip[y0, x0] + fx * (1 - fy) * mip[y0, x0 + 1]
-                       + (1 - fx) * fy * mip[y0 + 1, x0] + fx * fy * mip[y0 + 1, x0 + 1])
-                self.assertTrue((got == 255).all(), (level, cx, cy, got))
+                got[level, cx] = ((1 - fx) * (1 - fy) * dec[y0, x0] + fx * (1 - fy) * dec[y0, x0 + 1]
+                                  + (1 - fx) * fy * dec[y0 + 1, x0] + fx * fy * dec[y0 + 1, x0 + 1])[:3].min()
+        for level in range(n):
+            for cx, _cy in tips:
+                self.assertEqual(got[level, cx], 255, (level, cx))
+        self.assertLess(got[n, tips[0][0]], 250)   # the first mip dropped would mix the black neighbour in
 
     def test_full_size_cutout_is_left_alone(self):
         import numpy as np

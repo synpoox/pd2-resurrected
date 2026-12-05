@@ -216,7 +216,7 @@ class CacheTests(unittest.TestCase):
 class AtlasTextureTests(unittest.TestCase):
     """pd2_25d_stage.atlas_textures: a --albedo build's atlas textures are BC1 (#2507), at the picture's size, with the mips."""
 
-    def layout(self, root, fmt=S.FMT_BC1, mips=S.SET_MIPS + 2, table=None):
+    def layout(self, root, fmt=S.FMT_BC1, mips=S.floor_mips(4), table=None):
         from PIL import Image
         for d in ("export", "albedo", "out"):
             (root / d).mkdir(exist_ok=True)
@@ -240,7 +240,7 @@ class AtlasTextureTests(unittest.TestCase):
 
     def test_wrong_format_mips_or_layout_are_reported(self):
         self.assertIn("want 58", self.check(fmt=S.FMT_BC3)["problems"][0])
-        self.assertIn("7 mips", self.check(mips=5)["problems"][0])
+        self.assertIn("4 mips", self.check(mips=5)["problems"][0])
         self.assertIn("layout", self.check(table={"atlas": "x_floor", "size": [8, 8], "tiles": {}})["problems"][0])
 
     def test_an_atlas_without_a_picture_is_reported(self):

@@ -48,6 +48,7 @@ SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012
              "MXL2012_SPRITE_ALBEDO", "MXL_ESRGAN", "MXL_TMP")
 ATLAS_TEX = "hd/env/texture/pd2r25d/wallsprite/%s/%s_alb.texture"   # MXL sprite_scene ATLAS (t/) and FLOOR_ATLAS (m/)
 SET_MIPS = 5                     # MXL walls_sprite.SET_MIPS; sprite_scene.write_texture adds log2(scale)
+ATLAS_PAD = 4                    # MXL walls_sprite.PAD: classic px of gutter each atlas tile owns on every side
 FMT_BC3 = 0x3E                   # MXL d2r_texture.FMT_BC3 (sRGB DXT5)
 FMT_BC1 = 0x3A                   # 58: sRGB DXT1, as D2R's own *_alb$rgb env textures (#2507)
 KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
@@ -288,7 +289,7 @@ def no_key_specular(out_data: Path, d2r: Path, scene: Path) -> str:
 
 def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
     """With --albedo: every atlas this build made (`export`: its 1x tables) has a picture and the same table in `albedo`,
-    and its texture is BC1 at the picture's size with SET_MIPS + log2(scale) mips. -> {"atlases", "scale", "problems"}."""
+    and its texture is BC1 at the picture's size with SET_MIPS + log2(scale) mips (a floor's: floor_mips). -> {"atlases", "scale", "problems"}."""
     from PIL import Image
     problems, scales = [], set()
     tables = sorted(Path(export).glob("*_atlas.json"))
@@ -315,12 +316,20 @@ def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
         for t in bands or [tex]:
             head = t.read_bytes()[:16]
             v, tw, th = struct.unpack_from("<3I", head, 4)
-            mips, want = (v >> 24) & 0xFF, SET_MIPS + scale.bit_length() - 1
+            mips = (v >> 24) & 0xFF
+            want = floor_mips(scale) if name.endswith("_floor") else SET_MIPS + scale.bit_length() - 1
             wh = (w, min(h, TEX_MAX_SIDE)) if bands else (w, h)
             if head[:4] != b"<DE(" or v & 0xFF != FMT_BC1 or (tw, th) != wh or mips != want:
                 problems.append(f"atlas {name}: texture {t.name} is format {v & 0xFF}, {tw} x {th}, {mips} mips; "
                                 f"want {FMT_BC1} (BC1), {wh[0]} x {wh[1]}, {want} mips")
     return {"atlases": len(tables), "scale": sorted(scales), "problems": problems}
+
+
+def floor_mips(scale: int) -> int:
+    """#2841: the mips a floor atlas keeps. Each tile owns ATLAS_PAD * scale texels of gutter; at mip k a bilinear tap at
+    its tip reaches up to 2^(k+1) texels past it, so a coarser mip would mix two tiles (4 at 4x: mips 0-3). The game
+    samples about LOD 2.2 at 1600 x 900 (0.84 screen px per classic px, MXL docs/testing.md), 2.6 at 1280 x 720."""
+    return (ATLAS_PAD * scale).bit_length() - 1
 
 
 def bc1_blocks(bc3: bytes) -> bytes:
@@ -359,9 +368,9 @@ def bc1_blocks(bc3: bytes) -> bytes:
     return out.tobytes()
 
 
-def to_bc1(path: Path):
+def to_bc1(path: Path, floor: bool = False):
     """A BC3 .texture (MXL d2r_texture's layout: header, a (size, offset) pair per mip, the mips largest first) rewritten
-    as BC1 (format 58), every mip kept; a BC1 one is left as it is."""
+    as BC1 (format 58), every mip kept, a floor atlas's only up to floor_mips (#2841); a BC1 one is left as it is."""
     d = Path(path).read_bytes()
     v, w, h = struct.unpack_from("<3I", d, 4)
     if v & 0xFF == FMT_BC1:
@@ -373,13 +382,19 @@ def to_bc1(path: Path):
     for i in range(n):
         size, off = struct.unpack_from("<II", d, 0x24 + 8 * i)
         mips.append(bc1_blocks(d[0x28 + 8 * i + off:0x28 + 8 * i + off + size]))
+    if floor:   # write_texture made SET_MIPS + log2(scale) of them
+        mips = mips[:floor_mips(1 << (n - SET_MIPS))]
+    n = len(mips)
     table, pos = b"", 0
     for i, m in enumerate(mips):
         table += struct.pack("<II", len(m), 0x24 + 8 * n + pos - (0x28 + 8 * i))
         pos += len(m)
     if os.path.lexists(path):
         os.unlink(path)   # never write through a link
-    Path(path).write_bytes(d[:4] + struct.pack("<I", (v & ~0xFF) | FMT_BC1) + d[8:0x24] + table + b"".join(mips))
+    head = bytearray(d[:0x24])
+    struct.pack_into("<I", head, 4, (v & 0xFFFF00) | n << 24 | FMT_BC1)
+    struct.pack_into("<I", head, 0x1C, n)   # MXL d2r_texture.write_texture: the mip count again
+    Path(path).write_bytes(bytes(head) + table + b"".join(mips))
 
 
 def oversized(out_data: Path) -> list:
@@ -727,7 +742,7 @@ def build(a) -> dict:
         shutil.copyfile(stage / LOD_ADD, out / LOD_ADD)
         if albedo:   # the 4x atlases (t/ walls, m/ floors) to BC1, top mip kept (#2507); the shared black_/flat_ maps stay
             for t in sorted((out_data / "hd/env/texture/pd2r25d/wallsprite").glob("*/*_alb.texture")):
-                to_bc1(t)
+                to_bc1(t, floor=t.parent.name == "m")
         tex = atlas_textures(out_data, albedo, export) if albedo else None
     tiles = out_data / "global/tiles" / name
     tiles.parent.mkdir(parents=True, exist_ok=True)
