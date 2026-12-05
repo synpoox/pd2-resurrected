@@ -2,7 +2,7 @@
 # project's data into its mods folder. The game must be closed.
 #   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <slot or D2R copy>
 #   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <slot> -Data tests\game\fixtures\split-throw
-#   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <slot> -Data . -NoValidate [-DryRun]
+#   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <slot> -Data . [-DryRun]
 #
 # Which folders are test slots comes from the toolkit's testing config (MODKIT_TESTING_CONFIG), never from the path, so a
 # slot may live anywhere (#2523). tools\install_target.py decides before anything is written: a slot needs its lock held
@@ -15,13 +15,13 @@
 # refuses slots): set MODKIT_TESTING_CONFIG, and MODKIT_RUN to the slot lock's owner.
 # modkit install writes only the out\data files that differ from the slot's, and touches nothing
 # outside <Game>\mods\<mod>, so swapping a slot between builds takes seconds.
-# -NoValidate builds past modkit's validation errors, as the release workflow does: the development branch still has known ones (#171).
+# -Data always validates: modkit build exits non-zero on a validation error or a validator crash, and the install stops (#171).
 param(
     [Parameter(Mandatory)] [string]$Game,
     [string]$Data = "",
     [string]$Toolkit = "",  # d2rAI-toolkit checkout (default: the toolkit's finder: D2R_TOOLKIT, else a walk up, so worktrees find it)
     [switch]$NoCartographer,  # no-op since Cartographer's retirement (#2367); kept so older lane briefs still run
-    [switch]$NoValidate,
+    [switch]$NoValidate,  # no-op since #171 (validation is mandatory); kept so older lane briefs still run
     [switch]$KeepExtras,  # keep third-party plugins in <Game>\d2rloader\plugins on a slot (a manual install always keeps them)
     [string]$BackupDir = "",  # where moved plugins go (default: MODKIT_BACKUPS, else <testing config folder>\backups, else ~\.d2r-modkit\backups)
     [switch]$DryRun  # print what would be installed and moved; write nothing
@@ -131,8 +131,9 @@ if ($Data) {
             py -3 $maps25d --unlink $modData --data $Data
             if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install --unlink failed ($LASTEXITCODE)" }
         }
-        if ($NoValidate) { py -3 -m modkit build $Data --no-validate } else { py -3 -m modkit build $Data }
-        if ($LASTEXITCODE -ne 0) { throw "modkit build failed ($LASTEXITCODE)" }
+        if ($NoValidate) { Write-Warning "-NoValidate is ignored: the build always validates (#171)" }
+        py -3 -m modkit build $Data
+        if ($LASTEXITCODE -ne 0) { throw "modkit build or validation failed ($LASTEXITCODE): see $Data\out\validation.md" }
         # Classic and LoD read excel/base/: give them our tables too (#1853)
         py -3 (Join-Path $PSScriptRoot "mirror_base_bank.py") --root $Data
         if ($LASTEXITCODE -ne 0) { throw "mirror_base_bank failed ($LASTEXITCODE)" }

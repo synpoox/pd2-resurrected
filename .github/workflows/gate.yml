@@ -99,3 +99,7 @@ jobs:
       - name: Table-diff gate
         if: ${{ steps.docs.outputs.docs_only != 'true' }}
         run: py -3 tools/pd2_diff.py --scope alpha
+      - name: Modkit validation
+        if: ${{ steps.docs.outputs.docs_only != 'true' }}
+        # #171: the build validates; a validation error or a validator crash exits non-zero and fails table-diff
+        run: py -3 -m modkit build .; if ($LASTEXITCODE) { throw "modkit build or validation failed: see out\validation.md" }

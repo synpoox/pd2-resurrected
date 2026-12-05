@@ -14,7 +14,7 @@ SCRIPT = (TOOLS / "install.ps1").read_text(encoding="utf-8")
 MOD = json.loads((TOOLS.parent / "mod.json").read_text(encoding="utf-8"))["name"]
 
 # Stands in for `py` on PATH: logs each call, a base install resets both modinfo savepaths as modkit install does,
-# and FAKE_FAIL makes the companions install or the 2.5D map link fail.
+# and FAKE_FAIL makes the companions install or the 2.5D map link fail, or `modkit build` report a validation error or crash.
 FAKE_PY = r"""
 import json, os, sys
 from pathlib import Path
@@ -34,6 +34,14 @@ if head.endswith("install_target.py"):
     print("backup=" + os.environ["FAKE_BACKUP"])
 elif head == "-m" and "install" in a:
     base_install()
+elif a[:3] == ["-m", "modkit", "build"]:
+    with open(os.environ["FAKE_LOG"], "a") as f:
+        print("modkit", *a[2:3], *a[4:], file=f)  # the command without the data path
+    if fail == "validate":
+        print("validation: 1 errors, 0 need a plugin, 0 warnings")
+        sys.exit(1)
+    if fail == "crash":
+        raise RuntimeError("validator crashed")
 elif head.endswith("companions.py") and "install" in a:
     base_install()
     sys.exit(1 if fail == "companions" else 0)
@@ -103,10 +111,13 @@ class ManualInstallSavepaths(unittest.TestCase):
         for k in ("MODKIT_TESTING_CONFIG", "MODKIT_RUN", "D2R_TOOLKIT"):
             self.env.pop(k, None)
 
+    def run_install(self, fail="", *extra):
+        return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.repo / "tools" / "install.ps1"),
+                               "-Game", str(self.game), "-Data", str(self.repo), "-Toolkit", str(self.tmp / "kit"), *extra],
+                              env=dict(self.env, FAKE_FAIL=fail), capture_output=True, text=True)
+
     def install(self, fail=""):
-        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.repo / "tools" / "install.ps1"),
-                            "-Game", str(self.game), "-Data", str(self.repo), "-Toolkit", str(self.tmp / "kit")],
-                           env=dict(self.env, FAKE_FAIL=fail), capture_output=True, text=True)
+        r = self.run_install(fail)
         self.assertEqual(self.log.read_text().count("base install"), 1, r.stdout + r.stderr)
         for rel, save in self.SAVES.items():
             info = json.loads((self.game / "mods" / MOD / rel).read_text(encoding="utf-8"))
@@ -121,6 +132,25 @@ class ManualInstallSavepaths(unittest.TestCase):
 
     def test_map_link_failure(self):
         self.assertNotEqual(self.install("maps"), 0)
+
+    def calls(self):
+        return self.log.read_text().splitlines() if self.log.exists() else []
+
+    def test_validation_error_stops_the_install(self):  # #171: no install of data the validator rejects
+        for fail in ("validate", "crash"):
+            with self.subTest(fail=fail):
+                self.log.unlink(missing_ok=True)
+                r = self.run_install(fail)
+                self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn("modkit build or validation failed", r.stdout + r.stderr)
+                self.assertEqual(self.calls(), ["modkit build"])  # nothing installed after the failed build
+
+    def test_build_always_validates(self):  # #171: -NoValidate is a warned no-op, never --no-validate
+        r = self.run_install("", "-NoValidate")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("-NoValidate is ignored", r.stdout + r.stderr)
+        self.assertEqual([c for c in self.calls() if c.startswith("modkit")], ["modkit build"])
+        self.assertNotEqual(self.run_install("validate", "-NoValidate").returncode, 0)
 
 
 @unittest.skipUnless(shutil.which("powershell"), "stray_companions.ps1 needs Windows PowerShell")

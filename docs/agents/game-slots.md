@@ -48,8 +48,8 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
 2. `MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTestSlots/modkit-testing-pd2.toml MODKIT_RUN=<owner> python <toolkit>/testing/game_slots.py lock <N> <owner>`. For a slot the owner tests by hand, use an owner name
    such as `owner-<work item>`: a manual lock lasts until `unlock`.
 3. Build and install: `plugin\build.ps1`, then, with `MODKIT_RUN` set to the lock's owner,
-   `tools\install.ps1 -Game C:\D2RTestSlots\Slot<N> -Data . -NoValidate` (it copies the committed `files/data`; no extract
-   or merge; the development branch still has known validation errors). modkit install refuses a slot, so `install.ps1` installs a slot's data through
+   `tools\install.ps1 -Game C:\D2RTestSlots\Slot<N> -Data .` (it copies the committed `files/data`; no extract
+   or merge; modkit validation always runs, and a validation error or validator crash stops the install, #171). modkit install refuses a slot, so `install.ps1` installs a slot's data through
    the toolkit's `testing/slot_install.py`, which keeps the slot's own savepath and needs the lock held by `MODKIT_RUN`. `install.ps1` checks the lock first (`game_slots.py check <N> $MODKIT_RUN`) and writes nothing, failing, when `MODKIT_RUN` is unset or does not hold it (#1241).
    `install.ps1` installs our plugins (`core-rules.dll`, `core-events.dll`, `core-ui.dll`) mod-scoped, in
    `<slot>\mods\PD2Resurrected\d2rloader\plugins`, beside the companions (#1180). A slot gets the pinned companions

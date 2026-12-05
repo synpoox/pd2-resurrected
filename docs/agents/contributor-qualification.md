@@ -103,8 +103,8 @@ the disk, GPU and time budget in Machine prerequisites. Never install into the D
 | # | Step | Evidence |
 |---|---|---|
 | 5.1 | Copy the D2R folder to a separate folder (the copy) | Path of the copy (redact the username) |
-| 5.2 | `powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <copy> -Data . -NoValidate -DryRun` | Lists copies and moves; writes nothing (copy unchanged) |
-| 5.3 | Same without `-DryRun` (`-NoValidate` stays while #171 is open: `files/data` still has known validation errors) | Install completes, including the 2.5D build; the original D2R folder is unchanged; moved plugins land in `-BackupDir`/`MODKIT_BACKUPS`/`~\.d2r-modkit\backups`, never inside the game folder |
+| 5.2 | `powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <copy> -Data . -DryRun` | Lists copies and moves; writes nothing (copy unchanged) |
+| 5.3 | Same without `-DryRun` | Modkit validation reports 0 errors; install completes, including the 2.5D build; the original D2R folder is unchanged; moved plugins land in `-BackupDir`/`MODKIT_BACKUPS`/`~\.d2r-modkit\backups`, never inside the game folder |
 | 5.4 | Optional slot route: copy the toolkit's `testing/testing.example.toml`, set `MODKIT_TESTING_CONFIG`, `testing/game_slots.py lock <N> <tester>`, `MODKIT_RUN=<tester>`, install | `install.ps1` refuses the slot before the lock and the config's `install_dir`, and installs after the lock |
 | 5.5 | Launch the copy with D2RLoader; load a character; for 4.2 or 4.3, check the changed behaviour once | One sentence per change: what was seen. No screenshots of other accounts or paths |
 
@@ -129,7 +129,7 @@ Mapped to #2531's Done-when. The run passes only when every row passes.
 | Fork and bootstrap | Phases 1-2 complete from CONTRIBUTING and the doctor alone |
 | Hosted checks run | 4.b green on all three PRs |
 | Docs, data and plugin changes | 4.1-4.3 opened; 3.1 and 3.2 pass |
-| Install into an isolated game copy | 5.2-5.3 pass (with `-NoValidate` while #171 is open); the original install is untouched |
+| Install into an isolated game copy | 5.2-5.3 pass; the original install is untouched |
 | Trusted exact-SHA parity and review | 4.a2, 4.c and 6.2 pass; no tester PR touched `.github/`; no fork code ran on the owner's runner |
 | Merge into the development branch without publishing | 4.d, 6.6 and 6.7 pass; no bypass merge |
 | No owner drives or private assets beyond locally owned game files | Every step ran with only the "May be present" column |
@@ -167,6 +167,5 @@ Time taken: <h> (setup <h>, checks <h>, install <h>)
 | 4.b hosted checks on fork PRs | #2525 merged | `hosted.yml` runs on pull requests from that merge on |
 | 4.d, 6.2, 6.3 exact-SHA trusted validation | #2525 merged | The dispatch path is in code; `next` requires `table-diff` + `unit` only ([fork-validation.md](fork-validation.md); S4 dropped) |
 | 6.7 no-publish check | #2448, #2449 | Publish lockdown (`release` environment, `v*` tag ruleset) lands with the cutover ([next-main-cutover.md](next-main-cutover.md)) |
-| 5.3 without `-NoValidate` | #171 | Merged data still has modkit validation errors |
 | 6.2 for the 4.3 plugin PR | Never (by design, #2587) | Code PRs get no trusted dispatch: after owner approval they are imported ([fork-validation.md](fork-validation.md), owner approval gate); run 6.2-6.3 on the 4.2 data PR |
 | Public recruitment | Owner | Only after a passing run |
