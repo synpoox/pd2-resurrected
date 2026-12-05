@@ -610,8 +610,37 @@ def pooled_variants(ss, init):
     return wrapped
 
 
+BUDGET_MAP = "expansion/ghetto/cypherpunk.ds1"   # MXL walls_hd.MAP_LIMITS: the scene budget MXL measured in game
+
+
+def scene_budget():
+    """MXL sprite_scene.limits with MXL's in-game-measured budget (8620 pieces, 7,999,943 bytes) for every map (#2844).
+    MXL caps a scene at D2R's largest stock scene (docktown3: 4423 pieces); walls_hd notes D2R reads no entity or byte
+    limit from a scene (the engine limit is distinct models). The cap dropped 8159 upright tile placements the converter
+    emitted (7034 orientation-14 trees, 1125 other wall pieces) on market2, jungle1-2, tristmap(v2, v3) and urehcity."""
+    import walls_hd
+    budget = walls_hd.MAP_LIMITS[BUDGET_MAP]
+    return lambda h: walls_hd.MAP_LIMITS.get(h.name, budget)
+
+
+def budget_checked(ss, build):
+    """MXL sprite_scene.build that fails when a scene loses a piece to its cap or still exceeds its budget (#2844): MXL
+    drops pieces silently and keeps a scene whose base, floor and lights alone are over the limit."""
+    def checked(handles, out, opts):
+        stats = build(handles, out, opts)
+        over = []
+        for h in handles:
+            s, (limit, max_bytes) = stats[h.name], ss.limits(h)
+            if s["capped"] or s["entities"] > limit or s["scene_bytes"] > max_bytes:
+                over.append("%s: %d pieces dropped, %d entities / %d bytes against %d / %d"
+                            % (h.name, s["capped"], s["entities"], s["scene_bytes"], limit, max_bytes))
+        if over:
+            raise StageError("scene over its budget:\n  " + "\n  ".join(over))
+        return stats
+    return checked
+
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls and pooled_variants around MapHandle.__init__ (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, pooled_variants around MapHandle.__init__, scene_budget for its limits and budget_checked around its build (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
@@ -619,6 +648,8 @@ def sprite_scene(mxl: str, argv: list) -> int:
     ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss, ss.MapHandle.walls)
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
+    ss.limits = scene_budget()
+    ss.build = budget_checked(ss, ss.build)
     write_index = ss.Models.write_index
 
     def recorded(self, base):   # the add() arguments, so install replays the maps onto one table in map order (#2463)
