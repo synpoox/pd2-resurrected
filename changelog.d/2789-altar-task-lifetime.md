@@ -1,1 +1,1 @@
-- Fixed stale Sacrifice Altar confirmations after changing games.
+- Fixed stale Sacrifice Altar confirmations after changing games (#2789).

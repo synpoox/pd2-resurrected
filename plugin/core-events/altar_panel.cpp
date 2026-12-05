@@ -23,6 +23,7 @@
 
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
+#include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/overlay.h>
 #include <D2RLPlugin/panels.h>
 #include <D2RLPlugin/shared_events.h>
@@ -43,6 +44,8 @@ namespace {
 
 namespace items = D2RL::Items;
 namespace inv = D2RL::Inventory;
+namespace life = D2RL::Lifecycle;
+namespace panels = D2RL::Panels;
 using d2r::At;
 
 constexpr char PanelId[] = "SacrificeAltar";
@@ -108,6 +111,7 @@ D2RL::Panels::RegistrationHandle g_panel = D2RL::Panels::InvalidHandle;
 const uint32_t AmuletCode = items::MakeItemCode('a', 'm', 'u');
 
 struct Use {
+	uint64_t session;
 	uint64_t gameKey;
 	uint16_t gameId;
 	uint32_t playerId;
@@ -117,19 +121,51 @@ struct Selection {
 	Use use;
 	D2RL::PlayerHandle player;
 	uintptr_t serial;
+	D2RL::ItemHandle amulet = D2RL::InvalidItemHandle;
+	bool confirmQueued = false;
 };
 
-// Publish the entire selection together. Queued confirmation and close tasks carry only its serial.
-std::mutex g_selectionMutex;
+struct ReturnRequest {
+	D2RL::PlayerHandle player;
+	D2RL::ItemHandle amulet;
+	uintptr_t serial;
+};
+
+// Queue payloads carry serials so a canceled task cannot pick up a later request.
+std::mutex g_requestMutex;
+uintptr_t g_nextSerial = 0;
 Selection g_selection {};
-std::atomic<D2RL::PlayerHandle> g_returning {D2RL::InvalidPlayerHandle};
-std::atomic<D2RL::PlayerHandle> g_returnFailed {D2RL::InvalidPlayerHandle};
+ReturnRequest g_return {};
+D2RL::PlayerHandle g_returnFailed = D2RL::InvalidPlayerHandle;
+std::atomic<uint64_t> g_session {0};
+uint32_t g_localPlayerId = life::InvalidUnitId;  // UI thread only
 uint32_t g_frames = 0;
 std::atomic<uint32_t> g_opened {0}, g_confirmed {0}, g_returned {0};
 
 auto CurrentSelection() noexcept -> Selection {
-	const std::lock_guard lock {g_selectionMutex};
+	const std::lock_guard lock {g_requestMutex};
 	return g_selection;
+}
+
+void InvalidateSelection() noexcept {
+	const std::lock_guard lock {g_requestMutex};
+	g_selection = {};
+}
+
+auto PanelState() noexcept -> panels::PresentationState {
+	panels::PanelInfo info {.structSize = panels::PanelInfoSize};
+	return g_panels->getPanelInfo(g_context, g_panel, &info) == panels::Result::Success
+		? info.presentationState : panels::PresentationState::Unknown;
+}
+
+void OnSession(const D2RL::PluginContext*, const life::GameplayEvent* event, void*) noexcept {
+	const bool left = event->kind == life::GameplayEventKind::GameLeft;
+	g_session.store(left ? 0 : event->sessionGeneration);
+	g_localPlayerId = left ? life::InvalidUnitId : event->playerId;
+	const std::lock_guard lock {g_requestMutex};
+	g_selection = {};
+	g_return = {};
+	g_returnFailed = D2RL::InvalidPlayerHandle;
 }
 
 // The amulet on a custom page. charm-inv's page holds charms only, so the amulet code finds ours.
@@ -184,6 +220,7 @@ void PadCleanup() noexcept {
 
 // UI thread: every panel closed (the altar's, and an inventory that was open before it)
 void CloseAll() noexcept {
+	InvalidateSelection();
 	g_panels->closePanel(g_context, g_panel);
 	const D2RL::Widgets::UiAction close {.structSize = D2RL::Widgets::UiActionSize,
 	                                     .target = "PlayerInventoryPanelMessage",
@@ -193,12 +230,28 @@ void CloseAll() noexcept {
 	PadCleanup();
 }
 
+void ReleaseConfirm(uintptr_t serial) noexcept {
+	const std::lock_guard lock {g_requestMutex};
+	if (g_selection.serial == serial) {
+		g_selection.confirmQueued = false;
+	}
+}
+
 void CloseConfirmed(const D2RL::PluginContext*, void* user) noexcept {
 	const Selection selected = CurrentSelection();
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	if (selected.serial == reinterpret_cast<uintptr_t>(user) &&
+	if (selected.serial == reinterpret_cast<uintptr_t>(user) && selected.use.session == g_session.load() &&
+	    PanelState() == panels::PresentationState::Open &&
 	    g_inventory->getLocalPlayer(g_context, &player) == inv::Result::Success && player == selected.player) {
 		CloseAll();
+	} else {
+		ReleaseConfirm(reinterpret_cast<uintptr_t>(user));
+	}
+}
+
+void QueueConfirmedClose(void* user) noexcept {
+	if (g_threads->runOnUiThread(g_context, CloseConfirmed, user) != D2RL::Threads::Result::Success) {
+		ReleaseConfirm(reinterpret_cast<uintptr_t>(user));
 	}
 }
 
@@ -213,8 +266,14 @@ void RollNative(const D2RL::PluginContext*, void* native, void* user) noexcept {
 	roll.result = Desecrate(roll.game, roll.player, static_cast<d2r::Unit*>(native));
 }
 
+// GameKey reads one aligned slot from the static game-key table. Only the game thread
+// follows that key into the native game registry.
+auto ReadGameKey(uint16_t id) noexcept -> uint64_t {
+	return d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(id);
+}
+
 auto ResolveGame(const Use& use) noexcept -> d2r::Game* {
-	const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(use.gameId);
+	const uint64_t key = ReadGameKey(use.gameId);
 	if (key == 0 || key != use.gameKey) {
 		return nullptr;
 	}
@@ -225,7 +284,7 @@ auto ResolveGame(const Use& use) noexcept -> d2r::Game* {
 // Game thread: confirm
 void ConfirmAltar(const D2RL::PluginContext*, void* user) noexcept {
 	const Selection selected = CurrentSelection();
-	if (selected.serial != reinterpret_cast<uintptr_t>(user)) {
+	if (selected.serial != reinterpret_cast<uintptr_t>(user) || selected.use.session != g_session.load()) {
 		return;
 	}
 	const auto player = selected.player;
@@ -234,14 +293,15 @@ void ConfirmAltar(const D2RL::PluginContext*, void* user) noexcept {
 		? d2r::Engine<d2r::Unit* (*)(d2r::Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, selected.use.playerId)
 		: nullptr;
 	if (unit == nullptr) {
-		g_threads->runOnUiThread(g_context, CloseConfirmed, user);
+		QueueConfirmedClose(user);
 		return;
 	}
 	++g_confirmed;
-	const D2RL::ItemHandle amulet = SlotAmulet(player);
+	const auto amulet = selected.amulet;
 	if (amulet == D2RL::InvalidItemHandle) {
 		plog::Info("altar: confirm with an empty slot");
-	} else if (MoveToInventory(player, amulet)) {
+	} else if (SlotAmulet(player) == amulet && CurrentSelection().serial == selected.serial &&
+	           selected.use.session == g_session.load() && MoveToInventory(player, amulet)) {
 		Roll roll {game, unit};
 		const items::Result edited = g_items->editNativeItem(g_context, amulet, RollNative, &roll);
 		if (edited != items::Result::Success) {
@@ -250,40 +310,78 @@ void ConfirmAltar(const D2RL::PluginContext*, void* user) noexcept {
 			BrickAmulet(game, unit, player, amulet);
 		}
 	}
-	g_threads->runOnUiThread(g_context, CloseConfirmed, user);
+	QueueConfirmedClose(user);
 }
 
 // Game thread: X, Escape, a replaced panel or a rejoin left the amulet on the page
 void ReturnAltarItem(const D2RL::PluginContext*, void* user) noexcept {
-	auto player = reinterpret_cast<D2RL::PlayerHandle>(user);
-	if (g_returning.load() != player) {
-		return;
+	const auto serial = reinterpret_cast<uintptr_t>(user);
+	ReturnRequest request;
+	{
+		const std::lock_guard lock {g_requestMutex};
+		if (g_return.serial != serial) {
+			return;
+		}
+		request = g_return;
 	}
-	const D2RL::ItemHandle amulet = SlotAmulet(player);
-	if (amulet != D2RL::InvalidItemHandle) {
-		if (MoveToInventory(player, amulet)) {
-			++g_returned;
-		} else {
-			plog::Warn("altar: the amulet did not move back to the inventory");  // once per streak (the flag below)
-			g_returnFailed.store(player);  // retry when the panel opens again or the session changes
+	const bool sameAmulet = SlotAmulet(request.player) == request.amulet;
+	{
+		const std::lock_guard lock {g_requestMutex};
+		if (g_return.serial != serial) {
+			return;
 		}
 	}
-	g_returning.compare_exchange_strong(player, D2RL::InvalidPlayerHandle);
+	const bool moved = sameAmulet && MoveToInventory(request.player, request.amulet);
+	const bool failed = sameAmulet && !moved;
+	{
+		const std::lock_guard lock {g_requestMutex};
+		if (g_return.serial == serial) {
+			g_return = {};
+			if (failed) {
+				g_returnFailed = request.player;
+			}
+		}
+	}
+	if (moved) {
+		++g_returned;
+	} else if (failed) {
+		plog::Warn("altar: the amulet did not move back to the inventory");
+	}
 }
 
 auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessageEvent* event, void*) noexcept
 	-> D2RL::SharedEvents::UiMessageAction {
 	using Action = D2RL::SharedEvents::UiMessageAction;
 	if (event == nullptr || event->target == nullptr || event->command == nullptr || event->text == nullptr ||
-	    std::strcmp(event->target, "PanelManager") != 0 || std::strcmp(event->command, "OpenPanel") != 0 ||
-	    std::strcmp(event->text, ConfirmText) != 0) {
+	    std::strcmp(event->target, "PanelManager") != 0) {
+		return Action::Continue;
+	}
+	if (std::strcmp(event->command, "TogglePanel") == 0 && std::strcmp(event->text, FullPanelName) == 0 &&
+	    PanelState() == panels::PresentationState::Open) {
+		InvalidateSelection();
+	}
+	if (std::strcmp(event->command, "OpenPanel") != 0 || std::strcmp(event->text, ConfirmText) != 0) {
 		return Action::Continue;
 	}
 	const Selection selected = CurrentSelection();
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	if (selected.serial == 0 || g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success ||
-	    player != selected.player ||
-	    g_threads->runOnGameThread(g_context, ConfirmAltar, reinterpret_cast<void*>(selected.serial)) != D2RL::Threads::Result::Success) {
+	if (selected.serial == 0 || selected.confirmQueued || selected.use.session != g_session.load() ||
+	    PanelState() != panels::PresentationState::Open ||
+	    g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success || player != selected.player) {
+		return Action::Consume;
+	}
+	const auto amulet = SlotAmulet(player);
+	{
+		const std::lock_guard lock {g_requestMutex};
+		if (g_selection.serial != selected.serial || g_selection.confirmQueued) {
+			return Action::Consume;
+		}
+		g_selection.amulet = amulet;
+		g_selection.confirmQueued = true;
+	}
+	if (g_threads->runOnGameThread(g_context, ConfirmAltar, reinterpret_cast<void*>(selected.serial)) !=
+	    D2RL::Threads::Result::Success) {
+		ReleaseConfirm(selected.serial);
 		plog::Info("altar: confirm could not be queued");
 	}
 	return Action::Consume;
@@ -310,6 +408,7 @@ void AltarOnMessage(void* panel, const uint64_t* message) noexcept {
 		if (action != nullptr && At<int>(action, 0x10) == BackAction && action[0x18] == 0 &&
 		    !reinterpret_cast<bool (*)() noexcept>(MessageHandled.address)() &&
 		    reinterpret_cast<bool (*)() noexcept>(PadMode.address)()) {
+			InvalidateSelection();
 			g_padClose.store(true);  // closed on the next frame, not inside the panel's own message
 			reinterpret_cast<void (*)() noexcept>(MarkHandled.address)();  // as BankPanel does after its close
 		}
@@ -415,59 +514,67 @@ void FocusAltarPanel() noexcept {
 
 // UI thread, every WatchFrames frames: a closed panel with an amulet still on the page returns it
 void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
-	if (g_padClose.exchange(false)) {
-		D2RL::Panels::PanelInfo open {.structSize = D2RL::Panels::PanelInfoSize};
-		if (g_panels->getPanelInfo(g_context, g_panel, &open) == D2RL::Panels::Result::Success &&
-		    open.presentationState != D2RL::Panels::PresentationState::Closed) {
-			PadClose();
-		}
+	const auto state = PanelState();
+	if (g_padClose.exchange(false) && state == panels::PresentationState::Open) {
+		PadClose();
+		return;
 	}
-	if (g_padOpen && !g_focusPending) {  // X or Escape after a pad open
-		D2RL::Panels::PanelInfo shown {.structSize = D2RL::Panels::PanelInfoSize};
-		if (g_panels->getPanelInfo(g_context, g_panel, &shown) == D2RL::Panels::Result::Success &&
-		    shown.presentationState == D2RL::Panels::PresentationState::Closed) {
+	if (state == panels::PresentationState::Closed) {
+		InvalidateSelection();
+		if (!g_focusPending) {
 			PadCleanup();
 		}
 	}
 	if (g_focusPending) {
 		FocusAltarPanel();
 	}
-	if (++g_frames % WatchFrames != 0) {
+	if (++g_frames % WatchFrames != 0 || state != panels::PresentationState::Closed) {
 		return;
 	}
-	D2RL::Panels::PanelInfo info {.structSize = D2RL::Panels::PanelInfoSize};
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	if (g_panels->getPanelInfo(g_context, g_panel, &info) != D2RL::Panels::Result::Success ||
-	    info.presentationState != D2RL::Panels::PresentationState::Closed ||
-	    g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success ||
-	    g_returning.load() == player || g_returnFailed.load() == player || SlotAmulet(player) == D2RL::InvalidItemHandle) {
+	if (g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success) {
 		return;
 	}
-	// A session change can discard the callback. A stale handle must never block the next player.
-	g_returning.store(player);
-	if (g_threads->runOnGameThread(g_context, ReturnAltarItem, reinterpret_cast<void*>(player)) != D2RL::Threads::Result::Success) {
-		g_returning.store(D2RL::InvalidPlayerHandle);
+	const auto amulet = SlotAmulet(player);
+	if (amulet == D2RL::InvalidItemHandle) {
+		return;
+	}
+	uintptr_t serial;
+	{
+		const std::lock_guard lock {g_requestMutex};
+		// The loader can discard game work on session change. A stale handle cannot suppress a new return.
+		if (g_return.player == player || g_returnFailed == player) {
+			return;
+		}
+		serial = ++g_nextSerial;
+		g_return = {player, amulet, serial};
+	}
+	if (g_threads->runOnGameThread(g_context, ReturnAltarItem, reinterpret_cast<void*>(serial)) != D2RL::Threads::Result::Success) {
+		const std::lock_guard lock {g_requestMutex};
+		g_return = {};
 	}
 }
 
 // UI thread: the SDK names the local player only here; opens the panel for the player who used the altar
 void PickPlayer(const D2RL::PluginContext*, void* user) noexcept {
-	using namespace d2r::rva;
 	const std::unique_ptr<Use> use {static_cast<Use*>(user)};
-	d2r::Unit* local = d2r::Engine<d2r::Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	if (local == nullptr || At<uint32_t>(local, UnitIdField) != use->playerId ||
+	if (use->session != g_session.load() || use->playerId != g_localPlayerId ||
+	    ReadGameKey(use->gameId) != use->gameKey ||
 	    g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success) {
 		return;
 	}
 	{
-		const std::lock_guard lock {g_selectionMutex};
-		g_selection = {*use, player, g_selection.serial + 1};
+		const std::lock_guard lock {g_requestMutex};
+		g_selection = {*use, player, ++g_nextSerial};
+		g_return = {};
+		g_returnFailed = D2RL::InvalidPlayerHandle;
 	}
-	g_returning.store(D2RL::InvalidPlayerHandle);
-	g_returnFailed.store(D2RL::InvalidPlayerHandle);
+	g_padClose.store(false);
 	const auto status = g_panels->openPanel(g_context, g_panel);
-	if (status == D2RL::Panels::Result::Success) {
+	if (status != panels::Result::Success) {
+		InvalidateSelection();
+	} else {
 		++g_opened;
 		const bool pad = g_focusSigs && reinterpret_cast<bool (*)() noexcept>(PadMode.address)();
 		if (pad) {
@@ -492,12 +599,13 @@ auto OpenAltarPanel(d2r::Game* game, d2r::Unit* player) noexcept -> void {
 		plog::Info("altar: used, no panel (the SDK panel services are off)");
 		return;
 	}
+	const uint64_t session = g_session.load();
 	const uint16_t id = At<uint16_t>(game, d2r::rva::GameIdField);
-	const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(id);
-	if (key == 0) {
+	const uint64_t key = ReadGameKey(id);
+	if (session == 0 || key == 0) {
 		return;
 	}
-	auto* use = new (std::nothrow) Use {key, id, At<uint32_t>(player, d2r::rva::UnitIdField)};
+	auto* use = new (std::nothrow) Use {session, key, id, At<uint32_t>(player, d2r::rva::UnitIdField)};
 	if (use == nullptr) {
 		return;
 	}
@@ -515,15 +623,17 @@ auto InstallAltarPanel(const D2RL::PluginContext* context, char* report, size_t 
 	}
 	const D2RL::SharedEventService* events = nullptr;
 	const D2RL::OverlayService* overlay = nullptr;
+	const D2RL::LifecycleService* lifecycle = nullptr;
 	if (!(Query(context, g_panels, D2RL::HasPanelServiceField, D2RL::PanelServiceRequiredSize) &&
 	      Query(context, g_inventory, D2RL::HasInventoryServiceField, D2RL::InventoryServiceRequiredSize) &&
 	      Query(context, g_items, D2RL::HasItemServiceField, D2RL::ItemServiceRequiredSize) &&
 	      Query(context, g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRequiredSize) &&
 	      Query(context, g_widgets, D2RL::HasWidgetServiceField, D2RL::WidgetServiceRequiredSize) &&
 	      Query(context, events, D2RL::HasSharedEventServiceField, D2RL::SharedEventServiceRequiredSize) &&
-	      Query(context, overlay, D2RL::HasOverlayServiceField, D2RL::OverlayServiceRequiredSize))) {
+	      Query(context, overlay, D2RL::HasOverlayServiceField, D2RL::OverlayServiceRequiredSize) &&
+	      Query(context, lifecycle, D2RL::HasLifecycleServiceField, D2RL::LifecycleServiceRequiredSize))) {
 		g_threads = nullptr;
-		std::snprintf(report, reportSize, "off: an SDK panel, inventory, item, widget, event or overlay service is missing");
+		std::snprintf(report, reportSize, "off: an SDK altar service is missing");
 		return 0;
 	}
 	g_context = context;
@@ -551,6 +661,13 @@ auto InstallAltarPanel(const D2RL::PluginContext* context, char* report, size_t 
 		std::snprintf(report, reportSize, "off: %s was refused (result %d)", step, code);
 		return 0;
 	};
+	for (const auto kind : {life::GameplayEventKind::LocalPlayerReady, life::GameplayEventKind::GameLeft}) {
+		const life::GameplayEventListener session {.structSize = life::GameplayEventListenerSize,
+		                                          .kind = kind, .callback = OnSession};
+		life::ListenerHandle handle = life::InvalidHandle;
+		if (const auto r = lifecycle->registerGameplayEventListener(context, &session, &handle);
+		    r != life::Result::Success) return fail("registerGameplayEventListener", int(r));
+	}
 	if (page == inv::InvalidHandle) return fail("the altar page", 0);
 	if (const auto r = g_panels->registerPanel(context, &panel, &g_panel); r != D2RL::Panels::Result::Success) return fail("registerPanel", int(r));
 	const D2RL::Panels::PlayerPageGridBinding binding {.structSize = D2RL::Panels::PlayerPageGridBindingSize,
