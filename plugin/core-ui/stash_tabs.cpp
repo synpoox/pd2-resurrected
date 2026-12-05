@@ -346,7 +346,6 @@ auto Open(View view) noexcept -> bool {
 		return false;
 	}
 	g_view = view;
-	g_layoutReplay = false;
 	OpenPage(page);
 	if (view == View::Maps) {
 		ShowTier(g_tier);
@@ -441,7 +440,7 @@ void ShowButton(Named& w, bool visible) noexcept {
 Named g_background {"pd2rMapsBackground"}, g_bossingBackground {"pd2rBossingBackground"}, g_navigation {"StashNavigation"}, g_cube {"advancedstash_horadriccube"},
 	g_cubeWithdraw {"withdraw_button"}, g_sharedOff {"pd2rSharedOff"}, g_mapsOn {"pd2rMapsTabsOn"}, g_mapsOnText {"pd2rMapsTabsOnText"},
 	g_bossingOn {"pd2rBossingTabsOn"}, g_bossingOnText {"pd2rBossingTabsOnText"}, g_padTabs {"pd2rPadTabs"}, g_mapsBar {"pd2rMapsTabs"}, g_bossingBar {"pd2rBossingTabs"}, g_mapsLegend {"pd2rMapsLegend"};
-Named g_legacyGrid {"grid"}, g_sharedPageText {"CurrentSharedStashText"};
+Named g_grid {"grid"}, g_sharedPageText {"CurrentSharedStashText"};
 
 auto SharedPageConfirmed() noexcept -> bool {
 	if (!(g_legacyLayout || g_layoutReplay) ||
@@ -449,9 +448,10 @@ auto SharedPageConfirmed() noexcept -> bool {
 		return true;
 	}
 	char text[128]{};
+	uint32_t required = 0;
 	const WidgetHandle label = Find(g_sharedPageText);
 	if (label == D2RL::Widgets::InvalidHandle ||
-	    g_widgets->getText(g_context, label, text, sizeof text, nullptr) != Result::Success) {
+	    g_widgets->getText(g_context, label, text, sizeof text, &required) != Result::Success) {
 		return false;
 	}
 	// SharedStashPage starts with localized text. Every translation formats the current page first.
@@ -521,8 +521,12 @@ void InitNames() noexcept {
 void Leave() noexcept {
 	g_view = View::None;
 	g_padTab = 0;
+	g_wantShared = false;
 	OpenPage(0);  // the stash is still on Shared under ours: page 1 now, so a stock Shared tab never opens on a reserved page
 	g_pending = false;
+	if (g_legacyLayout || g_layoutReplay) {
+		ShowButton(g_grid, true);
+	}
 	g_layoutReplay = false;
 	while (g_head < g_tail && Send()) {
 	}
@@ -731,6 +735,9 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 			g_tab = 1;  // the arrows are the Shared tab's
 			return PlayerPage(right, "right arrow") ? Action::Continue : Action::Consume;
 		}
+		if (g_legacyLayout && g_view != View::None && std::strcmp(event->command, "TogglePreviousSeasonTabs") == 0) {
+			return Action::Consume;
+		}
 		if (g_dispatching || std::strcmp(event->command, "SelectTab") != 0) {
 			return Action::Continue;
 		}
@@ -885,6 +892,9 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		Send();  // the page arrows, once the stash is on its Shared tab (it reads them there only)
 		if (g_pending && g_view != View::None && g_head == g_tail && SharedPageConfirmed()) {
 			g_pending = false;
+			if (g_layoutReplay) {
+				ShowButton(g_grid, true);
+			}
 			g_layoutReplay = false;
 			stash_affinity::SetTabOpen(true, g_page);
 		}
@@ -931,8 +941,8 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 	Show(g_bossingBackground, g_view == View::Bossing);
 	ShowButton(g_sharedOff, ours);  // the stock Shared tab, lit under ours, drawn unlit: one tab looks selected
 	ShowButton(g_padTabs, ours);   // the pad layout's Maps and Bossing tabs, ours lit
-	if (g_legacyLayout) {
-		ShowButton(g_legacyGrid, !ours || !g_pending);
+	if ((g_legacyLayout || g_layoutReplay) && ours) {
+		ShowButton(g_grid, !g_pending);
 	}
 	if (ours) {
 		Show(g_navigation, false);  // the page stays ours

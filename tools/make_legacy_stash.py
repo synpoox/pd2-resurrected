@@ -71,7 +71,7 @@ def make_layout(tiers):
                tabMessages=["BankPanelMessage:SelectTab:Personal", "BankPanelMessage:SelectTab:Shared"]),
         widget("Widget", "SharedStashTabContainer", [
             widget("Widget", "PreviousSeasonToggleDisplay", [
-                widget("TextBoxWidget", "ShowPreviousLadderText", rect=rect(35, 0, 35, 16),
+                widget("TextBoxWidget", "ShowPreviousLadderText", rect=rect(35, 0, 75, 16),
                        text="@stashRemoveOnly", style={"fontColor": "$FontColorGold",
                                                        "alignment": {"v": "center", "h": "left"}}),
                 widget("ToggleButtonWidget", "ShowPreviousLadderSeasonToggle", rect=rect(0, 0),
@@ -79,7 +79,7 @@ def make_layout(tiers):
                        toggledFrame=16, toggledPressedFrame=17,
                        onClickMessage="BankPanelMessage:TogglePreviousSeasonTabs",
                        tooltipString="@SharedStashPreviousSeasonToggleTooltip"),
-            ], rect=rect(246, 28)),
+            ], rect=rect(207, 355)),
             widget("Widget", "StashNavigation", [
                 widget("ButtonWidget", "StashLeftArrow", rect=rect(0, 0, 32, 32),
                        filename=r"PANEL\buysellbtn", normalFrame=12, pressedFrame=13,
@@ -95,12 +95,12 @@ def make_layout(tiers):
         widget("Widget", "advancedstash_horadriccube", [
             widget("InventoryGridWidget", "horadriccube_grid", rect=rect(GRID_X + 3 * CELL, GRID_Y + 6 * CELL),
                    cellCount={"x": 4, "y": 4}, cellSize="$ItemCellSize", gemSocketFilename=r"PANEL\gemsocket"),
-            button("convert", "BankPanelMessage:Convert", art + "transmute", 191, 386, 0, 1,
+            button("convert", "BankPanelMessage:Convert", art + "transmute", 173, 386, 0, 1,
                    textString="@strUiMenu2", tooltipString="@strUiMenu2", pointSize=12, textColor="$FontColorGold"),
             image("horadriccube_cover", art + "cube_cover", GRID_X + 3 * CELL, GRID_Y + 6 * CELL),
         ], visible=False),
         button("pd2rSharedOff", PREFIX + "Shared", TAB_SHEET, 80, TAB_Y, 5, 5,
-               visible=False, textString="@shared"),
+               visible=False, textString="@shared", textColor="$FontColorWhite"),
     ]
     for tab, x in (("Maps", 160), ("Bossing", 240)):
         label = "@StashTab" + tab
@@ -165,8 +165,8 @@ def make_art(dc6, palette, maps, bossing):
         save(name, [frame.crop((x, y, x + half, y + half)) for y in (0, half) for x in (0, half)])
     save("selector", [border(27, 24, (104, 83, 54), (45, 37, 30)),
                       border(27, 24, (195, 175, 113), (73, 56, 39))])
-    save("transmute", [border(78, 24, (104, 83, 54), (45, 37, 30)),
-                       border(78, 24, (195, 175, 113), (73, 56, 39))])
+    save("transmute", [border(98, 24, (104, 83, 54), (45, 37, 30)),
+                       border(98, 24, (195, 175, 113), (73, 56, 39))])
     save("selected", [border(27, 24, (195, 175, 113))])
     save("glow", [border(27, 24, (253, 201, 99))])
     save("tab_glow", [border(79, 24, (253, 201, 99))])
