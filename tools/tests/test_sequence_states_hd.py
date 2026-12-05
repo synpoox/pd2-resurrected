@@ -1,5 +1,6 @@
 """PD2's sequence skills play their body motion (#690, #1166): D2R's HD renderer picks a sequence skill's clip by skill ID."""
 import csv
+import hashlib
 import json
 import sys
 import unittest
@@ -47,7 +48,7 @@ class SequenceStates(unittest.TestCase):
         rows = list(csv.reader((FILES / "global/excel/skills.txt").open(encoding="utf-8-sig"), delimiter="\t"))
         ids = {row[0]: int(row[1]) for row in rows[1:]}
         for unit, skill, steps in (("ancientbarb1", "MonWhirlwind", 1), ("ancientbarb3", "Leap Attack Korlic", 4),
-                                  ("roguehire", "DoppleZonStrafe", 2), ("duriel", "MonCharge", 1),
+                                  ("roguehire", "DoppleZonStrafe", 3), ("duriel", "MonCharge", 1),
                                   ("duriel", "MonJab", 1), ("duriel", "MonSmite", 1),
                                   # #2092
                                   ("ancientbarb1", "UberTalicWhirlwind", 1), ("ancientbarb3", "Leap Attack", 4),
@@ -80,12 +81,56 @@ class SequenceStates(unittest.TestCase):
         import pd2_sequence_states_hd as gen
         if not gen.D2R_DATA.is_dir():
             self.skipTest(f"trusted-tier: no D2R data at {gen.D2R_DATA}")
-        for (kind, unit), spec in gen.STATES.items():
+        for kind, unit in gen.STATES:
             with self.subTest(unit):
                 sm = json.loads((gen.D2R_DATA / gen.hd(kind, unit)).read_text("utf-8-sig"))
-                for one in spec if isinstance(spec, list) else [spec]:
-                    sm = gen.build(sm, *one)
+                sm = gen.build_unit(sm, kind, unit)
                 self.assertEqual((FILES / gen.hd(kind, unit)).read_text("utf-8"), json.dumps(sm, separators=(",", ":")))
+        for bow in gen.NAVI_BOWS:
+            with self.subTest(bow):
+                path = gen.navi_bow_state_machine(bow)
+                stock = gen.D2R_DATA / path
+                if stock.exists():
+                    sm = json.loads(stock.read_text("utf-8-sig"))
+                    self.assertEqual(json.loads((FILES / path).read_text("utf-8")), gen.build_navi_bow(sm, bow))
+
+    def test_decoy_strafe_timeline_and_bindings(self):
+        with (FILES / "global/excel/skills.txt").open(encoding="utf-8-sig", newline="") as stream:
+            skill = next(row for row in csv.DictReader(stream, delimiter="\t") if row["skill"] == "DoppleZonStrafe")
+        self.assertEqual((skill["*Id"], skill["Param5"]), ("557", "1"))
+        with (FILES / "global/excel/monseq.txt").open(encoding="utf-8-sig", newline="") as stream:
+            rows = [row for row in csv.DictReader(stream, delimiter="\t") if row["sequence"] == "seq_dopplestrafe"]
+        self.assertEqual([row["mode"] for row in rows], ["A1"] * 12)
+        self.assertEqual([(i, row["frame"]) for i, row in enumerate(rows) if row["event"] == "2"], [(2, "5"), (6, "5")])
+
+        banks = {"dopplezon_strafe": "hd/character/enemy/roguehire/roguehire_state_machine.json"}
+        for bow in ("long_bow", "short_battle_bow"):
+            banks[bow] = f"hd/items/weapon/bow/{bow}/{bow}_navi_state_machine.json"
+        # Pin the HDKit output verified against the client missile events. A single-shot bank or a
+        # retimed release would otherwise still satisfy the table and binding assertions.
+        digests = {
+            "dopplezon_strafe": "14941c5b76ceea7b3b8675fc5c67ee5b8df98004e42368463299bd787183c29f",
+            "long_bow": "2ece3966e504d76a79aa1dbfbb39837a6730a5ad867ec212723ac7b2872ec1b6",
+            "short_battle_bow": "81db07dccab20ef8dae92d5456138659f414aed89205deef1bfeb4e6a0c0fe63",
+        }
+        for clip, path in banks.items():
+            with self.subTest(clip):
+                sm = json.loads((FILES / path).read_text("utf-8"))
+                phases = {s["stepIndex"]: s for s in sm["states"] if s["modeId"] == 14 and s["skillIndex"] == 557}
+                self.assertEqual(set(phases), {0, 2, 3})
+                animations = {a["name"]: a["filename"] for a in sm["animations"]}
+                normal = next(s for s in sm["states"] if s["modeId"] == 4 and s["skillIndex"] == -1)
+                phase_banks = set()
+                for step, phase in ((0, "draw"), (2, "release_draw"), (3, "release")):
+                    state = phases[step]
+                    name = f"{clip}_{phase}"
+                    self.assertEqual(state["loopCount"], 1)
+                    self.assertTrue(state["animationBindings"])
+                    self.assertTrue(all(binding == [name] for binding in state["animationBindings"].values()))
+                    self.assertTrue(all(name not in binding for binding in normal["animationBindings"].values()))
+                    phase_banks.add(FILES / Path(animations[name]).relative_to("data").with_name("combined.animations"))
+                (bank,) = phase_banks
+                self.assertEqual(hashlib.sha256(bank.read_bytes()).hexdigest(), digests[clip])
 
     def test_a1_merc_strafe_follow_up(self):
         # #2156: D2R keys a monster state by (skill, step) only in Cast (7) and SQ (14); other modes key by mode alone

@@ -1,0 +1,1 @@
+- Animate both bow draws and releases when Decoy uses Strafe. (#2156)
