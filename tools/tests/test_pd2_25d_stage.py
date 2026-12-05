@@ -612,7 +612,7 @@ class TextureLimitTests(unittest.TestCase):
     def test_a_wall_tile_without_a_pixel_is_not_drawn(self):
         import types
         full, empty = types.SimpleNamespace(key=(1, 0, 0), pixels=[(0, 0, 5)]), types.SimpleNamespace(key=(1, 0, 0), pixels=[])
-        walls = S.drawn_walls(lambda self, orients: [(0, 0, 0, full), (1, 0, 0, empty), (2, 0, 1, full)])
+        walls = S.drawn_walls(None, lambda self, orients: [(0, 0, 0, full), (1, 0, 0, empty), (2, 0, 1, full)])
         self.assertEqual([w[0] for w in walls(None, {1})], [0, 2])
 
     def test_special_tiles_below_style_8_are_drawn(self):
@@ -622,10 +622,49 @@ class TextureLimitTests(unittest.TestCase):
         marker = types.SimpleNamespace(key=(10, 9, 46), pixels=[(0, 0, 117), (1, 0, 117)])
         coloured = types.SimpleNamespace(key=(11, 8, 0), pixels=[(0, 0, 5), (1, 0, 9)])
         asked = []
-        walls = S.drawn_walls(lambda self, orients: asked.append(orients) or
+        walls = S.drawn_walls(None, lambda self, orients: asked.append(orients) or
                               [(0, 0, 0, cliff), (1, 0, 0, marker), (2, 0, 0, coloured), (3, 0, 0, door)])
         self.assertEqual([w[0] for w in walls(None, {1, 15})], [0, 3])
         self.assertEqual(asked, [frozenset({1, 15, 10, 11})])
+
+    @staticmethod
+    def north_corner_walls(listed, variants):
+        """drawn_walls over a MapHandle whose MXL walls() lists `listed` and whose tile set holds `variants`."""
+        import types
+        ss = types.SimpleNamespace(pick=lambda vs, x, y, n: vs[0])
+        return S.drawn_walls(ss, lambda self, orients: list(listed)), types.SimpleNamespace(variants=variants)
+
+    def test_a_north_corner_also_draws_its_left_part(self):
+        import types
+        right = types.SimpleNamespace(key=(3, 0, 5), pixels=[(0, 0, 5)])
+        left = types.SimpleNamespace(key=(4, 0, 5), pixels=[(1, 0, 9)])
+        other = types.SimpleNamespace(key=(4, 0, 6), pixels=[(1, 0, 9)])
+        walls, h = self.north_corner_walls([(40, 50, 0, right), (41, 50, 0, right)],
+                                           {(3, 0, 5): [right], (4, 0, 5): [left], (4, 0, 6): [other]})
+        self.assertEqual(walls(h, {3, 4}), [(40, 50, 0, right), (40, 50, 0, left), (41, 50, 0, right), (41, 50, 0, left)])
+        self.assertEqual(walls(h, {3}), [(40, 50, 0, right), (41, 50, 0, right)])   # 4 not asked for: not drawn
+
+    def test_a_north_corner_on_two_layers_draws_two_left_parts(self):
+        import types   # fortress1 (174,15): layers 0 and 1 both store (3, 1, 0), neither its left part
+        right = types.SimpleNamespace(key=(3, 1, 0), pixels=[(0, 0, 5)])
+        left = types.SimpleNamespace(key=(4, 1, 0), pixels=[(1, 0, 9)])
+        walls, h = self.north_corner_walls([(174, 15, 0, right), (174, 15, 1, right)], {(3, 1, 0): [right], (4, 1, 0): [left]})
+        self.assertEqual(walls(h, {3, 4}), [(174, 15, 0, right), (174, 15, 0, left), (174, 15, 1, right), (174, 15, 1, left)])
+
+    def test_an_authored_left_part_is_not_drawn_twice(self):
+        import types
+        right = types.SimpleNamespace(key=(3, 0, 5), pixels=[(0, 0, 5)])
+        left = types.SimpleNamespace(key=(4, 0, 5), pixels=[(1, 0, 9)])
+        walls, h = self.north_corner_walls([(40, 50, 0, right), (40, 50, 1, left)], {(3, 0, 5): [right], (4, 0, 5): [left]})
+        self.assertEqual(walls(h, {3, 4}), [(40, 50, 0, right), (40, 50, 1, left)])
+
+    def test_a_left_part_without_a_tile_or_a_pixel_is_not_drawn(self):
+        import types
+        right = types.SimpleNamespace(key=(3, 0, 5), pixels=[(0, 0, 5)])
+        hidden = types.SimpleNamespace(key=(3, 0, 7), pixels=[(0, 0, 5)])
+        empty = types.SimpleNamespace(key=(4, 0, 5), pixels=[])
+        walls, h = self.north_corner_walls([(40, 50, 0, right), (63, 97, 0, hidden)], {(3, 0, 5): [right], (4, 0, 5): [empty]})
+        self.assertEqual(walls(h, {3, 4}), [(40, 50, 0, right), (63, 97, 0, hidden)])
 
     def test_every_scene_gets_the_budget_mxl_measured_in_game(self):
         """#2844: MXL's default cap (docktown3, 4423 pieces) dropped emitted tree and wall pieces on 7 maps."""
