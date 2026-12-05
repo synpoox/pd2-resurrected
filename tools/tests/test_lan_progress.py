@@ -3,7 +3,6 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
-from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from test_player_identity import identity, pair, seed
