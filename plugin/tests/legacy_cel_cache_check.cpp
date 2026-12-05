@@ -3,7 +3,8 @@
 using namespace legacy_cel_cache;
 
 int main() {
-	uint32_t handle = (1u << 4) | 3;
+	uint32_t frameHandles[] = {(1u << 4) | 3, (1u << 4) | 3};
+	uint32_t& handle = frameHandles[0];
 	Entry entry {.kind = 1, .active = 1, .owner = &handle};
 	Pool pool {.entries = &entry, .count = 1};
 	Pools pools {};
@@ -11,8 +12,7 @@ int main() {
 	if (OwnedPool(&handle, pools, 1) != &pool) {
 		return 1;
 	}
-	const uint32_t copiedHandle = handle;
-	if (OwnedPool(&copiedHandle, pools, 1) != nullptr) {
+	if (OwnedPool(&frameHandles[1], pools, 1) != nullptr) {
 		return 2;
 	}
 	handle = (3180u << 4) | 3;
@@ -27,5 +27,21 @@ int main() {
 	entry.active = 0;
 	if (OwnedPool(&handle, pools, 1) != nullptr || OwnedPool(&handle, pools, 0) != nullptr) {
 		return 5;
+	}
+	handle = (32768u << 4) | 3;
+	pool.count = 32768;
+	if (OwnedPool(&handle, pools, 32768) != nullptr) {
+		return 6;
+	}
+	handle = (1u << 4) | 3;
+	pool.count = 1;
+	entry.active = 1;
+	entry.kind = 4;
+	if (OwnedPool(&handle, pools, 1) != nullptr) {
+		return 7;
+	}
+	pools[3] = nullptr;
+	if (OwnedPool(&handle, pools, 1) != nullptr) {
+		return 8;
 	}
 }
