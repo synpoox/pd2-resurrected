@@ -300,8 +300,9 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 	                        g_chat->registerCommand(context, "set-home", OnCommand, nullptr) ==
 	                            D2RL::ChatCommands::Result::Success;
 	static char noExpCommand;
-	const bool noExp = chat && InstallNoExp(context) &&
+	const bool noExp = host && chat && NoExpAwardAvailable() &&
 	                   g_chat->registerCommand(context, "noexp", OnCommand, &noExpCommand) == D2RL::ChatCommands::Result::Success;
+	SetNoExpCommandAvailable(noExp);
 	std::snprintf(report, reportSize, "/noexp %s, /set-home: registration %s, host dispatch %s, persistence %s", noExp ? "on" : "OFF",
 	              registered ? "on" : "OFF", host ? "on" : "OFF", writable ? "on" : "OFF");
 	return registered && host && writable ? 1 : 0;
@@ -310,6 +311,7 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 auto LanChatHostAvailable() noexcept -> bool { return g_writable; }
 
 void StopChatCommands() noexcept {
+	SetNoExpCommandAvailable(false);
 	{
 		std::lock_guard lock(g_mail);
 		g_context = nullptr;

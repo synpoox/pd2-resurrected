@@ -19,7 +19,8 @@ extern sigscan::Entry* const ChatCommandUses[4];
 namespace pd2::persistence { struct HomeIdentity; }
 void RememberLocalHome(d2r::Game* game, d2r::Unit* player, const pd2::persistence::HomeIdentity* identity) noexcept;
 
-auto InstallNoExp(const D2RL::PluginContext* context) noexcept -> bool;
+auto NoExpAwardAvailable() noexcept -> bool;
+void SetNoExpCommandAvailable(bool registered) noexcept;
 auto ToggleNoExp(d2r::Unit* player) noexcept -> const char*;
 
 // Home validation and initial town placement have independent engine dependencies.

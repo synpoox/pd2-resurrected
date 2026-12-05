@@ -102,7 +102,6 @@ modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	core-rules/merc_rules.cpp
 	core-rules/socket_rules.cpp
 	core-rules/chat_commands.cpp
-	core-rules/noexp.cpp
 	core-rules/set_home.cpp
 	core-rules/player_persistence.cpp
 	core-rules/lan_identity.cpp

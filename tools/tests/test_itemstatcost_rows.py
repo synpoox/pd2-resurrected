@@ -12,7 +12,7 @@ class ItemStatCostRows(unittest.TestCase):
     def test_noexp_is_an_append_only_character_save_bit(self):
         data_tables.need(self)
         rows = data_tables.rows("itemstatcost")
-        source = (ROOT / "plugin/core-rules/noexp.cpp").read_text(encoding="utf-8")
+        source = (ROOT / "plugin/core-rules/skill/noexp.cpp").read_text(encoding="utf-8")
         stat = int(re.search(r"NoExpStat\s*=\s*(\d+)", source).group(1))
         self.assertEqual([i for i, row in enumerate(rows) if row["Stat"] == "pd2r_noexp"], [stat])
         self.assertEqual([row["Stat"] for row in rows if row["*ID"] == str(stat)], ["pd2r_noexp"])

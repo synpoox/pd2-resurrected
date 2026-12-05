@@ -1,1 +1,1 @@
-Restored /noexp to toggle kill experience for the current character.
+- Restored /noexp to toggle kill experience for the current character.
