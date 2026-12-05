@@ -14,6 +14,7 @@ Counts, full `validate.validate` list after `modkit build` ([#171](https://githu
 | After the owner-approved fixes (Step 3) | 21 |
 | After the flag values (Step 4) | 15 |
 | After the invalid TC names (Step 4) | 3 |
+| After the last three (Step 4b) | 0 |
 
 320 findings "need a plugin" and 207 are warnings; neither fails the build. The plugins provide the former (function numbers above D2R's, free slots, extended saves, `mod.json` `pluginValues`).
 
@@ -58,10 +59,20 @@ nothing spawns `tcextradrop` in PD2 or the port ([countess-extra-drop](../resear
 
 Owner-approved PD2-origin fixes ([origin-bugs](../pd2/origin-bugs.md)): monstats `NameStr` strings `Cantor Boss` and `Chain Lightning Sentry` added; skills `EType` `magic` -> `mag` on IskatuMagicOrb and SharptoothUnholyOrb (changes gameplay; not yet game-checked).
 
-## Left alone (3)
+## Last three (Step 4b)
 
-| Errors | Where | Why |
-|---|---|---|
-| 1 | monpreset row 3 `Place` `rathma` | names a monster id nobody defines; a spawn place, so blanking could change what spawns |
-| 1 | states colorshift `115` (black) | outside D2R's list; behaviour unchecked |
-| 1 | skills calc2 Bone Wall `par34 in par34` | skills have no parameter 34; unchecked |
+All three cells are now unreachable or compile to what PD2 ran, so nothing changes in game.
+
+- **skills Bone Wall `calc2` `par34` -> `par3`.** D2R reads it: srvdo 60 (`0x55d1c0`) evaluates the formula at record
+  `+0x194` (`calc2`, toolkit `offsets.h`), halves it and, above 1, spawns the two side wall-makers. PD2's shipped 1.13c
+  `skills.bin`/`skillscode.bin` compile it to `04 0a 00` (push skill-calc code `0x0a`, end): 1.13c's 4-char code lookup
+  read `par34` as `par3` (Param3 = 8), so `par3` is PD2's runtime value.
+- **monpreset Act 3 `rathma` -> `place_nothing`.** No table defines `rathma`, PD2's own MonPreset has the same cell,
+  and no DS1 (all 2,730 PD2 maps) or level places Act III preset 45, so 1.13c never spawned from it. `place_nothing`
+  (already used 28 times here) keeps the row; a blank cell might make D2R drop the row and shift every later Act III
+  preset index.
+- **states `black` `colorshift` `115` -> `74`.** No table (PD2's or ours) or plugin applies `black` (D2R id 266, PD2
+  220), and no `SetState(…, 220)` stands out in `ProjectDiablo.dll` (its 14 `0xDC` immediates are buffer sizes, UI
+  coordinates and switch tables). D2R stores the byte raw at record `+0x21`, no load check; its guide names 0-114 and
+  130, and 74 is "Color to Black". The engine's handling of 115 was not traced: the state never shows, so any value is
+  behaviour-neutral, and 74 follows the state's name. Owner may veto in [#171](https://github.com/synpoox/pd2-resurrected/issues/171).

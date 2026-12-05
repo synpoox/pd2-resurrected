@@ -184,7 +184,7 @@ Act	Place
 3	torajanBoss
 3	SewerBoss
 3	spiderboss
-3	rathma
+3	place_nothing
 3	spireFire
 3	place_nothing
 3	place_nothing

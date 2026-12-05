@@ -265,7 +265,7 @@ blinddimvision	262						1																																				cursedimvision					
 butchermap	263					1																																					aura_magicgoldfind																			paladin_aura_purification												
 rathmaset	264																																										rathma_aura																															
 vengeance	265																																															vengeance_hit														paladin_sacrifice												
-black	266																												1	1				1																							101	115																
+black	266																												1	1				1																							101	74																
 inferno_debuff	267																						1																				inferno_debuff																															
 arcticblast_debuff	268																								1																		arcticblast_debuff																															
 sacrifice_explosion	269																																															cast_undead																										
