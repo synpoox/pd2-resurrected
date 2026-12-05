@@ -327,8 +327,9 @@ def atlas_textures(out_data: Path, albedo: Path, export: Path) -> dict:
 
 def floor_mips(scale: int) -> int:
     """#2841: the mips a floor atlas keeps. Each tile owns ATLAS_PAD * scale texels of gutter; at mip k a bilinear tap at
-    its tip reaches up to 2^(k+1) texels past it, so a coarser mip would mix two tiles (4 at 4x: mips 0-3). The game
-    samples about LOD 2.2 at 1600 x 900 (0.84 screen px per classic px, MXL docs/testing.md), 2.6 at 1280 x 720."""
+    its tip reaches up to 2^(k+1) texels past it, so a coarser mip would mix two tiles (4 at 4x: mips 0-3). The game's
+    ortho camera is 53.03 world units high at any resolution, with no player zoom (MXL hdkit/view/camera.py): 1.5 screen px
+    per classic px at 900 px high, so 4x floors sample LOD log2(2400 / height): 1.2 at 1080, 1.7 at 720, 3 only at 300."""
     return (ATLAS_PAD * scale).bit_length() - 1
 
 
