@@ -438,15 +438,17 @@ auto OnNative(const D2RL::PluginContext* context, const net::ClientCommandReques
 	const auto unit = At<uint32_t>(player, d2r::rva::UnitIdField);
 	Ticket ticket {};
 	HomeIdentity identity {};
+	Digest digest {};
 	{
 		std::lock_guard lock(g_lock);
 		if (g_game != game || matched.deadline < GetTickCount64()) return Pass;
 		for (auto& entry : g_admissions) {
-			if (entry.client == request->clientId && entry.unit == player && entry.unitId == unit) {
+			if (!entry.retired && entry.client == request->clientId && entry.unit == player && entry.unitId == unit) {
 				if (entry.peer != net::InvalidPeerHandle && entry.peer != matched.peer) return Pass;
 				entry.peer = matched.peer;
 				ticket = entry.grant.token;
 				IdentityOf(entry, identity);
+				digest = entry.grant.digest;
 				break;
 			}
 		}
@@ -461,7 +463,18 @@ auto OnNative(const D2RL::PluginContext* context, const net::ClientCommandReques
 		}
 		if (!took) return Pass;
 	}
-	QueueBoundHostChat(context, request->clientId, unit, ticket, identity, matched.text, matched.size);
+	constexpr size_t prefixSize = sizeof(TimeBindPrefix) - 1;
+	TimeBinding binding {};
+	if (matched.size == prefixSize + sizeof(binding.nonce) &&
+	    std::memcmp(matched.text, TimeBindPrefix, prefixSize) == 0) {
+		binding.identity = identity;
+		binding.digest = digest;
+		binding.unitId = unit;
+		std::memcpy(binding.nonce, matched.text + prefixSize, sizeof(binding.nonce));
+		g_network->sendToClient(context, matched.channel, matched.peer, TimeBindingMessage, &binding, sizeof(binding));
+	} else {
+		QueueBoundHostChat(context, request->clientId, unit, ticket, identity, matched.text, matched.size);
+	}
 	return Pass;
 }
 

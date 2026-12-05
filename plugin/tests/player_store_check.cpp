@@ -110,9 +110,12 @@ int main() {
 	const bool opened = sqlite3_open(path.string().c_str(), &lock) == SQLITE_OK;
 	const bool reserved = opened && sqlite3_exec(lock, "BEGIN IMMEDIATE", nullptr, nullptr, nullptr) == SQLITE_OK;
 	const LanEvent delayed[] = {{firstGuest, nextSession, counter, 33, 1, true}};
-	check("SQLite contention asks for retry without consuming the event",
+	const auto playtime = LanCounter::PlaytimeSeconds;
+	const LanEvent delayedBirth[] = {{host, nextSession, playtime, 0, 0, false, 2000}};
+	check("SQLite contention asks for retry without consuming the event or storing birth",
 	      reserved && writer->WriteLanEvents(delayed) == LanWriteResult::Retry &&
-	      writer->ReadLanTotal(firstGuest, counter) == 3);
+	      writer->WriteLanEvents(delayedBirth) == LanWriteResult::Retry &&
+	      writer->ReadLanTotal(firstGuest, counter) == 3 && writer->ReadTimes(host)->createdUnixSeconds == 0);
 	if (reserved) sqlite3_exec(lock, "ROLLBACK", nullptr, nullptr, nullptr);
 	sqlite3_close(lock);
 	check("the same batch commits once after contention clears",
@@ -120,6 +123,10 @@ int main() {
 	      writer->WriteLanEvents(delayed) == LanWriteResult::Committed &&
 	      writer->ReadLanTotal(firstGuest, counter) == 4);
 	check("bad value leaves the committed row", !writer->WriteHome(local, 6) && writer->ReadHome(local) == 5);
+	check("replica birth seeds a previously enrolled character without adding playtime",
+	      writer->WriteLanEvents(delayedBirth) == LanWriteResult::Committed &&
+	      writer->WriteLanEvents(delayedBirth) == LanWriteResult::Committed &&
+	      writer->ReadTimes(host)->createdUnixSeconds == 2000 && writer->ReadLanTotal(host, playtime) == 0);
 	const auto clock = LanCounter::PlaytimeSeconds;
 	const LanEvent elapsed[] = {{local, firstSession, clock, 0, 0, false, 1000},
 	                            {local, firstSession, clock, 1, 12, false},
@@ -128,9 +135,9 @@ int main() {
 	check("playtime adds across sessions and keeps the original creation date",
 	      writer->WriteLanEvents(elapsed) == LanWriteResult::Committed &&
 	      writer->WriteLanEvents(elapsed) == LanWriteResult::Committed &&
-	      writer->ReadLanTotal(local, clock) == 20 && writer->ReadCreationTime(local) == 1000 &&
+	      writer->ReadLanTotal(local, clock) == 20 && writer->ReadTimes(local)->createdUnixSeconds == 1000 &&
 	      writer->ReadLanTotal({local.account, {}}, clock) == 20 &&
-	      writer->ReadLanTotal(firstGuest, clock) == 11 && writer->ReadCreationTime(firstGuest) == 0 &&
+	      writer->ReadLanTotal(firstGuest, clock) == 11 && writer->ReadTimes(firstGuest)->createdUnixSeconds == 0 &&
 	      writer->ReadLanTotal(firstGuest, counter) == 4);
 	check("online backup sees committed data", BackupPlayerStore(path));
 	auto snapshot = ReadPlayerStore(backup);
@@ -144,7 +151,7 @@ int main() {
 	writer.reset();
 	auto reopened = ReadPlayerStore(path);
 	check("clear and playtime persist across reopen", reopened && reopened->ReadHome(local) == 0 &&
-	      reopened->ReadLanTotal(local, clock) == 20 && reopened->ReadCreationTime(local) == 1000);
+	      reopened->ReadLanTotal(local, clock) == 20 && reopened->ReadTimes(local)->createdUnixSeconds == 1000);
 	reopened.reset();
 	check("future version is preserved", execute("PRAGMA user_version=999") && !OpenPlayerStore(path) &&
 	      !BackupPlayerStore(path) && execute("PRAGMA user_version=4"));

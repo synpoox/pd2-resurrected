@@ -1,6 +1,7 @@
 #pragma once
 
 #include "player_persistence.h"
+#include "lan_identity.h"
 
 #include <cstddef>
 
@@ -17,10 +18,13 @@ struct CharacterTimes {
 auto ReadCharacterTimes(persistence::CharacterKey key) noexcept -> std::optional<CharacterTimes>;
 void FormatPlayed(int64_t seconds, char* text, size_t capacity) noexcept;
 void FormatAge(std::optional<int64_t> created, char* text, size_t capacity) noexcept;
-auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* threads) noexcept -> bool;
+using RunReads = void (*)(const D2RL::PluginContext*) noexcept;
+auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* threads, RunReads read) noexcept -> bool;
 void Stop() noexcept;
 void GameLeft() noexcept;
 void LocalReady(uint32_t unitId) noexcept;
+auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool;
+void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept;
 auto ReadReplicaTimes() noexcept -> std::optional<CharacterTimes>;
 void RememberLocal(d2r::Game* game, d2r::Unit* unit, const persistence::HomeIdentity& identity,
                    int64_t fileCreatedUnixSeconds) noexcept;

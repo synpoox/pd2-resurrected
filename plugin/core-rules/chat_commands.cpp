@@ -54,7 +54,20 @@ struct Completion {
 	bool committed;
 };
 
+struct TimeRequest {
+	store::HomeWrite target;
+	bool played;
+};
+struct TimeReply {
+	store::HomeWrite target;
+	char text[96];
+};
+
 std::mutex g_mail;
+std::array<TimeRequest, 8> g_timeRequests;
+std::array<TimeReply, 8> g_timeReplies;
+size_t g_timeRequestCount = 0;
+size_t g_timeReplyCount = 0;
 std::array<Pending, 8> g_pending;
 std::array<Completion, 32> g_completed;
 size_t g_pendingCount = 0;
@@ -90,6 +103,8 @@ void Say(void* client, const char* text) noexcept {
 void RunPending(const D2RL::PluginContext*, void*) noexcept {
 	decltype(g_pending) pending;
 	decltype(g_completed) completed;
+	decltype(g_timeReplies) timeReplies;
+	size_t timeCount;
 	size_t pendingCount, completedCount;
 	uint64_t generation;
 	uint32_t localUnit;
@@ -97,6 +112,9 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 		std::lock_guard lock(g_mail);
 		pendingCount = g_pendingCount;
 		completedCount = g_completedCount;
+		timeCount = g_timeReplyCount;
+		std::copy_n(g_timeReplies.begin(), timeCount, timeReplies.begin());
+		g_timeReplyCount = 0;
 		std::copy_n(g_pending.begin(), pendingCount, pending.begin());
 		std::copy_n(g_completed.begin(), completedCount, completed.begin());
 		g_pendingCount = g_completedCount = 0;
@@ -106,6 +124,13 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 	const auto [game, gameId, gameKey] = d2r::FindHostGame();
 	if (game == nullptr || localUnit == InvalidUnit) {
 		return;
+	}
+	for (size_t i = 0; i < timeCount; ++i) {
+		const auto& [target, text] = timeReplies[i];
+		if (target.generation != generation || target.gameKey != gameKey || target.gameId != gameId) continue;
+		Unit* player = nullptr;
+		void* client = FindClient(game, target.unitId, target.clientId, player);
+		if (client && (target.clientId == 0 || lan::StillBound(game, client, player, target.ticket))) Say(client, text);
 	}
 	for (size_t i = 0; i < completedCount; ++i) {
 		const auto& [write, committed] = completed[i];
@@ -154,15 +179,16 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 		}
 		const bool played = _stricmp(command.text, Played) == 0;
 		if (played || _stricmp(command.text, Age) == 0) {
-			const auto times = characterTime::ReadCharacterTimes(command.identity.View());
-			if (!times) {
-				Say(client, TimeUnavailable);
-			} else {
-				char reply[96];
-				if (played) characterTime::FormatPlayed(times->playedSeconds, reply, sizeof(reply));
-				else characterTime::FormatAge(times->createdUnixSeconds, reply, sizeof(reply));
-				Say(client, reply);
+			bool queued = false;
+			{
+				std::lock_guard lock(g_mail);
+				if (command.identity.key[0] && g_timeRequestCount < g_timeRequests.size()) {
+					g_timeRequests[g_timeRequestCount++] = {{command.identity, generation, gameKey, gameId, unitId, 0,
+					                                        command.clientId, command.ticket}, played};
+					queued = true;
+				}
 			}
+			if (!queued) Say(client, TimeUnavailable);
 			continue;
 		}
 		constexpr char Prefix[] = "set-home ";
@@ -178,6 +204,31 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 			Say(client, "Could not save the home town.");
 		}
 	}
+}
+
+void ReadTimeRequests(const D2RL::PluginContext* context) noexcept {
+	decltype(g_timeRequests) requests;
+	size_t count = 0;
+	{
+		std::lock_guard lock(g_mail);
+		if (!g_context) return;
+		count = (std::min)(g_timeRequestCount, g_timeReplies.size() - g_timeReplyCount);
+		std::copy_n(g_timeRequests.begin(), count, requests.begin());
+		std::move(g_timeRequests.begin() + count, g_timeRequests.begin() + g_timeRequestCount, g_timeRequests.begin());
+		g_timeRequestCount -= count;
+	}
+	for (size_t i = 0; i < count; ++i) {
+		const auto& [target, played] = requests[i];
+		TimeReply reply {target, {}};
+		const auto times = characterTime::ReadCharacterTimes(target.identity.View());
+		if (!times) std::snprintf(reply.text, sizeof(reply.text), "%s", TimeUnavailable);
+		else if (played) characterTime::FormatPlayed(times->playedSeconds, reply.text, sizeof(reply.text));
+		else characterTime::FormatAge(times->createdUnixSeconds, reply.text, sizeof(reply.text));
+		std::lock_guard lock(g_mail);
+		if (g_context && target.generation == g_generation) g_timeReplies[g_timeReplyCount++] = reply;
+	}
+	std::lock_guard lock(g_mail);
+	if (g_context && g_timeReplyCount) g_threads->runOnGameThread(context, RunPending, nullptr);
 }
 
 void OnWritten(const store::HomeWrite& write, bool committed) noexcept {
@@ -207,7 +258,7 @@ void OnSession(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*
 	{
 		std::lock_guard lock(g_mail);
 		++g_generation;
-		g_pendingCount = g_completedCount = 0;
+		g_pendingCount = g_completedCount = g_timeRequestCount = g_timeReplyCount = 0;
 		g_localUnit = ready ? event->playerId : InvalidUnit;
 		if (!ready) {
 			g_localGame = nullptr;
@@ -290,6 +341,10 @@ void OnTimeCommand(const D2RL::PluginContext* context, const char* args, void* c
 			g_chat->reply(context, reply);
 			return;
 		}
+		if (characterTime::RequestReplicaBinding(context)) {
+			g_chat->reply(context, "Move within eight seconds to verify your LAN character, then retry.");
+			return;
+		}
 	}
 	g_chat->reply(context, TimeUnavailable);
 }
@@ -346,7 +401,7 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 	                   g_chat->registerCommand(context, "noexp", OnCommand, &noExpCommand) == D2RL::ChatCommands::Result::Success;
 	SetNoExpCommandAvailable(noExp);
 	static char playedTag;
-	const bool clock = writable && characterTime::Start(context, g_threads);
+	const bool clock = writable && characterTime::Start(context, g_threads, ReadTimeRequests);
 	const bool played = chatAvailable && g_chat->registerCommand(context, Played, OnTimeCommand, &playedTag) ==
 	                         D2RL::ChatCommands::Result::Success;
 	const bool age = chatAvailable && g_chat->registerCommand(context, Age, OnTimeCommand, nullptr) ==
@@ -365,7 +420,7 @@ void StopChatCommands() noexcept {
 		std::lock_guard lock(g_mail);
 		g_context = nullptr;
 		g_localUnit = InvalidUnit;
-		g_pendingCount = g_completedCount = 0;
+		g_pendingCount = g_completedCount = g_timeRequestCount = g_timeReplyCount = 0;
 		++g_generation;
 	}
 	characterTime::Stop();

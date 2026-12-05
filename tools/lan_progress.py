@@ -17,15 +17,15 @@ def subject(claim):
     return str(UUID(bytes=claim[:16])), str(UUID(bytes=claim[16:32]))
 
 
-def snapshots(root, claim, after):
+def snapshots(root, claim, after, *, playtime=True):
     profile, character = subject(claim)
     with database(root, read_only=True) as db:
         rows = db.execute(
             "SELECT revision,session,counter,amount FROM lan_progress "
-            "WHERE profile_id=? AND character_id=? AND revision>? "
+            "WHERE profile_id=? AND character_id=? AND revision>? AND (counter=? OR (? AND counter=?)) "
             "AND NOT EXISTS(SELECT 1 FROM identity_profile WHERE id=?) "
             "ORDER BY revision LIMIT ?",
-            (profile, character, after, profile, BATCH),
+            (profile, character, after, MONSTER_KILLS, playtime, PLAYTIME_SECONDS, profile, BATCH),
         ).fetchall()
     if not rows:
         return after, b""

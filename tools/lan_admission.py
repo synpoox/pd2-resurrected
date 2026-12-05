@@ -23,6 +23,7 @@ LOOPBACK = "127.0.0.1"
 TIMEOUT = 8
 MAX_STREAMS = 16
 DOMAIN = b"PD2R-LAN\x02"
+PLAYTIME_ALPN = "pd2r-lan-playtime-1"
 CHALLENGE_BYTES = 32
 RELAY_FRAME = struct.Struct("<BI")
 NATIVE_FRAME = 0
@@ -251,13 +252,15 @@ class Host:
                 return
 
     async def sync_progress(self, writer, port, claim, token, receipt):
+        tls_connection = writer.get_extra_info("ssl_object")
+        playtime = tls_connection is not None and tls_connection.selected_alpn_protocol() == PLAYTIME_ALPN
         after = 0
         while True:
             await asyncio.sleep(1)
             try:
                 if not await asyncio.to_thread(ipc, self.pipe, 3, port, claim, token):
                     continue
-                revision, payload = await asyncio.to_thread(lan_progress.snapshots, self.root, claim, after)
+                revision, payload = await asyncio.to_thread(lan_progress.snapshots, self.root, claim, after, playtime=playtime)
             except (OSError, sqlite3.Error, ValueError):
                 continue
             if payload:
@@ -371,6 +374,7 @@ def tls(server, certificate, private_key=None):
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         context.load_verify_locations(cafile=certificate)
     context.minimum_version = ssl.TLSVersion.TLSv1_3
+    context.set_alpn_protocols([PLAYTIME_ALPN])
     return context
 
 

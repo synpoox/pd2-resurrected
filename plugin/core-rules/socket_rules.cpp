@@ -19,6 +19,7 @@
 #include "socket_rules.h"
 
 #include "lan_identity.h"
+#include "character_time.h"
 
 #include "item_rules.h"
 #include "pd2_engine.h"
@@ -237,7 +238,13 @@ void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle channe
 	}
 }
 
-void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t, const void*, uint32_t, void*) noexcept {}
+void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t type, const void* data,
+                     uint32_t size, void*) noexcept {
+	if (type != pd2::lan::TimeBindingMessage || size != sizeof(pd2::lan::TimeBinding) || !data) return;
+	pd2::lan::TimeBinding binding {};
+	std::memcpy(&binding, data, sizeof(binding));
+	pd2::playtime::ReceiveReplicaBinding(binding);
+}
 
 void Connect(const D2RL::PluginContext* context, void*) noexcept;
 std::atomic<bool> g_connected {false};
@@ -264,6 +271,7 @@ void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent
 		const uint32_t unitId = LocalPlayerId();
 		if (unitId != 0xffffffffu) {
 			g_network->sendToHost(context, g_channel, MessagePlayerId, &unitId, sizeof(unitId));
+			pd2::playtime::RequestReplicaBinding(context);
 		}
 	} else if (event->state == net::ConnectionState::Disconnected && event->peer != net::InvalidPeerHandle) {
 		std::lock_guard<std::mutex> lock(g_peerLock);

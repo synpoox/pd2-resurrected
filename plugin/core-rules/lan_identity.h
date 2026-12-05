@@ -13,6 +13,15 @@ namespace pd2::lan {
 using Digest = std::array<uint8_t, 32>;
 using Ticket = std::array<uint8_t, 16>;
 
+inline constexpr char TimeBindPrefix[] = "time-bind ";
+inline constexpr uint16_t TimeBindingMessage = 3;
+struct TimeBinding {
+	persistence::HomeIdentity identity;
+	Digest digest;
+	uint32_t unitId;
+	char nonce[17];
+};
+
 void Start(const D2RL::PluginContext* context) noexcept;
 void Stop() noexcept;
 void GameLeft() noexcept;

@@ -151,13 +151,17 @@ public:
 		return sqlite3_column_int64(stmt.get(), 0);
 	}
 
-	auto ReadCreationTime(CharacterKey key) noexcept -> std::optional<int64_t> override {
-		auto stmt = Prepare(db_.get(), "SELECT created_unix_seconds FROM character_time WHERE account_id=?1 AND character_id=?2");
-		if (!stmt || !Bind(stmt.get(), 1, key.account) || !Bind(stmt.get(), 2, key.character)) return std::nullopt;
-		const int result = sqlite3_step(stmt.get());
-		if (result == SQLITE_DONE) return 0;
-		if (result == SQLITE_ROW) return sqlite3_column_int64(stmt.get(), 0);
-		return std::nullopt;
+	auto ReadTimes(CharacterKey key, const ProgressSession& session) noexcept -> std::optional<StoredTimes> override {
+		auto stmt = Prepare(db_.get(),
+		    "SELECT coalesce(sum(amount),0), coalesce((SELECT created_unix_seconds FROM character_time "
+		    "WHERE account_id=?1 AND character_id=?2),0), coalesce(sum(CASE WHEN session=?4 THEN amount END),0) "
+		    "FROM lan_progress WHERE profile_id=?1 AND character_id=?2 AND counter=?3");
+		if (!stmt || !Bind(stmt.get(), 1, key.account) || !Bind(stmt.get(), 2, key.character) ||
+		    sqlite3_bind_int(stmt.get(), 3, static_cast<int>(LanCounter::PlaytimeSeconds)) != SQLITE_OK ||
+		    sqlite3_bind_blob(stmt.get(), 4, session.data(), static_cast<int>(session.size()), SQLITE_STATIC) != SQLITE_OK ||
+		    sqlite3_step(stmt.get()) != SQLITE_ROW) return std::nullopt;
+		return StoredTimes {sqlite3_column_int64(stmt.get(), 0), sqlite3_column_int64(stmt.get(), 1),
+		                    sqlite3_column_int64(stmt.get(), 2)};
 	}
 
 	auto WriteLanEvents(std::span<const LanEvent> events) noexcept -> LanWriteResult override {

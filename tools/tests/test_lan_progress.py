@@ -87,6 +87,21 @@ class ProgressChecks(unittest.TestCase):
         self.assertEqual(progress.snapshots(self.root, other_claim, 1), (1, b""))
         self.assertEqual(progress.snapshots(self.root, self.claim, 0), (0, b""))
 
+    def test_baseline_feed_skips_playtime_and_delivers_later_kills(self):
+        remote = uuid4()
+        subject = str(remote), self.character
+        claim = remote.bytes + self.claim[16:]
+        with identity.database(self.root) as db, identity.transaction(db):
+            for revision, counter in ((1, progress.PLAYTIME_SECONDS), (2, progress.MONSTER_KILLS)):
+                db.execute("INSERT INTO lan_event VALUES(?,?,?,?)", (revision, self.session, counter, 0))
+                db.execute("INSERT INTO lan_progress VALUES(?,?,?,?,?,?)",
+                           (*subject, self.session, counter, 1, revision))
+        self.assertEqual(progress.snapshots(self.root, claim, 0, playtime=False), (2, self.packet(1)))
+        cursor, batch = progress.snapshots(self.root, claim, 0, playtime=True)
+        self.assertEqual(cursor, 2)
+        self.assertEqual([row[1] for row in progress.ROW.iter_unpack(batch)],
+                         [progress.PLAYTIME_SECONDS, progress.MONSTER_KILLS])
+
     def test_progress_frames_are_consumed_by_proxy_and_never_forwarded_to_loader(self):
         class NativeWriter:
             data = b""

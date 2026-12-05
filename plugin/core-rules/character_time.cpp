@@ -1,7 +1,7 @@
 #include "character_time.h"
 
 #include "host_game.h"
-#include "lan_identity.h"
+#include "socket_rules.h"
 
 #include <D2RLPlugin/threads.h>
 
@@ -27,7 +27,10 @@ constexpr auto Counter = store::LanCounter::PlaytimeSeconds;
 
 struct Actor {
 	store::LanWrite write;
+	store::ProgressSession admittedSession;
 	Clock::time_point settled;
+	Clock::time_point started;
+	Clock::time_point lastSeen;
 };
 struct Local {
 	d2r::Game* game;
@@ -47,24 +50,28 @@ bool g_ready = false;
 bool g_sampleQueued = false;
 store::HomeIdentity g_replica {};
 int64_t g_replicaCreated = 0;
+uint32_t g_readyUnit = 0xffffffffu;
+char g_replicaName[16] {};
+char g_replicaNonce[17] {};
+lan::TimeBinding g_replicaBinding {};
 
-auto SameActor(const store::LanWrite& first, const store::LanWrite& second) noexcept -> bool {
-	return first.session == second.session && first.identity.View().account == second.identity.View().account &&
-	       first.identity.View().character == second.identity.View().character;
+auto SameActor(const Actor& actor, const store::LanWrite& live) noexcept -> bool {
+	return actor.admittedSession == live.session && actor.write.identity.View().account == live.identity.View().account &&
+	       actor.write.identity.View().character == live.identity.View().character;
 }
 
-void Save(Actor& actor, Clock::time_point now) noexcept {
+auto Save(Actor& actor, Clock::time_point now, bool settle = false) noexcept -> bool {
 	const auto elapsed = duration_cast<seconds>(now - actor.settled);
-	if (elapsed <= 0s && !actor.write.createdUnixSeconds) return;
+	if (elapsed < (settle ? 1s : 15s) && !actor.write.createdUnixSeconds) return true;
 	auto write = actor.write;
 	write.counter = Counter;
 	write.eventId = g_event;
 	write.amount = static_cast<uint32_t>(elapsed.count());
-	if (store::QueueLanWrite(write)) {
-		++g_event;
-		actor.settled += elapsed;
-		actor.write.createdUnixSeconds.reset();
-	}
+	if (!store::QueueLanWrite(write, settle)) return false;
+	++g_event;
+	actor.settled += elapsed;
+	actor.write.createdUnixSeconds.reset();
+	return true;
 }
 
 void Sample(const D2RL::PluginContext*, void*) noexcept {
@@ -98,10 +105,11 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 	for (auto& actor : g_actors) {
 		if (actor.write.session == store::ProgressSession{}) continue;
 		const auto end = live.begin() + count;
-		const auto current = std::find_if(live.begin(), end, [&](const auto& write) { return SameActor(write, actor.write); });
+		const auto current = std::find_if(live.begin(), end, [&](const auto& write) { return SameActor(actor, write); });
 		if (current == end) {
-			actor = {};
+			if (Save(actor, actor.lastSeen, true)) actor = {};
 		} else {
+			actor.lastSeen = now;
 			Save(actor, now);
 			*current = {};
 		}
@@ -114,11 +122,47 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 			return item.write.session == store::ProgressSession{};
 		});
 		if (actor == g_actors.end()) break;
-		if (!write.guest) write.createdUnixSeconds = g_local.created;
-		*actor = {write, now};
+		const auto admission = write.session;
+		if (write.guest) {
+			// A reconnect opens another time stream, so queued time from the earlier connection is independent.
+			if (BCryptGenRandom(nullptr, write.session.data(), static_cast<ULONG>(write.session.size()),
+			                    BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) continue;
+		} else {
+			write.createdUnixSeconds = g_local.created;
+		}
+		*actor = {write, admission, now, now, now};
 		Save(*actor, now);
 		++actor;
 	}
+}
+
+void VerifyReplicaBinding() noexcept {
+	lan::TimeBinding binding {};
+	char name[16] {};
+	{
+		std::lock_guard lock(g_lock);
+		if (!g_ready || g_local.game || g_replica.key[0] || !g_replicaBinding.nonce[0]) return;
+		binding = g_replicaBinding;
+		std::memcpy(name, g_replicaName, sizeof(name));
+	}
+	store::HomeIdentity replica {};
+	int64_t created = 0;
+	if (!store::ResolveHomeIdentity(name, &binding.digest, replica, &created) ||
+	    !replica.account[0] || replica.View().account != binding.identity.View().account ||
+	    replica.View().character != binding.identity.View().character) return;
+	std::lock_guard lock(g_lock);
+	if (std::memcmp(g_replicaNonce, binding.nonce, sizeof(binding.nonce)) != 0) return;
+	if (created > 0) {
+		store::LanWrite birth {};
+		if (BCryptGenRandom(nullptr, birth.session.data(), static_cast<ULONG>(birth.session.size()),
+		                    BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) return;
+		birth.identity = replica;
+		birth.counter = Counter;
+		birth.createdUnixSeconds = created;
+		if (!store::QueueLanWrite(birth)) return;
+	}
+	g_replica = replica;
+	g_replicaCreated = created;
 }
 
 void FormatDuration(const char* label, int64_t seconds, bool age, char* text, size_t capacity) noexcept {
@@ -143,12 +187,14 @@ void FormatDuration(const char* label, int64_t seconds, bool age, char* text, si
 
 }  // namespace
 
-auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* threads) noexcept -> bool {
+auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* threads, RunReads read) noexcept -> bool {
 	try {
-		g_clock = std::jthread([context, threads](std::stop_token stop) {
+		g_clock = std::jthread([context, threads, read](std::stop_token stop) {
 			while (!stop.stop_requested()) {
 				std::this_thread::sleep_for(250ms);
 				if (stop.stop_requested()) break;
+				VerifyReplicaBinding();
+				read(context);
 				std::lock_guard lock(g_lock);
 				if (!g_enabled || !g_ready || !g_local.game || g_sampleQueued) continue;
 				g_sampleQueued = threads->runOnGameThread(context, Sample, nullptr) == D2RL::Threads::Result::Success;
@@ -166,13 +212,17 @@ void GameLeft() noexcept {
 	std::lock_guard lock(g_lock);
 	const auto now = Clock::now();
 	for (auto& actor : g_actors) {
-		if (actor.write.session != store::ProgressSession{} && !actor.write.guest) Save(actor, now);
+		if (actor.write.session != store::ProgressSession{}) Save(actor, actor.write.guest ? actor.lastSeen : now, true);
 		actor = {};
 	}
 	g_ready = false;
 	g_sampleQueued = false;
 	g_replica = {};
 	g_replicaCreated = 0;
+	g_readyUnit = 0xffffffffu;
+	g_replicaName[0] = '\0';
+	g_replicaNonce[0] = '\0';
+	g_replicaBinding = {};
 	g_local = {};
 	g_event = 0;
 }
@@ -191,13 +241,14 @@ void LocalReady(uint32_t unitId) noexcept {
 	{
 		std::lock_guard lock(g_lock);
 		g_ready = true;
+		g_readyUnit = unitId;
 		if (g_local.game) {
 			if (g_local.unit == unitId && g_local.identity.key[0] && g_actors.front().write.session == store::ProgressSession{}) {
 				auto& actor = g_actors.front();
 				actor.write.identity = g_local.identity;
-				actor.write.session = g_local.session;
+				actor.write.session = actor.admittedSession = g_local.session;
 				actor.write.createdUnixSeconds = g_local.created;
-				actor.settled = Clock::now();
+				actor.started = actor.lastSeen = actor.settled = Clock::now();
 				Save(actor, actor.settled);
 			}
 			return;
@@ -212,13 +263,30 @@ void LocalReady(uint32_t unitId) noexcept {
 	if (!data) return;
 	char name[16] {};
 	std::memcpy(name, data, sizeof(name) - 1);
-	store::HomeIdentity replica {};
-	int64_t created = 0;
-	if (store::ResolveReplicaIdentity(name, replica, created)) {
+	uint64_t nonce = 0;
+	if (BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(&nonce), sizeof(nonce), BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) return;
+	std::lock_guard lock(g_lock);
+	if (!g_ready || g_readyUnit != unitId || g_local.game) return;
+	std::memcpy(g_replicaName, name, sizeof(name));
+	std::snprintf(g_replicaNonce, sizeof(g_replicaNonce), "%016llx", static_cast<unsigned long long>(nonce));
+}
+
+auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool {
+	char request[sizeof(lan::TimeBindPrefix) + sizeof(g_replicaNonce) - 1];
+	{
 		std::lock_guard lock(g_lock);
-		g_replica = replica;
-		g_replicaCreated = created;
+		if (!g_ready || g_local.game || !g_replicaNonce[0] || g_replica.key[0]) return false;
+		std::snprintf(request, sizeof(request), "%s%s", lan::TimeBindPrefix, g_replicaNonce);
 	}
+	return SendChatCommandToHost(context, request, sizeof(request));
+}
+
+void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept {
+	if (binding.identity.account[36] || binding.identity.key[79] || binding.nonce[16]) return;
+	std::lock_guard lock(g_lock);
+	if (!g_ready || g_local.game || binding.unitId != g_readyUnit || !g_replicaNonce[0] ||
+	    std::memcmp(g_replicaNonce, binding.nonce, sizeof(binding.nonce)) != 0) return;
+	g_replicaBinding = binding;
 }
 
 auto ReadReplicaTimes() noexcept -> std::optional<CharacterTimes> {
@@ -254,11 +322,23 @@ auto ResolveLocalProgress(d2r::Game* game, uint32_t unitId, store::LanWrite& wri
 
 auto ReadCharacterTimes(store::CharacterKey key) noexcept -> std::optional<CharacterTimes> {
 	if (key.character.empty()) return std::nullopt;
-	const auto played = store::ReadLanTotal(key, Counter);
-	if (!played) return std::nullopt;
-	const auto created = store::ReadCreationTime(key);
-	if (!created) return std::nullopt;
-	return CharacterTimes {*played, *created ? created : std::nullopt};
+	store::ProgressSession session {};
+	int64_t observed = 0;
+	{
+		std::lock_guard lock(g_lock);
+		for (const auto& actor : g_actors) {
+			if (actor.write.session == store::ProgressSession{} || actor.write.identity.View().account != key.account ||
+			    actor.write.identity.View().character != key.character) continue;
+			session = actor.write.session;
+			observed = duration_cast<seconds>(actor.lastSeen - actor.started).count();
+			break;
+		}
+	}
+	const auto stored = store::ReadTimes(key, session);
+	if (!stored) return std::nullopt;
+	int64_t played = stored->playedSeconds;
+	if (observed > stored->sessionSeconds) played += observed - stored->sessionSeconds;
+	return CharacterTimes {played, stored->createdUnixSeconds ? std::optional(stored->createdUnixSeconds) : std::nullopt};
 }
 
 void FormatPlayed(int64_t seconds, char* text, size_t capacity) noexcept {

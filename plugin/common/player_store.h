@@ -19,6 +19,12 @@ enum class LanCounter : uint8_t { MonsterKills = 1, PlaytimeSeconds = 100 };
 enum class LanWriteResult { Committed, Retry, Failed };
 using ProgressSession = std::array<uint8_t, 16>;
 
+struct StoredTimes {
+	int64_t playedSeconds;
+	int64_t createdUnixSeconds;
+	int64_t sessionSeconds;
+};
+
 struct LanEvent {
 	CharacterKey character;
 	ProgressSession session;
@@ -42,7 +48,7 @@ public:
 	virtual auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t> = 0;
 	virtual auto WriteLanEvents(std::span<const LanEvent> events) noexcept -> LanWriteResult = 0;
 	// Zero is the PD2 fallback for a missing creation date.
-	virtual auto ReadCreationTime(CharacterKey key) noexcept -> std::optional<int64_t> = 0;
+	virtual auto ReadTimes(CharacterKey key, const ProgressSession& session = {}) noexcept -> std::optional<StoredTimes> = 0;
 	virtual auto ReadHome(CharacterKey key) noexcept -> std::optional<int> = 0;
 	virtual auto WriteHome(CharacterKey key, int act, HomeAuthorization authorize = nullptr,
 	                       const void* request = nullptr) noexcept -> bool = 0;

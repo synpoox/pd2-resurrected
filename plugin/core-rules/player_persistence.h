@@ -42,11 +42,10 @@ auto StartPlayerPersistence(const D2RL::PluginContext* context, HomeWriteComplet
 void CheckpointPlayerPersistence() noexcept;
 void StopPlayerPersistence() noexcept;
 auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity, int64_t* fileCreatedUnixSeconds = nullptr) noexcept -> bool;
-auto ResolveReplicaIdentity(const char* name, HomeIdentity& identity, int64_t& fileCreatedUnixSeconds) noexcept -> bool;
 auto ReadHome(const HomeIdentity& identity) noexcept -> int;
-auto QueueLanWrite(const LanWrite& write) noexcept -> bool;
+auto QueueLanWrite(const LanWrite& write, bool finalTime = false) noexcept -> bool;
 auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optional<int64_t>;
-auto ReadCreationTime(CharacterKey key) noexcept -> std::optional<int64_t>;
+auto ReadTimes(CharacterKey key, const ProgressSession& session) noexcept -> std::optional<StoredTimes>;
 auto QueueHomeWrite(const HomeWrite& write) noexcept -> bool;
 
 }  // namespace pd2::persistence
