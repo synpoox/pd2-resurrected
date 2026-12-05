@@ -102,4 +102,5 @@ jobs:
       - name: Modkit validation
         if: ${{ steps.docs.outputs.docs_only != 'true' }}
         # #171: the build validates; a validation error or a validator crash exits non-zero and fails table-diff
-        run: py -3 -m modkit build .; if ($LASTEXITCODE) { throw "modkit build or validation failed: see out\validation.md" }
+        run: |
+          py -3 -m modkit build .; if ($LASTEXITCODE) { throw "modkit build or validation failed: see out\validation.md" }

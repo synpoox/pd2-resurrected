@@ -15,7 +15,7 @@
 # refuses slots): set MODKIT_TESTING_CONFIG, and MODKIT_RUN to the slot lock's owner.
 # modkit install writes only the out\data files that differ from the slot's, and touches nothing
 # outside <Game>\mods\<mod>, so swapping a slot between builds takes seconds.
-# -Data always validates: modkit build exits non-zero on a validation error or a validator crash, and the install stops (#171).
+# -Data always validates: modkit build exits non-zero on a validation error or a validator crash, and the install stops before writing to -Game (#171).
 param(
     [Parameter(Mandatory)] [string]$Game,
     [string]$Data = "",
@@ -82,6 +82,24 @@ if ($DryRun) {
     Write-Output "dry run: nothing written"
     return
 }
+if ($Data) {
+    $Data = (Resolve-Path $Data).Path
+    # files/data holds the committed tables (ADR 0007); a leftover generated/data would be copied over them by modkit build.
+    if ((Test-Path (Join-Path $Data "files\data\global\excel\levels.txt")) -and (Test-Path (Join-Path $Data "generated\data"))) {
+        throw "$Data\generated\data would override the committed tables in files\data: delete generated\ (only tools/pd2_import.py writes it)"
+    }
+    # Build and validate (out\ only) before anything in $Game changes: a validation error or a validator crash
+    # leaves the install as it was (#171). The toolkit folder makes `py -3 -m modkit` resolve.
+    Push-Location $Toolkit
+    try {
+        if ($NoValidate) { Write-Warning "-NoValidate is ignored: the build always validates (#171)" }
+        py -3 -m modkit build $Data
+        if ($LASTEXITCODE -ne 0) { throw "modkit build or validation failed ($LASTEXITCODE): see $Data\out\validation.md" }
+        # Classic and LoD read excel/base/: give them our tables too (#1853)
+        py -3 (Join-Path $PSScriptRoot "mirror_base_bank.py") --root $Data
+        if ($LASTEXITCODE -ne 0) { throw "mirror_base_bank failed ($LASTEXITCODE)" }
+    } finally { Pop-Location }
+}
 New-Item -ItemType Directory -Force $plugins | Out-Null
 foreach ($dll in $dlls) {
     Copy-Item $dll $plugins -Force
@@ -99,11 +117,6 @@ if ($moved) {
 
 $companionsInstalled = $false
 if ($Data) {
-    $Data = (Resolve-Path $Data).Path
-    # files/data holds the committed tables (ADR 0007); a leftover generated/data would be copied over them by modkit build.
-    if ((Test-Path (Join-Path $Data "files\data\global\excel\levels.txt")) -and (Test-Path (Join-Path $Data "generated\data"))) {
-        throw "$Data\generated\data would override the committed tables in files\data: delete generated\ (only tools/pd2_import.py writes it)"
-    }
     $mod = (Get-Content (Join-Path $Data "mod.json") -Raw | ConvertFrom-Json).name
     $root = Join-Path $Game "mods\$mod"
     $modinfos = @((Join-Path $root "modinfo.json"), (Join-Path $root "$mod.mpq\modinfo.json"))
@@ -131,12 +144,6 @@ if ($Data) {
             py -3 $maps25d --unlink $modData --data $Data
             if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install --unlink failed ($LASTEXITCODE)" }
         }
-        if ($NoValidate) { Write-Warning "-NoValidate is ignored: the build always validates (#171)" }
-        py -3 -m modkit build $Data
-        if ($LASTEXITCODE -ne 0) { throw "modkit build or validation failed ($LASTEXITCODE): see $Data\out\validation.md" }
-        # Classic and LoD read excel/base/: give them our tables too (#1853)
-        py -3 (Join-Path $PSScriptRoot "mirror_base_bank.py") --root $Data
-        if ($LASTEXITCODE -ne 0) { throw "mirror_base_bank failed ($LASTEXITCODE)" }
         if ($slot) {
             if (-not $env:MODKIT_RUN) { throw "$Game is test slot ${slot}: set MODKIT_RUN to the owner of its lock (testing\game_slots.py lock $slot <owner>)" }
             py -3 testing\slot_install.py --slot $slot $Data

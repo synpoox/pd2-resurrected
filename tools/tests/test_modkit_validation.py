@@ -8,19 +8,25 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 TOOLS = Path(__file__).resolve().parents[1]
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import pd2_table  # noqa: E402,F401  (puts the toolkit on sys.path)
-from modkit.__main__ import _validate  # noqa: E402  (what `modkit build` and `modkit validate` exit with)
+import modkit.__main__ as cli  # noqa: E402
+import yaml  # noqa: E402  (tests.yml installs PyYAML)
 
 # A minimal data guide and base install: monstats NameStr must name a string key.
 GUIDE = {"monstats": [{"name": "Id", "type": {"type": "text"}}, {"name": "NameStr", "type": {"type": "string"}}]}
 STRINGS = [{"id": 1, "Key": "Zombie"}]
+VALID = "zombie\tZombie\n"
+INVALID = "zombie\tZombie\nnobody\tNoSuchKey\n"
 
 
 class ValidatorExitCode(unittest.TestCase):
+    """`modkit build` and `modkit validate` through the CLI's main: its return is the process exit code."""
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -31,7 +37,7 @@ class ValidatorExitCode(unittest.TestCase):
             (guide / f"{table}.js").write_text("var x = " + json.dumps({"fields": fields}) + ";", "utf-8")
         (data / "global/excel/base").mkdir(parents=True)
         (data / "global/excel/base/skillcalc.txt").write_text("code\n", "latin-1")
-        (data / "global/excel/monstats.txt").write_text("Id\tNameStr\nzombie\tZombie\n", "latin-1")
+        (data / "global/excel/monstats.txt").write_text("Id\tNameStr\n" + VALID, "latin-1")
         (data / "local/lng/strings").mkdir(parents=True)
         (data / "local/lng/strings/ui.json").write_text(json.dumps(STRINGS), "utf-8")
         self.base = SimpleNamespace(root=self.tmp / "base", fetch=lambda prefixes: self.fail(f"fetched {prefixes}"))
@@ -39,23 +45,38 @@ class ValidatorExitCode(unittest.TestCase):
         self.project.mkdir()
         shutil.copy(ROOT / "mod.json", self.project / "mod.json")  # this mod's own flags and pluginValues
 
-    def build(self, monstats):
-        excel = self.project / "out/data/global/excel"
-        excel.mkdir(parents=True, exist_ok=True)
-        (excel / "monstats.txt").write_text("Id\tNameStr\n" + monstats, "latin-1")
+    def modkit(self, cmd, monstats=None):
+        """The build step only writes monstats (None: nothing), so no game is needed."""
+
+        class Build:
+            def __init__(self, project, _base):
+                self.out, self.log, self.warnings = project / "out/data", [], []
+
+            def run(self):
+                if monstats is not None:
+                    (self.out / "global/excel").mkdir(parents=True, exist_ok=True)
+                    (self.out / "global/excel/monstats.txt").write_text("Id\tNameStr\n" + monstats, "latin-1")
+
+        if cmd == "validate":
+            Build(self.project, None).run()
+        with mock.patch.object(cli, "Base", lambda _game: self.base), mock.patch("modkit.project.Build", Build):
+            return cli.main([cmd, str(self.project)])
 
     def test_valid_data_passes(self):
-        self.build("zombie\tZombie\n")
-        self.assertEqual(_validate(self.base, self.project), 0)
+        for cmd in ("build", "validate"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.modkit(cmd, VALID), 0)
 
     def test_invalid_data_is_rejected(self):
-        self.build("zombie\tZombie\nnobody\tNoSuchKey\n")
-        self.assertEqual(_validate(self.base, self.project), 1)
-        self.assertIn("NoSuchKey", (self.project / "out/validation.md").read_text("utf-8"))
+        for cmd in ("build", "validate"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.modkit(cmd, INVALID), 1)
+                self.assertIn("NoSuchKey", (self.project / "out/validation.md").read_text("utf-8"))
 
-    def test_validator_crash_is_not_a_pass(self):  # no built tables: it raises, so the CLI exits non-zero
-        with self.assertRaises(FileNotFoundError):
-            _validate(self.base, self.project)
+    def test_validator_crash_is_not_a_pass(self):  # no built tables: it raises, so `python -m modkit` exits non-zero
+        for cmd in ("build", "validate"):
+            with self.subTest(cmd=cmd), self.assertRaises(FileNotFoundError):
+                self.modkit(cmd)
 
 
 def step(text, name):
@@ -67,6 +88,11 @@ def step(text, name):
 
 class ValidationIsMandatory(unittest.TestCase):
     workflows = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / ".github/workflows").glob("*.yml")}
+
+    def test_workflows_parse(self):  # an unparsable workflow starts no job, so its checks never run
+        for name, text in self.workflows.items():
+            with self.subTest(name=name):
+                self.assertIsInstance(yaml.safe_load(text), dict)
 
     def test_nothing_skips_validation(self):
         for path in [*(ROOT / ".github/workflows").glob("*.yml"), *TOOLS.glob("*.ps1"), *TOOLS.glob("*.py")]:

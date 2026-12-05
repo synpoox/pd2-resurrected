@@ -45,8 +45,10 @@ elif a[:3] == ["-m", "modkit", "build"]:
 elif head.endswith("companions.py") and "install" in a:
     base_install()
     sys.exit(1 if fail == "companions" else 0)
-elif head.endswith("pd2_25d_install.py") and "--link" in a:
-    sys.exit(1 if fail == "maps" else 0)
+elif head.endswith("pd2_25d_install.py"):
+    with open(os.environ["FAKE_LOG"], "a") as f:
+        print("2.5D", "--link" if "--link" in a else "--unlink", file=f)
+    sys.exit(1 if fail == "maps" and "--link" in a else 0)
 """
 
 
@@ -143,7 +145,9 @@ class ManualInstallSavepaths(unittest.TestCase):
                 r = self.run_install(fail)
                 self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
                 self.assertIn("modkit build or validation failed", r.stdout + r.stderr)
-                self.assertEqual(self.calls(), ["modkit build"])  # nothing installed after the failed build
+                # validation runs first: no 2.5D unlink, base install or plugin copy touched the game
+                self.assertEqual(self.calls(), ["modkit build"])
+                self.assertFalse((self.game / "mods" / MOD / "d2rloader" / "plugins").exists())
 
     def test_build_always_validates(self):  # #171: -NoValidate is a warned no-op, never --no-validate
         r = self.run_install("", "-NoValidate")
