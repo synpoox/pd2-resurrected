@@ -106,7 +106,7 @@ class SharedExtractTests(unittest.TestCase):
         for p in (mock.patch.object(cache, "root", lambda: self.kit), mock.patch.dict(os.environ)):
             p.start()
             self.addCleanup(p.stop)
-        os.environ.pop("GITHUB_ACTIONS", None)
+        self.ci = os.environ.pop("GITHUB_ACTIONS", None)
         self.shared = self.kit / "extract" / hashlib.sha256(extract.stamp(b"B")).hexdigest()[:16]
         self.out = self.repo / "pd2-data"  # an --out folder its checkout owns: replaced on a new baseline
         os.environ.pop("PD2R_PD2_DATA", None)
@@ -139,32 +139,39 @@ class SharedExtractTests(unittest.TestCase):
         self.assertEqual(self.run_shared(lambda *_: self.fail("current: never rewritten")), 0)
         self.assertFalse(os.access(self.shared / "data" / "global" / "excel" / "skills.txt", os.W_OK))
 
-    def test_another_baseline_gets_its_own_folder_and_the_finished_one_is_untouched(self):
-        self.fill(self.shared)
+    def test_two_baseline_files_publish_to_two_keys_from_the_cli(self):
         alt = self.tmp / "alt-baseline.json"
         alt.write_text("C")
 
         def fake(_install, out, b):
-            self.assertEqual(b, alt)
-            self.fill(out, b"C")
+            self.fill(out, b.read_bytes())
             return 0
         with mock.patch.object(pd2_extract, "ROOT", self.repo), mock.patch.object(extract, "extract", fake),                 redirect_stdout(io.StringIO()):
-            self.assertEqual(pd2_extract.main(["--install", "Q:/PD2", "--baseline", str(alt)]), 0)
+            for b in (self.baseline, alt):
+                self.assertEqual(pd2_extract.main(["--install", "Q:/PD2", "--baseline", str(b)]), 0)
         other = self.kit / "extract" / hashlib.sha256(extract.stamp(b"C")).hexdigest()[:16]
+        self.assertNotEqual(other, self.shared)
         self.assertEqual((other / "baseline.json").read_bytes(), b"C")
-        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")
+        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")  # the checkout baseline's, untouched
 
     def test_a_shared_folder_from_another_extract_is_never_replaced(self):
         self.fill(self.shared, b"A")
         self.assertEqual(self.run_shared(lambda *_: self.fail("never replaced")), 1)
         self.assertEqual((self.shared / "baseline.json").read_bytes(), b"A")
 
-    def test_an_unfinished_read_only_new_folder_is_cleared(self):
+    def test_an_unfinished_protected_new_folder_is_cleared(self):
         new = self.shared.with_name(self.shared.name + ".new")
         self.fill(new)
-        pd2_extract.read_only(new)
+        pd2_extract.protect(new)
         self.assertEqual(self.run_shared(lambda _i, out, _b: self.fill(out) or 0), 0)
         self.assertFalse(new.exists())
+
+    def test_a_protection_failure_leaves_the_final_folder_absent(self):
+        with mock.patch.object(pd2_extract, "protect", mock.Mock(side_effect=OSError("icacls failed"))),                 self.assertRaises(OSError):
+            self.run_shared(lambda _i, out, _b: self.fill(out) or 0)
+        self.assertFalse(self.shared.exists())
+        self.assertEqual(self.run_shared(lambda _i, out, _b: self.fill(out) or 0), 0)  # the next run publishes
+        self.assertFalse(os.access(self.shared / "data" / "global" / "excel" / "skills.txt", os.W_OK))
 
     @unittest.skipUnless(os.name == "nt", "the read-only attribute blocks deletes on Windows; POSIX checks the folder")
     def test_a_recursive_delete_through_a_link_leaves_the_shared_extract(self):
@@ -174,9 +181,10 @@ class SharedExtractTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             shutil.rmtree(link / "data")  # a plain recursive delete that reaches the extract through the link
         f = link / "data" / "global" / "excel" / "skills.txt"
-        os.chmod(f, stat.S_IWRITE)  # what Git Bash rm -r and git worktree remove do first: the deny entry still holds
-        with self.assertRaises(PermissionError):
-            os.remove(f)
+        if not self.ci:  # hosted Windows runners do not enforce the deny entry (#2860 CI)
+            os.chmod(f, stat.S_IWRITE)  # what Git Bash rm -r and git worktree remove do first: the deny entry holds
+            with self.assertRaises(PermissionError):
+                os.remove(f)
         os.rmdir(link)  # the link only
         self.assertEqual((self.shared / "data" / "global" / "excel" / "skills.txt").read_text(), "x")
         self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")

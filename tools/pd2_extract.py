@@ -73,8 +73,12 @@ def protect(folder: Path) -> None:
                        check=True, capture_output=True)
 
 
-def rmtree_writable(folder: Path) -> None:
-    """rmtree that clears the read-only bit first (an unfinished run's folder, after read_only)."""
+def rmtree_staging(folder: Path) -> None:
+    """Delete an unfinished run's out.new, which protect() may have reached: lift its deny entries and clear the
+    read-only bit. Only ever called on staging, never on a finished shared extract."""
+    if os.name == "nt":
+        subprocess.run(["icacls", str(folder), "/remove:d", "*S-1-1-0", "/t"], check=True, capture_output=True)
+
     def again(func, path, _exc) -> None:
         os.chmod(path, stat.S_IWRITE)
         func(path)
@@ -109,18 +113,19 @@ def extract_atomic(install: Path, out: Path, baseline: Path, shared: bool = Fals
                   file=sys.stderr)
             return 1
         if new.exists():
-            rmtree_writable(new)  # an unfinished run's
+            rmtree_staging(new)  # an unfinished run's
         rc = extract.extract(install, new, baseline)
         if rc:
             return rc
-        if shared and out.exists():
-            out.rmdir()  # empty (checked above): a shared extract is published, never swapped
+        if shared:
+            if out.exists():
+                out.rmdir()  # empty (checked above): a shared extract is published, never swapped
+            protect(new)  # before the rename: out never exists unprotected, and a failure here leaves it absent
         elif out.exists():
             out.rename(old)
         new.rename(out)
-        if shared:
-            protect(out)
-        shutil.rmtree(old, ignore_errors=True)
+        if old.exists():
+            shutil.rmtree(old, ignore_errors=True)  # an --out folder's previous extract, never a shared one
         print(f"{out} published")
         return 0
 
