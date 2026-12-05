@@ -409,8 +409,8 @@ UnravelerBossBuff	478	UnravelerBossBuff
 UnravelerMinionBuff	479	UnravelerMinionBuff
 BaalMinionBossBerserk	480	BaalMinionBossBerserk
 BaalMinionBossRabies	481	BaalMinionBossRabies
-BaalMinionBossCharge	482	BaalMinionBossCharge
-BaalMinionBossNova	483	BaalMinionBossNova
+BaalMinionBossCharge	551	BaalMinionBossCharge
+BaalMinionBossNova	552	BaalMinionBossNova
 MonLeap	366	MonLeap
 MonJab	484	MonJab
 MonSmite	485	MonSmite
@@ -481,8 +481,8 @@ Mon Concentration	547	Mon Concentration
 Mon Vigor	548	Mon Vigor
 Baal Lowres	549	Baal Lowres
 Poison Dagger Spider Boss	550	Poison Dagger Spider Boss
-Delirium Form	551	Delirium Form
-Cow Form	552	Cow Form
+Delirium Form	482	Delirium Form
+Cow Form	483	Cow Form
 Skeleton Archer Bow	553	Skeleton Archer Bow
 RathmaDeath	554	RathmaDeath
 NihlathakMapMobSpawn	555	NihlathakMapMobSpawn
