@@ -8,6 +8,7 @@ from player_identity import database, transaction
 
 ROW = struct.Struct("<16sBQ")
 MONSTER_KILLS = 1
+PLAYTIME_SECONDS = 100
 BATCH = 128
 MAX_AMOUNT = (1 << 32) - 1
 
@@ -35,7 +36,7 @@ def apply(root, claim, payload):
     if not payload or len(payload) % ROW.size or len(payload) > ROW.size * BATCH:
         raise ValueError("invalid LAN progress batch length")
     rows = list(ROW.iter_unpack(payload))
-    if any(not any(session) or counter != MONSTER_KILLS or not 0 < amount <= MAX_AMOUNT
+    if any(not any(session) or counter not in (MONSTER_KILLS, PLAYTIME_SECONDS) or not 0 < amount <= MAX_AMOUNT
            for session, counter, amount in rows):
         raise ValueError("invalid LAN progress row")
 

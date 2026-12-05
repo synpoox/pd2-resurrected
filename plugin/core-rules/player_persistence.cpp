@@ -7,6 +7,8 @@
 #include <D2RLPlugin/api.h>
 
 #include <windows.h>
+#include <bcrypt.h>
+#include <vector>
 #include <knownfolders.h>
 #include <shlobj.h>
 #pragma comment(lib, "shell32.lib")
@@ -139,7 +141,7 @@ void RunWriter() noexcept {
 			std::array<LanEvent, ProgressBatch> events;
 			for (size_t i = 0; i < batchCount; ++i) {
 				const auto& entry = batch[i];
-				events[i] = {entry.identity.View(), entry.session, entry.counter, entry.eventId, entry.amount, entry.guest};
+				events[i] = {entry.identity.View(), entry.session, entry.counter, entry.eventId, entry.amount, entry.guest, entry.createdUnixSeconds};
 			}
 			auto result = g_writer->WriteLanEvents({events.data(), batchCount});
 			for (int retry = 0; result == LanWriteResult::Retry && retry < 3; ++retry) {
@@ -211,23 +213,26 @@ void StopPlayerPersistence() noexcept {
 	}
 }
 
-auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity) noexcept -> bool {
+namespace {
+
+auto ResolveIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity,
+                         int64_t* fileCreatedUnixSeconds, bool readOwnReplica) noexcept -> bool {
 	if (g_saveDir.empty() || !sethome::SafeName(name)) {
 		return false;
 	}
 	try {
 		const auto path = g_saveDir / (std::string(name) + ".d2s");
-		const HANDLE file = CreateFileW(path.c_str(), FILE_READ_ATTRIBUTES,
+		const HANDLE file = CreateFileW(path.c_str(), readOwnReplica ? GENERIC_READ : FILE_READ_ATTRIBUTES,
 		                                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
 		                                FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
 		if (file == INVALID_HANDLE_VALUE) {
 			return false;
 		}
+		const std::unique_ptr<void, decltype(&CloseHandle)> fileHandle(file, CloseHandle);
 		FILE_ID_INFO id {};
 		FILE_BASIC_INFO info {};
 		const bool read = GetFileInformationByHandleEx(file, FileIdInfo, &id, sizeof(id)) != FALSE &&
 		                  GetFileInformationByHandleEx(file, FileBasicInfo, &info, sizeof(info)) != FALSE;
-		CloseHandle(file);
 		if (!read || (info.FileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) != 0 ||
 		    info.CreationTime.QuadPart <= 0) {
 			return false;
@@ -239,15 +244,45 @@ auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest
 			std::snprintf(fileKey + offset, 3, "%02x", static_cast<unsigned>(byte));
 			offset += 2;
 		}
+		if (fileCreatedUnixSeconds) {
+			constexpr int64_t WindowsEpoch = 116444736000000000;
+			*fileCreatedUnixSeconds = info.CreationTime.QuadPart > WindowsEpoch
+			    ? (info.CreationTime.QuadPart - WindowsEpoch) / 10000000 : 0;
+		}
+		std::array<uint8_t, 32> fileDigest {};
+		if (readOwnReplica) {
+			LARGE_INTEGER size {};
+			if (!GetFileSizeEx(file, &size) || size.QuadPart < 16 || size.QuadPart > 4 * 1024 * 1024) return false;
+			std::vector<uint8_t> bytes(static_cast<size_t>(size.QuadPart));
+			DWORD readBytes = 0;
+			if (!ReadFile(file, bytes.data(), static_cast<DWORD>(bytes.size()), &readBytes, nullptr) ||
+			    readBytes != bytes.size() ||
+			    BCryptHash(BCRYPT_SHA256_ALG_HANDLE, nullptr, 0, bytes.data(), readBytes, fileDigest.data(),
+			               static_cast<ULONG>(fileDigest.size())) != 0) return false;
+			digest = &fileDigest;
+		}
 		auto store = ReadPlayerStore(g_database);
 		if (!store) return false;
 		const auto managed = store->ResolveIdentity(name, fileKey, digest, identity.account, identity.key);
 		if (managed != ManagedIdentity::Unmanaged) return managed == ManagedIdentity::Verified;
+		if (readOwnReplica) return false;
 		std::memcpy(identity.key, fileKey, static_cast<size_t>(offset) + 1);
 		return true;
 	} catch (...) {
 		return false;
 	}
+}
+
+}  // namespace
+
+auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity,
+                         int64_t* fileCreatedUnixSeconds) noexcept -> bool {
+	return ResolveIdentity(name, digest, identity, fileCreatedUnixSeconds, false);
+}
+
+auto ResolveReplicaIdentity(const char* name, HomeIdentity& identity, int64_t& fileCreatedUnixSeconds) noexcept -> bool {
+	// The client has no host SaveRead hook. Verify the selected file against its managed revision for local display.
+	return ResolveIdentity(name, nullptr, identity, &fileCreatedUnixSeconds, true);
 }
 
 auto ReadHome(const HomeIdentity& identity) noexcept -> int {
@@ -282,6 +317,16 @@ auto ReadLanTotal(CharacterKey key, LanCounter counter) noexcept -> std::optiona
 	try {
 		auto reader = ReadPlayerStore(g_database);
 		return reader ? reader->ReadLanTotal(key, counter) : std::nullopt;
+	} catch (...) {
+		return std::nullopt;
+	}
+}
+
+auto ReadCreationTime(CharacterKey key) noexcept -> std::optional<int64_t> {
+	if (g_database.empty()) return std::nullopt;
+	try {
+		auto reader = ReadPlayerStore(g_database);
+		return reader ? reader->ReadCreationTime(key) : std::nullopt;
 	} catch (...) {
 		return std::nullopt;
 	}

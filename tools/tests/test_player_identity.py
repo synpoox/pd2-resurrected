@@ -31,6 +31,7 @@ def seed(root):
             "CREATE TABLE character(account_id TEXT, id TEXT, home_act INTEGER, PRIMARY KEY(account_id,id));"
             + (Path(__file__).resolve().parents[2] / "plugin/common/player_identity.sql").read_text()
             + (Path(__file__).resolve().parents[2] / "plugin/common/lan_progress.sql").read_text()
+            + (Path(__file__).resolve().parents[2] / "plugin/common/character_time.sql").read_text()
         )
 
 
@@ -60,6 +61,22 @@ class IdentityChecks(unittest.TestCase):
             with identity.database(root) as db:
                 owner, character = identity.enroll(db, root, "First")
                 self.assertNotEqual((owner, character), (profile, original))
+
+    def test_enrollment_moves_only_the_verified_save_history(self):
+        key = identity.file_key(self.root, "First")
+        with identity.database(self.root) as db:
+            db.execute("INSERT INTO character_time VALUES('local',?,123)", (key,))
+            db.execute("INSERT INTO character_time VALUES('local','different-save',789)")
+            db.execute("INSERT INTO lan_progress VALUES('local',?,zeroblob(16),100,12,NULL)", (key,))
+            owner, character = identity.enroll(db, self.root, "First")
+            self.assertEqual(db.execute("SELECT created_unix_seconds FROM character_time "
+                                        "WHERE account_id=? AND character_id=?", (owner, character)).fetchone()[0], 123)
+            self.assertEqual(db.execute("SELECT amount FROM lan_progress WHERE profile_id=? AND character_id=?",
+                                        (owner, character)).fetchone()[0], 12)
+            self.assertIsNone(db.execute("SELECT 1 FROM character_time WHERE account_id='local' AND character_id=?",
+                                         (key,)).fetchone())
+            self.assertEqual(db.execute("SELECT created_unix_seconds FROM character_time WHERE account_id='local' "
+                                        "AND character_id='different-save'").fetchone()[0], 789)
 
     def test_partial_save_holds_revision_and_restore_keeps_identity(self):
         with identity.database(self.root) as db:

@@ -1,5 +1,7 @@
 #include "chat_commands.h"
 
+#include "character_time.h"
+
 #include "host_game.h"
 #include "lan_identity.h"
 #include "player_persistence.h"
@@ -26,9 +28,13 @@ using d2r::Unit;
 namespace store = pd2::persistence;
 namespace home = pd2::sethome;
 namespace lan = pd2::lan;
+namespace characterTime = pd2::playtime;
 
 constexpr size_t MaxText = 256;
 constexpr uint32_t InvalidUnit = 0xffffffffu;
+constexpr char Played[] = "played";
+constexpr char Age[] = "age";
+constexpr char TimeUnavailable[] = "Character time is unavailable.";
 const D2RL::ChatCommandService* g_chat = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::PluginContext* g_context = nullptr;
@@ -129,18 +135,11 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 		}
 		Unit* player = nullptr;
 		void* client = FindClient(game, unitId, command.clientId, player);
-		constexpr char Prefix[] = "set-home ";
 		if (client == nullptr || (!command.local && !lan::StillBound(game, client, player, command.ticket))) {
 			continue;
 		}
 		if (_stricmp(command.text, "noexp") == 0) {
 			Say(client, ToggleNoExp(player));
-			continue;
-		}
-		if (_strnicmp(command.text, Prefix, sizeof(Prefix) - 1) != 0) continue;
-		const int act = home::ParseAct(command.text + sizeof(Prefix) - 1);
-		if (const char* error = ValidateHomeCommand(game, player, act)) {
-			Say(client, error);
 			continue;
 		}
 		if (command.local) {
@@ -152,6 +151,26 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 				std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name) - 1);
 				store::ResolveHomeIdentity(name, nullptr, command.identity);
 			}
+		}
+		const bool played = _stricmp(command.text, Played) == 0;
+		if (played || _stricmp(command.text, Age) == 0) {
+			const auto times = characterTime::ReadCharacterTimes(command.identity.View());
+			if (!times) {
+				Say(client, TimeUnavailable);
+			} else {
+				char reply[96];
+				if (played) characterTime::FormatPlayed(times->playedSeconds, reply, sizeof(reply));
+				else characterTime::FormatAge(times->createdUnixSeconds, reply, sizeof(reply));
+				Say(client, reply);
+			}
+			continue;
+		}
+		constexpr char Prefix[] = "set-home ";
+		if (_strnicmp(command.text, Prefix, sizeof(Prefix) - 1) != 0) continue;
+		const int act = home::ParseAct(command.text + sizeof(Prefix) - 1);
+		if (const char* error = ValidateHomeCommand(game, player, act)) {
+			Say(client, error);
+			continue;
 		}
 		const store::HomeWrite write {command.identity, generation, gameKey, gameId, unitId, act,
 		                              command.clientId, command.ticket};
@@ -196,7 +215,10 @@ void OnSession(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*
 			g_localIdentity = {};
 		}
 	}
-	if (!ready) {
+	if (ready) {
+		characterTime::LocalReady(event->playerId);
+	} else {
+		characterTime::GameLeft();
 		lan::GameLeft();
 		store::CheckpointPlayerPersistence();
 	}
@@ -251,6 +273,27 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 	}
 }
 
+void OnTimeCommand(const D2RL::PluginContext* context, const char* args, void* command) noexcept {
+	const auto* text = command ? Played : Age;
+	if (args && *args) {
+		g_chat->reply(context, command ? "Usage: /played" : "Usage: /age");
+		return;
+	}
+	const auto size = static_cast<uint32_t>(std::strlen(text) + 1);
+	const auto result = Queue(context, InvalidUnit, true, text, size);
+	if (result == D2RL::Threads::Result::Success) return;
+	if (result == D2RL::Threads::Result::Unavailable) {
+		if (const auto times = characterTime::ReadReplicaTimes()) {
+			char reply[96];
+			if (command) characterTime::FormatPlayed(times->playedSeconds, reply, sizeof(reply));
+			else characterTime::FormatAge(times->createdUnixSeconds, reply, sizeof(reply));
+			g_chat->reply(context, reply);
+			return;
+		}
+	}
+	g_chat->reply(context, TimeUnavailable);
+}
+
 auto InstallHostDispatch(const D2RL::PluginContext* context) noexcept -> bool {
 	const D2RL::LifecycleService* lifecycle = nullptr;
 	if (context->QueryService(&g_threads) != D2RL::ServiceQueryResult::Success ||
@@ -294,17 +337,23 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 	const bool host = InstallHostDispatch(context);
 	const bool writable = host && store::StartPlayerPersistence(context, OnWritten);
 	g_writable = writable;
-	const bool chat = context->QueryService(&g_chat) == D2RL::ServiceQueryResult::Success &&
-	                  D2RL::HasChatCommandServiceField(g_chat, D2RL::ChatCommandServiceRequiredSize);
-	const bool registered = chat &&
-	                        g_chat->registerCommand(context, "set-home", OnCommand, nullptr) ==
+	const bool chatAvailable = context->QueryService(&g_chat) == D2RL::ServiceQueryResult::Success &&
+	                           D2RL::HasChatCommandServiceField(g_chat, D2RL::ChatCommandServiceRequiredSize);
+	const bool registered = chatAvailable && g_chat->registerCommand(context, "set-home", OnCommand, nullptr) ==
 	                            D2RL::ChatCommands::Result::Success;
 	static char noExpCommand;
-	const bool noExp = host && chat && NoExpAwardAvailable() &&
+	const bool noExp = host && chatAvailable && NoExpAwardAvailable() &&
 	                   g_chat->registerCommand(context, "noexp", OnCommand, &noExpCommand) == D2RL::ChatCommands::Result::Success;
 	SetNoExpCommandAvailable(noExp);
-	std::snprintf(report, reportSize, "/noexp %s, /set-home: registration %s, host dispatch %s, persistence %s", noExp ? "on" : "OFF",
-	              registered ? "on" : "OFF", host ? "on" : "OFF", writable ? "on" : "OFF");
+	static char playedTag;
+	const bool clock = writable && characterTime::Start(context, g_threads);
+	const bool played = chatAvailable && g_chat->registerCommand(context, Played, OnTimeCommand, &playedTag) ==
+	                         D2RL::ChatCommands::Result::Success;
+	const bool age = chatAvailable && g_chat->registerCommand(context, Age, OnTimeCommand, nullptr) ==
+	                       D2RL::ChatCommands::Result::Success;
+	std::snprintf(report, reportSize, "/noexp %s, /set-home %s, /played %s, /age %s, host dispatch %s, persistence %s, clock %s",
+	              noExp ? "on" : "OFF", registered ? "on" : "OFF", played ? "on" : "OFF", age ? "on" : "OFF",
+	              host ? "on" : "OFF", writable ? "on" : "OFF", clock ? "on" : "OFF");
 	return registered && host && writable ? 1 : 0;
 }
 
@@ -319,6 +368,7 @@ void StopChatCommands() noexcept {
 		g_pendingCount = g_completedCount = 0;
 		++g_generation;
 	}
+	characterTime::Stop();
 	lan::Stop();
 	store::StopPlayerPersistence();
 }

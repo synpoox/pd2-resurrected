@@ -2,3 +2,4 @@
 
 inline constexpr const char PlayerIdentityMigration[] = R"sql(@PLAYER_IDENTITY_SQL@)sql";
 inline constexpr const char LanProgressMigration[] = R"sql(@LAN_PROGRESS_SQL@)sql";
+inline constexpr const char CharacterTimeMigration[] = R"sql(@CHARACTER_TIME_SQL@)sql";

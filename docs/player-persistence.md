@@ -53,8 +53,14 @@ A forced process exit can lose queued events before SQLite commits them. The hos
 
 ### Downstream integration
 
-- **#2795 and #2796** can record host-observed facts through `pd2::lan::RecordProgress`. Supply a stable ID from the event source within the host game and counter. Choose the event semantics in gameplay code and add an explicit relay counter definition when extending the schema. Read character totals through `pd2::persistence::ReadLanTotal` off the gameplay hot path.
+- **#2796** can record host-observed facts through `pd2::lan::RecordProgress`. Supply a stable ID from the event source within the host game and counter. Choose the event semantics in gameplay code and add an explicit relay counter definition when extending the schema. Read character totals through `pd2::persistence::ReadLanTotal` off the gameplay hot path.
 - **#2798** can read the unranked profile total through the same reader with an empty character key. Add the PD2 hardcore and softcore partition and any other counter dimensions when implementing the reporting rules. Count each origin session once.
+
+## Character playtime and age
+
+Use **/played** for the character's playtime and **/age** for its age. Playtime starts at zero on existing characters because PD2R has no historical timer to import. The authoritative game records elapsed whole seconds while the character is in game, including idle time. Single-player and the local TCP/IP host record directly. An authenticated guest's host records playtime and the relay copies cumulative session totals to the guest's verified character. The guest reads its own profile, which includes offline play and time already synced from other hosts. A delayed relay update can briefly leave the display behind the current session.
+
+PD2R persists the first available Windows creation timestamp of the save as the age estimate. A copied or imported save may carry the date of the copy. When no usable date is available, the command says **ancient**, as in PD2. Enrollment preserves time recorded under the same verified Windows file identity. A separately managed copy starts a new character history.
 
 ## SQLite recovery
 

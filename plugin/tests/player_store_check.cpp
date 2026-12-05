@@ -120,6 +120,18 @@ int main() {
 	      writer->WriteLanEvents(delayed) == LanWriteResult::Committed &&
 	      writer->ReadLanTotal(firstGuest, counter) == 4);
 	check("bad value leaves the committed row", !writer->WriteHome(local, 6) && writer->ReadHome(local) == 5);
+	const auto clock = LanCounter::PlaytimeSeconds;
+	const LanEvent elapsed[] = {{local, firstSession, clock, 0, 0, false, 1000},
+	                            {local, firstSession, clock, 1, 12, false},
+	                            {local, nextSession, clock, 1, 8, false, 4000},
+	                            {firstGuest, nextSession, clock, 2, 11, true}};
+	check("playtime adds across sessions and keeps the original creation date",
+	      writer->WriteLanEvents(elapsed) == LanWriteResult::Committed &&
+	      writer->WriteLanEvents(elapsed) == LanWriteResult::Committed &&
+	      writer->ReadLanTotal(local, clock) == 20 && writer->ReadCreationTime(local) == 1000 &&
+	      writer->ReadLanTotal({local.account, {}}, clock) == 20 &&
+	      writer->ReadLanTotal(firstGuest, clock) == 11 && writer->ReadCreationTime(firstGuest) == 0 &&
+	      writer->ReadLanTotal(firstGuest, counter) == 4);
 	check("online backup sees committed data", BackupPlayerStore(path));
 	auto snapshot = ReadPlayerStore(backup);
 	check("backup opens on its own", snapshot && snapshot->ReadHome(local) == 5 &&
@@ -131,10 +143,11 @@ int main() {
 	second.reset();
 	writer.reset();
 	auto reopened = ReadPlayerStore(path);
-	check("clear persists across reopen", reopened && reopened->ReadHome(local) == 0);
+	check("clear and playtime persist across reopen", reopened && reopened->ReadHome(local) == 0 &&
+	      reopened->ReadLanTotal(local, clock) == 20 && reopened->ReadCreationTime(local) == 1000);
 	reopened.reset();
 	check("future version is preserved", execute("PRAGMA user_version=999") && !OpenPlayerStore(path) &&
-	      !BackupPlayerStore(path) && execute("PRAGMA user_version=3"));
+	      !BackupPlayerStore(path) && execute("PRAGMA user_version=4"));
 	const auto unrelated = root / "unrelated.sqlite3";
 	{
 		std::ofstream file(unrelated, std::ios::binary);
@@ -145,8 +158,15 @@ int main() {
 	auto restored = ReadPlayerStore(path);
 	check("restored backup recovers the preference", restored && restored->ReadHome(local) == 5);
 	restored.reset();
+	check("version three fixture retains a committed LAN event",
+	      execute("DELETE FROM lan_progress WHERE profile_id='local'; DROP TABLE character_time; PRAGMA user_version=3;"));
+	auto migratedV3 = OpenPlayerStore(path);
+	check("version four migration retains committed LAN progress",
+	      migratedV3 && migratedV3->ReadLanTotal(firstGuest, counter) == 4 &&
+	      migratedV3->ReadLanTotal(firstGuest, clock) == 11);
+	migratedV3.reset();
 	check("version two fixture retains an enrolled character and its preference",
-	      execute("DROP TABLE lan_progress; DROP TABLE lan_event; PRAGMA user_version=2;"));
+	      execute("DROP TABLE character_time; DROP TABLE lan_progress; DROP TABLE lan_event; PRAGMA user_version=2;"));
 	auto migrated = OpenPlayerStore(path);
 	check("version two migration keeps the identity and backs up the old schema",
 	      migrated && migrated->ResolveIdentity("Example", "known", &digest, owner, id) == ManagedIdentity::Verified &&

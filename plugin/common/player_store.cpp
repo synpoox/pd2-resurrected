@@ -19,7 +19,8 @@ constexpr const char* Migrations[] = {
     "id TEXT NOT NULL, home_act INTEGER NOT NULL CHECK(home_act BETWEEN 0 AND 5),"
     "PRIMARY KEY(account_id, id)) STRICT, WITHOUT ROWID;",
     PlayerIdentityMigration,
-    LanProgressMigration
+    LanProgressMigration,
+    CharacterTimeMigration
 };
 constexpr int SchemaVersion = static_cast<int>(std::size(Migrations));
 
@@ -150,6 +151,15 @@ public:
 		return sqlite3_column_int64(stmt.get(), 0);
 	}
 
+	auto ReadCreationTime(CharacterKey key) noexcept -> std::optional<int64_t> override {
+		auto stmt = Prepare(db_.get(), "SELECT created_unix_seconds FROM character_time WHERE account_id=?1 AND character_id=?2");
+		if (!stmt || !Bind(stmt.get(), 1, key.account) || !Bind(stmt.get(), 2, key.character)) return std::nullopt;
+		const int result = sqlite3_step(stmt.get());
+		if (result == SQLITE_DONE) return 0;
+		if (result == SQLITE_ROW) return sqlite3_column_int64(stmt.get(), 0);
+		return std::nullopt;
+	}
+
 	auto WriteLanEvents(std::span<const LanEvent> events) noexcept -> LanWriteResult override {
 		const auto failure = [&]() noexcept {
 			const auto error = sqlite3_errcode(db_.get());
@@ -166,20 +176,34 @@ public:
 		    "amount=lan_progress.amount+excluded.amount,revision=excluded.revision "
 		    "WHERE lan_progress.revision IS NOT NULL");
 		auto local = Prepare(db_.get(), "SELECT EXISTS(SELECT 1 FROM identity_profile WHERE id=?1)");
-		if (!insert || !total || !local) return failure();
+		auto creation = Prepare(db_.get(),
+		    "INSERT INTO character_time VALUES(?1,?2,?3) ON CONFLICT(account_id,character_id) "
+		    "DO UPDATE SET created_unix_seconds=excluded.created_unix_seconds "
+		    "WHERE character_time.created_unix_seconds=0 AND excluded.created_unix_seconds>0");
+		if (!insert || !total || !local || !creation) return failure();
 		for (const auto& event : events) {
 			const auto counter = static_cast<int>(event.counter);
 			const auto bindSession = [&](sqlite3_stmt* stmt, int index) noexcept {
 				return sqlite3_bind_blob(stmt, index, event.session.data(),
 				                         static_cast<int>(event.session.size()), SQLITE_TRANSIENT) == SQLITE_OK;
 			};
-			if (event.character.account.size() != 36 || event.character.character.size() != 36 ||
-			    event.session == ProgressSession{} || event.amount == 0 || counter == 0 ||
+			const bool unmanaged = event.character.account == "local" && !event.guest;
+			if ((!unmanaged && (event.character.account.size() != 36 || event.character.character.size() != 36)) ||
+			    event.character.character.empty() || event.character.character.size() > 79 ||
+			    event.session == ProgressSession{} || (!event.amount && !event.createdUnixSeconds) || counter == 0 ||
+			    (event.createdUnixSeconds && (event.counter != LanCounter::PlaytimeSeconds || *event.createdUnixSeconds < 0)) ||
 			    !Bind(local.get(), 1, event.character.account) || sqlite3_step(local.get()) != SQLITE_ROW) return failure();
-			const bool isLocal = sqlite3_column_int(local.get(), 0) != 0;
+			const bool isLocal = unmanaged || sqlite3_column_int(local.get(), 0) != 0;
 			sqlite3_reset(local.get());
 			sqlite3_clear_bindings(local.get());
 			if (isLocal == event.guest) continue;  // A clone cannot contribute guest progress to the host profile.
+			if (event.createdUnixSeconds) {
+				if (!Bind(creation.get(), 1, event.character.account) || !Bind(creation.get(), 2, event.character.character) ||
+				    sqlite3_bind_int64(creation.get(), 3, *event.createdUnixSeconds) != SQLITE_OK ||
+				    sqlite3_step(creation.get()) != SQLITE_DONE) return failure();
+				sqlite3_reset(creation.get());
+			}
+			if (!event.amount) continue;
 			if (!bindSession(insert.get(), 1) || sqlite3_bind_int(insert.get(), 2, counter) != SQLITE_OK ||
 			    sqlite3_bind_int64(insert.get(), 3, event.eventId) != SQLITE_OK ||
 			    sqlite3_step(insert.get()) != SQLITE_DONE) return failure();

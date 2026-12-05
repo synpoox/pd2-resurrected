@@ -14,7 +14,7 @@ import sys
 from uuid import uuid4
 
 APP_ID = 0x50443252
-SCHEMA = 3
+SCHEMA = 4
 MAX_SAVE = 4 * 1024 * 1024
 EXTENSIONS = (".d2s", ".d2rl")
 
@@ -167,6 +167,13 @@ def enroll(db, root, name):
                    (identity, owner, name, key))
         db.execute("UPDATE identity_character SET current_revision=? WHERE id=?",
                    (revision(db, identity, pair), identity))
+        for table, account, character_id in (("lan_progress", "profile_id", "character_id"),
+                                              ("character_time", "account_id", "character_id")):
+            db.execute(f"UPDATE {table} SET {account}=?, {character_id}=? WHERE {account}='local' AND {character_id}=?",
+                       (owner, identity, key))
+        if sys.platform == "win32":
+            created = max(0, (int(key.split(":")[1], 16) - 116444736000000000) // 10_000_000)
+            db.execute("INSERT INTO character_time VALUES(?,?,?) ON CONFLICT DO NOTHING", (owner, identity, created))
         legacy = db.execute("SELECT home_act FROM character WHERE account_id='local' AND id=?", (key,)).fetchone()
         if legacy:
             db.execute("INSERT OR IGNORE INTO account VALUES(?)", (owner,))

@@ -1,6 +1,7 @@
 // The SDK's LocalPlayerReady arrives after initial town placement. Keep the existing
 // save-read hook for placement only. Commands resolve the current game independently.
 #include "chat_commands.h"
+#include "character_time.h"
 #include "lan_identity.h"
 #include "lan_progress.h"
 
@@ -56,7 +57,9 @@ auto SaveRead(Game* game, void* client, void* a3, Unit** player) noexcept -> uin
 	if (At<uint32_t>(client, 0) == 0) {
 		char name[16] {};
 		std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name) - 1);
-		verified = store::ResolveHomeIdentity(name, snapshot, identity);
+		int64_t fileCreated = 0;
+		verified = store::ResolveHomeIdentity(name, snapshot, identity, &fileCreated);
+		pd2::playtime::RememberLocal(game, unit, verified ? identity : store::HomeIdentity{}, fileCreated);
 		RememberLocalHome(game, unit, verified ? &identity : nullptr);
 		pd2::lan::RememberProgressHost(game, unit, verified ? identity : store::HomeIdentity{});
 	}

@@ -40,6 +40,17 @@ class ProgressChecks(unittest.TestCase):
         self.assertEqual(self.rows(), [(self.profile, self.character, count, None) for count in (1, 3)])
         self.assertEqual(progress.snapshots(self.root, self.claim, 0), (0, b""))
 
+    def test_playtime_sums_distinct_sessions_without_counting_replayed_snapshots(self):
+        other_session = uuid4().bytes
+        for session, amount in ((self.session, 12), (other_session, 8), (self.session, 12), (self.session, 10)):
+            packet = progress.ROW.pack(session, progress.PLAYTIME_SECONDS, amount)
+            self.assertTrue(progress.apply(self.root, self.claim, packet))
+        with identity.database(self.root) as db:
+            total = db.execute("SELECT sum(amount) FROM lan_progress WHERE counter=?",
+                               (progress.PLAYTIME_SECONDS,)).fetchone()[0]
+        self.assertEqual(total, 20)
+        self.assertEqual(progress.snapshots(self.root, self.claim, 0), (0, b""))
+
     def test_wrong_subject_stale_revision_and_partial_batches_do_not_write(self):
         for claim in (uuid4().bytes + self.claim[16:], self.claim[:16] + uuid4().bytes + self.claim[32:],
                       self.claim[:32] + bytes(32)):
