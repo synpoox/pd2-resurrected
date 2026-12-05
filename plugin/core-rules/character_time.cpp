@@ -41,6 +41,7 @@ struct Local {
 	store::HomeIdentity identity;
 	store::ProgressSession session;
 	int64_t created;
+	store::ProgressMode mode;
 };
 
 std::mutex g_lock;
@@ -53,6 +54,7 @@ bool g_enabled = false;
 bool g_ready = false;
 bool g_sampleQueued = false;
 store::HomeIdentity g_replica {};
+store::ProgressMode g_replicaMode {};
 int64_t g_replicaCreated = 0;
 uint32_t g_readyUnit = 0xffffffffu;
 char g_replicaName[16] {};
@@ -173,7 +175,8 @@ void VerifyReplicaBinding() noexcept {
 	}
 	store::HomeIdentity replica {};
 	int64_t created = 0;
-	if (!store::ResolveHomeIdentity(name, &binding.digest, replica, &created) ||
+	store::ProgressMode mode {};
+	if (!store::ResolveHomeIdentity(name, &binding.digest, replica, &created, &mode) ||
 	    !replica.account[0] || replica.View().account != binding.identity.View().account ||
 	    replica.View().character != binding.identity.View().character) return;
 	std::lock_guard lock(g_lock);
@@ -185,9 +188,11 @@ void VerifyReplicaBinding() noexcept {
 		birth.identity = replica;
 		birth.counter = Counter;
 		birth.createdUnixSeconds = created;
+		birth.mode = mode;
 		if (!store::QueueLanWrite(birth)) return;
 	}
 	g_replica = replica;
+	g_replicaMode = mode;
 	g_replicaCreated = created;
 }
 
@@ -248,6 +253,7 @@ void GameLeft() noexcept {
 	g_ready = false;
 	g_sampleQueued = false;
 	g_replica = {};
+	g_replicaMode = {};
 	g_replicaCreated = 0;
 	g_readyUnit = 0xffffffffu;
 	g_replicaName[0] = '\0';
@@ -286,6 +292,7 @@ void LocalReady(uint32_t unitId) noexcept {
 			if (g_local.unit == unitId && g_local.identity.key[0] && g_actors.front().write.session == store::ProgressSession{}) {
 				auto& actor = g_actors.front();
 				actor.write.identity = g_local.identity;
+				actor.write.mode = g_local.mode;
 				actor.write.session = actor.admittedSession = g_local.session;
 				actor.write.createdUnixSeconds = g_local.created;
 				actor.started = actor.lastSeen = actor.settled = Clock::now();
@@ -336,7 +343,7 @@ void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept {
 
 auto ReadReplicaCharacter() noexcept -> ReplicaCharacter {
 	std::lock_guard lock(g_lock);
-	ReplicaCharacter out {g_replica, {}};
+	ReplicaCharacter out {g_replica, {}, g_replicaMode};
 	std::memcpy(out.name, g_replicaName, sizeof(out.name));
 	return out;
 }
@@ -355,12 +362,12 @@ auto ReadReplicaTimes() noexcept -> std::optional<CharacterTimes> {
 }
 
 void RememberLocal(d2r::Game* game, d2r::Unit* unit, const store::HomeIdentity& identity,
-                   int64_t fileCreatedUnixSeconds) noexcept {
+                   int64_t fileCreatedUnixSeconds, store::ProgressMode mode) noexcept {
 	store::ProgressSession session {};
 	if (BCryptGenRandom(nullptr, session.data(), static_cast<ULONG>(session.size()),
 	                    BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) return;
 	std::lock_guard lock(g_lock);
-	g_local = {game, d2r::At<uint32_t>(unit, d2r::rva::UnitIdField), identity, session, fileCreatedUnixSeconds};
+	g_local = {game, d2r::At<uint32_t>(unit, d2r::rva::UnitIdField), identity, session, fileCreatedUnixSeconds, mode};
 }
 
 auto ResolveLocalProgress(d2r::Game* game, uint32_t unitId, store::LanWrite& write) noexcept -> bool {
@@ -369,7 +376,27 @@ auto ResolveLocalProgress(d2r::Game* game, uint32_t unitId, store::LanWrite& wri
 	write.identity = g_local.identity;
 	write.session = g_local.session;
 	write.guest = false;
+	write.mode = g_local.mode;
 	return true;
+}
+
+auto ReadAccountStats(store::ProgressMode mode, store::CharacterKey key) noexcept -> std::optional<store::AccountTotals> {
+	store::ProgressSession session {};
+	int64_t observed = 0;
+	{
+		std::lock_guard lock(g_lock);
+		for (const auto& actor : g_actors) {
+			const auto live = actor.write.identity.View();
+			if (actor.write.guest || actor.write.mode != mode || actor.write.session == store::ProgressSession{} ||
+				live.account != key.account || live.character != key.character) continue;
+			session = actor.write.session;
+			observed = duration_cast<seconds>(actor.lastSeen - actor.started).count();
+			break;
+		}
+	}
+	auto totals = store::ReadAccountTotals(mode, session);
+	if (totals && observed > totals->sessionSeconds) totals->playedSeconds += observed - totals->sessionSeconds;
+	return totals;
 }
 
 auto ReadCharacterTimes(store::CharacterKey key) noexcept -> std::optional<CharacterTimes> {

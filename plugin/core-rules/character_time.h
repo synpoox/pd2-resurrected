@@ -29,11 +29,14 @@ void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept;
 struct ReplicaCharacter {
 	persistence::HomeIdentity identity;
 	char name[16];
+	persistence::ProgressMode mode;
 };
 auto ReadReplicaCharacter() noexcept -> ReplicaCharacter;
+auto ReadAccountStats(persistence::ProgressMode mode, persistence::CharacterKey key) noexcept
+    -> std::optional<persistence::AccountTotals>;
 auto ReadReplicaTimes() noexcept -> std::optional<CharacterTimes>;
 void RememberLocal(d2r::Game* game, d2r::Unit* unit, const persistence::HomeIdentity& identity,
-                   int64_t fileCreatedUnixSeconds) noexcept;
+                   int64_t fileCreatedUnixSeconds, persistence::ProgressMode mode) noexcept;
 auto ResolveLocalProgress(d2r::Game* game, uint32_t unitId, persistence::LanWrite& write) noexcept -> bool;
 
 }  // namespace pd2::playtime

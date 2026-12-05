@@ -145,7 +145,7 @@ void RunWriter() noexcept {
 			std::array<LanEvent, ProgressBatch> events;
 			for (size_t i = 0; i < batchCount; ++i) {
 				const auto& entry = batch[i];
-				events[i] = {entry.identity.View(), entry.session, entry.counter, entry.eventId, entry.amount, entry.guest, entry.createdUnixSeconds};
+				events[i] = {entry.identity.View(), entry.session, entry.counter, entry.eventId, entry.amount, entry.guest, entry.createdUnixSeconds, entry.mode};
 			}
 			const auto work = std::span(events.data(), batchCount);
 			const auto result = CommitProgressBatch(*g_writer, work, [] {
@@ -218,7 +218,7 @@ void StopPlayerPersistence() noexcept {
 }
 
 auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity,
-                         int64_t* fileCreatedUnixSeconds) noexcept -> bool {
+                         int64_t* fileCreatedUnixSeconds, ProgressMode* mode) noexcept -> bool {
 	if (g_saveDir.empty() || !sethome::SafeName(name)) {
 		return false;
 	}
@@ -253,7 +253,7 @@ auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest
 		}
 		auto store = ReadPlayerStore(g_database);
 		if (!store) return false;
-		const auto managed = store->ResolveIdentity(name, fileKey, digest, identity.account, identity.key);
+		const auto managed = store->ResolveIdentity(name, fileKey, digest, identity.account, identity.key, mode);
 		if (managed != ManagedIdentity::Unmanaged) return managed == ManagedIdentity::Verified;
 		std::memcpy(identity.key, fileKey, static_cast<size_t>(offset) + 1);
 		return true;
@@ -304,6 +304,15 @@ auto ReadCombatTotals(CharacterKey key) noexcept -> std::optional<CombatTotals> 
 	try {
 		auto reader = ReadPlayerStore(g_database);
 		return reader ? reader->ReadCombatTotals(key) : std::nullopt;
+	} catch (...) {
+		return std::nullopt;
+	}
+}
+
+auto ReadAccountTotals(ProgressMode mode, const ProgressSession& session) noexcept -> std::optional<AccountTotals> {
+	try {
+		auto store = ReadPlayerStore(g_database);
+		return store ? store->ReadAccountTotals(mode, session) : std::nullopt;
 	} catch (...) {
 		return std::nullopt;
 	}

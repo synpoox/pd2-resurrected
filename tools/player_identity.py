@@ -14,7 +14,7 @@ import sys
 from uuid import uuid4
 
 APP_ID = 0x50443252
-SCHEMA = 4
+SCHEMA = 5
 MAX_SAVE = 4 * 1024 * 1024
 EXTENSIONS = (".d2s", ".d2rl")
 
@@ -24,7 +24,7 @@ def digest(data):
 
 
 def validate_pair(save, side):
-    if save is None or side is None or not (16 <= len(save) <= MAX_SAVE and 92 <= len(side) <= MAX_SAVE):
+    if save is None or side is None or not (21 <= len(save) <= MAX_SAVE and 92 <= len(side) <= MAX_SAVE):
         raise ValueError("a complete Loader v6 save pair is required")
     magic, version, size, checksum = struct.unpack_from("<4I", save)
     if (magic, version, size) != (0xAA55AA55, 0x44520006, len(save)):
@@ -41,6 +41,21 @@ def validate_pair(save, side):
         or side[60:92] != digest(save)
     ):
         raise ValueError("D2RL integrity or pair link mismatch")
+
+
+def save_mode(save):
+    # Loader v6 uses the D2R status byte at 0x14, with hardcore in bit 2.
+    return 2 if save[0x14] & 4 else 1
+
+
+def record_mode(db, profile_id, character_id, mode):
+    written = db.execute(
+        "INSERT INTO progress_mode VALUES(?,?,?) ON CONFLICT(profile_id,character_id) "
+        "DO UPDATE SET mode=excluded.mode WHERE progress_mode.mode=excluded.mode",
+        (profile_id, character_id, mode),
+    )
+    if written.rowcount != 1:
+        raise ValueError("hardcore mode changed for this progress identity")
 
 
 def locator(name):
@@ -168,9 +183,11 @@ def enroll(db, root, name):
         db.execute("UPDATE identity_character SET current_revision=? WHERE id=?",
                    (revision(db, identity, pair), identity))
         for table, account, character_id in (("lan_progress", "profile_id", "character_id"),
-                                              ("character_time", "account_id", "character_id")):
+                                              ("character_time", "account_id", "character_id"),
+                                              ("progress_mode", "profile_id", "character_id")):
             db.execute(f"UPDATE {table} SET {account}=?, {character_id}=? WHERE {account}='local' AND {character_id}=?",
                        (owner, identity, key))
+        record_mode(db, owner, identity, save_mode(pair[0]))
         if sys.platform == "win32":
             created = max(0, (int(key.split(":")[1], 16) - 116444736000000000) // 10_000_000)
             db.execute("INSERT INTO character_time VALUES(?,?,?) ON CONFLICT DO NOTHING", (owner, identity, created))
@@ -192,6 +209,7 @@ def reconcile(db, root, identity, expected_revision):
         if pair == (row["d2s"], row["d2rl"]):
             return expected_revision
         confirmed = revision(db, identity, pair)
+        record_mode(db, row["profile_id"], identity, save_mode(pair[0]))
         db.execute("UPDATE identity_character SET current_revision=? WHERE id=?", (confirmed, identity))
         return confirmed
 
@@ -283,6 +301,7 @@ def manage(db, root, action, identity, destination=None, restore_revision=None):
             identity = str(uuid4())
             db.execute("INSERT INTO identity_character(id,profile_id) VALUES(?,?)", (identity, row["profile_id"]))
         new_revision = revision(db, identity, pair)
+        record_mode(db, row["profile_id"], identity, save_mode(pair[0]))
         db.execute("INSERT INTO identity_publish VALUES(1,?,?,?,?,?,?)",
                    (identity, new_revision, source if action == "rename" else None, destination, *previous))
         if action == "restore" and previous != pair:

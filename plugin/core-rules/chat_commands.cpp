@@ -67,6 +67,7 @@ struct StatRequest {
 	store::HomeWrite target;
 	char command[MaxText];
 	char name[16];
+	store::ProgressMode mode;
 };
 struct StatReply {
 	store::HomeWrite target;
@@ -149,19 +150,36 @@ void SayGuestTime(void* client, std::string_view argument) noexcept {
 }
 
 constexpr char CombatUnavailable[] = "Character statistics are unavailable.";
+constexpr char AccountUnavailable[] = "Account statistics are unavailable.";
+constexpr std::string_view AccountStats = "accountstats";
+
+auto IsCombatCommand(std::string_view verb) noexcept -> bool {
+	return verb == "kills" || verb == "deaths" || verb == "allstats" || verb == AccountStats;
+}
 
 auto CombatSourceReady(pd2::combat::View view) noexcept -> bool {
 	using pd2::combat::View;
-	if (view == View::AllStats) return lan::MonsterKillsAvailable() && lan::PlayerDeathsAvailable();
+	if (view == View::AllStats || view == View::AccountStats) return lan::MonsterKillsAvailable() && lan::PlayerDeathsAvailable();
 	if (view == View::Deaths) return lan::PlayerDeathsAvailable();
 	return static_cast<size_t>(view) >= std::size(pd2::combat::KillTypes) || lan::MonsterKillsAvailable();
 }
 
-auto QueryCombat(std::string_view command, const store::HomeIdentity& identity, pd2::combat::Display& result) noexcept -> bool {
+auto QueryCombat(std::string_view command, const store::HomeIdentity& identity, store::ProgressMode mode, pd2::combat::Display& result) noexcept -> bool {
 	using namespace pd2::combat;
 	const auto space = command.find(' ');
 	const auto verb = command.substr(0, space);
 	const auto args = space == command.npos ? std::string_view{} : command.substr(space + 1);
+	if (verb == AccountStats) {
+		result.view = args.empty() ? View::AccountUnavailable : View::AccountUsage;
+		if (!args.empty() || !identity.key[0] || mode == store::ProgressMode::Unknown ||
+			(!characterTime::IsReplicaSession() && !CombatSourceReady(View::AccountStats))) return true;
+		if (const auto totals = characterTime::ReadAccountStats(mode, identity.View())) {
+			result.view = View::AccountStats;
+			result.played = totals->playedSeconds;
+			result.totals = totals->combat;
+		}
+		return true;
+	}
 	View view;
 	if (verb == "kills") {
 		const auto type = std::ranges::find(KillTypes, args);
@@ -192,14 +210,17 @@ void RenderCombat(const pd2::combat::Display& data, const char* name, Reply repl
 	case View::KillUsage: reply(KillUsage); return;
 	case View::DeathUsage: reply("Usage: /deaths"); return;
 	case View::AllUsage: reply("Usage: /allstats"); return;
+	case View::AccountUsage: reply("Usage: /accountstats"); return;
+	case View::AccountUnavailable: reply(AccountUnavailable); return;
 	case View::Unavailable: reply(CombatUnavailable); return;
 	case View::Deaths:
 		std::snprintf(line, sizeof(line), "%s has died %lld times", name,
 		              static_cast<long long>(data.totals[static_cast<size_t>(store::LanCounter::Deaths)]));
 		break;
 	case View::AllStats:
+	case View::AccountStats:
 		characterTime::FormatPlayed(data.played, line, sizeof(line));
-		FormatAllStats(data.totals, name, line, reply);
+		FormatAllStats(data.totals, name, line, reply, data.view == View::AccountStats);
 		return;
 	default:
 		char result[220];
@@ -210,9 +231,9 @@ void RenderCombat(const pd2::combat::Display& data, const char* name, Reply repl
 }
 
 template<class Reply>
-auto ShowCombat(std::string_view command, const store::HomeIdentity& identity, const char* name, Reply reply) noexcept -> bool {
+auto ShowCombat(std::string_view command, const store::HomeIdentity& identity, store::ProgressMode mode, const char* name, Reply reply) noexcept -> bool {
 	pd2::combat::Display report;
-	if (!QueryCombat(command, identity, report)) return false;
+	if (!QueryCombat(command, identity, mode, report)) return false;
 	RenderCombat(report, name, reply);
 	return true;
 }
@@ -308,11 +329,12 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 		const bool played = _stricmp(command.text, Played) == 0;
 		const std::string_view text(command.text);
 		const auto verb = text.substr(0, text.find(' '));
-		const bool combat = verb == "kills" || verb == "deaths" || verb == "allstats";
+		const bool combat = IsCombatCommand(verb);
+		const char* unavailable = verb == AccountStats ? AccountUnavailable : combat ? CombatUnavailable : TimeUnavailable;
 		if (played || _stricmp(command.text, Age) == 0 || combat) {
 			store::LanWrite clock {};
 			if (!g_timeAvailable || !command.local || !characterTime::ResolveLocalProgress(game, unitId, clock)) {
-				Say(client, combat ? CombatUnavailable : TimeUnavailable);
+				Say(client, unavailable);
 				continue;
 			}
 			bool queued = false;
@@ -321,13 +343,14 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 				if (g_statRequestCount < g_statRequests.size()) {
 					auto& request = g_statRequests[g_statRequestCount++];
 					request.target = {clock.identity, generation, gameKey, gameId, unitId, 0, command.clientId, command.ticket};
+					request.mode = clock.mode;
 					std::snprintf(request.command, sizeof(request.command), "%s", command.text);
 					std::memcpy(request.name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(request.name) - 1);
 					request.name[sizeof(request.name) - 1] = 0;
 					queued = true;
 				}
 			}
-			if (!queued) Say(client, combat ? CombatUnavailable : TimeUnavailable);
+			if (!queued) Say(client, unavailable);
 			continue;
 		}
 		constexpr char Prefix[] = "set-home ";
@@ -367,12 +390,12 @@ void ReadStatRequests(const D2RL::PluginContext* context) noexcept {
 		g_statRequestCount -= count;
 	}
 	for (size_t i = 0; i < count; ++i) {
-		const auto& [target, command, name] = requests[i];
+		const auto& [target, command, name, mode] = requests[i];
 		StatReply reply {target, 0, {}};
 		const auto append = [&](const char* line) {
 			if (reply.count < reply.MaxLines) std::snprintf(reply.lines[reply.count++], sizeof(reply.lines[0]), "%s", line);
 		};
-		if (!ShowCombat(command, target.identity, name, append)) {
+		if (!ShowCombat(command, target.identity, mode, name, append)) {
 			const auto times = characterTime::ReadCharacterTimes(target.identity.View());
 			char line[96];
 			if (!times) append(TimeUnavailable);
@@ -487,21 +510,29 @@ void OnCombatCommand(const D2RL::PluginContext* context, const char* args, void*
 	const auto* verb = static_cast<const char*>(tag);
 	char text[MaxText];
 	const int size = std::snprintf(text, sizeof(text), "%s%s%s", verb, args && *args ? " " : "", args ? args : "");
-	if (characterTime::IsReplicaSession()) {
-		const auto replica = characterTime::ReadReplicaCharacter();
-		pd2::combat::Display report;
-		QueryCombat(text, replica.identity, report);
-		if (report.view == pd2::combat::View::Unavailable && !replica.identity.key[0] &&
-		    characterTime::RequestReplicaBinding(context)) return;
-		SendCombatDisplay(context, report);
-		return;
-	}
 	if (size < 0 || static_cast<size_t>(size) >= sizeof(text)) {
 		g_chat->reply(context, "That command is too long.");
 		return;
 	}
+	if (characterTime::IsReplicaSession()) {
+		const auto replica = characterTime::ReadReplicaCharacter();
+		pd2::combat::Display report;
+		QueryCombat(text, replica.identity, replica.mode, report);
+		if (verb == AccountStats) {
+			if (report.view == pd2::combat::View::AccountUnavailable && !replica.identity.key[0] &&
+			    characterTime::RequestReplicaBinding(context)) {
+				g_chat->reply(context, "Move to verify your LAN character, then retry /accountstats.");
+				return;
+			}
+			RenderCombat(report, replica.name, [&](const char* line) { g_chat->reply(context, line); });
+		} else if (report.view != pd2::combat::View::Unavailable || replica.identity.key[0] ||
+		           !characterTime::RequestReplicaBinding(context)) {
+			SendCombatDisplay(context, report);
+		}
+		return;
+	}
 	if (Queue(context, InvalidUnit, true, text, static_cast<uint32_t>(size + 1)) != D2RL::Threads::Result::Success)
-		g_chat->reply(context, CombatUnavailable);
+		g_chat->reply(context, verb == AccountStats ? AccountUnavailable : CombatUnavailable);
 }
 
 void OnTimeCommand(const D2RL::PluginContext* context, const char* args, void* command) noexcept {
@@ -593,7 +624,7 @@ auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_
 	                         D2RL::ChatCommands::Result::Success;
 	const bool age = g_timeAvailable && chatAvailable && g_chat->registerCommand(context, Age, OnTimeCommand, nullptr) ==
 	                       D2RL::ChatCommands::Result::Success;
-	static char verbs[][9] = {"kills", "deaths", "allstats"};
+	static char verbs[][13] = {"kills", "deaths", "allstats", "accountstats"};
 	bool combat = g_timeAvailable && chatAvailable;
 	if (combat) {
 		for (auto& verb : verbs) {

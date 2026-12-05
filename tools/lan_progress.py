@@ -3,7 +3,7 @@
 import struct
 from uuid import UUID
 
-from player_identity import database, transaction
+from player_identity import database, record_mode, save_mode, transaction
 
 
 ROW = struct.Struct("<16sBQ")
@@ -46,13 +46,15 @@ def apply(root, claim, payload):
     with database(root) as db, transaction(db):
         # The TLS client already verified the save pair before opening the proxy.
         # Recheck the catalog in the write transaction in case it was changed since then.
-        if not db.execute(
-            "SELECT 1 FROM identity_character c JOIN identity_revision r ON r.id=c.current_revision "
+        verified = db.execute(
+            "SELECT substr(r.d2s,1,21) AS header FROM identity_character c JOIN identity_revision r ON r.id=c.current_revision "
             "WHERE c.profile_id=? AND c.id=? AND c.locator IS NOT NULL AND r.d2s_sha=? "
             "AND NOT EXISTS(SELECT 1 FROM identity_publish WHERE character_id=c.id)",
             (profile, character, claim[32:]),
-        ).fetchone():
+        ).fetchone()
+        if not verified:
             return False
+        record_mode(db, profile, character, save_mode(verified["header"]))
         db.executemany(
             "INSERT INTO lan_progress VALUES(?,?,?,?,?,NULL) "
             "ON CONFLICT(profile_id,character_id,session,counter) DO UPDATE SET amount=excluded.amount "

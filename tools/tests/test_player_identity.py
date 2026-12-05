@@ -12,8 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import player_identity as identity
 
 
-def pair(marker):
-    save = bytearray(struct.pack("<4I", 0xAA55AA55, 0x44520006, 17, 0) + bytes([marker]))
+def pair(marker, *, hardcore=False):
+    save = bytearray(struct.pack("<4I", 0xAA55AA55, 0x44520006, 21, 0) + bytes([marker, 0, 0, 0, 4 if hardcore else 0]))
     checksum = 0
     for byte in save:
         checksum = (((checksum << 1) | (checksum >> 31)) + byte) & 0xFFFFFFFF
@@ -32,6 +32,7 @@ def seed(root):
             + (Path(__file__).resolve().parents[2] / "plugin/common/player_identity.sql").read_text()
             + (Path(__file__).resolve().parents[2] / "plugin/common/lan_progress.sql").read_text()
             + (Path(__file__).resolve().parents[2] / "plugin/common/character_time.sql").read_text()
+            + (Path(__file__).resolve().parents[2] / "plugin/common/account_stats.sql").read_text()
         )
 
 

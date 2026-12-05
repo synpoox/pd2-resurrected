@@ -22,7 +22,7 @@ inline constexpr char KillUsage[] =
 // The SDK channel is length-delimited. Both ends run the Windows x64 plugin.
 inline constexpr uint16_t DisplayMessage = 4;
 inline constexpr char DisplayPrefix[] = "combat-display ";
-enum class View : uint32_t { Deaths = std::size(KillTypes), AllStats, KillUsage, DeathUsage, AllUsage, Unavailable };
+enum class View : uint32_t { Deaths = std::size(KillTypes), AllStats, KillUsage, DeathUsage, AllUsage, Unavailable, AccountStats, AccountUsage, AccountUnavailable };
 struct Display {
 	uint32_t version = 1;
 	View view = View::Unavailable;
@@ -123,9 +123,9 @@ inline auto FormatKills(std::string_view type, const Totals& totals, char* out, 
 }
 
 template<class Reply>
-void FormatAllStats(const Totals& totals, const char* name, const char* played, Reply reply) noexcept {
+void FormatAllStats(const Totals& totals, const char* name, const char* played, Reply reply, bool account = false) noexcept {
 	char line[255];
-	std::snprintf(line, sizeof(line), "All character stats for %s", name);
+	std::snprintf(line, sizeof(line), account ? "All Account stats for \xEE\x81\xBE" "4%s" : "All character stats for %s", name);
 	reply(line);
 	reply(played);
 	std::snprintf(line, sizeof(line), "Deaths: %lld", static_cast<long long>(totals[static_cast<size_t>(LanCounter::Deaths)]));
