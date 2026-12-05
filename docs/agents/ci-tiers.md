@@ -7,7 +7,7 @@ game data matches PD2; a green hosted tier never does.
 |---|---|---|---|---|
 | Hosted | `hosted / hosted-pin (no game data)`, `hosted / hosted-python (ubuntu-latest \| windows-latest, no game data)`, `hosted / hosted-plugin (windows-latest, no game)`, `hosted-portability (no game data)` (`.github/workflows/hosted.yml`, the toolkit's `hosted-mod.yml` and `check_public.py --portability`) | Clean GitHub-hosted runners, `contents: read`, no secrets | The checkout, the public toolkit at `toolkit.version`, pinned pip packages and the pinned SQLite amalgamation | Tool tests on synthetic fixtures and the committed tables, ruff, the plugins compile and pass their ctest checks, no private or machine paths (exceptions: `check_public.allow`) |
 | Trusted | `table-diff` (`gate.yml`), `unit` (`tests.yml`) | The owner's self-hosted runner | The above plus D2R's stock files (toolkit `modkit`, CascLib) and the shared build cache | `table-diff` is the parity gate: every PD2 table and HD file still matches the baseline (`tools/pd2_diff.py`). `unit` adds the D2R stock-file tests and the plugin build |
-| Local | `py -3 -m unittest discover -s tools/tests` | The owner's machine, with `pd2-data` and the `PD2R_*` inputs set | The above plus the PD2 extract and the 2.5D inputs | The PD2-extract and 2.5D-input tests, which skip in both CI tiers |
+| Local | `py -3 -m unittest discover -s tools/tests` | The owner's machine, with the PD2 extract (`PD2R_CACHE`) and the `PD2R_*` inputs set | The above plus the PD2 extract and the 2.5D inputs | The PD2-extract and 2.5D-input tests, which skip in both CI tiers |
 
 ## Rules
 
@@ -29,8 +29,9 @@ game data matches PD2; a green hosted tier never does.
 All other tool tests run on both CI tiers. These skip on the hosted tier with a `trusted-tier:` reason. Only the
 D2R stock-file group runs in trusted `unit`; the PD2-extract and 2.5D-input groups run only locally (the Local row):
 
-- PD2 extract (`pd2-data`): `test_act5_monpreset`, `test_monprop_skill_ids`, `test_native_map_items` (type2 per tier),
-  `test_skill_icons` (hireable lines), `test_vendor_sell_refusals`.
+- PD2 extract (`pd2_table.pd2_excel`): `test_act5_monpreset`, `test_monprop_skill_ids`, `test_native_map_items` (type2 per tier),
+  `test_skill_icons` (hireable lines), `test_vendor_sell_refusals`. They skip only on CI or on a machine with neither
+  `PD2R_CACHE` nor a `pd2-data` folder; an emptied or missing extract fails them (#2858).
 - D2R's stock files (toolkit `modkit` with CascLib and a game install): `test_dclone_ring_hd`, `test_hd_unit_copies`,
   `test_invader_dress`, `test_invaders_hd`, `test_panels` (two art rebuilds), `test_pd2_25d_automap` (lvltypes),
   `test_sequence_states_hd` (generator output).

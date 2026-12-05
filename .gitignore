@@ -1,5 +1,7 @@
 # pd2-data/ and generated/ are local intermediates of tools/pd2_import.py; the mod data is committed in files/data (ADR 0007)
 pd2-data/
+pd2-data.new/
+pd2-data.old/
 generated/
 out/
 coverage/

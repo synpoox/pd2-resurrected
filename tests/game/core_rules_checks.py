@@ -216,6 +216,14 @@ LIFE_DRAIN, VELOCITY = 60, 67  # itemstatcost lifedrainmindam, velocitypercent i
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+def pd2_data() -> str:
+    """The PD2 extract, found as the tools find it (tools/pd2_table.pd2_extract; never a pd2-data junction, #2858)."""
+    import sys
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import pd2_table
+    return str(pd2_table.pd2_extract())
+
+
 def _log(ctx) -> str:
     return plugin_log(ctx, PLUGIN, scope="mod", skip_if_missing=True)
 
@@ -977,7 +985,7 @@ def teleport_blocked_areas(ctx):
             rows = [line.rstrip("\r\n").split("\t") for line in f]
         name, tele = rows[0].index("Name"), rows[0].index("Teleport")
         return {r[name]: r[tele] for r in rows[1:] if len(r) > tele}
-    pd2 = column(os.path.join(REPO, "pd2-data", "data", "global", "excel", "levels.txt"))
+    pd2 = column(os.path.join(pd2_data(), "data", "global", "excel", "levels.txt"))
     mod = column(os.path.join(REPO, "generated", "data", "global", "excel", "levels.txt"))
     shared = [n for n in mod if n in pd2]
     differ = [(n, pd2[n], mod[n]) for n in shared if pd2[n] != mod[n]]
@@ -1584,7 +1592,7 @@ def combustion_cast(ctx):
         assert (int(count), int(created)) == (32, 32), f"{kind}: {created} missiles, calc2 {count}; PD2: 32 of 32"
         assert _rows("missiles")[int(row)] == "combustion", f"{kind}: missile row {row} is {_rows('missiles')[int(row)]}"
     excel = ("data", "global", "excel", "missiles.txt")
-    pd2 = _missile_row(os.path.join(REPO, "pd2-data", *excel), "combustion")
+    pd2 = _missile_row(os.path.join(pd2_data(), *excel), "combustion")
     mod = _missile_row(os.path.join(REPO, "generated", *excel), "combustion")
     for col in ("Vel", "MaxVel", "VelLev", "Range"):  # D2R has no LevRange (deviation list)
         assert pd2[col] == mod[col], f"combustion {col} {mod[col]}, PD2's {pd2[col]}"
@@ -1613,7 +1621,7 @@ def bolt_splash(ctx):
     seen = {}
     for row, skill, level, radius, fire, cold, units in hits:
         name = names[row]
-        pd2 = _missile_row(os.path.join(REPO, "pd2-data", *excel), name)
+        pd2 = _missile_row(os.path.join(pd2_data(), *excel), name)
         mod = _missile_row(os.path.join(REPO, "generated", *excel), name)
         assert mod["pSrvHitFunc"] == "62", f"{name}: merged pSrvHitFunc {mod['pSrvHitFunc']}, PD2's 62"
         assert skill == BOLT_SKILLS[name], f"{name}: skill {skill}, its row's Skill is {BOLT_SKILLS[name]}"
@@ -1674,7 +1682,7 @@ FRAGMENT_DAMAGE = re.compile(r"blade fragment damage: missile row (\d+) generati
 
 
 def _fragment_row() -> dict[str, str]:
-    return _missile_row(os.path.join(REPO, "pd2-data", "data", "global", "excel", "missiles.txt"), FRAGMENT)
+    return _missile_row(os.path.join(pd2_data(), "data", "global", "excel", "missiles.txt"), FRAGMENT)
 
 
 def _fragment_rows(ctx, found: list[tuple], hint: str) -> list[tuple[int, ...]]:

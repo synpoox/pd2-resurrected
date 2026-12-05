@@ -8,7 +8,7 @@ Only tools/pd2_import.py runs this, when PD2 releases a version; the mod's data 
 Every run rebuilds generated/ from scratch.
 d2rAI-toolkit's shared/classic_import merge driver applies each merge/ file by the rule kind its name maps to in RULES
 (`*.md` files are notes); a file with no rule kind fails the run, so a rule is never silently skipped. Refuses a
-pd2-data/ extracted from another baseline. A failed run leaves no generated/, so a build never picks up half a merge.
+an extract from another baseline. A failed run leaves no generated/, so a build never picks up half a merge.
 A second run in the same project waits for the first (merge.lock). Merges in different worktrees run at once: the
 rule cache is safe to share, as entries are kept and deleted by rename (#745). The output is checked before it is
 handed back (tables present, count); a bad tree is rebuilt once with no rule cache, then fails the run.
@@ -97,8 +97,9 @@ def merge(root: Path, d2r: Path = D2R_DATA, rule_cache: Path | None = None, slot
     holds the rule cache, the machine-wide merge cap and the whole-output check). policy says whose cached entries may be
     replayed and where a miss is kept (CI, #820)."""
     try:
-        applied = mg.run(RULES, root / "merge", root / "pd2-data" / "data", d2r, root / "generated",
-                         root / "pd2-baseline.json", root / "pd2-data", (pd2_table.IdError,), rule_cache, slots_home,
+        pd2 = pd2_table.pd2_extract(root)
+        applied = mg.run(RULES, root / "merge", pd2 / "data", d2r, root / "generated",
+                         root / "pd2-baseline.json", pd2, (pd2_table.IdError,), rule_cache, slots_home,
                          policy, required=REQUIRED_TABLES, minimum=MIN_TABLES)
     except mg.MergeError as e:
         raise MergeError(f"{e} (tools/pd2_extract.py extracts)" if "extract" in str(e) else str(e)) from e
@@ -125,8 +126,9 @@ def main(argv: list[str] | None = None) -> int:
         if not (a.d2r / "global" / "excel").is_dir():
             print(f"pd2_merge: no D2R tables under {a.d2r}: run `modkit fetch` or pass --d2r", file=sys.stderr)
             return 1
-        added = pd2_port.seed_lists(a.root / "merge", a.root / "pd2-data" / "data", a.d2r)
-        added["monpreset"] = pd2_levels.seed_list(a.root / "merge", a.root / "pd2-data" / "data", a.d2r)
+        pd2 = pd2_table.pd2_extract(a.root) / "data"
+        added = pd2_port.seed_lists(a.root / "merge", pd2, a.d2r)
+        added["monpreset"] = pd2_levels.seed_list(a.root / "merge", pd2, a.d2r)
         print("id lines added: " + ", ".join(f"{t} {n}" for t, n in added.items()))
         return 0
     root, policy = mg.cache_setup()

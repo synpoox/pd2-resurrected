@@ -260,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", type=Path, default=ROOT)
     ap.add_argument("--d2r", type=Path, help="D2R data root (default: pd2_merge's)")
     a = ap.parse_args(argv)
-    pd2_data = a.root / "pd2-data" / "data"
+    pd2_data = pd2_table.pd2_extract(a.root) / "data"
     cfg_file = a.root / "merge" / "strings.json"
     cfg = json.loads(cfg_file.read_text("utf-8"))
     strings = modkit()[1].Strings(DataRoot(a.d2r or pd2_table.D2R_DATA))

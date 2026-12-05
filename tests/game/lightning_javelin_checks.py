@@ -22,6 +22,14 @@ from game_checks import check
 import unit_probe
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def pd2_data() -> str:
+    """The PD2 extract, found as the tools find it (tools/pd2_table.pd2_extract; never a pd2-data junction, #2858)."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import pd2_table
+    return str(pd2_table.pd2_extract())
 FIXTURE = os.path.join("tests", "game", "fixtures", "lightning-javelin", "out")
 
 
@@ -32,7 +40,7 @@ def _table(name: str, base: str) -> list[list[str]]:
 
 def pd2_missile(skill: str) -> str:
     """The client missile PD2's cltdo 117 creates for `skill`: cltmissile, else cltmissilea (ProjectDiablo 0x3ac8b0)."""
-    rows = _table("skills", "pd2-data")
+    rows = _table("skills", pd2_data())  # absolute: os.path.join keeps it
     h = rows[0]
     row = next(r for r in rows[1:] if r and r[0] == skill)
     return row[h.index("cltmissile")] or row[h.index("cltmissilea")]

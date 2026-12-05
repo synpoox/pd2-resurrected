@@ -1,5 +1,6 @@
 """Unit tests on synthetic fixtures: no PD2 install or data needed (ADR 0002). The extract and the merge driver are
 d2rAI-toolkit's (shared/classic_import, tested there); these test pd2's own part: its baseline, rules and wiring."""
+import hashlib
 import io
 import json
 import os
@@ -49,9 +50,13 @@ class ExtractInstallTests(unittest.TestCase):
     def run_extract(self, cache_root: Path, argv: list[str], env: dict) -> list:
         toolkit_or_skip(self)
         calls = []
+        repo = cache_root / "repo"  # never the real checkout: main() unlinks a legacy pd2-data junction there
+        repo.mkdir(exist_ok=True)
+        (repo / "pd2-baseline.json").write_bytes((ROOT / "pd2-baseline.json").read_bytes())
         with mock.patch.dict(os.environ, env), \
-                mock.patch.object(extract, "extract", lambda install, out, _b: calls.append((install, out)) or 0), \
-                mock.patch.object(cache, "point", lambda *_: None), mock.patch.object(cache, "root", lambda: cache_root), \
+                mock.patch.object(extract, "extract", lambda install, out, _b: calls.append((install, out))
+                                  or out.mkdir(parents=True) or 0), \
+                mock.patch.object(cache, "root", lambda: cache_root), mock.patch.object(pd2_extract, "ROOT", repo), \
                 redirect_stdout(io.StringIO()):
             if not env.get("PD2R_PD2_INSTALL"):
                 os.environ.pop("PD2R_PD2_INSTALL", None)
@@ -79,6 +84,98 @@ class ExtractInstallTests(unittest.TestCase):
             pd2_extract.main([])
         self.assertIn("PD2R_PD2_INSTALL", err.getvalue())
 
+
+class SharedExtractTests(unittest.TestCase):
+    """#2858: readers find the shared extract from the stamp, never through a pd2-data junction a worktree delete
+    follows; an emptied extract fails loudly; an interrupted extract leaves the previous one in place."""
+
+    def setUp(self):
+        toolkit_or_skip(self)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.repo, self.kit = self.tmp / "repo", self.tmp / "cache"
+        self.repo.mkdir()
+        self.kit.mkdir()
+        self.baseline = self.repo / "pd2-baseline.json"
+        self.baseline.write_text("B")
+        for p in (mock.patch.object(cache, "root", lambda: self.kit), mock.patch.dict(os.environ)):
+            p.start()
+            self.addCleanup(p.stop)
+        os.environ.pop("GITHUB_ACTIONS", None)
+        self.shared = self.kit / "extract" / hashlib.sha256(extract.stamp(b"B")).hexdigest()[:16]
+
+    def fill(self, folder: Path, stamp: bytes = b"B") -> None:
+        (folder / "data" / "global" / "excel").mkdir(parents=True)
+        (folder / "data" / "global" / "excel" / "skills.txt").write_text("x")
+        (folder / "baseline.json").write_bytes(stamp)
+
+    def run_atomic(self, fake) -> int:
+        with mock.patch.object(extract, "extract", fake), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            return pd2_extract.extract_atomic(Path("Q:/PD2"), self.shared, self.baseline)
+
+    def test_readers_find_the_stamped_cache_folder_and_a_real_pd2_data_wins(self):
+        self.assertEqual(pd2_table.pd2_extract(self.repo), self.shared)
+        (self.repo / "pd2-data").mkdir()
+        self.assertEqual(pd2_table.pd2_extract(self.repo), self.repo / "pd2-data")
+        with mock.patch.object(cache, "root", lambda: None):
+            self.assertEqual(pd2_table.pd2_extract(self.repo), self.repo / "pd2-data")
+
+    def test_a_legacy_junction_is_not_followed(self):
+        target = self.tmp / "elsewhere"
+        target.mkdir()
+        cache.point(self.repo / "pd2-data", target)
+        self.assertEqual(pd2_table.pd2_extract(self.repo), self.shared)
+
+    def test_an_empty_extract_fails_loudly_but_ci_and_unset_machines_skip(self):
+        self.shared.mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, "pd2_extract"):
+            pd2_table.pd2_excel(self.repo)
+        os.environ["GITHUB_ACTIONS"] = "true"
+        self.assertIsNone(pd2_table.pd2_excel(self.repo))
+        del os.environ["GITHUB_ACTIONS"]
+        with mock.patch.object(cache, "root", lambda: None):
+            self.assertIsNone(pd2_table.pd2_excel(self.repo))
+        self.fill(self.shared)
+        self.assertEqual(pd2_table.pd2_excel(self.repo), self.shared / "data" / "global" / "excel")
+
+    def test_an_interrupted_extract_leaves_the_previous_one(self):
+        self.fill(self.shared, b"A")  # last baseline's extract
+
+        def dies(_install, out, _b):
+            (out / "data").mkdir(parents=True)  # the toolkit's extract stops part way
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_atomic(dies)
+        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"A")
+        self.assertTrue((self.shared / "data" / "global" / "excel" / "skills.txt").is_file())
+        self.assertEqual(self.run_atomic(lambda _i, out, _b: self.fill(out) or 0), 0)
+        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")
+        self.assertEqual(sorted(p.name for p in self.shared.parent.iterdir()), [self.shared.name])
+
+    def test_a_run_stopped_mid_swap_restores_the_old_extract(self):
+        old = self.shared.with_name(self.shared.name + ".old")
+        self.fill(old)
+        self.assertEqual(self.run_atomic(lambda *_: self.fail("current: no extract")), 0)
+        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"B")
+        self.assertFalse(old.exists())
+
+    def test_a_current_extract_or_a_folder_that_is_no_extract_is_left_alone(self):
+        self.fill(self.shared)
+        self.assertEqual(self.run_atomic(lambda *_: self.fail("current: no extract")), 0)
+        (self.shared / "baseline.json").unlink()
+        self.assertEqual(self.run_atomic(lambda *_: self.fail("not an extract: never replaced")), 1)
+        self.assertTrue((self.shared / "data" / "global" / "excel" / "skills.txt").is_file())
+
+    def test_main_unlinks_a_legacy_junction_and_keeps_its_target(self):
+        target = self.tmp / "elsewhere"
+        self.fill(target)
+        cache.point(self.repo / "pd2-data", target)
+        with mock.patch.object(pd2_extract, "ROOT", self.repo), mock.patch.object(extract, "extract", lambda *_: 1), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            pd2_extract.main(["--install", "Q:/PD2", "--baseline", str(self.baseline)])
+        self.assertFalse(os.path.lexists(self.repo / "pd2-data"))
+        self.assertTrue((target / "data" / "global" / "excel" / "skills.txt").is_file())
 
 class MergeTests(unittest.TestCase):
     def setUp(self):

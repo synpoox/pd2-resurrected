@@ -73,8 +73,9 @@ class Act5MonPreset(unittest.TestCase):
 
     def test_reimport_reproduces_monpreset(self):
         """The import's monpreset step writes the merged file byte for byte (#2496)."""
-        pd2, d2r = ROOT / "pd2-data/data", pd2_table.D2R_DATA
-        if not ((pd2 / "global/excel").is_dir() and (d2r / "global/excel").is_dir()):
+        excel, d2r = pd2_table.pd2_excel(ROOT), pd2_table.D2R_DATA
+        pd2 = excel and excel.parents[1]
+        if not (excel and (d2r / "global/excel").is_dir()):
             self.skipTest("trusted-tier: needs pd2-data and D2R's stock tables")
         with tempfile.TemporaryDirectory() as out:
             pd2_levels.apply_monpreset(ROOT / "merge/ids-monpreset.tsv", pd2, d2r, Path(out))

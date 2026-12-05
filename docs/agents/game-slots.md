@@ -68,9 +68,11 @@ The per-check recipe (cheats, shots, unlock) is `docs/agents/game-check.md`; the
 
 The folder `PD2R_CACHE` names (opt-in: unset, every worktree works alone; the owner's is `C:\pd2r-cache`) holds what every worktree would otherwise rebuild (d2rAI-toolkit's `shared/classic_import/cache.py`, #440; the toolkit is found as `toolkit_path.py` prints it):
 
-- `pd2_extract.py` (no `--out`; only the gate and `pd2_import.py` run it) reads the PD2 install from `--install` or `PD2R_PD2_INSTALL` and extracts once per extract stamp into `extract\<key>\` and makes the worktree's
-  `pd2-data` a junction to it. A lock (`extract.lock`) lets one extract run at a time; the others wait, then skip. A worktree whose
-  `pd2-data` is still a real folder keeps using it: delete that folder to share the cache.
+- `pd2_extract.py` (no `--out`; `pd2_import.py` runs it, the gate passes `--out pd2-data`) reads the PD2 install from `--install` or `PD2R_PD2_INSTALL` and extracts once per extract stamp into `extract\<key>\`.
+  Every checkout finds that folder from its own `pd2-baseline.json` (`pd2_table.pd2_extract`): no worktree links to it, so deleting a
+  worktree never empties it (#2858). It extracts into `<key>.new` and swaps it in when complete, so an interrupted run keeps the last
+  extract. A lock (`extract.lock`) lets one extract run at a time; the others wait, then skip. A checkout whose `pd2-data` is a real
+  folder reads that instead: delete it to use the cache. A `pd2-data` junction from an older run is unlinked (the link only).
 - `install.ps1` (modkit install) writes only the `out\data` files that differ from the slot's and touches nothing outside
   `<slot>\mods\PD2Resurrected`, so moving a slot between builds is quick.
 - Only `pd2_import.py` (through `pd2_merge.py`) uses the rule cache (`rules\<key>\`, pruned to `PD2R_CACHE_GB`, default 20) and

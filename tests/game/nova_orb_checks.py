@@ -20,6 +20,14 @@ from game_checks import check
 import unit_probe
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def pd2_data() -> str:
+    """The PD2 extract, found as the tools find it (tools/pd2_table.pd2_extract; never a pd2-data junction, #2858)."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import pd2_table
+    return str(pd2_table.pd2_extract())
 BOLT, NOVA = "thunderstorm1", "thunderstormnova"
 
 
@@ -36,7 +44,7 @@ def ring_size(hit_par: str) -> int:
 @check("thunder-storm-nova", tags=["nova-orb", "game"])
 def thunder_storm_nova(ctx):
     """One Thunder Storm bolt hit leaves PD2's ring of thunderstormnova client missiles: 64 / max(cHitPar1, 1)."""
-    pd2 = _missiles(os.path.join(ROOT, "pd2-data", "data", "global", "excel", "missiles.txt"))
+    pd2 = _missiles(os.path.join(pd2_data(), "data", "global", "excel", "missiles.txt"))
     col = pd2[0].index("cHitPar1")
     expected = ring_size(next(r for r in pd2[1:] if r and r[0] == BOLT)[col])
     rows = [r[0] for r in _missiles(os.path.join(ROOT, "out", "data", "global", "excel", "missiles.txt"))[1:]]

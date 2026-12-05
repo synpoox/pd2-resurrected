@@ -1,10 +1,14 @@
 """monprop skill and state pars name the same skill or state as PD2's row (#1134): the row numbers moved here."""
+import sys
 import unittest
 from pathlib import Path
 
 import data_tables as d
 
-PD2 = Path(__file__).resolve().parents[2] / "pd2-data" / "data" / "global" / "excel"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import pd2_table  # noqa: E402
+
+PD2 = pd2_table.pd2_excel()  # None only where no PD2 data is set up; an emptied extract fails (#2858)
 
 RENAMED = {"AmpDmg": "Amplify Damage"}  # the vanilla skill under D2R's spelling, same row
 
@@ -20,7 +24,7 @@ def pd2_rows(table):
 
 
 class MonpropSkillIds(unittest.TestCase):
-    @unittest.skipUnless(PD2.is_dir(), "trusted-tier: no pd2-data: run tools/pd2_extract.py")
+    @unittest.skipUnless(PD2, "trusted-tier: no pd2-data: run tools/pd2_extract.py")
     def test_par_names_match_pd2(self):
         d.need(self)
         sk = {"skill": (names(pd2_rows("skills"), "skill"), names(d.rows("skills"), "skill")),

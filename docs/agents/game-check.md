@@ -51,7 +51,7 @@ Full syntax: `docs/console-commands.md` (grep the command, don't read the whole 
 ## Worktree hygiene
 
 Remove a worktree only with toolkit `tools/worktree_remove.ps1 -Path <worktree> [-DeleteBranch]`. `git worktree remove --force`, `rm -r` and
-`gh pr merge --delete-branch` follow the `pd2-data` junction and empty `C:\pd2r-cache`. Unlink `pd2-data` before any harness cleanup, and commit or delete scratch files first.
+`gh pr merge --delete-branch` follow any junction in it. Checkouts from before #2858 may still hold a `pd2-data` junction into `C:\pd2r-cache`: `tools/pd2_extract.py` unlinks it, or `cmd /c rmdir pd2-data` (never `rm -r`). Commit or delete scratch files first.
 
 ## Host + client check (TCP/IP)
 

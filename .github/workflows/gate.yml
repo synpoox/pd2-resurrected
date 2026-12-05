@@ -86,15 +86,8 @@ jobs:
       - name: PD2 baseline
         if: ${{ steps.docs.outputs.docs_only != 'true' }}
         run: |
-          # one folder per baseline: extract() rmtrees a stale out (#1237)
-          $root = if ($env:PD2R_CACHE) { "$env:PD2R_CACHE\pd2-extract" } else { "$env:RUNNER_TOOL_CACHE\pd2r-extract" }
-          $hash = (Get-FileHash -Algorithm SHA256 pd2-baseline.json).Hash.Substring(0, 16).ToLower()
-          $cache = "$root\$hash"
-          New-Item -ItemType Directory -Force $cache | Out-Null
-          (Get-Item $cache).LastWriteTime = Get-Date
-          try { Get-ChildItem $root -Directory | Where-Object { $_.Name -match '^[0-9a-f]{16}$' -and $_.Name -ne $hash -and $_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item -Recurse -Force -ErrorAction Stop } catch { Write-Host "prune skipped: $_" }
-          New-Item -ItemType Junction -Path pd2-data -Target $cache | Out-Null
-          py -3 tools/pd2_extract.py --out $cache; if ($LASTEXITCODE) { throw "pd2_extract failed" }
+          # a real pd2-data folder in this checkout, which the tools read on CI: no junction for checkout's clean to follow (#2858)
+          py -3 tools/pd2_extract.py --out pd2-data; if ($LASTEXITCODE) { throw "pd2_extract failed" }
           py -3 -m modkit fetch --prefix data/global/animdata.d2 --prefix data/hd/model_lod_desc.bin; if ($LASTEXITCODE) { throw "modkit fetch failed" }
       - name: Table-diff gate
         if: ${{ steps.docs.outputs.docs_only != 'true' }}

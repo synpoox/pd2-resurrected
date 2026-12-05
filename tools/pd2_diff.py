@@ -3,7 +3,7 @@
     python tools/pd2_diff.py --scope P2|P3|P4|M1|alpha [--root DIR] [--d2r DIR]
 
 d2rAI-toolkit's shared/classic_import diff does the comparing; this file gives it the mod's paths, id lists, scopes and
-fixes. Reads PD2's tables from pd2-data/ and the mod's from files/data/ (D2R's own table where files/data has none). A
+fixes. Reads PD2's tables from the PD2 extract (pd2_table.pd2_extract) and the mod's from files/data/ (D2R's own table where files/data has none). A
 table that pd2-import.txt lists is `committed` (PD2's, imported); any other is D2R's.
 Exit 0: every deviation is on docs/deviations.md; 1: some are not (listed in the report); 2: the list or an id list is
 broken.
@@ -37,7 +37,7 @@ GateError = D.GateError
 def gate(root: Path, d2r: Path, scope: str) -> D.Report:
     if scope not in SCOPES:
         raise GateError(f"scope {scope!r} is not one of {', '.join(SCOPES)}")
-    pd2_data = root / "pd2-data" / "data"
+    pd2_data = pd2_table.pd2_extract(root) / "data"
     if not (root / "pd2-import.txt").is_file():
         raise GateError(f"no {root / 'pd2-import.txt'}: it says which tables the PD2 import owns")
     imported = {ln for ln in (x.strip() for x in (root / "pd2-import.txt").read_text("utf-8").splitlines())
@@ -73,7 +73,7 @@ def gate(root: Path, d2r: Path, scope: str) -> D.Report:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scope", required=True, choices=SCOPES)
-    ap.add_argument("--root", type=Path, default=ROOT, help="repo root holding pd2-data/, files/data/, pd2-import.txt and docs/")
+    ap.add_argument("--root", type=Path, default=ROOT, help="repo root holding pd2-baseline.json, files/data/, pd2-import.txt and docs/")
     ap.add_argument("--d2r", type=Path, default=pd2_table.D2R_DATA, help="D2R data root (default: %(default)s)")
     a = ap.parse_args(argv)
     try:

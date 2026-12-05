@@ -8,10 +8,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import data_tables as D  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import pd2_table  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "plugin" / "core-rules" / "item_prices.cpp"
-PD2 = ROOT / "pd2-data" / "data" / "global" / "excel"
+PD2 = pd2_table.pd2_excel(ROOT)  # None only where no PD2 data is set up (#2858)
 
 # PD2's compares in 0x1037f760, as read from the DLL
 TYPE_IDS = {20: "gem", 74: "rune", 148: "rung", 211: "t5m", 38: "tpot", 42: "tkni", 43: "taxe", 44: "jave", 48: "thro",
@@ -41,7 +43,7 @@ class VendorSellRefusals(unittest.TestCase):
         self.assertIn("findRowByCode", src)
 
     def test_pd2s_type_ids_are_those_codes(self):
-        if not PD2.is_dir():
+        if not PD2:
             self.skipTest("trusted-tier: no pd2-data: run tools/pd2_extract.py")
         with open(PD2 / "itemtypes.txt", encoding="latin-1", newline="") as f:
             rows = [r for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE) if r["ItemType"] != "Expansion"]

@@ -1,5 +1,6 @@
 """Every original PD2 map has one mXX item (#2373): its PD2 tier, its native level in len, its icon and name; maps on a reserved level wait."""
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -50,7 +51,9 @@ MAPS = {
 }
 RESERVED: set[int] = set()  # none since #2370 (the 16 levels on PD2-only level types open)
 
-PD2 = Path(__file__).resolve().parents[2] / "pd2-data" / "data" / "global" / "excel"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import pd2_table  # noqa: E402
+PD2 = pd2_table.pd2_excel()  # None only where no PD2 data is set up; an emptied extract fails (#2858)
 
 
 class NativeMapItems(unittest.TestCase):
@@ -77,7 +80,7 @@ class NativeMapItems(unittest.TestCase):
             self.assertEqual(self.misc[code]["type2"], typ + "e", code)
             self.assertIn(typ + "e", itypes, code)
 
-    @unittest.skipUnless(PD2.is_dir(), "trusted-tier: needs the PD2 data")
+    @unittest.skipUnless(PD2, "trusted-tier: needs the PD2 data")
     def test_type2_matches_the_paired_pd2_map_per_tier(self):
         misc = next(p for p in PD2.iterdir() if p.name.lower() == "misc.txt")  # PD2 extracts differ in case
         with open(misc, encoding="latin-1") as f:

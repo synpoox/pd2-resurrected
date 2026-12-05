@@ -12,8 +12,8 @@ Rules that need the owner's machine, game slots, runners or AI orchestration. Mo
 ## Worktrees and local tools
 
 - Remove a worktree only with toolkit `tools/worktree_remove.ps1`
-  (`git worktree remove` / `rm -r` follow the `pd2-data` junction and delete it).
-- No `generated/` folder in a worktree; `pd2-data` is the only junction.
+  (`git worktree remove` / `rm -r` follow a junction; a `pd2-data` junction from before #2858 empties the shared extract).
+- No `generated/` folder and no junction in a worktree: tools find the PD2 extract from the stamp (#2858).
 - Shared local builds and extracts: [local-tools.md](local-tools.md).
 - Release, PD2 import, runners: [../process/maintainer-release.md](../process/maintainer-release.md).
 

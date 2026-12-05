@@ -4,6 +4,7 @@ change to that data does not rebuild it (#808)."""
 from __future__ import annotations
 
 import functools
+import hashlib
 import importlib.util
 import os
 import sys
@@ -61,3 +62,27 @@ cache.NOT_TRACED = ("pd2-data", "tools")
 
 # the build the port targets, in modkit's cache (MODKIT_CACHE, as modkit reads it)
 D2R_DATA = Path(os.environ.get("MODKIT_CACHE") or toolkit(HERE.parent) / "d2r-data") / "93847" / "data"
+
+
+def pd2_extract(root: Path = HERE.parent) -> Path:
+    """The PD2 baseline extract the tools read (data/ and baseline.json; tools/pd2_extract.py writes it): root/pd2-data
+    when it is a real folder (pd2_extract --out, as CI does), else the shared cache's extract for pd2-baseline.json's
+    stamp, else root/pd2-data. Found, never linked: a recursive delete of a worktree follows a pd2-data junction and
+    empties the shared extract under every checkout (#2858)."""
+    from shared.classic_import import extract  # here: pd2_table's importers need no mpq reader
+    own, shared = root / "pd2-data", cache.root()
+    if not shared or (own.is_dir() and not cache.is_link(own)):
+        return own
+    return shared / "extract" / hashlib.sha256(extract.stamp((root / "pd2-baseline.json").read_bytes())).hexdigest()[:16]
+
+
+def pd2_excel(root: Path = HERE.parent) -> Path | None:
+    """The extract's table folder. None (pd2-data tests skip) only where no PD2 data is set up: on CI, whose unit jobs
+    extract nothing, or with neither a cache root nor root/pd2-data. ValueError otherwise: an emptied or missing
+    extract fails loudly instead of skipping (#2858)."""
+    tables = pd2_extract(root) / "data" / "global" / "excel"
+    if any(tables.glob("*.txt")):
+        return tables
+    if os.environ.get("GITHUB_ACTIONS") or not (cache.root() or os.path.lexists(root / "pd2-data")):
+        return None
+    raise ValueError(f"no PD2 tables in {tables}: run tools/pd2_extract.py (#2858)")

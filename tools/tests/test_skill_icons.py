@@ -10,6 +10,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pd2_art as A  # noqa: E402
 import pd2_skill_icons as S  # noqa: E402
+import pd2_table  # noqa: E402
 
 try:
     S.modkit()
@@ -169,8 +170,8 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(sorted(int(v["HireableIconCel"]) for v in cells.values()),
                          list(range(29, 29 + len(lines))))  # D2R's merc sheet has 29 frames
         # line i is the skill whose cell is 29 + i: its class and IconCel are that skill's (PD2's skilldesc and skills)
-        excel = root / "pd2-data" / "data" / "global" / "excel"
-        if not excel.is_dir():
+        excel = pd2_table.pd2_excel(root)
+        if not excel:
             self.skipTest("trusted-tier: no pd2-data: run tools/pd2_extract.py")
         read = lambda name: list(csv.DictReader((excel / name).open(encoding="latin-1"), delimiter="	"))  # noqa: E731
         icon = {r["skilldesc"]: r["IconCel"] for r in read("skilldesc.txt")}
