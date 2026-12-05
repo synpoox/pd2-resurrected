@@ -55,7 +55,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"removed the link {legacy}")
     out = a.out or pd2_table.pd2_extract(ROOT, a.baseline)  # keyed by the baseline being extracted
     kit = cache.root()
-    return extract_atomic(install, out, a.baseline, shared=bool(kit) and out.parent == kit / "extract")
+    return extract_atomic(install, out, a.baseline, shared=bool(kit) and same(out.parent, kit / "extract"))
+
+
+def same(a: Path, b: Path) -> bool:
+    """One folder however it is spelt (.., case, links): `--out <cache>/extract/../extract/<key>` is still shared."""
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
 
 
 def read_only(folder: Path) -> None:
@@ -100,7 +105,7 @@ def extract_atomic(install: Path, out: Path, baseline: Path, shared: bool = Fals
             print(f"{out} is a junction: remove only the link (cmd /c rmdir, never rm -r), then run again (#2858)",
                   file=sys.stderr)
             return 1
-        if old.is_dir():  # a run stopped mid-swap: its old folder is the last complete extract
+        if old.is_dir() and not shared:  # an --out run stopped mid-swap: old is its last complete extract
             shutil.rmtree(old) if out.exists() else old.rename(out)
         done = out / "baseline.json"
         if done.is_file() and done.read_bytes() == stamp:
@@ -124,7 +129,7 @@ def extract_atomic(install: Path, out: Path, baseline: Path, shared: bool = Fals
         elif out.exists():
             out.rename(old)
         new.rename(out)
-        if old.exists():
+        if old.exists() and not shared:
             shutil.rmtree(old, ignore_errors=True)  # an --out folder's previous extract, never a shared one
         print(f"{out} published")
         return 0

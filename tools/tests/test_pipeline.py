@@ -166,6 +166,27 @@ class SharedExtractTests(unittest.TestCase):
         self.assertEqual(self.run_shared(lambda _i, out, _b: self.fill(out) or 0), 0)
         self.assertFalse(new.exists())
 
+    def test_a_shared_run_never_recovers_or_deletes_an_old_folder(self):
+        old = self.shared.with_name(self.shared.name + ".old")  # what the earlier swap implementation could leave
+        self.fill(old)
+        self.assertEqual(self.run_shared(lambda _i, out, _b: self.fill(out) or 0), 0)  # absent: a fresh extract
+        self.assertTrue((old / "data" / "global" / "excel" / "skills.txt").is_file())
+        self.assertEqual(self.run_shared(lambda *_: self.fail("current: never rewritten")), 0)  # present: still kept
+        self.assertTrue((old / "baseline.json").is_file())
+
+    def test_another_spelling_of_the_shared_folder_is_still_write_once(self):
+        self.fill(self.shared, b"A")  # a legacy writable extract at this key
+        name = self.shared.name.upper() if os.name == "nt" else self.shared.name  # case folds only on Windows
+        spelt = self.kit / "extract" / ".." / "extract" / name
+
+        def fake(_install, out, _b):
+            self.fill(out)
+            return 0
+        with mock.patch.object(pd2_extract, "ROOT", self.repo), mock.patch.object(extract, "extract", fake),                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(pd2_extract.main(["--install", "Q:/PD2", "--baseline", str(self.baseline),
+                                               "--out", str(spelt)]), 1)
+        self.assertEqual((self.shared / "baseline.json").read_bytes(), b"A")
+
     def test_a_protection_failure_leaves_the_final_folder_absent(self):
         with mock.patch.object(pd2_extract, "protect", mock.Mock(side_effect=OSError("icacls failed"))),                 self.assertRaises(OSError):
             self.run_shared(lambda _i, out, _b: self.fill(out) or 0)
