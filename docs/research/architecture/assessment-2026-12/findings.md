@@ -34,7 +34,7 @@ Every number below comes from the scripts in [checks/](checks/), `git log` and `
 | F12 | Things that look wrong and are fine | Justified | Valid |
 | F13 | Branches, worktrees and Cartographer naming outside the plan | Reported | Valid, worse |
 | — | `skill_functions.cpp` as a hotspot | (was in the churn table) | Implemented (#2060, #2177) |
-| N1 | Structural drift is fast: 21 new violations of the rules that stay, in 3 days | Defect | New |
+| N1 | Structural drift is fast: 21 new violations of the rules that stay in 3 days (net +16) | Defect | New |
 | N2 | `item_rules.cpp` is the next shared installer list | Defect, medium | New |
 | N3 | The toolkit-finder line in `AGENTS.md` fails from Orchestrator worktrees | Defect, low cost | New |
 | N4 | Plugin DLLs are byte-reproducible now | Enabler | New (#2537 via #2746) |
@@ -111,10 +111,11 @@ a new file and edits nothing shared** (`changelog.d/` remains the proof: one fil
 
 ## F5. `core-events` half foldered (Valid)
 
-- Root: 77 files (was 74). The include-graph ownership is unchanged: 28 root stems are shared; 12 stems (23 files) are
+- Root: 74 files at both commits (73 `.cpp`/`.h`, 40 stems): `altar_page.{h,cpp}` arrived and `entity_pool.{h,cpp}` left.
+  The include-graph ownership is unchanged: 28 root stems are shared; 12 stems (23 files) are
   used by one feature folder only (7 ubers, 4 maps, 1 generic; the 2026-12-02 text said 11). [migration-map.tsv](migration-map.tsv) lists them.
-- One new root file since 2026-12-02 (`altar_page.{h,cpp}`). A "root takes no new file" rule (W3) still gives most of
-  the value without a move.
+- One new root stem since 2026-12-02 (`altar_page`), one removed (`entity_pool`). A "root takes no new file" rule (W3,
+  after W2) still gives most of the value without a move.
 
 ## F6. Three ways to register a part (Valid)
 
@@ -195,8 +196,9 @@ them are violations the plan would keep:
 | Source or header in a plugin target root | 139 | 153 | 19 | 19 (enforced only after W2, see plan.md) |
 | `plugin/common` file with fewer than two DLL users | 15 | 27 | 12 | 0: D5 retires this criterion |
 
-Net: **21** new violations of rules the plan keeps (19 root files, 2 unindexed docs), plus 12 `plugin/common` files that
-show the old rule never held. New root files: `core-rules/` `character_time`, `chat_commands`, `lan_identity`,
+Gross: **21** new violations of rules the plan keeps (19 root files, 2 unindexed docs). Five root files were removed in
+the same days, so the net increase is **16** (14 root files, 2 unindexed docs). Separately, 12 `plugin/common` files
+show the old two-DLL rule never held. New root files: `core-rules/` `character_time`, `chat_commands`, `lan_identity`,
 `lan_progress`, `lod_records`, `player_persistence`, `set_home`; `core-ui/` `legacy_cel_cache`, `legacy_point_buttons`;
 `core-events/` `altar_page`.
 

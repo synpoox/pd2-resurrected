@@ -21,7 +21,7 @@ misplaced folders. In the 14 days to 2026-12-05 (451 commits):
 What changed since 2026-12-02:
 
 - **Drift is fast.** In three days the ratchet prototype reports 37 new hits: 21 break rules the plan keeps (19 new
-  files in plugin target roots, 2 unindexed docs), 12 are `plugin/common` files under a criterion the refresh retires,
+  files in plugin target roots, 2 unindexed docs; net +16 after 5 root files were removed), 12 are `plugin/common` files under a criterion the refresh retires,
   and 4 are scan noise. Without a check, cleanup will not hold.
 - **Implemented:** `skill_functions.cpp` is no longer a hotspot (#2060, #2177); the `AGENTS.md` note about its size is now the only leftover.
 - **Unblocked:** on 2026-12-05 no plugin PR is open (only #2855, data and tests), so the CMake window exists (re-check

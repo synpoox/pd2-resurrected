@@ -1,8 +1,8 @@
 # Owner decisions
 
 Every open question from the 2026-12-02 assessment and this refresh, in one place. Nothing below has started. Each
-decision names a recommendation. The owner answers on #2856; only then are issues filed for the approved packages (D12),
-and only an approved package's issue gets `ready-for-agent`. Package details are in [plan.md](plan.md); evidence is in
+decision names a recommendation. The owner answers on #2856. One filing rule (D12): a package's issue is filed, with
+`ready-for-agent`, once the owner has approved D1 and that package's own decision there; other decisions may stay open. Package details are in [plan.md](plan.md); evidence is in
 [findings.md](findings.md).
 
 ## Summary
@@ -19,8 +19,8 @@ and only an approved package's issue gets `ready-for-agent`. Package details are
 | D8 | W9 and W8 | W9 after W2; W8 after W11, PD2R-first; both wait for the plugin queue or a window |
 | D9 | W6 and W7 | W6 yes (unblocked); W7 decline |
 | D10 | Toolkit path in Orchestrator lanes | Set `D2R_TOOLKIT` in the lane environment |
-| D11 | Branch and worktree prune | A separate housekeeping lane, any time |
-| D12 | Tracking issues | After the owner answers: one epic, one issue per approved package |
+| D11 | Branch and worktree prune | A separate housekeeping lane that honors every kept ref |
+| D12 | Tracking issues | A package is filed once D1 and its own decision are approved |
 
 ## D1. Principle and package order
 
@@ -61,7 +61,7 @@ Recommendation: 60 KB per Markdown file (Git blob bytes), 2,000 bytes per line; 
 table exempt; `docs/research/` exempt from the dangling-path rule. The first W3 PR enforces size, real dangling paths
 and the docs index; the target-root rule is enforced after W2 for globbed roots only; the `plugin/common` rule follows D5.
 
-- For: 60 KB is roughly 15,000 tokens, one comfortable read. 21 new violations of the kept rules in three days (N1)
+- For: 60 KB is roughly 15,000 tokens, one comfortable read. 21 new violations of the kept rules in three days (net +16, N1)
   show a written rule alone does not hold.
 - Against: one test and one baseline file to maintain; a lane that adds a violation must fix it or argue it into the baseline.
 - Alternative caps: 100 KB (fewer splits later, double the read) or 40 KB (more section files).
@@ -139,31 +139,52 @@ already points a lane at the pinned worktree from there), and `AGENTS.md` gains 
 116 remote branches (50 `pr/*`, 28 `review/*`) and 54 worktrees. Recommendation: one housekeeping lane, outside this
 plan, that deletes branches whose PR is merged or closed and removes finished worktrees with the toolkit remover.
 
-- For: fewer stale refs for agents to trip over in `git branch -r`; less disk on the owner machine.
-- Against: a worktree or branch an active lane still uses must survive. The lane lists what it will delete and keeps
-  any branch with an open PR or a running session.
-- Sequence: any time; independent of every package. Not beside a running restructuring lane that uses worktrees.
+It never deletes:
+
+- the protected branches `main` and `next`;
+- anything matching `[branches].keep` in `.d2r-project.toml`: `research/*`, `issue-assets`, `handoff/*`, `backup/*`, `pd2-import`;
+- `pd2-import` in any case (`AGENTS.md`: never merge, never delete);
+- a `research/*` branch whose non-doc files are not on `next` until it is tagged `archive/research/<name>` (`AGENTS.md`);
+- a branch with an open PR, or a branch or worktree a running session uses.
+
+The lane posts its delete list before acting. Trade-offs: fewer stale refs for agents to trip over in `git branch -r`
+and less disk on the owner machine, against the small risk of removing a ref someone still wanted, which the list
+and the keep rules guard. Sequence: its own row below; independent of every package and of any pin bump.
 
 ## D12. Tracking issues
 
-Recommendation: once the owner has answered on #2856, one lane files an epic and one issue per approved package
-(refreshing the 2026-12-02 drafts with this plan's numbers and proofs). Approved packages get `ready-for-agent`;
-declined ones are recorded on #2856 and not filed.
+Recommendation, one rule: a package's issue is filed once the owner has approved D1 (the principle) and that package's
+own decision on #2856. Filing and implementation start from that approval; decisions not yet answered do not block
+it. One lane files an epic at the first approval and adds one issue per approved package, refreshing the 2026-12-02
+drafts with this plan's numbers and proofs. Approved packages get `ready-for-agent`; declined ones are recorded on
+#2856 and not filed.
 
-- For: issues then carry only approved scope; no tracker noise for declined packages.
-- Against: nothing can start before the answers. A package the owner approves alone (for example W3) can be filed at once.
-- Sequence: step 0 below.
+| Package | Decision that approves it |
+|---|---|
+| W3 | D1 and D4 |
+| W1 | D1, with D7 and D10 for their parts |
+| W2 | D1 and D2 |
+| W4 | D1 |
+| W11 | D1 and D6 |
+| W5 | D1 and D3 |
+| W6, W7 | D1 and D9 |
+| W8, W9 | D1 and D8 |
+| W10 items | D1 and the decision of the package each rides with |
+
+- For: issues carry only approved scope; no tracker noise for declined packages; no package waits on an unrelated decision.
+- Against: the epic grows as approvals arrive, so its list is never complete up front.
 
 ## Implementation sequence
 
 | Step | Packages | Starts when | Gate to the next step |
 |---|---|---|---|
-| 0 | owner answers D1 to D12 on #2856; issues filed (D12) | now | approved issues exist |
-| 1 | W3, then W1 (with D7 and D10 text) | approved | ratchet green in `unit` |
-| 2 | W2a, then W2b | approved, and no open plugin PR that day | 43 CTests, game check each, W2b byte-identical to W2a |
-| 3 | W4 | approved; a declared merge day | row counts match; pointers in place |
-| 4 | W11 | approved; no open item-rule PR | three switch combinations match; game check |
-| 5 | toolkit folder reader, pin bump, then W5 | approved | identical `table-diff` report |
-| 6 | W6 | approved | release tests; game check |
-| 7 | W9, then W8 (one DLL per PR) | approved; plugin queue empty or owner window | per plan.md section 6 |
-| any | W10 items, D11 | per plan.md W10 table | pin bump merged before each deletion |
+| 0 | owner approves D1 and a package's decision on #2856; its issue is filed (D12) | now | that package's issue exists |
+| 1 | W3, then W1 (with D7 and D10 text) | its issue is filed | ratchet green in `unit` |
+| 2 | W2a, then W2b | its issue is filed, and no open plugin PR that day | 43 CTests, game check each, W2b byte-identical to W2a |
+| 3 | W4 | its issue is filed; a declared merge day | row counts match; pointers in place |
+| 4 | W11 | its issue is filed; no open item-rule PR | three switch combinations match; game check |
+| 5 | toolkit folder reader, pin bump, then W5 | its issue is filed | identical `table-diff` report |
+| 6 | W6 | its issue is filed | release tests; game check |
+| 7 | W9, then W8 (one DLL per PR) | its issue is filed; plugin queue empty or owner window | per plan.md section 6 |
+| any | W10 items | per plan.md W10 table | pin bump merged before each deletion |
+| any | D11 housekeeping | owner approves D11 | delete list posted; kept refs untouched |
