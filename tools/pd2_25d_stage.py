@@ -599,8 +599,21 @@ def pooled_variants(ss, init):
     return wrapped
 
 
+BUDGET_MAP = "expansion/ghetto/cypherpunk.ds1"   # MXL walls_hd.MAP_LIMITS: the scene budget MXL measured in game
+
+
+def scene_budget():
+    """MXL sprite_scene.limits with MXL's in-game-measured budget (8620 pieces, 7,999,943 bytes) for every map (#2844).
+    MXL caps a scene at D2R's largest stock scene (docktown3: 4423 pieces); walls_hd notes D2R reads no entity or byte
+    limit from a scene (the engine limit is distinct models). The cap dropped 8159 legacy pieces, mostly tree canopies,
+    on market2, jungle1-2, tristmap and urehcity."""
+    import walls_hd
+    budget = walls_hd.MAP_LIMITS[BUDGET_MAP]
+    return lambda h: walls_hd.MAP_LIMITS.get(h.name, budget)
+
+
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls and pooled_variants around MapHandle.__init__ (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, pooled_variants around MapHandle.__init__ and scene_budget for its limits (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
@@ -608,6 +621,7 @@ def sprite_scene(mxl: str, argv: list) -> int:
     ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss.MapHandle.walls)
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
+    ss.limits = scene_budget()
     write_index = ss.Models.write_index
 
     def recorded(self, base):   # the add() arguments, so install replays the maps onto one table in map order (#2463)

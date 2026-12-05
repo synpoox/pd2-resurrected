@@ -1,0 +1,1 @@
+- Restored HD tree canopies and walls that the 2.5D scene cap dropped on seven outdoor maps.

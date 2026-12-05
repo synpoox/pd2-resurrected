@@ -467,6 +467,17 @@ class TextureLimitTests(unittest.TestCase):
         self.assertEqual([w[0] for w in walls(None, {1, 15})], [0, 3])
         self.assertEqual(asked, [frozenset({1, 15, 10, 11})])
 
+    def test_every_scene_gets_the_budget_mxl_measured_in_game(self):
+        """#2844: MXL's default cap (docktown3, 4423 pieces) dropped emitted tree and wall pieces on 7 maps."""
+        import types
+        from unittest import mock
+        stub = types.SimpleNamespace(MAX_PLACED=4423, MAX_BYTES=4_651_080,
+                                     MAP_LIMITS={S.BUDGET_MAP: (8620, 7_999_943), "act1/own.ds1": (9000, 9_000_000)})
+        with mock.patch.dict(sys.modules, {"walls_hd": stub}):
+            limits = S.scene_budget()
+        self.assertEqual(limits(types.SimpleNamespace(name="pd2r25d/jungle1.ds1")), (8620, 7_999_943))
+        self.assertEqual(limits(types.SimpleNamespace(name="act1/own.ds1")), (9000, 9_000_000))
+
     def test_a_key_pools_the_later_files_tiles_with_a_rarity(self):
         import types
 
