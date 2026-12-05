@@ -63,7 +63,7 @@ py -3 <toolkit>/release/companions.py install --game DIR
 Run the tool tests before you push (no PD2 data needed). The first line installs their dependencies at the CI pins (`.github/workflows/hosted.yml`):
 
 ```bash
-py -3 -m pip install numpy==2.5.4 Pillow==13.0.0
+py -3 -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3
 py -3 -m unittest discover -s tools/tests
 ```
 

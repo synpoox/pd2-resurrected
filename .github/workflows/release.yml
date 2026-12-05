@@ -67,7 +67,7 @@ jobs:
         # the commit toolkit.version names, in its own worktree (tools/ci_toolkit.ps1): the runner's shared checkout is never moved
         run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
       - name: Python packages
-        run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow
+        run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML
       - name: Tool tests
         run: py -3 -m unittest discover -s tools/tests
       - name: Plugins

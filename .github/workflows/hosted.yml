@@ -24,7 +24,7 @@ jobs:
     uses: synpoox/d2rAI-toolkit/.github/workflows/hosted-mod.yml@62ef396b5116386095c04ebb969e6f0e95ffc76d
     with:
       test-dir: tools/tests
-      requirements: numpy==2.5.4 Pillow==13.0.0
+      requirements: numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3
       ruff-version: 0.17.5
       plugin-dir: plugin
 

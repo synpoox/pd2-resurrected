@@ -41,7 +41,7 @@ jobs:
       - name: Pin the toolkit
         run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
       - name: Python packages
-        run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML ruff==0.17.5
+        run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML==6.0.3 ruff==0.17.5
       - name: Tool tests
         run: py -3 -m unittest discover -s tools/tests -v
       - name: Ruff

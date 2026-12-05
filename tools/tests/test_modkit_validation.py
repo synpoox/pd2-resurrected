@@ -15,10 +15,7 @@ ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import pd2_table  # noqa: E402,F401  (puts the toolkit on sys.path)
 import modkit.__main__ as cli  # noqa: E402
-try:
-    import yaml  # tests.yml's unit job installs PyYAML; the toolkit's hosted job has none
-except ImportError:
-    yaml = None
+import yaml  # noqa: E402  (PyYAML: every test setup installs it, CONTRIBUTING.md)
 
 # A minimal data guide and base install: monstats NameStr must name a string key.
 GUIDE = {"monstats": [{"name": "Id", "type": {"type": "text"}}, {"name": "NameStr", "type": {"type": "string"}}]}
@@ -92,7 +89,6 @@ def step(text, name):
 class ValidationIsMandatory(unittest.TestCase):
     workflows = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / ".github/workflows").glob("*.yml")}
 
-    @unittest.skipUnless(yaml, "needs PyYAML (the unit job installs it)")
     def test_workflows_parse(self):  # an unparsable workflow starts no job, so its checks never run
         for name, text in self.workflows.items():
             with self.subTest(name=name):
