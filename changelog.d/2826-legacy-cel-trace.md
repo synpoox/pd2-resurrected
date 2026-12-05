@@ -1,1 +1,1 @@
-Add opt-in tracing for Legacy texture cleanup.
+- Add opt-in tracing for Legacy texture cleanup.
