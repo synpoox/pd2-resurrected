@@ -54,6 +54,7 @@ KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
 # #2438: the largest atlas side D2R loads. Cistern's 8192 x 8192 BC3 floor loads; an 8192 x 16384 one asserts
 # `size <= pageSize` (prism streaming_engine.cpp:158, D2R 0x107d53c; its page allocators are made with 1, 2 and 24 MB pages)
 TEX_MAX_SIDE = 8192
+PADDED_FLOOR_MAPS = {"frozenriver1", "ruinedcistern"}  # #2840: verified layouts
 
 
 class StageError(SystemExit):
@@ -401,9 +402,38 @@ def floor_bands(places: dict, rects: dict, height: int, band: int, pad: int) -> 
     return starts, of
 
 
+def pad_floor_edges(px, classic, places, rects, scale, pad, is_diamond):
+    """Extend complete floor diamonds into their own atlas gutters before encoding mips."""
+    import numpy as np
+
+    gutter = pad * scale
+    for key, (x, y) in places.items():
+        # The floor mesh always uses the full 160x80 diamond. A smaller or cutout sprite can need its transparency.
+        if tuple(rects[key]) != (0, 0, 160, 79) or not is_diamond(classic[y:y + 79, x:x + 160]):
+            continue
+        left, top, width, height = x * scale, y * scale, 160 * scale, 79 * scale
+        tile = px[top:top + height, left:left + width]
+        opaque = tile[..., 3] >= 128
+        rows = np.flatnonzero(opaque.any(axis=1))
+        if not len(rows):
+            continue
+        ys = np.arange(-gutter, height + gutter)
+        xs = np.arange(-gutter, width + gutter)[None, :]
+        # Edge colours come from the same row, or the nearest end row at a diamond tip.
+        src_y = ys.clip(rows[0], rows[-1])
+        first = opaque.argmax(axis=1)[src_y, None]
+        last = width - 1 - opaque[:, ::-1].argmax(axis=1)[src_y, None]
+        extend = (xs < first) | (xs > last) | (src_y != ys)[:, None]
+        # Preserve any internal transparent features. A row wholly missing inside the tile also stays untouched.
+        extend &= opaque.any(axis=1)[src_y, None]
+        target = px[top - gutter:top + height + gutter, left - gutter:left + width + gutter]
+        target[extend, :3] = tile[src_y[:, None], xs.clip(first, last)][extend, :3]
+        target[extend, 3] = 255
+
+
 def split_write_floor(ss, original):
     """MXL sprite_scene.write_floor, with a floor atlas picture over TEX_MAX_SIDE cut into floor_bands (#2438): one
-    texture per band, one model per chunk and band, its UVs in its band. Others go to `original` unchanged. The body
+    texture per band, one model per chunk and band, its UVs in its band. Verified 4x floors also get sampling padding. The body
     follows MXL write_floor (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
     import numpy as np
     from PIL import Image
@@ -414,10 +444,11 @@ def split_write_floor(ss, original):
         if art is None:   # shortcut: a 1x or --scale build is never cut; upgrade if one goes over the limit
             return original(out, h, floors, models, opts, ids)
         with Image.open(art) as im:
-            if max(im.size) <= TEX_MAX_SIDE:
-                return original(out, h, floors, models, opts, ids)
+            split = max(im.size) > TEX_MAX_SIDE
+        pad_edges = h.stem in PADDED_FLOOR_MAPS
+        if not split and not pad_edges:
+            return original(out, h, floors, models, opts, ids)
         rgba, places, rects = ss.make_atlas({v.key: v.pixels for _x, _y, _n, v in floors}, h.palette)
-        rgba = ss.solid_edges(rgba, min(2, ws.PAD - 1))
         name = h.stem + "_floor"
         if opts.export:
             Path(opts.export).mkdir(parents=True, exist_ok=True)
@@ -425,15 +456,19 @@ def split_write_floor(ss, original):
                 {"atlas": name, "size": [rgba.shape[1], rgba.shape[0]], "maps": [h.stem],
                  "tiles": {str(k): {"atlas_xy": places[k], "sprite_rect": rects[k]} for k in sorted(places)}}, indent=0),
                 encoding="utf-8")
-        px, scale = ss.texture_pixels(rgba, name, opts)
+        px, scale = ss.texture_pixels(ss.solid_edges(rgba, min(2, ws.PAD - 1)), name, opts)
+        if pad_edges and scale == 4:
+            from maps_upscale import is_diamond
+            pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, is_diamond)
         H, W = rgba.shape[:2]
         if W * scale > TEX_MAX_SIDE:
             raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
-        band = TEX_MAX_SIDE // scale
-        starts, of = floor_bands(places, rects, H, band, ws.PAD)
+        band = TEX_MAX_SIDE // scale if split else H
+        starts, of = floor_bands(places, rects, H, band, ws.PAD) if split else ([0], dict.fromkeys(places, 0))
+        atlas_path = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") if split else ss.FLOOR_ATLAS
         albs, size = [], 0
         for i, y0 in enumerate(starts):
-            alb = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") % (h.stem, i)
+            alb = atlas_path % ((h.stem, i) if split else h.stem)
             dest = Path(out) / alb[len("data/"):]
             ss.write_texture(dest, np.ascontiguousarray(px[y0 * scale:(y0 + band) * scale]), scale)
             albs.append(alb)
@@ -445,13 +480,15 @@ def split_write_floor(ss, original):
             chunks.setdefault((x // ss.CHUNK, y // ss.CHUNK, of[v.key]), []).append((x % ss.CHUNK, y % ss.CHUNK, n, v.key))
         ents = []
         for (cx, cy, i) in sorted(chunks):
-            path = ss.CHUNK_MODEL.replace("rock_%d_%d", "rock_%d_%d_%d") % (h.stem, cx, cy, i)
+            path = (ss.CHUNK_MODEL.replace("rock_%d_%d", "rock_%d_%d_%d") % (h.stem, cx, cy, i)
+                    if split else ss.CHUNK_MODEL % (h.stem, cx, cy))
             models.write(path, *ss.chunk_mesh(chunks[(cx, cy, i)], rects, uvs),
                          {"alb": albs[i], "nrm": ws.FLAT_NRM, "orm": ws.FLAT_ORM})
             e = ss.chunk_entity(path, cx, cy, next(ids))
-            e["name"] = "mxc_%d_%d_%d" % (cx, cy, i)   # one entity per chunk and band; MXL reads any mxc_ name as its own
-            for c, part in zip(e["components"], ("_t", "_m")):
-                c["name"] = e["name"] + part
+            if split:
+                e["name"] = "mxc_%d_%d_%d" % (cx, cy, i)   # one entity per chunk and band; MXL reads any mxc_ name as its own
+                for c, part in zip(e["components"], ("_t", "_m")):
+                    c["name"] = e["name"] + part
             ents.append(e)
         return ents, size
     return write_floor

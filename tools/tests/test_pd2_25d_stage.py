@@ -352,6 +352,39 @@ class Bc1Tests(unittest.TestCase):
             self.assertEqual(d[0x28 + 8 * i + off:][:size], S.bc1_blocks(m))
 
 
+class FloorPaddingTests(unittest.TestCase):
+    def test_full_floor_fills_its_gutter_without_changing_interior_or_partial_tiles(self):
+        import numpy as np
+
+        pad, scale = 4, 4
+        places = {"full": (4, 4), "half": (172, 4)}
+        rects = {"full": (0, 0, 160, 79), "half": (0, 0, 81, 58)}
+        classic = np.zeros((87, 257, 4), dtype=np.uint8)
+        atlas = np.zeros((87 * scale, 257 * scale, 4), dtype=np.uint8)
+        tile = atlas[16:332, 16:656]
+        tile[:, 318:321] = (30, 35, 43, 255)
+        tile[100, 321:324] = (55, 57, 63, 255)
+        tile[100, 320] = 0  # a transparent feature enclosed by opaque art
+        before = atlas.copy()
+
+        S.pad_floor_edges(atlas, classic, places, rects, scale, pad, lambda _: True)
+
+        self.assertEqual(tuple(atlas[0, 0]), (30, 35, 43, 255))
+        self.assertEqual(tuple(atlas[116, 671]), (55, 57, 63, 255))
+        np.testing.assert_array_equal(tile[100, 320], (0, 0, 0, 0))
+        np.testing.assert_array_equal(atlas[before[..., 3] == 255], before[before[..., 3] == 255])
+        np.testing.assert_array_equal(atlas[:, 672:], before[:, 672:])
+
+    def test_full_size_cutout_is_left_alone(self):
+        import numpy as np
+
+        atlas = np.zeros((87, 168, 4), dtype=np.uint8)
+        atlas[8, 40] = (70, 80, 90, 255)
+        before = atlas.copy()
+        S.pad_floor_edges(atlas, before, {"cutout": (4, 4)}, {"cutout": (0, 0, 160, 79)}, 1, 4, lambda _: False)
+        np.testing.assert_array_equal(atlas, before)
+
+
 class TextureLimitTests(unittest.TestCase):
     """#2438: no .texture over D2R's TEX_MAX_SIDE; a floor atlas over it is cut into bands without changing a pixel."""
 
