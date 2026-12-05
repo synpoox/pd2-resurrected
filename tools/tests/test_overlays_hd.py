@@ -15,13 +15,14 @@ RULE = "# overlay\tlike\nteleport_debuff\tteleport\nmendelnevent\tbattleorders\n
 
 
 def setup(tmp: Path, rule: str = RULE) -> tuple[Path, Path, Path]:
-    d2r, out, path = tmp / "d2r", tmp / "out", tmp / "vfx-overlays.tsv"
+    d2r, out, path = tmp / "d2r", tmp / "out", tmp / "merge" / "vfx-overlays.tsv"
     for root, text in ((d2r, D2R), (out, MERGED)):
         (root / "global" / "excel").mkdir(parents=True)
         (root / "global" / "excel" / "overlay.txt").write_bytes(text.replace("|", "\t").encode("latin-1"))
     for folder, name in (("common", "battleorders"), ("sorceress", "teleport")):
         (d2r / H.HD / folder).mkdir(parents=True, exist_ok=True)
         (d2r / H.HD / folder / f"{name}.json").write_text(json.dumps({"type": "OverlayDefinition", "name": name}))
+    path.parent.mkdir()
     path.write_text(rule, "utf-8")
     return d2r, out, path
 
@@ -43,12 +44,42 @@ class RuleTests(unittest.TestCase):
             copied = json.loads((out / H.HD / "common" / "dclone_t_8_aura.json").read_text("utf-8"))
             self.assertEqual(copied["name"], "dclone_t_8_aura")
 
+    def test_authored_particle_replaces_both_references_and_is_imported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rel = "hd/vfx/particles/green.particles"
+            d2r, out, rule = setup(Path(tmp), RULE.replace(
+                "teleport_debuff\tteleport", f"teleport_debuff\tteleport\t{rel}"))
+            stock = "data/hd/vfx/particles/gold.particles"
+            texture = "data/hd/vfx/textures/shared.texture"
+            donor = {
+                "name": "teleport",
+                "dependencies": {"particles": [{"path": stock}], "textures": [{"path": texture}]},
+                "entities": [{"components": [{"type": "VfxDefinitionComponent", "filename": stock}]}],
+            }
+            donor_path = d2r / H.HD / "sorceress" / "teleport.json"
+            donor_path.write_text(json.dumps(donor), encoding="utf-8")
+            with self.assertRaisesRegex(H.OverlayHdError, "missing from files/data"):
+                H.apply(rule, Path(tmp) / "pd2", d2r, out)
+            asset = Path(tmp) / "files" / "data" / rel
+            asset.parent.mkdir(parents=True)
+            asset.write_bytes(b"authored particle")
+
+            H.apply(rule, Path(tmp) / "pd2", d2r, out)
+
+            result = json.loads((out / H.HD / "sorceress" / "teleport_debuff.json").read_text("utf-8"))
+            self.assertEqual(result["dependencies"], {
+                "particles": [{"path": f"data/{rel}"}], "textures": [{"path": texture}],
+            })
+            self.assertEqual(result["entities"][0]["components"][0]["filename"], f"data/{rel}")
+            self.assertEqual((out / rel).read_bytes(), asset.read_bytes())
+            self.assertEqual(json.loads(donor_path.read_text("utf-8")), donor)
+
     def test_refusals(self):
         cases = [
             ("# x\nteleport_debuff\tteleport\ndclone_t8_aura\tteleport\n", r"no HD overlay for 1 new overlays.*MendelnEvent"),
             (RULE + "battleorders\tteleport\n", "not new: battleorders"),
             (RULE.replace("mendelnevent\tbattleorders", "mendelnevent\tnope"), "'nope' has no D2R overlay json"),
-            ("teleport_debuff\n", "line 1: want 'overlay<tab>like'"),
+            ("teleport_debuff\n", r"line 1: want 'overlay<tab>like\[<tab>particles\]'"),
         ]
         for rule, msg in cases:
             with self.subTest(msg), tempfile.TemporaryDirectory() as tmp:

@@ -1,4 +1,4 @@
-# overlay	like: the D2R overlay whose HD json a new PD2 overlay copies as a stand-in; tools/pd2_overlays_hd.py
+# overlay	like [	particles]: copy a D2R HD overlay, optionally replacing its particle with a files/data asset
 # Picked by look (PD2's classic Filename in brackets where it names one): same skill or effect, else same colour and kind
 teleport_debuff	teleport
 blood_warp	teleport
@@ -11,8 +11,8 @@ vengeance_hit	hit_holyfire
 poison_weakness	curselowerresist
 # [AuraDefiance]
 dclone_aura	aura_defiance_front
-# [AuraThorns]
-maxlevel_aura	aura_thorns_front
+# Green variant of the native HD full-set glow (#2082)
+maxlevel_aura	aura_fanatic	hd/vfx/particles/overlays/paladin/maxlevel_aura/maxlevel_aura_green.particles
 # [AuraWhite]
 dev_aura	aura_prayer_front
 # [evilaura_gold]
