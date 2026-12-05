@@ -11,9 +11,11 @@ plugins switch off what they cannot use, write the reason in the loader log, and
 ## Before you update the mod
 
 1. **Back up your characters**: `Saved Games\Diablo II Resurrected\mods\PD2Resurrected\`.
-2. **Update D2RLoader yourself first**, from https://d2rloader.net/. Neither the launcher nor the mod installs or updates
+2. **Spend personal-stash gold above 2,500,000.** The first load on 1.4 drops anything over that cap, and it does not
+   come back.
+3. **Update D2RLoader yourself first**, from https://d2rloader.net/. Neither the launcher nor the mod installs or updates
    the loader. Then update PD2 Resurrected (launcher: `Update`; manual: see below).
-3. Use launcher 0.2.1 or later. Older launchers keep the previous PD2R release and offer no update until they update
+4. Use launcher 0.2.1 or later. Older launchers keep the previous PD2R release and offer no update until they update
    themselves.
 
 ## Saves are one-way

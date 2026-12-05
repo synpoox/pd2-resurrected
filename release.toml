@@ -47,12 +47,14 @@ min_launcher_version = "0.2.1"  # the first launcher that reads loader_series (l
 # Any D2RLoader 1.4.x, prereleases included (#2688): no exact loader version or hash, so a loader patch needs no release.
 loader_series = ["1.4"]
 required_settings = [{file = "d2rloader/config/d2rloader.toml", key = "d2rcore.save_format.mode", value = "extended"}]
-save_breaking = false
+save_breaking = true
+# Loader 1.4 rewrites saves on first save (#2854); the 2.5M stash-gold loss is accepted for the alpha (#2693).
+incompatibility_notice = "Saves played on 0.4.0 cannot go back to 0.3.x. Back up your save folder first. Personal-stash gold above 2,500,000 is lost on first load, so spend it before you update."
 # The save format the launcher compares (#2149): raise it, with save_breaking = true and a notice, in each release
-# that breaks saves. 1 = since 0.2.5-alpha (#1853). Installs of the unnumbered releases listed keep their saves;
-# any other unnumbered install (0.2.4-alpha or earlier) gets the launcher's save warning.
-save_format_version = 1
-unnumbered_compatible_versions = ["0.2.5-alpha", "0.2.6-alpha"]
+# that breaks saves. 1 = 0.2.5-alpha to 0.3.x (#1853); 2 = 0.4.0-alpha, loader 1.4 (#2854). Installs of the
+# unnumbered releases (0.2.6-alpha and older) read format 1 at most, so they get the launcher's save warning too.
+save_format_version = 2
+unnumbered_compatible_versions = []   # 0.2.5-alpha and 0.2.6-alpha read format 1 (listed until #2854)
 upcoming = ["project-09", "project-forever"]
 
 # Schema 4: content-addressed packs (toolkit docs/release.md "Content-addressed packs", launcher docs/specs/release-packs.md).

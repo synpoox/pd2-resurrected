@@ -1,0 +1,1 @@
+- Saves played on 0.4.0 can't go back to 0.3.x; back up saves and spend stash gold over 2.5M first.
