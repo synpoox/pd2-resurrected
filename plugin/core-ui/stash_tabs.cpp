@@ -81,6 +81,7 @@ const char* g_queue[LeftPresses + aff::LastReservedPage + 1];
 uint32_t g_head = 0, g_tail = 0;
 uint32_t g_sendFails = 0;     // consecutive frames the queue's next arrow was not sent
 bool g_pending = false;       // our tab is up but its page arrows have not all been sent: the shown page is unknown
+bool g_layoutReplay = false;
 std::atomic<bool> g_inGame {false};  // a player is in a game: the notice counts down from there, not on the menu
 const char* g_notice = nullptr;  // an in-game line about the stash tabs (#1808), set at install
 bool g_noticeLogged = false;
@@ -269,13 +270,13 @@ auto ReadPages(const wchar_t* configPath) noexcept -> uint32_t {
 }
 
 // The stock BankTabs to `tab`, as a click on it: the stash gets its SelectTab and shows that tab
-void SelectStock(int32_t tab) noexcept {
+auto SelectStock(int32_t tab) noexcept -> bool {
 	void* panel = reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address)(Panel);
 	const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
 	void* bar = panel != nullptr ? find(panel, "BankTabs") : nullptr;
 	if (bar == nullptr) {
 		plog::Info("stash tabs: no BankTabs to select tab %d on (panel %p)", tab, panel);
-		return;
+		return false;
 	}
 	const auto select = reinterpret_cast<void (*)(void*, int32_t, bool) noexcept>(SelectTab.address);
 	select(bar, tab, false);
@@ -287,11 +288,12 @@ void SelectStock(int32_t tab) noexcept {
 	if (void* own = g_padTab != 0 ? find(panel, "pd2rPadTabs") : nullptr; own != nullptr) {  // the pad's copy on our tab
 		select(own, g_padTab - 5, false);
 	}
+	return true;
 }
 
-void SelectShared() noexcept {
+auto SelectShared() noexcept -> bool {
 	g_opened = g_frames;
-	SelectStock(1);
+	return SelectStock(1);
 }
 
 // The stash, already on its Shared tab, to shared page `page` (0-based)
@@ -320,7 +322,7 @@ auto Send() noexcept -> bool {
 			plog::Info("stash tabs: BankPanelMessage:%s not sent (%u), try %u", action.command, static_cast<uint32_t>(sent), g_sendFails + 1);
 			if (++g_sendFails >= MaxSendFails) {  // give up: the page stays unknown (no drop filter) rather than guessed
 				g_head = g_tail = g_sendFails = 0;
-				g_pending = false;
+				g_pending = g_legacyLayout || g_layoutReplay;
 				plog::Warn("stash tabs: page arrows failed %u times, the shown page is unknown", MaxSendFails);
 			}
 			return false;
@@ -344,6 +346,7 @@ auto Open(View view) noexcept -> bool {
 		return false;
 	}
 	g_view = view;
+	g_layoutReplay = false;
 	OpenPage(page);
 	if (view == View::Maps) {
 		ShowTier(g_tier);
@@ -359,12 +362,18 @@ void SyncLayout() noexcept {
 	const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
 	void* panel = reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address)(Panel);
 	void* bar = panel != nullptr ? find(panel, "BankTabs") : nullptr;
-	if (bar == nullptr || bar == g_activeTabBar) {
+	if (bar == nullptr) {
+		return;
+	}
+	const bool legacy = find(panel, "pd2rLegacyStash") != nullptr;
+	if (bar == g_activeTabBar && legacy == g_legacyLayout) {
 		return;
 	}
 	const bool hadLayout = std::exchange(g_activeTabBar, bar) != nullptr;
-	g_legacyLayout = find(panel, "pd2rLegacyStash") != nullptr;
+	g_legacyLayout = legacy;
 	if (hadLayout && g_view != View::None && Open(g_view)) {
+		g_opened = g_frames;
+		g_layoutReplay = true;
 		g_wantShared = true;
 	}
 }
@@ -432,6 +441,23 @@ void ShowButton(Named& w, bool visible) noexcept {
 Named g_background {"pd2rMapsBackground"}, g_bossingBackground {"pd2rBossingBackground"}, g_navigation {"StashNavigation"}, g_cube {"advancedstash_horadriccube"},
 	g_cubeWithdraw {"withdraw_button"}, g_sharedOff {"pd2rSharedOff"}, g_mapsOn {"pd2rMapsTabsOn"}, g_mapsOnText {"pd2rMapsTabsOnText"},
 	g_bossingOn {"pd2rBossingTabsOn"}, g_bossingOnText {"pd2rBossingTabsOnText"}, g_padTabs {"pd2rPadTabs"}, g_mapsBar {"pd2rMapsTabs"}, g_bossingBar {"pd2rBossingTabs"}, g_mapsLegend {"pd2rMapsLegend"};
+Named g_legacyGrid {"grid"}, g_sharedPageText {"CurrentSharedStashText"};
+
+auto SharedPageConfirmed() noexcept -> bool {
+	if (!(g_legacyLayout || g_layoutReplay) ||
+	    !D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetTextFieldEnd)) {
+		return true;
+	}
+	char text[128]{};
+	const WidgetHandle label = Find(g_sharedPageText);
+	if (label == D2RL::Widgets::InvalidHandle ||
+	    g_widgets->getText(g_context, label, text, sizeof text, nullptr) != Result::Success) {
+		return false;
+	}
+	// SharedStashPage starts with localized text. Every translation formats the current page first.
+	const char* number = std::strpbrk(text, "0123456789");
+	return number != nullptr && std::strtoul(number, nullptr, 10) == g_page + 1;
+}
 struct TierWidgets {
 	char names[3][24];
 	Named button, on;
@@ -497,6 +523,7 @@ void Leave() noexcept {
 	g_padTab = 0;
 	OpenPage(0);  // the stash is still on Shared under ours: page 1 now, so a stock Shared tab never opens on a reserved page
 	g_pending = false;
+	g_layoutReplay = false;
 	while (g_head < g_tail && Send()) {
 	}
 	stash_affinity::SetTabOpen(false);
@@ -707,6 +734,9 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 		if (g_dispatching || std::strcmp(event->command, "SelectTab") != 0) {
 			return Action::Continue;
 		}
+		if (g_select && g_view != View::None) {
+			SyncLayout();
+		}
 		g_tab = -1;  // the pad's bar names the tab; the mouse's names none
 		for (int32_t i = 0; i < 5; ++i) {
 			g_tab = std::strcmp(text, TabNames[i]) == 0 ? i : g_tab;
@@ -818,6 +848,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		g_view = View::None;
 		g_head = g_tail = g_page = g_sendFails = 0;
 		g_pending = false;
+		g_layoutReplay = false;
 		g_wantShared = false;
 		g_activeTabBar = nullptr;
 		g_legacyLayout = false;
@@ -847,14 +878,14 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 		WrapOnMessage();
 	}
 	RunRequest();
-	if (g_wantShared) {
-		g_wantShared = false;
-		SelectShared();
+	if (g_wantShared && g_stashOpen) {
+		g_wantShared = !SelectShared();
 	}
-	if (g_frames - g_opened > OursFrames) {
+	if (!g_wantShared && g_frames - g_opened > OursFrames) {
 		Send();  // the page arrows, once the stash is on its Shared tab (it reads them there only)
-		if (g_pending && g_view != View::None && g_head == g_tail) {  // every arrow sent: the page is the one asked for
+		if (g_pending && g_view != View::None && g_head == g_tail && SharedPageConfirmed()) {
 			g_pending = false;
+			g_layoutReplay = false;
 			stash_affinity::SetTabOpen(true, g_page);
 		}
 	}
@@ -900,6 +931,9 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void
 	Show(g_bossingBackground, g_view == View::Bossing);
 	ShowButton(g_sharedOff, ours);  // the stock Shared tab, lit under ours, drawn unlit: one tab looks selected
 	ShowButton(g_padTabs, ours);   // the pad layout's Maps and Bossing tabs, ours lit
+	if (g_legacyLayout) {
+		ShowButton(g_legacyGrid, !ours || !g_pending);
+	}
 	if (ours) {
 		Show(g_navigation, false);  // the page stays ours
 		ShowButton(g_cube, true);  // enabled too: off a RotW tab the stash disables it, and its grid and Transmute with it

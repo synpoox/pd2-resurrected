@@ -1,1 +1,1 @@
-Maps and Bossing stash tabs are now available in Legacy graphics.
+- Maps and Bossing stash tabs are now available in Legacy graphics.

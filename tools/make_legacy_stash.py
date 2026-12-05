@@ -14,6 +14,7 @@ LAYOUT = UI / "layouts/bankexpansionlayout.json"
 PANEL = UI / "panel"
 CELL = 29
 GRID_X, GRID_Y = 15, 63
+TAB_Y = 29  # leaves room for Pyre's search overlay above BankTabs
 PREFIX = "PanelManager:OpenPanel:core-ui/Stash"
 TAB_SHEET = r"PANEL\buyselltabs"
 
@@ -50,8 +51,6 @@ def make_layout(tiers):
         widget("ClickCatcherWidget", "click_catcher"),
         widget("GridImageWidget", "background", filename=r"PANEL\expandedstash"),
         widget("Widget", "pd2rLegacyStash"),
-        # The companion's HD search box would cover the Legacy tab row.
-        widget("Widget", "StashSearchAnchor", rect=rect(20000, -1, 10, 10)),
     ]
     for tab in ("Maps", "Bossing"):
         widgets.append(widget(
@@ -59,20 +58,22 @@ def make_layout(tiers):
             rect=rect(GRID_X, GRID_Y), frames=4, rows=2, visible=False,
         ))
     widgets += [
-        widget("TextBoxWidget", "gold_max", rect=rect(78, 35)),
+        widget("TextBoxWidget", "gold_max", rect=rect(15, 415, 270, 16)),
         widget("TextBoxWidget", "gold_amount", rect=rect(40, 358)),
         widget("ButtonWidget", "gold_withdraw", rect=rect(15, 357)),
         widget("ButtonWidget", "close", rect=rect(272, 384)),
         widget("InventoryGridWidget", "grid", rect=rect(GRID_X, GRID_Y),
                cellCount={"x": 10, "y": 10}, cellSize="$ItemCellSize"),
-        widget("TabBarWidget", "BankTabs", tabCount=2, filename=TAB_SHEET,
+        widget("TabBarWidget", "BankTabs", rect=rect(0, TAB_Y), tabCount=2, filename=TAB_SHEET,
                inactiveFrames=[4, 5], activeFrames=[0, 1], disabledFrames=[-1, 5],
                textStrings=["@personal", "@shared"], tabSize={"x": 79, "y": 24},
-               tabPadding={"x": 1, "y": 0}, onSwitchTabMessage="BankPanelMessage:SelectTab"),
+               tabPadding={"x": 1, "y": 0},
+               tabMessages=["BankPanelMessage:SelectTab:Personal", "BankPanelMessage:SelectTab:Shared"]),
         widget("Widget", "SharedStashTabContainer", [
             widget("Widget", "PreviousSeasonToggleDisplay", [
-                widget("TextBoxWidget", "ShowPreviousLadderText", rect=rect(35, 0, 38, 16),
-                       text="@stashRemoveOnly"),
+                widget("TextBoxWidget", "ShowPreviousLadderText", rect=rect(35, 0, 35, 16),
+                       text="@stashRemoveOnly", style={"fontColor": "$FontColorGold",
+                                                       "alignment": {"v": "center", "h": "left"}}),
                 widget("ToggleButtonWidget", "ShowPreviousLadderSeasonToggle", rect=rect(0, 0),
                        filename=r"PANEL\buysellbtn", untoggledFrame=0, untoggledPressedFrame=1,
                        toggledFrame=16, toggledPressedFrame=17,
@@ -80,48 +81,55 @@ def make_layout(tiers):
                        tooltipString="@SharedStashPreviousSeasonToggleTooltip"),
             ], rect=rect(246, 28)),
             widget("Widget", "StashNavigation", [
-                button("StashLeftArrow", "BankPanelMessage:SharedStashLeft", r"PANEL\buysellbtn", 0, 0, 12, 13),
+                widget("ButtonWidget", "StashLeftArrow", rect=rect(0, 0, 32, 32),
+                       filename=r"PANEL\buysellbtn", normalFrame=12, pressedFrame=13,
+                       onClickMessage="BankPanelMessage:SharedStashLeft"),
                 widget("TextBoxWidget", "CurrentSharedStashText", rect=rect(42, 5, 105, 23),
-                       text="@SharedStashPage", style={"alignment": {"v": "center", "h": "center"}}),
-                button("StashRightArrow", "BankPanelMessage:SharedStashRight", r"PANEL\buysellbtn", 153, 0, 14, 15),
+                       text="@SharedStashPage", style={"fontColor": "$FontColorGold",
+                                                      "alignment": {"v": "center", "h": "center"}}),
+                widget("ButtonWidget", "StashRightArrow", rect=rect(153, 0, 32, 32),
+                       filename=r"PANEL\buysellbtn", normalFrame=14, pressedFrame=15,
+                       onClickMessage="BankPanelMessage:SharedStashRight"),
             ], rect=rect(15, 385, 185, 32)),
         ]),
         widget("Widget", "advancedstash_horadriccube", [
             widget("InventoryGridWidget", "horadriccube_grid", rect=rect(GRID_X + 3 * CELL, GRID_Y + 6 * CELL),
                    cellCount={"x": 4, "y": 4}, cellSize="$ItemCellSize", gemSocketFilename=r"PANEL\gemsocket"),
             button("convert", "BankPanelMessage:Convert", art + "transmute", 191, 386, 0, 1,
-                   textString="@strUiMenu2", tooltipString="@strUiMenu2"),
+                   textString="@strUiMenu2", tooltipString="@strUiMenu2", pointSize=12, textColor="$FontColorGold"),
             image("horadriccube_cover", art + "cube_cover", GRID_X + 3 * CELL, GRID_Y + 6 * CELL),
         ], visible=False),
-        button("pd2rSharedOff", PREFIX + "Shared", TAB_SHEET, 80, 0, 5, 5,
+        button("pd2rSharedOff", PREFIX + "Shared", TAB_SHEET, 80, TAB_Y, 5, 5,
                visible=False, textString="@shared"),
     ]
     for tab, x in (("Maps", 160), ("Bossing", 240)):
         label = "@StashTab" + tab
         name = f"pd2r{tab}Tabs"
         widgets += [
-            widget("TabBarWidget", name, rect=rect(x - 4079, 0), tabCount=2, filename=TAB_SHEET,
+            widget("TabBarWidget", name, rect=rect(x - 4079, TAB_Y), tabCount=2, filename=TAB_SHEET,
                    inactiveFrames=[-1, 4], activeFrames=[-1, 4], disabledFrames=[-1, 4],
                    textStrings=["", label], tabSize={"x": 79, "y": 24}, tabPadding={"x": 4000, "y": 0},
                    onSwitchTabMessage="BankPanelMessage:SelectTab",
                    tabMessages=[PREFIX + "Hidden", PREFIX + "Tab" + tab],
                    notificationIconTemplate={"filename": art + "tab_glow"}),
-            image(name + "On", TAB_SHEET, x, 0, frame=0),
-            widget("TextBoxWidget", name + "OnText", rect=rect(x, 0, 79, 24), text=label,
+            image(name + "On", TAB_SHEET, x, TAB_Y, frame=0),
+            widget("TextBoxWidget", name + "OnText", rect=rect(x, TAB_Y, 79, 24), text=label,
                    visible=False, style={"fontColor": "$FontColorGold", "alignment": {"h": "center", "v": "center"}}),
         ]
     for tier, codes in enumerate(tiers, 1):
         x, y = GRID_X + 71 + (tier - 1) * 30, GRID_Y + 3
         for suffix, frame in (("", 0), ("On", 1)):
             widgets.append(button(f"pd2rTier{tier}{suffix}", PREFIX + f"Tier{tier}", art + "selector", x, y,
-                                  frame, 1, textString=f"@StashMapTier{tier}", visible=False))
+                                  frame, 1, textString=f"@StashMapTier{tier}", pointSize=12,
+                                  textColor="$FontColorGold", visible=False))
         widgets.append(image(f"pd2rTierGlow{tier}", art + "glow", x, y))
         for base, code in enumerate(codes):
             x, y = GRID_X + base * CELL + 1, GRID_Y + CELL + 2
             widgets += [
                 image(f"pd2rBaseBox{tier}_{base}", art + "selector", x, y, frame=0),
                 button(f"pd2rBase{tier}_{base}", PREFIX + f"Base{tier}_{base}", art + "selector",
-                       x, y, 0, 1, textString=str(base + 1), tooltipString=f"@{code}", visible=False),
+                       x, y, 0, 1, textString=str(base + 1), tooltipString=f"@{code}", pointSize=12,
+                       textColor="$FontColorGold", visible=False),
                 image(f"pd2rBaseSel{tier}_{base}", art + "selected", x, y),
                 image(f"pd2rBaseGlow{tier}_{base}", art + "glow", x, y),
             ]
@@ -175,9 +183,9 @@ def main():
     materials = re.findall(r'"\w+"', home.split("MapMaterials[] = ")[1].split(";")[0])
     maps = [(x, y) for y in (2, 3) for x in range(10)]
     maps += [(i % 2 + (8 if i >= 12 else 0), 4 + i % 12 // 2) for i in range(len(materials))]
-    make_layout(tiers)
     dc6, _, _ = pd2_art.modkit()
     make_art(dc6, dc6.palette(args.palette.read_bytes()), maps, bossing)
+    make_layout(tiers)
 
 
 if __name__ == "__main__":
