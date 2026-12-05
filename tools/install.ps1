@@ -92,6 +92,13 @@ if ($Data) {
     # leaves the install as it was (#171). The toolkit folder makes `py -3 -m modkit` resolve.
     Push-Location $Toolkit
     try {
+        # files\data's older 2.5D image copies would reach out\ through the build: clear only them here (a MOD_DATA that
+        # cannot exist, so nothing in $Game changes); the game's image folders are unlinked after validation, below.
+        $maps25d = Join-Path $Data "tools\pd2_25d_install.py"
+        if (Test-Path $maps25d) {
+            py -3 $maps25d --unlink (Join-Path ([IO.Path]::GetTempPath()) "pd2r-no-mod-$([guid]::NewGuid())") --data $Data
+            if ($LASTEXITCODE -ne 0) { throw "pd2_25d_install --unlink (files\data) failed ($LASTEXITCODE)" }
+        }
         if ($NoValidate) { Write-Warning "-NoValidate is ignored: the build always validates (#171)" }
         py -3 -m modkit build $Data
         if ($LASTEXITCODE -ne 0) { throw "modkit build or validation failed ($LASTEXITCODE): see $Data\out\validation.md" }

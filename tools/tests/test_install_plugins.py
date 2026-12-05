@@ -46,6 +46,10 @@ elif head.endswith("companions.py") and "install" in a:
     base_install()
     sys.exit(1 if fail == "companions" else 0)
 elif head.endswith("pd2_25d_install.py"):
+    if "--unlink" in a:   # as the real one: MOD_DATA's image folder and files/data's
+        import shutil
+        for root in (Path(a[a.index("--unlink") + 1]), Path(a[a.index("--data") + 1]) / "files" / "data"):
+            shutil.rmtree(root / "hd" / "env" / "model" / "pd2r25d", ignore_errors=True)
     with open(os.environ["FAKE_LOG"], "a") as f:
         print("2.5D", "--link" if "--link" in a else "--unlink", file=f)
     sys.exit(1 if fail == "maps" and "--link" in a else 0)
@@ -139,15 +143,24 @@ class ManualInstallSavepaths(unittest.TestCase):
         return self.log.read_text().splitlines() if self.log.exists() else []
 
     def test_validation_error_stops_the_install(self):  # #171: no install of data the validator rejects
+        images = "hd/env/model/pd2r25d/m.model"
+        old_dll = self.game / "mods" / MOD / "d2rloader" / "plugins" / "core-rules.dll"
+        game_image = self.game / "mods" / MOD / f"{MOD}.mpq" / "data" / images
+        project_image = self.repo / "files" / "data" / images
         for fail in ("validate", "crash"):
             with self.subTest(fail=fail):
                 self.log.unlink(missing_ok=True)
+                for f in (old_dll, game_image, project_image):  # an existing install and a stale project copy
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    f.write_bytes(b"old")
                 r = self.run_install(fail)
                 self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
                 self.assertIn("modkit build or validation failed", r.stdout + r.stderr)
-                # validation runs first: no 2.5D unlink, base install or plugin copy touched the game
-                self.assertEqual(self.calls(), ["modkit build"])
-                self.assertFalse((self.game / "mods" / MOD / "d2rloader" / "plugins").exists())
+                # validation runs before any write to the game: its DLLs and 2.5D images stay; files/data's copy goes
+                self.assertEqual(self.calls(), ["2.5D --unlink", "modkit build"])
+                self.assertEqual(old_dll.read_bytes(), b"old")
+                self.assertEqual(game_image.read_bytes(), b"old")
+                self.assertFalse(project_image.exists())
 
     def test_build_always_validates(self):  # #171: -NoValidate is a warned no-op, never --no-validate
         r = self.run_install("", "-NoValidate")
