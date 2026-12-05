@@ -376,6 +376,50 @@ class FloorPaddingTests(unittest.TestCase):
         np.testing.assert_array_equal(atlas[before[..., 3] == 255], before[before[..., 3] == 255])
         np.testing.assert_array_equal(atlas[:, 672:], before[:, 672:])
 
+    def test_every_map_covers_the_mesh_diamond(self):
+        """#2841: the upscaler's diamond alpha (inscribed in the 79-row sprite) stops short of the mesh's 80-row diamond;
+        any map's written floor texture is opaque wherever the mesh samples, one texel of bilinear reach included."""
+        import types
+        from unittest import mock
+        import numpy as np
+        from PIL import Image
+        scale, pad = 4, 4
+        places, rects = {0: (pad, pad)}, {0: (0, 0, 160, 79)}
+        H, W = 79 + 2 * pad, 160 + 2 * pad
+        yy, xx = (np.mgrid[0:H * scale, 0:W * scale] + 0.5) / scale - pad
+        px = np.zeros((H * scale, W * scale, 4), np.uint8)
+        px[..., :3] = 90
+        px[..., 3] = 255 * (abs(xx - 80) / 81.5 + abs(yy - 39.5) / 40.25 <= 1)   # maps_upscale.diamond_alpha's shape
+        before, wrote = px.copy(), {}
+
+        def write_texture(dest, a, s):
+            wrote[dest.name] = a.copy()
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"t")
+        ss = types.SimpleNamespace(
+            ws=types.SimpleNamespace(PAD=pad, FLAT_NRM="n", FLAT_ORM="o"), CHUNK=16,
+            FLOOR_ATLAS="data/m/%s_floor_alb.texture", CHUNK_MODEL="data/m/%s/rock_%d_%d.model",
+            albedo_file=lambda albedo, name: Path(albedo), make_atlas=lambda pixels, pal: (px[::scale, ::scale], places, rects),
+            solid_edges=lambda rgba, steps: rgba, texture_pixels=lambda rgba, name, opts: (px, scale),
+            write_texture=write_texture,
+            chunk_mesh=lambda quads, r, uvs: (quads, uvs), chunk_entity=lambda path, cx, cy, i: {"components": [{}, {}]})
+        models = types.SimpleNamespace(write=lambda *a: None)
+        floors = [(0, 0, 0, types.SimpleNamespace(key=0, pixels=None))]
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(sys.modules, {"maps_upscale": types.SimpleNamespace(is_diamond=lambda t: True)}):
+            art = Path(tmp) / "jungle1_floor_atlas.png"
+            Image.new("RGBA", (W * scale, H * scale)).save(art)
+            S.split_write_floor(ss, lambda *a: ([], 0))(Path(tmp), types.SimpleNamespace(stem="jungle1", palette=None), floors,
+                                                         models, types.SimpleNamespace(albedo=str(art), export=None),
+                                                         iter(range(10)))
+        out = wrote["jungle1_floor_alb.texture"]
+        reach = 1 / scale   # one texel, in classic pixels
+        mesh = abs(xx - 80) / (80 + 2 * reach) + abs(yy - 40) / (40 + reach) <= 1
+        self.assertFalse((before[..., 3][mesh] == 255).all())   # the defect is in the fixture
+        self.assertTrue((out[..., 3][mesh] == 255).all())
+        inside = before[..., 3] == 255
+        np.testing.assert_array_equal(out[inside], before[inside])
+
     def test_full_size_cutout_is_left_alone(self):
         import numpy as np
 

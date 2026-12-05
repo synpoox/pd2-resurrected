@@ -54,7 +54,6 @@ KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
 # #2438: the largest atlas side D2R loads. Cistern's 8192 x 8192 BC3 floor loads; an 8192 x 16384 one asserts
 # `size <= pageSize` (prism streaming_engine.cpp:158, D2R 0x107d53c; its page allocators are made with 1, 2 and 24 MB pages)
 TEX_MAX_SIDE = 8192
-PADDED_FLOOR_MAPS = {"frozenriver1", "ruinedcistern"}  # #2840: verified layouts
 
 
 class StageError(SystemExit):
@@ -433,8 +432,8 @@ def pad_floor_edges(px, classic, places, rects, scale, pad, is_diamond):
 
 def split_write_floor(ss, original):
     """MXL sprite_scene.write_floor, with a floor atlas picture over TEX_MAX_SIDE cut into floor_bands (#2438): one
-    texture per band, one model per chunk and band, its UVs in its band. Verified 4x floors also get sampling padding. The body
-    follows MXL write_floor (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
+    texture per band, one model per chunk and band, its UVs in its band. Every upscaled floor also gets sampling padding (#2840, #2841).
+    The body follows MXL write_floor (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
     import numpy as np
     from PIL import Image
     ws = ss.ws
@@ -445,9 +444,6 @@ def split_write_floor(ss, original):
             return original(out, h, floors, models, opts, ids)
         with Image.open(art) as im:
             split = max(im.size) > TEX_MAX_SIDE
-        pad_edges = h.stem in PADDED_FLOOR_MAPS
-        if not split and not pad_edges:
-            return original(out, h, floors, models, opts, ids)
         rgba, places, rects = ss.make_atlas({v.key: v.pixels for _x, _y, _n, v in floors}, h.palette)
         name = h.stem + "_floor"
         if opts.export:
@@ -457,9 +453,9 @@ def split_write_floor(ss, original):
                  "tiles": {str(k): {"atlas_xy": places[k], "sprite_rect": rects[k]} for k in sorted(places)}}, indent=0),
                 encoding="utf-8")
         px, scale = ss.texture_pixels(ss.solid_edges(rgba, min(2, ws.PAD - 1)), name, opts)
-        if pad_edges and scale == 4:
-            from maps_upscale import is_diamond
-            pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, is_diamond)
+        # #2841: the upscaler's diamond alpha is inscribed in the 79-row sprite, short of the mesh's 80-row diamond.
+        # MXL's maps_upscale is imported only when a full-size tile needs the check.
+        pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, lambda tile: __import__("maps_upscale").is_diamond(tile))
         H, W = rgba.shape[:2]
         if W * scale > TEX_MAX_SIDE:
             raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")

@@ -1,0 +1,1 @@
+- HD floors on every PD2 map no longer show dark seams where floor tiles meet.
