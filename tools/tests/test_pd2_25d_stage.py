@@ -5,6 +5,7 @@ import os
 import struct
 import sys
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -477,6 +478,57 @@ class TextureLimitTests(unittest.TestCase):
             limits = S.scene_budget()
         self.assertEqual(limits(types.SimpleNamespace(name="pd2r25d/jungle1.ds1")), (8620, 7_999_943))
         self.assertEqual(limits(types.SimpleNamespace(name="act1/own.ds1")), (9000, 9_000_000))
+
+    def test_the_converter_keeps_every_piece_and_fails_over_budget(self):
+        """#2844: sprite_scene wires scene_budget and budget_checked into MXL's build: a 6000-piece scene (over MXL's
+        4423 default) keeps every piece; a 9000-piece scene, or one whose base alone is over the bytes, fails the stage."""
+        fake = textwrap.dedent('''
+            import walls_hd
+            ws = walls_hd
+            def write_floor(*a): pass
+            def write_groups(*a): pass
+            class MapHandle:
+                def __init__(self, *a): pass
+                def walls(self, *a): pass
+            class Models:
+                def write_index(self, base): pass
+            def limits(h):
+                return walls_hd.MAP_LIMITS.get(h.name, (walls_hd.MAX_PLACED, walls_hd.MAX_BYTES))
+            class H:
+                def __init__(self, name): self.name = name
+            def build(handles, out, opts):   # MXL build: cap the new pieces to what the limits leave after the base
+                stats = {}
+                for h in handles:
+                    limit, max_bytes = limits(h)
+                    kept = min(opts["pieces"], max(0, limit - opts["base"]))
+                    stats[h.name] = {"capped": opts["pieces"] - kept, "entities": opts["base"] + kept,
+                                     "scene_bytes": opts["bytes"] + 500 * kept}
+                return stats
+            def main(argv):
+                return build([H("pd2r25d/jungle1.ds1")], None, argv)
+            ''')
+        walls_hd = "MAX_PLACED, MAX_BYTES = 4423, 4_651_080\nMAP_LIMITS = {%r: (8620, 7_999_943)}\n" % S.BUDGET_MAP
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "tools").mkdir()
+            (Path(tmp) / "tools/sprite_scene.py").write_text(fake, "utf-8")
+            (Path(tmp) / "tools/walls_hd.py").write_text(walls_hd, "utf-8")
+
+            def run(**opts):
+                for m in ("sprite_scene", "walls_hd"):
+                    sys.modules.pop(m, None)
+                try:
+                    return S.sprite_scene(tmp, opts)
+                finally:
+                    sys.path.remove(str(Path(tmp) / "tools"))
+                    for m in ("sprite_scene", "walls_hd"):
+                        sys.modules.pop(m, None)
+            stats = run(base=100, pieces=6000, bytes=1000)
+            self.assertEqual(stats["pd2r25d/jungle1.ds1"]["capped"], 0)
+            self.assertEqual(stats["pd2r25d/jungle1.ds1"]["entities"], 6100)
+            with self.assertRaisesRegex(S.StageError, "jungle1.ds1: 480 pieces dropped"):
+                run(base=100, pieces=9000, bytes=1000)
+            with self.assertRaisesRegex(S.StageError, "0 pieces dropped, 100 entities / 9000000 bytes"):
+                run(base=100, pieces=0, bytes=9_000_000)
 
     def test_a_key_pools_the_later_files_tiles_with_a_rarity(self):
         import types
