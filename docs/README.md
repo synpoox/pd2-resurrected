@@ -74,6 +74,7 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 - [process/contributor-qualification.md](process/contributor-qualification.md) — Contributor qualification runbook
 - [process/next-main-cutover.md](process/next-main-cutover.md) — next/main cutover plan (done: #2449, #2450)
 - [upstream-requests/drafts.md](upstream-requests/drafts.md) — Upstream request drafts (D2RLoader, PluginSDK)
+- [research/hd-remaster-2842/README.md](research/hd-remaster-2842/README.md) — HD remaster plan and evidence (#2842)
 
 ## Research: skills, missiles and combat hooks (W-lane notes)
 
