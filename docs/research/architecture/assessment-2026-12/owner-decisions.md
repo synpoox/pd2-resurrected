@@ -94,8 +94,8 @@ one entry each.
 
 ## D7. Docs placement
 
-Recommendation: move `docs/agents/next-main-cutover.md` (finished: #2449, #2450 closed) and
-`docs/agents/contributor-qualification.md` (a runbook) to `docs/process/`, with their references, inside W1.
+Recommendation: move the agents folder's `next-main-cutover.md` (finished: #2449, #2450 closed) and
+`contributor-qualification.md` (a runbook) to `docs/process/` (done: #2864), with their references, inside W1.
 Do not fold `docs/testing/`, `docs/cartographer/` or `docs/features/core-rules-inventory.md`: fix their stale lines in place.
 
 - For: `docs/agents/` then holds only standing rules an agent loads.

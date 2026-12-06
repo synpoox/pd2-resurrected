@@ -8,7 +8,8 @@
 # Hook switches, bindings, Cube controls and portal priority radius/diagnostics require restart.
 # The matching .catalog.toml is generated reference data, NOT your active settings.
 # Existing skill sections from older configs are migrated with backups; do not
-# copy skill sections back here. See docs/SKILL-DISCOVERY-CONFIG.md for recovery.
+# copy skill sections back here. Recovery: Pyre-Flies/D2R-Mods
+# plugins/controller-qol/docs/SKILL-DISCOVERY-CONFIG.md.
 # Release files under defaults/ are references; never copy them over your settings.
 
 [qol]

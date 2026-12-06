@@ -1,6 +1,6 @@
 lane	old	new	action	ref_plugin	ref_tools_tests	ref_docs	ref_ci_config	status_2026-12-05
-W1	docs/agents/contributor-qualification.md	docs/process/contributor-qualification.md	git mv	0	0	1	0	valid
-W1	docs/agents/next-main-cutover.md	docs/process/next-main-cutover.md	git mv (cutover done)	0	0	3	0	valid
+W1	docs/process/contributor-qualification.md	docs/process/contributor-qualification.md	git mv from the agents folder (done, #2864)	0	0	1	0	valid
+W1	docs/process/next-main-cutover.md	docs/process/next-main-cutover.md	git mv from the agents folder (done, #2864)	0	0	3	0	valid
 W1	docs/cartographer/contracts.md	docs/features/encounter-placements.md + docs/research/maps/cartographer-contracts.md	split	7	1	6	0	not recommended (D7): fix stale lines in place
 W1	docs/features/core-rules-inventory.md	docs/research/skills/core-rules-inventory.md	git mv	0	0	2	0	not recommended (D7): fix stale lines in place
 W1	docs/testing/TESTING.md	docs/features/ (three notes, one per feature doc)	fold	0	0	3	0	not recommended (D7): fix stale lines in place

@@ -1,3 +1,3 @@
 #### Changes
 
-- Refresh the agent rules, docs index and stale doc paths; move two finished runbooks to docs/process (#2864).
+- Refresh agent rules, the docs index and stale doc paths (#2864).

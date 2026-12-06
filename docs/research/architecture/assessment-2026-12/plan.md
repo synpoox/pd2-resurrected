@@ -98,7 +98,7 @@ Done when: `test_layout.py` runs in `unit` with its baseline and one negative ca
 - `docs/README.md`: ADR range 0001 to 0008; index the 9 missing docs; one line for `research/loader-1.4.0/`.
 - Fix the 15 non-ADR real dangling paths, or name the repo on the line. Comment-only plugin edits ride with the next
   change to each file, unless a lane takes them as one comment-only PR.
-- Move `docs/agents/next-main-cutover.md` (finished plan) and `docs/agents/contributor-qualification.md` (runbook) to
+- Move the agents folder's `next-main-cutover.md` (finished plan) and `contributor-qualification.md` (runbook) to
   `docs/process/`, with their references (D7).
 
 Proof: `git grep` of each old path is empty; the ratchet's counts fall and nothing new appears. Docs only.

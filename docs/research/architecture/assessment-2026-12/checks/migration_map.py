@@ -75,8 +75,8 @@ print("# stays in root:", sorted(s for s in stems if final[s] == "root"), file=_
 for v in ("0.2.7", "0.2.8", "0.3.0", "0.3.1", "0.3.2"):
     rows.append(("W6", f"docs/release-notes/{v}-alpha.md", f"release/notes/{v}-alpha.md", "delete duplicate"))
 rows += [
-    ("W1", "docs/agents/next-main-cutover.md", "docs/process/next-main-cutover.md", "git mv (cutover done)"),
-    ("W1", "docs/agents/contributor-qualification.md", "docs/process/contributor-qualification.md", "git mv"),
+    ("W1", "docs/process/next-main-cutover.md", "docs/process/next-main-cutover.md", "git mv from the agents folder (done, #2864)"),
+    ("W1", "docs/process/contributor-qualification.md", "docs/process/contributor-qualification.md", "git mv from the agents folder (done, #2864)"),
     ("W1", "docs/testing/TESTING.md", "docs/features/ (three notes, one per feature doc)", "fold"),
     ("W1", "docs/features/core-rules-inventory.md", "docs/research/skills/core-rules-inventory.md", "git mv"),
     ("W1", "docs/cartographer/contracts.md", "docs/features/encounter-placements.md + docs/research/maps/cartographer-contracts.md", "split"),

@@ -52,7 +52,8 @@ else the first `d2rAI-toolkit` folder up the tree. Orchestrator lanes set `D2R_T
 - New core-rules rule = one file `plugin/core-rules/skill/<rule>.cpp`: define `Install<Rule>(context, report, reportSize)`,
   end with `PD2R_RULE(Install<Rule>, <next free multiple of 10>)`. No other file changes.
 - Item rules go in `plugin/core-rules/item/`, missile functions in `plugin/core-rules/missile/` (shared names: the folder's
-  `shared.h`). Do not add to `plugin/core-rules/skill_functions.cpp`.
+  `shared.h`). Do not add to `plugin/core-rules/skill_functions.cpp`; never read it whole:
+  `grep -n` the function, then read only that range.
 - Use the PluginSDK (toolkit `third_party/PluginSDK`) before any native hook; hook D2R only when no service covers it,
   and say why in the code. Byte patches go through MutationService.
 - New hooks resolve by unique byte signature (toolkit `shared/plugin-common` scanner), never a fixed RVA. Reviewers block fixed RVAs.

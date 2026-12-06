@@ -143,8 +143,8 @@ a new file and edits nothing shared** (`changelog.d/` remains the proof: one fil
 
 ## F9. Docs placement (Valid)
 
-- `docs/agents/next-main-cutover.md` (2,173 words) is now a finished plan: the cutover closed. It is still listed in `docs/README.md`
-  among agent conventions. `docs/agents/contributor-qualification.md` is still a runbook in the rules folder.
+- `docs/process/next-main-cutover.md` (then in the agents folder; moved by #2864; 2,173 words) is now a finished plan: the cutover closed. It is still listed in `docs/README.md`
+  among agent conventions. `docs/process/contributor-qualification.md` is still a runbook in the rules folder.
 - `docs/testing/TESTING.md`, `docs/features/core-rules-inventory.md` and `docs/cartographer/contracts.md` are where they were.
 - Unindexed docs outside `adr/` and `research/`: 9 (was 7). New: `docs/player-persistence.md`, `docs/upstream-requests/drafts.md`.
 - A third folder shuffle is still not recommended (#1283 and #2199 already reorganized docs). Fix the index and move the two `agents/` runbooks only.

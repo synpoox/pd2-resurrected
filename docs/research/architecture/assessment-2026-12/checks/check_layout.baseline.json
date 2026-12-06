@@ -41,7 +41,7 @@
  ],
  "unindexed_docs": [
   "docs/agents/ci-tiers.md",
-  "docs/agents/contributor-qualification.md",
+  "docs/process/contributor-qualification.md",
   "docs/agents/fork-validation.md",
   "docs/agents/local-tools.md",
   "docs/agents/maintainer.md",
