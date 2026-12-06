@@ -143,7 +143,7 @@ class EndToEnd(unittest.TestCase):
     def test_saved_not_imported_is_recovered_on_resume(self):
         plan = self.make_plan()
         first, second, third = (Path(p["request"]) for p in self.run_guide(plan))
-        gen = self.tmp / "gen" / "session"
+        gen = self.tmp / "gen" / "s1"                                        # the caller's own output folder
         gen.mkdir(parents=True)
         G.call(self.store, first, "s1")
         Image.new("RGB", (1536, 1024), (5, 5, 5)).save(gen / "exec-a.png")   # saved; the session stopped before import
@@ -152,7 +152,11 @@ class EndToEnd(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "already has a result"):
             G.call(self.store, first, "s1")                                  # and it is never called again
         G.call(self.store, second, "s1")                                     # a call that produced nothing: listed again
+        foreign = self.tmp / "gen" / "other-session"
+        foreign.mkdir()
+        Image.new("RGB", (1536, 1024), (6, 6, 6)).save(foreign / "exec-x.png")   # a lone picture of another session
         self.assertEqual([Path(p["request"]) for p in self.run_guide(plan)], [second, third])
+        self.assertFalse((second / "result.json").exists())                 # the foreign picture was not filed
         for n in (7, 8):
             Image.new("RGB", (1536, 1024), (n, n, n)).save(gen / f"exec-{n}.png")
         with self.assertRaisesRegex(SystemExit, "2 unimported pictures"):

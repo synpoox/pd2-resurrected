@@ -26,7 +26,7 @@ $env:PD2R_ART_STORE = 'C:\pd2r-cache\art'   # request cache, raw sheets, ledger
 $env:D2R_TOOLKIT    = '<toolkit worktree at toolkit.version>'
 $plan  = 'tools/data/pd2_art/qualify.plan.json'   # the frozen plan the orchestrator names
 $batch = 'ancestral-trial'                        # the batch the orchestrator names
-$me    = '<your Codex session id>'
+$me    = '<your Codex session id>'             # exactly the name of your generated_images folder
 ```
 
 The batch's maps must have been installed once (`pd2_25d_install.py` or `install.ps1 -Data .`), so their exports
@@ -40,8 +40,9 @@ and upscales are in the cache. The lane never builds or installs.
    `prompt` (file). `--first N` limits the run to the batch's first N sheets, so the same command always means the
    same sheets; without it the whole batch is in scope.
    Before listing, `guide` imports any picture a stopped session left behind: for a request with a `call` line and no
-   result, the one PNG the image tool saved under `--generated` (default `%USERPROFILE%\.codex\generated_images`)
-   after that call. A saved picture is therefore never asked for again. If it finds two candidates it stops: pick the
+   result, the one PNG the image tool saved in that call's own session folder, `--generated\<session>` (default
+   `%USERPROFILE%\.codex\generated_images\<session>`), after that call. Other sessions' pictures are never used, so
+   `--session` must be the Codex session id. A saved picture is therefore never asked for again. If it finds two candidates it stops: pick the
    right one and run `import` by hand.
 3. For each line, in order, one at a time:
    - record the call first: `py -3 tools/pd2_art_gen.py call --request <request> --session $me`

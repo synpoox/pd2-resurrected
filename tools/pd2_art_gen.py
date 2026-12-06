@@ -243,19 +243,21 @@ GENERATED = Path.home() / ".codex" / "generated_images"   # where the Codex imag
 
 def recover(store: Path, generated: Path) -> list:
     """Import what a stopped session left behind: a request with a `call` line and no result gets the one PNG the
-    image tool saved under `generated` between that call and the next. Several such PNGs stop the run.
+    image tool saved in the caller's own folder, `generated`/<call's session id>, between that call and the next; other
+    sessions' pictures are never looked at, and a call with no session is not recovered. Several such PNGs stop the run.
     -> the recovered sheets."""
     led = store / "ledger.jsonl"
     rows = [json.loads(x) for x in led.read_text("utf-8").splitlines()] if led.exists() else []
     calls = sorted((r for r in rows if r.get("event") == "call"), key=lambda r: r["t"])
     used = {r["raw"] for r in rows if r.get("event") == "import"}
-    pngs = sorted(generated.rglob("*.png")) if generated.is_dir() else []
     out = []
     for i, c in enumerate(calls):
         d = request_dir(store, c["request"])
         if (d / "result.json").exists():
             continue
         end = calls[i + 1]["t"] if i + 1 < len(calls) else float("inf")
+        own = generated / c["session"] if c.get("session") else None
+        pngs = sorted(own.glob("*.png")) if own and own.is_dir() else []
         hits = [f for f in pngs if c["t"] <= f.stat().st_mtime < end
                 and hashlib.sha256(f.read_bytes()).hexdigest() not in used]
         if len(hits) > 1:
