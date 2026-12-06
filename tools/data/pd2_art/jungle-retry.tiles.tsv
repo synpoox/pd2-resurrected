@@ -1,0 +1,5 @@
+tile	kind	w	h	name	maps
+1233bd0dfac45accfabf91a49ca4f07450920b8dfbb56d3bc9885579dbd98bcc	wall	80	353	act3-jungle-treegrp-a3/wall_1_10_7	jungle1,jungle2,jungle3
+2b0c45eda16c38591417b2f79941c9921288f32bf392769a781d82381a37b150	wall	131	260	act3-jungle-trees-a3/wall_2_10_26	jungle1,jungle2,jungle3
+55d4a4f7c08e05c032a300875f958b6b4a68d27ba63a1492cf0e99654d0c5026	tree	58	131	act3-jungle-trees-a3/tree_14_0_1	jungle1,jungle2,jungle3
+a81c2eb1dca0f80f3bcd665597efe998f8426afbb0588a3dbe5a280b41124888	wall	122	292	act3-jungle-trees-a3/wall_1_10_14	jungle1,jungle2,jungle3

@@ -1,0 +1,54 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "jungle1",
+    "jungle2",
+    "jungle3"
+   ],
+   "name": "torajan-jungle-retry",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a dense river jungle. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark mossy greens, muddy browns, murky river water and weathered grey ruin stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep riverbanks, water edges, grass, mud, roots and ruin paving precisely in their own places and at their own contrast. Keep flat dark water flat and preserve tile joins. Fine leaf litter, wet mud, grass blades and stone grain inside the existing areas only.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a dense river jungle. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark mossy greens, muddy browns, murky river water and weathered grey ruin stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant group in its own slot. Keep the exact footprint, trunks, branches and every leaf cluster in place and the original dark greens and browns. Resolve finer leaves, bark and hanging vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a dense river jungle. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark mossy greens, muddy browns, murky river water and weathered grey ruin stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate cliff, riverbank, ruin wall or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define moss, roots, carved stone and wet rock at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "torajan-jungle-retry-wall-001",
+     "tiles": [
+      "1233bd0dfac45accfabf91a49ca4f07450920b8dfbb56d3bc9885579dbd98bcc",
+      "a81c2eb1dca0f80f3bcd665597efe998f8426afbb0588a3dbe5a280b41124888",
+      "2b0c45eda16c38591417b2f79941c9921288f32bf392769a781d82381a37b150"
+     ]
+    },
+    {
+     "group": "tree",
+     "id": "torajan-jungle-retry-tree-001",
+     "tiles": [
+      "55d4a4f7c08e05c032a300875f958b6b4a68d27ba63a1492cf0e99654d0c5026"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "jungle-retry",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}
