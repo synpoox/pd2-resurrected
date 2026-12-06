@@ -461,21 +461,25 @@ def pad_floor_edges(px, classic, places, rects, scale, pad, is_diamond):
         target[extend, 3] = 255
 
 
-def split_write_floor(ss, original):
+def split_write_floor(ss):
     """MXL sprite_scene.write_floor, with a floor atlas picture over TEX_MAX_SIDE cut into floor_bands (#2438): one
     texture per band, one model per chunk and band, its UVs in its band. Every upscaled floor also gets sampling padding (#2840, #2841).
+    One atlas slot per (key, variant n), so every rarity variant is drawn (#2919; MXL af17598 sprite_scene.py:844-848, 868).
     The body follows MXL write_floor (https://github.com/Nugwa628/mxl2012-d2r, MIT, see NOTICE.md)."""
     import numpy as np
     from PIL import Image
     ws = ss.ws
 
     def write_floor(out, h, floors, models, opts, ids):
-        art = ss.albedo_file(opts.albedo, h.stem + "_floor") if floors else None
-        if art is None:   # shortcut: a 1x or --scale build is never cut; upgrade if one goes over the limit
-            return original(out, h, floors, models, opts, ids)
-        with Image.open(art) as im:
-            split = max(im.size) > TEX_MAX_SIDE
-        rgba, places, rects = ss.make_atlas({v.key: v.pixels for _x, _y, _n, v in floors}, h.palette)
+        if not floors:
+            return [], 0
+        art = ss.albedo_file(opts.albedo, h.stem + "_floor")
+        # shortcut: a 1x or --scale build is never cut or padded; upgrade if one goes over the limit
+        split = False
+        if art is not None:
+            with Image.open(art) as im:
+                split = max(im.size) > TEX_MAX_SIDE
+        rgba, places, rects = ss.make_atlas({(*v.key, v.n): v.pixels for _x, _y, _n, v in floors}, h.palette)
         name = h.stem + "_floor"
         if opts.export:
             Path(opts.export).mkdir(parents=True, exist_ok=True)
@@ -486,7 +490,8 @@ def split_write_floor(ss, original):
         px, scale = ss.texture_pixels(ss.solid_edges(rgba, min(2, ws.PAD - 1)), name, opts)
         # #2841: the upscaler's diamond alpha is inscribed in the 79-row sprite, short of the mesh's 80-row diamond.
         # MXL's maps_upscale is imported only when a full-size tile needs the check.
-        pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, lambda tile: __import__("maps_upscale").is_diamond(tile))
+        if art is not None:
+            pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, lambda tile: __import__("maps_upscale").is_diamond(tile))
         H, W = rgba.shape[:2]
         if W * scale > TEX_MAX_SIDE:
             raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
@@ -504,7 +509,8 @@ def split_write_floor(ss, original):
                    (places[k][1] - starts[of[k]] + r[3] - r[1]) / band) for k, r in rects.items()}
         chunks = {}
         for x, y, n, v in floors:
-            chunks.setdefault((x // ss.CHUNK, y // ss.CHUNK, of[v.key]), []).append((x % ss.CHUNK, y % ss.CHUNK, n, v.key))
+            k = (*v.key, v.n)
+            chunks.setdefault((x // ss.CHUNK, y // ss.CHUNK, of[k]), []).append((x % ss.CHUNK, y % ss.CHUNK, n, k))
         ents = []
         for (cx, cy, i) in sorted(chunks):
             path = (ss.CHUNK_MODEL.replace("rock_%d_%d", "rock_%d_%d_%d") % (h.stem, cx, cy, i)
@@ -671,7 +677,7 @@ def sprite_scene(mxl: str, argv: list) -> int:
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
-    ss.write_floor = split_write_floor(ss, ss.write_floor)
+    ss.write_floor = split_write_floor(ss)
     ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss, ss.MapHandle.walls)
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)

@@ -417,7 +417,7 @@ class FloorPaddingTests(unittest.TestCase):
         import numpy as np
         from PIL import Image
         scale, pad = 4, 4
-        places, rects = {0: (pad, pad)}, {0: (0, 0, 160, 79)}
+        places, rects = {(0, 0): (pad, pad)}, {(0, 0): (0, 0, 160, 79)}
         H, W = 79 + 2 * pad, 160 + 2 * pad
         yy, xx = (np.mgrid[0:H * scale, 0:W * scale] + 0.5) / scale - pad
         px = np.zeros((H * scale, W * scale, 4), np.uint8)
@@ -437,14 +437,13 @@ class FloorPaddingTests(unittest.TestCase):
             write_texture=write_texture,
             chunk_mesh=lambda quads, r, uvs: (quads, uvs), chunk_entity=lambda path, cx, cy, i: {"components": [{}, {}]})
         models = types.SimpleNamespace(write=lambda *a: None)
-        floors = [(0, 0, 0, types.SimpleNamespace(key=0, pixels=None))]
+        floors = [(0, 0, 0, types.SimpleNamespace(key=(0,), n=0, pixels=None))]
         with tempfile.TemporaryDirectory() as tmp, \
                 mock.patch.dict(sys.modules, {"maps_upscale": types.SimpleNamespace(is_diamond=lambda t: True)}):
             art = Path(tmp) / "jungle1_floor_atlas.png"
             Image.new("RGBA", (W * scale, H * scale)).save(art)
-            S.split_write_floor(ss, lambda *a: ([], 0))(Path(tmp), types.SimpleNamespace(stem="jungle1", palette=None), floors,
-                                                         models, types.SimpleNamespace(albedo=str(art), export=None),
-                                                         iter(range(10)))
+            S.split_write_floor(ss)(Path(tmp), types.SimpleNamespace(stem="jungle1", palette=None), floors,
+                                    models, types.SimpleNamespace(albedo=str(art), export=None), iter(range(10)))
         out = wrote["jungle1_floor_alb.texture"]
         reach = 1 / scale   # one texel, in classic pixels
         mesh = abs(xx - 80) / (80 + 2 * reach) + abs(yy - 40) / (40 + reach) <= 1
@@ -770,12 +769,56 @@ class TextureLimitTests(unittest.TestCase):
             import sprite_scene as ss
             self.assertEqual({ss.pick(h.variants[a], x, 0, 0)._pixels for x in range(50)}, {"ice"})
 
+    def test_every_floor_variant_gets_its_own_slot(self):
+        """#2919: two rarity variants of one key each get an atlas slot, and each cell's quad samples its own variant.
+        Ported from MXL af17598 tests/test_sprite_scene.py:578-618 (https://github.com/Nugwa628/mxl2012-d2r, MIT)."""
+        import types
+        import numpy as np
+        rects, wrote, meshes = {}, {}, []
+
+        def make_atlas(pixels, pal):   # one 160 x 79 slot per key, stacked; the slot's colour is its pixels value
+            places = {k: (4, 4 + 87 * i) for i, k in enumerate(sorted(pixels))}
+            rects.update(dict.fromkeys(pixels, (0, 0, 160, 79)))
+            rgba = np.zeros((4 + 87 * len(pixels), 168, 4), np.uint8)
+            for k, (x, y) in places.items():
+                rgba[y:y + 79, x:x + 160] = pixels[k]
+            return rgba, places, rects
+
+        def write_texture(dest, a, s):
+            wrote[dest.name] = a
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"t")
+        ss = types.SimpleNamespace(
+            ws=types.SimpleNamespace(PAD=4, FLAT_NRM="n", FLAT_ORM="o"), CHUNK=16,
+            FLOOR_ATLAS="data/m/%s_floor_alb.texture", CHUNK_MODEL="data/m/%s/rock_%d_%d.model",
+            albedo_file=lambda albedo, name: None, make_atlas=make_atlas, solid_edges=lambda rgba, steps: rgba,
+            texture_pixels=lambda rgba, name, opts: (rgba, 1), write_texture=write_texture,
+            chunk_mesh=lambda quads, r, uvs: (quads, uvs), chunk_entity=lambda path, cx, cy, i: {"components": [{}, {}]})
+        key = (0, 0, 1)
+        first, last = (types.SimpleNamespace(key=key, n=n, pixels=c) for n, c in ((0, 50), (1, 90)))
+        floors = [(0, 0, 0, first), (1, 0, 0, last), (2, 0, 0, first), (3, 0, 0, last)]
+        models = types.SimpleNamespace(write=lambda path, quads, uvs, tex: meshes.append((quads, uvs)))
+        with tempfile.TemporaryDirectory() as tmp:
+            S.split_write_floor(ss)(Path(tmp), types.SimpleNamespace(stem="m", palette=None), floors, models,
+                                    types.SimpleNamespace(albedo=None, export=tmp), iter(range(10)))
+            table = json.loads((Path(tmp) / "m_floor_atlas.json").read_text("utf-8"))
+        slots = {k: v["atlas_xy"] for k, v in table["tiles"].items()}
+        self.assertEqual(sorted(slots), [str((*key, 0)), str((*key, 1))])
+        self.assertNotEqual(slots[str((*key, 0))], slots[str((*key, 1))])
+        atlas = wrote["m_floor_alb.texture"]
+        (quads, uvs), = meshes
+        for (_dx, _dy, _n, k), (_x, _y, _l, v) in zip(quads, floors):
+            self.assertEqual(k, (*key, v.n))
+            u0, v0, u1, v1 = uvs[k]
+            h, w = atlas.shape[:2]
+            self.assertTrue((atlas[round(v0 * h):round(v1 * h), round(u0 * w):round(u1 * w)] == v.pixels).all())
+
     def test_a_split_floor_keeps_every_pixel_and_its_uvs(self):
         import types
         import numpy as np
         from PIL import Image
         scale, W, H = 4, 8, 4096   # 1x atlas 8 x 4096, picture 32 x 16384: two bands of 2048 rows
-        places = {k: (2, 4 + 40 * k) for k in range(H // 40 - 1)}
+        places = {(k, 0): (2, 4 + 40 * k) for k in range(H // 40 - 1)}
         rects = {k: (0, 0, 4, 32) for k in places}
         px = np.random.default_rng(0).integers(0, 255, (H * scale, W * scale, 4), dtype=np.uint8)
         wrote, meshes = {}, []
@@ -792,13 +835,13 @@ class TextureLimitTests(unittest.TestCase):
             write_texture=write_texture, chunk_mesh=lambda quads, r, uvs: (quads, uvs),
             chunk_entity=lambda path, cx, cy, i: {"components": [{}, {}]})
         models = types.SimpleNamespace(write=lambda path, quads, uvs, tex: meshes.append((quads, uvs, tex)))
-        floors = [(k % 16, k // 16 * 16, 0, types.SimpleNamespace(key=k, pixels=None)) for k in places]
+        floors = [(k % 16, k // 16 * 16, 0, types.SimpleNamespace(key=(k,), n=0, pixels=None)) for k, _n in places]
         with tempfile.TemporaryDirectory() as tmp:
             art = Path(tmp) / "m_floor_atlas.png"
             Image.new("RGBA", (W * scale, H * scale)).save(art)
             opts = types.SimpleNamespace(albedo=str(art), export=None)
-            ents, _size = S.split_write_floor(ss, None)(Path(tmp), types.SimpleNamespace(stem="m", palette=None), floors,
-                                                        models, opts, iter(range(10 ** 6)))
+            ents, _size = S.split_write_floor(ss)(Path(tmp), types.SimpleNamespace(stem="m", palette=None), floors,
+                                                  models, opts, iter(range(10 ** 6)))
         self.assertEqual(sorted(wrote), ["m_floor0_alb.texture", "m_floor1_alb.texture"])
         self.assertTrue(all(a.shape[:2] == (S.TEX_MAX_SIDE, W * scale) for a in wrote.values()))
         self.assertEqual(len({e["name"] for e in ents}), len(ents))
