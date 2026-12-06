@@ -71,6 +71,7 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 - [process/modkit-validation.md](process/modkit-validation.md) — modkit validation errors
 - [process/release-rehearsal.md](process/release-rehearsal.md) — Release rehearsal: install, upgrade, roll back (#966)
 - [process/maintainer-release.md](process/maintainer-release.md) — Maintainer build, import and release
+- [process/art-generation.md](process/art-generation.md) — Map remaster: Codex generation runbook (#2922)
 - [process/contributor-qualification.md](process/contributor-qualification.md) — Contributor qualification runbook
 - [process/next-main-cutover.md](process/next-main-cutover.md) — next/main cutover plan (done: #2449, #2450)
 - [upstream-requests/drafts.md](upstream-requests/drafts.md) — Upstream request drafts (D2RLoader, PluginSDK)

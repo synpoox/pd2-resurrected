@@ -1,0 +1,150 @@
+"""pd2_art_gen (#2922): the committed fixture plan rebuilds byte for byte, and a fake cache goes scan -> plan -> guide ->
+import -> rerun with nothing pending."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pd2_art_gen as G  # noqa: E402
+
+DATA = Path(__file__).resolve().parent.parent / "data" / "pd2_art"
+
+
+class FixturePlan(unittest.TestCase):
+    def test_plan_is_reproducible_byte_for_byte(self):
+        spec = json.loads((DATA / "qualify.spec.json").read_text("utf-8"))
+        tiles = G.read_tiles(DATA / "qualify.tiles.tsv")
+        self.assertEqual(G.plan_bytes(G.plan(spec, tiles)), (DATA / "qualify.plan.json").read_bytes())
+
+    def test_every_tile_on_exactly_one_sheet(self):
+        p = json.loads((DATA / "qualify.plan.json").read_text("utf-8"))
+        placed = [t for b in p["batches"] for s in b["sheets"] for t in s["tiles"]]
+        self.assertEqual(sorted(placed), sorted(t["tile"] for t in G.read_tiles(DATA / "qualify.tiles.tsv")))
+        self.assertEqual(len(placed), len(set(placed)))
+        self.assertEqual([b["name"] for b in p["batches"]], ["ancestral-trial", "ruined-cistern", "torajan-jungle"])
+        for b in p["batches"]:
+            for s in b["sheets"]:
+                self.assertTrue(1 <= len(s["tiles"]) <= G.PER_SHEET)
+                self.assertIn(s["group"], b["prompts"])
+
+
+def tile(seed, w, h, diamond=False):
+    rng = np.random.default_rng(seed)
+    px = np.zeros((h, w, 4), np.uint8)
+    px[..., :3] = rng.integers(0, 255, (h, w, 3))
+    px[..., 3] = 255
+    if diamond:
+        y, x = np.mgrid[:h, :w]
+        px[abs(x - w / 2) / (w / 2) + abs(y - h / 2) / (h / 2) > 1, 3] = 0
+    return px
+
+
+def fake_cache(root: Path, m: str) -> None:
+    """One map's finished stage-1x export (a floor atlas and a wall atlas) and its 4x upscale entry."""
+    exp = root / "maps" / "s1" / "out" / "export"
+    up = root / "maps" / "up" / "out"
+    exp.mkdir(parents=True)
+    up.mkdir(parents=True)
+    atlases = {f"{m}_floor": {"(0, 1, 0)": tile(1, 16, 8, True), "(0, 1, 1)": tile(2, 16, 8, True)},
+               "act1-x-a1": {"wall_1_0_0": tile(3, 10, 20), "tree_14_0_0": tile(4, 12, 30)}}
+    info = {}
+    for name, tiles in atlases.items():
+        atlas, table, x = np.zeros((32, 64, 4), np.uint8), {}, 2
+        for k, px in tiles.items():
+            h, w = px.shape[:2]
+            atlas[2:2 + h, x:x + w] = px
+            table[k] = {"atlas_xy": [x, 2], "sprite_rect": [0, -h, w, 0]}
+            x += w + 2
+        Image.fromarray(atlas).save(exp / f"{name}_atlas.png")
+        (exp / f"{name}_atlas.json").write_text(json.dumps({"atlas": name, "size": [64, 32], "maps": [m], "tiles": table}))
+        Image.fromarray(atlas).resize((256, 128), Image.Resampling.NEAREST).save(up / f"{name}_atlas.png")
+        info[name] = {"in_png": G.hashlib.sha256((exp / f"{name}_atlas.png").read_bytes()).hexdigest()}
+    (up / "upscale.json").write_text(json.dumps({"atlases": info}))
+    for k in ("s1", "up"):
+        (root / "maps" / k / ".done").write_text(k)
+
+
+class EndToEnd(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="l2922_"))
+        self.cache, self.store = self.tmp / "cache", self.tmp / "store"
+        fake_cache(self.cache, "m1")
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+
+    def run_guide(self, plan, **kw):
+        return G.guide(plan, "b1", self.store, self.cache, kw.get("first"), kw.get("most", 60))
+
+    def test_scan_plan_guide_import_rerun(self):
+        rows = G.scan(["m1"], self.cache)
+        self.assertEqual(sorted(r[1] for r in rows), ["floor", "floor", "tree", "wall"])
+        tsv = self.tmp / "t.tsv"
+        tsv.write_text("tile\tkind\tw\th\tname\tmaps\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows))
+        spec = {"name": "p", "batches": [{"name": "b1", "maps": ["m1"],
+                                          "prompt": {"prefix": "Repaint.", "floor": "Floors.", "wall": "Walls.", "tree": "Trees."}}]}
+        plan = self.tmp / "plan.json"
+        plan.write_bytes(G.plan_bytes(G.plan(spec, G.read_tiles(tsv))))
+        self.assertEqual([s["group"] for s in json.loads(plan.read_text())["batches"][0]["sheets"]], ["floor", "wall", "tree"])
+
+        pending = self.run_guide(plan)
+        self.assertEqual([p["sheet"] for p in pending], ["b1-floor-001", "b1-wall-001", "b1-tree-001"])
+        req = Path(pending[0]["request"])
+        self.assertEqual((req / "prompt.txt").read_text(), "Repaint. Floors.\n")
+        with Image.open(req / "guide.png") as g, Image.open(req / "mask.png") as m:
+            self.assertEqual((g.size, m.size), (G.SHEET, G.SHEET))
+            self.assertEqual(g.getpixel((5, 5)), G.GREY)
+            self.assertEqual(m.getpixel((256, 256)), 255)
+        self.assertEqual(len(json.loads((req / "request.json").read_text())["slots"]), 2)
+        self.assertEqual([p["sheet"] for p in self.run_guide(plan, first=1)], ["b1-floor-001"])
+        self.assertEqual(self.run_guide(plan, most=1)[0]["request"], str(req))   # same command, same request
+
+        out = self.tmp / "gen.png"
+        Image.new("RGB", (1536, 1024), (1, 2, 3)).save(out)
+        with mock.patch.dict(os.environ, {"PD2R_ART_STORE": str(self.store)}):
+            res = G.import_sheet(self.store, req, out, "s1")
+        self.assertTrue((self.store / res["object"]).is_file())
+        self.assertEqual(G.import_sheet(self.store, req, out, "s1"), res)   # importing again changes nothing
+        self.assertEqual(self.run_guide(plan, first=1), [])                 # rerun: nothing to generate
+        self.assertEqual(len(self.run_guide(plan)), 2)
+        status = json.loads((self.store / "plans/p/b1/status.json").read_text())
+        self.assertEqual((status["done"], status["sheets"]), (1, 3))
+        ledger = [json.loads(x) for x in (self.store / "ledger.jsonl").read_text().splitlines()]
+        self.assertEqual([(x["event"], x["sheet"], x["raw"]) for x in ledger], [("import", "b1-floor-001", res["raw"])])
+
+        other = Path(self.run_guide(plan)[0]["request"])
+        with self.assertRaisesRegex(SystemExit, "already the result"):
+            G.import_sheet(self.store, other, out, "s1")                    # one picture is never two sheets' result
+        Image.new("RGB", (1536, 1025 + 30), (1, 2, 3)).save(out)
+        with self.assertRaisesRegex(SystemExit, "not the guide's 3:2"):
+            G.import_sheet(self.store, other, out, "s1")
+        Image.new("RGB", (1536, 1024), (9, 9, 9)).save(out)
+        with self.assertRaisesRegex(SystemExit, "already has result"):
+            G.import_sheet(self.store, req, out, "s1")
+
+    def test_tile_key_ignores_place_and_hidden_rgb(self):
+        a = tile(5, 8, 4, True)
+        b = a.copy()
+        b[a[..., 3] == 0, :3] = 77
+        self.assertEqual(G.tile_sha(a), G.tile_sha(b))
+        b[0, 4, 0] ^= 1
+        self.assertNotEqual(G.tile_sha(a), G.tile_sha(b))
+
+    def test_batches_take_only_what_earlier_ones_left(self):
+        tiles = [{"tile": "a", "kind": "floor", "name": "x", "maps": "m1,m2"}, {"tile": "b", "kind": "prop", "name": "y", "maps": "m2"}]
+        spec = {"name": "p", "batches": [{"name": "one", "maps": ["m1"], "prompt": {"prefix": "", "floor": "F"}},
+                                         {"name": "two", "maps": ["m2"], "prompt": {"prefix": "", "floor": "F", "wall": "W"}}]}
+        p = G.plan(spec, tiles)
+        self.assertEqual([[s["tiles"] for s in b["sheets"]] for b in p["batches"]], [[["a"]], [["b"]]])
+        spec["batches"][1]["prompt"].pop("wall")
+        with self.assertRaisesRegex(SystemExit, "no wall prompt"):
+            G.plan(spec, tiles)
+
+
+if __name__ == "__main__":
+    unittest.main()
