@@ -123,17 +123,23 @@ def check_inputs(a) -> dict:
 HIDDEN = 1 << 31    # a DS1 floor/wall dword's hidden bit: classic draws nothing there (MXL mapview ds1.py, OpenDiablo2)
 
 
+def hidden_floor(c: int) -> bool:
+    """D2Common 1.13c FUN_6fdb9820 (rva 0x69820) also hides a floor of style 30 whose sequence byte is 0 or 1 (#2941):
+    Horazon's Memory's void (0/30/1, one opaque near-black diamond) that would cover the arches under its platforms."""
+    return (c >> 20) & 0x3F == 30 and (c >> 8) & 0xFF in (0, 1)
+
+
 def drawn_only(data: bytes, ds1) -> tuple:
-    """(bytes, cells blanked): the DS1 sprite_scene draws from, every hidden floor and wall dword set to 0 (no tile).
+    """(bytes, cells blanked): the DS1 sprite_scene draws from, every hidden floor and wall dword (hidden_floor too) set to 0.
     MXL sprite_scene ignores the hidden bit, so it would paint tiles classic never draws (UberDiabloLvl's void, 0/18/7).
     The game still gets the real DS1: this copy only feeds the art. `ds1` is MXL ds1_remap's Ds1 (layer offsets); every
     other byte stays as it is."""
     d = ds1(data)
     n, out, cells = 0, bytearray(data), d.width * d.height
     for layer in [2 * j for j in range(d.walls)] + [2 * d.walls + j for j in range(d.floors)]:
-        at = d.layers_at + layer * cells * 4
+        at, floor = d.layers_at + layer * cells * 4, layer >= 2 * d.walls
         for i, c in enumerate(d.cells(layer)):
-            if c & HIDDEN:
+            if c & HIDDEN or floor and hidden_floor(c):
                 struct.pack_into("<I", out, at + 4 * i, 0)
                 n += 1
     return bytes(out), n

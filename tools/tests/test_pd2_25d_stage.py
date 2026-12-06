@@ -202,6 +202,14 @@ class HiddenTileTests(unittest.TestCase):
         self.assertEqual(data, b"HEADER!!" + struct.pack("<8I", 0x00a00001, 0, 0x80000005, 5, 0, 0x00107001,
                                                          0x80000000, 0) + b"tail")
 
+        # #2941: D2Common hides a floor of style 30, sequence byte 0 or 1 (Horazon's Memory's void); not a wall, not 30/2
+        cells = [0x01e00101, 0, 0, 0, 0x01e00101, 0x01e00201, 0, 0]
+        data, n = S.drawn_only(b"HEADER!!" + struct.pack("<8I", *cells) + b"tail", Ds1)
+        self.assertEqual(n, 1)
+        self.assertEqual(data, b"HEADER!!" + struct.pack("<8I", 0x01e00101, 0, 0, 0, 0, 0x01e00201, 0, 0) + b"tail")
+        self.assertTrue(S.hidden_floor(0x01e00001))
+        self.assertFalse(S.hidden_floor(0x01e04101))   # the engine reads the whole byte: 0x41 is not 1
+
 
 class KeySpecularTests(unittest.TestCase):
     """#2342: the black ground and dark art reflected the stock key light (specularContribution 1.0) as a grey sheet."""
