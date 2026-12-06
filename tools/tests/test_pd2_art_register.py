@@ -132,8 +132,9 @@ class RegisterTest(unittest.TestCase):
         out[0, 0, 3] = 0
         problems, m = R.gates("x", S, B, out, B[..., :3].astype(np.float32), R.U.FLOOR_GROWN)
         self.assertTrue(any("alpha differs" in p for p in problems))
-        self.assertTrue(any("dE00" in p for p in problems))
-        self.assertTrue(any("luma shift" in p for p in problems))
+        self.assertTrue(any("dE00" in p for p in m["report_only"]))   # #2925: reported, not a failure
+        self.assertTrue(any("luma shift" in p for p in m["report_only"]))
+        self.assertFalse(any("dE00" in p or "luma" in p for p in problems))
         self.assertGreater(m["de00"], R.DE00_MAX)
 
     def test_de00_reference_pair(self):
@@ -170,7 +171,7 @@ class RegisterTest(unittest.TestCase):
         R.correct(px, S, [0, 0, 160, 79], True)
         self.assertEqual(int(px[..., :3].max()), 0)
 
-    def test_accept_keeps_an_owner_accepted_miss_and_records_it(self):   # #2925
+    def test_owner_accepted_list_keeps_a_named_gate_miss_and_records_it(self):   # #2925
         s = blank()
         box = draw(s, self.cells["w"], (180, 60))
         from PIL import Image
@@ -181,14 +182,15 @@ class RegisterTest(unittest.TestCase):
         base = ["sheet", "--layout", str(self.root / "l.json"), "--raw", str(self.root / "raw.png"), "--export",
                 str(self.ex), "--up", str(self.up), "--store", str(self.root / "store")]
         real = R.gates
-        miss = lambda *a: (real(*a)[0] + ["t/1: local luma shift 1.11 levels"], real(*a)[1])
-        key = f"{ent['atlas']}/{ent['tile']}"
+        miss = lambda *a: (real(*a)[0] + ["t/1: seam where it meets its neighbours (step ratio 1.74)"], real(*a)[1])
         with unittest.mock.patch.object(R, "gates", miss):
-            self.assertEqual(R.main(base + ["--out", str(self.root / "a.json")]), 1)
-            self.assertEqual(R.main(base + ["--accept", key + "=offset", "--out", str(self.root / "b.json")]), 1)
-            self.assertEqual(R.main(base + ["--accept", key + "=local luma shift", "--out", str(self.root / "c.json")]), 0)
-        row = json.loads((self.root / "c.json").read_text())["entries"][0]
-        self.assertEqual(row["accepted"], ["t/1: local luma shift 1.11 levels"])
+            self.assertEqual(R.main(base + ["--accepted", str(self.root / "none.json"), "--out", str(self.root / "a.json")]), 1)
+            sha = json.loads((self.root / "a.json").read_text())["entries"][0]["tile_sha256"]
+            for gate, want in (("halo", 1), ("seam", 0)):   # only the named gate is accepted, for this tile only
+                (self.root / "acc.json").write_text(json.dumps({sha: {"gate": gate, "reason": "owner accepted test"}}))
+                self.assertEqual(R.main(base + ["--accepted", str(self.root / "acc.json"), "--out", str(self.root / f"{gate}.json")]), want)
+        row = json.loads((self.root / "seam.json").read_text())["entries"][0]
+        self.assertEqual(row["accepted"]["reason"], "owner accepted test")
         self.assertIn("art_sha256", row)
 
     def test_cli_stores_art_and_provenance_immutably(self):

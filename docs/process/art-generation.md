@@ -85,3 +85,11 @@ Each tile goes to the first batch whose maps draw it, onto six-slot sheets of on
 lower walls, tree, roof). The plan is a pure function of the spec and the tile list (`tools/tests/test_pd2_art_gen.py`
 rebuilds it byte for byte). Changing a prompt or the tile list changes the affected requests' keys: their sheets are
 generated again, so freeze the plan before a batch starts.
+
+## Gate rejects and owner-accepted tiles (#2925)
+
+Registration fails a tile only on seam, halo or alpha; the offset, luma and dE00 readings stay in the row's
+`report_only`, and a painting that sits up to 16 px off its cell is moved back onto it. A tile the owner accepts on one
+named gate is listed in `tools/data/pd2_art/owner-accepted.json` (tile sha, gate, reason): its art is stored and the miss
+is recorded in the row's `accepted`. Never a global waiver. A retry plan (`cistern-retry.*`) is a new plan of the rejected
+tiles with a changed prompt, run as its own batch.

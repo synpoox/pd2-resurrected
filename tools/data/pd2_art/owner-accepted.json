@@ -1,0 +1,12 @@
+{
+ "94bcaa61f59b163b9d2e18707c0e1601ca4a0248b2c51e4e2f68264d7488c060": {
+  "gate": "seam",
+  "reason": "owner accepted 2026-12-06, OOB void",
+  "tile": "ruinedcistern_floor/(0, 39, 49, 0)"
+ },
+ "c5b8ade7b539e1495b5d0f603eab6635c99d99d65caabd8d9d4a051f93d0ab2a": {
+  "gate": "seam",
+  "reason": "owner accepted 2026-12-06, OOB void",
+  "tile": "ruinedcistern_floor/(0, 39, 48, 0)"
+ }
+}

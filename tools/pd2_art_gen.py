@@ -147,7 +147,7 @@ class Pixels:
                 self.where.setdefault(sha, (png, xy, w, h))
         self.up = {}
         for uj in (cache / "maps").glob("*/out/upscale.json"):
-            if (uj.parents[1] / ".done").exists():
+            if (uj.parents[1] / ".done").exists() and not (uj.parent / "art.json").exists():   # an art step's copy holds painted tiles, not the stock 4x
                 for atlas, info in json.loads(uj.read_text("utf-8")).get("atlases", {}).items():
                     self.up.setdefault(info.get("in_png"), uj.with_name(atlas + "_atlas.png"))
         self.open = {}
