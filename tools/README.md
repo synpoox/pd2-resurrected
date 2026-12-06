@@ -12,8 +12,8 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 
 ## Install
 
-- `install.ps1`: installs the built plugins (and optionally a modkit build) into a D2R folder.
-- `install_target.py`: what `install.ps1 -Game` is and where its backups go (#2523).
+- `install.ps1`: installs the built plugins (and optionally a modkit build) into a D2R folder; the toolkit's
+  `testing/install_target.py` decides what `-Game` is and where its backups go (#2523).
 - `mirror_base_bank.py`: copies the RotW tables into the Classic/LoD bank, `excel/base/` (#1853).
 - `model_lod_records.py`: the loader's saved model records for the mod's models (#2732).
 - `loader140_cache.py`: generates `plugin/common/loader140_cache.inc`, the loader 1.4.0 image build cache (#2680). No test: run once per loader image; its output is committed.
@@ -79,5 +79,3 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 
 - `prepare_release.py`: release preparation; never tags or publishes (#2108, #2447).
 - `release_precheck.py`: refuses an `out/data` that still holds the retired converter's output (#965).
-- `release_rehearsal.py`: installs, upgrades or rolls back a release by its manifest (#966).
-- `release_validate.py`: runs the launcher's validate-release on a staged `dist/` (#2427).

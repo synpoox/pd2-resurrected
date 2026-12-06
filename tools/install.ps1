@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Game <slot> -Data . [-DryRun]
 #
 # Which folders are test slots comes from the toolkit's testing config (MODKIT_TESTING_CONFIG), never from the path, so a
-# slot may live anywhere (#2523). tools\install_target.py decides before anything is written: a slot needs its lock held
+# slot may live anywhere (#2523). The toolkit's testing\install_target.py decides before anything is written: a slot needs its lock held
 # by MODKIT_RUN; the config's install_dir (the source game), a slot of another config and a backup inside -Game are
 # refused. Any other D2R folder is a manual development install. -DryRun prints what would be copied and moved and stops.
 #
@@ -42,7 +42,7 @@ if (-not $Toolkit) {
 $Game = (Resolve-Path $Game).Path.TrimEnd('\')
 if (-not (Test-Path (Join-Path $Game "D2R.exe"))) { throw "$Game is not a D2R folder" }
 # A test slot belongs to one run: refuse before writing anything unless MODKIT_RUN holds its lock (#1241, #2523)
-$gate = @(py -3 (Join-Path $PSScriptRoot "install_target.py") --game $Game --toolkit $Toolkit "--backup-dir=$BackupDir")
+$gate = @(py -3 (Join-Path $Toolkit "testing\install_target.py") --game $Game "--backup-dir=$BackupDir")
 if ($LASTEXITCODE -ne 0) { throw (($gate -join "`n") + "`nnothing written") }
 $slot = ($gate | Where-Object { $_ -like 'slot=*' }) -replace '^slot=', ''
 $backup = ($gate | Where-Object { $_ -like 'backup=*' }) -replace '^backup=', ''
