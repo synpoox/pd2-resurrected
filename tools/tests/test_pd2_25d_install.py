@@ -369,7 +369,7 @@ class UpscaleMissTests(unittest.TestCase):
             env = {"devices": ["0 GPU"]}
             with mock.patch.object(I.U, "devices", return_value=["0 GPU"]) as probe:
                 made = []
-                I.cached_step(cache, "art", cache / "w" / "art", made.append, [], None)   # build_map's non-upscale miss
+                I.cached_step(cache, "art", cache / "w" / "art", lambda o: (o.mkdir(parents=True), made.append(o)), [], None)   # build_map's non-upscale miss
                 self.assertEqual((made, probe.call_count), ([cache / "w" / "art"], 0))
                 dev.live = None
                 with self.assertRaises(I.InstallError) as e:
