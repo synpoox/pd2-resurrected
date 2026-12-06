@@ -13,7 +13,6 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
-#include "../core-events/arena_spots.h"
 
 #include <D2RLPlugin/mutations.h>
 
@@ -45,6 +44,8 @@ std::atomic<uint32_t> g_reviveSplashes {0};
 }  // namespace pd2r::skills
 
 namespace {
+
+using AuraEventFn = int32_t (*)(Game*, int32_t, Unit*, Unit*, void*, int32_t, int32_t) noexcept;
 
 auto AuraEventReviveSplash(Game* game, int32_t, Unit* unit, Unit* target, void* damage, int32_t,
                            int32_t) noexcept -> int32_t {

@@ -13,7 +13,6 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
-#include "../core-events/arena_spots.h"
 
 #include <D2RLPlugin/mutations.h>
 
@@ -32,6 +31,8 @@
 using namespace pd2r::skills;
 
 namespace {
+
+constexpr int32_t OverlayLifeHeal = 151;
 
 // --- Blood Golem's heal per hit (#2001) ------------------------------------------------------------------------------
 // PD2 writes its own aura event 23 (ProjectDiablo.dll 0x10346f20, PD2.gpr; 0x10346f30 installed) over 1.13c's

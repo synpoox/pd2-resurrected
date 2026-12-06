@@ -13,7 +13,6 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
-#include "../core-events/arena_spots.h"
 
 #include <D2RLPlugin/mutations.h>
 

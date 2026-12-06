@@ -13,7 +13,6 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
-#include "../core-events/arena_spots.h"
 
 #include <D2RLPlugin/mutations.h>
 
@@ -32,6 +31,8 @@
 using namespace pd2r::skills;
 
 namespace {
+
+constexpr int MeleeRollToHitCall = 0x120;  // MeleeRoll's call to D2R's to-hit roll (93847: 0x44b840)
 
 // --- Blade Sentinel's think (PD2 monai row 102, BladeCreeper: 0x1035fd10; #1869) ----------------------------------
 // D2R's think (0x5c7900, found by its signature) keeps what PD2's keeps: it lives out calc4, makes the blade creeper

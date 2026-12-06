@@ -13,7 +13,6 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
-#include "../core-events/arena_spots.h"
 
 #include <D2RLPlugin/mutations.h>
 
@@ -49,7 +48,7 @@ namespace {
 constexpr int32_t Vengeance = 111, Joust = 450;  // merged ids
 // Merged states: the aura lists whose elemental damage Vengeance leaves out (holyfire, holywind, holyshock, enchant,
 // coldenchant), its chain marker (justhit) and the state each burst clears (shatter)
-
+constexpr int32_t HolyFire = 35, HolyWind = 43, HolyShock = 46;  // enchant, coldenchant: common.h
 constexpr int32_t JustHit = 86, Shatter = 107;
 
 constexpr int32_t CriticalStrike = 337;  // passive_critical_strike, the same id in PD2 and D2R

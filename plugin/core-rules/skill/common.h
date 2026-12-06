@@ -196,9 +196,6 @@ inline constexpr auto Pd2Chance(int32_t def, int32_t ar, int32_t dlvl, int32_t a
 // Names the victim of the one Leap Attack hit about to run (skill_functions.cpp LeapHitOne); nullptrs after it.
 auto LeapAttackLeech(d2r::Unit* unit, d2r::Unit* victim) noexcept -> void;
 
-// Inventory gold cap (#2027, gold_cap.cpp): the cap function's RVA (D2R's max inventory gold of a unit, `int32_t (*)(Unit*)`), 0 when its signature is not found.
-auto GoldCapRva(const D2RL::PluginContext* context) noexcept -> uint64_t;
-
 // --- Slow skips the prime evils (#2004, slow_prime_evil.cpp) ---
 // Hides the attacker's item_slow event nodes for one event 5/6 dispatch (item_rules.cpp's HitEvent relay) when the
 // target is a prime evil, and shows them again for a splash hit on another unit inside an outer call that hid them.
@@ -252,7 +249,6 @@ using d2r::Unit;
 
 using CltDoFn = int32_t (*)(Unit* unit, int32_t skillId, int32_t level) noexcept;
 
-
 extern std::atomic<uint32_t> g_splitThrowCasts;
 
 extern std::atomic<uint32_t> g_splitThrowClientCasts;
@@ -290,24 +286,14 @@ auto VanillaSlot(uint64_t table, int slot) noexcept -> Fn {
 
 // PD2's Find guard: a corpse whose owner is a player (a summon or minion) can't be searched. D2R's unowned units
 // carry id 0 or -1 here; both pass.
-
-// PD2's Find guard: a corpse whose owner is a player (a summon or minion) can't be searched. D2R's unowned units
-// carry id 0 or -1 here; both pass.
 inline auto OwnedByPlayer(Unit* target) noexcept -> bool {
 	const uint32_t id = At<uint32_t>(target, d2r::rva::UnitOwnerId);
 	return At<int32_t>(target, d2r::rva::UnitOwnerType) == 0 && id != 0 && id != UINT32_MAX;
 }
 
-// PD2's 46 bosses whose corpses can't be searched (map, uber and PD2-only-area bosses; docs/research/skills/w10-barbarian.md),
-// as merged monstats ids.
-
 struct StatValue {
 	int32_t stat, value;
 };
-
-// Stats on a `state` list `owner` puts on `unit` for `frames`, by NewStateList's recast rule (PD2's timed-state
-// helper 0x1036d7d0 has the same one): an older list of the same skill and level is extended and keeps its values, a
-// lower level is refused, anything else is replaced. Returns what happened, for the logs.
 
 // Stats on a `state` list `owner` puts on `unit` for `frames`, by NewStateList's recast rule (PD2's timed-state
 // helper 0x1036d7d0 has the same one): an older list of the same skill and level is extended and keeps its values, a
@@ -335,13 +321,10 @@ inline auto TimedStatList(uint32_t dataFlag, Unit* owner, Unit* unit, int32_t sk
 	return "new";
 }
 
-
 inline auto TimedStatList(uint32_t dataFlag, Unit* owner, Unit* unit, int32_t skillId, int32_t level, int32_t frames,
                    int32_t state, std::initializer_list<StatValue> stats) noexcept -> const char* {
 	return TimedStatList(dataFlag, owner, unit, skillId, level, frames, state, stats.begin(), stats.end());
 }
-
-// A skill missile's params from (x, y), owned by and launched from the unit; the caller sets the targets.
 
 // A skill missile's params from (x, y), owned by and launched from the unit; the caller sets the targets.
 inline auto SkillMissileParams(Unit* unit, int32_t flags, int32_t missile, int32_t x, int32_t y, int32_t skillId,
@@ -362,10 +345,6 @@ inline auto SkillMissileParams(Unit* unit, int32_t flags, int32_t missile, int32
 // PD2's ring (0x1036d250 server, 0x1036d370 client): one missile at every (64 / count)-th of D2's 64 directions, so
 // count 10 makes 11 and count 6 makes 7; 0 or over 64 makes 64.
 // RingStep: one at every step-th direction (1.13c's ring helpers, D2Game 0x93d60, take the step).
-
-// PD2's ring (0x1036d250 server, 0x1036d370 client): one missile at every (64 / count)-th of D2's 64 directions, so
-// count 10 makes 11 and count 6 makes 7; 0 or over 64 makes 64.
-// RingStep: one at every step-th direction (1.13c's ring helpers, D2Game 0x93d60, take the step).
 template <typename Create>
 auto RingStep(int32_t step, Create create) noexcept -> int32_t {
 	const auto* dx = reinterpret_cast<const int32_t*>(d2r::imageBase + d2r::rva::DirectionX);
@@ -377,7 +356,6 @@ auto RingStep(int32_t step, Create create) noexcept -> int32_t {
 	return created;
 }
 
-
 template <typename Create>
 auto Ring(int32_t count, Create create) noexcept -> int32_t {
 	if (count <= 0 || count > 64) {
@@ -385,9 +363,6 @@ auto Ring(int32_t count, Create create) noexcept -> int32_t {
 	}
 	return RingStep(64 / count, create);
 }
-
-// PD2's server ring call (0x1036d250 with flags 3): `count` missiles of row `missile` from x/y (Ring), owned by and
-// launched from the unit. Returns how many were created.
 
 // PD2's server ring call (0x1036d250 with flags 3): `count` missiles of row `missile` from x/y (Ring), owned by and
 // launched from the unit. Returns how many were created.
@@ -435,16 +410,11 @@ constexpr int32_t CorpseNoDraw = 104;  // states.txt corpse_nodraw, the same id 
 // which Splash does.
 extern thread_local bool t_splashing;
 
-constexpr int32_t ProcSplashDamage = 430, GolemSplash = 461, SkeletonSplash = 465;  // merged skill ids
+constexpr int32_t ProcSplashDamage = 430;  // merged skill id
 
 constexpr int32_t IncSplashRadius = 531;
-// PD2's damage% calc for the current skill (0x10305eb0): calc1 for these, calc2 for SplashCalc2; others none.
-// Merged ids: Joust 450, Blade Dance 452 (PD2 378, 380).
-
 using AreaFn = void (*)(Game*, Unit*, d2r::AreaCenter*, int32_t, uint32_t, int32_t (*)(d2r::AreaContext*, Unit*), void*,
                         int32_t) noexcept;  // rva::AreaUnits
-
-// PD2's callback block (built by srvdo 163): the current skill's fields, or Attack's at level 1
 
 // PD2's callback block (built by srvdo 163): the current skill's fields, or Attack's at level 1
 struct SplashHit {
@@ -472,11 +442,6 @@ struct SplashHit {
 using ToHitRollFn = int32_t (*)(Unit*, Unit*, int32_t, int32_t) noexcept;
 
 extern ToHitRollFn g_toHitRoll;
-
-constexpr int MeleeRollToHitCall = 0x120;  // MeleeRoll's call to it (93847: 0x44b840)
-
-// D2R's area apply (0x436e90) with a melee hit's events: PD2's apply (0x10305880, its event step 0x10305c30) fires
-// domeleedamage on the attacker and event 1 on the victim, where D2R's area apply fires 6 and 2.
 
 // One unit in range (PD2's callback 0x10303190): a hit with no to-hit roll and the current skill's flags, damage% and
 // hit class, the skill's elemental and physical damage, weapon damage at SrcDam, life leech halved (at least 1). Counts
@@ -520,20 +485,14 @@ extern std::atomic<uint32_t> g_vengeanceLinks;
 
 extern std::atomic<uint32_t> g_jousts;
 
-// Merged states: the aura lists whose elemental damage Vengeance leaves out (holyfire, holywind, holyshock, enchant,
-// coldenchant), its chain marker (justhit) and the state each burst clears (shatter)
-constexpr int32_t HolyFire = 35, HolyWind = 43, HolyShock = 46, Enchant = 16, ColdEnchant = 223;
+// Merged states enchant and coldenchant (Vengeance and the ally buff)
+constexpr int32_t Enchant = 16, ColdEnchant = 223;
 
 // --- Dragon Flight (PD2 srvdofunc 178; docs/research/skills/w31-dragon-flight-psychic-hammer.md) -------------------------
 // Read from ProjectDiablo.dll: srvdo 178 at 0x103b4180.
 extern std::atomic<uint32_t> g_dragonFlights;
 
 extern std::atomic<uint32_t> g_dragonFlightHits;
-
-constexpr int32_t Bash = 126, UberTalicBash = 580;
-
-// --- Poison Dagger (PD2 srvdofunc 164 -> router 190, cltdofunc 102 -> 122; docs/research/skills/necromancer-w11.md) ---------
-// PD2's srvstfunc 68 only calls slot 32, D2R's melee start, so the merge points it there (pd2_port.FUNCS).
 
 // --- Poison Dagger (PD2 srvdofunc 164 -> router 190, cltdofunc 102 -> 122; docs/research/skills/necromancer-w11.md) ---------
 // PD2's srvstfunc 68 only calls slot 32, D2R's melee start, so the merge points it there (pd2_port.FUNCS).
@@ -554,18 +513,16 @@ extern std::atomic<uint32_t> g_hungers;
 
 // --- Assassin charge-up finishers (PD2 srvdofunc 170 -> router 190, srvprg 171 -> 184, 172 -> 185, 39 -> 186,
 // 139 -> 181; docs/research/skills/w29-assassin-finishers.md) ---------------------------------------------------------------
-// Tiger Strike, Fists of Fire, Cobra Strike, Claws of Thunder, Blades of Ice, Royal Strike, RakanothStrike (merged ids)
-constexpr int32_t TigerStrike = 254, FistsOfFire = 259, CobraStrike = 265, ClawsOfThunder = 269, BladesOfIce = 274,
-                  RoyalStrike = 280, RakanothStrike = 630;
+// Tiger Strike, RakanothStrike (merged ids; the other finishers' ids are in charge_up.cpp)
+constexpr int32_t TigerStrike = 254, RakanothStrike = 630;
 
 extern std::atomic<uint32_t> g_chargeHits;
 
-// PD2's charge spread (0x1037d780): Multiple Shot's line through the target, stepping the other way round, with
-// PD2's own handling of a target within 2 subtiles.
+// PD2's charge spread (charge_up.cpp ChargeSpread). shortcut: stays here though only charge_up.cpp uses it: moving it
+// reorders MSVC's output in every file that includes this header (#2872); move it when a DLL change is due anyway.
 struct Spread {
 	int32_t x, y, dx, dy;  // first aim point and the step to the next
 };
-
 
 // shortcut: PD2 seeds each maker from a counter it keeps on the caster (+0xcc, bumped per maker); D2R's callback 1
 // seeds from its argument plus a path value, so each maker gets the next value of one game-wide counter. Upgrade if
@@ -600,7 +557,6 @@ auto Walls(Unit* unit, int32_t missile, int32_t count, int32_t skillId, int32_t 
 	return created;
 }
 
-
 // --- Fire Claws (PD2 srvdofunc 175, cltdofunc 110; docs/research/skills/druid-w24.md) ------------------------------------
 // Read from ProjectDiablo.dll: srvdo 175 at 0x103b3ad0, cltdo 110 at 0x103abbd0. A claw hit on the skill's target
 // unit, then calc2 makers of srvmissilea (the client: cltmissilea, aimed at the target unit) with Firestorm's maker
@@ -627,11 +583,6 @@ extern std::atomic<uint32_t> g_novas;
 
 extern std::atomic<uint32_t> g_novaClients;
 
-auto SrvDoNova(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcept -> int64_t;
-
-// Client half (PD2 cltdo 100): the same ring of calc2 cltmissilea.
-auto CltDoNova(Unit* unit, int32_t skillId, int32_t level) noexcept -> int32_t;
-
 // --- Item casts of the novas (PD2 ItemEffect 183 -> 187; IR5, #240) ----------------------------------------------------
 // Read from ProjectDiablo.dll: srvdo 183 at 0x103b5080 (its installer 0x1036ba20). An item cast of a nova (a hit skill,
 // a charge) makes PD2's ring (0x1036d250: 64 of srvmissilea, flags 3, no range) at the skill target unit's position,
@@ -652,8 +603,6 @@ constexpr auto CastStep(uint32_t v) noexcept -> uint32_t {
 	return (((v & 0xfffff) + count) * 0x6ac690c6u & 0xfffff) + count;
 }
 
-// PD2 0x103805f0: CastStep, except that the first cast seeds the sequence from the unit id
-
 // --- Static Field (PD2 srvdofunc 160 -> router 190) ------------------------------------------------------------------
 // Read from ProjectDiablo.dll: srvdo 160 at 0x103b1dc0, per-unit damage 0x10302830, per-unit debuff 0x1036c920
 // (docs/research/skills/w27-static-field-combustion.md). Two passes over the units within aurarangecalc that aurafilter
@@ -666,10 +615,6 @@ constexpr auto LifePercent(int32_t life, int32_t maxLife) noexcept -> int32_t {
 	return (maxLife >> 8) == 0 ? 0 : (life >> 8) * 100 / (maxLife >> 8);
 }
 
-// PD2's damage on one unit, in life's 1/256 (0x10302830): calc1 percent of current life, at least calc2; if that,
-// lowered by lightresist, would beat (100 - StaticFieldMin) percent of max life (itself lowered by the resist, never
-// raised), that max-life share instead. The resist is applied again when the hit lands.
-
 // PD2's 0x1036df10: a resist reduction (damage, magic, fire, light, cold, poison resist) on a monster that is not a
 // mercenary and already resists 100 or more is halved.
 constexpr auto ImmuneHalved(int32_t value, int32_t stat, bool monsterNotHireling, int32_t current) noexcept -> int32_t {
@@ -679,17 +624,15 @@ constexpr auto ImmuneHalved(int32_t value, int32_t stat, bool monsterNotHireling
 
 constexpr size_t AuraStats = 6;  // aurastat1-6
 
-
 constexpr int32_t TempSkillBuff = 270;
 
 constexpr int32_t SkillFrenzyStat = 169;
 
 constexpr int32_t SplashFrames = 25 * 60 * 10;
 
-
 extern std::atomic<uint32_t> g_frenzyHits;
 
-constexpr int32_t StatHitpoints = 6, OverlayLifeHeal = 151;
+constexpr int32_t StatHitpoints = 6;
 
 // --- Leap, Leap Attack, Leap Attack Korlic (PD2 srvdofunc 153 -> 172, cltdofunc 97 -> 115) ------------------------------
 // Read from ProjectDiablo.dll: srvdo 153 at 0x103b1300, cltdo 97 at 0x103ab280 (docs/features/core-rules.md). PD2's leap path is
@@ -699,7 +642,6 @@ extern std::atomic<uint32_t> g_leaps;
 extern std::atomic<uint32_t> g_leapClients;
 
 using UnitSkill = uint8_t;
-
 
 auto UnitSkillOf(Unit* unit, int32_t skillId) noexcept -> UnitSkill*;
 
@@ -782,16 +724,6 @@ extern std::atomic<uint32_t> g_smiteEvents;
 constexpr int32_t SkillSmite = 97;                              // merged id, PD2's
 
 constexpr int32_t StatCrushingBlow = 136;                       // itemstatcost crushingblow
-
-// Holy Sword start: the weapon must be both a sword and two-handed.
-
-using AuraEventFn = int32_t (*)(Game*, int32_t, Unit*, Unit*, void*, int32_t, int32_t) noexcept;
-
-// PD2's event 16 on Smite: one roll a hit with the crushingblow stat, its per-hand sum and calc3, on the damage block
-// before D2R applies it, as a domeleedamage event runs. CrushingBlowApply's slot holds PD2's blow (item_rules.cpp,
-// with Smite's calc4).
-// shortcut: if D2R also rolls item crushing blow inline (outside the dump), a Smite hit rolls the item's chance twice;
-// upgrade if the game check shows more blows than crushingblow + calc3 allows.
 
 using QueueHitFn = void (*)(Game*, Unit*, Unit*, uint8_t*, uint8_t) noexcept;
 extern QueueHitFn g_queueHitOriginal;

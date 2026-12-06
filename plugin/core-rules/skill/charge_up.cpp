@@ -13,7 +13,6 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
-#include "../core-events/arena_spots.h"
 
 #include <D2RLPlugin/mutations.h>
 
@@ -32,6 +31,9 @@
 using namespace pd2r::skills;
 
 namespace {
+
+// Fists of Fire, Cobra Strike, Claws of Thunder, Blades of Ice, Royal Strike (merged ids)
+constexpr int32_t FistsOfFire = 259, CobraStrike = 265, ClawsOfThunder = 269, BladesOfIce = 274, RoyalStrike = 280;
 
 constexpr int32_t ProgressiveSteal = 319;  // aurastat1 of Cobra Strike and RakanothStrike (the same id in PD2)
 

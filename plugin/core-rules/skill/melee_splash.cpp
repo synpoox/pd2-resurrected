@@ -13,7 +13,6 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
-#include "../core-events/arena_spots.h"
 
 #include <D2RLPlugin/mutations.h>
 
@@ -32,6 +31,8 @@
 using namespace pd2r::skills;
 
 namespace {
+
+constexpr int32_t GolemSplash = 461, SkeletonSplash = 465;  // merged skill ids
 
 // --- Melee splash (PD2 srvdofunc 163 -> router 190) ---------------------------------------------------------------
 // Read from ProjectDiablo.dll: srvdo 163 at 0x103b2340, its per-unit callback 0x10303190; Revive's aura event 32

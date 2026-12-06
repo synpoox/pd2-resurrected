@@ -13,7 +13,6 @@
 #include "sig_hook.h"
 #include "skill_router.h"
 #include "../skill_functions.h"
-#include "../core-events/arena_spots.h"
 
 #include <D2RLPlugin/mutations.h>
 
@@ -45,6 +44,8 @@ std::atomic<uint32_t> g_bashKnockbacks {0};
 }  // namespace pd2r::skills
 
 namespace {
+
+constexpr int32_t Bash = 126, UberTalicBash = 580;
 
 constexpr int32_t FindPotion = 131;
 
