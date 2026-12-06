@@ -109,7 +109,7 @@ Actions > Variables): `PD2R_PD2_INSTALL`, the PD2 folder the gate extracts from;
 D2R folder. The repository is public, so Settings > Actions > General > "Fork pull request workflows from outside
 collaborators" must stay on "Require approval for all external contributors": a fork's PR could otherwise edit a
 workflow to run on this runner. Read a fork PR's workflow changes before approving its run. Each runner also needs the
-job-started hook, the toolkit's `tools/ci_runner_guard.ps1` (set in its `.env`), which refuses fork PRs and any other untrusted run before
+job-started hook, the toolkit's `tools/ci_runner_guard.ps1` (set in its `.env`; install, refresh and verify: [Runner hook install and verify](../agents/fork-validation.md#runner-hook-install-and-verify)), which refuses fork PRs and any other untrusted run before
 a step starts; setup, and how a fork PR gets `table-diff` and `unit` on its reviewed commit:
 [docs/agents/fork-validation.md](../agents/fork-validation.md).
 
