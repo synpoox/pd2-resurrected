@@ -2,6 +2,10 @@
 
 Player-facing changes, newest first. Entries follow PD2 unless noted. Until multiplayer, a build may break characters (ADR 0003).
 
+### 0.4.1-alpha (2026-12-06)
+
+- Fixed the Cube hotkey and LB + RB + A sending stash stacks past 50 to the Cube, which lost units in a transmute (#2899).
+
 ### 0.4.0-alpha (2026-12-05)
 
 - `/set-home 0-5` picks the town a character starts in when joining a game.
