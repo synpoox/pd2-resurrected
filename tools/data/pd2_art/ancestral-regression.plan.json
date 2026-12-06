@@ -1,0 +1,196 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "frozenriver1"
+   ],
+   "name": "ancestral-trial-regression",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and dark blue-grey/teal palette at the same brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief, fracture lines, layers and small frost seams. Preserve plain medium-grey sheet background and all empty slots. No light effects, color shift, glow, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep wood plank grain, paving borders, ice banks, rare existing stains and root patterns precisely in their own places. Keep flat dark voids flat and preserve tile joins. Visible remastered shale and fine translucent ice cracks inside the existing areas only.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and dark blue-grey/teal palette at the same brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief, fracture lines, layers and small frost seams. Preserve plain medium-grey sheet background and all empty slots. No light effects, color shift, glow, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate ice bank, sheer cliff face, stalagmite, weathered prop or rock overhang in its own slot. Keep the exact silhouette, the horizontal rock top and vertical wall faces, and the holes and shadows as in the reference. Resolve overlapping thin ice facets and dark rock strata, preserving existing frost colors. Preserve existing wood posts or frozen props whenever present with their original materials. Clearer ice fracture detail and chipped rock faces at the original contrast."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-001",
+     "tiles": [
+      "b89f0d9b2b496045e7c81c3a7242834cc3bf5f976911504466a9070651f59d8e",
+      "8de68ef7ef97bbcc6d0db7c1711efb1ec9f494648254c76c41fa817cc94b6e59",
+      "a82f58aa5a0dec0f1648a0086078473b4357c6c614e8d5ffa06b043acfe037b9",
+      "4af9fa3091ebe6a676ba966201593075922d734e2b15fffad17e95e13ff10a4e",
+      "e030e373bcd82d97a7b5a4d7e977b6951db476ca80f7d39a5ce741391acef625",
+      "7356bb7b6eec1553ad8a59f755852ed16c4d9e532072fd24501d96501590bc31"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-002",
+     "tiles": [
+      "6798655bda95847d6a48b3a7ebb93a9a88d4bc84a361d09ff4970678f7ef4d47",
+      "bdc8aae1532f0f70b782a67c641fae4b28400f180b3edc984e76b9090f11c945",
+      "53bb7502498a5ec135e477f5da2d9b8efd36ee66b44b593a184c38f99d6b6f93",
+      "9081b0343502ff1e1fc8a8272edb6e465123270ffef51c602341e8c90021064c",
+      "21759154b3a3eaeabb330aa1a23edfd8ee99efb1d7e750f386575fd9f43cb090",
+      "698f77dd5628f03b8eb4777053f268b2fb1085d8852e4f06e0161750e64a1984"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-003",
+     "tiles": [
+      "63c5cab5e1bfa4809b849d20092cbefdb8e6676837fb807249e343d68bac0266",
+      "1c35de3b52af02d51aba50991b1f070e748c8d36730ddbd006d862ae5698f99b",
+      "1eb64a1e45d5fbd31e04c4e08181c6c19944bfb5ad87548d5e63b69fa0dbb064",
+      "7217319262731d455e578d0313002fceff865c526d938ef8d1819492db62b6c1",
+      "224a70f9c65960ccbfe1d99615a55b684b032ad6512b5b5450f3b0a3eaeba286",
+      "0f3568e637663db1d49ea33c579fb0040272e10b0f35f110efa180f0798a7b0f"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-004",
+     "tiles": [
+      "e62dd6b737c20a600647237ed005b6f1913dc98b1ae56f03c00a8853b9618cdf",
+      "1a734ea978a27c1141a25f3ba814eaebd250bfa64f42a5a0393486326223ce11",
+      "91f6df958a38bf303cd208171dae1848a503fe947415cc042fd637ada2d6847a",
+      "8fff2e8ac67b22b4beefe65e8a3a5cae5ef0497340e11f3a2cabfddf691ad4f4",
+      "43502a09c4576c15f1bea031706d0772ba824503d831089618009ed7c00d2cac",
+      "4d2e0eba8900b745776785eb6ff21f9ce0255c64dbadecc3a8c88eac47ea1dab"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-005",
+     "tiles": [
+      "44d40e6bea7389becd00853ccc24d1b4389eb63e7f28f99daac5ef425deea5e7",
+      "d5551b00cff2a9a55fa652e624531fa9a5d3d60d011c3d67eab10674dbcf11d2",
+      "a8e7e909874faad5497369f9f8ff6afe705e94f87ad5a4c85d4632437f10dd02",
+      "7e3c7212c7ba8993c23480157f0779c3d1eaca9cc4ba9be85f2f71b90485cc98",
+      "f3c6d396d78cc58e783ed3cd1350599d1489fba0facbe69fe0a230e3bee46881",
+      "e537a6c809256b1d6c8c775f0708a5ccf4ed8e6f81abb5848301fbb782e12df2"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-006",
+     "tiles": [
+      "134232af773dbf0640652d1b20791c312cb9dd6aae63769bfee1ca66fd83e5ae",
+      "8e96a96a9c626d7175ccd596791f50d5d025ce9c006ef60f6fe393a663103ef5",
+      "4f50aa3c92dea03177c9d1808820ed29ba1bed87891eb817b4457997a2ebaf57",
+      "b789e9b512e6df4b7b1049e763fb1d824ce5cd7f94c070315f474c96202448d9",
+      "743859282fdc8303c6403e226da3de72dd6864cde5689a4f505ba271785da494",
+      "cce8ae6285a68c5b5b3d302dfb3857a1366d9abf4a386f43ce9683b096a17109"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-007",
+     "tiles": [
+      "b89c720f45a12d36ae4ffe161dee9ac576810b6b01304fe7d70c0515ad125754",
+      "b9f079c94ecb0e4548b0f2bad897ff291b92b323f579e05e3baeaadaa797072b",
+      "04bd81e4ee02a4f614c9c80c438172751d55b42a9a3f652217d5b11d649b5527",
+      "0bf529663d6c019775bd97f7df8bc76a62f3a6bd807a9c56f2f5f28e194e9903",
+      "76e0800ec496c72dc53343280dfb10112e04e724c9c4e18c0f38007ba8255274",
+      "e46ea2cf5a8c4b7487e9b4f07ba4779f8e88fa062b13eba7d2c4e28dfcf37e7d"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-008",
+     "tiles": [
+      "28deeb70c53b49c5fbdf5ffdca98f41249d6eef1e19a4c66d0dc281ca9f46c29",
+      "7d37f7ed94a64f46f84b6e978e2da47853e77511f4eb2cc5a431c3097a2e21f5",
+      "c523834e516012579865f9f1858ec290f84bb0399e3ed13545a57deac032ad4f",
+      "01580c70d84629fedcf2aefb7239a4b2ab3d92881f3d51b279b4e0d6192b199b",
+      "53de8895727a83070c554523c76c73c99b0a823bbd0d8918cea20a720fbdda24",
+      "6e2c4d0571ce6f86f655fec370b350d39bec07b0c95732d6099032f6aafdaddf"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-009",
+     "tiles": [
+      "889f313d129edb6b233a6b2ea9ef0aa83c2b41ce63f083a35c495eb851b00d9b",
+      "74a5fade65de59704f9364dcf844c5a46eb98a888589f2a6c86565751e399b71",
+      "2c2aca4f1b8ffd3ce2c2aab871c0901bc7d4d8b8d8bead804b3b16db95444ed8",
+      "2ed97ce8aab824dd3cd086efff3fcb62d50dfabe2469afb2bfba14954e7e5653",
+      "f5f82beed761ec88608c5f181e97e959dd2d351fc26598b2d0a7c85028fb4e47",
+      "b2c216c3b63f39470ff5e04a97bd14bf6c787f07d78b7ae4f8ec56128d1dacca"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-010",
+     "tiles": [
+      "0d1f5748a749e998eb2f46cdc5566688225cc82268d15f27fcecc43910853fbb",
+      "2d491cb3882e26ca77c1493f07db178c00d4ece8bf440e60c7feb17ee52de9b4",
+      "57be7dfec16072b3c6974ea3e919088942f509e0feb4dd603005f4f4681f14b2",
+      "f4f58e49d585f0ed63d5353153b6adbc5e0670f7195532bbc718441e806c3668",
+      "89c434e19b209e8e8d12a0d0439d22736a4b2ea91b3057ece0a2dd365d56f34e",
+      "46f685992ad637ca2434eb0d471515b376697851c35c81d39c13948df86cc978"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-011",
+     "tiles": [
+      "a39fa49c911164459b6825e9b5409e1823a14f7f37651778eb215f3839cc8b3b",
+      "0ad21cc7c122d4844654f107feda28ebe763df72e37a388ad0f0a538e7c42eff",
+      "e588125a005bbcac057253121005c92e4d4be64a979dacb00b545e7dd486ea1b",
+      "d8a7b9abeeea5e3d63253af11f1f34952af3d9ce9fd854daa147d9d0c37c0d9f",
+      "ded122fe7743d1f67e498108a8eca5349282a98ae796b3dbaaf83a55bcd7e55b",
+      "585529fac117cfd9eaab0bc90fc6e7fc2fac4cb926924ebffc9ab3c66d399eb9"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "ancestral-trial-regression-floor-012",
+     "tiles": [
+      "f4f68450a74f4f8ba514a8216628fbf4664dac1525af7d73ad09278912920c08"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "ancestral-trial-regression-wall-001",
+     "tiles": [
+      "c06f820996bf3645110a0a50363a067e5dd121131a4519ebd26f6e7b96a3b25e",
+      "341f54a22a81ac7f5810c4e0d0b8c192c7aa52e6863473ac87bc69b4bd7de5b6",
+      "169947b11dff85fa85201767841b20ea37d58885278ece1b16c5feae59600a5e",
+      "ef8f9ea8de80c8589a7dbde69f55ae1daea28102244d074e69f452009057623a",
+      "c438edbea6f9e1566d750ea8a66133c862a664ecc00a68c24d12ec936c5d341c",
+      "63e51f19429a1a6dda7ce71f2f58dfb79c4cbbac3d66a0dbf8df3252640b06d2"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "ancestral-trial-regression-wall-002",
+     "tiles": [
+      "2e439831e87e603fbcc420a2b36292a43f138390215697304669092d226d6840",
+      "f8bfe14dec241de241a577a31c02ad250110751546df243fd3f9848bf5952add",
+      "54cbbaaf24dae5fb11c72acda3f1a14407282d1d15ca13f1f2c043a537e77013",
+      "1c516bfdd11569690d443b823d9134254f72039acecad4922fa86250958d80f0"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "ancestral-regression",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}

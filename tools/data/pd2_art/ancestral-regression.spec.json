@@ -1,0 +1,16 @@
+{
+ "name": "ancestral-regression",
+ "batches": [
+  {
+   "name": "ancestral-trial-regression",
+   "maps": [
+    "frozenriver1"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and dark blue-grey/teal palette at the same brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief, fracture lines, layers and small frost seams. Preserve plain medium-grey sheet background and all empty slots. No light effects, color shift, glow, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "floor": "Keep every diamond's four corners fixed. Keep wood plank grain, paving borders, ice banks, rare existing stains and root patterns precisely in their own places. Keep flat dark voids flat and preserve tile joins. Visible remastered shale and fine translucent ice cracks inside the existing areas only.",
+    "wall": "Retouch each separate ice bank, sheer cliff face, stalagmite, weathered prop or rock overhang in its own slot. Keep the exact silhouette, the horizontal rock top and vertical wall faces, and the holes and shadows as in the reference. Resolve overlapping thin ice facets and dark rock strata, preserving existing frost colors. Preserve existing wood posts or frozen props whenever present with their original materials. Clearer ice fracture detail and chipped rock faces at the original contrast."
+   }
+  }
+ ]
+}

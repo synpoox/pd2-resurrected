@@ -194,8 +194,9 @@ def compare(stock: np.ndarray, rem: np.ndarray, legacy: np.ndarray, cells, scale
     """The section 6 image metrics of one spot; the three RGBA arrays have one size."""
     ls, lr = luma(stock), luma(rem)
     sil = float(((stock[..., 3] > 0) == (rem[..., 3] > 0)).mean())
-    shifts, dl, de, sharp = [], [], [], []
-    for _, (x0, y0, x1, y1), m in cell_masks(cells, scale, ls.shape):
+    shifts, dl, de, sharp, ids = [], [], [], [], []
+    for cell, (x0, y0, x1, y1), m in cell_masks(cells, scale, ls.shape):
+        ids.append(list(cell))
         a, b = ls[y0:y1, x0:x1], lr[y0:y1, x0:x1]
         shifts.append(phase_shift(a, b) / scale * 4)            # px at 4x of the native frame
         dl.append(abs(float(b[m].mean() - a[m].mean())))
@@ -213,8 +214,10 @@ def compare(stock: np.ndarray, rem: np.ndarray, legacy: np.ndarray, cells, scale
         ratios[mip] = _mip_ratio(rem, legacy, cells, scale, f)
     out = {"silhouette_alpha_equal": round(sil, 5),
            "registration": {"cells": len(shifts), "share_within_2px": round(float(np.mean(np.array(shifts) <= LIMITS["registration_px4x"])), 4) if shifts else None,
-                            "max_px4x": round(max(shifts), 2) if shifts else None},
+                            "max_px4x": round(max(shifts), 2) if shifts else None,   # #2924: the cells to regenerate
+                            "outliers": [[*c, round(s, 2)] for c, s in zip(ids, shifts) if s > LIMITS["registration_px4x"]]},
            "colour": {"max_luma_shift": round(max(dl), 3) if dl else None, "max_de00": round(max(de), 3) if de else None,
+                      "luma_outliers": [[*c, round(v, 2)] for c, v in zip(ids, dl) if v > LIMITS["luma_shift"]],
                       "frame_luma_change": round(float(abs(lr.mean() - ls.mean()) / max(ls.mean(), 1e-6)), 5)},
            "joins": {"ratio_vs_legacy_by_mip": {k: round(v, 3) for k, v in ratios.items()}, "ratio_max": round(max(ratios.values()), 3),
                      "dark_line_px": jr[1], "legacy_dark_line_px": jl[1]},

@@ -1,11 +1,13 @@
 """Stored per-tile repaint art in the 2.5D build (#2920, HR-03 of #2842): one optional step between the upscale and the
 stage 4x (pd2_25d_install.py build_map; research doc 03 section D).
 
-    py -3 tools/pd2_25d_art.py apply --mxl DIR --export DIR --up DIR --out DIR [--manifest M.json] [--store DIR]
+    py -3 tools/pd2_25d_art.py apply --map NAME --mxl DIR --export DIR --up DIR --out DIR [--manifest M.json] [--store DIR]
 
 The manifest (tools/data/pd2_25d_art/manifest.json) maps a tile to its art: {"tiles": {"<tile sha256>": {"art":
-"<sha256>", "size": [w, h], "provenance": "<sha256>"}}}, the tile keyed by pd2_art_register.tile_sha (its 1x cell's
-size, alpha and opaque RGB), so one picture serves every map that lays the tile. The art is a PNG in the art store
+"<sha256>", "size": [w, h], "provenance": "<sha256>", "maps": ["<map>", ...]}}}, the tile keyed by
+pd2_art_register.tile_sha (its 1x cell's size, alpha and opaque RGB), so one picture can serve every map that lays the
+tile. A row applies only to the maps it lists (#2924): a shared stock tile must not repaint, and move the keys of, a map
+nobody qualified. The art is a PNG in the art store
 (objects/sha256/<2 hex>/<sha256>, written by pd2_art_register.py), the 4x cell's size.
 
 apply copies the upscale output (UP) to OUT and, in each atlas, for every cell whose tile has a row: puts the art's
@@ -13,7 +15,8 @@ colour on the opaque pixels (the pipeline's alpha stays), bleeds the colour 8 px
 as maps_upscale.upscale_atlas does) and runs pd2_25d_upscale.check_atlas, whose gates the art must pass. OUT/art.json
 records which art each atlas took. A row whose blob is missing or does not hash to its name fails the step: the keys
 already name the art, so a fallback to Real-ESRGAN would publish another picture under the same key. No network.
-Store: --store, else PD2R_ART_STORE.
+Store: --store, else PD2R_ART_STORE, else the `art` folder next to the 2.5D cache (<PD2R_CACHE>/art, which is also
+the sibling of PD2R_25D_CACHE when that is <PD2R_CACHE>/25d).
 """
 import argparse
 import hashlib
@@ -40,14 +43,26 @@ class ArtError(SystemExit):
         super().__init__("pd2_25d_art: " + msg)
 
 
-def rows(manifest: Path = None) -> dict:
-    return json.loads(Path(manifest or MANIFEST).read_text("utf-8"))["tiles"]
+def store_root() -> Path:
+    if os.environ.get("PD2R_ART_STORE"):
+        return Path(os.environ["PD2R_ART_STORE"])
+    from pd2_25d_install import default_cache   # here, not at the top: the install imports this module
+    return Path(default_cache()).parent / "art"
 
 
-def art_for(export: Path, manifest: Path = None) -> dict:
-    """{tile sha: art sha} for the tiles of a stage 1x export folder that have a manifest row; {} without reading an
-    atlas when the manifest is empty."""
-    tiles, out = rows(manifest), {}
+def rows(manifest: Path = None, map_name: str = None) -> dict:
+    """The manifest's rows; with map_name (a DS1 stem, or the install's 'pd2r25d/<stem>.ds1') only those that list it."""
+    tiles = json.loads(Path(manifest or MANIFEST).read_text("utf-8"))["tiles"]
+    if map_name is None:
+        return tiles
+    stem = Path(map_name).stem
+    return {t: r for t, r in tiles.items() if stem in r.get("maps", ())}
+
+
+def art_for(export: Path, map_name: str, manifest: Path = None) -> dict:
+    """{tile sha: art sha} for the tiles of map_name's stage 1x export folder that have a row for that map; {} without
+    reading an atlas when it has none."""
+    tiles, out = rows(manifest, map_name), {}
     if not tiles:
         return out
     for js in sorted(Path(export).glob("*_atlas.json")):
@@ -88,8 +103,8 @@ def apply(a, bleed=None) -> dict:
     export, up, out = Path(a.export), Path(a.up), Path(a.out)
     if out.exists() and any(out.iterdir()):
         raise ArtError(f"--out {out} is not empty; a clean run needs a new folder")
-    tiles = rows(a.manifest)
-    store = a.store or os.environ.get("PD2R_ART_STORE")
+    tiles = rows(a.manifest, a.map)
+    store = a.store or store_root()
     shutil.copytree(up, out, dirs_exist_ok=True)
     from PIL import Image
     done, problems = {}, []
@@ -102,8 +117,6 @@ def apply(a, bleed=None) -> dict:
             t = tile_sha(small[ay:ay + h, ax:ax + w])
             if t not in tiles:
                 continue
-            if not store:
-                raise ArtError("a manifest row names a tile of this map: give --store or set PD2R_ART_STORE")
             if big is None:
                 big = U.load(dest)
             s = U.SCALE
@@ -140,10 +153,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("apply", help="put the stored art on the upscale output")
-    for k in ("mxl", "export", "up", "out"):
+    for k in ("map", "mxl", "export", "up", "out"):
         p.add_argument("--" + k, required=True)
     p.add_argument("--manifest", help="default: tools/data/pd2_25d_art/manifest.json")
-    p.add_argument("--store", help="art store (default PD2R_ART_STORE)")
+    p.add_argument("--store", help="art store (default PD2R_ART_STORE, else <2.5D cache>/../art)")
     apply(ap.parse_args(argv))
     return 0
 

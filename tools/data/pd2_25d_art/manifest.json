@@ -1,4 +1,2403 @@
 {
  "schema": "pd2r.25d-art-manifest/1",
- "tiles": {}
+ "tiles": {
+  "0063fece40514ea393dd99b1fe3bb5a35018fc65af633662dd3dee153ace7d1c": {
+   "art": "e7b5babaa8951c558175e8d4736b4b1524904b07c73b3b648302f7a6e42fbaf2",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "387ebf2d0d075d1aaae84ed1df1f8ac68d454afc37ca714dba1e09575c2fafb6",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "04bd81e4ee02a4f614c9c80c438172751d55b42a9a3f652217d5b11d649b5527": {
+   "art": "8a936bc2b1bab21fc5e827118aff4052e2775f3396d450ae221c0a3a02416bc2",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4226cba0ca88ae4855131c4c58e834eb576d594f79256e8fc8af5d766175c2fc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "073b0b19646fea5848c493fd8ac5b3fc4a97a4d6c41d642953a0b725f24f8d63": {
+   "art": "3f62846882d3876abf39be4ccc1c58605f0cca6d58e82b762dcd898368ee1d31",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ba14cc4057d404840262cd0a4bbf6fc3319e8504dc8bbf3c9cc776555ebc8bfc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "07bc39206085ff71b9bfd5a238d6827eb1d8a2af77dfb0bf11c7e75f94766243": {
+   "art": "37fd4ad8cef4ac6e95d96d999ab2112933d3370cdd8c231e71e29c02e9b59f20",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3328c884d6395dec1a6b00e5a559a25998762d4a3183173fa5b479798f611d76",
+   "size": [
+    384,
+    364
+   ]
+  },
+  "099d633a7d68aa8ff2b17a4205a341b758d7069fff7ba1bdd6e2564eaa7d61d2": {
+   "art": "55cff4a41f634a621fa88f58fe5d1fd3669bca4008ec03f7458702596c13cb85",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ca56dc0379521105102a188da21d2158466bb7cf65e751f1228a27090711bffb",
+   "size": [
+    408,
+    364
+   ]
+  },
+  "0a4f4c556d78ce65fe2bba8459fef887450aada9396e4adb65a6d2112c825525": {
+   "art": "48cc9a174707339d3c679aa1e55b1fd7dae7657ebb84e4441efe3553682ca210",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "0ad21cc7c122d4844654f107feda28ebe763df72e37a388ad0f0a538e7c42eff": {
+   "art": "ba37d8f714bee59fabfc56c17b2fb1f7a6eb044158a45f0a34f999f14f365c06",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "973f043d447c9f1c0efa1d07b5af03cbc910618c73c22f605d5b174875fe3c65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "0b476823cd3c574413ecfbff6762d35a3fc9d450cb50592ae7c4e31fdb2f556b": {
+   "art": "7164f5f3a8e6b980f05e8e02c669bb5cce83510d0784fcad0300de44640530a2",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "0bf529663d6c019775bd97f7df8bc76a62f3a6bd807a9c56f2f5f28e194e9903": {
+   "art": "3f892f2da7c53b87cc939e32d6f3a79e6461cb9e1e4bb51a2e98aa85df4dc3f8",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4226cba0ca88ae4855131c4c58e834eb576d594f79256e8fc8af5d766175c2fc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "0d1f5748a749e998eb2f46cdc5566688225cc82268d15f27fcecc43910853fbb": {
+   "art": "a0069ce2dfc171ab4f833bfcbe7982ead4b3b8a5c4d591da9c381cd98665b11f",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "32938b06447805b5a4f27231c0de57237628b5ec75c7b8e1f3050faf0f553f41",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "0d571c207318277a5c2480094467811a94f0f40bf79395f786ffb00f62d2b47a": {
+   "art": "f4ac284742989b3881667a6c98db151e1c8eb5866bdad8711342d7963d4c60db",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "69f1bbb5c293c0eab4defb38f73fbc06a78448237e21a4198251b68aef2520a4",
+   "size": [
+    372,
+    716
+   ]
+  },
+  "0da9dc5f7ef4456bf29ca36a964112635794efd10e4b23a617f592b9a29a3c94": {
+   "art": "7065b8d9342c2e6ffac44b2d3d564559737c8efd913b974ce13c2a2c21dbd2b7",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ca56dc0379521105102a188da21d2158466bb7cf65e751f1228a27090711bffb",
+   "size": [
+    372,
+    768
+   ]
+  },
+  "0e759a5456bab146d06fe2b730282371f865bcf4a9eee0ece356b7bc89807a11": {
+   "art": "71a442422f1f572e9b76b9c52cf1b215b8ac540709680c9104b8ea1c49dbf2b5",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eb6e0e66f0f985e21fe0dd4c6f4b3bfc6ed9d763b1ed72e9805db120519407a5",
+   "size": [
+    360,
+    772
+   ]
+  },
+  "0f3568e637663db1d49ea33c579fb0040272e10b0f35f110efa180f0798a7b0f": {
+   "art": "2bd77459180577d915005dbb593dae1ee51776a1cc747bff58c6380d84309ffb",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "107b32b7193ba5ca6715b2e4dfdcc59d5279d6c7c37530dffa5853760222dba8": {
+   "art": "754c2af4ed99e4ad709428a37fcffc1e2e4bb364be390a3280d150b83beb53d7",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3328c884d6395dec1a6b00e5a559a25998762d4a3183173fa5b479798f611d76",
+   "size": [
+    408,
+    368
+   ]
+  },
+  "11cb2dcf329f736dd363028fcb3ce8b221a82bdb74de547b83b3c0997cb8e645": {
+   "art": "23489139cd7cfb63e3b794fe512003d83be4f42438656940e07230ae5e75c149",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e841cbebcaf147988cb030df983f3aa3d176768b9fd1e78de5eb133bd5c96423",
+   "size": [
+    384,
+    780
+   ]
+  },
+  "134232af773dbf0640652d1b20791c312cb9dd6aae63769bfee1ca66fd83e5ae": {
+   "art": "1b050ed02e18369f08fba78cd279c05b0f601a8a002c02632bbdb37e2ccde314",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "13b2dc40e0efd4bf38c2c221b5c8fb532191ce90513ce1c365f455c3de0a6efd": {
+   "art": "8ba7f7c401dfcc08e3f80fdb379b9266d2e309905919639a406920a8ab2f520e",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ba14cc4057d404840262cd0a4bbf6fc3319e8504dc8bbf3c9cc776555ebc8bfc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "13c9577380c0defb64901851306a11605f4a2517711ba094f2825e56c5b14ab0": {
+   "art": "bdf706393c88ab3a77a1676fbc4f9aba7b56bfd26e2d4a8ee60dda3bd89be981",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e841cbebcaf147988cb030df983f3aa3d176768b9fd1e78de5eb133bd5c96423",
+   "size": [
+    380,
+    688
+   ]
+  },
+  "13f1ea93a0081f5841c6efac3f49ef4a6480f171f07d93cb146187716b74e20c": {
+   "art": "a7a4b1184af1cec82e63e2e5eab38e29cf486f4e4e3c15e1399d3b1070d4b6ec",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "69f1bbb5c293c0eab4defb38f73fbc06a78448237e21a4198251b68aef2520a4",
+   "size": [
+    392,
+    396
+   ]
+  },
+  "158bf288a307f5b446e12bdab886e6856932a1a3fc7252744b44bf1f453def7f": {
+   "art": "3091bf45778e2ada93ae3259082020d5aae128fcba9efc8ef7670f37b4a51665",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "1b992094998e4f3137cd43db1462838c14b5e4de56e1feb2c7774f91a3a46f2e",
+   "size": [
+    368,
+    692
+   ]
+  },
+  "166d7dcd360935a90aa359be0ae7676223f2921fe2cd6403bb3ba3e4c77a8cbf": {
+   "art": "9419aba2559c57755bf7e73d4aa510b5f53e7a421f8631586e7a1eb5a867e09c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "169947b11dff85fa85201767841b20ea37d58885278ece1b16c5feae59600a5e": {
+   "art": "d36ad51bf82b548c61ce5f474aef5f6fa688ed61903e9f03000b2354a35bd05a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3f7e54dbc83fdcc7cefaf565ef861e7231f04a7bbda7b0fc43bef83fcc43af64",
+   "size": [
+    320,
+    652
+   ]
+  },
+  "183a35382f0bb56d2061fd38aec85fbfeb498e2837d47c795c0953b4a4e161bd": {
+   "art": "1f23cc576ca47723cb5cc993d38ad6981c385d4547813352154f30e7093f81b6",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "387ebf2d0d075d1aaae84ed1df1f8ac68d454afc37ca714dba1e09575c2fafb6",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "184849e036679497beb38f14ab291f20986a52b24a3d8ecd15542b73832e881a": {
+   "art": "e96cfa671d35b4a7a27a0a8805f857ab8664853e28a11324f7265bd186cef88d",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "1b992094998e4f3137cd43db1462838c14b5e4de56e1feb2c7774f91a3a46f2e",
+   "size": [
+    392,
+    752
+   ]
+  },
+  "1a0272817a71b156ddfd4f18d498313e06c6271827524a52e0510d23951698d5": {
+   "art": "1dd2c90193b36becb20afb4132f92a71276218b23cb495b824a7f038d78579ae",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "0646dd042bb6996e0dbbaf6126223aa27c1154c75dbc10318f6273f4dee6ceb0",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "1a734ea978a27c1141a25f3ba814eaebd250bfa64f42a5a0393486326223ce11": {
+   "art": "1dd510b30c6193a625b7cbd493db1accfdfe2e8617e5312f68ebdef2653e29db",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ad010b575554dbde4b20ffb565a8fab10696b382aa4c6e938cc18bc99506d460",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "1c35de3b52af02d51aba50991b1f070e748c8d36730ddbd006d862ae5698f99b": {
+   "art": "bb2157c49f0506f08845eb94b321aa864f9c2519f95f21a14e0eedce79664849",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "1c516bfdd11569690d443b823d9134254f72039acecad4922fa86250958d80f0": {
+   "art": "d3474ee640c4259b7c4f152f73baf98282c959953ca824b76bdd243dc9db0819",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24c481910220c760111cdeabdf38416d7b8b1c071f50c0b4ebc427544f7918fb",
+   "size": [
+    320,
+    696
+   ]
+  },
+  "1d15187330e7db2649ccc403c1aea7b10cd1461041b214c02481b5f872108cb9": {
+   "art": "ec9e885e486e93fbdd5ff1c550bab3c293e75c0429a7035822966ec866c2ff6c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cd9206ec355d22bee7fb6b90c87feecb6cf69b80fa896071aa4c4abb4b6e44ec",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "1eb64a1e45d5fbd31e04c4e08181c6c19944bfb5ad87548d5e63b69fa0dbb064": {
+   "art": "ccb2c8efe3c30ab389ae05c1d5cedb6f482100cf3aa8f2cac427a93f1921d5b5",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "1f53ea6b630c98092f8b3831df6fb6ccbad0d999615029255f008f2c633b06a8": {
+   "art": "e706d8fa71a6403ade172a29e50cee0dc6fb4d58aa0c00551b4d3a58f280ba62",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cc646efb4bd812458bb88561e3b759abd9b9d8b1600baa90867ea9740f26caf4",
+   "size": [
+    372,
+    756
+   ]
+  },
+  "2011de18515c4a56ce9268d7ed28ce2d8af3403615cd464747256ad28d566c1c": {
+   "art": "e890271b58ed59bd8228b224e0634e213de48b3e068720148c477900af1ba9c2",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4095494a43420232cbc89fde671fadc91baa7873ed90dde6b8d56085c6bd463c",
+   "size": [
+    320,
+    688
+   ]
+  },
+  "20b8ec0d0a0bef2931fd4ea1f9cadb5e0a46b713b4774c0333a8bbfbac243868": {
+   "art": "1414a8ceb35320d72155c7435fec9fb296325a21a164bd0f025a565a0c2f7d54",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "21759154b3a3eaeabb330aa1a23edfd8ee99efb1d7e750f386575fd9f43cb090": {
+   "art": "a03c4797a45614de7797d1b443f4f38b8c8e6a40328ab964e8e489d8d2c34eb0",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "21cd74e1f118de3020065f5b7f5a57df6f33af5d94f572a4301079aa5fa69299": {
+   "art": "c95f7d3064cca8e174da42d89fe95f6ca2b1b7945ac8a4e7f91737c4e55d53b2",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2205849cefc6f3eef415326bb6bb065e1ae7646a881897a973dc6ea0e18b9afe": {
+   "art": "108d23647eccdf0c6e25a844879b10efbb8d9f483ee8f3f24dd3b225cd2933d5",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "224a70f9c65960ccbfe1d99615a55b684b032ad6512b5b5450f3b0a3eaeba286": {
+   "art": "7eb2a5a7fa2465a671d02ef658f98ecc16dee9944653c89043fecc245c30ba23",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2364c4a3598ad3b580c93b72bbd632b9484b7f15c1bf953a6c5dec99bee0e7d5": {
+   "art": "626658a954253ef9e34cd5c1fd8302ace9e6f772e5c049ab8ba2f467ef668a21",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f6e8b37439923069d27fad3702e43a453c439cb9c1fcb84eb633bf3ec9b2cedb",
+   "size": [
+    220,
+    396
+   ]
+  },
+  "239814db1a7ac18291b0b2939e77f4a63e074ac8e784d3507e9b52e389880267": {
+   "art": "27757e28c39f695c0535b815de5b476290a25cfe6045c680106679f2e13664e6",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "0646dd042bb6996e0dbbaf6126223aa27c1154c75dbc10318f6273f4dee6ceb0",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "23a42aefb456e2a9b8c4830b0eb06a1fa7b31ebb1a9a8ceec7a7609421c570fe": {
+   "art": "23c165185225ef6c92d6ae69ab8a75c080ca381bf8052d649337db9050f138fb",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4095494a43420232cbc89fde671fadc91baa7873ed90dde6b8d56085c6bd463c",
+   "size": [
+    320,
+    628
+   ]
+  },
+  "24cf9ca48aae856665a02cf5e71d486fd76cdcaa7fca97e2a8fe448ad49c6f60": {
+   "art": "fd72a1df9ac00dc75e40fc0b3bd5acbaad01e4aa992290c4aeb1f874c0246419",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f1f2a0aa9353ac0d39780a24352d74517e1fd07a1e2cd9f86fdfc395b014c830",
+   "size": [
+    408,
+    356
+   ]
+  },
+  "24d97d90f911a2817a0dcb7aa37322e4d44bd0e5f2d05f724bfb8dc1c3190ef5": {
+   "art": "b0420c5b4d2ba8c0ad870171143a40972762c33d941c16af62a37bdd2179dffa",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "5af040d1b03fa9a25fe73c86dabc0c95d216253d2ed3e70311218204647f21ad",
+   "size": [
+    420,
+    688
+   ]
+  },
+  "259b99a10a006d4acbf4d61d015c9d194c870b68cfa15364bba1e7c8a459f9ea": {
+   "art": "86143c46de79ff0246fc3bea9a296e66e398caa517ef7b0a0f3dd06ce983676c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "5af040d1b03fa9a25fe73c86dabc0c95d216253d2ed3e70311218204647f21ad",
+   "size": [
+    332,
+    252
+   ]
+  },
+  "25b87f740d3f66661cca409555e206f59f20b9eb357a2ea83d6ea26cda95a08b": {
+   "art": "efc8e096d83700b2349472d3aadc7db9ae5357dd28b9f70eca7a36c6af04f96b",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eb6e0e66f0f985e21fe0dd4c6f4b3bfc6ed9d763b1ed72e9805db120519407a5",
+   "size": [
+    376,
+    716
+   ]
+  },
+  "28c7a60faa434fb663d6b19de872a81e6c8ea662948743fd4071e35c5a929874": {
+   "art": "28f4b338226672d4aeaf95f0730e11c86611e030cf83e6ee2cacdc7e378f8f38",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ba14cc4057d404840262cd0a4bbf6fc3319e8504dc8bbf3c9cc776555ebc8bfc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2a03ac039f02ac7287bde2cc58a909a43184b5fa60b76b663434ac2d959524be": {
+   "art": "84d86819100da3360949dc07be641cf6d79361051b47220336468bae16a351c9",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eece1c51a60212cb7c3db1c7bdaf27ac64dca0b3ae23a96c9152d2c62455dd02",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2ad425cf883178d337ed5a9659690b1547a0a3d9de3ec0fd1d79f5f2978701d7": {
+   "art": "51e0a815f1b1467872e0c8098663e22f5a763d692da020c0495270f73d6e9f2c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "97643b01c4fdce1d25ea38b486b0457eada20415a3175c4cbbcc1b56d2a4c031",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2adda54cc53521a7cffb92fb1fb350763c087c7ba2b5f68b70aa1b51a9f5261d": {
+   "art": "409242d3cde73979b6b40157fc9b365c67e4fe424e0403b091e91d41ab5860ad",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "0646dd042bb6996e0dbbaf6126223aa27c1154c75dbc10318f6273f4dee6ceb0",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2c2aca4f1b8ffd3ce2c2aab871c0901bc7d4d8b8d8bead804b3b16db95444ed8": {
+   "art": "eaeac60e0dd1dabdbefe41482fba87fad94d5b4507724948b884af50c1d9c874",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "8f329da3cb24f2ded6a990ef685d038748a60f53c381417e7bc961ce5dda60e9",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2d491cb3882e26ca77c1493f07db178c00d4ece8bf440e60c7feb17ee52de9b4": {
+   "art": "ee575356c85f0ef4706b1eb54ccb582334d9e8458290eef987837b501028db51",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "32938b06447805b5a4f27231c0de57237628b5ec75c7b8e1f3050faf0f553f41",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2e439831e87e603fbcc420a2b36292a43f138390215697304669092d226d6840": {
+   "art": "bf66ddf428f5a190fec099084a0a63cef4c0a25bd3834edcbfa4d86bf9f64837",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24c481910220c760111cdeabdf38416d7b8b1c071f50c0b4ebc427544f7918fb",
+   "size": [
+    320,
+    620
+   ]
+  },
+  "2e939b16f636918c0b79767b79b14d28368bc4bec31831b8eeb1c76f1acad7e2": {
+   "art": "5cd476a06b9c39fd8f0c53150582a4c5424765ea63e9efe140f4f4072e4ca186",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "69f1bbb5c293c0eab4defb38f73fbc06a78448237e21a4198251b68aef2520a4",
+   "size": [
+    380,
+    692
+   ]
+  },
+  "2eaf0e59b5f515c85c93a8c54485b891ebaf919e4c8933c5336392e3bf8bf8c8": {
+   "art": "e3c2e41e4d29358c3be71e6f615b04b40763b5b0e63735bb2e2d396f066045a4",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2ec51e7f59bf04dc7d2059606e401451d4d4dbefe6bfcf6a4059cf3f57bb07b9": {
+   "art": "d71187e7dc216dba52cf68eb66d54b0cf8c792a883c6df7d92169937fb49e7c9",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c03e06fc3604f96282abd3094d4249ce5dd81d8cb7ce735b28094e57904b2afa",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2ed97ce8aab824dd3cd086efff3fcb62d50dfabe2469afb2bfba14954e7e5653": {
+   "art": "c88300584a2f615dd411a63e34a4bd36dcebbf0a0c88167e982626f298385012",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "8f329da3cb24f2ded6a990ef685d038748a60f53c381417e7bc961ce5dda60e9",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "324b5d7fbfd397e502032ca2338ee1c14ac755016375a8a68950a5ee40aa6bef": {
+   "art": "4c5edcea704d72eddf3fcfb6582cc45226f178ac80e5cc5e6b5da88682cda942",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "1b992094998e4f3137cd43db1462838c14b5e4de56e1feb2c7774f91a3a46f2e",
+   "size": [
+    636,
+    504
+   ]
+  },
+  "337c17d797aa2ab756fc4fa7ea28c99224980c3cb19489dd44505af2b6bb7998": {
+   "art": "bbdd6ebc0636a7d0ae56e53446e8814e3dd42a64c332d82c1655eacb13937989",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "341f54a22a81ac7f5810c4e0d0b8c192c7aa52e6863473ac87bc69b4bd7de5b6": {
+   "art": "2d92bf3377fab60ac81da3ed392e514a45d8e3d22ae7d505bbea7f5aa93a5b04",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3f7e54dbc83fdcc7cefaf565ef861e7231f04a7bbda7b0fc43bef83fcc43af64",
+   "size": [
+    320,
+    620
+   ]
+  },
+  "348e7369f74fea764c0495bf0eb21c664aa534f0c895f4d8a6777d32c46e6b06": {
+   "art": "7ba2152e0cff89399b8d5ff11afa180668a8be3b0bee933e36451f3801799635",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "350dd0baf81ff21503542a664685909978601040ff6735ac81d7b612e9a22ba4": {
+   "art": "c666752692b544605159760e80b8e8193c9a1f447546e3b551fc90534caf42e2",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eece1c51a60212cb7c3db1c7bdaf27ac64dca0b3ae23a96c9152d2c62455dd02",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "38032b1939249e6171ec06ab8267e7330aceb22d08f6d642b833e438a62a1dc3": {
+   "art": "d9708867b5eb347a08759e8a2c452a936080d06e48af75e217e2ee4275e65dcf",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "38e0fe325cb4f4e04f3ae98d5c8f58cfa183f45c61b515f2f4bd958658d647e1": {
+   "art": "dcbf8835de2e30119bd54e93bcb62358661d075753c7dca3fd988ad7d79094e6",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3328c884d6395dec1a6b00e5a559a25998762d4a3183173fa5b479798f611d76",
+   "size": [
+    320,
+    440
+   ]
+  },
+  "39afbb63187726c2e9eea157abec087b3b6e264e870d0cf1edce045bd88c55ba": {
+   "art": "bbd6d8ebc0984131a12b6c8d5cf57a30a8b17b39d5021f113a38c861d74e35b3",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f1f2a0aa9353ac0d39780a24352d74517e1fd07a1e2cd9f86fdfc395b014c830",
+   "size": [
+    224,
+    400
+   ]
+  },
+  "3b290f9076fc0f96643f21184d7557290c43f7ac44b6754565a584440b8c1bb5": {
+   "art": "9a6f8fce3ec3ed2ff28824ba55fa51d91174b64794ada1f0817f127647660ad4",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4095494a43420232cbc89fde671fadc91baa7873ed90dde6b8d56085c6bd463c",
+   "size": [
+    268,
+    316
+   ]
+  },
+  "3be9a5ef7edd990a32ceb4ca84e53893a9ba1f7b8f63759b913a29c9683b52fc": {
+   "art": "5d847377e9d18685c75f51af792f38dcdc770e5c14cd8d3a4e57ff4120fd21a3",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "387ebf2d0d075d1aaae84ed1df1f8ac68d454afc37ca714dba1e09575c2fafb6",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "3cff11f4b173ce9f5d92e5bbbe6ae5278f29f3553c81c6852eefcba3d4be0e12": {
+   "art": "00198057854eda75e009c133dcd122a2b72c9df57a5e48e4d82ee192eec221e5",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "3e500288a6a02a7867a39f334cc7db260a3732014cb61a3db0234c41b4182b8e": {
+   "art": "4638e0f8d527915b9221268fdbd85e2d6d1b0f3794cae8f1baf5020f74064c02",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cd9206ec355d22bee7fb6b90c87feecb6cf69b80fa896071aa4c4abb4b6e44ec",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "3ea530481e9546fcc9a63d51c84c2d00878545ceb3848c6117547164a2291432": {
+   "art": "09df311885602146190cb1ee980351d559fff92be6dbbdc7db00e6d1938d9eaf",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "3ee597fb3e9ac67177aa7f2ebeb4c8474966a196d04bf4a20175b3eadca60949": {
+   "art": "fab1eb87f64d42a5e0dec23982b400e6cdd8ca3baa8f13098570d0b1888e7f39",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cd9206ec355d22bee7fb6b90c87feecb6cf69b80fa896071aa4c4abb4b6e44ec",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "43502a09c4576c15f1bea031706d0772ba824503d831089618009ed7c00d2cac": {
+   "art": "fed61cf12d0e6d680c1ac75cf22f924bc490a44a7584a45eb1e92aeb8a0436a8",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ad010b575554dbde4b20ffb565a8fab10696b382aa4c6e938cc18bc99506d460",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "44d40e6bea7389becd00853ccc24d1b4389eb63e7f28f99daac5ef425deea5e7": {
+   "art": "e422e45d465af03d20ee5cc0a84828eea6be058115934dd613d48f65f551c0bc",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "45401a04cb8ab41780708b48c21314fa013e54cd498e84da109abbe56384d16d": {
+   "art": "8f0aa393cbc1dbbbaf4b6ccc1e15383eceedf8a02e9a8ca3ec265aad243bacbc",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e841cbebcaf147988cb030df983f3aa3d176768b9fd1e78de5eb133bd5c96423",
+   "size": [
+    352,
+    628
+   ]
+  },
+  "45eedd93b033fb5a3f908830685a1e3650b99a0ea37558f856dcbe8747f2de5e": {
+   "art": "5b79935847aad1bf2a4bf011c0458ccb856ac7527561c691efc12790b3599459",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e841cbebcaf147988cb030df983f3aa3d176768b9fd1e78de5eb133bd5c96423",
+   "size": [
+    320,
+    632
+   ]
+  },
+  "46f685992ad637ca2434eb0d471515b376697851c35c81d39c13948df86cc978": {
+   "art": "c5fc0c9f6c54c00dd37e7f56b3cf033e6b30a0b19119c3992e843f3947793954",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "32938b06447805b5a4f27231c0de57237628b5ec75c7b8e1f3050faf0f553f41",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "49238ad0faed99000256e8f57972b1b1cd8e87937f0bf086e39205c1227a05e4": {
+   "art": "3ec428180bf0640b9e8dac5ceb021cf1ba7ad3aed8c09dad48778e769be82a6d",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c578459c6772e1489ed92438226d6b2cb64ef14533daf7be3e8f0a29a5c63d65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "4af9fa3091ebe6a676ba966201593075922d734e2b15fffad17e95e13ff10a4e": {
+   "art": "c16268cbab41a21f40a0a27ec2c5f86da2b483e5efbea57c49c90094b254e1f1",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "4b8118afcbc53dc2872097ac5b67974d5910fa037e441024833dd939ad67d4e0": {
+   "art": "443206a869733a62e382d926951aa80a31607560049738cecd4c33bb93e18dd8",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eece1c51a60212cb7c3db1c7bdaf27ac64dca0b3ae23a96c9152d2c62455dd02",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "4d2e0eba8900b745776785eb6ff21f9ce0255c64dbadecc3a8c88eac47ea1dab": {
+   "art": "36d899307fc2133af163483d78b66f8fafa26593c40ad3c1432b90f18b08dea4",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ad010b575554dbde4b20ffb565a8fab10696b382aa4c6e938cc18bc99506d460",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "4e57ce0c02ecabedb7ed1c2af5c0123ef27e8f0a6767fbd8f9b576d0624b8003": {
+   "art": "525184768f40c539f3229a2fe2cdc41fc3c83e45c250ed0f539ddb1305de3cd0",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "4f50aa3c92dea03177c9d1808820ed29ba1bed87891eb817b4457997a2ebaf57": {
+   "art": "0fd95b591c4584e793c6f844a22544ccd156b2fcb0f9fcb61de492488afd999a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "4f56f000faf167e8fff457f7f1cf51d2c23ab03d7f5fd89b1169f88a236f9a48": {
+   "art": "34143f83a81ff63d99eb0ab9a414d40b51b658b1269dd12821770378f32d887c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "4fbb78979ffb13b51f788a699d8f1bdca90140cd1c61c4f790eef25f52d72623": {
+   "art": "9669f8a5fe75f0c744d3152a507b100754884cb19714c4eb763431e7b74b602d",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f1f2a0aa9353ac0d39780a24352d74517e1fd07a1e2cd9f86fdfc395b014c830",
+   "size": [
+    268,
+    320
+   ]
+  },
+  "53bb7502498a5ec135e477f5da2d9b8efd36ee66b44b593a184c38f99d6b6f93": {
+   "art": "0e000348477fab068e097e0bd54d73837d23499addadd12c81ec37fd008e9faa",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "53de8895727a83070c554523c76c73c99b0a823bbd0d8918cea20a720fbdda24": {
+   "art": "28e5b71d6150d30f4ca1e795df50cddd0814507af59f5b79277101c27af59038",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c03e06fc3604f96282abd3094d4249ce5dd81d8cb7ce735b28094e57904b2afa",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "54244e394e4f14fde5e9fa42f4410c319457f037f6a74d833078b5585600bdd6": {
+   "art": "7a38e16edfa9a0950a6fcc9e69784265e888fc08db023e284b47ac710a2259fe",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "1b992094998e4f3137cd43db1462838c14b5e4de56e1feb2c7774f91a3a46f2e",
+   "size": [
+    380,
+    776
+   ]
+  },
+  "548c88699340efb82c695f3d91c58f1f5e8cec91d082fe8d733fe2c86104b0e9": {
+   "art": "1986f1aab618aeee312852e43863fcea873f9270c8f37a6447d0a1c8102dd736",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eb6e0e66f0f985e21fe0dd4c6f4b3bfc6ed9d763b1ed72e9805db120519407a5",
+   "size": [
+    408,
+    692
+   ]
+  },
+  "549106e7021d5e3d7d7f45241ec99b818673d27793e0e23c2a1a32c48a6b6610": {
+   "art": "37112f1280d1870a46c6de5eaaa94578bc86f2b7d8630c723102109b91566c26",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "b821baa2cf6a05d186f60ed6badefaaee05c38942b19bd866f84cc6895ff19e7",
+   "size": [
+    360,
+    756
+   ]
+  },
+  "54cbbaaf24dae5fb11c72acda3f1a14407282d1d15ca13f1f2c043a537e77013": {
+   "art": "271e63e8bf6a17cd605ede8a673c404776581b614421c20cea3018938c1489aa",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24c481910220c760111cdeabdf38416d7b8b1c071f50c0b4ebc427544f7918fb",
+   "size": [
+    320,
+    416
+   ]
+  },
+  "562aedb7e074fc36a3eeb601bc85f3dd1d1e993f968a3719146b4e844b89f99c": {
+   "art": "42d04133efd47029af5ae02ec768d1e2d6fbf5c6a60e1d8414fefa924711d967",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "5643c7958de6883611d36bb8d0360dd513e7b7ed627fc50d4fa35d1e7b528aca": {
+   "art": "ea4d75d713be0637fd06ce825e5d95a1d6a7c921ed2acd29b7040ed5c2583c2a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "57be7dfec16072b3c6974ea3e919088942f509e0feb4dd603005f4f4681f14b2": {
+   "art": "35068303d899d43e123dda27c4230a67f150b8fcfc9d2510f939df2eead882b0",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c03e06fc3604f96282abd3094d4249ce5dd81d8cb7ce735b28094e57904b2afa",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "58010c94dabeb28c1ca8353f52004e8009ff3ddafd3cff83b9e9f9b611ab5b20": {
+   "art": "3c7e46963c95bcfe224b009612da7391da6ef952b54090b153a4751cba4c1ce6",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "5af040d1b03fa9a25fe73c86dabc0c95d216253d2ed3e70311218204647f21ad",
+   "size": [
+    496,
+    680
+   ]
+  },
+  "585529fac117cfd9eaab0bc90fc6e7fc2fac4cb926924ebffc9ab3c66d399eb9": {
+   "art": "9ed0e1d12fb44ebbe179b26119fa248710006be69c6640baf1ed67fe62adcbcd",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "973f043d447c9f1c0efa1d07b5af03cbc910618c73c22f605d5b174875fe3c65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "59ec0b86090caa70a1f41dd4ef5098bef71e51c21213d30cf52e1b715c735fa4": {
+   "art": "315d88673e13ed49ae43ea96161422f417a195cb0528e72f27f22d0ca7794ad6",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "5a2a8c3b80659604a6a69757e3e0b21d401a496fb21148b53da4fb541348b0d1": {
+   "art": "edadd497754ec6494feefad2be680b41bbda5c8c0e4c77105d1120476be24c98",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "5bad7bf6cc77d8d539e212a56145f7be68c7ccda62fbc77110d370c56f52eb96": {
+   "art": "c414784b6dd53c961b2b1bf88e45ff7f4fc5548f88a3ea7cbd71fed1910033fa",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "97643b01c4fdce1d25ea38b486b0457eada20415a3175c4cbbcc1b56d2a4c031",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "627722a420d00bb384476a2005b62167cdc4281c9f78deba79ea27631a9c9407": {
+   "art": "faea7a0aa9501f2e32cf2bda2c5e88286bd723fff188d66a37c99ff472f33eea",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e841cbebcaf147988cb030df983f3aa3d176768b9fd1e78de5eb133bd5c96423",
+   "size": [
+    360,
+    760
+   ]
+  },
+  "63c5cab5e1bfa4809b849d20092cbefdb8e6676837fb807249e343d68bac0266": {
+   "art": "da6982d91410010dea35989e903e8daf493758169194028129fa1aec86562807",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "63e51f19429a1a6dda7ce71f2f58dfb79c4cbbac3d66a0dbf8df3252640b06d2": {
+   "art": "001a96ba3ee889d45b80a04d888aeebbd9d1e273c9b14aae710f167e6ed84f93",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3f7e54dbc83fdcc7cefaf565ef861e7231f04a7bbda7b0fc43bef83fcc43af64",
+   "size": [
+    320,
+    616
+   ]
+  },
+  "6798655bda95847d6a48b3a7ebb93a9a88d4bc84a361d09ff4970678f7ef4d47": {
+   "art": "2b05da353f2c1f2e0ee6d20d6890819348b70e0ec7b2ad7eedecdf18c6385c2a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "692efc9ed90e56802d8d505f434ab568200469cb0ea43419ea1db69e7c9917a1": {
+   "art": "9a288ca43343fa76a764e95275798834081556320d69f632f547f46764cce81f",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ba14cc4057d404840262cd0a4bbf6fc3319e8504dc8bbf3c9cc776555ebc8bfc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "698f77dd5628f03b8eb4777053f268b2fb1085d8852e4f06e0161750e64a1984": {
+   "art": "5e91731d0695eedaa6d1403b22ca317cfd4ef5f41191d3640d4093a555d2f8cf",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "6b7f586abd089e530ed860ea43ba296e5f5a92a49a130cd3c186210f4548c117": {
+   "art": "42046b1a41bedf9e1feb1f12ab466dd8bf428b9b9a02d2b796234809aa70c69e",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "97643b01c4fdce1d25ea38b486b0457eada20415a3175c4cbbcc1b56d2a4c031",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "6e2bfb7c3dfed5a44c6da39b3bead2077a0928095e5b9b0f6ef982a7518673e5": {
+   "art": "661c1a0531daddbfc3a6583084780f227b8fffe8453a4d73cea9aa18dc7fd6d0",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f1f2a0aa9353ac0d39780a24352d74517e1fd07a1e2cd9f86fdfc395b014c830",
+   "size": [
+    408,
+    752
+   ]
+  },
+  "6e2c4d0571ce6f86f655fec370b350d39bec07b0c95732d6099032f6aafdaddf": {
+   "art": "8f934ece9731a51365947a5bd02dbb2a49fe6c017b5f12b20d18cdd6b1ee679c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "29892a64f0e957f0884ab4348af36f8d8be3544255bf79613450a6f3a26d4cc9",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "6f2a1e11b2064d8bddf0f7777c1a4bba891cc74848d789a20945b3649a3402c1": {
+   "art": "b0f1be204a7ef857da790d42e42c234ed4b4692eddf0066f40ee1c09e34a6b64",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "82b4c5a63f7bd92061fc882fbd2382a36a7db238bb9630012b51b940695f8bbc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "71cddf064b25127149a79cbe0402181c1118fb23756610d5e454cffe9160651f": {
+   "art": "43c61138b395bf8210ce411ace8357aa043e2084c7a0cdf0a5855468f6fba0fc",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f6e8b37439923069d27fad3702e43a453c439cb9c1fcb84eb633bf3ec9b2cedb",
+   "size": [
+    360,
+    756
+   ]
+  },
+  "7217319262731d455e578d0313002fceff865c526d938ef8d1819492db62b6c1": {
+   "art": "8a926f1d4fa64a3d6e955c3b655a0afc7da24e9f501e6c394bd4192e2866a766",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "72ba054e6dc50f598f60ee058e197773d096aa4df85d8be0be8e2d964c6e69c5": {
+   "art": "0b27bb200b5992f401c3d329f566039c06418f0b77b25a3f22f2cb9d0c16a4b9",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "69f1bbb5c293c0eab4defb38f73fbc06a78448237e21a4198251b68aef2520a4",
+   "size": [
+    384,
+    780
+   ]
+  },
+  "7356bb7b6eec1553ad8a59f755852ed16c4d9e532072fd24501d96501590bc31": {
+   "art": "37ab157b004a3dbbaa7f8b069b060dd572c397eab9ae65790546ac3794d115ac",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "743859282fdc8303c6403e226da3de72dd6864cde5689a4f505ba271785da494": {
+   "art": "37ac1a467099739a099297df5c5b0ef3fcd8d0f9b763a132fd25cabe3655869e",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "74733fe134f14532856fcf821a97b783f47a4b2c87ccfc0909b31af094c6bb40": {
+   "art": "758ff0335eaabf83825261394a193e5015d4624d3d9e77ed0562ad3ea1fb7a52",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cc646efb4bd812458bb88561e3b759abd9b9d8b1600baa90867ea9740f26caf4",
+   "size": [
+    532,
+    700
+   ]
+  },
+  "74a5fade65de59704f9364dcf844c5a46eb98a888589f2a6c86565751e399b71": {
+   "art": "a88190b781ad9326954490fb407e823e40b95e997f355adefbba4c7801be7611",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "8f329da3cb24f2ded6a990ef685d038748a60f53c381417e7bc961ce5dda60e9",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "76e0800ec496c72dc53343280dfb10112e04e724c9c4e18c0f38007ba8255274": {
+   "art": "6271ae62dafaf7c9b99fbd897e9f62488ba304de8785aeee76ec706c33f7c927",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4226cba0ca88ae4855131c4c58e834eb576d594f79256e8fc8af5d766175c2fc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "7802c7f5748d8f7b5f53aa843bc69669b4d1f3798caacd2c461e9b9b41a7f424": {
+   "art": "7bfcbff6273a629ac58dd378c13ba13ac8d11b9b1711b32728edfb9a29904e24",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f6e8b37439923069d27fad3702e43a453c439cb9c1fcb84eb633bf3ec9b2cedb",
+   "size": [
+    468,
+    652
+   ]
+  },
+  "78188051bcf41d610b43e4c62cc4f634a2b5d611a3f9f98397a3649b03a4f5f5": {
+   "art": "b21b3d78a79cf0d36de590a8d22bb03eaf1be5c51e7d590e08bcc3ddf7aae253",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "1b992094998e4f3137cd43db1462838c14b5e4de56e1feb2c7774f91a3a46f2e",
+   "size": [
+    320,
+    640
+   ]
+  },
+  "783ea9e80a9433f821555896907251641aeb6e1fbc7f1cdb29471a0e2cdab395": {
+   "art": "0e840b7c4dc00d803cb574170679d63bb2e795c279b9d72d75c5fe994cbcd93a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ca56dc0379521105102a188da21d2158466bb7cf65e751f1228a27090711bffb",
+   "size": [
+    408,
+    360
+   ]
+  },
+  "78617e17e84aae208deeff8d10780943021f1907a5587eeca31f0d239abc46f3": {
+   "art": "89e786bef0ba385b1feebd70caef7c8079dc2b6e3815c423715a6c1ffd285cdd",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f6e8b37439923069d27fad3702e43a453c439cb9c1fcb84eb633bf3ec9b2cedb",
+   "size": [
+    364,
+    536
+   ]
+  },
+  "7e3c7212c7ba8993c23480157f0779c3d1eaca9cc4ba9be85f2f71b90485cc98": {
+   "art": "ef85a7be402b94c9710bc769d018a38756ded9bfec4d810eb1c710f3f16fcc28",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "7f3c9f91a83d3d3b606a94e9d8edf9a1f1878b54f178ee0d2379d4d7841c3c7b": {
+   "art": "4797322c6ec0fa996208bdd7429e95687c769aae8294f24d3f18241bfd4ae8f7",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "82b4c5a63f7bd92061fc882fbd2382a36a7db238bb9630012b51b940695f8bbc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "80f688371be1a13af4a2028ae8d55219af7a1a523d042ec5acce18718e254c16": {
+   "art": "110bce977ea2395360b9ded48cd791bda33cb504e64549f0c8933a72376242b7",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "820ab0a8cdd0d200045e89e93f50d332f9b27338f9696f8921fed39a4f894a25": {
+   "art": "e9e374e3673946993bd27c1b7b56a55610821cfa251d976e20443df507b99f56",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "387ebf2d0d075d1aaae84ed1df1f8ac68d454afc37ca714dba1e09575c2fafb6",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "84fd0b3ad58f26558c11b5e98c6d67abe81caab19476270655d8a03e2c1bf617": {
+   "art": "56b1b50d7e3c38cb24ae58db4947971ce95e4357ae12a569b0516e38a4f9bfba",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "87aee6581c14f31749b74509a5dc9dce0e46027ed0409f6773afbef92825646e": {
+   "art": "afb3fcec0c54659cb373df658184f35cfc2761b572f1825703edcb1b2b1904b9",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cc646efb4bd812458bb88561e3b759abd9b9d8b1600baa90867ea9740f26caf4",
+   "size": [
+    408,
+    356
+   ]
+  },
+  "889f313d129edb6b233a6b2ea9ef0aa83c2b41ce63f083a35c495eb851b00d9b": {
+   "art": "c79878cbdd2319fae8646438801097ae494d28e781b136d0cef7555cbff1a673",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "8f329da3cb24f2ded6a990ef685d038748a60f53c381417e7bc961ce5dda60e9",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "88bb3b238ca57d8e22e2a791e3c8aa16c05beff4683f3b70c96cefdef13a853a": {
+   "art": "9c5db6e146790734a3e40fce7c256e0bb889fc50ac05ad47d50e658c51376e5e",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eb6e0e66f0f985e21fe0dd4c6f4b3bfc6ed9d763b1ed72e9805db120519407a5",
+   "size": [
+    368,
+    696
+   ]
+  },
+  "89c434e19b209e8e8d12a0d0439d22736a4b2ea91b3057ece0a2dd365d56f34e": {
+   "art": "49c2dc88b474481838c014fda7d9e0d78c34462bcc0fd74190776e73a97bbe0c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c03e06fc3604f96282abd3094d4249ce5dd81d8cb7ce735b28094e57904b2afa",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "8a9a2901887240bd556d32ffc49571f86f5d4f28a6870b367ecdb7d12f8d3565": {
+   "art": "e44c31da28643b0504bf2509c869d75239d665d2ecf9351cd7638f89f1bc93ed",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f6e8b37439923069d27fad3702e43a453c439cb9c1fcb84eb633bf3ec9b2cedb",
+   "size": [
+    320,
+    444
+   ]
+  },
+  "8de68ef7ef97bbcc6d0db7c1711efb1ec9f494648254c76c41fa817cc94b6e59": {
+   "art": "42b55765d087fb212b411e2570dd9d43bc1656328ef6506223e7c36401063b6f",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "8e96a96a9c626d7175ccd596791f50d5d025ce9c006ef60f6fe393a663103ef5": {
+   "art": "b1193d0d2d482b5ded9bb7badc981ce5115c16569e1702ae7e97dbd2ce8d99b9",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "8fa7e0bf6feca416006f1edb985d90e6e2d2319cf566875c3460a87bc2f20962": {
+   "art": "05d2b9f036ac9358f22a0374b97a93eb2216b284b28ee32a6d66ad791cecd827",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4095494a43420232cbc89fde671fadc91baa7873ed90dde6b8d56085c6bd463c",
+   "size": [
+    392,
+    420
+   ]
+  },
+  "8fff2e8ac67b22b4beefe65e8a3a5cae5ef0497340e11f3a2cabfddf691ad4f4": {
+   "art": "82440f70186a5ce8329233224df54c5d7f7223b9b78e083d623325934860817a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ad010b575554dbde4b20ffb565a8fab10696b382aa4c6e938cc18bc99506d460",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "9081b0343502ff1e1fc8a8272edb6e465123270ffef51c602341e8c90021064c": {
+   "art": "338a09206ed5323d74d48edb9454ff6f0cb0dbc40925534ae12f038d3ebe49e2",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "9090eba66e30eff89b78c3db39c75a1996c7bc2cfc346ef6b530bc973809aa8d": {
+   "art": "0cc82d81458ff12f8ddf83b384039bae8e53730d772a205ce864c04205ffaaaa",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ba14cc4057d404840262cd0a4bbf6fc3319e8504dc8bbf3c9cc776555ebc8bfc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "91f6df958a38bf303cd208171dae1848a503fe947415cc042fd637ada2d6847a": {
+   "art": "bc94fa7fc0b676b8aad9008822a99d25ef51a3154dcd3fe717df258b9df724a5",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ad010b575554dbde4b20ffb565a8fab10696b382aa4c6e938cc18bc99506d460",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "9244c8120f8084e86c054af63bf22692966dece3643c9d9deea557578d782ab2": {
+   "art": "6725b900ef9b784f0cbb24daf84e1830f45b11b8d2375a73257fe1196f85cc2a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "0646dd042bb6996e0dbbaf6126223aa27c1154c75dbc10318f6273f4dee6ceb0",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "93975738009c1fe63f8ee804dbf64dcc6149e0a403721a089e0e0e09f424aef6": {
+   "art": "3210130b2b19d35dd7131d08cdbaec9489db891894ebc8afcbee62a2082aaf29",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "b821baa2cf6a05d186f60ed6badefaaee05c38942b19bd866f84cc6895ff19e7",
+   "size": [
+    372,
+    756
+   ]
+  },
+  "94200e5247f28983862fcbc580cb7d7a683628245e0db58d9ae19cb1f87d475f": {
+   "art": "d1416316dd69836800b99952b23154a7595522880c943c6b014b610ed32a265a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eb6e0e66f0f985e21fe0dd4c6f4b3bfc6ed9d763b1ed72e9805db120519407a5",
+   "size": [
+    320,
+    648
+   ]
+  },
+  "946589e9d2f76900752ae1bb734ecb3e65e73cc235ffded7382806c4dc2a4235": {
+   "art": "5a3925d18c8698e42e45e41fc282a59bcaa5e59f16d40d1759495c08fb811b26",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "387ebf2d0d075d1aaae84ed1df1f8ac68d454afc37ca714dba1e09575c2fafb6",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "998fbfae4f8e9326fe39ee290f1d06e5bf56a0fb3a3ea62bb34724336f96919d": {
+   "art": "fc6754656ff06a51db43686e23f25165efcdd2ed0053266a9e9278244b373997",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ca56dc0379521105102a188da21d2158466bb7cf65e751f1228a27090711bffb",
+   "size": [
+    392,
+    420
+   ]
+  },
+  "99de1dd1828cb06c6ba9aa9fadf3c3c727fa1e48ea40969c05bc3a444342e1fa": {
+   "art": "ad231d7eaf1bcfcf8758ad1701feebabcc872703699e368bf163c14c38a1a096",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cc646efb4bd812458bb88561e3b759abd9b9d8b1600baa90867ea9740f26caf4",
+   "size": [
+    400,
+    708
+   ]
+  },
+  "99f94a30ff04a3523244aa6995af5ba662dcb41233d255d77bf25612931385ac": {
+   "art": "5af0e8fc1ed687747f953b6c55059fbf05030f6a6aa0c05e0d2962a6c96e3983",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "b821baa2cf6a05d186f60ed6badefaaee05c38942b19bd866f84cc6895ff19e7",
+   "size": [
+    348,
+    628
+   ]
+  },
+  "9b153daa0742ffaf48fd34ae1493ab6340f33176c1858b595f1bfedec8a89f7e": {
+   "art": "eaf48be33d170f43b7c071cacce5fec421ac9911846a2ae273d678741ff942fc",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ca56dc0379521105102a188da21d2158466bb7cf65e751f1228a27090711bffb",
+   "size": [
+    408,
+    356
+   ]
+  },
+  "9b544647a1621e0e93dd1d0671ffa748bb0150416ea24fe71eb14cae9f51ee61": {
+   "art": "892d516e739409df3413206cae9fe7d3339ca08001b5d7efc9d30756bc5296d7",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ca56dc0379521105102a188da21d2158466bb7cf65e751f1228a27090711bffb",
+   "size": [
+    320,
+    640
+   ]
+  },
+  "9c49c57f239811f2396248fdbb183a6479efdde7de5aa9a6257f8d5bc4ebd9f6": {
+   "art": "e16eb9feba0241b0368c8f989707612bf3eb8592d382de0407e916d3340f0c2b",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cd9206ec355d22bee7fb6b90c87feecb6cf69b80fa896071aa4c4abb4b6e44ec",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "9d5f873cff7635d4500037cee2bb49bf22546daa7d6c1923ec43e1a7e144012a": {
+   "art": "75c6369a8ce6fe4206704b44f83b0c9b76cc71bbd57cdf980b23ceecad260ab0",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "a0736d3f0153d73c5fdb6f28f3c9cbde4cf6adf20de03de8f0c8f8833fe7ac22": {
+   "art": "643714f3bd5cc226ef63a4db9e87a5c2474f16b733e181fe673cef910a3be7be",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c578459c6772e1489ed92438226d6b2cb64ef14533daf7be3e8f0a29a5c63d65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "a0af85167ac0e8f09f0f550af99d63b89cc2dcb596b0e01b441c450422f82a2e": {
+   "art": "7c8660b06a949817c386fd7ccbda077771e3e6f8ef9dd00ef99c1ee6ac084dce",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "a39fa49c911164459b6825e9b5409e1823a14f7f37651778eb215f3839cc8b3b": {
+   "art": "56cc2000271112845b5d0d4228a512aca6e1d4fac2dbccf9ec601a25670f4a52",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "973f043d447c9f1c0efa1d07b5af03cbc910618c73c22f605d5b174875fe3c65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "a50fa7b8e0d033daa62e54b778c8acbf02ae3d75516464a54ebf8dd9236aac4a": {
+   "art": "f07fbe93773c1bedcac0dce6b67e15e20104d2953313103a745e804315892acc",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "82b4c5a63f7bd92061fc882fbd2382a36a7db238bb9630012b51b940695f8bbc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "a6ea8b4a8d05de05783fd11b6050f51ecfaa755f9cb3126ffff328999f9a64dd": {
+   "art": "7402c592d8f3f831fc1d7169dcfa1f714951be3f55cb48d0468f2da31f01b160",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f1f2a0aa9353ac0d39780a24352d74517e1fd07a1e2cd9f86fdfc395b014c830",
+   "size": [
+    520,
+    700
+   ]
+  },
+  "a72e03c865a0f2decba04aa90cbd5d896d1b102df4a693b15fa94cd85618ba92": {
+   "art": "d8653966709f3962c87c8f75c5dc352b24af3dbd607c484f6711eb1aceb8c010",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "79bef42011149e0e96ddd875b129724a5bbacdaeab3a219ca1b9e8b8bde0fa5d",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "a82f58aa5a0dec0f1648a0086078473b4357c6c614e8d5ffa06b043acfe037b9": {
+   "art": "35c18e980e627d31e595875e0b85222243c9cc018ad5d0d616a8a10f1bd0e2dc",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "a8e7e909874faad5497369f9f8ff6afe705e94f87ad5a4c85d4632437f10dd02": {
+   "art": "b80890818b34d658fba12e75c43ad7331b5a833073bf93e3727ad62893dbba65",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "aabd3f359ba8247bd77a227fb7f86f347713d362962cc32a4566be91a463bcf2": {
+   "art": "9001bab9108fae2fe5cf3e9649ec05a00553e7fd5551991babd434f410b1bcc3",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "79bef42011149e0e96ddd875b129724a5bbacdaeab3a219ca1b9e8b8bde0fa5d",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "ace246d823cbfe8cc764f5bfe5ba10272f9da04a868b329ce4ac5c91f8bbb26e": {
+   "art": "d3bac460a7acf147d656dc36c4dd55c9dc89bd2fda4ffc0efe6af6cdaa68355e",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f6e8b37439923069d27fad3702e43a453c439cb9c1fcb84eb633bf3ec9b2cedb",
+   "size": [
+    496,
+    692
+   ]
+  },
+  "ad4dd3d30b2c5425b850a95e5d316f193037cb8d60796ec8f63d229a477d15b2": {
+   "art": "b500bfc5c870d32771a7e12e1e410e9822c318c360a358028da3b76ba58316e3",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "b821baa2cf6a05d186f60ed6badefaaee05c38942b19bd866f84cc6895ff19e7",
+   "size": [
+    320,
+    636
+   ]
+  },
+  "af2fe2ae21e2f1c26e33687b5e9580c35e8ae541ab080aa58cc548e856e5c886": {
+   "art": "0298aa6afceea44bcaa12963f3e4e7d4a3eee5318c8ce4393271944c7044d10d",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "69f1bbb5c293c0eab4defb38f73fbc06a78448237e21a4198251b68aef2520a4",
+   "size": [
+    372,
+    756
+   ]
+  },
+  "b2c216c3b63f39470ff5e04a97bd14bf6c787f07d78b7ae4f8ec56128d1dacca": {
+   "art": "9e686325217cfb57a429cb30e0d34b2b891c490b2db68169da2892f1b5ded008",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "8f329da3cb24f2ded6a990ef685d038748a60f53c381417e7bc961ce5dda60e9",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "b669a0a53a2eb50a48ad9b2f46e39a9000d261c04a1ef613ca43a6b0fb08130e": {
+   "art": "e09e7aa5af9f3a09366a72c16116c5527d1ce73eb8f264e6c2a9701db7df8e21",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3328c884d6395dec1a6b00e5a559a25998762d4a3183173fa5b479798f611d76",
+   "size": [
+    392,
+    688
+   ]
+  },
+  "b789e9b512e6df4b7b1049e763fb1d824ce5cd7f94c070315f474c96202448d9": {
+   "art": "22938a24c08f0f52666f661c94e1b142acf7fa0f1a8f26ba0a6f3c5be67f8293",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "b7df562133d04e4b316c70c8206e1b359f7e6c52e73ff62d71e0c6c175114cf7": {
+   "art": "9f81fdc880f5ecbff3d4c883a72ac32954abb40e6eba1dc85c31fbfdd21aecd3",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c578459c6772e1489ed92438226d6b2cb64ef14533daf7be3e8f0a29a5c63d65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "b8696f3d8b45d5e83bcfc2d8376f8c06a8a53cbd46eb626d5f8860b25dd205b8": {
+   "art": "8b2f8377a3ce027e92d6ab920bca57c3bed57f82c58e06e9c8b7b8f5fd90e6ee",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "f1f2a0aa9353ac0d39780a24352d74517e1fd07a1e2cd9f86fdfc395b014c830",
+   "size": [
+    408,
+    356
+   ]
+  },
+  "b89c720f45a12d36ae4ffe161dee9ac576810b6b01304fe7d70c0515ad125754": {
+   "art": "f0813244dc266d728109d4ceafee08d0374d19ec1235b702177fabf23dfabb61",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4226cba0ca88ae4855131c4c58e834eb576d594f79256e8fc8af5d766175c2fc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "b89f0d9b2b496045e7c81c3a7242834cc3bf5f976911504466a9070651f59d8e": {
+   "art": "2aa743008ff141acfe6c8c71e4c83b7bab2e30ece2336666ca5b84e6a56f0c12",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "b9f079c94ecb0e4548b0f2bad897ff291b92b323f579e05e3baeaadaa797072b": {
+   "art": "a9693a6b39616ec55e9336fd021c6d993626962a37017535172ee75ac0d5105a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4226cba0ca88ae4855131c4c58e834eb576d594f79256e8fc8af5d766175c2fc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "b9f5e7da3171ec7a714052e69e823393f6c44f1b3573803488290905e0162025": {
+   "art": "f32f21c006bed5d466938fe6eb08a472e3649d6848717c1d6529664d06fb06f7",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "ba0fa3b64bcad9b4e224ddfa8ecb01038f4c171c3434b95347ccc33b41cb1c57": {
+   "art": "7f2d728ca71eac94b720cf5d8ab32f1b765b36813f589e2b9972b5c583af8d28",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c03e06fc3604f96282abd3094d4249ce5dd81d8cb7ce735b28094e57904b2afa",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "bdc8aae1532f0f70b782a67c641fae4b28400f180b3edc984e76b9090f11c945": {
+   "art": "ae2c0fcb997bb557c1a85df9ebc5c523afa26f282791d896428ebb4c145ddf9a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "bedd05ff388c9bb4c84555f54dd248a19732e1e9240f7bc67583c69e0b2c1cf8": {
+   "art": "241bcc7ffc44928b3434903af49c957c66b4022cebe08f8bbfdaf427b4baa9a0",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "b821baa2cf6a05d186f60ed6badefaaee05c38942b19bd866f84cc6895ff19e7",
+   "size": [
+    392,
+    396
+   ]
+  },
+  "c021e7c34a13352d9de62f6046b073799dc31e4e5b4359e26d524f75050ecf44": {
+   "art": "d16ac842be72773d6399cadee5a2b3810fc9edd85ff682e796dd51753a43592d",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c578459c6772e1489ed92438226d6b2cb64ef14533daf7be3e8f0a29a5c63d65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "c06f820996bf3645110a0a50363a067e5dd121131a4519ebd26f6e7b96a3b25e": {
+   "art": "ac118917c748a4f29ea4b956acd927c791f06d457f44456c5093dba4e65a7580",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3f7e54dbc83fdcc7cefaf565ef861e7231f04a7bbda7b0fc43bef83fcc43af64",
+   "size": [
+    320,
+    620
+   ]
+  },
+  "c158984507f0087e5f8f1d105e28ddabb88d8e9f34baf1a114882f1b0ade5440": {
+   "art": "cedb6acce7dc9483c20e182d2f80c24cfac5532e3a2021a7c13fd95820688f8f",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cc646efb4bd812458bb88561e3b759abd9b9d8b1600baa90867ea9740f26caf4",
+   "size": [
+    392,
+    696
+   ]
+  },
+  "c3d06697a12a01cab4574104070e214cc38393de99133295206d6486f7cffd69": {
+   "art": "f5351af4ff4bd8d6d23b3e6b85460a749410903e61e12d7fe9d0a8e3533a303f",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "82b4c5a63f7bd92061fc882fbd2382a36a7db238bb9630012b51b940695f8bbc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "c438edbea6f9e1566d750ea8a66133c862a664ecc00a68c24d12ec936c5d341c": {
+   "art": "8dc1e6735c6561dd134cb8600fd4500b38c347e461752e545099683cfb5f4376",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3f7e54dbc83fdcc7cefaf565ef861e7231f04a7bbda7b0fc43bef83fcc43af64",
+   "size": [
+    320,
+    624
+   ]
+  },
+  "c5ed634bca595599d223b1091174d52e6a45b75fa1cdaa6d6f5318ef0fe9c497": {
+   "art": "aee13048394dd2787ccdb8ae1c4c6f1f58a7ac189fb2e19c164bed65a2bcd964",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cd9206ec355d22bee7fb6b90c87feecb6cf69b80fa896071aa4c4abb4b6e44ec",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "c67791e809a225ee0fbf89349b60fbb955e8454f2d98cfa349c5c3721f79f50a": {
+   "art": "fa5705fccc16f0e8a86ffe70c83f4bfe979fc409aa418dd8593e48a9ec5a58a6",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "c686ca8cd3a2d6d3f7169c11ea8e058db7e5e15b84cf9a9062e13d1a39513ff6": {
+   "art": "455a69d1675df3284b0e4876bc6a739939bc258b9b8c850a88d940bf0c27bda4",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c578459c6772e1489ed92438226d6b2cb64ef14533daf7be3e8f0a29a5c63d65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "c85a066a916b1d75908e80277fe11dd3a20cec8711487f2fde715a68162dbb15": {
+   "art": "15d1568331647ba62375636f7acfd25ee3a4aeeb451d946fded69d5b1f28e755",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "b821baa2cf6a05d186f60ed6badefaaee05c38942b19bd866f84cc6895ff19e7",
+   "size": [
+    360,
+    756
+   ]
+  },
+  "cce8ae6285a68c5b5b3d302dfb3857a1366d9abf4a386f43ce9683b096a17109": {
+   "art": "23b8f9bc80f731849703edd9917d1a8e6bb664b84b0c0b7cb1f37f39b6e761da",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d4ea3c39cc705fe16988ee26fefe15dbf6dc6e4914d4d1cb333b57d00f1399bf": {
+   "art": "ec04763442ea150297ecc00048c1c0a7a0eb55dda51f2fbd72459e2327c9b101",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d5551b00cff2a9a55fa652e624531fa9a5d3d60d011c3d67eab10674dbcf11d2": {
+   "art": "5341f467dcff65edfb74cb02743549156c051cc2900deeab5d5bdab6c7a78c38",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d561753f0f3726cd03e066d1bf61a229810d493092ac35642f95bc3de6fa8ef4": {
+   "art": "5db8a0d52036cc2146059ff580d459744b826a3bef7fdae41da78f173ccc0902",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d62c3088469749ef1cf55f244fa4b8ce31510859294a0ec2dafa82b51afd770a": {
+   "art": "7fa892c6242f60d593cbfdd28f33cb9419c9aff615ccd4ef00daff437bebb6d8",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "0646dd042bb6996e0dbbaf6126223aa27c1154c75dbc10318f6273f4dee6ceb0",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d68bbee25f0a35e286ef44b7e0ffbaf8b583943590509be0819d913c422bafdb": {
+   "art": "748b7184dc0b8ae5a084de0d877c6d9e31353e07759298f763507102c478ef1a",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "82b4c5a63f7bd92061fc882fbd2382a36a7db238bb9630012b51b940695f8bbc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d6b38f6b16cb07bdcb7d34f8230453f6fafc72e9ffa7aa28f8752266679677d2": {
+   "art": "3f217c9f290dd5958bf0f4af6b3f96de90d715c59a757144f8c97d2e5e52ed24",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "97643b01c4fdce1d25ea38b486b0457eada20415a3175c4cbbcc1b56d2a4c031",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d6dc5802b5c25ff53c5ee3e5147ccc9f8dd137d7f42bd08a2eb2964a691c6a03": {
+   "art": "02ced3150d56c55ed10ad67b05acb3bc4f9617d97b40a9fd3bb3862168dfe841",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eece1c51a60212cb7c3db1c7bdaf27ac64dca0b3ae23a96c9152d2c62455dd02",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d7feedc600cff1cee841631d56a359655a51275203bf61da7b0fd4aee064f41d": {
+   "art": "133b0db4b87c5629bf22776ecf89eb874281b612e7224e0923598498439ef75d",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "82b4c5a63f7bd92061fc882fbd2382a36a7db238bb9630012b51b940695f8bbc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d8a7b9abeeea5e3d63253af11f1f34952af3d9ce9fd854daa147d9d0c37c0d9f": {
+   "art": "010a95bb23b0570013b4db18943a2843812277b5719cc53ea8389293219de056",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "973f043d447c9f1c0efa1d07b5af03cbc910618c73c22f605d5b174875fe3c65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d9d788ef5c80452bfb01a732900a4c32b63e7a5e063cec22d4d966110acfffbb": {
+   "art": "5993348a97fca7d3cbe9cca3c2d46875d71f9fc2bfc4c61cf5b321235a6a8291",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "cd9206ec355d22bee7fb6b90c87feecb6cf69b80fa896071aa4c4abb4b6e44ec",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d9eca5200faee6f7eaa8ce615fe49b2069ef45538bb25c7b2a5e373ce114668c": {
+   "art": "cdbf9f35758fc93d4c41baad1f52c7739ae240ba1f65b27eecca7fa4e2426b2b",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "da84333f55bbdcfdf7d2643433893cf96bba663d98600aea87a7cd9d3ad02399": {
+   "art": "79cecbeb3e2d3a2d3844f51ddca98bca9868b26d031b15110244b057f6f7962c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "1b992094998e4f3137cd43db1462838c14b5e4de56e1feb2c7774f91a3a46f2e",
+   "size": [
+    408,
+    372
+   ]
+  },
+  "de3aa34e205db86066e6573f4b4eef7de6f66f7042acb4ad81ce275cd2572c17": {
+   "art": "63dd95884d14d74b1bcf466d2adfebdc2bc6908fa59d26a2520c338cab7e211c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ba14cc4057d404840262cd0a4bbf6fc3319e8504dc8bbf3c9cc776555ebc8bfc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "ded122fe7743d1f67e498108a8eca5349282a98ae796b3dbaaf83a55bcd7e55b": {
+   "art": "e56e7f7edaf68370c7b8103a511dcb70fa125918f33f66fc52a69c912f13230b",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "973f043d447c9f1c0efa1d07b5af03cbc910618c73c22f605d5b174875fe3c65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "dfc21600a8e5d024b549d0174e23eaf1d94cb1fd0be278cd7e92e52befc00c28": {
+   "art": "ad09b02fc5118eaeb273e820caef98035cd516d02797fe32903ea98f5cc57fea",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3328c884d6395dec1a6b00e5a559a25998762d4a3183173fa5b479798f611d76",
+   "size": [
+    372,
+    768
+   ]
+  },
+  "e0018e4a10dad2897d5268a4936ec7557a278ef689fa5ef6474a8a1db0e29b15": {
+   "art": "40f8b2f3b781bc6b921c0746c0ca2d459b83d856cf27ebaa47c61fa9f50693da",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "97643b01c4fdce1d25ea38b486b0457eada20415a3175c4cbbcc1b56d2a4c031",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e030e373bcd82d97a7b5a4d7e977b6951db476ca80f7d39a5ce741391acef625": {
+   "art": "e4ceb7071f796bcf24b626df68ab0626c613d72cb4d02046ee8779e0e74be15e",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e123292c952b7ed58151afeaea5c074b150b69aa88325ac0c512b84748fdc0b0": {
+   "art": "44ee9a078fca5bbc335d75a6f7d05b1c952880a6abadc5acb12f113aee19e62e",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4095494a43420232cbc89fde671fadc91baa7873ed90dde6b8d56085c6bd463c",
+   "size": [
+    320,
+    632
+   ]
+  },
+  "e144aae051f28b4de67598d556387a8cf95ee82d4e245a944746daf9aa99558b": {
+   "art": "4bcb24d9a854e658ef5907e15ebb2153cb7de2a250b37bcf380e14bb77ebb0e8",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e310feb8c349e18d4c26a597f8c420f09209bcc6cdefb21af04542331f99cff0": {
+   "art": "e23824ba6e1c3b0223cb58b19929901c3eb6c7936bd2a2141614ce7122a07c87",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "387ebf2d0d075d1aaae84ed1df1f8ac68d454afc37ca714dba1e09575c2fafb6",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e46ea2cf5a8c4b7487e9b4f07ba4779f8e88fa062b13eba7d2c4e28dfcf37e7d": {
+   "art": "6a80159340624f08db409ed570591d2e30b511c6c6c2a48eae1a88a1b00f2a9c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4226cba0ca88ae4855131c4c58e834eb576d594f79256e8fc8af5d766175c2fc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e537a6c809256b1d6c8c775f0708a5ccf4ed8e6f81abb5848301fbb782e12df2": {
+   "art": "5fb407713ee5ca35ab13381169c96be87aaad25a3e065d2a325ce0bd916788b7",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e588125a005bbcac057253121005c92e4d4be64a979dacb00b545e7dd486ea1b": {
+   "art": "526057c949e62fb1bdbed5e04fdd7c5f31acd75e3cc287c2c1c7090bc9c1c91c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "973f043d447c9f1c0efa1d07b5af03cbc910618c73c22f605d5b174875fe3c65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e62dd6b737c20a600647237ed005b6f1913dc98b1ae56f03c00a8853b9618cdf": {
+   "art": "5ec7618e2f6026d509dbc5c507b3d0953f60d417e08c4e66fed683f616621abf",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "ad010b575554dbde4b20ffb565a8fab10696b382aa4c6e938cc18bc99506d460",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e6a88ec5d367f4a026db7c206a6bc431c10d6d65834cc032dbf1cea9061d5419": {
+   "art": "102ffd5104b16895e5b280fd5bd129ed28baa4f8ea1a180f87f3d6d54f5212be",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "0646dd042bb6996e0dbbaf6126223aa27c1154c75dbc10318f6273f4dee6ceb0",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "ecaaddd1d1f7c73fef5c7daddf3f5c66ed48d0811ca3fd5c2207cca2e3e41f8f": {
+   "art": "bfa2e13797d842f9000fa134702c04ac37e4ffdbe0f37732ef40340889282714",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3328c884d6395dec1a6b00e5a559a25998762d4a3183173fa5b479798f611d76",
+   "size": [
+    336,
+    684
+   ]
+  },
+  "ee092123ad5ea8aa0fa2114b5f645dfaa5929d847a6891de36a9f8f804b080f3": {
+   "art": "4e794a1bbb07aeb1741a7a7e5bca7e7c6e0d7041e06594c6ad1b0fed4a19e0ae",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "ef8f9ea8de80c8589a7dbde69f55ae1daea28102244d074e69f452009057623a": {
+   "art": "72f92fde9eb233e73486c79af73207b55918b0091f5f72bad262fdb0cce48927",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "3f7e54dbc83fdcc7cefaf565ef861e7231f04a7bbda7b0fc43bef83fcc43af64",
+   "size": [
+    320,
+    728
+   ]
+  },
+  "f0f7b83d9d90cfdfc68d2b2866718cd7603ccc560537eb702d10dc4cca1ca491": {
+   "art": "c2faa1bfedc6a9b083010e390c1c4accc9c541f67c64ad17f607d77414f874b2",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "eb6e0e66f0f985e21fe0dd4c6f4b3bfc6ed9d763b1ed72e9805db120519407a5",
+   "size": [
+    504,
+    692
+   ]
+  },
+  "f3c6d396d78cc58e783ed3cd1350599d1489fba0facbe69fe0a230e3bee46881": {
+   "art": "b146a68ff1d6e17a9d3d327ef7c07702845a0172bf55b37d4af9de80734502b1",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "f4f58e49d585f0ed63d5353153b6adbc5e0670f7195532bbc718441e806c3668": {
+   "art": "3429863d33ee5364f0bad105e0b420d5359b20dba48bff447f1f0f8bc7dc52d5",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c03e06fc3604f96282abd3094d4249ce5dd81d8cb7ce735b28094e57904b2afa",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "f4f68450a74f4f8ba514a8216628fbf4664dac1525af7d73ad09278912920c08": {
+   "art": "e93f574779763dc9e6d18af6dbcec290e93b8bd704dbecbe4fa2972580a65744",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "c68baa6e49a2df60f3595e8f5cf76d569883051d7c7c832342403bfa95d12e70",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "f5f82beed761ec88608c5f181e97e959dd2d351fc26598b2d0a7c85028fb4e47": {
+   "art": "d9775cb9ac4dd9f6459a99c3b604d0437a1f2029dab39baec99f0460f344b34c",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "8f329da3cb24f2ded6a990ef685d038748a60f53c381417e7bc961ce5dda60e9",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "f70e290e13c7b162e7fef9b2e0a4b04495a5e1df8f2d279106df6613d44d46d2": {
+   "art": "162def409cf043b4439d08bda6caec6373c9ae4495e9dd5daaf22cfdb4cddd38",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "4095494a43420232cbc89fde671fadc91baa7873ed90dde6b8d56085c6bd463c",
+   "size": [
+    324,
+    308
+   ]
+  },
+  "f8bfe14dec241de241a577a31c02ad250110751546df243fd3f9848bf5952add": {
+   "art": "13e00b3d1fce6250aeec5e8b577e457199394e0a2198d8125981e36d1fd8f369",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "24c481910220c760111cdeabdf38416d7b8b1c071f50c0b4ebc427544f7918fb",
+   "size": [
+    320,
+    416
+   ]
+  },
+  "fb3b1c683d88474f68e613be528266332590ae40f8be08131d187e3df0072159": {
+   "art": "516ca7021008466d1ca4cfb7db0ad9a62f0974f5e0fbfe061b8e58e4b265b1ae",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "e841cbebcaf147988cb030df983f3aa3d176768b9fd1e78de5eb133bd5c96423",
+   "size": [
+    372,
+    756
+   ]
+  },
+  "feeedba5c2b2010f53334bfbc1e4d31acb8d75d11937b9dbe51ab6b15264a924": {
+   "art": "add64c40899742e2d61edeb12a0d3ac078b8811fd70768fca804254f890fc1a0",
+   "maps": [
+    "frozenriver1"
+   ],
+   "provenance": "69f1bbb5c293c0eab4defb38f73fbc06a78448237e21a4198251b68aef2520a4",
+   "size": [
+    376,
+    716
+   ]
+  }
+ }
 }

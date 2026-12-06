@@ -1,0 +1,7 @@
+tile	kind	w	h	name	maps
+2ec51e7f59bf04dc7d2059606e401451d4d4dbefe6bfcf6a4059cf3f57bb07b9	floor	160	79	frozenriver1_floor/(0, 7, 10, 0)	frozenriver1,frozenriver2,frozenriver3
+53de8895727a83070c554523c76c73c99b0a823bbd0d8918cea20a720fbdda24	floor	160	79	frozenriver1_floor/(0, 7, 10, 1)	frozenriver1,frozenriver2,frozenriver3
+57be7dfec16072b3c6974ea3e919088942f509e0feb4dd603005f4f4681f14b2	floor	160	79	frozenriver1_floor/(0, 7, 17, 1)	frozenriver1,frozenriver2,frozenriver3
+89c434e19b209e8e8d12a0d0439d22736a4b2ea91b3057ece0a2dd365d56f34e	floor	160	79	frozenriver1_floor/(0, 7, 17, 3)	frozenriver1,frozenriver2,frozenriver3
+ba0fa3b64bcad9b4e224ddfa8ecb01038f4c171c3434b95347ccc33b41cb1c57	floor	160	79	frozenriver1_floor/(0, 7, 17, 0)	frozenriver1,frozenriver2,frozenriver3
+f4f58e49d585f0ed63d5353153b6adbc5e0670f7195532bbc718441e806c3668	floor	160	79	frozenriver1_floor/(0, 7, 17, 2)	frozenriver1,frozenriver2,frozenriver3

@@ -480,10 +480,11 @@ def step_key(**parts) -> str:
 ART_USED = set()   # the manifest's tiles some map of this build lays (art_key), for build()'s stale-row count
 
 
-def art_key(export: Path, export_sha: str, up_sha: str, env: dict) -> str | None:
+def art_key(name: str, export: Path, export_sha: str, up_sha: str, env: dict) -> str | None:
     """The key of one map's art step (#2920): the upscale output, the export it was made from, the art each of the map's
-    tiles takes and pd2_25d_art.py; None when no manifest row names a tile of the map (the step is skipped, no key moves)."""
-    art = A.art_for(export)
+    tiles takes and pd2_25d_art.py; None when no manifest row for map `name` names one of its tiles (the step is skipped,
+    no key moves)."""
+    art = A.art_for(export, name)
     ART_USED.update(art)
     return step_key(step="art", export=export_sha, atlas=up_sha, art=art, code=code_of("pd2_25d_art.py"), mxl=MXL_REV,
                     env=env) if art else None
@@ -580,9 +581,9 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
     up = cached_step(store, ku, w / "4x", lambda o: run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan,
                      "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o,
                      "--devices", json.dumps(env["devices"])), hits, miss)
-    ka = art_key(s1 / "export", kept_sha(s1, "export"), kept_sha(up), env)
+    ka = art_key(m["name"], s1 / "export", kept_sha(s1, "export"), kept_sha(up), env)
     if ka:   # stored repaint art for some of its tiles (#2920)
-        up = cached_step(store, ka, w / "art", lambda o, u=up: run(TOOLS / "pd2_25d_art.py", "apply", "--mxl", mxl,
+        up = cached_step(store, ka, w / "art", lambda o, u=up: run(TOOLS / "pd2_25d_art.py", "apply", "--map", m["name"], "--mxl", mxl,
                          "--export", s1 / "export", "--up", u, "--out", o), hits, miss)
     k4 = step_key(step="stage 4x", stage1=k1, out1=kept_sha(s1, "1x"), atlas=kept_sha(up))
     s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", up, "--out", o), hits, miss)
