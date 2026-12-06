@@ -30,7 +30,8 @@ shas, date, reviewer, approver; every entry's gates and art sha) goes in too; --
 objects are immutable: an existing object whose bytes do not hash to its name stops the run (never rewritten).
 Exit 1 when any entry fails; the passing ones are still stored. No network, no model call.
 
-Store: --store, else PD2R_ART_STORE, else C:\\pd2r-cache\\art; layout of the toolkit's hdkit.store
+Store: --store, else PD2R_ART_STORE, else <PD2R_CACHE>\\art (the shared cache), else this checkout's gitignored
+.cache\\art; layout of the toolkit's hdkit.store
 (objects/sha256/<2 hex>/<sha256>).
 """
 import argparse
@@ -62,7 +63,8 @@ OFFSET_MAX = 2.0                           # px at 4x: residual offset after the
 LUMA_SHIFT_MAX = 1.0                       # levels: mean luma of the art against the 4x cell
 DE00_MAX = 3.0                             # dE00 of the art's mean colour against the 4x cell's
 LUMA = np.array([0.21, 0.72, 0.07], np.float32)   # the pilot's luma for the lock
-STORE = Path(os.environ.get("PD2R_ART_STORE", r"C:\pd2r-cache\art"))
+STORE = Path(os.environ.get("PD2R_ART_STORE") or (Path(os.environ["PD2R_CACHE"]) / "art" if os.environ.get("PD2R_CACHE")
+                                                   else HERE.parent / ".cache" / "art"))
 
 
 class RegisterError(ValueError):
@@ -428,7 +430,7 @@ def main(argv=None) -> int:
     s.add_argument("--raw", required=True, help="the painted sheet")
     s.add_argument("--export", required=True, help="stage 1x --export folder")
     s.add_argument("--up", required=True, help="pd2_25d_upscale atlas output of that export")
-    s.add_argument("--store", help=f"art store (default PD2R_ART_STORE, else {STORE})")
+    s.add_argument("--store", help=f"art store (default PD2R_ART_STORE, else <PD2R_CACHE>/art, else {STORE})")
     s.add_argument("--meta", help="JSON of request fields for the provenance (prompt, model, guide sha, ...)")
     s.add_argument("--out", help="write the provenance and its sha here")
     s.add_argument("--dry-run", action="store_true", help="store nothing")
