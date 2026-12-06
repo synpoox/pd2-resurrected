@@ -358,6 +358,29 @@ class DevicesTests(unittest.TestCase):
                                  ([], ["1 Other GPU"], ["1 Other GPU"]))   # the miss never built; the store took the live answer
 
 
+class UpscaleMissTests(unittest.TestCase):
+    def test_only_an_upscale_miss_probes_and_it_needs_the_flag(self):
+        """#2970: art/stage/lit misses start no Real-ESRGAN; an upscale miss errors (map, key) without --allow-upscale."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            dev = I.Devices(cache, cache / "x.exe")
+            dev.live = ["0 GPU"]
+            env = {"devices": ["0 GPU"]}
+            with mock.patch.object(I.U, "devices", return_value=["0 GPU"]) as probe:
+                made = []
+                I.cached_step(cache, "art", cache / "w" / "art", made.append, [], None)   # build_map's non-upscale miss
+                self.assertEqual((made, probe.call_count), ([cache / "w" / "art"], 0))
+                dev.live = None
+                with self.assertRaises(I.InstallError) as e:
+                    I.upscale_miss(dev, env, False, "ashenplains1", "k123")
+                self.assertIn("ashenplains1", str(e.exception))
+                self.assertIn("k123", str(e.exception))
+                self.assertEqual(probe.call_count, 0)   # refused before any probe
+                I.upscale_miss(dev, env, True, "ashenplains1", "k123")
+                self.assertEqual(probe.call_count, 1)
+
+
 class MergeTests(unittest.TestCase):
     def test_lod_merge_replays_each_maps_add_in_map_order_onto_the_one_before(self):
         calls = []
