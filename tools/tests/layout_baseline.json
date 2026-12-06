@@ -47,6 +47,7 @@
   "docs/adr/0005-hd-presets-generated-from-pd2-ds1.md: merge/presets-hd.d",
   "docs/adr/0005-hd-presets-generated-from-pd2-ds1.md: tools/pd2_painter.py",
   "docs/adr/0006-cartographer-and-core-events.md: docs/cartographer/migration.md",
+  "docs/agents/game-check.md: tools/pad.py",
   "docs/cartographer/contracts.md: files/data/global/excel/d2rloader/cartographer/maps.txt",
   "docs/cartographer/contracts.md: tools/pd2_cutmaps.py",
   "docs/deviations.md: merge/z-maps-cut.txt",

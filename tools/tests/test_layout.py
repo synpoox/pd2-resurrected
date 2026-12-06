@@ -6,6 +6,7 @@ to the JSON by hand, so the diff shows it on its own.
 Rules: docs/research/architecture/assessment-2026-12/plan.md section 2 (3, 4, 7, 10, 11, 13).
 Rule 6 (no source in a plugin target root) is not checked until W2 globs the target folders.
 """
+import collections
 import hashlib
 import json
 import posixpath
@@ -28,7 +29,7 @@ ROOT_FOLDERS = ("tools", "plugin", "docs", "merge", "tests", "companions", "rele
 # item of a list that starts so ("d2r-tools: `x` and `y`"), or a repo#issue after it before the next path ("x (harness#4)").
 REPOS = r"d2rAI-toolkit|\btoolkit|\bMXL2012-D2R|\bMXL\w*|d2r-tools|d2r-test-harness"
 FOREIGN_BEFORE = re.compile(rf"(?:{REPOS})(?:'s)?(?:\s+own(?:\s+finder)?)?:?[\s\[`(\"=]*$", re.I)
-FOREIGN_AFTER = re.compile(rf"(?:{REPOS})#\d+", re.I)
+FOREIGN_AFTER = re.compile(rf"[`'\"]?\s*\(?(?:{REPOS})#\d+", re.I)  # matched right after the path token only
 LIST_GLUE = re.compile(r"[\s`\"',/]*(?:and|or)?[\s`\"',]*")
 PATH = re.compile(r"(?<![\w/.<>-])((?:" + "|".join(re.escape(f) for f in ROOT_FOLDERS) + r")/[\w./<>{}*-]*[\w>}*])")
 PLACEHOLDER = re.compile(r"[A-Z][A-Z_]*")  # tools/NAME, tests/curse/AI: words, not paths
@@ -66,8 +67,15 @@ def long_markdown_lines(files, read):
     """Rule 3: no tracked Markdown line above 2,000 bytes (the gate-pattern section not counted).
 
     One entry per long line, keyed by its content hash, so inserting other lines does not move it."""
-    return sorted({f"{f}: {hashlib.sha1(line).hexdigest()[:12]}" for f, raw in _markdown(files, read)
-                   for line in raw.split(b"\n") if len(line) > MD_MAX_LINE})
+    out = []
+    for f, raw in _markdown(files, read):
+        seen = collections.Counter()
+        for line in raw.split(b"\n"):
+            if len(line) > MD_MAX_LINE:
+                key = f"{f}: {hashlib.sha1(line).hexdigest()[:12]}"
+                seen[key] += 1
+                out.append(key if seen[key] == 1 else f"{key} #{seen[key]}")  # an exact copy is a new entry
+    return sorted(out)
 
 
 def _module_member(p, fileset, read):
@@ -90,7 +98,7 @@ def dangling_paths(files, read):
             prev_end, prev_foreign = 0, False
             for i, m in enumerate(matches):
                 after = line[m.end():matches[i + 1].start() if i + 1 < len(matches) else len(line)]
-                foreign = bool(FOREIGN_BEFORE.search(line[:m.start()]) or FOREIGN_AFTER.search(after)
+                foreign = bool(FOREIGN_BEFORE.search(line[:m.start()]) or FOREIGN_AFTER.match(after)
                                or (prev_foreign and LIST_GLUE.fullmatch(line[prev_end:m.start()])))
                 prev_end, prev_foreign = m.end(), foreign
                 p = m.group(1).rstrip(".")
@@ -113,7 +121,7 @@ def unindexed_docs(files, read):
     index = read("docs/README.md").decode("utf-8", "replace")
     index = re.sub(r"`[^`\n]*`", "", re.sub(r"^```.*?^```", "", index, flags=re.M | re.S))  # code renders no link
     linked = {posixpath.normpath(posixpath.join("docs", d))  # [text](dest), not ![image](dest)
-              for d in re.findall(r"(?<!!)\[[^\]\n]*\]\(\s*<?([^)\s#>]+)", index)}
+              for d in re.findall(r"(?<!!)\[[^\]\n]*\]\(\s*<?([^)\s#>]+)[^)\n]*\)", index)}  # closed links only
     return sorted(f for f in files if f.startswith("docs/") and f.endswith(".md") and f != "docs/README.md"
                   and not f.startswith(("docs/research/", "docs/release-notes/", "docs/adr/")) and f not in linked)
 
@@ -165,14 +173,16 @@ class LayoutRatchet(unittest.TestCase):
         h = lambda f, k: f"{f}: {hashlib.sha1(long[k]).hexdigest()[:12]}"  # noqa: E731
         fake = {
             "docs/README.md": b"[ok](ok.md) [agents](agents/) [dev](deviations.md) [wide](wide.md) prose.md agents/ci.md\n"
-                              b"`[CI](code.md)` ![img](image.md)\n```\n[F](fenced.md)\n```\n",
+                              b"`[CI](code.md)` ![img](image.md)\n```\n[F](fenced.md)\n```\n[open](unclosed.md\n",
             "docs/ok.md": b"see tools/pd2_table.py and toolkit `tools/elsewhere.py`, then tools/gone2.py\n"
                           b"The toolkit validates `files/data/missing2.txt` in this repo.\n"
                           b"Documented in d2r-tools: `docs/a/x.md` and `docs/a/y.md`.\n"
-                          b"- `tools/pad.py --slot N`, 150 ms presses (d2r-test-harness#4).\n",
+                          b"- `tools/pad.py` (d2r-test-harness#4) presses buttons.\n"
+                          b"- tools/gone3.py is ours; see d2r-test-harness#4 for pads.\n",
             "docs/prose.md": b"", "docs/agents/ci.md": b"", "docs/code.md": b"", "docs/image.md": b"", "docs/fenced.md": b"",
+            "docs/unclosed.md": b"",
             "docs/big.md": b"short line\n" * (MD_MAX_BYTES // 11 + 1),
-            "docs/wide.md": b"y" * (MD_MAX_LINE + 1) + b"\n" + long["kept"] + b"\n" + long["added"] + b"\n",
+            "docs/wide.md": b"y" * (MD_MAX_LINE + 1) + b"\n" + long["kept"] + b"\n" + long["added"] + b"\n" + long["kept"] + b"\n",
             "docs/deviations.md": b"## Gate patterns\n" + long["gate"] + b"\n## Next\n" + long["after"] + b"\n",
             "docs/gate.md": b"## Gate patterns\n" + long["other"] + b"\n",
             "tools/pd2_table.py": b"def pd2_extract():\n    pass\n# tools/gone.py tools/NAME tools/pd2_25d_ tools/pd2_tabl\n"
@@ -194,13 +204,14 @@ class LayoutRatchet(unittest.TestCase):
             "oversized_markdown": ["docs/big.md"],
             # a second long line in a baselined file, the line after the gate section, another file's "Gate patterns"
             "long_markdown_lines": sorted([h("docs/deviations.md", "after"), h("docs/gate.md", "other"),
-                                           h("docs/wide.md", "added"), f"docs/wide.md: {hashlib.sha1(b'y' * (MD_MAX_LINE + 1)).hexdigest()[:12]}"]),
-            "dangling_paths": ["docs/ok.md: files/data/missing2.txt", "docs/ok.md: tools/gone2.py",
+                                           h("docs/wide.md", "added"), h("docs/wide.md", "kept") + " #2",
+f"docs/wide.md: {hashlib.sha1(b'y' * (MD_MAX_LINE + 1)).hexdigest()[:12]}"]),
+            "dangling_paths": ["docs/ok.md: files/data/missing2.txt", "docs/ok.md: tools/gone2.py", "docs/ok.md: tools/gone3.py",
                                "tools/pd2_table.py: files/data/missing.txt", "tools/pd2_table.py: tools/gone.py",
                                "tools/pd2_table.py: tools/pd2_tabl", "tools/pd2_table.py: tools/pd2_table.nothing",
                                "tools/pd2_table.py: tools/pd2_table.ps1"],
             "unindexed_docs": ["docs/agents/ci.md", "docs/big.md", "docs/code.md", "docs/fenced.md", "docs/gate.md",
-                               "docs/image.md", "docs/prose.md"],
+                               "docs/image.md", "docs/prose.md", "docs/unclosed.md"],
             "common_without_owner": ["plugin/common/negated.h", "plugin/common/orphan.h", "plugin/common/shared.inc"],
         })
         self.assertEqual(fixed, {"unindexed_docs": ["docs/old.md"], "oversized_markdown": ["docs/wide.md"],
