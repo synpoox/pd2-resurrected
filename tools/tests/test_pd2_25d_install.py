@@ -330,56 +330,46 @@ class FineKeyTests(unittest.TestCase):
             self.patch.start()
 
 
-class DevicesTests(unittest.TestCase):
-    def test_a_cached_step_starts_no_probe_and_a_miss_probes_once(self):
-        """#2492: the stored probe keys the steps; Real-ESRGAN starts only on a miss, and a stale store re-keys."""
+class NoUpscaleTests(unittest.TestCase):
+    """#2970: the install never starts Real-ESRGAN: no probe, no upscale, no flag."""
+    def test_devices_come_from_the_store_or_error_without_probing(self):
         from unittest import mock
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(I.U, "devices") as probe:
             cache = Path(tmp)
-            I.Devices(cache, cache / "x.exe")   # writes nothing
-            with mock.patch.object(I.U, "devices", return_value=["0 GPU"]) as probe:
-                self.assertEqual(I.Devices(cache, cache / "x.exe").stored(), ["0 GPU"])   # no store yet: probed
-                self.assertEqual(probe.call_count, 1)
-                dev = I.Devices(cache, cache / "x.exe")   # the next build
-                env = {"devices": dev.stored()}
-                (cache / "hit" / "out").mkdir(parents=True)
-                (cache / "hit" / ".done").write_text("hit")
-                made, hits = [], []
-                got = I.cached_step(cache, "hit", cache / "w" / "s1", made.append, hits, lambda: dev.check(env))
-                self.assertEqual((got, made, hits, probe.call_count), (cache / "hit" / "out", [], ["s1"], 1))
-                I.cached_step(cache, "miss", cache / "w" / "4x", lambda o: o.mkdir(parents=True), hits, lambda: dev.check(env))
-                I.cached_step(cache, "miss2", cache / "w" / "lit", lambda o: o.mkdir(parents=True), hits, lambda: dev.check(env))
-                self.assertEqual(probe.call_count, 2)   # one live probe per build, on its first miss
-                probe.return_value = ["1 Other GPU"]
-                dev = I.Devices(cache, cache / "x.exe")
-                with self.assertRaises(I.DevicesChanged):
-                    I.cached_step(cache, "miss3", cache / "w" / "x", made.append, hits, lambda: dev.check({"devices": ["0 GPU"]}))
-                self.assertEqual((made, dev.stored(), I.Devices(cache, cache / "x.exe").stored()),
-                                 ([], ["1 Other GPU"], ["1 Other GPU"]))   # the miss never built; the store took the live answer
+            with self.assertRaises(I.InstallError) as e:
+                I.Devices(cache).stored()   # no devices.json
+            self.assertIn("never probes", str(e.exception))
+            dev = I.Devices(cache)
+            (cache / "devices.json").write_text(json.dumps({"of": dev.of, "devices": ["0 GPU"]}), encoding="utf-8")
+            self.assertEqual(I.Devices(cache).stored(), ["0 GPU"])
+            (cache / "devices.json").write_text(json.dumps({"of": {"esrgan": "old"}, "devices": ["0 GPU"]}), encoding="utf-8")
+            with self.assertRaises(I.InstallError):   # stale pins/runtime
+                I.Devices(cache).stored()
+            self.assertEqual(probe.call_count, 0)
 
-
-class UpscaleMissTests(unittest.TestCase):
-    def test_only_an_upscale_miss_probes_and_it_needs_the_flag(self):
-        """#2970: art/stage/lit misses start no Real-ESRGAN; an upscale miss errors (map, key) without --allow-upscale."""
+    def test_build_map_stops_at_an_upscale_miss_and_runs_no_upscaler(self):
         from unittest import mock
-        with tempfile.TemporaryDirectory() as tmp:
-            cache = Path(tmp)
-            dev = I.Devices(cache, cache / "x.exe")
-            dev.live = ["0 GPU"]
-            env = {"devices": ["0 GPU"]}
-            with mock.patch.object(I.U, "devices", return_value=["0 GPU"]) as probe:
-                made = []
-                I.cached_step(cache, "art", cache / "w" / "art", lambda o: (o.mkdir(parents=True), made.append(o)), [], None)   # build_map's non-upscale miss
-                self.assertEqual((made, probe.call_count), ([cache / "w" / "art"], 0))
-                dev.live = None
-                with self.assertRaises(I.InstallError) as e:
-                    I.upscale_miss(dev, env, False, "ashenplains1", "k123")
-                self.assertIn("ashenplains1", str(e.exception))
-                self.assertIn("k123", str(e.exception))
-                self.assertEqual(probe.call_count, 0)   # refused before any probe
-                I.upscale_miss(dev, env, True, "ashenplains1", "k123")
-                self.assertEqual(probe.call_count, 1)
+        ran = []
 
+        def step(store, key, out, make, hits, miss=None):   # every step a miss
+            make(out)
+            return out
+        m = {"name": "ashenplains1", "act": 1, "biome": 1, "dt1": [], "level": 1, "stock_level": 1}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(I.U, "devices") as probe,                 mock.patch.object(I, "cached_step", step), mock.patch.object(I, "run", lambda *c: ran.append(c)),                 mock.patch.object(I, "map_key", lambda *a: "k1"), mock.patch.object(I, "step_key", lambda **k: "ku"),                 mock.patch.object(I, "kept_sha", lambda *a: ""), mock.patch.object(I, "code_of", lambda n: {}):
+            t = Path(tmp)
+            with self.assertRaises(I.InstallError) as e:
+                I.build_map(0, m, t, t, {}, t, t / "esrgan.exe", t, t, {"devices": []})
+            self.assertIn("ashenplains1", str(e.exception))
+            self.assertIn("ku", str(e.exception))
+            self.assertIn("owner's direct approval", str(e.exception))
+            self.assertEqual(len(ran), 1)   # stage 1x only
+            self.assertNotIn("pd2_25d_upscale", str(ran))
+            self.assertEqual(probe.call_count, 0)
+
+    def test_no_opt_in_flag(self):
+        with self.assertRaises(SystemExit):
+            I.main(["--allow-upscale"])
+        self.assertNotIn("allow-upscale", I.__doc__)
 
 class MergeTests(unittest.TestCase):
     def test_lod_merge_replays_each_maps_add_in_map_order_onto_the_one_before(self):

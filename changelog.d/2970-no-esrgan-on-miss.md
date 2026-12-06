@@ -1,3 +1,3 @@
 #### Changes
 
-- The 2.5D install no longer starts Real-ESRGAN unless an upscale step misses, and stops there without --allow-upscale (#2970).
+- The 2.5D install never starts Real-ESRGAN: an upscale-step miss or missing devices.json stops it with an error (#2970).

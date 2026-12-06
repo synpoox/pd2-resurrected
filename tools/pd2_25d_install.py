@@ -1,13 +1,13 @@
 """Build the 2.5D maps' floor and wall images at install (#2418), from the player's D2R files and the PD2 tiles in git.
 
-    py -3 tools/pd2_25d_install.py --game D2R_DIR [--data PROJECT] [--cache DIR] [--link MOD_DATA] [--allow-upscale]
+    py -3 tools/pd2_25d_install.py --game D2R_DIR [--data PROJECT] [--cache DIR] [--link MOD_DATA]
     py -3 tools/pd2_25d_install.py --unlink MOD_DATA
 
 Git keeps each 2.5D map's DS1, preset, biome and light files, the PD2 tile files and model_lod_desc.bin. The models and
 textures they draw with (files/data/hd/env/model/pd2r25d/ and texture/pd2r25d/, gitignored) are built here, the way MXL2012-D2R
 builds its maps (docs/maps-hd.md there): from the D2R install's own files, read through CascLib (read only), never
 committed. It runs before modkit build in dev installs (tools/install.ps1 -Data) and in the release workflow, which
-packs the images into the release 7z: players get them from the package and never run this or Real-ESRGAN. An upscale-step cache miss stops the install (error with map and key) unless --allow-upscale (#2970). Per map of MAPS, PD2R_25D_JOBS maps at once (default: every core but two), each onto the
+packs the images into the release 7z: players get them from the package and never run this or Real-ESRGAN. The install never starts Real-ESRGAN: an upscale-step cache miss or a missing devices.json stops it with an error (#2970). Per map of MAPS, PD2R_25D_JOBS maps at once (default: every core but two), each onto the
 mod's own model_lod_desc.bin: pd2_25d_stage.py builds the 1x
 scene and exports its atlases, pd2_25d_upscale.py makes them 4x (pinned Real-ESRGAN, its own content cache),
 pd2_25d_stage.py builds the 4x scene, pd2_25d_light.py gives it the level's classic light (with its key-light floor
@@ -282,42 +282,22 @@ def map_env(mxl: Path, dev: "Devices") -> dict:
             "runtime": U.runtime(), "devices": dev.stored()}
 
 
-class DevicesChanged(Exception):
-    """The live probe found other devices than the stored one the keys were made with: key the build again."""
-
-
 class Devices:
-    """The Vulkan devices probe (U.devices starts Real-ESRGAN on a 4 x 4 picture), stored in CACHE/devices.json per pins
-    and runtime. The stored answer keys the steps; the live probe runs once per build, on its first step miss (#2492), so
-    a build whose steps are all cached starts no Real-ESRGAN process."""
-    def __init__(self, cache: Path, esrgan: Path):
-        self.file, self.esrgan, self.lock, self.live = cache / "devices.json", esrgan, threading.Lock(), None
+    """The Vulkan devices CACHE/devices.json stores per pins and runtime (written by the upscale tooling). The stored answer
+    keys the steps; the install never probes (#2970): a missing or stale file is an error, not a Real-ESRGAN start."""
+    def __init__(self, cache: Path):
+        self.file = cache / "devices.json"
         self.of = {"esrgan": U.PINS, "runtime": U.runtime()}
 
     def stored(self) -> list:
-        if self.live is not None:
-            return self.live
         try:
             rec = json.loads(self.file.read_text("utf-8"))
             if rec["of"] == self.of:
                 return rec["devices"]
         except (OSError, ValueError, KeyError, TypeError):
             pass
-        return self.probe()
-
-    def probe(self) -> list:
-        with self.lock:
-            if self.live is None:
-                self.live = U.devices(self.esrgan)
-                tmp = self.file.with_name(f"devices.{os.getpid()}.tmp")
-                tmp.write_text(json.dumps({"of": self.of, "devices": self.live}), encoding="utf-8")
-                os.replace(tmp, self.file)
-        return self.live
-
-    def check(self, env: dict):
-        """Before a step's miss builds: the keys' devices must be the live ones."""
-        if self.probe() != env["devices"]:
-            raise DevicesChanged()
+        raise InstallError(f"{self.file} is missing or for other pins/runtime; the install never probes the devices "
+                           "(upscaling needs the owner's direct approval; run the upscale tool separately)")
 
 
 def map_key(m: dict, data: Path, d2r: dict, env: dict) -> str:
@@ -560,15 +540,14 @@ def cached_step(store: Path, key: str, out: Path, make, hits: list, miss=None) -
     return out
 
 
-def upscale_miss(dev: Devices, env: dict, allow: bool, name: str, key: str):
-    """Before an upscale step's miss builds (#2970): no local upscale without --allow-upscale; only then the device probe."""
-    if not allow:
-        raise InstallError(f"{name}: upscale step missed the cache (key {key}); a local Real-ESRGAN upscale needs --allow-upscale")
-    dev.check(env)
+def upscale_miss(name: str, key: str):
+    """An upscale step's miss (#2970): the install never starts Real-ESRGAN, under any flag."""
+    raise InstallError(f"{name}: upscale step missed the cache (key {key}); upscaling needs the owner's direct approval; "
+                       "run the upscale tool separately")
 
 
 def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, esrgan: Path, cache: Path, work: Path,
-              env: dict, dev: Devices, allow_upscale: bool = False) -> Path:
+              env: dict) -> Path:
     """One map through stage 1x, upscale, stage 4x, light + verify, onto D2R's LOD table, each step cached by its own
     key in CACHE/maps/ -> the lit folder (its data/ and LOD_ADD)."""
     store, w = cache / "maps", work / str(i)
@@ -581,14 +560,11 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
         common += ["--dt1", f"{rel.lower()}={src}"]
     stage, light = TOOLS / "pd2_25d_stage.py", TOOLS / "pd2_25d_light.py"
     k1 = map_key(m, data, d2r_sha, env)
-    hits, miss = [], None   # only an upscale miss probes the devices (#2970)
+    hits, miss = [], None
     s1 = cached_step(store, k1, w / "s1", lambda o: run(stage, "build", *common, "--out", o / "1x", "--export", o / "export"), hits, miss)
     ku = step_key(step="upscale", export=kept_sha(s1, "export"), code=code_of("pd2_25d_upscale.py"), mxl=MXL_REV,
                   esrgan=U.PINS, env=env)   # a hit skips the upscale's GPU lock, which a tile-cache hit still takes
-    up = cached_step(store, ku, w / "4x", lambda o: run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan,
-                     "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o,
-                     "--devices", json.dumps(env["devices"])), hits,
-                     lambda: upscale_miss(dev, env, allow_upscale, m["name"], ku))
+    up = cached_step(store, ku, w / "4x", lambda o: upscale_miss(m["name"], ku), hits, miss)   # a hit skips the upscale's GPU lock
     ka = art_key(m["name"], s1 / "export", kept_sha(s1, "export"), kept_sha(up), env)
     if ka:   # stored repaint art for some of its tiles (#2920)
         up = cached_step(store, ka, w / "art", lambda o, u=up: run(TOOLS / "pd2_25d_art.py", "apply", "--map", m["name"], "--mxl", mxl,
@@ -725,22 +701,15 @@ def dup_atlases(out_data: Path) -> dict:
     return alias
 
 
-def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Path, MAPS: list, d2r_sha: dict,
-          allow_upscale: bool = False) -> Path:
+def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Path, MAPS: list, d2r_sha: dict) -> Path:
     """Every map of MAPS built at once (jobs() workers, each map on the mod's own LOD table) -> WORK/all/data: the maps
     laid in order and their LOD entries merged in order, as a serial chain of them lays it (#2463)."""
     merged, store = work / "all", cache / "maps"
     store.mkdir(parents=True, exist_ok=True)
-    dev = Devices(cache, esrgan)
-    while True:
-        env = map_env(mxl, dev) if MAPS else {}
-        try:
-            with ThreadPoolExecutor(jobs()) as pool:   # each step is its own process: threads only wait on them
-                built = list(pool.map(lambda i: build_map(i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env, dev, allow_upscale),
-                                      range(len(MAPS))))
-            break
-        except DevicesChanged:   # the stored probe was stale: stored() is now the live answer, so this runs once
-            print("Vulkan devices changed since the stored probe: keying the maps again", flush=True)
+    dev = Devices(cache)
+    env = map_env(mxl, dev) if MAPS else {}
+    with ThreadPoolExecutor(jobs()) as pool:   # each step is its own process: threads only wait on them
+        built = list(pool.map(lambda i: build_map(i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env), range(len(MAPS))))
     stale = A.unused(ART_USED)
     if stale:   # art for a tile no map lays now (repacked or dropped): drawn by nothing, so fix or drop the row
         print(f"art: {len(stale)} manifest rows match no tile of any map: {', '.join(t[:12] for t in stale[:20])}", flush=True)
@@ -1056,8 +1025,6 @@ def main(argv=None) -> int:
     ap.add_argument("--cache", default=default_cache())
     ap.add_argument("--toolkit", help="the toolkit checkout with modkit (default: modkit importable)")
     ap.add_argument("--link", metavar="MOD_DATA", help="junction MOD_DATA's image folders to the shared tree instead")
-    ap.add_argument("--allow-upscale", action="store_true",
-                    help="let an upscale-step cache miss run Real-ESRGAN locally (default: the install stops with an error)")
     ap.add_argument("--unlink", metavar="MOD_DATA", help="only remove the image folders of MOD_DATA (junctions: the link) and files/data")
     a = ap.parse_args(argv)
     data = Path(a.data).resolve() / "files" / "data"
@@ -1091,7 +1058,7 @@ def main(argv=None) -> int:
         with tempfile.TemporaryDirectory(prefix="pd2_25d_install_") as tmp:
             d2r = Path(tmp) / "d2r"
             d2r_sha = d2r_extract(game, Path(a.toolkit) if a.toolkit else None, d2r, d2r_files(todo))
-            built = build(data, d2r, mxl, esrgan, cache, Path(tmp) / "work", todo, d2r_sha, a.allow_upscale)
+            built = build(data, d2r, mxl, esrgan, cache, Path(tmp) / "work", todo, d2r_sha)
             publish(built, check_against_git(built, data, cache / "mismatch"), shared, data, replace=reuse is False)
     os.utime(shared)
     prune_installed(shared.parent, key, linked_trees(cache, game, Path(a.toolkit) if a.toolkit else None, a.link))
