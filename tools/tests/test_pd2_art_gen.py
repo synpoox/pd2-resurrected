@@ -162,6 +162,19 @@ class EndToEnd(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "2 unimported pictures"):
             self.run_guide(plan)                                             # two candidates: a person picks
 
+    def test_recover_never_touches_another_batch(self):
+        plan = self.make_plan()
+        first, second, _ = (Path(p["request"]) for p in self.run_guide(plan))
+        gen = self.tmp / "gen" / "jungle-session"
+        gen.mkdir(parents=True)
+        G.call(self.store, first, "jungle-session")                          # another batch's sheet, picture saved, not imported
+        Image.new("RGB", (1536, 1024), (5, 5, 5)).save(gen / "exec-a.png")
+        Image.new("RGB", (1536, 1024), (6, 6, 6)).save(gen / "exec-b.png")   # two candidates would stop an unscoped run
+        self.assertEqual(G.recover(self.store, self.tmp / "gen", "p", "act1"), [])
+        self.assertFalse((first / "result.json").exists())
+        with self.assertRaisesRegex(SystemExit, "2 unimported pictures"):
+            G.recover(self.store, self.tmp / "gen", "p", "b1")               # its own batch still recovers
+
     def test_tile_key_ignores_place_and_hidden_rgb(self):
         a = tile(5, 8, 4, True)
         b = a.copy()

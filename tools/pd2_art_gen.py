@@ -236,11 +236,12 @@ def log(store: Path, **row) -> None:
 GENERATED = Path.home() / ".codex" / "generated_images"   # where the Codex image tool saves its pictures
 
 
-def recover(store: Path, generated: Path) -> list:
+def recover(store: Path, generated: Path, plan: str | None = None, batch: str | None = None) -> list:
     """Import what a stopped session left behind: a request with a `call` line and no result gets the one PNG the
     image tool saved in the caller's own folder, `generated`/<call's session id>, between that call and the next; other
     sessions' pictures are never looked at, and a call with no session is not recovered. Several such PNGs stop the run.
-    -> the recovered sheets."""
+    With `plan` and `batch` only that batch's calls are recovered (a lane never files or trips over another batch's
+    in-flight sheet); the other batches' calls still end each window. -> the recovered sheets."""
     led = store / "ledger.jsonl"
     rows = [json.loads(x) for x in led.read_text("utf-8").splitlines()] if led.exists() else []
     calls = sorted((r for r in rows if r.get("event") == "call"), key=lambda r: r["t"])
@@ -248,7 +249,7 @@ def recover(store: Path, generated: Path) -> list:
     out = []
     for i, c in enumerate(calls):
         d = request_dir(store, c["request"])
-        if (d / "result.json").exists():
+        if (d / "result.json").exists() or (batch and (c.get("plan"), c.get("batch")) != (plan, batch)):
             continue
         end = calls[i + 1]["t"] if i + 1 < len(calls) else float("inf")
         own = generated / c["session"] if c.get("session") else None
@@ -281,7 +282,7 @@ def guide(plan_path: Path, batch: str, store: Path, cache: Path, first: int | No
     b = next((x for x in p["batches"] if x["name"] == batch), None)
     if b is None:
         raise SystemExit(f"pd2_art_gen: no batch {batch} in {plan_path}")
-    recover(store, generated)   # before listing: a picture saved but not imported is never asked for again
+    recover(store, generated, p["plan"], batch)   # before listing: a picture saved but not imported is never asked for again
     px, status, pending = Pixels(cache, b["maps"]), {}, []
     sheets = b["sheets"][:first] if first is not None else b["sheets"]
     for s in sheets:
