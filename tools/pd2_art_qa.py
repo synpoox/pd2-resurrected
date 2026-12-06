@@ -50,13 +50,13 @@ def toolkit() -> Path:
 
 
 def lock_globs(config: str | None = None) -> list:
-    """Game-check locks of this project's slots: <runs.dir>/game.lock.*."""
-    cfg = config or os.environ.get("MODKIT_TESTING_CONFIG") or "C:/D2RTestSlots/modkit-testing-pd2.toml"
-    runs = "C:/D2RTestSlots/runs"
+    """Game-check locks of this project's slots: <runs.dir>/game.lock.*, runs.dir from MODKIT_TESTING_CONFIG. No config: none
+    (then only the GPU and CPU readings gate)."""
+    cfg = config or os.environ.get("MODKIT_TESTING_CONFIG")
     try:
-        runs = tomllib.loads(Path(cfg).read_text("utf-8-sig")).get("runs", {}).get("dir", runs)
-    except OSError:
-        pass
+        runs = tomllib.loads(Path(cfg).read_text("utf-8-sig"))["runs"]["dir"]
+    except (TypeError, OSError, KeyError):
+        return []
     return [str(Path(runs) / "game.lock.*")]
 
 
@@ -254,8 +254,10 @@ def open_source(name: str, data: Path, out: Path) -> None:
         cfg = out / "hdkit.toml"
         lines = ["[paths]", f'work = "{(out / "work").as_posix()}"', "[mod]",
                 f'classic = "{(ROOT / "files").as_posix()}"', f'data = "{Path(data).resolve().as_posix()}"',
-                'preset_subdir = "pd2r25d"', "[game]",
-                f'dir = "{Path(os.environ.get("HDKIT_CASC_GAME") or os.environ.get("MODKIT_GAME") or "C:/Games/Diablo II Resurrected").as_posix()}"']
+                'preset_subdir = "pd2r25d"']
+        game = os.environ.get("HDKIT_CASC_GAME") or os.environ.get("MODKIT_GAME")
+        if game:
+            lines += ["[game]", f'dir = "{Path(game).as_posix()}"']
         cfg.write_text(chr(10).join(lines), "utf-8")
         os.environ["HDKIT_CONFIG"] = str(cfg)
     ds1 = next((ROOT / "files" / "data" / "global" / "tiles").rglob(f"{name}.ds1"), None)

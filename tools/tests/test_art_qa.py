@@ -42,7 +42,14 @@ class Gate(unittest.TestCase):
             qa.gate(30, check=lambda g: SimpleNamespace(free=False, why="busy"), globs=[], sleep=lambda s: None)
 
     def test_lock_glob_names_game_locks(self):
-        self.assertTrue(qa.lock_globs("no-such.toml")[0].endswith("game.lock.*"))
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            cfg = Path(d) / "t.toml"
+            cfg.write_text('[runs]
+dir = "runs"
+', "utf-8")
+            self.assertTrue(qa.lock_globs(str(cfg))[0].endswith("game.lock.*"))
+        self.assertEqual(qa.lock_globs(str(Path(d) / "none.toml")), [])
 
 
 class Metrics(unittest.TestCase):
