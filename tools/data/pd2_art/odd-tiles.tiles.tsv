@@ -1,0 +1,85 @@
+tile	kind	w	h	name	maps
+a2a78f979e6c1fb88baaa91bacff1c2280a01b1bd4d57031297e3cf5007f6b5e	floor	160	79	lava1_floor/(0, 20, 1, 0)	lava1
+f56c388cff4026491eb5ea84f1eaff1457a40b79ba4e8d30fa4a3e9573af9784	floor	160	79	lava1_floor/(0, 20, 3, 0)	lava1
+1b64022d57bd403d4096f02a8cd72e9fdfe55c98332675727fec099eaf108611	floor	160	79	lava1_floor/(0, 20, 5, 0)	lava1
+f074a45ab7d0422ba72be6f0cacd31dca07d16109450ed09316bbf21cce1472b	floor	160	79	lava1_floor/(0, 20, 7, 0)	lava1
+28ca3a3b87ac13a0e595e22aca94f8a26b59c8142900fb53bd3f303d43cccebf	floor	160	79	lava1_floor/(0, 20, 2, 0)	lava1
+765cd41d4415b88796431d4b52f8c41eaedef7d6b21a3e26a2207b9b64a3a93a	floor	160	79	lava1_floor/(0, 20, 6, 0)	lava1
+6ebc6836cc2e0a0d1a98383aa5517d37154ad31e863bab02589156c089e80a91	floor	160	72	lava1_floor/(0, 24, 20, 0)	lava1
+8f856b061c9474579ca899bc053ff32f89905c03ffe53af48a6e4141a5d14958	floor	160	68	lava1_floor/(0, 23, 3, 0)	lava1
+6f3a312926fc661d72244d679d852d35d6d5ab489f46d5e570f90e3a344bfed9	floor	137	79	lava1_floor/(0, 24, 11, 0)	lava1
+56f2eed388c00aa5ac99aaa7e768337cc4b90b425a80977301c003ffda2b6f0b	floor	152	76	lava1_floor/(0, 39, 7, 0)	lava1
+7e9a3c6d5d23305b499834a75547fcd1a5add2872dc9a89baf4dc17b12e47d9c	floor	160	69	lava1_floor/(0, 22, 39, 0)	lava1
+0b735ae3a7b11df3f35761740d26ab4ca53e858b8cccf2be22893ca7dfc6b0db	floor	160	71	lava1_floor/(0, 23, 18, 0)	lava1
+b9b4a05d6c41ba50d860128b79776e7d61710d5bb41e24765a9e6ef1429ea866	floor	160	79	poisonedwell_floor/(0, 41, 11, 0)	poisonedwell
+336620178457907da701d06ae7ad0cc2a7635dd4ed5c92259fdceb915d7ebdc8	floor	160	79	poisonedwell_floor/(0, 42, 8, 0)	poisonedwell
+593f252933a03973f60e345f55c09929e03d96dda9b61a07aac740077076439f	floor	160	79	poisonedwell_floor/(0, 42, 13, 0)	poisonedwell
+ea9b821dfeb8e295b1e38af7de0f6b959c55b5c824abf3744456a7e1f41909da	floor	160	79	poisonedwell_floor/(0, 58, 4, 0)	poisonedwell
+23b3ce8048493b60ffb3e3f03c619148e18eb91cb1f6b8cf5ab8bbedbc6e824a	floor	160	79	poisonedwell_floor/(0, 59, 20, 0)	poisonedwell
+431f4046e2804a94e6b6eb0343276b3a7f5ab5c3130b7a15630e18be597a1f2f	floor	160	79	poisonedwell_floor/(0, 59, 2, 0)	poisonedwell
+6e463a1b808c6e6e405e76c66a2aa1c70778c989050e284cae5c81910addea52	floor	152	75	poisonedwell_floor/(0, 10, 2, 0)	poisonedwell
+dcf8a517f237207eca2f744c76855a2a8dacde130d64e6f5b02263d49221df3a	floor	144	73	poisonedwell_floor/(0, 11, 35, 0)	poisonedwell
+71e0a7bd2138028781e00254c1d210b4a3c7fed9d51e8a5d49da5209a9679cc3	floor	160	79	poisonedwell_floor/(0, 12, 2, 0)	poisonedwell
+ba58a6e106c3ef2992b986557141dc84398330e726f11a9d0df72e3b085befdf	floor	160	75	poisonedwell_floor/(0, 12, 12, 0)	poisonedwell
+3d08cfcf8a291d16bdce6276fd045203603e7557c80cd0d8388cd24362254980	floor	149	77	poisonedwell_floor/(0, 13, 32, 0)	poisonedwell
+279d36559d8f7b421404d554c84edba26660a927b31f8d475ec7a544b520f67a	floor	160	79	poisonedwell_floor/(0, 20, 2, 0)	poisonedwell
+9fda4814b15325d4f7c2b70373197a3ed8861775b81d8fc5779dc6a8d6c0705b	floor	160	76	poisonedwell_floor/(0, 44, 17, 0)	poisonedwell
+4e9a7c9fcdbabc1036f044d8d4431dab8888d9f51fa53b45906f8a275667b193	floor	158	79	poisonedwell_floor/(0, 44, 18, 0)	poisonedwell
+eec121cc2dcc0576eb240b69b03041e9053aa5f3236c88ef318aa080882e8188	floor	154	79	poisonedwell_floor/(0, 44, 12, 0)	poisonedwell
+8adfc78eeecdb6f3eb1e97cfaffc046acb7d00a37ab40b72e5b7657ff3c72cf7	floor	160	72	poisonedwell_floor/(0, 58, 56, 0)	poisonedwell
+df60705352d39d4816d51f9466c31b6568bf6ad7c84948207377ab85b93b08c0	floor	160	79	poisonedwell_floor/(0, 59, 15, 0)	poisonedwell
+57dc4a64b9439ecadb3ccb189d1a19f6af70f6c57f16590804bd1141476da088	floor	160	73	poisonedwell_floor/(0, 58, 28, 0)	poisonedwell
+f4bd2ed06086ff640590f918ac641011cfd8176f5aca753971a7a5ea22ddc274	wall	117	245	pd2assets-psnwell-used-psndetail-a5/wall_6_61_0	poisonedwell
+5539faf7e25970630c47bc978ab56a97eacb5920dfb109be36c350faa9c984cc	wall	117	193	pd2assets-psnwell-used-psndetail-a5/wall_6_61_1	poisonedwell
+9173045ca761c19a30904e3ee43c62cf738b92b63634c5a61872de73115880fe	wall	117	196	pd2assets-psnwell-used-psndetail-a5/wall_5_61_0	poisonedwell
+180f43ce2ce3423637d6265a1bcd6725e019a86472b255ae12952767f90c1d6b	wall	160	110	pd2assets-psnwell-used-den-a5/wall_7_0_0	poisonedwell
+0a2372f9b6250af9d265468ea778a51a2b6396fbacf851d10193d76a4cc889e5	wall	101	137	pd2assets-psnwell-used-psndetail-a5/wall_2_44_0	poisonedwell
+c0e2c71f194698144c1333e1ef83b549353c56ea7098133a8406063041c23106	wall	92	172	pd2assets-psnwell-used-psndetail-a5/wall_1_43_1	poisonedwell
+e582f46b610a408b8bea181ae1d573ca471cc07fd5f352f8292ca79fe130f490	roof	160	79	expansion-town-buildingses-a5/roof_15_17_4	fortress1
+9a0ac7f1e9a7d3a2de15ce6559dccfaa86503eb89728f1946d9b8337238c8b76	roof	160	79	expansion-town-buildingses-a5/roof_15_17_24	fortress1
+f1f2f453df5b22b3a5a3bfac2ab95f097b99373b2c905e6a4ac6fc9d05f58466	roof	160	79	expansion-town-buildingses-a5/roof_15_17_23	fortress1
+e3fbc324e38e3d72f452d336f6779209d643f1647e4ff540cf375c540749b1fa	roof	160	79	expansion-town-buildingses-a5/roof_15_17_22	fortress1
+a70928df21afbf9f4a16123d69d0213f236141a371436bad2e5aacaefc01673e	roof	160	79	expansion-town-buildingses-a5/roof_15_17_20	fortress1
+bab37171dfd1177c6c2662f9383fb0180b813be2757bf7e0b451a2eb53990ce9	roof	160	79	expansion-town-buildingses-a5/roof_15_17_19	fortress1
+5fb861fa604a302168dd7a8ce08f5171662b6ad2037fd1e0b33f5f6d09e4fd75	roof	160	79	expansion-town-buildingses-a5/roof_15_17_16	fortress1
+1b9376539ef13fc10ba275d5c83e72a8be498c0bb919353b15f6d05eba2d465d	roof	160	79	expansion-town-buildingses-a5/roof_15_14_4	fortress1
+c1d1a972aa19caebdb572725a5a203e5ff07955486d11d271c68d4319fe9e7ec	roof	150	79	expansion-town-buildingses-a5/roof_15_17_13	fortress1
+a075054c4d3824e6be2fcec641295547ce05d202cdaf5c103eb42b59c9254d5e	roof	157	78	expansion-town-buildingses-a5/roof_15_14_5	fortress1
+9a5711d973d247178c4a69ea0a7f5424a3e6e837bc2e9967d07c933ea350fa1d	roof	156	79	expansion-town-buildingses-a5/roof_15_14_7	fortress1
+94801aa29a3d2692349d6475c1c21a8b64152d9977e935897a54c0da9574ddb7	roof	160	79	expansion-town-buildingses-a5/roof_15_17_18	fortress1
+c4c508c1d2877c8f46fcd2b0f97b75519f7c087e91d0360eb97abbfec6d8624a	wall	160	731	expansion-siege-rockcliff-a5/wall_7_3_0	siege1
+06e7b22026a58d15fd2c2a20a89440bc510736fa915a62c76d12d82f67e95be5	wall	113	716	expansion-siege-rockcliff-a5/wall_1_3_9	siege1
+d0c60da4334714ae690d54f44f67ec4fe5e5c4fd214173a3c8d2dcec9079a31a	wall	149	699	expansion-siege-rockcliff-a5/wall_1_3_10	siege1
+524788fa43aa11c4f4d648980fcbc717b2423e064724a25ad1a713368aefeb8c	wall	117	698	expansion-siege-rockcliff-a5/wall_1_3_8	siege1
+7a91e04064d1a1c3207c6e41c7d0ef145977cde8ed5ffee7695dfd174d306aa8	wall	107	698	expansion-siege-rockcliff-a5/wall_1_3_5	siege1
+a361062e6dde2006f36330fe5e80bb5f2fb07187d25298fb30fed31d771b00f4	wall	123	697	expansion-siege-rockcliff-a5/wall_2_3_6	siege1
+17697348c45d1eb19043d1d3b1a346234bda205f9b1b40ab666abc9cb0a14ac6	wall	100	697	expansion-siege-rockcliff-a5/wall_2_3_10	siege1
+28b694b078b72668edc49c023d0d5900392ab15a2519197b25a792b57a68b24a	wall	113	697	expansion-siege-rockcliff-a5/wall_1_3_2	siege1
+ac1f270d6b7e2c20e0fc4f6e0b9673dd5317b677c57c64220c476c20e5fe23d5	wall	113	696	expansion-siege-rockcliff-a5/wall_1_3_6	siege1
+ad58239d4f592abacae8efba0f65f49d9e0952649afa26f6cf92aa4869e594ca	wall	117	695	expansion-siege-rockcliff-a5/wall_1_3_0	siege1
+1b7592b8a1f7c8ecfa7a6d394204078401350b2a688d0ec7df8037cc92dacfbb	wall	115	694	expansion-siege-rockcliff-a5/wall_2_3_5	siege1
+ea1b4a57c4f255231308020c37d7d132093cde69b31954a7a7fbc3e7f86ba95d	wall	100	693	expansion-siege-rockcliff-a5/wall_2_3_12	siege1
+73b428cb8e61f911876605e93a10841e540c99a1451b16ac25c4b24ccf31ce92	lower	160	807	expansion-siege-rockcliff-a5/lower_18_3_0	siege2
+c2688605bbf672fab75e5a00cad12199a50c02cf234339444da3b9e891ae8253	lower	160	767	expansion-siege-rockclifffloor-a5/lower_17_3_12	siege2
+933ace31aa3c60360fbd547d36db5af7c555160d658fd111fe7485e2893da925	lower	160	767	expansion-siege-rockcliff-a5/lower_19_3_0	siege2
+e37bdfdbd4d3a755741b998d6a9a5cc8931483453c24be2859b5ca06f480f6db	lower	160	767	expansion-siege-rockcliff-a5/lower_17_3_8	siege2
+729a94e67d2084b743fceecd8cf1a2ab854b5e25305901b39366e16e3b9a8b11	lower	160	767	expansion-siege-rockcliff-a5/lower_17_3_5	siege2
+8214d70ca0a42c3284b7a70b0325128655f246e38e729fa609b6883253bfc244	lower	160	767	expansion-siege-rockcliff-a5/lower_17_3_4	siege2
+978f9e514ce82d06b4392f793a3eec6b558dfc1ddc0a71fe111ba9a96a1a7af2	floor	160	79	ashenplains1_floor/(0, 24, 0, 4)	ashenplains1
+954243128d3f38c4877b819ffa3c441c2bab0e7473a5017e6b6bfc4fe07c520f	floor	160	79	ashenplains1_floor/(0, 24, 0, 7)	ashenplains1
+f9ada200b21828aa9fb1c551cbffc4fd8e6a45a65d6b1784580838f8c61ecb66	floor	160	79	ashenplains1_floor/(0, 24, 0, 3)	ashenplains1
+d301da3ac327d0ace853e95136fa39b65865ac4e6e1d5674f3636388d70d30bb	floor	160	79	ashenplains1_floor/(0, 24, 0, 5)	ashenplains1
+7491088b42c1869f78de9ad14f85bd01810e6455ca05d2ee1d00b44e305deed4	floor	160	79	ashenplains1_floor/(0, 14, 1, 0)	ashenplains1
+abaef6d9ed40f463d72277a35f68d2fd627648cfecf597a033358e836391263b	floor	160	79	ashenplains1_floor/(0, 14, 0, 0)	ashenplains1
+77ee077c6559d24f32a0407edc480441b330f86eac5200de077aa8c53b564329	wall	136	163	pd2assets-final_stonewall-a5/wall_2_2_17	ashenplains1
+f54b349b92d04a28195a8dc740456689071fa93eacc054d0a20ca20dc67740ca	wall	138	152	pd2assets-final_stonewall-a5/wall_1_2_19	ashenplains1
+561bde080726fc873c939c84bfc865348c70cdabb0377d701c73048e4e64edec	wall	124	119	pd2assets-final_stonewall-a5/wall_2_2_16	ashenplains1
+cd4aa9d7c784edcf6a9cef5ce3f968d0ef66371c94a4ba8976d2adf859b2f00f	wall	151	124	pd2assets-final_stonewall-a5/wall_2_2_19	ashenplains1
+0c30c298f139258dc2b2badb6c2f54cefdd8f21d079d9679ac0bfe5b48ea7830	wall	148	119	pd2assets-final_stonewall-a5/wall_1_2_17	ashenplains1
+76d6c5e3fda321f5d985bdcc05b1011d94e22f7695017e5ea92ad3d2df490aaa	wall	149	160	pd2assets-final_stonewall-a5/wall_1_2_23	ashenplains1
+445c0e6f07deff3f05c58f32f98f213bfa317547818edd7a5b693ad523ee9076	tree	160	350	pd2assets-final_treegroups-a5/tree_14_0_9	ashenplains1
+4ad125c049f942922037479cf02580b8a4719006521b8af0960e57cfeab0fb9e	tree	160	394	pd2assets-final_treegroups-a5/tree_14_0_17	ashenplains1
+ba3b2dc11f0f5ed7b1ee5e3849029baa47ac2b8ba8b4c581809948487b558b68	tree	160	347	pd2assets-final_treegroups-a5/tree_14_0_1	ashenplains1
+e888bbe11803c8ef3b482a0db25920753cd953465e9e6823871235714ba44d02	tree	160	340	pd2assets-final_treegroups-a5/tree_14_0_5	ashenplains1
+0d5d0efeeff9f7636ec6cae44e19f9ce5e49fd55583d557f0d76ece21c932295	tree	160	334	pd2assets-final_treegroups-a5/tree_14_0_13	ashenplains1
+554d0cd4b3c78b2d1f73c2e124de8dbbd4d8b8d3451dc46a84175d8e3012c647	tree	160	268	pd2assets-final_treegroups-a5/tree_14_0_21	ashenplains1

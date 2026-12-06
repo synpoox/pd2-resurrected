@@ -1,0 +1,68 @@
+{
+ "name": "odd-tiles",
+ "batches": [
+  {
+   "name": "odd-lava",
+   "maps": [
+    "lava1"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a volcanic lava floor, first animation frame only. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: glowing orange and yellow lava with near-black red-brown cooled crust and rock, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief and cooled crust plates, cracks and fine rock grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "floor": "Keep every diamond's four corners fixed. Keep lava rivers, crust edges, cracks and ember specks precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine crust grain and glowing flow lines in the same orange and yellow, no new lava, no brighter glow inside the existing areas only; no new grid, slabs or pavement."
+   }
+  },
+  {
+   "name": "odd-poisoned-well",
+   "maps": [
+    "poisonedwell"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a poisoned marsh with a shipwreck. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown mud, olive-yellow marsh ground with muted green moss patches, weathered grey-brown wreck planks and dusty grey stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief and mud, plank grain and fine stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "floor": "Keep every diamond's four corners fixed. Keep mud patches, plank boards, rope, rails and stains precisely in their own places and at their own contrast. Keep flat areas flat and preserve tile joins. Fine mud grain, wood grain and worn detail inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "Retouch each separate wall, root, stone, wreck timber or prop in its own slot. Keep the exact silhouette, faces, tops and shadows as in the reference. Define mud layers, wet stone, plank and root grain at the original contrast and color."
+   }
+  },
+  {
+   "name": "odd-roofs",
+   "maps": [
+    "fortress1"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a besieged mountain fortress with roofs. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: weathered grey-brown wood shingles, dark timber and dull slate, with faint snow, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief and shingle rows, plank grain and chipped slate. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "roof": "Retouch each separate roof in its own slot. Keep the exact diamond or ridge outline, every shingle row, edge and shadow in place. Define shingle and plank grain and worn edges at the original contrast and color; do not add chimneys, gaps or new roof lines."
+   }
+  },
+  {
+   "name": "odd-huge-cliff",
+   "maps": [
+    "siege1"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a huge mountain rock cliff. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: cold dark grey-brown stone with faint grey snow, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief and rock strata, chipped faces and fine fracture lines. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "wall": "Retouch each separate tall cliff piece in its own slot. Keep the exact silhouette from foot to top, the horizontal rock top, the vertical faces, ledges and shadows as in the reference. Resolve rock layers and fractures at the original contrast and color; each piece keeps its full height and width."
+   }
+  },
+  {
+   "name": "odd-flat-lower",
+   "maps": [
+    "siege2"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of flat lower wall faces of a mountain cliff. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: pale grey fading to white toward the bottom, like the reference, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief and faint stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "wall": "Each slot is one flat lower wall face. Keep the exact outline and keep the surface flat and front-facing: no added depth, ledges, overhang, perspective or cast shadow. Keep the original grey-to-white fade exactly; at most faint stone grain."
+   }
+  },
+  {
+   "name": "odd-ashen-plains",
+   "maps": [
+    "ashenplains1"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a dead ashen plain with PD2 art. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: near-black charcoal, dark grey ash and brown-grey dead earth, with dull olive dead plants, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief and ash grain, cracked earth, bark and charred stone. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "floor": "Keep every diamond's four corners fixed. Keep cracks, ash drifts, stains and edge patterns precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine ash and cracked-earth grain at the original darkness inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "Retouch each separate wall, cliff, rock or prop in its own slot. Keep the exact silhouette, faces, tops and shadows as in the reference. Define stone blocks, chips and fine fractures at the original contrast and color.",
+    "tree": "Retouch each separate dead tree or shrub in its own slot. Keep the exact footprint, trunk and every branch in place and the original dark colors. Resolve bark, finer twigs and dry tips at the original brightness."
+   }
+  }
+ ]
+}
