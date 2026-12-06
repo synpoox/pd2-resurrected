@@ -121,7 +121,9 @@ def unindexed_docs(files, read):
     index = read("docs/README.md").decode("utf-8", "replace")
     index = re.sub(r"`[^`\n]*`", "", re.sub(r"^```.*?^```", "", index, flags=re.M | re.S))  # code renders no link
     linked = {posixpath.normpath(posixpath.join("docs", d))  # [text](dest), not ![image](dest)
-              for d in re.findall(r"(?<!!)\[[^\]\n]*\]\(\s*<?([^)\s#>]+)[^)\n]*\)", index)}  # closed links only
+              # closed links only: the match never crosses [ ] ( or a newline, so "[a](x" cannot borrow a later ")"
+              for d in re.findall(r"(?<!!)\[[^\[\]\n]*\]\(\s*<?([^()\s<>\[\]#]+)(?:#[^()\s\[\]]*)?>?(?:\s+\"[^\"\n]*\")?\s*\)",
+                                  index)}
     return sorted(f for f in files if f.startswith("docs/") and f.endswith(".md") and f != "docs/README.md"
                   and not f.startswith(("docs/research/", "docs/release-notes/", "docs/adr/")) and f not in linked)
 
@@ -173,14 +175,15 @@ class LayoutRatchet(unittest.TestCase):
         h = lambda f, k: f"{f}: {hashlib.sha1(long[k]).hexdigest()[:12]}"  # noqa: E731
         fake = {
             "docs/README.md": b"[ok](ok.md) [agents](agents/) [dev](deviations.md) [wide](wide.md) prose.md agents/ci.md\n"
-                              b"`[CI](code.md)` ![img](image.md)\n```\n[F](fenced.md)\n```\n[open](unclosed.md\n",
+                              b"`[CI](code.md)` ![img](image.md)\n```\n[F](fenced.md)\n```\n[open](unclosed.md\n"
+                              b"[a](borrow.md [b](agents/y.md) and [c](stray.md some text) end) [t](titled.md \"T\")\n",
             "docs/ok.md": b"see tools/pd2_table.py and toolkit `tools/elsewhere.py`, then tools/gone2.py\n"
                           b"The toolkit validates `files/data/missing2.txt` in this repo.\n"
                           b"Documented in d2r-tools: `docs/a/x.md` and `docs/a/y.md`.\n"
                           b"- `tools/pad.py` (d2r-test-harness#4) presses buttons.\n"
                           b"- tools/gone3.py is ours; see d2r-test-harness#4 for pads.\n",
             "docs/prose.md": b"", "docs/agents/ci.md": b"", "docs/code.md": b"", "docs/image.md": b"", "docs/fenced.md": b"",
-            "docs/unclosed.md": b"",
+            "docs/unclosed.md": b"", "docs/borrow.md": b"", "docs/stray.md": b"", "docs/agents/y.md": b"", "docs/titled.md": b"",
             "docs/big.md": b"short line\n" * (MD_MAX_BYTES // 11 + 1),
             "docs/wide.md": b"y" * (MD_MAX_LINE + 1) + b"\n" + long["kept"] + b"\n" + long["added"] + b"\n" + long["kept"] + b"\n",
             "docs/deviations.md": b"## Gate patterns\n" + long["gate"] + b"\n## Next\n" + long["after"] + b"\n",
@@ -210,8 +213,8 @@ f"docs/wide.md: {hashlib.sha1(b'y' * (MD_MAX_LINE + 1)).hexdigest()[:12]}"]),
                                "tools/pd2_table.py: files/data/missing.txt", "tools/pd2_table.py: tools/gone.py",
                                "tools/pd2_table.py: tools/pd2_tabl", "tools/pd2_table.py: tools/pd2_table.nothing",
                                "tools/pd2_table.py: tools/pd2_table.ps1"],
-            "unindexed_docs": ["docs/agents/ci.md", "docs/big.md", "docs/code.md", "docs/fenced.md", "docs/gate.md",
-                               "docs/image.md", "docs/prose.md", "docs/unclosed.md"],
+            "unindexed_docs": ["docs/agents/ci.md", "docs/big.md", "docs/borrow.md", "docs/code.md", "docs/fenced.md", "docs/gate.md",
+                               "docs/image.md", "docs/prose.md", "docs/stray.md", "docs/unclosed.md"],
             "common_without_owner": ["plugin/common/negated.h", "plugin/common/orphan.h", "plugin/common/shared.inc"],
         })
         self.assertEqual(fixed, {"unindexed_docs": ["docs/old.md"], "oversized_markdown": ["docs/wide.md"],
