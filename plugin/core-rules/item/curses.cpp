@@ -442,3 +442,23 @@ auto BossCurse(Game* game, Unit* caster, Unit* target, int32_t level) noexcept -
 }
 
 }  // namespace itemrules
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemCurses(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	using namespace d2r::rva;
+	const bool curses = context->InstallInlineHook(ApplyCurse, ApplyCurseEntry, sizeof(ApplyCurseEntry), CurseApply,
+	                                               &g_applyCurseOriginal);
+	rule(curses, "curses");
+	// Only with the curse hook: without it the boss curse would skip the rules all the same
+	uint64_t bossCurseAt = 0;
+	const bool bossCurse = curses && sigscan::ScanUnique(context->exeBase, BossCursePattern, 0, &bossCurseAt) == 1 && [&] {
+		const uint64_t call = context->exeBase + bossCurseAt + BossCurseHostileCall;
+		g_bossCurseHostile = reinterpret_cast<int32_t (*)(Game*, Unit*, Unit*) noexcept>(
+			call + 5 + *reinterpret_cast<const int32_t*>(call + 1));
+		plog::Info("found BossCurse at 0x%llx", static_cast<unsigned long long>(bossCurseAt));
+		return context->InstallInlineHook(bossCurseAt, BossCurseEntry, sizeof(BossCurseEntry), BossCurse,
+		                                  &g_bossCurseOriginal);
+	}();
+	rule(bossCurse, "boss curse", " FAILED (curse hook, signature or bytes differ)");
+}
+PD2R_ITEM_RULE(InstallItemCurses, 70)

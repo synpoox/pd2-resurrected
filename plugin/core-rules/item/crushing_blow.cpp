@@ -476,3 +476,16 @@ auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept ->
 }
 
 }  // namespace itemrules
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemCrushingBlowRoll(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool blowRoll = PatchHitEvents(context);
+	rule(blowRoll, "crushing blow roll", " FAILED (call sites)");
+	plog::Info("slow: skip prime evils %s", blowRoll ? "on" : "FAILED");  // rides on the HitEvent relay
+}
+PD2R_ITEM_RULE(InstallItemCrushingBlowRoll, 40)
+
+static void InstallItemCrushingBlowRow(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	rule(InstallCrushingBlowListener(context), "crushing blow row", " FAILED (combat service)");
+}
+PD2R_ITEM_RULE(InstallItemCrushingBlowRow, 60)

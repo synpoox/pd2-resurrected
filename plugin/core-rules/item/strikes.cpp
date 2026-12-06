@@ -325,3 +325,26 @@ auto CappedAddLife(Unit* unit, int32_t amount) noexcept -> int32_t {
 }
 
 }  // namespace itemrules
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemWeaponStrike(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool weaponStrike = PatchWeaponCrit(context);
+	rule(weaponStrike, "weapon strike");
+}
+PD2R_ITEM_RULE(InstallItemWeaponStrike, 20)
+
+static void InstallItemMissileStrike(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	using namespace d2r::rva;
+	const bool missileStrike = context->InstallInlineHook(MissileCritRoll, MissileCritRollEntry,
+	                                                      sizeof(MissileCritRollEntry), MissileStrike, &g_missileRollOriginal);
+	rule(missileStrike, "missile strike");
+}
+PD2R_ITEM_RULE(InstallItemMissileStrike, 30)
+
+static void InstallItemLifeStealCap(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	using namespace d2r::rva;
+	const bool lifeCap = context->InstallInlineHook(AddLife, AddLifeEntry, sizeof(AddLifeEntry),
+	                                                CappedAddLife, &g_addLifeOriginal);
+	rule(lifeCap, "life steal cap");
+}
+PD2R_ITEM_RULE(InstallItemLifeStealCap, 50)

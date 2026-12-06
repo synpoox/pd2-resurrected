@@ -119,3 +119,10 @@ auto InstallDyeTint(const D2RL::PluginContext* context) noexcept -> const char* 
 	       : legacy     ? " FAILED (HD sprite: signature, bytes or relay)"
 	                    : " FAILED (legacy colour and HD sprite)";
 }
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemDyeTint(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const char* const dye = InstallDyeTint(context);
+	rule(dye[0] == 0, "dye tint", dye);
+}
+PD2R_ITEM_RULE(InstallItemDyeTint, 210)

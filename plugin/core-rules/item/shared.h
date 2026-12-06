@@ -1,10 +1,11 @@
-// Shared by the item rule files in this folder (item_rules.cpp installs them in order): the includes and the names one
+// Shared by the item rule files in this folder (each registers its installs in item/registry.h): the includes and the names one
 // rule file takes from another. Moved out of item_rules.cpp (#2198); the code is unchanged.
 #pragma once
 #include <intrin.h>
 #include "../item_rules.h"
 #include "../skill_functions.h"
 #include "../skill/common.h"
+#include "registry.h"
 
 #define NOMINMAX
 #include <windows.h>

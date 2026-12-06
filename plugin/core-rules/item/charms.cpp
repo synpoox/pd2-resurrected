@@ -294,3 +294,13 @@ auto InstallCharmRows(const D2RL::PluginContext* context, char* why, size_t whyS
 	}
 	return true;
 }
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemCharmRows(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	char charmWhy[96] = "";
+	const bool charms = InstallCharmRows(context, charmWhy, sizeof(charmWhy));
+	char charmFail[160];  // the fixed text plus charmWhy
+	std::snprintf(charmFail, sizeof(charmFail), " FAILED: charms work in every inventory row (%s)", charmWhy);
+	rule(charms, "charm rows", charmFail);
+}
+PD2R_ITEM_RULE(InstallItemCharmRows, 110)

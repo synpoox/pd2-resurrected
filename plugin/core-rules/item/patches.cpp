@@ -531,3 +531,66 @@ void ClientPierceRoll(Unit* missile, Unit* owner) noexcept {
 		RollPierce(d2r::api.unitDataFlag(missile), missile, owner, false);
 	}
 }
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemTelekinesisArrows(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool telekinesis = PatchTelekinesisArrows(context);
+	rule(telekinesis, "telekinesis no arrows", " FAILED (signature or bytes differ)");
+}
+PD2R_ITEM_RULE(InstallItemTelekinesisArrows, 120)
+
+static void InstallItemShrinePotions(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool shrinePotions = PatchShrinePotions(context);
+	rule(shrinePotions, "shrine potions", " FAILED (signature or bytes differ)");
+}
+PD2R_ITEM_RULE(InstallItemShrinePotions, 130)
+
+static void InstallItemCurseLength(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool curseLength = PatchCurseLength(context);
+	rule(curseLength, "curse length", " FAILED (signature, bytes or states.txt)");
+}
+PD2R_ITEM_RULE(InstallItemCurseLength, 150)
+
+static void InstallItemHalfFreeze(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool halfFreeze = PatchHalfFreeze(context);
+	rule(halfFreeze, "half freeze", " FAILED (signature or bytes differ)");
+}
+PD2R_ITEM_RULE(InstallItemHalfFreeze, 160)
+
+static void InstallItemChillRates(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool chillRates = PatchChillRates(context);
+	rule(chillRates, "chill rates", " FAILED (signature, call or relay)");
+}
+PD2R_ITEM_RULE(InstallItemChillRates, 170)
+
+static void InstallItemStunLength(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool stunLength = PatchStunLength(context);
+	rule(stunLength, "stun length", " FAILED (signature, call or relay)");
+}
+PD2R_ITEM_RULE(InstallItemStunLength, 180)
+
+static void InstallItemPierceCap(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	// One rule, ok only with both halves: a client roll capped apart from the server's draws the missile stopping early.
+	// Both sites are scanned before either hook goes in, so a build that moved one leaves both rolls stock.
+	// shortcut: if the loader refuses the second hook after the first went in, the first stays; undo it if that ever happens.
+	uint64_t pierceServerAt = 0;
+	uint64_t pierceClientAt = 0;
+	const bool pierceCap =
+	    sigscan::ScanUnique(context->exeBase, PierceRollEntry, 0, &pierceServerAt) == 1 &&
+	    sigscan::ScanUnique(context->exeBase, ClientPierceRollEntry, 0, &pierceClientAt) == 1 &&
+	    sigscan::HookBySignature(context, "PierceRoll", PierceRollEntry, 0, PierceRollStock, sizeof(PierceRollStock),
+	                             PierceRoll, &g_pierceRollOriginal) &&
+	    sigscan::HookBySignature(context, "ClientPierceRoll", ClientPierceRollEntry, 0, ClientPierceRollStock,
+	                             sizeof(ClientPierceRollStock), ClientPierceRoll, &g_clientPierceRollOriginal);
+	if (pierceCap) {
+		plog::Info("pierce cap: server and client missile pierce rolls hooked, PD2's cap 10 (6 for Lightning Fury)");
+	}
+	rule(pierceCap, "pierce cap", " FAILED (signature or bytes differ)");
+}
+PD2R_ITEM_RULE(InstallItemPierceCap, 190)
+
+static void InstallItemDualWieldRate(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool dualWield = PatchDualWieldRate(context);
+	rule(dualWield, "dual wield rate", " FAILED (signature, bytes or relay)");
+}
+PD2R_ITEM_RULE(InstallItemDualWieldRate, 200)

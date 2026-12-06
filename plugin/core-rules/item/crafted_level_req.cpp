@@ -261,3 +261,9 @@ auto PatchCraftedLevelReq(const D2RL::PluginContext* context) noexcept -> bool {
 	           static_cast<unsigned long long>(check), static_cast<unsigned long long>(wrapper - context->exeBase));
 	return true;
 }
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemCraftedLevelReq(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	rule(PatchCraftedLevelReq(context), "crafted level requirement", " FAILED: D2R's +10 +3 per affix stays (signature, thunk or relay)");
+}
+PD2R_ITEM_RULE(InstallItemCraftedLevelReq, 140)

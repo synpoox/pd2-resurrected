@@ -74,3 +74,19 @@ auto PropSorcSkillRandCtc(uint8_t dataFlag, uint32_t a1, uint64_t a2, Unit* item
 }
 
 }  // namespace itemrules
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemOrmus(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	using namespace d2r::rva;
+	static constexpr uint8_t Empty[8] = {};
+	using PropertyFn = int32_t (*)(uint8_t, uint32_t, uint64_t, Unit*, const void*, uint8_t, uint16_t, uint16_t,
+	                               int32_t, uint32_t, uint32_t, uint64_t) noexcept;
+	const bool property = PropertySlot < PropertyFuncSlots &&
+	                      context->PatchWriteU64(PropertyFuncTable + static_cast<uint64_t>(PropertySlot) * 8, Empty,
+	                                             sizeof(Empty),
+	                                             reinterpret_cast<uint64_t>(static_cast<PropertyFn>(PropSorcSkillRandCtc)));
+	char ormus[40];
+	std::snprintf(ormus, sizeof(ormus), "property func %d ormus", PropertySlot);
+	rule(property, ormus, " FAILED (slot not empty)");
+}
+PD2R_ITEM_RULE(InstallItemOrmus, 10)

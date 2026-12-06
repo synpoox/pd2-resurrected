@@ -62,3 +62,12 @@ auto PatchUnlimitedBooks(const D2RL::PluginContext* context) noexcept -> bool {
 	}
 	return true;
 }
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemBooks(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	// Unlimited books (IR5): D2R's item spell table is data; its free entry 17 gets the Town Portal handlers and 18
+	// none (core-events' hooks identify all), both with keep 1, so the book stays after its use
+	const bool unlimited = PatchUnlimitedBooks(context);
+	rule(unlimited, "unlimited books", " FAILED (entries not empty, or no mutation service)");
+}
+PD2R_ITEM_RULE(InstallItemBooks, 100)

@@ -104,3 +104,31 @@ void __cdecl HookMagicMaker(const D2RL::PluginContext* context, const D2RL::Life
 		plog::Warn("no magic maps: magic affix maker hook FAILED (signature or bytes differ)");
 	}
 }
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemMapStacking(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	const bool mapStack = sigscan::HookBySignature(
+	    context, "ItemsCanMerge", "48 89 5C 24 08 48 89 74 24 10 55 57 41 56 48 8B EC 48 83 EC 20", 0,
+	    d2r::rva::ItemsCanMergeEntry, sizeof(d2r::rva::ItemsCanMergeEntry), MapStackEqual, &g_stackEqualOriginal);
+	rule(mapStack, "map stacking");
+}
+PD2R_ITEM_RULE(InstallItemMapStacking, 220)
+
+static void InstallItemMagicMaps(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	// 0x442d60 by signature (calls are masked); the entry is whole instructions. 0x442c60 waits for the tables (HookMagicMaker).
+	static constexpr uint8_t ItemMakerEntry[] = {0x40, 0x53, 0x55, 0x41, 0x56, 0x48, 0x83, 0xec, 0x50, 0x4c, 0x8b, 0xf1, 0x49, 0x8b, 0xe8, 0x48, 0x8b, 0x0a};
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	const D2RL::Lifecycle::DataTablesLoadedListener magicListener {.structSize = D2RL::Lifecycle::DataTablesLoadedListenerSize,
+	                                                               .callback = HookMagicMaker};
+	D2RL::Lifecycle::ListenerHandle magicHandle = D2RL::Lifecycle::InvalidHandle;
+	const bool noMagicMaps = context->QueryService(&lifecycle) == D2RL::ServiceQueryResult::Success &&
+	                         D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize) &&
+	                         lifecycle->registerDataTablesLoadedListener(context, &magicListener, &magicHandle) ==
+	                             D2RL::Lifecycle::Result::Success;
+	const bool mapMakerLog = sigscan::HookBySignature(
+	    context, "ItemMaker", "40 53 55 41 56 48 83 EC 50 4C 8B F1 49 8B E8 48 8B 0A 48 8B DA 48 85 C9 74 0A E8 ?? ?? ?? ?? 83 F8 04 74 14", 0,
+	    ItemMakerEntry, sizeof(ItemMakerEntry), MapItemMaker, &g_itemMakerOriginal);
+	rule(noMagicMaps, noMagicMaps ? "no magic maps (hooked when tables load)" : "no magic maps", " FAILED (no table listener)");
+	rule(mapMakerLog, "map maker log", " FAILED (signature or bytes differ)");
+}
+PD2R_ITEM_RULE(InstallItemMagicMaps, 230)

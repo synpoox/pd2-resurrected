@@ -265,3 +265,20 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 }
 
 }  // namespace itemrules
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	using namespace d2r::rva;
+	const bool zeroFound = FindZeroChargeSkills(context);  // before the init hook hands out a callback
+	// Both or neither: a callback without the tick would start item_skillonequip's aura and stop it at its first tick
+	const bool tick = context->InstallInlineHook(ItemAuraTick, ItemAuraTickEntry, sizeof(ItemAuraTickEntry),
+	                                             EquipAuraTick, &g_itemAuraTickOriginal);
+	const bool equip = tick && context->InstallInlineHook(StatCallbackInit, StatCallbackInitEntry,
+	                                                      sizeof(StatCallbackInitEntry), EquipStatCallbackInit,
+	                                                      &g_statCallbackInitOriginal);
+	rule(equip, "skill on equip and op bases");
+	const bool zeroCharges = equip && zeroFound;
+	plog::Info("charges: keep 0-charge skills %s", zeroCharges ? "on" : "FAILED (signature, or the stat callback hook)");
+	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback hook)");
+}
+PD2R_ITEM_RULE(InstallItemEquip, 80)

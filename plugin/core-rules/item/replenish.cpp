@@ -99,3 +99,16 @@ auto ChargesReplenishEvent(Game* game, Unit* item, int32_t type) noexcept -> voi
 }
 
 }  // namespace itemrules
+
+// Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
+static void InstallItemReplenish(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
+	using namespace d2r::rva;
+	// The scheduler first: the handler alone would only see events that durability or quantity items schedule
+	const bool replenish = context->InstallInlineHook(ScheduleReplenish, ScheduleReplenishEntry,
+	                                                  sizeof(ScheduleReplenishEntry), ReplenishSchedule,
+	                                                  &g_scheduleReplenishOriginal) &&
+	                       context->InstallInlineHook(ReplenishEvent, ReplenishEventEntry, sizeof(ReplenishEventEntry),
+	                                                  ChargesReplenishEvent, &g_replenishEventOriginal);
+	rule(replenish, "replenish charges");
+}
+PD2R_ITEM_RULE(InstallItemReplenish, 90)
