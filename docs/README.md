@@ -29,6 +29,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 
 - [features/core-rules-inventory.md](features/core-rules-inventory.md) — Inventory of core-rules engine rules
 - [features/core-rules.md](features/core-rules.md) — core-rules hook list
+- [features/core-rules/README.md](features/core-rules/README.md) — core-rules hook list, by section: [work-items](features/core-rules/work-items.md), [skill-functions-amazon](features/core-rules/skill-functions-amazon.md), [skill-functions-sorceress](features/core-rules/skill-functions-sorceress.md), [skill-functions-necromancer](features/core-rules/skill-functions-necromancer.md), [skill-functions-paladin](features/core-rules/skill-functions-paladin.md), [skill-functions-barbarian](features/core-rules/skill-functions-barbarian.md), [skill-functions-druid](features/core-rules/skill-functions-druid.md), [skill-functions-assassin](features/core-rules/skill-functions-assassin.md), [skill-functions-shared](features/core-rules/skill-functions-shared.md), [start-functions](features/core-rules/start-functions.md), [missile-functions](features/core-rules/missile-functions.md), [item-rules](features/core-rules/item-rules.md), [hot-path-log-lines](features/core-rules/hot-path-log-lines.md), [cube-ops](features/core-rules/cube-ops.md), [server-rules-1](features/core-rules/server-rules-1.md), [server-rules-2](features/core-rules/server-rules-2.md)
 - [features/d2r-only-content.md](features/d2r-only-content.md) — D2R-only content ledger
 - [features/event-link.md](features/event-link.md) — Event link: the Catalyst marker contract (#944)
 - [features/item-rules.md](features/item-rules.md) — PD2's remaining item rules in the port
@@ -53,6 +54,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [pd2/origin-bugs.md](pd2/origin-bugs.md) — PD2-origin bugs
 - [pd2/pandemonium-uber-tristram.md](pd2/pandemonium-uber-tristram.md) — Inventory of PD2's Pandemonium and Uber Tristram
 - [pd2/patch-table-audit.md](pd2/patch-table-audit.md) — PD2's patch table and table writes against our ports
+- [pd2/patch-table/README.md](pd2/patch-table/README.md) — PD2's patch table against our ports, by section: [summary](pd2/patch-table/summary.md), [missing-features](pd2/patch-table/missing-features.md), [open-questions](pd2/patch-table/open-questions.md), [records-by-feature-1](pd2/patch-table/records-by-feature-1.md), [records-by-feature-2](pd2/patch-table/records-by-feature-2.md), [records-by-feature-3](pd2/patch-table/records-by-feature-3.md), [records-outside-range-1](pd2/patch-table/records-outside-range-1.md), [records-outside-range-2](pd2/patch-table/records-outside-range-2.md), [records-outside-range-3](pd2/patch-table/records-outside-range-3.md), [installer-table-writes](pd2/patch-table/installer-table-writes.md)
 - [pd2/plrmodes.md](pd2/plrmodes.md) — What PD2's PlrModes.cpp changes
 - [pd2/strings-inventory.md](pd2/strings-inventory.md) — Inventory of PD2's strings against D2R's
 - [pd2/uber-bosses-dll.md](pd2/uber-bosses-dll.md) — PD2's uber bosses in ProjectDiablo.dll

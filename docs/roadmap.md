@@ -2,7 +2,7 @@
 
 Milestones and the work items in each. Decided by "Order the alpha roadmap and slice it into work items" ([#33](https://github.com/synpoox/pd2-resurrected/issues/33)). A work item
 is about one agent session. `P` items are listed here; `W` items are engine rules, listed with their rows in
-[core-rules.md](features/core-rules.md#work-items) and only placed here. **Issue** links each item's ticket
+[core-rules.md](features/core-rules/work-items.md#work-items) and only placed here. **Issue** links each item's ticket
 (sub-issues of the spec [#41](https://github.com/synpoox/pd2-resurrected/issues/41) through M2, of [#85](https://github.com/synpoox/pd2-resurrected/issues/85) for alpha 0.1.0, and of the map [#143](https://github.com/synpoox/pd2-resurrected/issues/143) for the alpha), where its status lives, with the PR that closed it. P1, P2, P10 and W1 had no issue, so they link their PR.
 
 **Open items:** [M1 and M2](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aopen+parent-issue%3Asynpoox%2Fpd2-resurrected%2341), [alpha 0.1.0](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aopen+parent-issue%3Asynpoox%2Fpd2-resurrected%2385), [alpha](https://github.com/synpoox/pd2-resurrected/issues?q=is%3Aopen+parent-issue%3Asynpoox%2Fpd2-resurrected%23143).
@@ -18,7 +18,7 @@ reviews P1, W1, [W2](https://github.com/synpoox/pd2-resurrected/issues/45), the 
 | M1, M2 | Milestones before alpha 0.1.0 (then alpha 0.1.0, the alpha, the beta and the launch, by name) | this file |
 | P | Port item: data, pipeline, art or release work, not an engine rule | this file |
 | LP | Level pipeline for PD2-only areas ([#151](https://github.com/synpoox/pd2-resurrected/issues/151), [ADR 0005](adr/0005-hd-presets-generated-from-pd2-ds1.md)) | this file |
-| W | Engine-rule work item (core-rules plugin) | [core-rules.md](features/core-rules.md#work-items) |
+| W | Engine-rule work item (core-rules plugin) | [core-rules.md](features/core-rules/work-items.md#work-items) |
 | IR | Item rules | [item-rules.md](features/item-rules.md) |
 | MS | Map system | [map-system.md](features/map-system.md) |
 | UB | Uber bosses | [uber-bosses.md](features/uber-bosses.md) |
