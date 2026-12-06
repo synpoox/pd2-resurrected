@@ -30,9 +30,8 @@ shas, date, reviewer, approver; every entry's gates and art sha) goes in too; --
 objects are immutable: an existing object whose bytes do not hash to its name stops the run (never rewritten).
 Exit 1 when any entry fails; the passing ones are still stored. No network, no model call.
 
-Store: --store, else PD2R_ART_STORE, else <PD2R_CACHE>\\art (the shared cache), else this checkout's gitignored
-.cache\\art; layout of the toolkit's hdkit.store
-(objects/sha256/<2 hex>/<sha256>).
+Store: --store, else PD2R_ART_STORE (one is required, also for --dry-run); layout of the toolkit's hdkit.store
+(objects/sha256/<2 hex>/<sha256>), published exclusively (put). --out must be a new file outside the store.
 """
 import argparse
 import hashlib
@@ -63,8 +62,6 @@ OFFSET_MAX = 2.0                           # px at 4x: residual offset after the
 LUMA_SHIFT_MAX = 1.0                       # levels: mean luma of the art against the 4x cell
 DE00_MAX = 3.0                             # dE00 of the art's mean colour against the 4x cell's
 LUMA = np.array([0.21, 0.72, 0.07], np.float32)   # the pilot's luma for the lock
-STORE = Path(os.environ.get("PD2R_ART_STORE") or (Path(os.environ["PD2R_CACHE"]) / "art" if os.environ.get("PD2R_CACHE")
-                                                   else HERE.parent / ".cache" / "art"))
 
 
 class RegisterError(ValueError):
@@ -324,22 +321,38 @@ def png(px: np.ndarray) -> bytes:
 
 
 def put(data: bytes, store: Path) -> str:
-    """Bytes into the store (hdkit.store layout) -> sha256. An existing object is never rewritten."""
+    """Bytes into the store (hdkit.store layout) -> sha256. Published exclusively: written under tmp/, hash checked,
+    then hard-linked to its name, which fails when the name exists (no check-then-replace race); an existing object is
+    only read, never rewritten."""
     digest = hashlib.sha256(data).hexdigest()
     obj = store / "objects" / "sha256" / digest[:2] / digest
-    if obj.exists():
-        if hashlib.sha256(obj.read_bytes()).hexdigest() != digest:
-            raise RegisterError(f"store object {obj} does not hash to its name: stop and report it (never rewrite it)")
-        return digest
-    import pd2_table
-    sys.path.insert(0, str(pd2_table.toolkit(HERE.parent)))
-    from hdkit import store as hs
-    with tempfile.TemporaryDirectory(prefix="l2921_put_") as tmp:
-        p = Path(tmp) / digest
-        p.write_bytes(data)
-        if hs.put(p, store)["sha256"] != digest:
-            raise RegisterError(f"store wrote {p} under another hash")
+    obj.parent.mkdir(parents=True, exist_ok=True)
+    (store / "tmp").mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=digest[:16] + ".", suffix=".part", dir=store / "tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        if hashlib.sha256(Path(tmp).read_bytes()).hexdigest() != digest:
+            raise RegisterError(f"store copy {tmp} does not hash equal")
+        try:
+            os.link(tmp, obj)
+        except FileExistsError:
+            pass
+    finally:
+        os.unlink(tmp)
+    if hashlib.sha256(obj.read_bytes()).hexdigest() != digest:
+        raise RegisterError(f"store object {obj} does not hash to its name: stop and report it (never rewrite it)")
     return digest
+
+
+def out_path(out: str, store: Path) -> Path:
+    """--out, refused inside the store or over an existing file."""
+    p, root = Path(out).resolve(), store.resolve()
+    if p == root or root in p.parents:
+        raise RegisterError(f"--out {out} is inside the art store {store}")
+    if p.exists():
+        raise RegisterError(f"--out {out} exists: give a new path")
+    return p
 
 
 # ---- a sheet -----------------------------------------------------------------------------------------------------------
@@ -397,9 +410,13 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path) -> tuple:
 
 
 def run(args) -> int:
-    layout = json.loads(Path(args.layout).read_text(encoding="utf-8"))
+    store = args.store or os.environ.get("PD2R_ART_STORE")
+    if not store:
+        raise RegisterError("no art store: give --store or set PD2R_ART_STORE")
+    store = Path(store)
+    out = out_path(args.out, store) if args.out else None
+    layout =json.loads(Path(args.layout).read_text(encoding="utf-8"))
     rows, arts, inputs = sheet(layout, U.load(args.raw)[..., :3], Path(args.export), Path(args.up))
-    store = Path(args.store) if args.store else STORE
     for i, px in arts.items():
         data = png(px)
         rows[i]["art_sha256"] = hashlib.sha256(data).hexdigest() if args.dry_run else put(data, store)
@@ -411,9 +428,9 @@ def run(args) -> int:
             "entries": rows}
     data = (json.dumps(prov, indent=1, sort_keys=True) + "\n").encode()
     prov_sha = hashlib.sha256(data).hexdigest() if args.dry_run else put(data, store)
-    if args.out:
-        Path(args.out).write_text(json.dumps({"provenance_sha256": prov_sha, **prov}, indent=1, sort_keys=True) + "\n",
-                                  encoding="utf-8")
+    if out:
+        with open(out, "x", encoding="utf-8") as f:   # "x": never over a file that appeared since out_path
+            f.write(json.dumps({"provenance_sha256": prov_sha, **prov}, indent=1, sort_keys=True) + "\n")
     failed = [p for r in rows for p in r["problems"]]
     for p in failed:
         print(p, file=sys.stderr)
@@ -430,9 +447,9 @@ def main(argv=None) -> int:
     s.add_argument("--raw", required=True, help="the painted sheet")
     s.add_argument("--export", required=True, help="stage 1x --export folder")
     s.add_argument("--up", required=True, help="pd2_25d_upscale atlas output of that export")
-    s.add_argument("--store", help=f"art store (default PD2R_ART_STORE, else <PD2R_CACHE>/art, else {STORE})")
+    s.add_argument("--store", help="art store (default PD2R_ART_STORE; one is required)")
     s.add_argument("--meta", help="JSON of request fields for the provenance (prompt, model, guide sha, ...)")
-    s.add_argument("--out", help="write the provenance and its sha here")
+    s.add_argument("--out", help="write the provenance and its sha here (a new file outside the store)")
     s.add_argument("--dry-run", action="store_true", help="store nothing")
     args = ap.parse_args(argv)
     try:

@@ -2,6 +2,7 @@
 cells registers back onto them through a shift, a scale and a moved detail, the colour lock holds a brighter painting
 to the cell, the gates and the scale range reject what they must, and the store keeps objects immutable."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -165,22 +166,41 @@ class RegisterTest(unittest.TestCase):
         Image.fromarray(s).save(self.root / "raw.png")
         (self.root / "l.json").write_text(json.dumps({"name": "t", "entries": [self.entry("w", box)]}))
         (self.root / "meta.json").write_text(json.dumps({"prompt": "p", "model": "m"}))
-        store, out = self.root / "store", self.root / "rep.json"
-        argv = ["sheet", "--layout", str(self.root / "l.json"), "--raw", str(self.root / "raw.png"), "--export",
-                str(self.ex), "--up", str(self.up), "--store", str(store), "--meta", str(self.root / "meta.json"),
-                "--out", str(out)]
-        self.assertEqual(R.main(argv), 0)
-        rep = json.loads(out.read_text())
+        store = self.root / "store"
+        base = ["sheet", "--layout", str(self.root / "l.json"), "--raw", str(self.root / "raw.png"), "--export",
+                str(self.ex), "--up", str(self.up), "--store", str(store), "--meta", str(self.root / "meta.json")]
+        self.assertEqual(R.main(base + ["--out", str(self.root / "rep.json")]), 0)
+        rep = json.loads((self.root / "rep.json").read_text())
         art = rep["entries"][0]["art_sha256"]
+        obj = store / "objects" / "sha256" / art[:2] / art
         for sha in (art, rep["provenance_sha256"]):
             self.assertTrue((store / "objects" / "sha256" / sha[:2] / sha).is_file())
         self.assertEqual(rep["meta"], {"prompt": "p", "model": "m"})
-        self.assertEqual(R.main(argv), 0)                                   # same bytes, same objects
-        self.assertEqual(json.loads(out.read_text())["provenance_sha256"], rep["provenance_sha256"])
-        (store / "objects" / "sha256" / art[:2] / art).write_bytes(b"corrupt")
+        self.assertEqual(list((store / "tmp").iterdir()), [])
+        self.assertEqual(R.main(base + ["--out", str(self.root / "rep2.json")]), 0)   # same bytes, same objects
+        self.assertEqual(json.loads((self.root / "rep2.json").read_text())["provenance_sha256"], rep["provenance_sha256"])
+        art_bytes = obj.read_bytes()
+        # --out never replaces a file, and never lands in the store, dry run or not
+        for out, dry in ((obj, []), (obj, ["--dry-run"]), (store / "x.json", ["--dry-run"]), (self.root / "rep.json", [])):
+            with self.assertRaises(SystemExit):
+                R.main(base + dry + ["--out", str(out)])
+        self.assertEqual(obj.read_bytes(), art_bytes)
+        self.assertFalse((store / "x.json").exists())
+        obj.write_bytes(b"corrupt")
         with self.assertRaises(SystemExit):
-            R.main(argv)
-        self.assertEqual((store / "objects" / "sha256" / art[:2] / art).read_bytes(), b"corrupt")   # never rewritten
+            R.main(base + ["--out", str(self.root / "rep3.json")])
+        self.assertEqual(obj.read_bytes(), b"corrupt")   # never rewritten
+
+    def test_cli_needs_a_store(self):
+        argv = ["sheet", "--layout", "l", "--raw", "r", "--export", "e", "--up", "u", "--dry-run"]
+        env = os.environ.pop("PD2R_ART_STORE", None)
+        try:
+            with self.assertRaises(SystemExit) as cm:
+                R.main(argv)
+            self.assertIn("no art store", str(cm.exception.code))
+        finally:
+            if env is not None:
+                os.environ["PD2R_ART_STORE"] = env
 
 
 if __name__ == "__main__":
