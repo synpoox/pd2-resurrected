@@ -89,8 +89,7 @@ class ManualInstallSavepaths(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
         repo = self.tmp / "repo"
         (repo / "tools").mkdir(parents=True)
-        for name in ("install.ps1", "stray_companions.ps1"):
-            shutil.copy(TOOLS / name, repo / "tools" / name)
+        shutil.copy(TOOLS / "install.ps1", repo / "tools" / "install.ps1")
         (repo / "tools" / "pd2_25d_install.py").write_text("", encoding="utf-8")
         (repo / "mod.json").write_text(json.dumps({"name": MOD}), encoding="utf-8")
         (repo / "companions").mkdir()
@@ -170,42 +169,45 @@ class ManualInstallSavepaths(unittest.TestCase):
         self.assertNotEqual(self.run_install("validate", "-NoValidate").returncode, 0)
 
 
-@unittest.skipUnless(shutil.which("powershell"), "stray_companions.ps1 needs Windows PowerShell")
 class DroppedCompanionCleanup(unittest.TestCase):
-    """#2687: the companions 1.4 dropped or replaced leave with their configs, whether or not the toolkit's prune
-    already deleted the DLL; retained companions and unrelated configs stay."""
+    """#1920, #2687, #2875: the toolkit's install backs up the files our manifest's "retired" list names even with no
+    install record; listed companions, first-party plugins, unrelated files and bindandsummon.toml stay."""
 
-    DROPPED_DLLS = ("Item Roll Ranges.dll", "d2rl-mercenary-drop-on-hire.dll",
-                    "d2rl-celestialrayone-left-click-auras.dll", "BindAndSummon.dll")
-    DROPPED_CONFIGS = ("item-roll-ranges.toml", "celestialrayone.left-click-auras.toml")
-    KEPT = ("plugins/left-click-auras.dll", "plugins/bind-and-summon.dll", "plugins/pyre-lootfilter.dll",
-            "config/pyre-lootfilter.toml", "config/d2rloader.toml",
-            "config/bindandsummon.toml")  # still read by the retained Bind And Summon
+    MANIFEST = json.loads((TOOLS.parent / "companions" / "manifest.json").read_text(encoding="utf-8"))
+    DROPPED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll",
+               "plugins/d2rl-celestialrayone-left-click-auras.dll", "plugins/BindAndSummon.dll",
+               "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml")
+    KEPT = ("plugins/core-rules.dll", "plugins/core-ui.dll", "plugins/aa-settings-host.dll", "plugins/someone-else.dll",
+            "config/d2rloader.toml", "config/bindandsummon.toml")  # still read by the retained Bind And Summon
 
-    def sweep(self, dlls):
+    def test_retired_files_back_up(self):
+        sys.path.insert(0, str(__import__("pd2_table").toolkit(TOOLS.parent)))
+        from release.companions import overlay
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
-        loader = tmp / "d2rloader"
-        files = [f"plugins/{n}" for n in dlls] + [f"config/{n}" for n in self.DROPPED_CONFIGS] + list(self.KEPT)
-        for rel in files:
-            (loader / rel).parent.mkdir(parents=True, exist_ok=True)
-            (loader / rel).write_text(rel, encoding="utf-8")
-        run = (f". '{TOOLS / 'stray_companions.ps1'}'; Move-UnlistedCompanions -Plugins '{loader / 'plugins'}' "
-               f"-Manifest '{TOOLS.parent / 'companions' / 'manifest.json'}' -Backup '{tmp / 'backup'}'")
-        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", run], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        for rel in self.KEPT:
-            self.assertTrue((loader / rel).is_file(), rel)
-        for rel in files:
-            if rel not in self.KEPT:
-                self.assertFalse((loader / rel).exists(), rel)
-                self.assertEqual((tmp / "backup" / Path(rel).name).read_text(encoding="utf-8"), rel)
+        root, mod_dir, backup = tmp / "repo", tmp / "game" / "mods" / MOD, tmp / "backup"
+        (root / "companions" / "config").mkdir(parents=True)
+        (root / "companions" / "manifest.json").write_text(json.dumps(self.MANIFEST), encoding="utf-8")
+        (root / "mod.json").write_text(json.dumps({"name": MOD}), encoding="utf-8")
+        listed = [dst for c in self.MANIFEST["companions"] for dst in c["files"].values() if not dst.endswith("/")]
+        for rel in listed:  # the fetched companions, laid over the mod folder
+            (root / "generated" / "companions" / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / "generated" / "companions" / rel).write_text(rel, encoding="utf-8")
+        for rel in self.DROPPED + self.KEPT:
+            f = mod_dir / "d2rloader" / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(rel, encoding="utf-8")
+        overlay(root, mod_dir, prune=True, backup=backup)
+        for rel in self.DROPPED:
+            self.assertFalse((mod_dir / "d2rloader" / rel).exists(), rel)
+            self.assertEqual((backup / "d2rloader" / rel).read_text(encoding="utf-8"), rel)
+        for rel in [f"d2rloader/{r}" for r in self.KEPT] + listed:
+            self.assertTrue((mod_dir / rel).is_file(), rel)
 
-    def test_dlls_and_configs_move(self):
-        self.sweep(self.DROPPED_DLLS)
-
-    def test_configs_move_after_the_dlls_were_pruned(self):
-        self.sweep(())
+    def test_retired_never_names_a_listed_or_still_read_file(self):
+        listed = {d.casefold() for c in self.MANIFEST["companions"] for d in c["files"].values()}
+        for rel in self.MANIFEST["retired"]:
+            self.assertNotIn(rel.casefold(), listed | {"d2rloader/config/bindandsummon.toml"}, rel)
 
 
 if __name__ == "__main__":

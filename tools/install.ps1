@@ -160,7 +160,7 @@ if ($Data) {
             if ($companions) {
                 Push-Location $Data
                 try {
-                    py -3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from release.companions import overlay; overlay(Path('.'), Path(sys.argv[2]), prune=True)" $Toolkit $root
+                    py -3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from release.companions import overlay; overlay(Path('.'), Path(sys.argv[2]), prune=True, backup=Path(sys.argv[3]))" $Toolkit $root $backup
                     if ($LASTEXITCODE -ne 0) { throw "companions overlay failed ($LASTEXITCODE)" }
                     $companionsInstalled = $true
                 } finally { Pop-Location }
@@ -170,7 +170,7 @@ if ($Data) {
             # so it is the one base install (#2617).
             Push-Location $Data
             try {
-                py -3 (Join-Path $Toolkit "release\companions.py") install --game $Game
+                py -3 (Join-Path $Toolkit "release\companions.py") install --game $Game --backup-dir $backup
                 if ($LASTEXITCODE -ne 0) { throw "companions install failed ($LASTEXITCODE)" }
                 $companionsInstalled = $true
             } finally { Pop-Location }
@@ -195,10 +195,4 @@ if ($Data) {
     }
 }
 
-if ($companionsInstalled -and -not $KeepExtras) {
-    # Companions the manifest dropped but the toolkit's recorded-file prune never knew (#1920): move, never delete.
-    . (Join-Path $PSScriptRoot "stray_companions.ps1")
-    Move-UnlistedCompanions -Plugins $plugins -Manifest (Join-Path $Data "companions\manifest.json") `
-        -Backup $backup
-}
 if (-not $companionsInstalled) { Write-Warning "companions were not installed or updated: pass -Data <project with companions/manifest.json>" }
