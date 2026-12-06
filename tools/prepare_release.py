@@ -5,8 +5,8 @@
     python tools/prepare_release.py --detect BASE [--head REF]
 
 --bump edits the working tree for a release PR: the version at every site in SITES, the changelog.d fragments folded
-into CHANGELOG.md under `### <version> (<date>)` (the fragments deleted), and a draft of the player notes (stage.notes
-and docs/release-notes, written only when missing) without issue numbers or links. A keyword bumps the last published
+into CHANGELOG.md under `### <version> (<date>)` (the fragments deleted), and a draft of the player notes (stage.notes,
+release/notes/<version>.md, written only when missing) without issue numbers or links. A keyword bumps the last published
 version; while mod.json's version is not yet published (no tag v<version> on origin) it is kept, so a rerun folds the
 new fragments into the same section. --dry-run prints the plan and changes nothing but dist/.
 
@@ -36,12 +36,10 @@ SITES = [
     ("mod.json", r'"version": "([^"]+)"', 1, True),
     ("mod.json", rf'"description": "Alpha ({CORE}) ', 1, False),   # shortcut: says "Alpha"; reword it at 1.0
     ("README.md", rf"\*\*Status: alpha ({CORE})\*\*", 1, False),
-    ("docs/README.md", rf"player release notes, 0\.2\.1 to ({CORE})", 1, False),
     ("plugin/CMakeLists.txt", rf'_VERSION "({CORE})"', 4, False),
     *((f"plugin/{p}/plugin.cpp", rf'#define MODKIT_PLUGIN_VERSION "({CORE})"', 1, False)
       for p in ("core-rules", "core-events", "core-ui", "settings-host")),
 ]
-DOC_NOTES = "docs/release-notes/{version}.md"
 NOTES_LEAK = re.compile(r"#\d|https?://|\]\(")   # player notes carry no issue numbers or links
 
 
@@ -180,13 +178,12 @@ def prepare_pr(root: Path, bump: str, day: str, packs: bool = True, dry_run: boo
         raise ValueError(f"no changelog entries for {version}: nothing to release")
     writes = set_version(root, version) | {repos["changelog"]: text}
     draft = player_notes(section)
-    for path in (notes, DOC_NOTES.format(version=version)):
-        if not (root / path).is_file():
-            if NOTES_LEAK.search(draft):   # a reference the draft could not strip, such as a bare "#12b"
-                raise ValueError(f"the drafted {path} still has an issue number or link: fix the fragment")
-            writes[path] = draft
-        elif path == notes and NOTES_LEAK.search((root / path).read_text("utf-8")):   # the launcher's copy
-            raise ValueError(f"{path} has an issue number or link: player notes carry neither")
+    if not (root / notes).is_file():
+        if NOTES_LEAK.search(draft):   # a reference the draft could not strip, such as a bare "#12b"
+            raise ValueError(f"the drafted {notes} still has an issue number or link: fix the fragment")
+        writes[notes] = draft
+    elif NOTES_LEAK.search((root / notes).read_text("utf-8")):
+        raise ValueError(f"{notes} has an issue number or link: player notes carry neither")
     if not dry_run:
         for path, content in writes.items():
             (root / path).parent.mkdir(parents=True, exist_ok=True)

@@ -29,7 +29,7 @@ github = "synpoox/pd2-resurrected"
 plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host"]
 companions = true
 item_type_check = false   # not checked before the toolkit either: a mod table's item type ids are its own
-notes = "release/notes/{version}.md"   # launcher copy without issue numbers; originals in docs/release-notes
+notes = "release/notes/{version}.md"   # the only player notes, without issue numbers (CHANGELOG.md keeps them)
 
 # Files players may edit: shipped_default in the launcher manifest, kept on Update and Repair.
 [package]
