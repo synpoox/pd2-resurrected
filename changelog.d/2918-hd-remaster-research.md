@@ -1,1 +1,3 @@
-Remaster research and pilot archive record added under docs/research/hd-remaster-2842.
+#### Changes
+
+- Add the HD remaster research docs and pilot archive record (#2918).
