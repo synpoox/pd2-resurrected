@@ -2,7 +2,7 @@
 lock and gates, art and provenance written to the content-addressed art store.
 
     py -3 tools/pd2_art_register.py sheet --layout L.json --raw RAW.png --export DIR --up DIR [--store DIR]
-                                          [--meta META.json] [--out REPORT.json] [--dry-run]
+                                          [--meta META.json] [--out REPORT.json] [--keep-rim] [--dry-run]
 
 A sheet is a picture of up to COLS x ROWS slots of SLOT px on flat grey, one piece per slot, painted from a guide; its
 layout lists the tiles it shows: {"name", "entries": [{"atlas": "<name>", "tile": "<tile>", "guide_box": [x0, y0, x1,
@@ -24,6 +24,10 @@ pd2_25d_upscale.py `atlas` output built from it (the current 4x art, the referen
             most OFFSET_MAX px; mean luma shift at most LUMA_SHIFT_MAX levels; dE00 of the mean colour at most DE00_MAX.
             Only seam, halo and alpha fail a tile (owner, #2925); the offset, luma and dE00 readings stay in the row's
             report_only. A tile the owner accepted on a gate is listed with its reason in data/pd2_art/owner-accepted.json.
+
+--keep-rim (a halo retry sheet, #2927) adds one step after the lock: each piece's edge columns, RIM px deep, take the 4x
+cell's mean luma, row by row from the piece's own left and right edge, so a painted rim brighter or darker than its cell
+does not read as a line along the piece. Off by default: no other registration runs it.
 
 A tile that passes is written to the store as a PNG (RGBA, the 4x cell's size), keyed for lookup by tile_sha: sha256
 of the 1x cell's size, alpha and opaque RGB, so one painting serves every atlas and map that lays the tile. Then one
@@ -238,6 +242,31 @@ def keep_coarse(px: np.ndarray, B: np.ndarray, k: float) -> None:
         px[..., :3] = np.clip(np.rint(px[..., :3] + d[..., None]), 0, 255).astype(np.uint8)
 
 
+RIM = 16   # painted px: how far in from a piece's left and right edge the luma is matched to the 4x cell's
+
+
+def keep_rim(px: np.ndarray, B: np.ndarray) -> None:
+    """Column by column inward from each row's first and last opaque pixel, RIM px deep, the art takes the 4x cell's mean
+    luma: a painted rim brighter or darker than its cell's reads as a line along a piece's edge and fails the halo gate
+    (#2927). The shifts are smoothed across columns and fade out at RIM; in place."""
+    h, w = px.shape[:2]
+    bop = px[..., 3] > 0
+    rows = bop.any(1)
+    first = np.where(rows, bop.argmax(1), 0)
+    last = np.where(rows, w - 1 - bop[:, ::-1].argmax(1), 0)
+    x = np.arange(w)[None, :]
+    dl, dr = x - first[:, None], last[:, None] - x                # px from the row's left and right edge
+    diff = U._lum(B) - U._lum(px)
+    fade = np.clip((RIM - np.arange(RIM)) / 4, 0, 1)             # no step where the correction ends
+    shift = np.zeros((h, w), np.float32)
+    for d, other in ((dl, dr), (dr, dl)):
+        near = bop & (d < RIM) & (d <= other)
+        s = np.array([float(diff[near & (d == r)].mean()) if (near & (d == r)).sum() >= 8 else 0.0 for r in range(RIM)])
+        s = np.convolve(np.pad(s, 1, mode="edge"), np.ones(3) / 3, mode="valid") * fade
+        shift[near] = s[d[near]]
+    px[..., :3] = np.clip(np.rint(px[..., :3] + shift[..., None]), 0, 255).astype(np.uint8)
+
+
 def correct(px: np.ndarray, S: np.ndarray, rect: list, floor: bool) -> None:
     """MXL2012-D2R's corrections on one cell (a one-cell atlas), in place."""
     places, rects = {"t": (0, 0)}, {"t": tuple(rect)}
@@ -394,7 +423,7 @@ def sha_file(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = None) -> tuple:
+def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = None, rim: bool = False) -> tuple:
     """-> (rows, art pixels by row index, input shas): every entry of one sheet registered, locked and gated."""
     from PIL import Image
     size = (COLS * SLOT, ROWS * SLOT)
@@ -433,6 +462,8 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = 
             px = np.dstack([np.clip(np.rint(lock(B, cand, floor, k)), 0, 255).astype(np.uint8), B[..., 3]])
             correct(px, S, rect, floor)
             keep_coarse(px, B, k)
+            if rim:   # --keep-rim: a halo retry sheet only (#2927); no other registration runs it, so no stored art changes
+                keep_rim(px, B)
             problems, metrics = gates(label, S, B, px, cand, U.FLOOR_GROWN if floor else 0)
             # a tile the owner accepted on a named gate (tools/data/pd2_art/owner-accepted.json): the miss stays in the row, the art is stored
             acc = (accept or {}).get(row["tile_sha256"])
@@ -459,14 +490,14 @@ def run(args) -> int:
     store = Path(store)
     out = out_path(args.out, store) if args.out else None
     layout =json.loads(Path(args.layout).read_text(encoding="utf-8"))
-    rows, arts, inputs = sheet(layout, U.load(args.raw)[..., :3], Path(args.export), Path(args.up), accept)
+    rows, arts, inputs = sheet(layout, U.load(args.raw)[..., :3], Path(args.export), Path(args.up), accept, args.keep_rim)
     for i, px in arts.items():
         data = png(px)
         rows[i]["art_sha256"] = hashlib.sha256(data).hexdigest() if args.dry_run else put(data, store)
         rows[i]["art_bytes"] = len(data)
     meta = json.loads(Path(args.meta).read_text(encoding="utf-8")) if args.meta else {}
     prov = {"tool": VERSION, "sheet": layout["name"], "layout": layout, "raw_sha256": sha_file(args.raw),
-            "inputs": inputs, "meta": meta, "gates": {"ALPHA_LOSS_MAX": U.ALPHA_LOSS_MAX, "HALO_MAX": U.HALO_MAX,
+            "inputs": inputs, "meta": meta, "keep_rim": bool(args.keep_rim), "gates": {"ALPHA_LOSS_MAX": U.ALPHA_LOSS_MAX, "HALO_MAX": U.HALO_MAX,
             "SEAM_MAX": U.SEAM_MAX, "OFFSET_MAX": OFFSET_MAX, "LUMA_SHIFT_MAX": LUMA_SHIFT_MAX, "DE00_MAX": DE00_MAX},
             "entries": rows}
     data = (json.dumps(prov, indent=1, sort_keys=True) + "\n").encode()
@@ -494,6 +525,7 @@ def main(argv=None) -> int:
     s.add_argument("--meta", help="JSON of request fields for the provenance (prompt, model, guide sha, ...)")
     s.add_argument("--out", help="write the provenance and its sha here (a new file outside the store)")
     s.add_argument("--accepted", help="owner-accepted list {tile sha: {gate, reason}} (default tools/data/pd2_art/owner-accepted.json)")
+    s.add_argument("--keep-rim", action="store_true", help="match each piece's edge columns to the 4x cell (a halo retry sheet, #2927)")
     s.add_argument("--dry-run", action="store_true", help="store nothing")
     args = ap.parse_args(argv)
     try:

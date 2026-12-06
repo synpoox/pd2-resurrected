@@ -153,6 +153,20 @@ class RegisterTest(unittest.TestCase):
         self.assertLess(R.local_shift(px, B), 0.5 * R.LOCAL_LUMA_MAX)
         self.assertGreater(np.abs(px.astype(int) - B).mean(), 3, "fine painted detail stays")
 
+    def test_keep_rim_matches_edge_columns_to_the_cell_and_only_there(self):   # #2927
+        h, w = 60, 120
+        B = np.zeros((h, w, 4), np.uint8)
+        B[..., :3], B[..., 3] = 60, 255
+        px = B.copy()
+        px[:, :6, :3] = 120                      # a bright line along the left edge
+        px[:, -6:, :3] = 30                      # a dark one along the right
+        before = px.copy()
+        R.keep_rim(px, B)
+        for edge in (px[:, :3, :3], px[:, -3:, :3]):
+            self.assertLess(abs(float(edge.mean()) - 60), 3)
+        self.assertTrue((px[:, R.RIM + 2:w - R.RIM - 2] == before[:, R.RIM + 2:w - R.RIM - 2]).all())   # the interior is untouched
+        self.assertTrue((px[..., 3] == 255).all())                                                      # alpha never changes
+
     def test_tile_sha_ignores_hidden_rgb(self):
         S = np.zeros((4, 4, 4), np.uint8)
         S[1:3, 1:3] = 200

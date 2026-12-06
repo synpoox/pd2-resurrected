@@ -93,3 +93,8 @@ Registration fails a tile only on seam, halo or alpha; the offset, luma and dE00
 named gate is listed in `tools/data/pd2_art/owner-accepted.json` (tile sha, gate, reason): its art is stored and the miss
 is recorded in the row's `accepted`. Never a global waiver. A retry plan (`cistern-retry.*`) is a new plan of the rejected
 tiles with a changed prompt, run as its own batch.
+
+A halo reject that is a painted rim (a brighter or darker line along a tall piece's left and right edges, not a bad
+painting) is fixed in registration, not by another generation: `pd2_art_register.py sheet ... --keep-rim` matches each
+piece's edge columns to the 4x cell's luma. Use it on a retry or odd-tile sheet only; it is off by default, so a re-run
+of any other sheet gives the same art as before (#2927).

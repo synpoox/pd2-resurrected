@@ -204,6 +204,34 @@ Acceptance (all measured on compiled assets; any miss blocks the go):
 | Review | an independent reviewer on a different model reports no blocking finding; then the owner's go |
 | Economics | measured minutes and Codex limit use per accepted tile; automated reject rate at most 30% |
 
+### Mini-fixture results (#2927, 2026-12-06)
+
+One sample per class on single-DS1 builds (`lava1`, `poisonedwell`, `fortress1`, `ashenplains1`, `siege1`), judged in HDKit
+(3 spots each, stock 4x built without art against the remaster; art never touched Real-ESRGAN, every step a cache hit).
+Gates are seam, halo and alpha only (#2969). 14 sheets plus 2 retry sheets, 84 tiles.
+
+| Class | Sample | Tiles | Registration | HDKit section 6 |
+|---|---|---|---|---|
+| Lava floor, first frame | `lava1`: 6 lava, 6 crust edges | 12 | 12/12 | pass |
+| Poisoned Well | `poisonedwell`: mud, olive marsh, wreck planks, 6 walls (the map has no water banks) | 24 | 24/24 | pass |
+| Roofs | `fortress1`: 12 `roof_*` | 12 | 12/12 | joins ratio at mip 3 is 1.10 to 1.16 on the two roof spots; the dark-line pixels are the same in the stock render. **Owner passed.** |
+| PD2-only art | `ashenplains1`: 6 floor, 6 stone wall, 6 tree | 18 | 18/18 (one tree at 1.09 luma, report-only) | registration 95.9 to 98.0% (limit 99), detail 49 to 71% (limit 90) on dense dark foliage; looks as sharp by eye. **Owner passed.** |
+| Huge cliff | `siege1`: 12 tallest `rockcliff` walls (700 px tall at 1x) | 12 | 12/12 after the rules below | pass by eye, see the rules |
+| Flat lower walls | `siege2`: 6 `lower_*` (pale grey fading to white) | 6 | 6/6 after the rules below | pass by eye, see the rules |
+
+Special rules found:
+- **Tall thin pieces (cliffs, lower walls):** the painting itself is good, but Codex puts a brighter or darker rim along a
+  piece's left and right edges. The halo gate reads the 4 px edge band against the classic pixels and the coarse luma
+  lock does not reach it, so 13 of 18 tiles failed halo (+9 to +16, lower walls -10 to -30) and showed as thin vertical
+  lines along the joins. A prompt-only retry (the rim kept as reference) cut the failures from 13 to 7. The rule: register
+  such sheets with `pd2_art_register.py sheet --keep-rim`, which matches each piece's edge columns (16 px deep, per row
+  from its own left and right edge) to the 4x cell's luma. Off by default, so no existing art changes.
+- **Pieces over 700 px tall** fit a 512 px slot at about 0.64 scale and paint well at that size; no assembled sheets are
+  needed for these (the 4x cells are 2,800 to 3,200 px tall).
+- **No water banks in Poisoned Well:** the class is mud, marsh and wreck planks; "bank set" in this plan meant those.
+- A tile the halo gate rejected and `--keep-rim` fixes needs no regeneration; a retry plan (`odd-halo-retry`) was spent on
+  12 tiles before the cause was found, and `siege1` also carries one tile (`wall_1_3_8`) that the old offset gate hid.
+
 ## 7. Owner decisions, blockers, risks
 
 Decided by the owner on 2026-12-06:
