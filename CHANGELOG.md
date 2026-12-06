@@ -5,6 +5,7 @@ Player-facing changes, newest first. Entries follow PD2 unless noted. Until mult
 ### 0.4.1-alpha (2026-12-06)
 
 - Fixed the Cube hotkey and LB + RB + A sending stash stacks past 50 to the Cube, which lost units in a transmute (#2899).
+- Fixed a crash when a missile hits a unit with item events, such as an Iron Golem made from an item (#2965).
 
 ### 0.4.0-alpha (2026-12-05)
 
