@@ -212,39 +212,51 @@ static_assert(!ToMapsPage(pd2::affinity::HomeOf(pd2::affinity::Code("imma")).cat
 }  // namespace
 
 auto CubeSplit(D2RL::PlayerHandle player, const items::ItemInfo& item, items::Result* status) noexcept -> bool {
+	// the count off the native item: ItemInfo.quantity misreads PD2's map currency and boss parts (#1628)
+	const int32_t native = stash_affinity::StackCount(item.handle);
+	const int32_t had = native > item.quantity ? native : item.quantity;
 	uint32_t max = 0;
-	if (g_rules == nullptr || g_rules->getTotalMaxStack(g_context, item.handle, &max) != D2RL::GameRules::Result::Success) max = 0;
-	const int32_t take = pd2::affinity::CubeTake(item.quantity, static_cast<int32_t>(max));
-	if (take >= item.quantity) return false;
+	if (pd2::affinity::HomeOf(item.code).category != pd2::affinity::Category::None) {
+		max = pd2::affinity::WithdrawMax;  // a reserved page's stack (#1763)
+	} else if (g_rules == nullptr || g_rules->getTotalMaxStack(g_context, item.handle, &max) != D2RL::GameRules::Result::Success) {
+		max = 0;
+	}
+	const int32_t take = pd2::affinity::CubeTake(had, static_cast<int32_t>(max));
+	if (take >= had) return false;
 	if (g_items == nullptr) {  // hotkeys did not install: fail closed rather than move the stack whole
 		*status = items::Result::Unavailable;
 		return true;
 	}
-	// the 50 is made new: an item with rolls (or a map's stats) would lose them, so it stays home whole
+	// the take is made new: an item with rolls (or a map's stats) would lose them, so it stays home whole
 	if (item.quality != items::Quality::Normal || pd2::affinity::HomeOf(item.code).category == pd2::affinity::Category::Maps) {
-		plog::Info("cube take: a stack of %d %08x past its max stack %d not sent: it is not a plain stack", item.quantity, item.code, take);
+		plog::Info("cube take: a stack of %d %08x past its max stack %d not sent: it is not a plain stack", had, item.code, take);
 		*status = items::Result::Unsupported;
 		return true;
 	}
-	const items::TransactionInput input {.item = item.handle, .quantity = static_cast<uint32_t>(take)};
-	const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
-	                                  .code = item.code,
-	                                  .quality = items::Quality::Normal,
-	                                  .qualityRecordId = items::RandomQualityRecord,
-	                                  .itemLevel = item.itemLevel,
-	                                  .seedMode = items::SeedMode::Random,
-	                                  .quantity = static_cast<uint32_t>(take),
-	                                  .durability = items::DefaultValue,
-	                                  .stateFlags = item.stateFlags,
-	                                  .destination = {.structSize = items::ItemDestinationSize, .container = items::ItemContainer::Cube,
-	                                                  .placement = items::Placement::Automatic}};
-	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
-	const items::Transaction transaction {.structSize = items::TransactionSize, .player = player, .inputCount = 1, .outputCount = 1,
-	                                      .inputs = &input, .outputs = &spec, .outputItems = &made, .outputCapacity = 1};
-	items::TransactionResult result {.structSize = items::TransactionResultSize};
-	*status = g_items->executeTransaction(g_context, &transaction, &result);
-	plog::Info("cube take: %08x x%d: %d to the Cube, %d stay (result %u)", item.code, item.quantity, take,
-	           *status == items::Result::Success ? item.quantity - take : item.quantity, static_cast<uint32_t>(*status));
+	if (item.quantity == had) {
+		// the SDK reads the count right: one transaction debits the take in place and makes it in the Cube, or does nothing
+		const items::TransactionInput input {.item = item.handle, .quantity = static_cast<uint32_t>(take)};
+		const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
+		                                  .code = item.code,
+		                                  .quality = items::Quality::Normal,
+		                                  .qualityRecordId = items::RandomQualityRecord,
+		                                  .itemLevel = item.itemLevel,
+		                                  .seedMode = items::SeedMode::Random,
+		                                  .quantity = static_cast<uint32_t>(take),
+		                                  .durability = items::DefaultValue,
+		                                  .stateFlags = item.stateFlags,
+		                                  .destination = {.structSize = items::ItemDestinationSize, .container = items::ItemContainer::Cube,
+		                                                  .placement = items::Placement::Automatic}};
+		D2RL::ItemHandle made = D2RL::InvalidItemHandle;
+		const items::Transaction transaction {.structSize = items::TransactionSize, .player = player, .inputCount = 1, .outputCount = 1,
+		                                      .inputs = &input, .outputs = &spec, .outputItems = &made, .outputCapacity = 1};
+		items::TransactionResult result {.structSize = items::TransactionResultSize};
+		*status = g_items->executeTransaction(g_context, &transaction, &result);
+	} else {
+		*status = stash_affinity::CutToCube(player, item, had, take);  // the SDK cannot debit a count it misreads
+	}
+	plog::Info("cube take: %08x x%d: %d to the Cube, %d stay (result %u)", item.code, had, take,
+	           *status == items::Result::Success ? had - take : had, static_cast<uint32_t>(*status));
 	return true;
 }
 

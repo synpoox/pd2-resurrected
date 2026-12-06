@@ -40,6 +40,16 @@ auto StackOnto(uint32_t cursorId, uint32_t targetId) noexcept -> bool;
 // client: the cursor item, or a quick-moved item still in the inventory or Cube. False when nothing could be queued.
 auto Resend(uint32_t itemId) noexcept -> bool;
 
+// #2899, game thread: an item's count read off the native item (stat 70); the loader's ItemInfo.quantity misreads PD2's
+// map currency and boss parts (#1628). 0 when it cannot be read.
+auto StackCount(D2RL::ItemHandle item) noexcept -> int32_t;
+
+// #2899, game thread: `take` units of a stash stack of `had` (read by StackCount) to the Cube, for the Cube binds when the SDK
+// misreads the count and so cannot debit it. The take is made new in the Cube (createItem; these items carry no rolls) and
+// the source is cut to the rest (natively past 50), each read back; a failed step puts it back as QuickWithdraw does. The
+// source is then moved onto its own cell, so the client draws its new count.
+auto CutToCube(D2RL::PlayerHandle player, const D2RL::Items::ItemInfo& item, int32_t had, int32_t take) noexcept -> D2RL::Items::Result;
+
 // Any thread (#1772): queues for the game thread a click's take (0x46) of a reserved-page stack past WithdrawMax: the stack
 // moves to the inventory, and the watch's next pass splits WithdrawMax of it onto the cursor and sends the rest home
 // (Withdraw). False when nothing could be queued.

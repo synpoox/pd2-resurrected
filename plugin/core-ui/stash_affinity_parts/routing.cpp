@@ -309,4 +309,50 @@ void Tidy(D2RL::PlayerHandle player) noexcept {
 
 }  // namespace detail
 
+// #2899: the Cube binds' take of a stash stack past WithdrawMax (stash_affinity.h), beside QuickWithdraw
+using namespace detail;
+
+auto StackCount(D2RL::ItemHandle item) noexcept -> int32_t {
+	return g_items != nullptr ? Quantity(item) : 0;
+}
+
+auto CutToCube(D2RL::PlayerHandle player, const items::ItemInfo& item, int32_t had, int32_t take) noexcept -> items::Result {
+	if (g_items == nullptr || take < 1 || take >= had) {
+		return items::Result::Unavailable;
+	}
+	const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
+	                                  .code = item.code,
+	                                  .quality = items::Quality::Normal,
+	                                  .qualityRecordId = items::RandomQualityRecord,
+	                                  .itemLevel = item.itemLevel,
+	                                  .seedMode = items::SeedMode::Random,
+	                                  .quantity = static_cast<uint32_t>(take),
+	                                  .durability = items::DefaultValue,
+	                                  .stateFlags = item.stateFlags,
+	                                  .destination = {.structSize = items::ItemDestinationSize, .container = C::Cube,
+	                                                  .placement = items::Placement::Automatic}};
+	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
+	if (const items::Result created = g_items->createItem(g_context, player, &spec, &made); created != items::Result::Success) {
+		return created;  // nothing changed (a full Cube)
+	}
+	if (SetQuantity(player, item.handle, had - take) == items::Result::Success && Quantity(made) == take) {
+		// publish the cut count: a native write reaches the client on the item's next move (#1763)
+		Move(player, item.handle, {.structSize = items::ItemDestinationSize, .container = item.container, .placement = items::Placement::Exact,
+		                           .x = static_cast<uint32_t>(item.x), .y = static_cast<uint32_t>(item.y), .sharedStashPage = item.sharedStashPage});
+		return items::Result::Success;
+	}
+	// Put back without making or losing items, as QuickWithdraw's undo: the source first, then the new stack goes
+	const bool source = SetQuantity(player, item.handle, had) == items::Result::Success;
+	if (source && g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty) == items::Result::Success) {
+		return items::Result::Conflict;
+	}
+	const int32_t kept = Quantity(made);
+	if (source && kept > 0 && SetQuantity(player, item.handle, had - kept) == items::Result::Success) {
+		plog::Warn("cube take: %08x x%d: the new stack could not be removed; the source holds %d, the Cube %d", item.code, had, had - kept, kept);
+	} else {
+		plog::Error("cube take: %08x x%d: could not be undone (source %d, Cube %d)", item.code, had, Quantity(item.handle), kept);
+	}
+	return items::Result::Conflict;
+}
+
 }  // namespace stash_affinity
