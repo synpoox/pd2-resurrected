@@ -116,13 +116,89 @@ def dangling_paths(files, read):
     return sorted(out)
 
 
+PUNCT = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
+
+
+def _skip_ws(s, i):
+    """Spaces and tabs with at most one line ending (CommonMark 6.3); None at a blank line."""
+    while i < len(s) and s[i] in " \t":
+        i += 1
+    if i < len(s) and s[i] == "\n":
+        i += 1
+        while i < len(s) and s[i] in " \t":
+            i += 1
+        if i < len(s) and s[i] == "\n":
+            return None
+    return i
+
+
+def _inline_link(s, i):
+    """The destination of an inline link whose "(" ends at s[i - 1], or None when it is not one (CommonMark 0.31 6.3)."""
+    i = _skip_ws(s, i)
+    if i is None:
+        return None
+    out = []
+    if s.startswith("<", i):  # <dest>: no line ending, no unescaped < or >
+        i += 1
+        while i < len(s) and s[i] != ">":
+            if s[i] in "<\n":
+                return None
+            if s[i] == "\\" and i + 1 < len(s) and s[i + 1] in PUNCT:
+                i += 1
+            out.append(s[i])
+            i += 1
+        if i >= len(s):
+            return None
+        i += 1
+    else:  # bare dest: no space or control character, parentheses balanced to any depth
+        depth = 0
+        while i < len(s) and not (s[i].isspace() or ord(s[i]) < 0x20 or s[i] == "\x7f"):
+            if s[i] == "\\" and i + 1 < len(s) and s[i + 1] in PUNCT:
+                i += 1
+            elif s[i] == "(":
+                depth += 1
+            elif s[i] == ")":
+                if depth == 0:
+                    break
+                depth -= 1
+            out.append(s[i])
+            i += 1
+        if depth:
+            return None
+    j = _skip_ws(s, i)
+    if j is not None and j > i and j < len(s) and s[j] in "\"'(":  # a title needs whitespace before it
+        close = ")" if s[j] == "(" else s[j]
+        j += 1
+        while j < len(s) and s[j] != close:
+            if s[j] == "\\":
+                j += 1
+            elif s[j] == "(" and close == ")":
+                return None
+            elif s[j] == "\n" and _skip_ws(s, j) is None:
+                return None  # no blank line in a title
+            j += 1
+        if j >= len(s):
+            return None
+        i = j + 1
+    i = _skip_ws(s, i)
+    return "".join(out) if i is not None and i < len(s) and s[i] == ")" else None
+
+
+def markdown_links(s):
+    """Destinations of the inline links [text](dest) in s, not images; link text holds no bracket or line ending."""
+    found = []
+    for m in re.finditer(r"(?<![!\\])\[(?:\\.|[^\[\]\\\n])*\]\(", s):
+        dest = _inline_link(s, m.end())
+        if dest is not None:
+            found.append(dest)
+    return found
+
+
 def unindexed_docs(files, read):
     """Rule 13: docs/README.md links every doc outside adr/, research/ and release-notes/ (a Markdown link to the file)."""
     index = read("docs/README.md").decode("utf-8", "replace")
     index = re.sub(r"`[^`\n]*`", "", re.sub(r"^```.*?^```", "", index, flags=re.M | re.S))  # code renders no link
-    # [text](dest) on one line, not ![image](dest): dest is <any but <>> or a bare run with one level of balanced parens
-    link = re.compile(r'(?<!!)\[[^\[\]\n]*\]\((?:<([^<>\n]+)>|((?:[^()\s]|\([^()\s]*\))+))(?:[ \t]+"[^"\n]*")?\)')
-    linked = {posixpath.normpath(posixpath.join("docs", (a or b).split("#")[0])) for a, b in link.findall(index)}
+    linked = {posixpath.normpath(posixpath.join("docs", d.split("#")[0])) for d in markdown_links(index)}
     return sorted(f for f in files if f.startswith("docs/") and f.endswith(".md") and f != "docs/README.md"
                   and not f.startswith(("docs/research/", "docs/release-notes/", "docs/adr/")) and f not in linked)
 
@@ -220,6 +296,32 @@ f"docs/wide.md: {hashlib.sha1(b'y' * (MD_MAX_LINE + 1)).hexdigest()[:12]}"]),
         })
         self.assertEqual(fixed, {"unindexed_docs": ["docs/old.md"], "oversized_markdown": ["docs/wide.md"],
                                  "long_markdown_lines": [h("docs/wide.md", "gone")]})
+
+    def test_planted_markdown_links(self):
+        cases = {  # CommonMark 0.31 section 6.3 link examples, plus the review's two
+            "[CI]( agents/ci.md )": ["agents/ci.md"],
+            "[CI](agents/ci.md )": ["agents/ci.md"],
+            "[CI](agents/ci(v2(old)).md)": ["agents/ci(v2(old)).md"],
+            "[CI](agents/ci.md#item(v2(old)))": ["agents/ci.md#item(v2(old))"],
+            "[l](<x y.md>)": ["x y.md"],
+            "[l](esc\\(.md)": ["esc(.md"],
+            "[l](t.md \"T\") [m](u.md 'U') [n](v.md (V))": ["t.md", "u.md", "v.md"],
+            "[l](\nnl.md\n)": ["nl.md"],
+            "[l]() [m](<>)": ["", ""],
+            "[l](\n\nblank.md)": [],
+            "[l](<a\nb.md>)": [],
+            "[l](<a.md\n\ny>)": [],
+            "[l](<a.md": [],
+            "[l](foo(and(bar))": [],
+            "[l](a b.md)": [],
+            "[l](a.md text) end)": [],
+            "[l](t.md \"T\n\nU\")": [],
+            "![i](img.md) \\[l](esc.md)": [],
+            "[l](a.md [m](b.md)": ["b.md"],
+        }
+        for text, want in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(markdown_links(text), want)
 
     def test_planted_index_problems(self):
         index = "- `a-b.py`: ok\n- `gone.py`: x\n- `c.py`: x. No test:\n- `d.py`: x. No test: run once.\n"
