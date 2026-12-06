@@ -32,7 +32,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import pd2_25d_upscale as U  # noqa: E402
-from pd2_art_register import tile_sha  # noqa: E402
+from pd2_art_register import ACCEPTED, tile_sha  # noqa: E402
 
 MANIFEST = HERE / "data" / "pd2_25d_art" / "manifest.json"
 BLEED = 8   # px at 4x, as maps_upscale.upscale_atlas (a tile owns 16 px of padding at 4x, so no neighbour is reached)
@@ -108,11 +108,12 @@ def apply(a, bleed=None) -> dict:
     shutil.copytree(up, out, dirs_exist_ok=True)
     from PIL import Image
     done, problems = {}, []
+    accepted = json.loads(ACCEPTED.read_text("utf-8")) if ACCEPTED.is_file() else {}   # the owner's named gate misses (#2925)
     for js in sorted(export.glob("*_atlas.json")):
         name = js.name[:-len("_atlas.json")]
         table, small = json.loads(js.read_text("utf-8")), U.load(export / f"{name}_atlas.png")
         dest = out / f"{name}_atlas.png"
-        big, took = None, {}
+        big, took, owner = None, {}, {}
         for tile, ax, ay, w, h in U.cells(table):
             t = tile_sha(small[ay:ay + h, ax:ax + w])
             if t not in tiles:
@@ -135,10 +136,12 @@ def apply(a, bleed=None) -> dict:
             bleed = bleed or mxl_bleed(a.mxl)
             crop[..., :3][clear] = bleed(crop, BLEED)[clear].astype("uint8")
             took[tile] = tiles[t]["art"]
+            if t in accepted:
+                owner[f"{name}/{tile}:"] = accepted[t]["gate"]
         if big is None:
             continue
         p, stats = U.check_atlas(small, big, table, U.SCALE)
-        problems += p
+        problems += [x for x in p if not any(x.startswith(k) and g in x for k, g in owner.items())]
         Image.fromarray(big, "RGBA").save(dest)
         done[name] = {"art": took, "out_png": U.sha(dest), **stats}
     if problems:

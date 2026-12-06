@@ -137,6 +137,27 @@ class ArtTests(unittest.TestCase):
             self.assertEqual((self.root / "out" / f).read_bytes(), (self.up / f).read_bytes())
         self.assertTrue((self.root / "out" / "art.json").is_file())
 
+    def test_an_owner_accepted_gate_miss_passes_the_atlas_check_for_that_tile_only(self):   # #2925
+        art = self.wall_art()
+        tile = tile_sha(self.cell(self.small, WALL))
+        self.rows({tile: {"art": self.put(art), "size": list(art.shape[1::-1]), "maps": ["fix"]}})
+        miss = (["fix/wall: seam where it meets its neighbours (step ratio 1.74)"], {})
+        with unittest.mock.patch.object(A.U, "check_atlas", return_value=miss):
+            with self.assertRaises(A.ArtError):
+                self.apply("o0")
+            acc = self.root / "accepted.json"
+            for gate, ok in (("halo", False), ("seam", True)):
+                acc.write_text(json.dumps({tile: {"gate": gate, "reason": "owner accepted test"}}), "utf-8")
+                with unittest.mock.patch.object(A, "ACCEPTED", acc):
+                    if ok:
+                        self.assertEqual(self.apply("o2")["atlases"]["fix"]["art"]["wall"], self.rows_art(tile))
+                    else:
+                        with self.assertRaises(A.ArtError):
+                            self.apply("o1")
+
+    def rows_art(self, tile):
+        return json.loads(self.manifest.read_text())["tiles"][tile]["art"]
+
     def test_a_missing_blob_fails_with_its_sha(self):
         sha = hashlib.sha256(b"never stored").hexdigest()
         self.rows({tile_sha(self.cell(self.small, WALL)): {"art": sha, "maps": ["fix"]}})
