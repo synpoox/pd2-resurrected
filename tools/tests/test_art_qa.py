@@ -30,7 +30,7 @@ class Gate(unittest.TestCase):
 
         with self.assertRaises(SystemExit) as e:
             qa.gate(0, check=busy, globs=[])
-        self.assertIn("game.lock.3", str(e.exception))
+        self.assertEqual(e.exception.code, 3)
         qa.gate(0, check=lambda globs: SimpleNamespace(free=True, why="free"), globs=[])
 
     def test_wait_retries_until_free(self):
@@ -41,16 +41,37 @@ class Gate(unittest.TestCase):
         with self.assertRaises(SystemExit):
             qa.gate(30, check=lambda g: SimpleNamespace(free=False, why="busy"), globs=[], sleep=lambda s: None)
 
-    def test_lock_glob_names_game_locks(self):
+    def test_a_held_lock_file_blocks_and_none_frees(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
-            cfg = Path(d) / "t.toml"
-            cfg.write_text(chr(10).join(['[runs]', 'dir = "runs"', '']), "utf-8")
-            self.assertTrue(qa.lock_globs(str(cfg))[0].endswith("game.lock.*"))
-        self.assertEqual(qa.lock_globs(str(Path(d) / "none.toml")), [])
+            self.assertTrue(qa.locks_only([str(Path(d) / "game.lock.*")]).free)
+            (Path(d) / "game.lock.3").write_text("x")
+            self.assertFalse(qa.locks_only([str(Path(d) / "game.lock.*")]).free)
+
+    def test_refusal_exits_3(self):
+        with self.assertRaises(SystemExit) as e:
+            qa.gate(0, check=lambda g: SimpleNamespace(free=False, why="lock held"), globs=[])
+        self.assertEqual(e.exception.code, 3)
 
 
 class Metrics(unittest.TestCase):
+    def test_texture_bytes_match_the_relative_path_and_empty_fails(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            tex = Path(d) / "frozenriver1x" / "hd" / "env" / "texture"      # the map name in the root path must not count
+            (tex / "pd2r25d" / "frozenriver1").mkdir(parents=True)
+            (tex / "pd2r25d" / "other").mkdir()
+            (tex / "pd2r25d" / "frozenriver1" / "a.texture").write_bytes(b"1234")
+            (tex / "pd2r25d" / "other" / "b.texture").write_bytes(b"12")
+            root = Path(d) / "frozenriver1x"
+            self.assertEqual(qa.texture_bytes(root, "frozenriver1"), 4)
+            self.assertEqual(qa.texture_bytes(root, "nomap"), 0)
+
+    def test_transparent_crops_are_skipped_in_detail(self):
+        a = rng_image()
+        a[..., 3] = 0
+        self.assertEqual(qa.compare(a, a.copy(), a.copy(), (0, 0, 0, 0), 1.0)["detail"]["crops"], 0)
+
     def test_de00_sharma_pair(self):
         self.assertAlmostEqual(float(qa.de00([50, 2.6772, -79.7751], [50, 0, -82.7485])), 2.0425, places=3)
 

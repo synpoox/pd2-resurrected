@@ -8,8 +8,8 @@ must score a perfect pass: that is the tool's own check on the stock build. One 
 one composite per spot (legacy | stock 4x | remaster, labelled) goes to DIR (default: the temp folder), never to git.
 The renders come from the toolkit's HDKit map viewer (D2R_TOOLKIT, as the other tools find it).
 
-GPU gate: no render while a game check holds a slot lock (<runs.dir>/game.lock.*, runs.dir from MODKIT_TESTING_CONFIG),
-and none while the GPU or CPU is busy (toolkit hdkit.gpugate). The tool refuses (exit 3) unless --wait SECONDS is given.
+GPU gate: no render while a game check runs, i.e. while a lock file named by the toolkit's site config (hdkit.toml [locks]
+globs, or HDKIT_LOCK_GLOBS) exists. GPU and CPU load do not block. The tool exits 3 unless --wait SECONDS is given.
 
 Measured here, from the renders and the built .texture files: silhouette, registration, colour, joins, detail, geometry
 (texture bytes). Not measured here, and listed as such in the JSON: check_atlas, geometry piece counts, reuse,
@@ -23,7 +23,6 @@ import math
 import os
 import sys
 import tempfile
-import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -49,33 +48,29 @@ def toolkit() -> Path:
     return tk
 
 
-def lock_globs(config: str | None = None) -> list:
-    """Game-check locks of this project's slots: <runs.dir>/game.lock.*, runs.dir from MODKIT_TESTING_CONFIG. No config: none
-    (then only the GPU and CPU readings gate)."""
-    cfg = config or os.environ.get("MODKIT_TESTING_CONFIG")
-    try:
-        runs = tomllib.loads(Path(cfg).read_text("utf-8-sig"))["runs"]["dir"]
-    except (TypeError, OSError, KeyError):
-        return []
-    return [str(Path(runs) / "game.lock.*")]
+def locks_only(globs=None):
+    """The gate's reading: a game check is running when a lock file of the toolkit's site config (hdkit.toml [locks] globs,
+    or HDKIT_LOCK_GLOBS) exists. GPU and CPU load do not block (owner rule: only a game check does)."""
+    from types import SimpleNamespace
+    toolkit()
+    from hdkit import gpugate
+    held = gpugate.held_locks(gpugate.default_lock_globs() if globs is None else globs)
+    return SimpleNamespace(free=not held, why="lock held: " + ", ".join(os.path.basename(h) for h in held) if held else "free")
 
 
 def gate(wait: float = 0, check=None, globs=None, sleep=None) -> None:
-    """Return when no game check holds a lock and the GPU is free; else raise SystemExit(3). `wait` seconds at most."""
+    """Return when no game check holds a lock; else exit 3. `wait` seconds at most."""
     import time
-    if check is None:
-        toolkit()
-        from hdkit import gpugate
-        check = gpugate.check
+    check = check or locks_only
     sleep = sleep or time.sleep
-    globs = lock_globs() if globs is None else globs
     waited = 0.0
     while True:
         rd = check(globs)
         if rd.free:
             return
         if waited >= wait:
-            raise SystemExit(f"GPU gate: {rd.why} (a game check or other GPU job is running); not rendering. Use --wait SECONDS to wait.")
+            print(f"GPU gate: {rd.why} (a game check is running); not rendering. Use --wait SECONDS to wait.", file=sys.stderr)
+            raise SystemExit(3)
         print(f"GPU gate: {rd.why}; waiting", file=sys.stderr, flush=True)
         step = min(30.0, wait - waited)
         sleep(step)
@@ -208,6 +203,8 @@ def compare(stock: np.ndarray, rem: np.ndarray, legacy: np.ndarray, cells, scale
     h, w = ls.shape
     for y in range(0, h - 63, 64):
         for x in range(0, w - 63, 64):
+            if not (stock[y:y + 64, x:x + 64, 3].any() or rem[y:y + 64, x:x + 64, 3].any()):
+                continue                                         # fully transparent crop: nothing to compare
             sharp.append(sharpness(lr[y:y + 64, x:x + 64]) >= sharpness(ls[y:y + 64, x:x + 64]))
     jr, jl = join_ratio(rem, cells, scale), join_ratio(legacy, cells, scale)
     ratios = {}
@@ -240,8 +237,9 @@ def _mip_ratio(rem, legacy, cells, scale, f) -> float:
 
 
 def texture_bytes(data: Path, map_name: str) -> int:
-    """Total bytes of the map's .texture files under a built data folder (any path holding the map's name)."""
-    return sum(p.stat().st_size for p in (Path(data) / "hd" / "env" / "texture").rglob("*.texture") if map_name in str(p).lower())
+    """Total bytes of the map's .texture files under a built data folder: those whose path below hd/env/texture holds the map's name."""
+    root = Path(data) / "hd" / "env" / "texture"
+    return sum(p.stat().st_size for p in root.rglob("*.texture") if map_name.lower() in p.relative_to(root).as_posix().lower())
 
 
 # ---- renders and composites -------------------------------------------------------------------------------------------
@@ -249,15 +247,19 @@ def texture_bytes(data: Path, map_name: str) -> int:
 def open_source(name: str, data: Path, out: Path) -> None:
     """Point the viewer at the project's own DS1 (files/data/global/tiles/pd2r25d/, not where the stock lookup looks) and
     its tables; HDKIT_CONFIG, when set, still names the game folder and the D2R extract."""
+    import pd2_table                                             # D2R_DATA: the extract the install built from
     from hdkit.view.mapview import api, world
     if not os.environ.get("HDKIT_CONFIG"):
+        if not (pd2_table.D2R_DATA / "global" / "tiles").is_dir():
+            raise SystemExit(f"no D2R extract with tiles at {pd2_table.D2R_DATA} (set MODKIT_CACHE to the toolkit's d2r-data)")
         cfg = out / "hdkit.toml"
         lines = ["[paths]", f'work = "{(out / "work").as_posix()}"', "[mod]",
                 f'classic = "{(ROOT / "files").as_posix()}"', f'data = "{Path(data).resolve().as_posix()}"',
-                'preset_subdir = "pd2r25d"']
+                'preset_subdir = "pd2r25d"', f'd2r_extract = "{pd2_table.D2R_DATA.parent.as_posix()}"']
         game = os.environ.get("HDKIT_CASC_GAME") or os.environ.get("MODKIT_GAME")
-        if game:
-            lines += ["[game]", f'dir = "{Path(game).as_posix()}"']
+        if not game:
+            raise SystemExit("set MODKIT_GAME (or HDKIT_CASC_GAME) to the D2R folder the viewer reads, or HDKIT_CONFIG to a hdkit.toml")
+        lines += ["[game]", f'dir = "{Path(game).as_posix()}"']
         cfg.write_text(chr(10).join(lines), "utf-8")
         os.environ["HDKIT_CONFIG"] = str(cfg)
     ds1 = next((ROOT / "files" / "data" / "global" / "tiles").rglob(f"{name}.ds1"), None)
@@ -308,7 +310,7 @@ def main(argv=None) -> int:
     open_source(a.map, a.stock, out)
     rep = {"map": a.map, "scale": a.scale, "limits": LIMITS, "spots": [], "not_measured": NOT_MEASURED,
            "geometry": {"texture_bytes_stock": texture_bytes(a.stock, a.map), "texture_bytes_remaster": texture_bytes(rem, a.map)}}
-    rep["geometry"]["texture_bytes_equal"] = rep["geometry"]["texture_bytes_stock"] == rep["geometry"]["texture_bytes_remaster"]
+    rep["geometry"]["texture_bytes_equal"] = 0 < rep["geometry"]["texture_bytes_stock"] == rep["geometry"]["texture_bytes_remaster"]
     for x, y in spots:
         cells = (x - a.radius, y - a.radius, x + a.radius, y + a.radius)
         tag = f"{a.map}_{x}_{y}"
