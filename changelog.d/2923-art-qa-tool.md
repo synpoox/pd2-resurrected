@@ -1,0 +1,1 @@
+- Add pd2_art_qa, which compares legacy, stock 4x and remastered map art and reports the remaster metrics (#2923).
