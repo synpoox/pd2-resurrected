@@ -1,0 +1,86 @@
+# tools
+
+`tools/` stays flat: the file name's prefix is its family. Each script has one line here, and each `.py` is named by a
+test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py` fails when a script is missing here.
+
+## CI and gate
+
+- `ci_runner_guard.ps1`: job-started hook for the owner's self-hosted runners; refuses fork PR workflows.
+- `ci_toolkit.ps1`: puts the toolkit commit `toolkit.version` pins in its own worktree on the runner.
+- `check_plugin_repro.py`: fails when a built plugin DLL can differ between two builds of one commit (#2537).
+- `fork_owner_approval.py`: exits 0 only if the owner approved importing a fork PR at its current head (#2587).
+- `gate_docs_only.py`: prints true when every changed path is docs-only, so `table-diff` passes at once (#2551).
+- `pd2_diff.py`: the `table-diff` gate: committed tables against the PD2 baseline. No test: it is the gate itself (`.github/workflows/gate.yml`).
+
+## Install
+
+- `install.ps1`: installs the built plugins (and optionally a modkit build) into a D2R folder.
+- `install_target.py`: what `install.ps1 -Game` is and where its backups go (#2523).
+- `mirror_base_bank.py`: copies the RotW tables into the Classic/LoD bank, `excel/base/` (#1853).
+- `model_lod_records.py`: the loader's saved model records for the mod's models (#2732).
+- `loader140_cache.py`: generates `plugin/common/loader140_cache.inc`, the loader 1.4.0 image build cache (#2680). No test: run once per loader image; its output is committed.
+- `stray_companions.ps1`: moves companion DLLs the manifest no longer lists out of a mod's folder.
+
+## Multiplayer
+
+- `lan_admission.py`: authenticates PD2R direct TCP/IP connections and forwards their byte streams.
+- `lan_progress.py`: exchanges committed, unranked progress for the relay's selected character.
+- `player_identity.py`: manages PD2R character UUIDs and verified save pairs.
+
+## PD2 data: import, merge and tables
+
+- `pd2_extract.py`: extracts the PD2 baseline's data files into git-ignored `pd2-data/` (ADR 0007).
+- `pd2_import.py`: imports a PD2 version's raw data for the `pd2-import` branch (ADR 0007).
+- `pd2_merge.py`: merges the extracted PD2 data by the committed rules in `merge/` (ADR 0007).
+- `pd2_port.py`: the mod's choices for the toolkit's classic import.
+- `pd2_table.py`: the toolkit's table reader for the tools, and the one place that finds the toolkit.
+- `pd2_tables.py`: the tables with no id list, named in `merge/tables.json`. No test: runs inside `pd2_merge.py`.
+- `pd2_items.py`: item tables with no id list, by `merge/item-tables.txt`.
+- `pd2_levels.py`: the PD2-only areas' monster presets (#151).
+- `pd2_skilldesc.py`: maps PD2's skilldesc line functions onto D2R's (#73). No test: runs inside `pd2_tables.py` during the merge.
+- `pd2_standins.py`: points unbuilt engine rules at the closest D2R function (`merge/standins.tsv`). No test: runs inside `pd2_merge.py`.
+- `pd2_strings.py`: PD2's strings: the `merge/strings.json` rule and new string IDs.
+- `pd2_animdata.py`: `animdata.d2`, the classic frame timing D2R's server still runs on.
+- `pd2_sounds.py`: PD2's own sounds as FLAC and their `sounds.txt` rows (#206).
+
+## PD2 HD looks
+
+- `pd2_missiles_hd.py`: HD entries for the missiles PD2 adds.
+- `pd2_monsters_hd.py`: HD entries for the monsters PD2 adds.
+- `pd2_objects_hd.py`: HD entries for the objects PD2 adds.
+- `pd2_overlays_hd.py`: HD entries for the overlays PD2 adds.
+- `pd2_invaders_hd.py`: the seven Invader HD units in player-class art (#1215).
+- `pd2_sequence_states_hd.py`: D2R state machines and body motion for PD2's sequence skills.
+- `pd2_decoy_strafe_hd.py`: rebuilds Decoy's draw and release banks. No test: run once; its output is committed.
+
+## PD2 art
+
+- `pd2_art.py`: HD art from PD2's classic pictures, upscaled 4x with Real-ESRGAN (#205).
+- `pd2_panels.py`: D2R panel art redrawn for the grids PD2 makes wider (#299).
+- `pd2_skill_icons.py`: skill icon sheets from PD2's art.
+- `pd2_skilltrees.py`: skill tree backgrounds redrawn to PD2's layout (#84).
+
+## 2.5D maps
+
+- `pd2_25d_stage.py`: stages one PD2 fixed preset as a 1x HD overlay (#2321).
+- `pd2_25d_light.py`: classic light and tile coverage for the stage (#2324).
+- `pd2_25d_upscale.py`: 4x tile atlases for a staged overlay (#2323).
+- `pd2_25d_automap.py`: automap rows and checks for a staged preset (#2325).
+- `pd2_25d_install.py`: builds the 2.5D floor and wall images at install (#2418).
+- `prune_25d_cache.py`: inventories the shared 2.5D cache and, with `--delete`, removes what nothing uses (#2506).
+
+## Art makers
+
+- `ascendant_assets.py`: verifies the optional Ascendant assets and merges their model registrations.
+- `make_inventory_lock.py`: the inventory padlock buttons from PD2's padlock (#1578).
+- `make_legacy_stash.py`: the Legacy stash layout and its DC6 art. No test: run once; its output is committed.
+- `make_map_item_icons.py`: packs the owner-supplied map art into the map item paths (#2810). No test: run once; its output is committed.
+- `make_pad_stash_art.py`: the controller Maps and Bossing stash art (#1686). No test: run once; its output is committed.
+- `make_stash_glow.py`: the Maps tab's tier and base glow (#2116). No test: run once; its output is committed.
+
+## Release
+
+- `prepare_release.py`: release preparation; never tags or publishes (#2108, #2447).
+- `release_precheck.py`: refuses an `out/data` that still holds the retired converter's output (#965).
+- `release_rehearsal.py`: installs, upgrades or rolls back a release by its manifest (#966).
+- `release_validate.py`: runs the launcher's validate-release on a staged `dist/` (#2427).
