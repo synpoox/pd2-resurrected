@@ -73,53 +73,6 @@ endif()
 # Bump with every release: Shared plugins must match between host and client.
 set(CORE_RULES_VERSION "0.4.0")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
-	core-rules/plugin.cpp
-	core-rules/lod_records.cpp
-	core-rules/skill_functions.cpp
-	core-rules/missile_functions.cpp
-	core-rules/missile/amazon.cpp
-	core-rules/missile/bounce.cpp
-	core-rules/missile/client_hits.cpp
-	core-rules/missile/fragments.cpp
-	core-rules/missile/holy_bolt.cpp
-	core-rules/missile/hydra_fireball.cpp
-	core-rules/missile/hit_effects.cpp
-	core-rules/missile/potions.cpp
-	core-rules/missile/return_missiles.cpp
-	core-rules/missile/summons.cpp
-	core-rules/item_rules.cpp
-	core-rules/item/ormus.cpp
-	core-rules/item/strikes.cpp
-	core-rules/item/crushing_blow.cpp
-	core-rules/item/curses.cpp
-	core-rules/item/equip.cpp
-	core-rules/item/replenish.cpp
-	core-rules/item/books.cpp
-	core-rules/item/patches.cpp
-	core-rules/item/charms.cpp
-	core-rules/item/thunk_hooks.cpp
-	core-rules/item/dye_tint.cpp
-	core-rules/item/map_items.cpp
-	core-rules/item/crafted_level_req.cpp
-	core-rules/merc_rules.cpp
-	core-rules/socket_rules.cpp
-	core-rules/chat_commands.cpp
-	core-rules/character_time.cpp
-	core-rules/set_home.cpp
-	core-rules/player_persistence.cpp
-	core-rules/lan_identity.cpp
-	core-rules/lan_progress.cpp
-	core-rules/cube_rules.cpp
-	core-rules/cube_stacks.cpp
-	core-rules/stash_stacks.cpp
-	core-rules/buy_stacks.cpp
-	core-rules/item_prices.cpp
-	core-rules/almanac.cpp
-	core-rules/shrine_rules.cpp
-	core-rules/loot_rules.cpp
-	core-rules/summon_ai.cpp
-	core-rules/merc_ai.cpp
-	core-rules/boss_aura.cpp
 	"${D2R_TOOLKIT_DIR}/plugin-template/src/skill_router.cpp"  # the toolkit's router: slot 190 dispatches this mod's skill routes
 	core-events/arena_spots.cpp  # Royal Fire's ring centre reads the arena's centre spot (#962)
 	core-rules/plugin.rc  # ABI manifest resource: D2RLoader rejects a plugin DLL without it
@@ -131,47 +84,60 @@ target_sources(plugin_core_rules PRIVATE ${CORE_RULE_SOURCES})
 file(GLOB CORE_PLACEMENT_SOURCES CONFIGURE_DEPENDS placements/*.cpp)
 target_sources(plugin_core_rules PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_rules PRIVATE "${D2R_TOOLKIT_DIR}/plugin-template/src")
+# Sorted as file(GLOB core-rules/*.cpp core-rules/item/*.cpp core-rules/missile/*.cpp) returns them (#2865): keep the order.
+target_sources(plugin_core_rules PRIVATE
+	core-rules/almanac.cpp
+	core-rules/boss_aura.cpp
+	core-rules/buy_stacks.cpp
+	core-rules/character_time.cpp
+	core-rules/chat_commands.cpp
+	core-rules/cube_rules.cpp
+	core-rules/cube_stacks.cpp
+	core-rules/item/books.cpp
+	core-rules/item/charms.cpp
+	core-rules/item/crafted_level_req.cpp
+	core-rules/item/crushing_blow.cpp
+	core-rules/item/curses.cpp
+	core-rules/item/dye_tint.cpp
+	core-rules/item/equip.cpp
+	core-rules/item/map_items.cpp
+	core-rules/item/ormus.cpp
+	core-rules/item/patches.cpp
+	core-rules/item/replenish.cpp
+	core-rules/item/strikes.cpp
+	core-rules/item/thunk_hooks.cpp
+	core-rules/item_prices.cpp
+	core-rules/item_rules.cpp
+	core-rules/lan_identity.cpp
+	core-rules/lan_progress.cpp
+	core-rules/lod_records.cpp
+	core-rules/loot_rules.cpp
+	core-rules/merc_ai.cpp
+	core-rules/merc_rules.cpp
+	core-rules/missile/amazon.cpp
+	core-rules/missile/bounce.cpp
+	core-rules/missile/client_hits.cpp
+	core-rules/missile/fragments.cpp
+	core-rules/missile/hit_effects.cpp
+	core-rules/missile/holy_bolt.cpp
+	core-rules/missile/hydra_fireball.cpp
+	core-rules/missile/potions.cpp
+	core-rules/missile/return_missiles.cpp
+	core-rules/missile/summons.cpp
+	core-rules/missile_functions.cpp
+	core-rules/player_persistence.cpp
+	core-rules/plugin.cpp
+	core-rules/set_home.cpp
+	core-rules/shrine_rules.cpp
+	core-rules/skill_functions.cpp
+	core-rules/socket_rules.cpp
+	core-rules/stash_stacks.cpp
+	core-rules/summon_ai.cpp
+)
 target_link_libraries(plugin_core_rules PRIVATE core_common player_store bcrypt iphlpapi ws2_32 advapi32)
 
 set(CORE_EVENTS_VERSION "0.4.0")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
-	core-events/plugin.cpp
-	core-events/cube_ops.cpp
-	core-events/map_open.cpp
-	core-events/map_events.cpp
-	core-events/key_drops.cpp
-	core-events/max_level_aura.cpp
-	core-events/lucion.cpp
-	core-events/altar_page.cpp
-	core-events/altar_panel.cpp
-	core-events/prime_minions.cpp
-	core-events/lucion_chests.cpp
-	core-events/rathma.cpp
-	core-events/uber_tristram.cpp
-	core-events/lucion_ai.cpp
-	core-events/level_fx.cpp
-	core-events/rathma_ai.cpp
-	core-events/guardian_ai.cpp
-	core-events/rathma_life.cpp
-	core-events/dclone_ai.cpp
-	core-events/ai_hooks.cpp
-	core-events/event_portals.cpp
-	core-events/horazon.cpp
-	core-events/nihlathak_ai.cpp
-	core-events/part_registry.cpp
-	core-events/parts_shared.cpp
-	core-events/uber_scaling.cpp
-	core-events/uber_drops.cpp
-	core-events/corruption_roll.cpp
-	core-events/open_gate.cpp
-	core-events/tc_roll.cpp
-	core-events/treasure_fallen.cpp
-	core-events/uber_deaths.cpp
-	core-events/quantity_drops.cpp
-	core-events/uber_entry.cpp
-	core-events/arena_spots.cpp
-	core-events/test_kill.cpp
-	core-events/test_item.cpp
 	core-events/plugin.rc
 )
 # Feature folders (maps/, ubers/, generic/) register their parts from there (#943): new files there need no edit here.
@@ -179,32 +145,75 @@ file(GLOB CORE_EVENTS_FOLDER_SOURCES CONFIGURE_DEPENDS core-events/maps/*.cpp co
 target_sources(plugin_core_events PRIVATE ${CORE_EVENTS_FOLDER_SOURCES})
 target_sources(plugin_core_events PRIVATE ${CORE_PLACEMENT_SOURCES})
 target_include_directories(plugin_core_events PRIVATE core-events)
+# Sorted as file(GLOB core-events/*.cpp) returns them (#2865): keep the order.
+target_sources(plugin_core_events PRIVATE
+	core-events/ai_hooks.cpp
+	core-events/altar_page.cpp
+	core-events/altar_panel.cpp
+	core-events/arena_spots.cpp
+	core-events/corruption_roll.cpp
+	core-events/cube_ops.cpp
+	core-events/dclone_ai.cpp
+	core-events/event_portals.cpp
+	core-events/guardian_ai.cpp
+	core-events/horazon.cpp
+	core-events/key_drops.cpp
+	core-events/level_fx.cpp
+	core-events/lucion.cpp
+	core-events/lucion_ai.cpp
+	core-events/lucion_chests.cpp
+	core-events/map_events.cpp
+	core-events/map_open.cpp
+	core-events/max_level_aura.cpp
+	core-events/nihlathak_ai.cpp
+	core-events/open_gate.cpp
+	core-events/part_registry.cpp
+	core-events/parts_shared.cpp
+	core-events/plugin.cpp
+	core-events/prime_minions.cpp
+	core-events/quantity_drops.cpp
+	core-events/rathma.cpp
+	core-events/rathma_ai.cpp
+	core-events/rathma_life.cpp
+	core-events/tc_roll.cpp
+	core-events/test_item.cpp
+	core-events/test_kill.cpp
+	core-events/treasure_fallen.cpp
+	core-events/uber_deaths.cpp
+	core-events/uber_drops.cpp
+	core-events/uber_entry.cpp
+	core-events/uber_scaling.cpp
+	core-events/uber_tristram.cpp
+)
 target_link_libraries(plugin_core_events PRIVATE core_common)
 
 # Client-only: not Shared, so its version need not match between host and client.
 set(CORE_UI_VERSION "0.4.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
-	core-ui/plugin.cpp
-	core-ui/item_quantity.cpp
-	core-ui/stack_split.cpp
+	core-ui/plugin.rc
+)
+# Sorted as file(GLOB core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp) returns them (#2865): keep the order.
+target_sources(plugin_core_ui PRIVATE
 	core-ui/controller_split.cpp
-	core-ui/pad_binds.cpp
+	core-ui/corruption_marks.cpp
+	core-ui/descdam_lines.cpp
 	core-ui/hotkeys.cpp
 	core-ui/inventory_lock.cpp
+	core-ui/item_quantity.cpp
+	core-ui/legacy_cel_cache.cpp
+	core-ui/legacy_point_buttons.cpp
+	core-ui/level_automap.cpp
+	core-ui/menu_names.cpp
+	core-ui/monsters_remaining.cpp
+	core-ui/pad_binds.cpp
+	core-ui/plugin.cpp
+	core-ui/stack_split.cpp
 	core-ui/stash_affinity.cpp
 	core-ui/stash_affinity_parts/cells.cpp
 	core-ui/stash_affinity_parts/routing.cpp
 	core-ui/stash_affinity_parts/stacking.cpp
 	core-ui/stash_affinity_parts/watch.cpp
 	core-ui/stash_tabs.cpp
-	core-ui/monsters_remaining.cpp
-	core-ui/corruption_marks.cpp
-	core-ui/menu_names.cpp
-	core-ui/descdam_lines.cpp
-	core-ui/level_automap.cpp
-	core-ui/legacy_cel_cache.cpp
-	core-ui/legacy_point_buttons.cpp
-	core-ui/plugin.rc
 )
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 
