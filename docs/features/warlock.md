@@ -99,3 +99,7 @@ Data-only, from the [rebalance proposal](../research/warlock/rebalance-proposal.
 - Horazon's Splendor: full-set Enchant oskill 30 to 18, two-piece fire pierce 25 to 15 (I6, D7).
 - The four Warlock charge suffixes that list `head` (Miasma Bolt, Lethargy, Rancor, Apocalypse) also roll on `grim` (I7).
 - Chaos and Demon tree prefixes (the eight Warlock grimoire-and-knife rows without `tkni`) exclude throwing knives (`tkni`) as Eldritch's do (I8).
+| Sigil Lethargy | Slow is `-min(15 + level, 45)` (was a flat -50); defense cut stops at -60. Still not a curse. | PD2's Decrepify caps at -60 and slows bosses; a flat -50 on one point was too much ([#2988](https://github.com/synpoox/pd2-resurrected/issues/2988)) |
+| Sigil Rancor | Enrage chance 75% to 100% | PD2's Confuse value; removes the un-enraged quarter that hit harder |
+| Sigil Death | Execute is `5 + hard points * 2/5` percent (5% at 1, 13% at 20; was a flat 13%); tooltip reads it | Execute now scales with investment |
+| Sigil Death Explosion | 70-120% of the victim's life to 5-10% | PD2's Corpse Explosion values |
