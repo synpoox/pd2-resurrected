@@ -13,13 +13,11 @@ Evidence (read these for refs; this file only concludes):
 | [03-pipeline-and-restructure.md](03-pipeline-and-restructure.md) | 2.5D pipeline, cache keys, #2862 state, geometry-fix invariants, integration point |
 | [04-map-artwork-inventory.md](04-map-artwork-inventory.md) | measured levels, layouts, tiles, families, exceptional classes |
 | [05-openai-image-api.md](05-openai-image-api.md) | models, capabilities, pricing, batch, local credentials |
-| [orchestrator-prompt.md](orchestrator-prompt.md) | the self-contained prompt for the implementation orchestrator |
 
 Local artifacts outside any worktree: the local research folder (`recovered\` 831 files, 929 MiB
-
 with `MANIFEST.tsv`; `inventory\` script and TSVs; `upstream\` clones at `af17598` and toolkit `4029d2d`; `docs\` a copy of this folder).
 
-Recovered pilot archive (kept outside git in the art store `C:pd2r-cachert`): `pd2r-2842-recovered-pilot.zip`, 974796800 bytes, sha256 `645c79ba932e7b4649d9653ef979d15ca6a73e2e99e34b05e6c5327da35b9b87` (the `recovered` folder, 832 files incl. `MANIFEST.tsv`).
+Recovered pilot archive (kept outside git in the art store `C:pd2r-cachert`): `pd2r-2842-recovered-pilot.zip`, 974796800 bytes, sha256 `645c79ba932e7b4649d9653ef979d15ca6a73e2e99e34b05e6c5327da35b9b87` (the `recovered\` folder, 832 files incl. `MANIFEST.tsv`).
 
 ## 1. Executive summary
 
