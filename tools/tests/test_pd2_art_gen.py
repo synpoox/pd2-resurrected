@@ -21,7 +21,10 @@ class FixturePlan(unittest.TestCase):
     def test_plan_is_reproducible_byte_for_byte(self):
         spec = json.loads((DATA / "qualify.spec.json").read_text("utf-8"))
         tiles = G.read_tiles(DATA / "qualify.tiles.tsv")
-        self.assertEqual(G.plan_bytes(G.plan(spec, tiles)), (DATA / "qualify.plan.json").read_bytes())
+        # a reused runner checkout can keep a CRLF copy (core.autocrlf) that .gitattributes cannot rewrite; the plan's
+        # JSON has no raw CR (ensure_ascii), so dropping CRs removes only checkout line ends: every other byte is compared
+        committed = (DATA / "qualify.plan.json").read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(G.plan_bytes(G.plan(spec, tiles)), committed)
 
     def test_every_tile_on_exactly_one_sheet(self):
         p = json.loads((DATA / "qualify.plan.json").read_text("utf-8"))
@@ -79,7 +82,7 @@ class EndToEnd(unittest.TestCase):
         self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
 
     def run_guide(self, plan, **kw):
-        return G.guide(plan, "b1", self.store, self.cache, kw.get("first"), kw.get("most", 60))
+        return G.guide(plan, "b1", self.store, self.cache, kw.get("first"), kw.get("most", 60), self.tmp / "gen")
 
     def test_scan_plan_guide_import_rerun(self):
         rows = G.scan(["m1"], self.cache)
@@ -126,6 +129,34 @@ class EndToEnd(unittest.TestCase):
         Image.new("RGB", (1536, 1024), (9, 9, 9)).save(out)
         with self.assertRaisesRegex(SystemExit, "already has result"):
             G.import_sheet(self.store, req, out, "s1")
+
+    def make_plan(self):
+        rows = G.scan(["m1"], self.cache)
+        tsv = self.tmp / "t.tsv"
+        tsv.write_text("tile\tkind\tw\th\tname\tmaps\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows))
+        spec = {"name": "p", "batches": [{"name": "b1", "maps": ["m1"],
+                                          "prompt": {"prefix": "", "floor": "F", "wall": "W", "tree": "T"}}]}
+        plan = self.tmp / "plan.json"
+        plan.write_bytes(G.plan_bytes(G.plan(spec, G.read_tiles(tsv))))
+        return plan
+
+    def test_saved_not_imported_is_recovered_on_resume(self):
+        plan = self.make_plan()
+        first, second, third = (Path(p["request"]) for p in self.run_guide(plan))
+        gen = self.tmp / "gen" / "session"
+        gen.mkdir(parents=True)
+        G.call(self.store, first, "s1")
+        Image.new("RGB", (1536, 1024), (5, 5, 5)).save(gen / "exec-a.png")   # saved; the session stopped before import
+        self.assertEqual([Path(p["request"]) for p in self.run_guide(plan)], [second, third])   # resume imports it
+        self.assertEqual(json.loads((first / "result.json").read_text())["session"], "s1")
+        with self.assertRaisesRegex(SystemExit, "already has a result"):
+            G.call(self.store, first, "s1")                                  # and it is never called again
+        G.call(self.store, second, "s1")                                     # a call that produced nothing: listed again
+        self.assertEqual([Path(p["request"]) for p in self.run_guide(plan)], [second, third])
+        for n in (7, 8):
+            Image.new("RGB", (1536, 1024), (n, n, n)).save(gen / f"exec-{n}.png")
+        with self.assertRaisesRegex(SystemExit, "2 unimported pictures"):
+            self.run_guide(plan)                                             # two candidates: a person picks
 
     def test_tile_key_ignores_place_and_hidden_rgb(self):
         a = tile(5, 8, 4, True)

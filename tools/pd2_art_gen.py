@@ -5,6 +5,7 @@ guide with the built-in image tool and `import` files the result. Runbook: docs/
   py -3 tools/pd2_art_gen.py scan --map frozenriver1 [--map ...] --out TILES.tsv
   py -3 tools/pd2_art_gen.py plan --spec SPEC.json --tiles TILES.tsv --out PLAN.json
   py -3 tools/pd2_art_gen.py guide --plan PLAN.json --batch NAME [--first N] [--max N]
+  py -3 tools/pd2_art_gen.py call --request DIR [--session ID]      (just before each image tool call)
   py -3 tools/pd2_art_gen.py import --request DIR --image PNG [--session ID]
   py -3 tools/pd2_art_gen.py ledger --event start|end|note [--limit TEXT] [--session ID] [--note TEXT]
 
@@ -26,6 +27,7 @@ import json
 import os
 import shutil
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -236,12 +238,53 @@ def log(store: Path, **row) -> None:
         f.write(json.dumps({"time": now(), **row}, sort_keys=True) + "\n")
 
 
-def guide(plan_path: Path, batch: str, store: Path, cache: Path, first: int | None, most: int) -> list:
+GENERATED = Path.home() / ".codex" / "generated_images"   # where the Codex image tool saves its pictures
+
+
+def recover(store: Path, generated: Path) -> list:
+    """Import what a stopped session left behind: a request with a `call` line and no result gets the one PNG the
+    image tool saved under `generated` between that call and the next. Several such PNGs stop the run.
+    -> the recovered sheets."""
+    led = store / "ledger.jsonl"
+    rows = [json.loads(x) for x in led.read_text("utf-8").splitlines()] if led.exists() else []
+    calls = sorted((r for r in rows if r.get("event") == "call"), key=lambda r: r["t"])
+    used = {r["raw"] for r in rows if r.get("event") == "import"}
+    pngs = sorted(generated.rglob("*.png")) if generated.is_dir() else []
+    out = []
+    for i, c in enumerate(calls):
+        d = request_dir(store, c["request"])
+        if (d / "result.json").exists():
+            continue
+        end = calls[i + 1]["t"] if i + 1 < len(calls) else float("inf")
+        hits = [f for f in pngs if c["t"] <= f.stat().st_mtime < end
+                and hashlib.sha256(f.read_bytes()).hexdigest() not in used]
+        if len(hits) > 1:
+            raise SystemExit(f"pd2_art_gen: {len(hits)} unimported pictures after the call for {c['sheet']}: "
+                             f"import the right one by hand ({', '.join(map(str, hits))})")
+        if hits:
+            used.add(import_sheet(store, d, hits[0], c.get("session", ""))["raw"])
+            out.append(c["sheet"])
+            print(f"{c['sheet']}: recovered {hits[0]}", file=sys.stderr)
+    return out
+
+
+def call(store: Path, request: Path, session: str) -> None:
+    """Note that the image tool is about to be called for a request, so a resume can find its picture (recover)."""
+    req = json.loads((request / "request.json").read_text("utf-8"))
+    if (request / "result.json").exists():
+        raise SystemExit(f"pd2_art_gen: {req['sheet']} already has a result; do not call the image tool for it")
+    log(store, event="call", plan=req["plan"], batch=req["batch"], sheet=req["sheet"], request=req["key"],
+        session=session, t=time.time())
+
+
+def guide(plan_path: Path, batch: str, store: Path, cache: Path, first: int | None, most: int,
+          generated: Path = GENERATED) -> list:
     """Write the request of each of the batch's first `first` sheets (all by default) -> its pending ones, at most `most`."""
     p = json.loads(plan_path.read_text("utf-8"))
     b = next((x for x in p["batches"] if x["name"] == batch), None)
     if b is None:
         raise SystemExit(f"pd2_art_gen: no batch {batch} in {plan_path}")
+    recover(store, generated)   # before listing: a picture saved but not imported is never asked for again
     px, status, pending = Pixels(cache, b["maps"]), {}, []
     sheets = b["sheets"][:first] if first is not None else b["sheets"]
     for s in sheets:
@@ -311,6 +354,10 @@ def main(argv=None) -> int:
     a.add_argument("--batch", required=True)
     a.add_argument("--first", type=int, help="only the batch's first N sheets (plan order)")
     a.add_argument("--max", type=int, default=60, help="print at most N pending (default 60, one session's cap)")
+    a.add_argument("--generated", default=str(GENERATED), help="the image tool's output folder (recovery)")
+    a = sub.add_parser("call", help="record an image tool call for a request (just before it)")
+    a.add_argument("--request", required=True)
+    a.add_argument("--session", default="")
     a = sub.add_parser("import", help="file a generated sheet as a request's result")
     a.add_argument("--request", required=True)
     a.add_argument("--image", required=True)
@@ -331,8 +378,10 @@ def main(argv=None) -> int:
         Path(o.out).write_bytes(plan_bytes(p))
         print(", ".join(f"{b['name']}: {len(b['sheets'])} sheets" for b in p["batches"]), file=sys.stderr)
     elif o.cmd == "guide":
-        for r in guide(Path(o.plan), o.batch, store_root(), cache_root(), o.first, o.max):
+        for r in guide(Path(o.plan), o.batch, store_root(), cache_root(), o.first, o.max, Path(o.generated)):
             print(json.dumps(r))
+    elif o.cmd == "call":
+        call(store_root(), Path(o.request), o.session)
     elif o.cmd == "import":
         print(json.dumps(import_sheet(store_root(), Path(o.request), Path(o.image), o.session)))
     else:

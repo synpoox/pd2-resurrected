@@ -39,7 +39,12 @@ and upscales are in the cache. The lane never builds or installs.
    It writes any missing request and prints one JSON line per pending sheet: `sheet`, `request` (folder), `guide`,
    `prompt` (file). `--first N` limits the run to the batch's first N sheets, so the same command always means the
    same sheets; without it the whole batch is in scope.
+   Before listing, `guide` imports any picture a stopped session left behind: for a request with a `call` line and no
+   result, the one PNG the image tool saved under `--generated` (default `%USERPROFILE%\.codex\generated_images`)
+   after that call. A saved picture is therefore never asked for again. If it finds two candidates it stops: pick the
+   right one and run `import` by hand.
 3. For each line, in order, one at a time:
+   - record the call first: `py -3 tools/pd2_art_gen.py call --request <request> --session $me`
    - call the image tool with the guide as the only reference and the prompt file's text:
      `tools.image_gen__imagegen({prompt: <prompt.txt text>, referenced_image_paths: [<guide>], transparent_background: false})`
    - the tool saves the picture as `%USERPROFILE%\.codex\generated_images\<session>\exec-<id>.png`; import that file
@@ -51,7 +56,9 @@ and upscales are in the cache. The lane never builds or installs.
    `py -3 tools/pd2_art_gen.py ledger --event end --limit '<weekly %>' --session $me`, then exit.
 5. Report one line: batch, sheets imported this session, still pending (the `guide` summary line), limit start and end.
 
-A rerun of step 2 after all listed sheets are imported prints no lines: that session generates nothing.
+A rerun of step 2 after all listed sheets are imported prints no lines, so that session generates nothing, but only
+when the scope (`--first N`, or the whole batch) fits in one session's 60. A larger batch lists its next sheets
+instead: Torajan Jungle has 92, so the second session gets the remaining 32.
 
 ## Where things are
 
