@@ -1,12 +1,42 @@
 {
+ "02b0e5972888ce025e758ea6dd289ed40b7cad95efed0d8afffa8ad4416195f1": {
+  "gate": "not painted",
+  "reason": "owner accepted 2026-12-06, ImageGen refuses the gore decal: ships as stock 4x",
+  "tile": "jungle1_floor/(0, 16, 55, 0)"
+ },
+ "5e97089481e885b9af14dada6a4ed1be60c6df7d2ca042c5ddac38c0143051a4": {
+  "gate": "not painted",
+  "reason": "owner accepted 2026-12-06, ImageGen refuses the gore decal: ships as stock 4x",
+  "tile": "jungle1_floor/(0, 16, 51, 0)"
+ },
+ "8104e2d31ab869ec55a7eab869891a55de8bc1e229128b9b8e5728512775470e": {
+  "gate": "not painted",
+  "reason": "owner accepted 2026-12-06, ImageGen refuses the gore decal: ships as stock 4x",
+  "tile": "jungle1_floor/(0, 16, 53, 0)"
+ },
  "94bcaa61f59b163b9d2e18707c0e1601ca4a0248b2c51e4e2f68264d7488c060": {
   "gate": "seam",
   "reason": "owner accepted 2026-12-06, OOB void",
   "tile": "ruinedcistern_floor/(0, 39, 49, 0)"
  },
+ "9e8875c21988565d0557a897913ad00b77d408243e1368e62a9e560c668eb4ef": {
+  "gate": "not painted",
+  "reason": "owner accepted 2026-12-06, ImageGen refuses the gore decal: ships as stock 4x",
+  "tile": "jungle1_floor/(0, 16, 52, 0)"
+ },
  "c5b8ade7b539e1495b5d0f603eab6635c99d99d65caabd8d9d4a051f93d0ab2a": {
   "gate": "seam",
   "reason": "owner accepted 2026-12-06, OOB void",
   "tile": "ruinedcistern_floor/(0, 39, 48, 0)"
+ },
+ "d0b25f25ef93d47ba98d366ee99bfc94391ef4f11a1bbeb43ee6257b09e8c5af": {
+  "gate": "not painted",
+  "reason": "owner accepted 2026-12-06, ImageGen refuses the gore decal: ships as stock 4x",
+  "tile": "jungle1_floor/(0, 16, 58, 0)"
+ },
+ "de272d3e8855d429794587e3ef38b3d57c771f9fb0b664aebfc0572eae0e9a84": {
+  "gate": "not painted",
+  "reason": "owner accepted 2026-12-06, ImageGen refuses the gore decal: ships as stock 4x",
+  "tile": "jungle1_floor/(0, 16, 54, 0)"
  }
 }
