@@ -78,7 +78,8 @@ jobs:
           # objects only, no ref writes: safe while other jobs fetch in the same checkout
           if ($LASTEXITCODE) { git -C $env:MAIN fetch -q --no-write-fetch-head origin $pin }
           $classifier = Join-Path $env:RUNNER_TEMP docs_only.py
-          $source = git -C $env:MAIN show "${pin}:tools/docs_only.py"  # a toolkit path
+          $toolkit = "tools/docs_only.py"  # the classifier's path in the pinned toolkit commit
+          $source = git -C $env:MAIN show "${pin}:$toolkit"
           if ($LASTEXITCODE) { Write-Host "no classifier at toolkit ${pin}: full gate"; exit 0 }
           $source | Set-Content -Path $classifier -Encoding ascii
           $result = $files | py -3 -I $classifier --docs "changelog.d/*" --gate-input "docs/deviations/*" --gate-input "docs/deviations.md"
