@@ -1,0 +1,3056 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "sewermap1",
+    "sewermap2",
+    "sewermap3"
+   ],
+   "name": "act3-sewers",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of dark sewer tunnels. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark grey-brown stone and brick, black iron and dull murky green water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wet brick joints, slime, rust and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep bricks, drains, channels and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine slime film, hairline cracks and worn brick edges inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of dark sewer tunnels. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark grey-brown stone and brick, black iron and dull murky green water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wet brick joints, slime, rust and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate wall, arch, grate, pipe or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define brick courses, chipped masonry, rust on iron and wet mortar at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-001",
+     "tiles": [
+      "e351c8be94fc3ad81fe36a3cff3e6b41858d7f1041994573993b19e9fb73368f",
+      "60a2602573012930a3ceca6a39146006fb2e487f0402a4bf18b4c86194672804",
+      "1084e51a5a00f205ac70bee42e09ece224deafd3a576a0880c999b126cb8819d",
+      "41289b3434449c7afda46c6a1fc94e67ed737510f6423c3eae60b4d871b66d7b",
+      "d6faac4bb575965bfa13aaf17ad59e43331f335b2f6b3e780dd14624680c231a",
+      "019be3f21455c96b1adc299b94b9659a5d918d87bc8f0c0958e8240f55e934d7"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-002",
+     "tiles": [
+      "c080d74c9d0484e7c7170cef5ff441ef28283b0aefdb8c3d46ec3907948373bf",
+      "2d4d70b94236475e422d8bc949d0dd7a2fb48669099c643297734674a0369955",
+      "02d33f9ff229ec3371dab0dd3bbbb347f381ffe7c47af7abbf5b945128080689",
+      "5770473efe28cbd0a75d93d33451a2e007c4f017e2d2d4b855d713cb49ef9993",
+      "33f37197190507b679ef4024f56263dc96caf47dd38970b098c96709033e2d1c",
+      "867a29e2be60644ea4fffdfe1c75b90759e686fbef5cd73785e4897bd3bdcc79"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-003",
+     "tiles": [
+      "9e182377d89e494f3c358d215707aad817282685fa112875ec6af3d3e15abaf2",
+      "c2dcc2fab15c050bd54a1de6b08df600f454d9470227194418cce6e08d443576",
+      "c93d9877bff1698904c22d143b523ae4391d39cef4ca2aaf40d4082b855a5531",
+      "807ae50f50360f9578c92ed6d862a8d408b72e2ae7e1909a2a33b0661577f69d",
+      "f6fb1b27847ad3e878b2a19826eab640d7d967b25a173d5c9036affab491445e",
+      "5883fd262ad325afe50ae2d1737cbe225fb3b25604c87dbcfda424067574ae4d"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-004",
+     "tiles": [
+      "32700b781e5b7068af1a254a754801bd5c435dc26109a1f01ec0e62e590107f4",
+      "7d0336afa87a5d7ab76b627673e3b319d4440bf80a8cc899f01fe1f2dc8337c2",
+      "b3863bf41f8023f3b90ea6f8619368b6085cebc99d738022f738323a214873f5",
+      "f3dbbf712abf8ed0ac4f903a3c53540fdabd3b098ca5d7f003aa774fa1435de9",
+      "60eace237fb83b1e26b155e0bb53b97ab6dbd52d1cfe90849e95594737886b00",
+      "eaeeda76d0b1fcefca7b9fdeef5decce147c8d39c38c6df3e4444f4a1406ea46"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-005",
+     "tiles": [
+      "47ae9e1aa8a935ae6a19691208277e8c32e5a44b0755e9da0db0252d135dcf60",
+      "c56437b8dbfd4f90dd2d2bb7b5e22cdd73433cc296ee2c389669989505091d2e",
+      "b5799191bcca031cc7ff128cbfdc09d5b8b682c7dfc0bf45ab6798af16b095fc",
+      "146a5edf3293c4980cfe4b55713f5de6052c66607ca7dcf730b9c442a709d916",
+      "f1e5e8d03917fb2298b1de6a4ad42e65ee94f1463c7eeb7de155e87054221f67",
+      "be0a486d31af02d1477b26553f1f414a60746207501d22dc6bf1535d34b6addf"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-006",
+     "tiles": [
+      "8af2eda9a62b0860430a022bea60daa33ddceb34d1884ed41135fe14ddc3971f",
+      "0db638221c3e7bd295a9318de85a2bbe4bdfaeb8c320b01bc15842624931baee",
+      "d0da781e23bb710941c8c946776960534fc5b84f8077be525adb8a5116c505f6",
+      "9b7c9017d81b060396da1c00fa14d8e7ba21db2b98d983e07366685cc9d448b3",
+      "8cfa80f4d870de945968c50a7bc6b3c878da1a1d40f9b3cae387079683e47866",
+      "1e3636b98a703b1944c14001130e5c715fc1ff5576705c823de64fbb71ddd102"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-007",
+     "tiles": [
+      "18b93e64837b663502f66b17ff8c6c02412253619940efcb664869163a61ac60",
+      "f7592adeafb8738fd99d8baee13ed19c193e1f0f9cc58ab5b038b23966699c8c",
+      "c5a3e0c74f3d032e43d7b628b738a359d5c51760f05dfd4ea73dc527d9923b65",
+      "e4eb68f1752b1d598b819eca14dba388942d3677be559b7dbacf063c36dd22a8",
+      "cd68335efefc0e5018413160e27c0ebe760c7527a5545d6c5d7feafe6e7265c1",
+      "d0afc784bda442997adcceb467134565bd773a802505a632b9f43a68af74a9a3"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-008",
+     "tiles": [
+      "c0017275de5549014ae04c92d9118f0f9fe6b651cabd9472461cdf4fb31b95f3",
+      "e0409c83b2534db71670a36fb897f710955e2b6baa5265eb26fac2a00b424e34",
+      "bb55ad8e5dd76e5e292708581ee83a83f441fc67fcda283f33124f65893afd16",
+      "2284b0b3e9b3191462c2d599dabe970d80174b960f9e6d5d6cb7a886bd9fbbb3",
+      "1d0aebe716eefbfd119e5cb0050484e7e81f3cec7f9f7b0eab9ecc16948f8649",
+      "8489e9f2c86a6b0088671f0878bb47cdd42bb75c35060d29b5a274c1a9616503"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-009",
+     "tiles": [
+      "5a31f4f92600ffb04cca3f82101e0246887a4393f37b633ee1b1cdd72738b6a6",
+      "8dcfb5b8f55ec5a84e7f418ffa2da6534d74638fa83e8de47cc40d28174c67b8",
+      "e3de629063939cb53865d9eab5c6324df93fa38c6ac9595e4f7ffc46426caaba",
+      "16b9e3e1945005c573131fc092ec7b910b7549ec12f9003393defabd1afcfbab",
+      "cbb436763465c62bc0f30ed98e88218be5848a23793a8940a7d56f16d4f337a9",
+      "eb086f4da99dd7525338984805b20bbd169ef53c7459c22f5bbac62435327ab8"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-010",
+     "tiles": [
+      "7e722a71a2bdde0b3a5fc714b4ee08394bace8afdc9e88e7a340d7c3a819748e",
+      "d0c01bb0f73b7605d5bdf37591b6b6bea68b20aec64172c4e80f8e86f4a68821",
+      "bece5d6b3794677081df7b76591238f8c96f6d0a78aff463956566e0c9253ebb",
+      "7e177824cdfd04b07c72386f6ae8af8f399596de7083700b91418eeb9eecfcbe",
+      "7f7fbbeae9e0138b6619de100111781aafb90b4a01fe5a7af0b2ec383efba8eb",
+      "0af4df8ae9223e408a70302e7f0daff2af29fa9a0f22b5a8860bb9201908dbdb"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-011",
+     "tiles": [
+      "2d5609573d1c6652cf708e2cfb05551e8ae9fc6628aed32eba699029d0cd87bf",
+      "8661e5333d8958fc45313af1dc658d660719c1533aab411ea9289a17251312b7",
+      "f67a648cbd2abdc87ab06b0f899386f8f26fba6204c35086963e164d7a23d883",
+      "d91bb747470c4fddc099e1a64874b39d9633e16c288a7b5c681ae802d6660a16",
+      "bb713778d464c413d1a67dc50abce3d2edb4ebb412b630714ba39517f15d0940",
+      "5b3eabef95ba57017ddde05209e449441cc22e7e106f4a553831958bded8e9d3"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-012",
+     "tiles": [
+      "3fd54b16f7754c616206fa97b81ee29bd10e49a7606ce6bdb409fcedf982d160",
+      "6a049dd632e32f6014e723510f40513576c1b5ef9424fea5cdddadcaad83fd42",
+      "f1107668b1746006af350af7a9c0509fd98ec69ddc0ae7c3663319c9bc490ff3",
+      "95b41f531c63bdecea01ea8ba2c24b854d845fd64641cdf922d0f8cbc0fe8161",
+      "4231033ee4766554764ce4e92c51ace9aa25f21211280e16b7a4610e31506387",
+      "4cefd07a08c9b693748cb57324c4a5aab1f8d65e1cff994e7a77622f64b3a299"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-013",
+     "tiles": [
+      "c8a3c62226fa113caca9eeb782803a2fa253e0b516f8842268e6be192b204ac9",
+      "f8a6f154d40e2668d03ca8a0b40f31c10d217d166bd56011d175023ad69bc281",
+      "f6e62b066332dfc57cae5609b947d293fb7b16e4243a4f04396f404400a24686",
+      "300891f94fd4f904e790ffebca1383cbde34f41ff8df993b9c92f38e5d2c5f59",
+      "2cb6a1a234e5b3e714f91f1df3236c045bdff0961e81a526d6a507b428f70988",
+      "b225bf58181934126b9f9c2eb9b2313702a9e6fea879fb5708178b9780414818"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-014",
+     "tiles": [
+      "2449ec26eef74c5e32cdfee43bee37e9408106428cca080d31496ef0850b6da9",
+      "fda536b3e4fb5010ecb710f63b53934d6071557827222a62ade192c10f509015",
+      "ce3c146cd01e11f792e6d28572b754a1a4788c77424b0ce053332c9e09c66311",
+      "fa06b637d83367cdc1aa880682942df60f7c957d4a5755b64c513d7f8689ccd7",
+      "9b9fbb285bdb88e373cf2c155c167c377dda7caa314a94430049de7980f0a8f2",
+      "353d45684db7fd752a787f6402f203675f5181d9141a233771580bb187b49f8c"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-015",
+     "tiles": [
+      "9261e35e4c2e7f50b92e0973e727417c973b28f40ede8479a0252b5c4fd5c260",
+      "5acede6728552ef6613c8b7a5b1039260ea2f8785ea22406cf7684c9a7ca8c0b",
+      "ef38be49977372d306a2943e9095a17e9dc318521d9cfd59d74f239468eafdf7",
+      "b89096e887071e2f72002cc1939640c5cf9870986a3c30b6a20f6e8e954e5759",
+      "13255106a5bef030d1c9fed9b4794a8edb32a0712d469881600834124e6a3795",
+      "30f9dcee01b6360521a903c6af6b64027edbf40c33c36e1eeab217a4cc059c5b"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-016",
+     "tiles": [
+      "25ec7be36e310e57fe411ee000e311690d3b0e57b75aa65565aa2d4f67e56c77",
+      "5b149450a1df362c0e07770855d30d0342b0c6a37d9b1d2410c3fd72ca626e37",
+      "b91401d20112f9b6f1968cd8a24047b68099973de11f6ac8fcff5ed74fd22ed7",
+      "efe6cbd7e7f7419afb4da970a37c0245cff7c97444399300c920d3a14befaf7a",
+      "b6ff1ce5f5a1fb10f107b12e3379eb1147ddb3c646bbb8b109144ca330013b1a",
+      "532e8eb7a55b8a7623571f314874043512b78bc2235acdc5a1bd55ed12fb41a3"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-sewers-floor-017",
+     "tiles": [
+      "05411b26868f4b82369ada7a73de74236af0d24e65d97d4746214402ec7339c6",
+      "7fcb9f15cf6ef5dbfbe7de7611f8acc1fdd150fe317938275bf1450212f3ddb6",
+      "525428f12620f1ee398cf297ef7c5a0da0c1f11f455226665d7001809cdde2d3",
+      "628805d96265fa0511bb3453052c6c0def6220d6f952f665cb9c7e9597584ba2",
+      "413d62fe0c4ad0c5c235327c05d0417f77ae977ce247378bd4afd70962ea71f9",
+      "9b6e84ab72971fda9a40e23156121c44749c35372be9a8aeff945b612ded462f"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-sewers-wall-001",
+     "tiles": [
+      "4e53c2991e8d63d07c8f656637adbe4b64c390328b8ef70d7689c91d00a762b0",
+      "5439170608a7ae018bd1e05df07554e7c41e88ceca12e20528b12e6c37da326c",
+      "f55cfc69d45de13c7501c035564b9c67d1ea8c972af1aaeb1d86ed9249b0fdae",
+      "a4416b7f839b17156e30f7e0cba6f268aebab069cc86b967fc9f5354d22e7c6f",
+      "483c51fcea07463e03250ab1b4630bc0f56e8906f70bfd6b1c12548c9922c315",
+      "ca1993982bf1fadd95e6d52fe2ec972a72d0fe2c1627a756e4aaa39bbad48e7b"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-sewers-wall-002",
+     "tiles": [
+      "e4d8c638011314067f1ab580c475ec80e50afb7e4c75f6c618f36e1ab070facd",
+      "1fdf301125b7ea56bbeaed686e3f9a54d58c5c583d2664b4a5817641fe292689",
+      "66c6f778b1113ae1372cb21082814d2746a032d108d0d1e8e3f8585c6091c0a9",
+      "f4ecb245a54fc9a56e29e23507da1894a0bf2f07b909642ef7a18807433763ad",
+      "37ef5699c6b48fc5bded924437ff4a39d5837ac6dff76d4302fdfefc7356ab38",
+      "4b068be93dc5c401909215e6e8573bac15051a39c910157bb34d31681a754339"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-sewers-wall-003",
+     "tiles": [
+      "5eb7a6d5987d9c2678946561acd8d8cd11f2fda162bb52947a5a4cbc23217748"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "riverofblood",
+    "riverofblood2",
+    "riverofblood3",
+    "riverofblood4",
+    "lucionvault"
+   ],
+   "name": "act3-travincal",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a stone temple compound and its river terraces. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone paving with dull moss green, dim brown earth and murky dark water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone block grain, carved edges, worn paving and wet rock. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep paving, terrace edges, water edges and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, hairline cracks and worn edges inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a stone temple compound and its river terraces. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone paving with dull moss green, dim brown earth and murky dark water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone block grain, carved edges, worn paving and wet rock. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered thatch, planks or tiles and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a stone temple compound and its river terraces. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone paving with dull moss green, dim brown earth and murky dark water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone block grain, carved edges, worn paving and wet rock. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a stone temple compound and its river terraces. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone paving with dull moss green, dim brown earth and murky dark water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone block grain, carved edges, worn paving and wet rock. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate wall, terrace, gate, pillar or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define carved relief, chipped stone blocks and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-001",
+     "tiles": [
+      "95124add0634f14e0254f404731a698c51a185768e962aba84e2991d916df4a3",
+      "985555c518cf361766c3727e2887e07b3220bf9705975f8e0c38f2e082c46c56",
+      "0cab8952f93ecbb5cf2780916bb1accf40328b217b115b129088b8ed2aaf88ae",
+      "617abc6311e274d28bd9a5034868ed9ffeb3eeb49664adcc992f6b8d68ad082b",
+      "d3267de3c9900a250ce6c7343aeb908fc185486e47f99eac380c630e8d95d819",
+      "63d4106cbb50c2722978cf1257a164af6a329ce5d5c3ed504d444579c7e68295"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-002",
+     "tiles": [
+      "5e42f0213eced17e8431da9c76fe2084271ebe0d18ace5d3129ad86ea15a752b",
+      "68524b8fbc472656bed9b36f04f73c5e22f7cc8474f569aa18f0439ff6b078a4",
+      "b32228198e34914793a242548ef74c035ae4a4a0d3932daf847fd04888421d36",
+      "3c331b281da68d5541034c3960b179859fd8d904ecbd89fdeaf939d4ff012090",
+      "c6cef4183bc2404fa42bf647c938a911eeb1264879d38c538698337d52ca64e2",
+      "d6fbfb38420e202e4b76e8f42eaf5e394bcf9efe0aeb3c9720b4de1ceede3819"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-003",
+     "tiles": [
+      "8b7a399dc4e96be295fa8b1c2792514b23f29d3f79a88ba1fd86bf1ecc56e21e",
+      "ba3d9c5057e3dee5ffcab877bddaefc32dfa42f89b0bfbab92e014956a2f7d99",
+      "b80559d2ce9fbbc7ba7933b31442478fd2eb0debadb5c2adb2a68576883e86c0",
+      "60c097a039c0c978a7fb39b1b550323505350f5d6b3bb3f98deca706cbc3b00c",
+      "8e716d2c13d0683dd4f77d692054d10a3156d59e4e9764b4c4ee39b3aa5211cf",
+      "de9b8b4619629a4ef2d2fafc0ea73d8bfa6db4157fdffde3fe0f9698e7a70b38"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-004",
+     "tiles": [
+      "9b16607f970b38a66c4369853b25eb3c34731692ea19ed4cdd171f3a4d70a50d",
+      "462cfb55267deee47fc6fe4a69ba18705710f75c359f307f06d2f22fb821c1c8",
+      "cee0e0a83cec1c04a0664e670486a9a6b4850ee4d914cd7021423ccc8f848a93",
+      "2226f4e574163e9391df68fafb1b0785bcdcf89095cdda17c8b7e1d004e12383",
+      "5dcc1104286340e81e261eeceb676398410909feea09fbe29be34e610bc01aae",
+      "bb974069d03724d58ca39abb08fa15ced8bd490757c306002c8fbdf4cbfa706f"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-005",
+     "tiles": [
+      "0d1ea1f588b2a670f20847acb204594e40f47ce8eafe0e2e0270f4193b6e3f60",
+      "838860a58765d5850cb327a312a5b36e50414f2ab07cbe56dbbf427c7d6b6e4e",
+      "f577073bf45ce9e1d48726560eca7cdd0c7924ca800840d72b8b5c25764fa323",
+      "062f204fedc35ee0f79217193ed892c209668ab74fa4d1121fadce7d2b5b94c0",
+      "1e8212b2d1784f527002bb49f5fef102f1cad542cb07d9330837dbb95c19a93a",
+      "cf52f634a7b2842485112a0580787d92d4dcbed32b12aaf46564cb14f183d468"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-006",
+     "tiles": [
+      "2293c09a66492d5dd412c186e0038cebe6b422fbb73e13f30815298bda174b7d",
+      "1d62c61b2bcc1e62e8134fa87c5f11880d64600ae308f5b3802aa7f11b0b4348",
+      "c4648a68b4742892da63d9557cdbc7f6b9c85f275a09adcc2e60f3b8c7f191cf",
+      "67236d90b6e5dc9b60364b768f0a1a225201f294cdeb02eeed9af0accbac3073",
+      "c484910572f0d2ab8a84578139c61c7ee24f18584df7d63ba8c111a7bc795805",
+      "9b0d31a0df97b399efc1604db28f2de616d8c3b03c3068d98ec96adcd6b7406f"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-007",
+     "tiles": [
+      "23127962b32049ffd0428bbc01842b432707f239af028fcea231b4eb99f0d2c0",
+      "a5c6194a6301e5d51c80ab04e2717a9443024e9e18c43a30ab56e2fbd8b237ea",
+      "236ea7aa93cc10e9adb397f15e3312ca721bff9baa057fae7d00944c7980e748",
+      "d4fbaee56ddf8876876ef5bfc873eab87df3d783f90160fcf4b2b0db8683479a",
+      "a0df8573ae9471ed005b9fe3510b534289ecf60c4d9a9f9002b83cabed521932",
+      "07a6662b6955e2a1679c9284e3f3b7f0ddbbf3b87eb2405fd50ac85f0f414d47"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-008",
+     "tiles": [
+      "a24ca5af534428a69b8f53f7d9eac1f1238f29422284671c84f8fb5b2b156110",
+      "5eb0c9d9fcb986c5fe1ef47b263e6e10543c2a358f03d2c82bd32f912174b95b",
+      "22babb5b6ac88b4000ac8e0498d03f2b7159a4d57b1aaed4a7657660ce9502b2",
+      "a63996c8c81e2cdbb3b5f42ec2da87545d6934fe2fa555c58096238555c41c66",
+      "9e0d9193a48a8c75113f1d2e5c4c72b340ff37fd028a8bd51d3ea1279753af6b",
+      "bf42b5c24d85583424748a3875a691bbf3183c63861496a8ae7fc3af1df21a08"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-009",
+     "tiles": [
+      "f4d36cb488e83153d3bbb2ffae75fd78139edda399336f2a52469bdde1847654",
+      "7b48725237f227faf1855a4bdc73ef4986204bbb9e61223fb0c28dce25c693f0",
+      "44eba93b355c1986795a437da8d000b53a7f8eee5c45ef644a7d2b4fd735d817",
+      "685bd0084af59b0aa07d8fe5d68a7b8e2ef40549cec7ec4abd0ce36ad269d44f",
+      "ba8f90d2a8c4b6d7ada28efbfe02f2fcdf114316ee2929aaceb24eecda9eb471",
+      "244a54eb016560e355cb531aa28aeba0580f8452c98633049d722c9e9b3fc1ca"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-010",
+     "tiles": [
+      "d27336a8369d6766213dbb4077a61723cf72ad6b6a59da9377d9fa03a8686027",
+      "9413cfc933aba911dc8c0b2b0068f8b952ef99b0fcf5b6b8a33d74c6eb1a73aa",
+      "bacb7145ec4df7550a3363fd8b9d8bc96c156b592353c92c1dae31cb802ada18",
+      "9688f99f2074cb5ecfa18dfe537132cbe66f306943c98597f7f282f985124981",
+      "225ae28c3a1a8a7bdc435c3d90286588378b95f515ef7444d245e207665e4c34",
+      "8b35582565fca3965c729fdff8727654f0dab09237ee097562a4f5d6ee6fb43c"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-011",
+     "tiles": [
+      "5caca73dd41ecd164489a9671323ed00a147a6b53d3804b03f1401891ca0e082",
+      "a37033bee5cf26fb772b408cfb544f196bac8a9280e9a92de4a0d67653738ef7",
+      "28e66ca66bc0d42dbbb14e814d63df3db0921bb2656cb213a12b49c8ba81bc83",
+      "02cba3ff7a0c7f34a5835c05f485af9ae0e9d23d9833ca725e89588f45f5727e",
+      "f10aec603fcde32e53a567bd9b8c0d9261801d52c0488caec48f830ef41ecd05",
+      "7cd6968f2464e846129f4476897479381699722572acc2b4993ee6086a4688c1"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-012",
+     "tiles": [
+      "996c792f1fa6e29541a68f58f64b02c7cf0f10458c6c375f58caeab84a734fca",
+      "d0b15449761b2ef193fe648670181ea1580540908dc356ebe504fd0eeca52220",
+      "6a9a23a812190f3f4c21be284d539618be3106287b2bc03764d1b4563540421d",
+      "7f3b223e6506b863733a1dd1a49bdd09aad06ebb81825fef58aadeca044a10a2",
+      "65a17e33555ac8ffc18ea6cb06b9a21d1c17e1f084f27baced9376bd0931e1ab",
+      "1d1c285aa4b28e4f73a6b341b91398852c2c236692863038818f67aa35285fe7"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-013",
+     "tiles": [
+      "93642b774c959d48fb969ee1cf974d4bbcc3651b4c9d99f5dfb71a376e1a7914",
+      "a6bb7084c193d83682151842ae8fde67aea001a3d574f0b48a72268e11bebfa3",
+      "3506f9a1361df0b928c2fd8b4df0d5ece28b037422f53ff324c34111f7c3e751",
+      "f860afc4ae305d80c6d9ddd17c273e795708284a2164e981fd2e789f0724339c",
+      "4299ecc59bbf11810facab9988406d7265dbbc048aa84ee583a97a96595b9215",
+      "4cb2b6b874883eec38769fcdf80ae17da1089bfa784cd3026bf7c58b33112cc7"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-014",
+     "tiles": [
+      "da1955e6265af9d2aee9bc3cf3822da46e4eee9e837c57148c4daf407897947c",
+      "f6c0d35eb548829c11ddf71aa79b1934423eecc74df4fb35289fb8c7025cebd9",
+      "9f4a5626480567bef4ab68f04caf93b0910e1946e84e20d88db1ed5fbaeb8480",
+      "2fe831be2f8c8a8d32d97958b50df2d0a3188d980bb262db0d5efccb21127b73",
+      "a8034dc09d5cc09e68471d3419373a1203f7c79a662527ad9beaf7e9fc8bf8aa",
+      "e1ab9aa1a16470cbd29e2b3e420eb52a10ca412bb406d8b4d4183fca5696562a"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-015",
+     "tiles": [
+      "e63b6e7a2542cc86bf4e8512c05a9f75f3b32d5442c27aa232948de8053635e2",
+      "80b019f8088d667eb1409da9f63995a107213463074b24521e04f1c874535bbe",
+      "5b3992d99250b55ebe2f35c1a55d05358bf9771a623e9e837e5e01caa83d66f1",
+      "a0fa7f0d969e87c198e18756115a530aa94a67db3ca540aa8eb3cbfa2e269915",
+      "9f2f79396e17039e5b7e2878d21c14af5866d285519db523e7ee82203bbc0323",
+      "9058ffd5f9cfcf6ce9649703007d2baf2295cc387f60e8fc41a8aa7d732c6638"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-016",
+     "tiles": [
+      "93c1088f6aad52182e2b9c361d2b0b0303603b9c2cb35d892e2810e71a70cd02",
+      "7b4fd1979e806022727d29e80a7faa22e892e0f7d65b647c0e4a2417ac5ffd73",
+      "496930709ec4fb10a0f356df193a698113be4afa9784c6d7e038840bc2665e92",
+      "b416ce6f769aa2329baaf4119184fd3e785d4e4a8772dd84162b37761c8de045",
+      "90d2879040abd9ff9be3a441a7fc266b6cee6071752d3bf757617ebccf6b0b09",
+      "550d429a992acd739bf15ab63093ba79746c832f66ba41f607c8d6b5c149048f"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-017",
+     "tiles": [
+      "2df0dc1d80d26eddc70b024321fcac9546c345df01439468de794a6c644aa07c",
+      "696f7a3f3f4e64c6934764d6ea44c29f44d048dfce0135795a1b9a7873655628",
+      "b33f93d056a46333bdcc748a3cd1ca5dc035c683b577cff953dfc4cecba82a2b",
+      "aeb94cff4ed9bc5889d64caa553b222b9f8104e2185d9840cb7a1ad27a1f9f7c",
+      "b5ad4b86ba1f4ee0b5eb454c52bb4496b5bd281e393f4affd7779f27cbc25ee4",
+      "3423f711aab331133859a55146204a581c781605ed3fd4d7368e3b7a4f15f078"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-018",
+     "tiles": [
+      "20d63f51558e188967fd585c50996b8f73ed9d9cd960209615b73cdf58523845",
+      "76138e29e2a91d73e759c914717bda718b8d3afbfe20ad0596f6609e7e071ddd",
+      "658b3453c5a16e3bb49058426e9e0e32c8f266d2f690ef3d0f0bc89747319d2d",
+      "d0bcc2cb938c8ab447a2bb7008cb9200b89e12ddde802c39b50bac0915a4abc1",
+      "cd58c1835deaaaff6d944bd0c490aa96ccf9d86459650a555ac1e6bf9d92466f",
+      "a3c4ee6d2743b01719d8e80d3d03af2f56761b1acc8b808c0dc8569524fbbbcf"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-019",
+     "tiles": [
+      "24f3127cd851f3054ae18a6199fa1f3a438dfad681579178c53a9441a6b4f6f6",
+      "187c8ab2d915aa868f0adb42a4939fdfaad76d07470af8f91c2b1d3f13a7a3c1",
+      "6965715345820e59165085421c799b021765cc545fd1717aea8af3c327eb1399",
+      "b9add70aa5855dfd34dfb583ff031e84520a9c842a07ac35d3a05e9d825b305e",
+      "2e642d8cbae3ad49d33fa8e617025042fa6bd1569984a2dd761099ebadce77e9",
+      "6144ebf75d47300d47dd1919bc16136097df1183d6d20578bf72a1bbd9ca7feb"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-020",
+     "tiles": [
+      "e628d80a43a5736a7e794aacf48f70885784c209aa05872c69c21bc5aada109f",
+      "ad2d5a8f0185843c3ec7a2fbddd5fab402f21671675a2fe0121bdc32fa9c32c6",
+      "2c8b393b185465c7c494b5d641a3ddeea0e9eae05ee8e47ecb48a27b91f9d5bf",
+      "d53e8ee46a39b98281190accce089368763abfef687ce0231829d3783d6c3fd5",
+      "e0e2a9a8e73b336359a7b78d9b4684278c5602f4d2921ca6316d8ecbc4730bd2",
+      "31dc763f2ce55d9a5767edea652ce2dddd099a6f2e009922f4b047f80d0b3f31"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-021",
+     "tiles": [
+      "e07b2a454b36b18618884f06d99291580d98d9b4d4739cfdf6aab24c1989865c",
+      "74a1fdf6b122dd3c5ba0f07b32b43e1937f11dd9f1dc43bf8effcdad2f1ba867",
+      "412c51246920a05336723eaad211a98735545366181a98c6d4f2deeb652f6ab5",
+      "d3363e530b2d33fbd62cb29b9ae4aad3ee06e0bde8f88eee7cf227457844f83a",
+      "a96e8f7d61c8c31c4d6b5806c0b436c0e68f26d0c7ce91500663f892bbf635ef",
+      "7885d1e5c0d7c8574be2bba704aaf665442c8d7ccabdf8375eb8d7970d13c7cd"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-022",
+     "tiles": [
+      "b6c1c04aa0bbae3df650408093830babfad8fe58e5da5eebd8bc90eb1b10e63f",
+      "64c2c06657e5887c5f4c9c3f7062f76aea7b7f29d53ae6ae2b07b79b828b7e86",
+      "7cc0bfb8ced1206fce85739737a80f1d33b9bde42cc6e4573cbcb83f0e142503",
+      "4b28776dd150163ec0a7f6003e07303c4ae85913284ae0f2c4b95814241ad11f",
+      "6c8905a655873d1abd487dc98e4853018492225fc679e00373dff54889ba8d6f",
+      "5dbd3496c83318d4905e16dd532bff9948f289afcf94d0ccee30de83fb685179"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-023",
+     "tiles": [
+      "0d8f3609776549648ba73e7134fafa23c0a20b39ee7524dca78658efb26a9380",
+      "0d56fe9757c9fe0c3e68a0de379ac04a86d1a092b24758243e33b83ec8a73338",
+      "404b3a2a2429b2e90cd554af9a756a599045b6a271262556b5c8081b03f6819b",
+      "1a47807ffecdc6dd206cbd7cd097974c74d9f4f807972fd1f2542550facd41b5",
+      "0a0a37ec27cf842837b4a89b61da667b9732c54e5ff3ddfced2371ae85e29b4f",
+      "41681323dc271c3f56ddab7414a7b85f6681d466d17f67d03080f1d0206656fa"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-travincal-floor-024",
+     "tiles": [
+      "6d25c56de5bf7c013ee9e2e3c0a6785a0ec4417b3c4893001cf72d56eb111406",
+      "3a3f82b8a42e19216ae6b002bfb0d852d0d328d253adf9655eba188303feec0c",
+      "e24bf8d0839359a74db285b3527e8427bc78dfd7720176522a838e50cf8438fe",
+      "048c0febc6a5aaa5f71704963f7e1589d90b3119916ed78ca409dfaab03b1a02",
+      "b05075d5da3052432bf3ca9342bcec23911498c6bc7af5c29bc5c21d65258d0e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-001",
+     "tiles": [
+      "66da2e02b5ff1a998590da3b2fa2b1962d3c5f85774af166bf17bac0c0a7e0a9",
+      "94f8cee09760d00cbcfc0c6436e22bd07f6b95c01fd6a21687ebf05bbd10e98e",
+      "6d50f83f0978db7c958e033be2ffff9bcab7f925359bbe6744ba749d19f13c3a",
+      "fe8b23406e1f4f0712367df18a3815f78118b389507a45ec593f851f699301d7",
+      "5c7d66fe9577c678e8f8cb1c260b83fe5493b32cac40b4a9676a28e0176efb93",
+      "45ed73ced97d5b7b1409c4350be78380e8712c6a481453c860d8cecdacb624e5"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-002",
+     "tiles": [
+      "eed1e2135ebea1102b3d61706bbf8c6a1f2ac7837c15fd2b86f10d1dc452b9ce",
+      "a05844794f05a3e3d76fe1e286d17ea30df4ea77a60fbc6617dc741c3088dc8e",
+      "2151430f913d47138fc82c28df1b44e6f1649c35766e9ca032787b38672c1a80",
+      "06e9b351e483d97e200dc3424bbc09fea5e50cecadec236cb124c710f367588d",
+      "1003acc3c49b6192189be61ba0e014666a4f99cebf5270b75b640848bc0d0d1d",
+      "c034ac192046d09ce850dc0b9d5f8435300ddb353d847b95f89d29bfe98b5f67"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-003",
+     "tiles": [
+      "0e2f71c79043ea377944778fa4bf81492785c453b0e7b3ee773befde1400e352",
+      "264e4041a18bf132eda56fa16f40eb09b52a325b42365a897d35f2e44f62f529",
+      "f5e099d6cf54e408db31d4b49f09192aaf4e749ca39bd579de31a7cd77a7cc66",
+      "d41fa2245ec446ff2e87fa31312185300d3812a2d1c88bc68f627ffa05589a97",
+      "485b68b0bae7512433ce69e99c41740c024d104c56afca54c524b6e0fd3a8828",
+      "3b1c7d27a4cf2632dbf9493686ed42d1fdb719b5ecee2cde1edc29d1c1cf26c4"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-004",
+     "tiles": [
+      "53a8933a7596479266674359987c4579378b72983c0ad19fc3a22eb6dfd5fa81",
+      "379e14eed2ba5fdda78711d3ab54d467485ece1793abb4f37fb14aa4d3a3ddf3",
+      "ada0164d6237e4cd0b3ab16734153d393b3dd4da3a12fcf55e78312ba61de5d3",
+      "b22c3be40d778f553b60fda80419728e83ff0f18f1460ddc0b12997eb74097fd",
+      "e22e76985592ab629d70405956a12575103b3180697f0e2170719e2371c94767",
+      "294cd5755f5d29e73d5dec0c113f17129d1253661a64b94cd66ebb82e5396a70"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-005",
+     "tiles": [
+      "ddf7595079e2d37d980486fb455a88294ec361b6942334e2b11c748f1b54175a",
+      "853a61133467aa5b2d10b5565f35d328a6d69c19b3f45bdc0c726b0727a95f49",
+      "d8bc9fe9686b1dcfc8554627c1e3bc336de6e35de9d4d2b741a90e0032d4688e",
+      "56c4b048ad74f65054b848c54c3d3bcf3d449373bd7f074933268079378af0aa",
+      "27af0fba6321c269eb58b12915c488e8419554ffc7b4328651c19c1508cfbe80",
+      "11b051129819d71122a4e7d4c3a66666d5c5b53be85f6a3d3bc5f214e1e3edd8"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-006",
+     "tiles": [
+      "04c1542e0033cbbfa9c4ed80e0be962318bd3f0d3d1bb95f6c64db3e83f1f693",
+      "6e4960a0d19d27277feafe59269d4c271044fab0e62a0ec6cbd4f702ee7f215d",
+      "d17e5bdccbbb51cb80aa6c3497442170462c345fe0f4da6ca65a0bfb9408c320",
+      "a29cee1206d9a18a4999af9769b39ec3dcf4fea23460db223349ee5f25285879",
+      "7f85bf93d248504e01833c3fd005084eecf26398c8600b0c1d724f4ff1a8f0de",
+      "630ae663e347514009846fd7229d22e8c01bb759adc8310d69c6b704876d918c"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-007",
+     "tiles": [
+      "9d4558939b8f7d0e7ca2486110cf19b3af7fe37d21977a502579df2abdd7bfd8",
+      "8953a03c96c740380a6096775fbb8f86f802bdae3ef65281ebe1edcba89a8ffe",
+      "dd0f01a4823b378cc7f8d888d188d9f17abaa9ec57cbe5d2117123da8ef820e5",
+      "b38d47665b4d91cbf27d92dc2da141431e12462be76310d73509afae0bce77d4",
+      "3c7b0736c1fd240ebda0beea1cc6687f9cd22edc350f34f8c3d8df199fea5a6b",
+      "91fdb6fb090b984d8b10b5a3e6b968fe4e8ce5e05bd6cfc6b221ac72063246c4"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-008",
+     "tiles": [
+      "e475b7511b7af6b9603f8819903bebf4dd79fa132051afac7c5b2027fbb39498",
+      "2a9ba0ed6e8ba66e9eb755d385c3ad24b5267ad2f9aa61c511e852d5726367a8",
+      "085e09c5ebf8423904141e7e45930bbeaf355a3967709a703fdc1ae045013a74",
+      "3628b6ce7fc3a4d48a8343010db30b0c8182a51b5a6c2458577bf8b4a37357b1",
+      "2cb8eca9dc6b1277471f4f50debab729913bf72e54f06f2f8a22beb6ec05cd53",
+      "f0a1711948c05d3d50001dc816fe6e2e0cf15e0063590b05ec014e627ab702e8"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-009",
+     "tiles": [
+      "466cb6402b2458067a8ed814a984f0647c15525896c55af15c36ee04ce2decc8",
+      "d2d01afbbc6b172591051b454098598fe45dcaae2a9dc99951c906e35382573c",
+      "085e0a2ee2b8e21b4d87f09971577d725216aefee19eb2188b9a06a7e29d3057",
+      "60176a19e21b7cb2ffbed6a30f3acd675f5dcdfb8c5060370bd8ee1f526b8e99",
+      "14f85b063be37e7c5f82e9be80c61836f77a174a7628b272f430e0f10afe5b05",
+      "c0a5a7cabfa3f1d06448e58faf3a0f40cf8e4579f8e628248c06f27441121cc8"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-010",
+     "tiles": [
+      "0ca1381a1c6eadd8f5da1bbb819f74b47923f088cdb714bcb808a2f6befb0dc9",
+      "13bc037dbdc0905f0a738a9060702c1efaec64e8257c0d634237ad4f23832c7a",
+      "538d2136bab995e2d254d3d9f1d5ceef58f2c8683ef12cfda83c9b309e5fd993",
+      "53e33fbfa6c9f8f4a5e0a31cc11d9b143c0e0bf8cfaa67fe11ca25e5375397d1",
+      "031487c3a922e50dedf47aa787e8657d970dabe0821361cfcd1033766c7a0b34",
+      "fbd4b099ed8e2e7cf3a2f9687b8651009bace78a6bca869b1afd3c9eedcdaca9"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-011",
+     "tiles": [
+      "b7810a21c8d8302a7fccc4614b0ba25c9223b99c14b532980d8b021f4eabf25b",
+      "edd2bb97764f491f37a79852f722e93ab0cca438b0b18ef68d1651fa21a70397",
+      "39d7a0f18f03f1c744dbddf36c511e4bb1dac5f12e3701de8b91af87a54c64ea",
+      "067b990fb794f5f97ef561fb19458b3a60794517aa926884929f753453937251",
+      "a7ca6595a262677b590bfc52df23d397c4d4b1cc3e9f62f48fb1f990bcc78077",
+      "1964cf17c672bad4c86564c993ea05906ed4e0f4c1620cea50707055a0080fe7"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-012",
+     "tiles": [
+      "0844735cb724cbba27c5dfa79c7926d2041a34246d1b3bc0389e156ee8853485",
+      "957dc7bff02cc4dd50bfc1eedf6224652dd5ee65e625c5212248d212b4547612",
+      "1e90f82e29301dd2c49e19c5066f0f35375c24d22e086c8e6b22a29efdc070f6",
+      "a875eb9b28dc408ae2110e9230c17d49fd78fb4352a10fc722e70ce4fe53904f",
+      "4affc4361a99de0437034d6ef8ed245e487d8d92b2d96a678fe90bdb831b891a",
+      "d5c4a5c5b79e7cedca53f81ebcd81ae1505a50fd992827266689c23ebd19b8e5"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-013",
+     "tiles": [
+      "c51d74b5deb7c0c2349accf86a68e73b7abfcd6d8d4a9328b0a3ab2aa88ae033",
+      "95c87cd92153616bbc532797008c6f9d56df79e3c8a93a5dc4600e6a069641e8",
+      "31a8d541094ced42a62646de94fbf3a35e5b9ad78731d865960744a913c6337e",
+      "c8f9433b308ad77100757f2819214154b0f9dec683ee9a7c51588585c5b5faee",
+      "74d955af3fcf758f84a5f0ea4c0eab66b7e6880e40fbe1f90c92bac582b86fe5",
+      "c35aee7dfd129110d71b3ae277b85a7210906fd3c8e9b619512c3dff825a3a32"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-014",
+     "tiles": [
+      "9213446d5b0812ab5ac5c9bad5ed4c3f503edbf0ab69bd98a0890582da377ca4",
+      "72ad337673799a09c7e328f8ac856ea259820703dcc0d0aa0144177e9f5c3f92",
+      "30becae5c6a5b2ccfb25da5d635e1447558e20acc9a1ee7a02c40159fd978483",
+      "1a662c8d7878206172c452d688078e86651243c45dbc24d90edac000e938d47e",
+      "664178e2d04e0a514157561bfd446f3fd6d2dc4e649f8bec690144f263c9eb36",
+      "7b88a4b0da7261e4d6d1be74d4e38d9948a68dceec3d09c61f158a2a6717ec34"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-015",
+     "tiles": [
+      "263401d3245f010d4e1c237480a2ae3f05f9f9da49db9eb4054acb9417860337",
+      "cdd3a52d5256945b460b46eb67b3099f6fc0c88b3670f9e2332fc6051b528305",
+      "6c9e050e26d3294d4e2dd026f6c525fa16f9fca29004953df84def76885c294a",
+      "6e651a344df931f8c8cf491a18e6503bd0267422dca8e9e7e93cafec6c69f0ea",
+      "104554a97556b5487893e7b054ed0f241e56493cc017fa5de6981406bc9183bd",
+      "d3e37743465da68b4ce9cc27fa70448e6432748651fb0c2fe29e09312ca407c9"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-016",
+     "tiles": [
+      "81d8966f357d3f2bf6a43f6777b08aa48d4e356f02ff36d20021a8843b2ddb61",
+      "c1beb08001f0ef266aa9909c7f9fa99cf45fa14c7cc5d0c9b3b0f38420be3d1d",
+      "e1d2f762a95a99fe88b77321f9d9811cb8c161545defb6171b446bd805aca14d",
+      "63bf9d27488cd34da36be1272062507e0811527d0a2b6efa3aaa63e6bd385fed",
+      "f57acc43497f5ae7489c5ad22fab93cfa0e5dc08c8dc1266e1c4f377b10df5dc",
+      "b540bb39d1bcbdac3efe665ba963e3d3da2e57b3f17a484aab66aac7bea8a3d0"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-travincal-wall-017",
+     "tiles": [
+      "5bbca397404c0a00a29c5479f0972ef80e3ca3dce793463c459eeca55850fcb8",
+      "7861529bb3ed3ed052416d78ea4b8a826ee46bc02d8e2d7d7b6674a36d11d14a",
+      "0d4daf6304bfdb1db3da5696c963490f067a2a528453906c3288145564fd8946",
+      "b821c956d958167a994d46b2e8e288d0fb2ee319c9dbcfee63c1a31e6e01849e",
+      "4251d4de9b350b3bf8f258f06a1542d54a4c93b627aa8a7f195b6f013cfed21c"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "kurastopenwide",
+    "kurastopenwide2",
+    "kurastopenwide3"
+   ],
+   "name": "act3-kurast",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, weathered grey stone, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep paving, dock planks, mud, grass and water edges precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, leaf litter, mud and plank grain inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, weathered grey stone, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered thatch, planks and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, weathered grey stone, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, weathered grey stone, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate hut wall, dock, pier, tree trunk, ruin or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define wood grain, flaking plaster, moss and chipped stone at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-001",
+     "tiles": [
+      "03b0ec014146ffaeb13e20dc2c78c8f91f5a34a5bca91c551c244e688fe7f1ea",
+      "b2ecbe37f721cb0706596a53d4f7acf17782c2269298b2e2184470c098056c70",
+      "3798874bea614a0960682525fd1c8f1b5c010c8051a4de366b436b2334a43814",
+      "60055750d9baf4caec14bfae3e451d41270b0fce76eb9c5f1d2a90a544b4a26b",
+      "06dc763a82a1af109205e825f1ed2d0d2df626eb561fa5633d9421ff6c8fbde0",
+      "90092d876006c88c6968dc775e5895ba643c7f3a9e607096810838887b03ca7c"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-002",
+     "tiles": [
+      "44adb5a285f54778be1f26d8a4f74263b803306518d9f0842273068e1f5fdc63",
+      "c4adbd4f971bbf96279c9b624039e98845b47b03d1d7bc46f4ae202f2eef7d2e",
+      "270340fa3eaf11f8f80104f31bfef727f51d9031a6afd19be9aaa9be2884b1dd",
+      "fc1494d48d874e50c7b327fe4d9e4cc91023fbdcffdadafca88fd426682bb2d4",
+      "6296f13dfee31a63438816033d2287fdc3e56911dd8d324ffd9dad29c46aba33",
+      "e5cc0d9c5e1739e70d0f29f19cdd841f8409864e6c3b78215c3cfad2753a67ed"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-003",
+     "tiles": [
+      "cb4b4b13f620b13cb9c3f9f3515c9994907b0e9327d6b2505011384ca78ad625",
+      "4564c691bd0362a2874d0dc57d13efaa0c93a259539891ef433f52c1275c7efa",
+      "1c036b18028ac00c41c380eaed08130a13ef226f14c7e8044ce4dfed76e9f89c",
+      "5f35aae8689fc241d7155259b66b079f36e8f0a7dc89112c3261479d3a46cc83",
+      "99e859c8f18dc77d6dc67e77451ed8444ba599f4e7700a907755ed7eac379218",
+      "9d6ad1ce4fe7fec135bac272ae183d3cb5c599d35e95f5a6b7c8941994c6e10e"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-004",
+     "tiles": [
+      "8d35fd808579b18f42b64fae738bca263ca05e5e36d00a8d684f9ef0e570af5e",
+      "a0714cac44e96d44d8096a95ad3906ac98f6cf22acaf4b652046d375e6dfae11",
+      "8d4f9f91e5e2eb9fff80cf2422d15bfd88bebf90e1501523392267f6780ec5fa",
+      "4419e301719f7e5b70650b218532011460a6d0797788bfefa31b8f46452864ee",
+      "f792ab858cc3b840ffc01a1d60c3369a78189ff84ebbbab98a7c6deb886b192f",
+      "a852ff3441a9d6466c069f4d81c4b8cc9dba93b4a96698ac3dd5b97b14dba8bc"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-005",
+     "tiles": [
+      "fe0346b49e879cf8475dc4d141f39472570ebb2b4d319d25bc60caf77835a4a4",
+      "47a44e9757ddfb478744b2e0ea753d713d290fb1a0fee4d47f978cd44dcd7cc2",
+      "edc0cd31914791aeed248da5a4cff139f934599c18403aaeb4928ae7e30073ab",
+      "e19172668eef5ce1b9309c2dbf46941aa261a2828e96c95b33cc18f10cb4e468",
+      "5d82c2a26e38d628d21823da2e1410668b2b2eec44b0d6f4d8d32e8558775e9b",
+      "db140d93cc24e97d80edb02a8d28ab2e7177c58b2b5f96fc5cd9bb8fea0dd555"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-006",
+     "tiles": [
+      "62c0bdbf08c9492390f65faf4e25449ce4787b5fbe945beaa7d5ba26b14ef611",
+      "8dbf0d84a4939c8f28f5a6173c3d13d8883e2380f42005759744564dee0ad727",
+      "a2f501f6d636ad547ee40705ee0f721444d9f328701f07e16633b33b72eb240a",
+      "708c12fce647acc3fd44b9a07ebe23714e886d23e1b32f009ea44e5f74cbdd9c",
+      "6bdfe33554b5669cd42be2d049d1b6ef113889d0bf4afaa6b5cfa724af350021",
+      "4f4cbc37a37da14586184f74713f54b166c8a84e9b0af0bda18e9990dd99457c"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-007",
+     "tiles": [
+      "e335110b481143429aa8a23bec5cb03c287f66e8d97dd2f46b851dcf836b53c7",
+      "b35c507e51c951727794153f27e925b49d5ca9e05035a18df8733cefbfcff4af",
+      "734141c625a588f77d8ba3cbe5443e14803c4f3375ff58e18667f254fcdb31aa",
+      "b91b1ec0ec36bc688e25e5cbddecfc6aaf921d8af0f61afa9da7e1a5258c983f",
+      "a85bcf2a14ed474016a6239ec7e721fe01cb8465b800e9750f0e95275029050c",
+      "662d6d31b15c20569fa8e3cc7fcafd9480767d1afece435304d6c3b0e13a41c2"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-008",
+     "tiles": [
+      "04ea3db75db01d7dd031f8ee839810023c04a425e3a25e407ef66941f04e9213",
+      "97d21afb0a95323a04301afe524d72b07d0550352ae620a8d3eaeb6775bf5a48",
+      "e3cdc541aed7016bd73a8f209595fe732a20ff9dcdb181929dfae346e7cb63a1",
+      "0f684c962b52797cd28da2e246506e7a4b3227b007e3a1331d995aa7f6593672",
+      "2a416ae97d9cd0f72f50cdb32afc6665604a54447a917e8392b85c19d0e8f147",
+      "4e2fdf68b769e650973832c34165e99378059e9cb1831b9d9b123eff4a23550b"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-009",
+     "tiles": [
+      "99b31df3dbf38a7e89907f2805a0c63db096be9170e0053bf41657ceb6d2eded",
+      "af96ec8affd58aea5c6cdf2d1c08800cd4edac19f4640ae0b847afde94ce43bc",
+      "3e9d85bc4608e9b1be70709be6a354a0338289dca8ddd58d1e107b060cef89a3",
+      "f94bc674f9e1fedb0d64e6a34cd8936e7c52af38a5008baeaca48a5701ea5f2e",
+      "d8faf6fc61c880bd065dc578dcf6f374e10d73e786a6a95c08ca699acbee2de1",
+      "4fcbb5444369f16557a2c2bf363ae4071bacb5432d8d6f85529d645d6cce8e0c"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-010",
+     "tiles": [
+      "4b74aee06e4b1683465dfbc78293fef25c3bf794af15be623e0933c4a6a4ba53",
+      "10a74d241591b2f30b1ec79706a51fb591a3bc4bcb0c4db75e4768702ac512ed",
+      "64bdc73eaff29581c4c8f8f947f4032c3f8076e5b783be856ba5329aba14590b",
+      "47266f3a0fe7ce840d3c063d956477d6333dee0040c150771a5f05f3a0a3777d",
+      "b095806b4b777dfcb54799bd84ea21e3120d463169ee417af8e7cf71d6db3e92",
+      "f44ce5c046cf959c2ffdd619f6bbbb5f2aef0dd2726a9d38f343c4b899355f27"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-011",
+     "tiles": [
+      "653b947ddeda9629d8d4db7bcbfcaeeac56a003b8b3139ae046bd271adff0581",
+      "bdadf5b5179cf4bff045da8354dbc92741520a81690d557b34d4674dde05bb9d",
+      "1264965e12e7c7c4b53636c50cdd4c9a7d63c0a9d03e8ddc75b2bb55f081a74b",
+      "6a3955cc5796843c1a7b15590926556f7a2cac60a3c6d9cd99404a680f729f2c",
+      "fcb9466e3600a8f3d248fc59ee68295125e8acf9b45424268fbd2f14b08e57fe",
+      "04fc6cb4172ca7b1e067ff88609fbd37c7dd9a6cf89d1845a2e20f441229880e"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-012",
+     "tiles": [
+      "1e7686ab173227d617f0d8c2007755509bd67ba64c5dcdd3c72dffcbb4dc9769",
+      "006d4bcbabdebdb62f7109b59d640d0dc8feafbaf14162b77982625c4473c8bc",
+      "a504e6eedc7ea8a674c6e932b645e24205ee14f5bb2866010480eed7a9894429",
+      "58dc764194322b61a7c20ae0af1ed4d639919fe1a40482aa067032d1587d95f3",
+      "f944971eada6a661b59a014282ced9f468ecac132a47c296c4684874f78f029d",
+      "b52195a364dabfef4d2f7a24ea1b6f4a4731ee378ad338bbd339efdda5f4c3b0"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-013",
+     "tiles": [
+      "7f521c4855db26c73705715bf12ab27782e26da83152dba5410ef24622f09301",
+      "73bc379b3e0d63072adb6dd51b88f1ed999b0c43f1223baf6296e02d78e670da",
+      "02a88d9bda3640b6aa1ca3276f8991f24291f2864c584fcc6f641dea94c68c10",
+      "c53225770dff55904e50214f3981ff4ad1bc446b671875423e20e84c32e5ce6c",
+      "54bb4f6558bd195c3a681d08975c468c79fd104544de05c115f2e321a3452a86",
+      "7bd802e254af52190c98589c4a08baff7d9ffb11229e84b8917cd79a5460cbcb"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-014",
+     "tiles": [
+      "85e6261ffbb2dd3f0b03dfae2f84624cf513e9b2fbadd7605239772b36de1d0a",
+      "05fa707c222c2381c5374cc2bfc1a964b1b6da36d4acd2bac648512f4b9f6c31",
+      "3ec4f8369180da7cbc18ecc0137b9eb07b1c5d4b8aa9d8b575a309cf930cf313",
+      "08b58c074e3616d81d7f70f3cc6a1332c62696d254e50d139ea1321f68247a36",
+      "06ad8e3773a63fcd47a22171e408f94976c3e4b1aaf389b44e15b1989144b1d5",
+      "2995e2372acca1d1cd14d1ea3bd9a28121b5710b2aa994844ad6af39ad8e473c"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-015",
+     "tiles": [
+      "2a5c5d26424363134ab1adde4d1ec8be6514e49336167561c728dc6433d2c884",
+      "b4df37b7c841e315c9949842d38e1247a5908760d5f974113be0f0c282b7e0d3",
+      "655cba6f2292e6c48dc9568c9bd64bc4d9d86daa2c7242578c3917fd3f1f3718",
+      "871c50b2694017477bd74de6b8a5e9e25359ae6ff033c5ae4191d7bce3447277",
+      "ebb03b5b4ef4e83f5217ccfbff2976f0ac8d05b4c109abd3e3cd9c5d57ebe519",
+      "66849d1fb8eaf2f5627de05a4fff3e2dfcd4692a1b556074ed3261acca9e523a"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-016",
+     "tiles": [
+      "2713d85aec2ef737b3a250b537ee11562d32c0f180736fbf7d4754f5b43a14ad",
+      "698180564b4cace643d7c048f8f14775d73a26e1f7b06c3730a9efcc31364367",
+      "7fc40829fe9e49219976593fd66c723ac8a98abe1a7880f5538bce09753a9556",
+      "21b28df3469f13f257e243b8f20f88ccf83d29b0df3ab29a498219e560bc238c",
+      "da44d2910036f02b4e63d444dc100d8097fdfc293589a27db777f0d84500789d",
+      "a65e7d65baa50e0b678fc111d2c67b514d8173446d0dd7e1de071c908c83a9d6"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-017",
+     "tiles": [
+      "d9a4570db1cc5d9b64b901f0df9d8e9a676d807d1f223ade840039f8ac7405f5",
+      "10581bef4c37341cfb9188bdc5ae4d62c0a5cfcd290e84fc1a9e50cc5de67338",
+      "3164702ee0367909a8e835dad60d73cd09b206519691a97cc30610e60d218a0a",
+      "3fbacf347e19f4e947d72bfb6ad5ddf79a06af9005f631f8b9d8142f8aee9409",
+      "af8f907a960da1b6f26a01dc263cdbfdec8cffe1cb9b2b295d816a505c45b7c3",
+      "a6221c0c623396132e1214820ff7816ec5e9fe60eda6b44cf1c69df67602077d"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-018",
+     "tiles": [
+      "c9b25f9828e41bbaffe5b6b0fcbcc6a751749d08afa31ee644625b185fda0b5a",
+      "9693d01a21ef62c75442ffe7f031e60b8b6302cd93a29d14f2c4d0471938c7ab",
+      "951bd3b050330e2bcf0cacca7471f7c6fbb00401065e94142d0f9012b2bd03a0",
+      "4292aeeefa8cff54e35cbdce04923ebeb898b69c559585e0f20a9240567e41d0",
+      "15c0d8cea1b27d9e8996b2b0ce34fd388f3b14349b1294656b02ebf7b9be0136",
+      "00116c87d75c097645b37a9d0d1f82f0b98f26c27b5739b8999e9704ceb1af37"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-019",
+     "tiles": [
+      "7c01ddf52c1787bf492a7243c0817a5a7deb95722f201a7879ca4ba048baa9e8",
+      "e70da8deff1e8b37afcc88ec26ef01cae4af4f91f7765ae97efa985c5035eddf",
+      "7af5a5236689b660d893a0784ad8e3c615844c462d28052cd01931a92f1cd616",
+      "3604e129b4a7c74df7f5baad12d51c132cc78654365362d204096d00f3343db6",
+      "0e7caaf1c231bb04a516a8f299a0e64107d5f66240e042f8adb02477315d5a98",
+      "73b0e7f6c5ac9d3ac4c7cf7371ab35a7a573618b50ac659c52e1b13e44713052"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-020",
+     "tiles": [
+      "79ed35a7342d839e9d428e43f4bd5049566e0d6327e5edd88967dd8784573639",
+      "92bde6f3f5bc7f8883fb7f294f3211362108d95815be2d7e4127fa519c2c5846",
+      "62d6ae2cb67f4af3b5b33ed37657d1152bbeda26372f2bc63a667e706a83f98c",
+      "6d56cf40872e265d34da9bef098361a885d0536a022e60c6169e0bde825808f8",
+      "cd47d6ecdc75d22b0ecf77864d633359eeb4938bddd7698e1083502c6e69ada1",
+      "e92d5d366a8caec9f8e87e5463ff65f135ccab1877e19319714ac1b1518bf4a7"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-021",
+     "tiles": [
+      "7a118223ad7b6dd12fdda8a2392a8b7e0631741e18ac03bf04b9fffcfa2a9ac3",
+      "13ae96a04dd751dfea7aa525c2c76355b6aeb089a8bb21d88187cc8deb4a955d",
+      "7ac57412fe5787596bcb7aedcd81042805667eec2a6491280098cea789ddc57e",
+      "65a015085a3a861490cc718b740901149dccbd28dbacccc50170029909e26282",
+      "9b3fe3cb58aebfd7d9b26b9f732facc0db14d62e22a05265e3fab434df0575e4",
+      "963275fe9704acf7115f70cf5d02ef3d9642d12ca51ca71d67b02ba097f451e4"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-022",
+     "tiles": [
+      "7530b633a0ee4bd6c89e9d6d7253747d4e5594ac5b05b1c37e51136bf5b41b27",
+      "b778c3d3b585e0ae7d5f802b6b4c110c9a68b40221275072838ef7a97faf6fc7",
+      "3ad67130798cc98d74733ecee75a56f457ed332f940e3e6e1d7b937f7347b289",
+      "920009a6d2a611023d68ca1582cc402f36893e2aeafe1668619449e6fe7a05f6",
+      "87883119e9769bad3aacd2ff7d5de0cfdf04dddb4651d1437ddf57aa9478ab4d",
+      "da24ab6e8cfb78e5ee72a248db963accb172723c389f5233417e1263945cec89"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-023",
+     "tiles": [
+      "80ae6d41e16a61f13c37cf29b1d956925c3c46df50acf36e99634a1da6fd15fb",
+      "3367e7151320e398559a5ddb8f05054989c7ecc53673c02c4cfb32a87f5d0ba0",
+      "30e4f8e99fa663be10a56908d6cc81e19df1e7fc67e9d282070dceeca322eb32",
+      "1c00a1e5f838e20d97539632ba668c676d3cd308587ee396108953e82e45e73b",
+      "e6448969813b1953cd0d72d30df918440ae3c82e9959c242acb8eade5748b87e",
+      "97098a104a070116a28afda3f2e4db9f321a4156cb7cf869a761ed290d778c29"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-024",
+     "tiles": [
+      "ef1f82cb4ff1d0e897893ae3adddf1af5b5207b6633b0b8ed1e805b234da588b",
+      "45fdea037790bd6755619d6d8b68a22609f3e6171e812c437865b95479d42751",
+      "c48586b1dadbf9b92373119015366fcf71b4e1358ce455767e2dd0249146c380",
+      "06ffdd8db45d74b2fe665970dda5399ed95fdbbd4e14905bf34716944c1f22c8",
+      "be49883dc00a45b018a0f52d25d57525d87122000978a86c122c52dfd1ce3e4e",
+      "c4fc9de029e3f14ae3c4255ea3d2ff1ae2ff9fcede29c8ad3992d49c0cdab3d2"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-kurast-floor-025",
+     "tiles": [
+      "d963033c14bb07b9c7120c2cc9d3b43a337fc36db66f4af4a858d6216a883a83",
+      "bd1f28f3a1c1650f3ced0dae62064db4756b67513821c5864fc8dd276d926ee6",
+      "53963109d6ea9bb033c981e157a390000755a6d0a1c56db3e13047e25f9754c5"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-001",
+     "tiles": [
+      "9fcad60ef0a57f5dfe55b79f7a14a0583cac3ee31c0f5fe9e2a247e046219ce7",
+      "ee6f456590901d849245b74ae3f9ec087af0730058ec228814a97bdd2ab31791",
+      "8adc46d35c7add136ad82641af1fd8498d3c5632544fba5fff99488a69d66efa",
+      "5fc2535344154509dbd1878007da70a1fd7eadfd849b16488fb346e559321c92",
+      "0982d853d814dfd3ce995802d94399cb9df0182c89f1914bdbcff01a2b31f068",
+      "775e6ea148436e1f5ebf81d983a3f438c38ccda132440c9deb0d4244cf534dfe"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-002",
+     "tiles": [
+      "84e72ea09bd9e43f4a405440527a73927f43af8f5628bd85ebb04b45b81ffe8f",
+      "d3e4583f7b35c24cfe68f47b623b6b4b4474c07f548514360caa71e3d5318b58",
+      "004a2139cc9939f3032dd3bad9a4aaf6aa7c1d1781892505d9f3d17708755a4d",
+      "851df7966c5ba83f5a10e8e5346696ad3751819a51a3fb7c1d845dc24305d4a8",
+      "49931b55a4f9f0159fd6cc58f709bbeeac143e1f6f9d85e7e6e0fb9831ea9d38",
+      "9b354303fe50a20c8774579eec48665722521a813bfbc2edea6fc1ca99f7982c"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-003",
+     "tiles": [
+      "cab8e8354f93d2656dd48d2f6e99168fdb10b9ced352aab7c6e3172e903ccab4",
+      "0639ff509e08266fa79a9304b7d0c72cc2a53fe648d344398b05fedac2bd9a11",
+      "42b013199a7db00ecfb6cc7479181d2a44fa2a6a34b2d676f2c023c3dcd771b4",
+      "b75613716850c9116ad61dcd3e0b6adb544a036ab2adff4ae99eb6daf124f2ce",
+      "fc9cc43a0b4c2777427e05e471c4e924f7c4fa2a5acdde60239210145ff6b119",
+      "f68a1e4ad0feff2f351f64139c4bbcbcc9d044fcf7f39c8dcf9c17f16bfe3142"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-004",
+     "tiles": [
+      "f98aeabd79222b07ab9044d5367c6788281829ba7827c54bb8da711da8326c5e",
+      "6c1e8d2cd3b05e226068431090a2034d97b7b558b25718341990aaccefa233ee",
+      "aef7c335caf5760b0493d9dfad88b0d6e1b59225730c4279f8a5f531dfe5f406",
+      "c4746ed50efbd71bdfd711c290b28aad9744fa71a70385241e15ed0ecd2b4c3e",
+      "1eed0aa42dcced34e6fe72cced91a69bc4038496571f50f1dd2574f297d78413",
+      "02cbd9b7863dd749db776eb12333efea0aafc90b1ee7ad569e291eef4e464b43"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-005",
+     "tiles": [
+      "27d057357194e0c97cff323ffc3bb5733180e48fe4ad522524b231efc2b971c4",
+      "33d1032dbd47132485558387eff01dd4d6738acbc24b5c1e6d28c4c5abdb0113",
+      "86c7515e4f3626897bfc7a6f98ac6aaae58103834004f7efed75ec7fd5799296",
+      "8b8abc2faf00e6cc4c342e4a5b289a8934eb8ad8b7ccf3234ea525079d42150d",
+      "21d32c083f0a7e7ac371b33388129ef7b89d9900b87b47ccb18728ad0accc498",
+      "06802398da103eef9d49852e1fb8be55dff3106c0dd495bad9b7ad526fa6f748"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-006",
+     "tiles": [
+      "0f1ae0b81196ca3e9d6e8c6ebbc0f24da47a24a076d6d86979159c826d27723f",
+      "7741264c22279442695fab7fc5da62e0b0af74d1db6867ff7960edf96a6fbb74",
+      "0b0abb158afc98506f9cfeba0bf2a8a2ffc28fc7357e8b0955e2936204005638",
+      "1b1b19083cd23d7f2002e14c431575a6966523838f7861f782d83a24a4cd2fa4",
+      "4747b7627619f2234c1bbea9382f923ec533701fc54e8c4c380347836dc92498",
+      "85f7d9ec4fedb6560ca59cad14df015efbee355b68118c180cb66f743b1218cf"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-007",
+     "tiles": [
+      "d3668b0f06f525812549f4cfee0c915b3f0b64d157fcbfe50461d1cf810d3345",
+      "643a48a9e7cafac4bc4e9eedac3996307e0a07333aa47016bad19ec0a1ca446c",
+      "782d0cb5a6f3bf1400630ed31986d617c8b27ee56022ad801aa3f0a9a62440c0",
+      "20a4872c8a99393c6caa7aefd95d86013477255304bbf1ce3b1a5ab3d70a39b4",
+      "0a67df90f287f53f17e6a7ef8b1482b7bd426abce7a9ac7c09a60196591581db",
+      "badff78f38587a987811b761013b0b9ec970ef0ba40de328a6ed487bbc49c7d1"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-008",
+     "tiles": [
+      "392c21574487222e6ea884a9266eed891b75828ffc2ee156e9c144cf4f1fff29",
+      "37d71c2fd217427b530294964a9664b8dbb97fdcfd56f0c817c72d9bc955e043",
+      "e5d71340ae3f89e96bc9703fa3b4681a74625f12abd7467bf7e6d1bcb7d5fca6",
+      "c016d8a52e33ff52a9ed31a912309b7d82762f4df4d6ff430a48240f69f130bf",
+      "b8a027cbd844e97a0ce85ec5ad1dca89ed6e7084886daaae1bffeb608a7358b3",
+      "45db0a8e0ead68d6be1e1bd2c4961b070987ab7199551c7d7ab33f16217d9242"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-009",
+     "tiles": [
+      "a36c9c5e2b63d2f047192143fcd544fe528bbb07281294992027b025a2a87b01",
+      "015ae2dc6bea2f1b47e1fa791d2e49fcde4415255f17e4587cc6ad80f56e6734",
+      "c1030e6d5a7b97a2c5df745f8156948f49e3d34ab4b0a412900dd00ea67ff5be",
+      "665095b7d9e2febfd4ea01d7655939321ec33fdc21ac92082d3edc6dfe1a583b",
+      "49ecc42bb6a51ec41eaec34fe6eea7df8b902590454040cf1308147c20c37828",
+      "40134235a5a5eeb2a79b25583400fdf74d2a15a4af023bd5a36994a4fd692319"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-010",
+     "tiles": [
+      "7c9ccad1495fc825452cfb2534c2240790ab9c6b052731d5e63d52ffe564568c",
+      "9f8692dbd3e4f43be7cddcc339b40add062a06a29b81b736e59b3481d2b31ec7",
+      "5a9fc9751156c77e704b0a3bf32f54f23c48a366f804268911ec3ba9830096c6",
+      "09bc872cdeaa5ef1682400e67f832704ccb40e70c91db2c12882ca1fda1eda89",
+      "f3a8a094cbf9462bb94f41f71ec5a45109f131e19fd9c58e613a41f0c6ecb50c",
+      "8c66d0e06533996cd3afb84eb314a01339e8023d4594f66a05019901f15d10bf"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-011",
+     "tiles": [
+      "eb5acb8e65c79b119fc5929bc58118759ac52d6f5108ca706f56d59130429ec7",
+      "1caaffb2c9236c52ebd5270393ced3b8ee8490289b50e50bb92caaac55bed0d6",
+      "372dcc768ae4a133156097a8de994c01c9cedc22af35c15f3cb6dda0e1b664f3",
+      "4ba743536337548be3d64e931f7af1d51fbcbd942517bcedf8febfc58b982cf1",
+      "1bfa18ac674323c59ca625e9da61fdf3d8de858ce234bf51a65e7f1cbe47f41d",
+      "d796bbe8370c4688cc83f5a8bbcb03f014cf21536aebd691ceb79cc2ca1ec194"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-012",
+     "tiles": [
+      "7f823033ad2c9c10c48a4b968e09f903b65fd267592914faad9ad8c235b07c5d",
+      "b0d49a11b44a0a5f9e5a62858193db84197c19646ff9b461dad15e586930fbf8",
+      "e1cbc2c147a5be05626211135b9c3b0334a039bd0691ef69d0c0a983c02317ad",
+      "e4e7f47703eb0a6d63b63d1116831ec283662a63384b514e66b1b13a2da1cd8e",
+      "24e4355532b63967f4c0d6f151045158212cd783f73f959343d6496d5eb707ce",
+      "8315548860ef493706f3df0dc01e8f16dd59dcb428615c8a146722537154bfaf"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-013",
+     "tiles": [
+      "bcd055d6779084d6958b2abafc34778dd708e2b72199c1735bc2230c80beb509",
+      "289c2001c1d62fd335edd98923c8f57e01debaab1a679958d622a555614f8323",
+      "0c429a10c3cf32cfbe13781e449b9ac3976611272c8e78529c43dfc7711e615f",
+      "f89034869ec17ea72a705487a96438679a25421be07d35d66608f7d24fe938ed",
+      "01f34a2c67e4a077cce7b1e5b5e8c5410ee569c8b09b98dd4baf93cd6c8a0933",
+      "d981c4467dba67a9f83cad56a76bbe0e43d796d050bb77ec71a1cd443a9db6f4"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-014",
+     "tiles": [
+      "ddb1d30f8f01eeb69c193c21a2216eb5cc2f350571ac8a7080a83e9d8cd0a59c",
+      "0cd62cf03fbb52046e1346810b061db904286d44bd348ebfa70ad0bb97c91279",
+      "c1486021376ee9af84059e3afc48b42c3160795a5a07d52c199185b0975b60bc",
+      "a9d9ab6781d9247d0ba305f5b6cd05846103e1bfea09bc7f5831e49fbfab41aa",
+      "f1e97d824e771291cab5ed9b23cfeeb03e9c5fb58bbcc9fb7e9db773f3ae4435",
+      "8ec21ec42d39a530e2cdcf6ed6d9c4a74d62306f5b2413c5e2c9b33edd616b72"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-015",
+     "tiles": [
+      "b7d5e12d22fbe1a7a94eb13af75b105070e1d7a8e1be8dc51a62a75ab5459d5f",
+      "5f73456b414fabde948265974173aafcd0428a1b53efc1b4ad47aa884682c440",
+      "eeb5a7ba192db6a324d7215446c843dcb2ce355a5d440de151a6800894c9f682",
+      "45400c4c8a08da3488c0dc68dd217eb7c65082e274bd440ad186ed91f2582923",
+      "4dbdbb9117a12c032bc62ae152d92b603c73910d1c6b3f8cdefefb639968af05",
+      "bca19a7befe051608ed9b716505b9ca97ec9a6d0c8f746aa8f1bca7ddfaec0c2"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-016",
+     "tiles": [
+      "5b936058d0b5840576252d0f36d9281afcd1804f74f99765fb704f5d6fa08dd1",
+      "2636650b666b2671f542818c90b73be9c7fd8e1a189eb13e8df5742830cccadb",
+      "0b9670c80855b7a08e09c54cc85b5e9045f55a047ecc3e3dd2e4a2df8772204e",
+      "550684cf8e344db304fa1b89deb31125b3093c5ff7c435665ed29e08fdfef972",
+      "c40a2e25038e0ab9fdd975f6c2092fdff664acb22f74b1814340da237ef659ae",
+      "9a98fab884f87679833e0176dca6507ca6ff6aa20cd9ac3dec1663662a94c8a5"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-017",
+     "tiles": [
+      "759b3650c45bc2989af1c0945ac1445f31ab827ec08aaf4a5e3c8097c08972de",
+      "47bdd2daa65bbdc1fcfcdeabe376381e098d5dbf8a7251ec9d6559ee3a9369f2",
+      "bc821be2da59f615e077fc576abe40b91f4791903ba5a1ef99871b0f7415df4d",
+      "173b20b8c2a87e3438031a7a0c61439a9723d1d9827e4863796de48006912664",
+      "c9b6cb3dc5b585f035fea27adb02f75aabf18dd1934ae570e1c9a4f71262bc9c",
+      "2adb3b8b3da20192c6028c7225e751ac2af853dd56e159114e006a354cc29496"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-018",
+     "tiles": [
+      "fc4684bfe783849493eb7e8096ebbe648de2b12b52d5628cb68f80a4a52995e0",
+      "0671ca534004ae6655734d55329f3568d82ed7457e2d7becd6723fb521d82d89",
+      "4cbacf12cc47547929bb3b02ddfe8f6f23f0d11968929ccaa40338d31b96f754",
+      "00e41671452b7c2759a3a79b454e8dd1133746b82e847d042dc0390da2468210",
+      "8ed36bd7a6e069d2f0cd24577d2ad5105ab896db98883db90fe884cfe612d5cc",
+      "dee829305a2e341870d3653b81b074774b5d5947c10ecc09a069dbde6336e603"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-019",
+     "tiles": [
+      "d91d4c22581d6dfdeeb2ca3208fd3e20f70bab6829cdba6282f9dd7d71848489",
+      "ae77111c51a31eda4a11eaf861e4887fa9ef80491424562ae8710e680661ea75",
+      "0edb174ddfb0ecac7da9ab90e91a98f87bfb9a047a401d1ccf5ee64505b10366",
+      "3e3df8bac93891fb69eb554c1d5ffae9dc518f34c3c7a7d2d19d2a5b574eddd8",
+      "ee215b8126a7c9256e8ca245f262c9df66eb8a03875f6170f1a1b98aa81df279",
+      "eb928d136176c7ac27334806e481a26f92726920fc1b9c1309b62b1166ba23b7"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-020",
+     "tiles": [
+      "dc693cea32c850d85d8330210a9dcd27873ef6eb74830bb520cc7c57dcc0e5ef",
+      "0b00804b4e5037ece5464d5548a2251167f308e31327d52ed1bceba843b5056f",
+      "f9adb7bccfb5f1c9ffd28f9006861db373baea9a22c2ed23a1d9200621d435e9",
+      "296a7c236787a59ee69c54652bb27d72c8d9d119aa9f5bd4af0a6bff26287063",
+      "615971b972e64df1579a2862351946ad56c23aa44fe6118d2977bb102d9439cc",
+      "b273cefed651c3f1073cc44bf8dbc5548db25cb16342bdb15d4776c8479460aa"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-021",
+     "tiles": [
+      "d6112c4a3504994000bb335ff08ee8bb0f7f902780a98d320cca4686bf0289e0",
+      "e3f0273be5fbd68fd31082f671bc269a9c3ea62100b5ee77596241f971009843",
+      "d083487cc36467fb99d1e3d2a8e2a3f82bf43af09f5c39d295ced9a51505148d",
+      "6f4e84928b2bfd350633c8b9a9fe2ff7c234a997d04cde94f51d9ce5084ba1a0",
+      "d541c38ceea0df5e67563cbf5cdd89b43cf99f4540f7f4f772a6a5d7760a4271",
+      "90cdd21c28f608203eedf4d2b2cd47540d443c754babad02ad1993beece01b1e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-022",
+     "tiles": [
+      "8028f7baa68d98d76d4a308432a6c0013bf45616089c6e8f22ced90cebd44c0f",
+      "5f4bbe698482f2c6886373febd84e50401b8f50e6900637f94b3c1d581befc03",
+      "98b9c8a7e91e66a1737fd9953960a76317d2740b02541afeb844a78829575c36",
+      "945a7ff2a6c767fc450f50c2dfc6aaa6f171363e7374be4fb77f6afaee546795",
+      "29cc6bdd12a75066c4636607d6410bb1957cc5c78834194d44f56e005347fb9d",
+      "9dd1486f3d1f66946824c42452dc7b6d3d013177571cd61dc31d48c69d3e557c"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-023",
+     "tiles": [
+      "7908acda6d476219d723a0bafb760bdf4b30555ceb7d1bbd1448449187854f20",
+      "b4900d690593999bcbf405f427943b74320e566eeb7eda319cfbfb882594db28",
+      "e67359ba33426df9635cc8e906f3b830689c88a76e139eab0119259b7e6705fd",
+      "12e2f9fb3097ac7d9a9ca465896ccee3270ad7339eb80e84104989d90eb792aa",
+      "7db276256570694e833e7868f06ead5a26a92e91bbb30557ff2e6e35d73bea5a",
+      "8c898a9b35d7a15246602065e9521f9788879f6758d0d01e2384ea86de8fddb1"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-024",
+     "tiles": [
+      "01963d641e083a1a656ae4e3c251c229bb44f7931c4eb002e0d4022003396e18",
+      "781dcff88c96037b24c4eca0f0ff5b171a6e4298c96a86682ec29c02775a505a",
+      "8610c1dee56024a14adbe5a035bb9ccc53ce93d1ca211830ae8d5c2723c8638a",
+      "c0c9f0ac3205d3583ae45dbc4b2fed1f89d432d61140b5e309efb242f7e93b2d",
+      "e8d1856b9b67b86b87120e31ff618721af801935154c51f9bae6f45fe69f7bf4",
+      "2839cef8399aeb465095221ae6db5ee98b28b87890c429f8a8dfeb8c3db59121"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-025",
+     "tiles": [
+      "97af366da1aa98a9e34f2f27285262fb31f37520ebf370a52a41309f18dffae8",
+      "1ed6286a7dbe0b5a122c8a8973b7f45059ea136510228b942fd8bdfe480fc53a",
+      "a3915fa1c6adba731ba33da7be239d8463972f4d94a97df1278028e3115b4dcb",
+      "d0b1bc9436ce9a76cbc94ed0f7ae1a0d507d8e898765396cc0689e6bca6efe6f",
+      "8de9508286dee95c8f283fde800fc37de33783db4fd6bf89bfb1b931680eff63",
+      "f2ee6dcd255b31decbcdad440c6159b19abd60e121fa6ce4aa6f78867316398c"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-026",
+     "tiles": [
+      "6cc09842236d1171c96b104cd197df6ee294d1dccbe7562a2c97e60590200c9c",
+      "8e0e7595a907bf74919f32d191b587d9238636c970ab10f60f76f72d1aa70b02",
+      "8270e01236323e531dcb601638635eecee2f764942d762b3a1cd037cedfabc04",
+      "4f8d6b484ada9b7ece82a9224fdb26edb8af5e718ecea75c7eedef89778f25d5",
+      "9aece20e23a6f52596541076705fd81dc636a931738ac72bed2b795369f0d89e",
+      "2a8c19f2fb1e03270089c9505f51975b8504cca67f5eb87ea1312203b07fbdd6"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-027",
+     "tiles": [
+      "d05549fef73e6ed8585d32d93166a4d21e65fa722ca0ca2c068ec1155d579f78",
+      "4aefa1aa4f5c43454b22e02a9e5af6165173d6bb35e3bd85e4faebd39ef2f04e",
+      "e548182918826c759992333e6e016b52bf1ab20753bfd8f025a54975b3463d72",
+      "9289a2a209d0d7387aef618282535b35925b514254de4d6bff30ce12a1ce1514",
+      "20d4a26d18b6bc974d8d43b4289987ddf6793b7c6fae5eba933d9a1864a67659",
+      "cd90734762254d61f3a9f12535418bd1ba1847cd4e654e669fb9a56cd0cf21c6"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-028",
+     "tiles": [
+      "63d8637668010875f33cc9197919ebcca7d11e28edd0c6ccd829072983d65e0d",
+      "c45a350cbb5cd8109f4d58ae2653dc62f4831327a416202fb596034c9ea7a95c",
+      "f70b7ea02331dbeb7a0bad18f23ee78bd9008d1b6303b0fd88a45aa5255d4f68",
+      "68e6e49772dd06226a1fa5dcfb02ab822cb8b3c086bdbb18b9bce3cdc21c61dd",
+      "db7e9c6f1f4665a96d17e6e14a2e6f66b17dd6b74faf29a605cc67f8d55aaa06",
+      "094b0a8909473a9c70dc53b81da0d3333bcfa1db10a3791ec84e813096041cfb"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-029",
+     "tiles": [
+      "03c9fa041ff0448fd7384e52db0b3f13ff30f37d6a3a1c3107c82348758a8e32",
+      "14332849c04c4abc3ca779940f0aaffec2a1f546dd9c70a1c104d79040642da7",
+      "6e61dd3c7652647e11607149b4e62047bae96e6d34b189d831575de8d12d9c90",
+      "4fa0bc2e54b1630f7f6953c43e2b144888af1af69d98ba0b122ef8e4d3f16ad0",
+      "cae7b017c98a328ea3e416c69f058208c02baea44fc9052e3462985fd827c5bf",
+      "d2697ca0cebd6c5b8a6a3c6b0984070ab407631067ef74895a73e29cd083fae3"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-030",
+     "tiles": [
+      "06e67a1aa859aa133d581266f652b6048578e331859f0172ef1240f5bb9802e0",
+      "053aacb443e583f99823239e70d42a90f5da1c591fdfaf51971f6607bb6485af",
+      "b5434f04e33cdf247e70265b28d639624d72663de40e7ef8451ba21c2668c433",
+      "f0f778ddec9cbc99be7b6af84c3e31731b66ce3f2c7becd4ff5706e553407fa9",
+      "cceb8d3f253fa572f3ad8c7c0b4a196759482bec1b0aa1284873580b93792a60",
+      "3918d8340d8ae09da40c64b96739c7289602d4190c10c72c74fba0a340169739"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-kurast-wall-031",
+     "tiles": [
+      "a32b33ee929f4205321475e0c2d302f273a67a080f831748d7d198fb2c71e8cb",
+      "b13b808274f761f6157bf6f2d94074502f2fc1c91114f001eda0228ed915a5c5",
+      "4cfe728e5899994ffa751d83641ec7b75d5a523d7771eb18d9099eeba63daa4d",
+      "2392c01ac8d89e022b6e264e8c218c1b159d012bfe1ea375f794909b67609a06",
+      "e7977c2bc4b096bf26e35f65be6bdd2253dc61c2fdb90743d18ef92b69197d8a",
+      "1e56c1da54b5ff891cb9b809b3b1817ec2213fa806ea0be2fae1898f4453a8f7"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act3-kurast-roof-001",
+     "tiles": [
+      "dbae50963b0ffb9cb51f1e48f6f1c28e4205dbfea571df22525a7783c45b91ae",
+      "52f7133a11865a47fc38f33357e050e29589402051861ea4eee3c40ae1f79166",
+      "5965247f6b33f4492b66ef4ae61f144221e484cbeb97fdc2d3aeaf5556ddc3d3",
+      "12000b8dc507e2cd1e89658978b7c8ab6704b8099db056657f2b1c91ed9c171a",
+      "11af969f1137f886b82ec041d32dae61c1b58edacdafd49d34a97153b9a9ef83",
+      "39e66944cfcf4e6dbc83497d519cb8dd5edb5dbe46cd2db6ab4e7e4c7d44f160"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act3-kurast-roof-002",
+     "tiles": [
+      "7b3f842f1ad2e1d12e2b4e3dd62c48ea97a73f1ce83b35bd1f52e690a0b78c55",
+      "b426477a0cd7407438ef0a76d4d95d7973af1da68eee847cd0cb319463bf01d5",
+      "ce0da9222090b335eb24d28379413040193e591196bc9ec295097a524af2c854",
+      "93e2fa49fbe0262afed1b5040ab0de8c7806517ff60ba7cbbfac22bfb3daf050",
+      "5b3e4737ac93f735a9dbde1d999ee2bff1677c8f8ae67d0a8da3d2f4c694caa1",
+      "19dba047bfccbcd26c4e116629292b18dd15a0d07db569cf5a7b299c9544671f"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act3-kurast-roof-003",
+     "tiles": [
+      "83b214263765202b572736acddee6f15bf42bc91950516551b98f00f2b991042",
+      "d67bfde15702d033ce28fb57d30a6913a0df2052d9e38fb2b2a55f4517686542",
+      "586f05ea805750055580f9b93559e176542b81c624468291ebd4b9175d831217",
+      "d16a2242912340bbfa7cc161698db54ac99326163bd8544cc1cddc145cf3b793",
+      "5c98eb988f194770e1cdfeaa180aa361e5abf473490735e557c244fc66a45b69",
+      "86d13141c64bafe2a22c4e36d7817969f804e8f780e677d4982780e591987e24"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act3-kurast-roof-004",
+     "tiles": [
+      "ad19d3cbc7f6001876bef75eff6ee5bed5f7e898dd778cd78cc826ac126f5729",
+      "5f1a2ef743dd0cf81c645b154a004d2d2fe12acf1acb8e9e30f3bde46212ba5f",
+      "347cbf1a2f27f16dcc53ff3cc19b6d411295a87fa5288ec53bbdfa23570ee6c2",
+      "984f7cf9a43958144e40ead5633f114b6784f07b1f59a5f8be75e9d1994ad6f5",
+      "ed5f7097e9f0c08fe928fb01ccb3b6b1fd918027280a7a6f36ce8611dfff6e7e",
+      "86c898c2e2b22063092282065a13d2e5f8bff140218565a06ce745d5a468ccb6"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act3-kurast-roof-005",
+     "tiles": [
+      "d2eccd32c84d88648cc9aaf06e3d1b46743d31cde27122cf1ab2c6bd5c79d27c",
+      "f9bfccd9b9a5128d81f00253a49d0949716e532fd23a5e44a66af2af6ae5fc27",
+      "c9e7f1e0140536f8836c5755859f4d78aa0d1ab788240fb130dbdac2fa36629d",
+      "cdd636dd8c427c9049093c0a09ed6164175fb1fff52166f16ea08b32b5fde0bc",
+      "aa5710760f41ab58c1ef772847afed2a4a8fe601774d9283f496d7ead72de415",
+      "b4652de21615c596349e471306e3672fb6975c9cb5c7f5ca033886e4f8000c6a"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act3-kurast-roof-006",
+     "tiles": [
+      "0e24e365f3aa0ec7105f35bd264d7928da6f7b098e432dc0a0491a0e4cdeebb8",
+      "5837cb0ab28d660d2b38b15069941c713749283a687c46644f83ce3783337e3d",
+      "8b394d3d40b8175b9c348b57eab9b80aa1367af5785d644a150ea79dd26f6f88",
+      "5de40cf378e53055223e1e17fb61f59524209356de611009c65dce7707e692ca",
+      "0449e78c7734b933f65eacc23eb858f45899bf1cd8eece51695aced9ae3161f9",
+      "11adab418b4b6f698fda4a2f5e2f9762a5e246f75c73a3cd6d39a01c17938d2b"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "zharkurast"
+   ],
+   "name": "act3-zhar-kurast",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey stone paving with moss, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep paving, dock planks, mud, grass and water edges precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, leaf litter, mud and plank grain inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey stone paving with moss, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered thatch, planks and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey stone paving with moss, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey stone paving with moss, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate hut wall, dock, pier, tree trunk, ruin or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define wood grain, flaking plaster, moss and chipped stone at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-001",
+     "tiles": [
+      "3bdf805c711940da9c19989192647a3bf5adfc2f50e28c331c3cb88f1b510048",
+      "f8c0f73f604770944583228a8459c21472a5d1b923d21c95e16e2aae4ff56c70",
+      "50f5871a6d980327700fb9a7b5f2f41d1e73030ae54eb507a0bed87e2c3f24df",
+      "4aea843f0ff0187e5c078f51ebf114b321e258e6558850fb0cf1254d1cb1f160",
+      "bb045186cbe354e7abb9172dfea6abe28510acb0b96aa5cbbddbc9d6089e6c13",
+      "fa2b52f4a56c8436f54742e773c1fd69621eeae622a0202697e5414d21e8250a"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-002",
+     "tiles": [
+      "8e5f9d11daa4fb8e9a0549a5cfdbfa429d5fdcd9a67a010976575c135ea92613",
+      "098be10ee1904ed7de6806f5b4a413805d6c7648bbcb8cd59fbebed03fc1c10a",
+      "c916e63c4e30bb252146db17f7862f77593f853bdc648e499b2d608ef28072b5",
+      "78d317eae6319420069d690309a2999c7e70c37f392cc370f253a1a0c805d9f6",
+      "76b70e68c4c9abfdab3c60dd46d3420ed0cef4e18284eaa41a360d2efbd88f6c",
+      "b90aaf7158992e7d736a02ee8a6ddcae634ae47ca0dccf87af39c8da6cba248a"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-003",
+     "tiles": [
+      "6f4cfb94ecdc94eef3a669eeceef3d5bef4220323ce11f905bac5f049d331c70",
+      "8d0914088317476e60f1c748fd955f726ad64d07f4fcd282240d561f86179a62",
+      "5f11efb4584eb3534bcdc12abcaed9d98aa00cebf2485f87a4746d2b95b1297f",
+      "a587539934f6a000295087e1cf666551668ee605246f784856d0b5481dec7eb4",
+      "779270182e9e2e64adc38e94cd16a2936c3dc4f73cdd06203cc23187dbfef188",
+      "02dc4d8fa6f82afe99692fdc64373444b67625698f6922f3933edf3e5cf49e14"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-004",
+     "tiles": [
+      "e3d7b803d9f81c25c6d5f255f9eebd024256b18c02ec071f67622fe0caad09a2",
+      "6b22a7cc8c7087e3a142362da548b0f7d2859e51f5eed32e69940d37afb70d2c",
+      "44f0f350335375b1ea12826035853d762441e7835644d1d65d424a4e33f41a69",
+      "c3ce761cb1405459fd327285c73ec1c969ff20bd6acb5864953c23339884a3e0",
+      "07180e5b6ddda67d7de717409c72e006dbc44ac6bbb68bd4a8b464513bf28fda",
+      "cd17728c108caa765f3af3797e609dc21290ac3a1319fc15ab7573f14ec0e41b"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-005",
+     "tiles": [
+      "2c0b3328b33898335e57857c3516215b5995117e09fda8c26d5cf6754183cce8",
+      "79bf8bed718b17b6c5931839d4b8c2158e13f2d051a7269e907ec4e1496f4b7a",
+      "68e7ff95ce6d6d1223e06f8bfc331123d87ea0b4c9b94289d523483e90cfed8b",
+      "80acb6f67caeb25777a62f95db67b2b3992af18c650f91e8a952249f366d2840",
+      "a31de743e74029e3f3bb1f3e6bb6bb1655e74aee5a6153819205a0339fbea919",
+      "0188568442dd3fad3b2a8ace2b8ac549c1ac9057b857890ec43415d8d6cb0125"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-006",
+     "tiles": [
+      "be498a38c40906b8e53d1657a01f2721d0ab7ed1f3bbf5912f74abb01584486e",
+      "8d9d8bfcf95b8d4982743451f0d160c908f94ec9180a7779f0916a56574a7b6c",
+      "d3b8edb13701b26bc91f357c0c57e2c3f4eafb4a0ddfce4ccdafdac33c5d8103",
+      "8ab1a86bbf67bafc204fd28092849b413883a65f67eb276f3598fc2b58f999a1",
+      "aae970dc03c410a9e67fb4e2ffc2af975bba933e0db2af9c74eb36ce236c9e6e",
+      "9f9912cbe696fac769408e85cc9fb3c4e7c2455b3090420fadd6e4e68bdbbbac"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-007",
+     "tiles": [
+      "5fef06ace71d20bcbeec005041ed0c0e5c6a8a16831f5ffff41b4905c477c9f2",
+      "d07a6fd9940d93f9331271f6cfa8738a9127a761748fbbb6022b1c72a0e47ada",
+      "606335afa3430668ebc477097447ef2819d1a28a3f1926bdf3a1a20ae18ba7ad",
+      "d4c451f4b9c38f422d1bfdd4b516f9b3e130f2fcde83ac7c5fcaebc6f0405a0d",
+      "734e3a16ebf8f83c33e0c9a740732aa1c46aa0518196d78e3f20a05583f823ac",
+      "33e71885e2b7b46f08e05ccdf544df8d878c23c083771be97112dbc48e860829"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-008",
+     "tiles": [
+      "f29218832df8718c9d28e89125ae949b97d5100a58c1a9692344dbef39d37daa",
+      "7003f1fbbb42f2af626f520fd9586e3745572c3e2e60a427827a2fa27153515d",
+      "f1ec030a435b8b34eecb0a93d4a9169138660953aaafa1680bb53704420dee9b",
+      "d06cdb9972f27c8db0277c21ef63b44401e202c8f31b138ba5bb3339810380f5",
+      "392639e1f8894c0ca5b636842a94b1648b6853eeca75ee0b97b191ff1399f6a0",
+      "573667307401965d7eae0f5a8b82648b78153bf830656b844ee4130128bd66fd"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-009",
+     "tiles": [
+      "9d466453aa55a6cd3ab84607fb27d8e7919dab11904b3714320478e94c466feb",
+      "48e9479a57be9552e5b4de6b075e241872b5fae295a150122f40107180cd61ee",
+      "f5ecbd43872a3967f92b0cb530f155c15e086d622c9d654e3e83b92bab3752dc",
+      "78e2bd76c9b7d4cb5af36d1094f0007a54ff1cc9a5e7a1251961842edcc546ce",
+      "5783f3cf320918a110264f53217a4250ef37fb236ac837ee5d1b6a38be120598",
+      "32e3c5085d680d8d3a7379da733505af30ddf705d2ab710e2edae88e294100fc"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-010",
+     "tiles": [
+      "83f1037ee0b80c8fe7a171931fd9ff107097b0783d9080cee1beee14f9012b89",
+      "bcba7420f8a99c739971aed055760c042bd8caf8a37d237f85eaf984fdced5d7",
+      "6469f21641f9d6407192ce372520d457f50b0a6c9d846e0114d3a33991388ee4",
+      "b20bb57ec3aa9f2c21c208a777ca81126eab5406e07d0c16764b807c7d05daa4",
+      "aff2e97ad0a38ff812d3b561c67d97d437452e438104e29a931dfdce99a91d16",
+      "1a846b4c6be3851a5d5090a7732e8b0fd74002a7af8d5b0e87cff39cb166e581"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-011",
+     "tiles": [
+      "a4837933114a5c10ffa4a627f2d63daa644a2fb4871b305f1ec8c9b58edea28f",
+      "f1403fe972f83e17d1d9d99f23e27a5d4d1923df72cf4714fe1af4b507243bb0",
+      "e5188eb0992982181137f759783a9fe02cd44bf4fca667a2dcdc7ca20fe3ed21",
+      "7d5a09d63292e9a847b16a000fcb4b7b9674bca1fbe6db8e7bce925991fcba66",
+      "fde411a61cd2fb7e5100bb2d0314a95f1e64d6ab09468dabb87f1dfa0f879187",
+      "4ae71765768379d89f72d7c0e61ae0411a4e4c99d7ae1d0254e1b194b999fe9b"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-012",
+     "tiles": [
+      "ff5610f40aeb0eb47813cc8fec97418dcc65ed0cddbec47fc50b1525f86026c0",
+      "03501e3982aab5276c0d0bc9351534aba64936866693ca775274b8bce5390595",
+      "d6d2d29e4d7c8a9ecb7ed01565f353a6b4d17924b7b3c94b5230f33f54d36b73",
+      "ce55f5220f028317f3eec43add86b08abe1739474b30f3479bdffd82d2515a5f",
+      "40fe9f04ac7b5fe07cdae2a1d9544d790d5722a8a7bf46eaa2465cdbe027d80f",
+      "20712e96fab5d0754a9a95487a8639833cf85a9ef696427405af5468047979b7"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-013",
+     "tiles": [
+      "9d27e28d3774c52c4d81ab5dd93e7a1cd7b2655a4fddad95267e8fb542899bb7",
+      "3387d5f9d354ec2b0aec71a3e5530a8a965ef7bc7bdca0e2209bd8b0a179904d",
+      "fb89a962b8aa69be6e08c23f1e8fdcb18f560cf4d9e8f428c93a68428f3c32c7",
+      "c427b67feb0d5313fd0715d43bf7fb5f004c575340ac5052881c5d50bd6072b2",
+      "b6a3271f97dc7aae51532e97855b059dc828f2d43c43ecf8351cb67f0c52cc16",
+      "a1ab540478ddb2a0ad57c969ef4bb3ee715bc9b50c6c1958495e48941f8af851"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-014",
+     "tiles": [
+      "e5ea796d6a8ec197d53a90f6d1ce5f122dfb637c5cad2a18a27337e06a1196c6",
+      "68dd31308d9b195d233416914898d3068b7812bf70fa6d37f8b5d248f6330d35",
+      "53f72131636c136699dd7e3b2ded8c750fe8deebe29e680246adf9f6c692c1b2",
+      "f8095fa5d22d1a0178f6174f43cf367548190fc6c55a1f6cf86084819a7bdba4",
+      "862a866b5fa0088847410bd6ca047a5571af373136d7f3adcbef8415883e90e2",
+      "e8ce13e689accb627ee2f286fb11a47f571aef94e6e9d968e6339135ce95266c"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-015",
+     "tiles": [
+      "662f5c69c9d7e8866637069259dd158c8acd4a4eab2380dada590e599e85839e",
+      "c06acd1efb47bfaa5e767b16535ec01e2e133f1fcf61123b0c6e802f96433266",
+      "8601d41cdf96d115a74852d85e746b482fa2ea013e2227e046e1f2cfea095497",
+      "eb5ca2c49c18bc5729c1421a4f3b071425c67b470c1bac3f21f09141b4105b9e",
+      "5ee2499c3dfc08bbb5f08fcbd0ebeee2f475e44db56a3e347eda174eae3b9767",
+      "dc1d72d8d7cd6b2fefd21877421a0bb067fc16797d80a8d6c88d4e1a2326d0c8"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-016",
+     "tiles": [
+      "fcd1db9650a5b31cbe3a7fdfb9a2efaa5ab4ec1912fe0948e9e01d6aa5221755",
+      "f5ce2d61ded74f07871c57b46b59d7580a3fee676b15fdb79c126a5780e4feb2",
+      "e45a24ee8233b71dfdaa829dfb105cce1cbfafbd4f27da4f40bb3071de2d9860",
+      "98b7b6aa032307637fd0dfbd7a69b7bb693852809944433a6c1859995d9018c1",
+      "999b96fcf4ed9ed5ca6c8b2f80fee6fc4f9c5c71d9222d26e55acea0e62f3b3b",
+      "95975c853f635d9faad7619cd56323a1282992baf65bbcd10a372d0a32cd9cbc"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-017",
+     "tiles": [
+      "00169f3d72fcb0cd5e15582bf3db26fd20e6746486faaca397c94eac1555c34e",
+      "69337cde7a356a65f913ca62026ffd4c5a85768b3ccd245385a666e5869f05b6",
+      "f3262b5e9905e06a1700b3d991797604b70acd60ae40e2b723ea4778eac65122",
+      "2a07348a8ab11e1ebb04e2c2147f4b06cf5646e9bbbb47150a6a41d0fe48c42f",
+      "4544a29cd0f8579d897cbe2b6a1c2538831e587a0830d63f30bc61a19fb34cad",
+      "5dd0984ade0f80718f1038ceda43394fab96aa9904b2de55120026564261ea8a"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-018",
+     "tiles": [
+      "a5d1de26f0d2450378a9269a63d846111e76a748ee80cc69b06ba9d77df44af0",
+      "3b9aab9ddb155426b60f1d96803c5f910040523b45c1b6659390216a776cb11e",
+      "e304d6e19b02972dafb61686a7a1c32e8c24ba0bd4957db6c9f45a4619c5b0b1",
+      "f79fbd299de0bcca348299df329a2b0f73682a87b856fb1e9ce2955d894b9905",
+      "1bfb61df485ddd45677fa99a66b6f443220cf4222deb0cec7914c395450acfd4",
+      "34b9fbee7c1e431cc3eb76a96f7ddd5d89abf4427410298c8d0cb7c083751e95"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-019",
+     "tiles": [
+      "53f382d133c2f4dd8dcd5cc8304c26ebcf0cf9d6b37a804fce43f1264deea567",
+      "96377b477c5c1461edb4980b8ea8eadba4a32c19de9fe5345596d2a07e3cc0bd",
+      "aa6eefda5ae2548f903b41cbc7b58bbcf67fa85260dbda8bdab2852fc5141d7a",
+      "654df3dbcf2861b0939ca45957a6ad609985eb62861d12f4b29d76e1f92fb9a0",
+      "e96ba80e57c52ca1fd5b4e62e2eb0a006610fadf0a6ead5c7f9eedd2e954234e",
+      "84dcf3b6f46d5fdeb77b241dcdf84badb20b90aca2c989f8f9ce9c64021c3793"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-020",
+     "tiles": [
+      "23b584e7add834286cb36d5ff38b10136a5ef03c87fa8b09bde10ee2142430d3",
+      "c461c9c7ac5435faf5c9f956a9e10b97922488fe524ed7cddc0cb6a059289e92",
+      "3ef8a71027f589029b2405034e43b82333aa3fa7e52e9b89d855fce1ddc98c56",
+      "22d26ef6a2fe193e5a8f18e32abc0bb1b8cc1e2b72f87e47a29966ff35c98f9c",
+      "2f423324126cfbe96289af5717fd6f3779105012708b8de6638c69bc1f99d156",
+      "d635557c947f53bd9a920ec70b8685738e8d1c1f576bee69a455030ac3e79b7e"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-021",
+     "tiles": [
+      "f09da69bb9712540988f9a4c25b75fe302335ee9de2cb6cadd1aaad0f7310ae0",
+      "d9c8583fa43876ff7e4a6d7c98b2b9a2dbaca876503a2a674bb911131d04bb1c",
+      "d3e8ad447ff5cea4edde97e95420299ccac771c43d545a4d4dbb3514bbb7c2ca",
+      "54f4a92fb4ac31dd7797e1631fd7fa575c64f73b10701f66ccb14203f3bd6a2f",
+      "cb2ed1549ab90e4e33480a098cecf0dd4729469e456151e2d1abc2d48307ca6e",
+      "7064d96867cbccb1a6fb05936589f4ba7cb7ed25fa4a889deac160eb64d50cf4"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-022",
+     "tiles": [
+      "576f60782de9f611338224152b59acd567321114a4573644fa42c552c7b5c190",
+      "c874e418d097393b33286a9906b69c90c9fb1e78a79e1404c3a8ecad0af09b74",
+      "255090c9febf5565b1ba8468a5b99806dc22c2713b523e04412add4344014cea",
+      "af5bbcc4b6841a3668ab34d35f51aebb81092567489eb8a7b370d4591de3a072",
+      "72e0f059418f5d3f7ebc85c6a3f737a0c61819bd4a4590fd9d8bc3abf53fd1df",
+      "3bf2e1a6552e4b72207306714d050c85acd2677a9a49ee8306b11af2fe99d7ad"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-023",
+     "tiles": [
+      "8e6e68c56b0562e92bba8d8819ad8b2ddf02af882f82aab73bc86f7eae300a37",
+      "37f33cd7f01c37a6b2d161fb1d6634df254cf691b74480e81d9d62263db659db",
+      "a4d0cf06106528fc9b42859344f34bdccada05d7603412bdedd7b7c72e5d0e83",
+      "d4ac6b8d21fc4239aaf24ad6ec7f74cde4d99fa78e38e17bf8be8d2aaaa3bf04",
+      "c08d0167502d6c3493e853be760d1982aa32951649f24c37274d66c9273946cd",
+      "fb258194a92ea641568bd8e56117f93d1a74bee9a52d0fdd4502e90a49b1b691"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-024",
+     "tiles": [
+      "061fe0f61ad06ae0f4e3d22da9eb62a68f1cb7fa782e577befdb4a1abc824f00",
+      "bc09eab10979e6faa2654bd8827378ed4eebe61c52e2af233be0e1eeae0097e1",
+      "8ed630a651168437f63659869eef885b9cd525048d4ba85f4683e561fa16fda1",
+      "6aaa80772802b45ba8fe47342af0a41bfa0f7e45894f06b50c4c4ee894aa6cdc",
+      "95aa922f3500e32fc1722ec263d2e8db3658352fe97ae39a9484044028e02ffd",
+      "a78f01c986f1d196db68abe4f4f77d7f6a525306936ce70edc37ca6d349993ce"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-025",
+     "tiles": [
+      "b64cdfe61360f5dd04ff057e84e6ec5df5504f1c0027e6e8d42a7c85d5b2cfc0",
+      "f2525436f59481770061a142fedc44b329a6e67f6e2d67adf967e9e40eea9945",
+      "840686bc5fe496d200de5db08e2bf3221aae9eba24b7c449d8a15cac327ca289",
+      "d238dde3e6baf21e4e2762806abb678748f6cdd59e07a71e061b84089a479485",
+      "63acb3709c968e3a73d25e6891e85fa49debfced1bbe0d69f968cce8935f8d31",
+      "0dc3d15af31fc121771db6013923a10989fd0badce7ee377f9bd153ca171d4db"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-026",
+     "tiles": [
+      "18babb7735a1543b646ac6bd72bbde974f65ee77c865ec63e15aae400baa77d6",
+      "4da39e1659fe8596eea2b57ba533c63092b0122c55a618f95bdf6d78e0a1447a",
+      "9213801880bf71f5e9014f1ffd7348aa73070c89b4c32730a6725618ee57ac33",
+      "34051001de15b438e0df3ffaefa33a3187ec86a42f4eb6eea4efbcd08ff65437",
+      "edb7b6a5de75584086d0fe2c593af89d450f2acfd1f05bf9734931d4e8bb3008",
+      "cea8b49d4bee5d21bf9bb1e1e5e6872b48ec52fce0f561b31358923a4b990901"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-027",
+     "tiles": [
+      "150ae0ffea41c884c48e923a0d7661e75eb8b2ff9d869a01c6239e28deebc3fb",
+      "c179f7a8a423b3cd4291d6eae2ce508f437a2cb40f95d22cf6780fa9aa14dead",
+      "1783628c3f9da5dc5065a101fce89643b11fc2e1c57811bb09f91b55fb5be857",
+      "6a8a481a0d5121cb426216494b902b44d9db4fcb1c3acf833343411345f541d1",
+      "527e0b8969414682cda74d903d29cb2cc94842d90d59b87e518eb5753edae86f",
+      "76c364c1d0b7619659d463681a513531b3bbe3b62da4d497ab3e42a2318b276c"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-028",
+     "tiles": [
+      "1f3803b31900b343fade04a6ffacc52afc00ced300d080a7f3647e9aa7f289ce",
+      "0e26f4e59b1ab04f43016a6974118b317faa3ed11f6a895ca83f71ad9b6dc5da",
+      "6b718288366da2a93bdbf8867d594d8ade62f2c75daca61f09e29b5fbe538390",
+      "dc679f87e153b0841300b2488c84beb4714225853c655f078227654f8cad6b0b",
+      "be92dbcd2194896f7c43994577e92b6b23ba7fd00c80fd1618ad8a27516bb910",
+      "f57b3da830ae26cfc219dff6bf604e5909360ed41f675f552bb880be3eab5e99"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-029",
+     "tiles": [
+      "24d66379a34a8948d4a29fdec54ca58c424ee50cf5953e0272b41f0c45b79b2b",
+      "6dec04255af2597ba3fc5c3431948b554fc963f83e06d9cadf03ee8d3639caa2",
+      "7f68079fc53ab68e6b60f0e37cac567676783d93ddc7bbb9fae8ed89bacd9597",
+      "457ba3649a304dfbc3839b4332ca21367231b14d72ac4e01022b658ac4efd220",
+      "fb6d4cb58c012ef2b98b29f1e5050892091a388d74d59112e4869b083f9093be",
+      "4c9a8f825ac40339bb90712f5ecbccd9b0d7a84951541a1e2b2de030d5a84d0e"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-030",
+     "tiles": [
+      "878253ca2075a306c5dbc5172f3b629c22887788c20af516fae79dddfa3e4533",
+      "f283d240dbacecef87d37942afa09be64d559869bc882272763a517908841bba",
+      "99a350442600a9a4a88a4d284bfbab0ede7d5a3fbaff6c3dbf123673127b726e",
+      "a13c5ca208880ada080e8680386b7a57f856a2fa37e883f118f724c4206073bb",
+      "d8a6be64060750a97ed6019b03bbbe3a4b2ff6936c0e01d81b7de2e4c2af9585",
+      "b7c9b7e47b4570ae0ef92a6d7cef75be1c2c291613d084e6e3e1f63384ec3d2c"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-031",
+     "tiles": [
+      "3b8b1daeb28522f23ef8d559ffdb8576e5cbcd68c05fb5ad1b3c315674cf8ea4",
+      "08d8fa64e435b02ccb15219ea9229526e53b1260990f5db78ae707a7b50d2376",
+      "c438912138398737aa71c9477cbff0881c425cb75bb4b7c60fcf4297cee87f5b",
+      "3d39af47966f730f2ef8c28b93e6f12a1f1dddd3329f5e417a64eac21d7775a8",
+      "d74195efee56b95a48aebe772ebeb08234fd64b2ee3370bffeddb0b08de3f01c",
+      "0d95d65f85ecb7ad58fe61bb3614b93b81c5d750eef7f573ddca4900319bfbd4"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-032",
+     "tiles": [
+      "da82d04aefad8b580297bf2ec7b5aed055c1b6ff43fa31670192dd841ff06704",
+      "afcefb7f2e8cc0b0e230a4e321d7fd6cd396735fe63aedd5e931a506006e45bf",
+      "ccbdd8ffd38511682b7566b99d6113a8f5200043bb400af909c4f63ffd68b196",
+      "7e1ccd31937ac2716d831475ddfd12d8a749562e3112442577b433f00edf641d",
+      "bd514061c8c65b891d478a943740f17773986860db28bcc4b1bc64464a684539",
+      "0157d660de9bdbb9c1b00d224d679b539eccf7930f576aeec7fe2621140cf27a"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-033",
+     "tiles": [
+      "d18f7a6296add9c9d9a7634e7b25c44b8916ef9f654f76df18966d7f6eb74dcd",
+      "dc41e8054df0c37b649a8c5e8bd3807c727a7fd16cda2891098fc4eaa9b2f4a9",
+      "4339b436d004fefb11e4df2387aaea6db2e2a5d01f6dca76ea30ba9508e31151",
+      "58d0335cab6c402aa850f4778465002d555a300ec1b55cf7ea7ab70e593c81a8",
+      "18b9eb5a8120e74d25b6d11d21824eb6e4d0c81f1821818b528693b011986941",
+      "b27ecae8b4d42a383654f33011e810ccff88e57e234d9a8d523fa15600ada266"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-034",
+     "tiles": [
+      "a1ce31db721594f7bba3f5f7f5e16740e1305f6f7e0f600efa004892f5716739",
+      "688328b733ec88f463372720966b59e076e1f90b50a7b4822f508eff22118b2b",
+      "0d5724715745ed88444c29095d9ec36f1aa8d66a132dc37a8fe97fbbb64d9824",
+      "4a6f3a6b27e03fa5d5aeb038911e72c2c0c6cdc59790554149fc1f544466b79d",
+      "20dcc4c8d204b077de581051bbb569cc61dba09850c3fc7a61f66e032791f9a6",
+      "3110f012289f3af6e85823b8fa4233daca94d43c247532a4d0031eea7b8686b5"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-035",
+     "tiles": [
+      "e3e88938b3651b33ee7256e641b93232421b79a29a913569f0f02956fd870163",
+      "32d0c95890af1975bad17fcf3f7eb5e7c7dcffbb4c4e9762586a716233d49e97",
+      "2e6349467dfcf64b6ec9d9402413b2a5571566bee2a1aedb92692498a8b76a32",
+      "f6d7682725ada9137f39fe1015002198d59cfa7ad01ab191e58c18373d608de5",
+      "82c392cabdf5ec78e3c67ef1e929f579171405fca02c4e0e752e8cfa1f3b2e3f",
+      "25c1dd127be5bdaf0deacfc93d791ca6ff7ae41e0e97e91cd382fe73052ed52e"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-036",
+     "tiles": [
+      "c1e4741dbf6fa98d9abf2b16ab8f896d70c9b4d395f626a855f229a01c386b8e",
+      "befdf95ebf44edf2170a31006a995ae13d8faacee82fd310f101345807389a16",
+      "13a804beb758bbf24a331fa5823911017dd0f45318160eda3fd5c2074ee5aba6",
+      "2898865c54c800a4376192d88c2073840b34ef6ed56cb6c69fdd1dfba3141810",
+      "bb09173fd084711f7e3e856bf3a75709a98620f82ee7ff4fc56806453a5f6a80",
+      "8ae1f12877148428f7a6e5d2e12cf761d11bac12d81191f4c9e37d9396bd9aa9"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-zhar-kurast-floor-037",
+     "tiles": [
+      "3e22e4258c66a3699d5387ea4e4f9f3fcf512477f06e7b6b2a46ec028e32f4fb",
+      "4b9f07d7885871d7c284cd4541dd564081c31675e5f8fe7c2bc188aaab21c48f",
+      "d0b5519961b817737e7ad2e2449aa54e6e51fdd195e063c3a630a1ccaba3b025",
+      "63fafdadab4e1841218ff2eca2fcc5d9b8b759e87105bd1171507659590f96a1",
+      "5c8fac264d48a918401b1fa6fa389f788962f6f5b705b3da8885656c9e98283e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-zhar-kurast-wall-001",
+     "tiles": [
+      "4ce50947f69c35193bfd79b381cdebde0afb5b2aaa33831b29c46f8bc09ed7ab",
+      "3247a2b28d69a06f5d1974d94823ebee09eb2cee1a9acd1223c97c767e90c78c",
+      "e4f4477d8483dea07922daf02d03c4547c9b98dd05befa711079e9757ff5ff26",
+      "fe2146e92b84a059996c8d0e7407ac62a7629c3a38be0f9cca32d19f36de3a4f",
+      "e33f3289f412d9b47e9b0a7b650dcc42ae961425e70ef31a7c6def338670a9c3",
+      "9cd5abfdd92468e4ca3f141c190cf5046aae05e24a2ae7b7dd59793618f53f5e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-zhar-kurast-wall-002",
+     "tiles": [
+      "988d76c8cbeeeb8fcbebe07e04d2edc360a3f2cf9b222bc8004caf53b62f64ad",
+      "785a2296ebd204a2fd167723c731787d7f39837269811d02522c6260dcd1f0e5",
+      "cb5241c60b70974e7a593ce9c1bc672d88efc1c22a70d51e9f5790650e657b2e",
+      "24b2d16a612072348af107dfd9ca30ae7414481e77681f53478e75f0cd57a32c",
+      "f2f6d7485b2c31113b63ceae44d21e1d3dbb6576d2cb5fdd7efe9860de25e9d2",
+      "e9fab867cff83764a9cecaba38f1f14d938ecbc148f6c3e9a00628503420b491"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-zhar-kurast-wall-003",
+     "tiles": [
+      "31dcfd02bb78e6169352c1bc9370b7bcf804851bd55ef9af150ca016d674f6c5",
+      "0791eef8b509c4d000e53709d02c5f1453e7283683efa24ccbd2bafdecc9c7f2",
+      "512a7e3dcd4d1b221f2af78802801f753afcd6d359e75484109e80753df65cc2",
+      "66e8912aeb5510d551032145d459879a41c9b3c120ec217ccf44d91e99e26b86",
+      "2dc958f3bf379d52334a639e177523d0b7812cfd5fe2c83249582dbc4785c3db",
+      "6e3e783c864ae605cee828b615b9b4b5aec9c47a0dc345b4387b8a77560651ea"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-zhar-kurast-wall-004",
+     "tiles": [
+      "0296b137bc184ae816d001eb04c2b611cff027e40778f0255226ce34d5916a2f",
+      "3e736e131c09505c2ec84ec80d53397f28a71810efa3b652c4a8f1076d3e5226",
+      "e11ca9bddf2439c027e4c0d4dfea9962b31d6eb0dd50508f9e86818904ca4ea7",
+      "2db49d52527e28141c655fed0cbfa60b1c880f343707e038390b4b3378dee614",
+      "7b8e5ab2d0a197e25e1d5e2a69ac73b98e3def13361cffde3658cfe3c98bb073",
+      "1a692d5850bc0745eade8106f2ac070ce58891de5e34c899db150b044e25062e"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act3-zhar-kurast-roof-001",
+     "tiles": [
+      "1674ed92b0f96c1cf08394367f222d520b87622f342f251a57815e6c900b077e",
+      "501cd91777affefde3ec46623be925f75575b0088e4af70b83866e3af30556c6",
+      "9dd416bc8740f400515f63a56277472c129c6965d69b06c059acead75bfee217",
+      "311de44669ea04c50d72903c1791afe52570d92998eb4231af4f071b5b836422",
+      "6f4caefb4d3baeb9dfd0bee843f899def3903a0698e01cd693d2f89f629f44c8",
+      "2d1faaec142d7ee56abaf27884f1ce40b752e8cc36a1e0848682106c353aa282"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act3-zhar-kurast-roof-002",
+     "tiles": [
+      "053c0a438bb95c0173dbfe8182358340d9b363bf760a0ec2de26f1c8386d02a1",
+      "fe98d14157db5dd0c799f5662db1542eb2c2e01f4f56a53226eb1549a4e92f51",
+      "21ac1c7e9530eb94bf07d0bef2e43c4e8cbfba31a02a873172c4b9f957cd317d",
+      "0dbfb91aed8272d82131bef4251b9690cec7b28ce775a0c0b189230c1d6398ac",
+      "cc39601b9a23259961a82a55b3565e74484f81f29e6efcf8b68240ac29345be5",
+      "dfd64acb3adc11f6831097c07529b923f4f98e36bebdd0ea6bf2de7b9ef9eea6"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act3-zhar-kurast-roof-003",
+     "tiles": [
+      "7e7ad7a1e5a922ea04e060a427bb6e80a7c07f47cf0e2ad8b8ea25dfbc2d9ede",
+      "42601b9877ea1c0f7f79c3b863867b33d56ba29e87020e9b68322a7f4a2dad9c",
+      "6326d71685a09094e681bbf3a2d1cfe0006994e92e99bcc371a6f668b3f3f5b9"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "spider_dungeon1",
+    "spider_dungeon2",
+    "spider_dungeon3"
+   ],
+   "name": "act3-spider",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a dark jungle spider cave. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark maroon-black cave floor with dried blood stains, dark brown-grey rock, dull green moss and pale grey webbing, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock fractures, damp earth grain, moss and fine webs. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep rock, earth, moss and web patches precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine rock grain, hairline cracks and damp earth grain inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a dark jungle spider cave. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark maroon-black cave floor with dried blood stains, dark brown-grey rock, dull green moss and pale grey webbing, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock fractures, damp earth grain, moss and fine webs. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered thatch, planks or tiles and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a dark jungle spider cave. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark maroon-black cave floor with dried blood stains, dark brown-grey rock, dull green moss and pale grey webbing, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock fractures, damp earth grain, moss and fine webs. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a dark jungle spider cave. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark maroon-black cave floor with dried blood stains, dark brown-grey rock, dull green moss and pale grey webbing, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock fractures, damp earth grain, moss and fine webs. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate cave wall, rock column, root or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define rock fractures, roots, moss and chipped edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-001",
+     "tiles": [
+      "2ef12e5edf1dc996a2ba3b4231eb736ca71b5daceb8faca1fd0b0b3b08d1a221",
+      "c19ebb4926019795825157bfdffa054b4fc580a272eeec0ac4909e115bb09761",
+      "8c5eff7287ab2e1560d330b7556a6cfee679554bbc11aed476319e18985f93cf",
+      "cf50858140e3f58e11bc67bd4f4d702340104261618ea1ef6acc4fb4486924bd",
+      "0f163d2d4a03badeeb42c8ab21d4d13aa0bca1a0b4dc82cd778ffae468e25bff",
+      "7877209f4ceafeffc44afa98d5a78a2756bd7e7340f69eb80d2e8ab65a8603ca"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-002",
+     "tiles": [
+      "1dc33a122a4af631f40cbfbbedd64e593f7a9b74fd8e9ced68ae1cab0d00003f",
+      "2f661ca9491da95461a553eb7e0968155164fee22b2df694bbcc76a21fdad03d",
+      "ef0dff45e8df4075c14569f7164a151c288f31eb0bd33fbded0bbbccba7f1c85",
+      "b9fb846a42ab28a0a0b32175af2927332595e7569a802eb9bc5be331cff54206",
+      "f758cb00234f7c7dc0f617b857d253b1598574fcc3a66db7a8e39a878a718bd4",
+      "139cef070dce4b81cfad8b4684895874a802d8b4d9ea3b2e711877ba018af0b4"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-003",
+     "tiles": [
+      "8e6a4277975f8460c885a71d9a9c9f386c81772ba31761c467c48d8635d523d2",
+      "d3d9423608b469902afde1bba61976c0fddef913afa57d0f551f15ac314de1aa",
+      "3eefd3205098c91381476b3626c6be85fd7cff7c75ae004ab598e23f8dad28ee",
+      "0460d0525092cd6365efa1288db1fc5ccd593252ad0809e26f0e835d08f5b9dc",
+      "b12bdd2ba906897aa67243c1b2fd9b633e9e28e403fe1d1928aa4a74a1393721",
+      "78a02524aa699db5d7bfa70219586fda31f2ed7573819119bda54e1611079638"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-004",
+     "tiles": [
+      "aec26a20667b330c1f65a2ee8f8d39f67a1523ceaed33e344a7b6057ab9e33ea",
+      "56051358d6ded5fe660a2957c8701ff3c806328938f914cdf029ad7b169ad661",
+      "1effec9f7cc76e70f09e24ccb7dbbe475c292d0e15ccc0385f9d89199fe2be5a",
+      "15217e0e95b973a507b11cc86ed1cc272c4961f28fb26608bd671e9307320d16",
+      "716ccffcbf77bc52ac75ade8f80785e5f5bb476dc5b4eda4cdd810929f8956d2",
+      "3864b2424941305b71b6318047f3df6b3de8ee150f935f788a15d7054ae957f8"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-005",
+     "tiles": [
+      "c758be92e50ab7eb22e69a9310773ddea6a4382ccca86ab54a7e92ab41820ff5",
+      "1f6d88c8a5c52712aa8e78c8f1f8e5d91db1a540c7ed6a3471141bf2a2879de7",
+      "8c715c5df0e03db7ca2c93694720c311fea2f8d2428a4107d317d0dbc5ee2e4d",
+      "c9534f2e295c4f7b4b808d11c3fc97b4d4da4c00e25d284486654012f90e3911",
+      "a33361bc79ca7347156af8ac4536fcf5a0662d5439b49a6bf93dd6d632acf889",
+      "789580c471b180939337dcb656ca01e321dfa17f205d7fd4c46aeb25f4ddeddc"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-006",
+     "tiles": [
+      "c8ff34fdeb237a4451151b22804bb88ffe75c8c79267a994ddb129a2bb9cd9f8",
+      "b43c72b88d4487b8b8c3267a8cb13a423e40cf9cc06e8779ef176074e2f070b1",
+      "3ae28ae9fdfc968e3008611aaad8f0fffb54cd23938d31d8b494c48926d651d3",
+      "b220d4566820c3bc06915e9992e7c03d3cc6f2f51201d2bc2d50160bd8a83669",
+      "bb3839feb31273a7044d330a9f477f8171cb1c250aecd5182479d568a1f67dcd",
+      "5ee804483ba432d539f572015c5014d3072a51e4dd0aad390850256c7a48f67b"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-007",
+     "tiles": [
+      "d9f81dc89f5d184b2faa007f62ab0facb03725b540b44c7c5bf1a413e60951f7",
+      "596f8dc523c85caf8192df36e290f3ff574731cd33e8a6c38069c7f3e86c59e8",
+      "3464ab3fbbfddcceebbadcf10b10fcd12b9eae4e2fc79e14338d7e8c7dfb7dd6",
+      "fcca6c160dcb58d4a8e40ea323de6052502148cdc56519cec609bfe7c8775893",
+      "b801149d4d7f187dc75358497bf022f1c4cb80d8f5df0cfbe07a1143e8adca79",
+      "b27d804485d4158422914a30d0ae7948ebfc973a9b47de226e9b9c9c82fb9584"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-008",
+     "tiles": [
+      "88b3b90e8aee4ba2dedcf71ecb708b282bc8330b41588355b0baf20fe34188a9",
+      "7fd8d9c01bec2e3aea762bbb3b8e585eb5b09cd9ab139dba67a81240eae33b8e",
+      "15a79034a48b7adf16a368d9b593869d1397580952ac147cd822f789e03b9e91",
+      "c3393dd4349bc6af02fd2be74630e98c83799dbd4715083a12c3ed9fadfdefe5",
+      "0b3e9e11e1ad91409f5e2008d378c4e6ecdef87f4fda4a5b291e8f3368bda5c7",
+      "f977b81e356f56f5793ae4403748df93348aa2e718f8212780d2b1c17e0cf4af"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-009",
+     "tiles": [
+      "e8ce9fcc3749502d80da412e5ccc52a48c67ae86145dfddbbb653d979af17888",
+      "bf9487c8eb7c9832b9101645a1c4dcc24f52ddc85d691b1aae4084dc2a42d338",
+      "617c5e5f3046db3e012459922b694aecea73d1e78884d32cdca2dfea452b7dcb",
+      "7c8047efc1510bcd8fb1a90442cc41cceacfb8d70a901eccec9b566f117dca19",
+      "3ef7f99896bef26015d6d2fe51c1cf0ad825a68b84cc9ab336d324d154992749",
+      "0d0edc22b53e8f11c4e3dc55c5a7ac6b0e78ab4425028357eea4b0b469480a58"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-010",
+     "tiles": [
+      "70d2d85d70b842ed0945d126b79384fa4d51253aa6b1650a60c3e8b96b250ec4",
+      "5108041cb16d619cdfcb93f609f4f559dcd238feb3ccf15870d193abf1391743",
+      "bf956c47fc06f2f969d6728ae1c4436ebf2cc0a42e797ed4f132dc35a652c11e",
+      "491eefa57ce8654bcb1f91bc4bfcb8082f4921eece0b2829cfe9b52996fdb266",
+      "9e3bb1b7b4a994ba2c45e4a1a7a738a5279bb758ba0acb4b48472b70841bb103",
+      "f87ffba5db9a2875d66bb171f470df2353caeae3ab6e3123cb371b4c16d3b561"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-011",
+     "tiles": [
+      "05ada7b4d3e1b4cea7f2f60b35a7feac2ba76fc86f234177879b1c5fe9871dc7",
+      "c6a951b34fc58f6b4fb2facfcc416370a435be4a472b51109ab0b2f8c8a23314",
+      "794f9623334b3e5d3b3d3a8280df80cae1a01bd7210688dbffd819a2e4373d83",
+      "d840de533530993611feb06746779fab63c95a3bbd6266ce2b090214bfc3e35f",
+      "12c0286f693c7df65fcebfcd2c1b135c6e1bd80855e3dbf783fbda230b3576c0",
+      "db91b6118847017992a923481ee065ed5c3c1c83e4794826098283abb88a6dca"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-012",
+     "tiles": [
+      "d1093dd0dd8cdea13175b17bcea4c747cbaa3add9036b1efd0149441c18f2468",
+      "6c6ad5922f3b42a801486eaa0886e89a69a5bcb84a334fcffedc9b0e3cef8fac",
+      "cfb27be59b352d1ef5893933018c2478a599e819dd5ba8a39d31b1fab42082b4",
+      "a5ec7ebcf1dbd80bcd6f51ee213804ac07cfeeae63840e9b21cee8208749e8c8",
+      "29100c6869137c165790c3822f125ae82fa3317890794d33d311b0accb149ced",
+      "bf976ef189ccef466a2b0a3cdf07ee54c7ebe2eed1b57ed072c14d50e9ff43ce"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-013",
+     "tiles": [
+      "cfd8d5ae5a48aeddc19f106cc4f4ff6e5ba6ac2ec5003b5e1c699044cff09829",
+      "a8e10a1d5320f70e5853c8f0f94dd35efbddb28f04a1cadd704e40f27e5fcdc8",
+      "c3b08960ccb4322091a147911ced9cb362fe3c9171a737b38b244b67f0329642",
+      "e2c3e226f5ccdd094cb2bfb918746509aa2a007a8fbe75a57dbaf3a9c40f4e65",
+      "7b9a9e9c85bd3623ccea0615aa8c4a192e4532628f6c7a017bef705ea31f38c7",
+      "213812ba1e52a2f54c9c9b4555c78dd98244b7e9eb1b04f5b50905f82b3f0944"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-014",
+     "tiles": [
+      "c9eb53eb277cc0e8bc2b7fafa6b554bf3da689e422bfdd3173b05336eb58b0d7",
+      "2a7f62717d16e6b9eef0c9f36b7c5ae321c774fd4c5459d09b35ab5c907eebd0",
+      "52680f3f6de18b0cd13744572ae9af3ef506bde808b40de02dd1c3b2e76b0137",
+      "784d6b9a5d07d7504e4e7366ccc9fab35bf16ae3aab8ae4af70271f3b746bb0c",
+      "caf9411399f865f6a5a8304ceb93a69ef7bc14cb9565445b15d7141647c4bfc5",
+      "b773ac3a1f690ba4308791023d313d7dd2eef6f4449bce558cc74afcacac370a"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-015",
+     "tiles": [
+      "3780686cfda0b02db132062d2f93b66a77dd8f3d3206726771bc5de0583399ce",
+      "883172de6bc1a4dbc34537066d2e71447971b8eb9d7a58b522fa173a9ce2bc3d",
+      "b89d68981fe2fe64bfba46e170d9ab5222f4791036f9d0e56d0a1860be724e29",
+      "0b913c69639873c65c97cee5d2fc402b4970a74e26577bfe595a1a4c3f049246",
+      "4cdd4bb9c51cf241daf1212e1bd3115cf8ca730cefe6ea326fbe66c1dce65438",
+      "5f598e17b929be26c52459321927136447aee0ae58e15f0d63a59dca8c72cc99"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-016",
+     "tiles": [
+      "bcd8e2d3b293d48e07008bab9d0a91d5c1ae5eb8f8f260413498a4bf844b0959",
+      "5efe06f43a26fb08201545e4d7f87522bb981dbe59393031fc8af38c4e6f2918",
+      "ca72c533c85778f105e71f366489f16dd9cfd5551f670512d9d67e057ecac61b",
+      "1de829149eea7aebc0149aa980cde2815fa171e7c6039687a701e562b8e35511",
+      "69a71b44586fb2e5b1068d11691bf36e4bb6cb4b6553dfa757a9bf6e0fd711f8",
+      "aa991127c7c7e14da42afd928206a6f2eed4fcf283bbc5643e60592b00c12977"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-spider-floor-017",
+     "tiles": [
+      "4f9515413efe7b8721a1702e25475353bdf3ed7fbde64b2f60714eaf69d1e6c1",
+      "d043434f6ceea3a4fa6b7ea1ae738a5ee0916e9d665cef254d9f564bd71b6f69"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-001",
+     "tiles": [
+      "2b32a827096962c343e2038f385dedf5443b767df31d38f0ab61431b836dd3e3",
+      "912011e54a3033332232a04edb22edf151a7298df6897a6af2a10bca027e6770",
+      "51d20d5b6280321a5ba6b3d91165cb48b6922ca520159fecb6e2527826fbb35c",
+      "dc3443b9f9d7f6f6d3c246a79e96259dba6035d7fa9e3f98d1780d29c7a27b6b",
+      "ec025e25e86699070150c9107828954a75e78042e0fdcb8ef551d9a29c061493",
+      "2334b3d264054014b1b215be012856249243c7175a38eada2fc433e2fce623bd"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-002",
+     "tiles": [
+      "34634edc880307754d565d10509c2e72e57ef1514dc11e2cf25529a2fe7df4f3",
+      "b8eda9ca312175c93d8bc66baefd3378a177bfd8a1a6dce4d5e301ec678dbb3f",
+      "e75f81d87e5052bf54a412b06da7510baae10e2f82a37a821d0168fb952a1415",
+      "06f63f403ee6487e36c9a0cf98b6f361328286dc95747ff47d3971ee98991807",
+      "5535f4da0d2a60490a11827d87709ae06699a9e8d28eab674fdf757c11f2b74a",
+      "ce518e5574a24e5bb59344e830a267505489de49b7aaf9f9cd8bd4714bb40f42"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-003",
+     "tiles": [
+      "5c40a9067b2e1e89fa412cb92c6b22f72c881b940c25a9db2145df1aa8b41c0b",
+      "41f2d44ee6d057bad0698ca837a045e18f517f15dc1ce6165dbe374d7e4d0b0d",
+      "d2ed27f1e840bf995954d967c03d2a6b5fd317cd6148de60335d9f7df5903e27",
+      "3c7f3c5b7eeff73b42792d72a6bc03c1922c34e7f261d836c77006c516e14eb6",
+      "7e9bf57acb6e1ec985078fb079f627ecfe0d3e52747db284604bd600a7e169a4",
+      "1ff1e745082b0f34340de318f9f0be67d91fb44414b7aecce08eca1d545d78b0"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-004",
+     "tiles": [
+      "68e3a6bee1ccf290e4ef8f82335065c66d904cc929af625d51088f631a7317b3",
+      "60f32b34097313ba2eac96425611afa26f20bc1aef2627ca9099ad5e8c614605",
+      "3a4a072e5d68a87e47e48f8e7d19dde069c652c1b65bf90dd98ecbd5b56c1bd7",
+      "c4982cbed046184c1cf283a79005565a3e52e0808b79c82a1f878c5905ec85d0",
+      "cb945400c3fb36e8067339764d870d82d897d62fc93b9638234af6cce85ea038",
+      "fc6382562ca7b8523203270edd1c99ea0e159555c4eb4cd0e5a5bf923b7f70fb"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-005",
+     "tiles": [
+      "3f5e2132cbf768e7c48f58e17fa2a4ff268733c33ecc1f406b0a82860bc7ea46",
+      "544587988ba8e23e0e0f666d4ce753edde308ee9a45bf75248e43b80a836e00d",
+      "4ee0b7f92ab869fff177dc67697a58be4f990ebad9d1451c993c672fb5a84771",
+      "d92341a4f9feabf6aab0c424fb50df1b482b107a160e93280e8430a04259df99",
+      "059f630db0d2d3266141fd09d36faed972f154060ecdac70db418d72e3a367ac",
+      "beb3393123eb748dc9269238d69f691d24515e755bdc466f87d610d49895deaa"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-006",
+     "tiles": [
+      "aefe8bdc8d254a4617980b68de58584a6fac76bb8728e6eca5de03906f289a98",
+      "db0bca527430fcb54ff0c600023c2df623af9622b4e642e359be019359dfe64c",
+      "c5d60700bbb00e5bead2cf3e7011596edfe44feaba0ecdc4c2c3e5a26122a729",
+      "00838946cb5760c739f2c1e86d2474f579db325b8f8df9df991ddfc413f79a01",
+      "326180306044c8f9d3656ec8a3e7dbc44f0d7fa377e449182aabbb039ce7166f",
+      "a5ff5b582f474c5fd89ce099f7ae6ffdf935d7d758ee0f06a13277aca82abe47"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-007",
+     "tiles": [
+      "e78809ef79b748f32105190cb04ab099249f366a408daaa920efc0aef1516018",
+      "cce9caa7141f95b1b4f45520e34595a9ac9427da79a5d204c8bde45a92f9979d",
+      "84dfefb052e244b2ebeaeac804e3f771d2bee86de58d502353912a26ca2cfbe3",
+      "51f35e5ffa0454683d050ccfd2e99033b5f583df8353ad8f2a8d0a5e85f22067",
+      "a147c93c719402116fe0e2400c14659384c00f6a52cbeacd674e7ef3574d2dd6",
+      "2d2bdc3b0b6f1137cd5a968e44e9f6609adec312590188eb9f7c20dff7d41c20"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-008",
+     "tiles": [
+      "0d9ae64024bb502519e3df5a2971e9dd2c0f279492c78a89331a27bbbd200ee8",
+      "aa9fffff76e3d352472ada35b77eacc9d4aeea1129a96e22ce9eb4ccb5f89e1f",
+      "b14b1f9ec8428601ec5c23adea6338ec6c16d385a756b40412332d7961f28c26",
+      "e5ab79fccb606bc6eb537b45e1de49fc3351cb65ceaabaed1ef8468a76e3f39a",
+      "c9e669686e0b2be09b4b86d83d7b60b7656e9285fe96d75ec72072a02b82ed50",
+      "0b929c13956ce8b584d9f14fa4ccd808ac23455bdf5d03c2c5f5404a221dc506"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-009",
+     "tiles": [
+      "de5e40797f8294421eb842617ac0c96c18b851174b1a6b2d8b05d946100f2f5a",
+      "6c67c19ee09c830ca9bccf9e3e580a808851f4c9adcb21cde51f87e8fa8bc260",
+      "3769b71c3dee7b07ae5b3bc967b785f7da98c59b0ae5383cddf3898a35d4019c",
+      "0022d08d0fe8f1d4a6ae8d874968e5d6676974c68c5a1ee407f0ef5734e3fabc",
+      "edf2a8d3d71c251def94ef00d27bbe159682231dbb396367a99aa9055169c2ce",
+      "86c37176559fb6040d2a575c167c31a7b4a965e56d72338e830e24b0c063b66a"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-010",
+     "tiles": [
+      "c73e3c262438549508f59f194b3f6942c751178a67d169e855995ead3e119eef",
+      "6e3b70ae22b329b9b8403e58381f1bce7d9600b701dd89286455d5f88aae80e0",
+      "a32ee7d2d94894a5a874cb57f2274b2087081d7ad083397878d31fe929f82be5",
+      "3e2f9c49c0fcb0bb0266386530184c4d85d686a7b32223849cf4ad7d670cd798",
+      "449d008f655bbfa3ccf0e97e2f3b00f1108700df946f638f63450532df81893c",
+      "5960782c8b1bbb42c486a32e4f68a1bf97fe7a697650d344f706e50dec531099"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-011",
+     "tiles": [
+      "c84e11891c9950c4612d9395ac95e982138ddee0f3b7dddfc0452980a530ddbf",
+      "0e02929f13019bbf86a3dea08452421951ae1d4d074122fd5644c9b090cdc3ca",
+      "be39ab50d9645360f8e05ef909cb432a32439642613dd9660bdb925f3866063f",
+      "5aa4967996bece8d5d1a6dac0115dc4151687c1b58732dc39b0a91d1a47c69dd",
+      "f04c03fd5f3931fa2806f538a7cc70b93847186b7ee42e4b7a61ea81abf0ee42",
+      "c6c3181ee878de5db46fd7033d89331e3ca9608d58b3f4c225a4c162ada8f99a"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-012",
+     "tiles": [
+      "a64634aaf4ef086b9b53e45af8208dfa1be23ababb96f8f29fa4293df93346b7",
+      "90c998d1585c014dd1ff54eb9595d4f24316ea2f0cac1a65bd7b5afc68b0e123",
+      "113e5441f9f92923dba28750842936e5f561098d2c9102e1b9099fd1b7aa8deb",
+      "99cb92619acc6e44dabd6db57e83363ffa2ffe76d8b719fb0ff9765db12b76a6",
+      "7ddb3ac5ad63607d10f9148c17f0993e71108d4a6bc3655f59018674639a470a",
+      "c17fcfe943cda7235d273432b5f7a7ba211e768bf196a1d6e8ac4da01f4d74a7"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-013",
+     "tiles": [
+      "73d2476b282a9247f5d0e20e84ed471920e84f89270086e13a95e04af959f149",
+      "9888fbc46f3b69e30934362e2a36e1923d659e81a58f90b74104487db5750fef",
+      "246f486375f12bbf8347e67543df2dd93ffa8e98a91e9378f7893ba3a756849c",
+      "59f3609294a46111071844578be0bbaf6a19736a64003c77e187453864665952",
+      "32bc0d8be14c945c6abb6800cf9b9cfb94f03fd3017470af46de29cb0d6a95a0",
+      "d4d66ffefd1fcd007c7d6b638309024007a82e04ac6a623cc9e906ea86c3aabf"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-014",
+     "tiles": [
+      "0fefe93e9a80d53423342d107c45d6daaa112d600c3a34b838299a0d2c8e86dc",
+      "57bb316ebed26f4b96929c4fac02b7b7d74b84ed3f43ec5e9f7509def9242f7a",
+      "0134bc072a017c4a37f6334ab89d9a58feadf60575c86fabbc0257cf3610bdd7",
+      "5415f93986110559f285343df4dcc424ef7ff82cd1ab6231e891aec57c6e6391",
+      "99f2a6648f4e1f2314fe0b0bfd47ef48499cbdc7d9a4da805afad68e5afea479",
+      "885339874c4cf65b94e6b011bc0d84eaf621908dc8698f8788ce04ec096380cd"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-015",
+     "tiles": [
+      "16a9d2f1641de81f92f6c2024bc58fdf8dfc6d505a2ad1cc3b2e1e63698f7e9f",
+      "1799c257c6dc755e3e77699d8e525c6c2299e34419f4f5d26971c536c7ab2621",
+      "42a3e836b6884d12f3290b95d441c873a8c9c703929afdd18aa8198782111f4c",
+      "a81140ec65ccd79c643fd1256d8cc8035bd81284661a91d74dfbbbb17cfa39cf",
+      "21388defb726340443d4fe82cf5358a0df1c4047b1620b2d3043918106d217fc",
+      "89ddf6a1e6e304d372684e2106b342d4c71728cad2570ff0c8f45f8d932f0eaa"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-016",
+     "tiles": [
+      "41e7a81c4e7f2dffc4fdb92a1dfc7e4eedb19c30642c2a60fe2db70e28bee58f",
+      "83428918006710926f9e771a1e82ceb0eb11ab2fb6ec282c8754707f32e7bf58",
+      "fa73f4a0d064e6f8c132279eab64bd3b26dc839dc1ae9593357706c9f2420bb0",
+      "5c496035e7201451c4e7c5f42a358122f9fe08bd7425e8b7e3241fb147bbfa6c",
+      "cb7903d4606fcadbe5b7975ce5c36affaadf00c484aef0507c8d3e68fd695d29",
+      "4aace5e30785fb42fb05b56a2a4a9f7f3a0672922e81c965e92a51e68d9639d0"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-017",
+     "tiles": [
+      "d1dc4e29d7cd9caf6eead3fc372a87b1d3e9e9c57b837ac811cc279f5921e283",
+      "81a95ebf5e719de129b231172062ba83a3aab810101425c65b929bc68f2413a8",
+      "e48102d2439b0e0c94ffe4f4b95fd34f0d2e4549ba5f4bef525a684ced14fb0d",
+      "f75bae35ee2487bba4f67d12debfae615bcbede576a549fc010ff65528101d58",
+      "98b3248d46fd70e35917eb7e4d328804e8e9b9da07aa00873b91227054bbafb4",
+      "0e125d7c64b99043d04fda2083ff96139daa02cae503fff1de37dbaf6ce40618"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-018",
+     "tiles": [
+      "0b9b1d473fe1dde2a9b335d6b70515fa73489243b591161d967d128e5cc4b994",
+      "c5c454b8392578060c581836705c31619f010e12bd7759ccec58c083d1824431",
+      "bf0cf1ebbdcc1d08facee74f574fb5ab7e72b0772c5ea38d2d480353c076fb2d",
+      "fdba5be8ca91de533be82e40c043a88076157956537e7f570f31c26592d81fb7",
+      "2494ce4d8ff01fae178b81c277799e7e296cefe2ffb773661fc964e9716ae8f6",
+      "7ccd8c74010d76af2ef6c37e6d43167b5cae1de037970899ef66bff7f4b8930a"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-019",
+     "tiles": [
+      "3f0f40a0e0a7475cecf2c4a2296479aa952aa60c503c4b531b2969473615a7d0",
+      "c5aec7b756e779594ad110986c573b2c33dae3bfb557bed3297eddf2e6c832c0",
+      "0bc18cc4fe09cd43d1769c8ab7d1296a9ad1beba7c327b05350885e3d859e4ec",
+      "78f490e1cb8471604c146bb42448169d14be0173bcd44be59a38a2ec4ab0dbf6",
+      "2e72f36e8aaf1a7c02a97e1b81e57b984709e47f244f9d82af4fca579d05e0e9",
+      "14fc2f4354a43baa6a8a02a379a3c9923d11b6818de9cc13270b348795d7f972"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-020",
+     "tiles": [
+      "adf11bb587eeabef49982f5daf9241ffabf5b63750e3fc64d07be0312c83d092",
+      "a478e50ddc14171c3fa5ed15ce2f1b921127baccac943657e516b02e18b1a2bd",
+      "45ed7d7951b7e25333f284619adc5fc8e0488a20778b7e850d1df97e7d1d638e",
+      "6cec61a6d847278384a8bb52dbef93b32651cec61f0e600253623c127d55b4d3",
+      "0e2ff08d911ad4bd7cb3c1bd6fd4fa36bf1fe97527af5ff2f2a2264d1a618ccf",
+      "8e358b6545e8b6c43a6e5c8ef3efa3f320c26b0aef1910e6aba8cb887c6377e8"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-spider-wall-021",
+     "tiles": [
+      "8e6112d5f024c3721a0673dd617674f2e49f7c06b6fd2d21c8dd1a2129cbde18",
+      "ebf3af8d7e2079c9619866f4040d8550e2cca0b087d0261fcc23cec1aed02d2b"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "necropolis_1",
+    "necropolis_2",
+    "urehcity",
+    "nemyrmonastery"
+   ],
+   "name": "act3-jungle-ruins",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of overgrown jungle ruins and swamp. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey ruin stone with moss and dull tan plaster, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep grass, mud, roots, swamp edges and ruin paving precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine leaf litter, wet mud, grass blades and stone grain inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of overgrown jungle ruins and swamp. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey ruin stone with moss and dull tan plaster, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered thatch, planks or tiles and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of overgrown jungle ruins and swamp. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey ruin stone with moss and dull tan plaster, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of overgrown jungle ruins and swamp. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey ruin stone with moss and dull tan plaster, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate ruin wall, tree, root, statue or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define moss, roots, carved stone and wet rock at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-001",
+     "tiles": [
+      "e156fa375ba11089539e7e854caf440db8ffe100a484b827751ad4d394b70571",
+      "e2e672d9e2b41be9e91fa7c0d017dba3d206219378c5afe79f43b639e4add67e",
+      "c69432f9577a12b8c713f8b7fe68dbcfa05432d6b120e8bed58c990135d6df8a",
+      "c5ff9b19424b859b9a6b46e4cd668a5154c7ae0e0199df6b1df21fb203254dd5",
+      "59b88247dec0c8b305fc6627ef134efebb42296f7e8664201ed81838c4dc407f",
+      "1160ccdcbf1696c7fbf808d0d34ccbecdd4f65597f06bac41451511f69395cd7"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-002",
+     "tiles": [
+      "01e5e9d2fdf97eb5c3f540f952b3972dcf8eea089d90074d782cd200da7e080e",
+      "3a6d1e1728e011fce26fa71cf80ab8a3cf665460dc1f287b9cde85de4ef96bfa",
+      "e1f56c7e5c91a9341f10ef4c9004b7cd90038eac6cbf928aefe15b6e7b633a78",
+      "d47d8230dc7722e0650b2913929eb3f7a762c10be0013bfaae0371d04aff1064",
+      "a5a090fb7f036df3c208b5c4713d1519920c0425a8177c7dec88a7962de6e8f7",
+      "402347aa2975c67b0f911b69add59f39bbeb2798bb8c25f2d80b23854175c1ee"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-003",
+     "tiles": [
+      "ef68282703c581d6f1e4e1740ce47bdd445631a9e8ed66125f5b9a8176314282",
+      "8572040dedccef649966620c6e935f47c306843a32196f6006957411a2b71d29",
+      "34ca173b96e20f960176e86508a21be29333af9725aecf6210dbdec41286901d",
+      "1b956804546d904d93f820d4ce6b36a07a46820e5cd84dbb1caab5a1693c89a4",
+      "3435e4df2a93279f8cc7df3882aa931959e1709601cde8671e177285173a467b",
+      "0e13965f66b371876bbf78139d997b2d6e80f9fbececdd403e49962602daa0f5"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-004",
+     "tiles": [
+      "29a25f04c276c1ab3ffcea8fbaf66183f7fb2345c3f1cb2936feea4fcf90eee0",
+      "0678cb373df07ad88012afdf0bbcef01982818cb99653e587aaaa594ea9b20ab",
+      "b2e87fc3fcb01a1ed8eea181f924f635fc6d6975cacbc6a1ffce7782f0574ef7",
+      "f0cb5d002474bcc2ce8e93c18234e4dfca5bf1148784f68b8c93c3d706ba74ed",
+      "51d109ffec2a4efeff6e3895ede59c15bb875a3da7d0591715f7457748188e44",
+      "a1beb92b9cc13f54e6327b5528f70e3070c3eb42fcb7bdc393bab691a98cd3d4"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-005",
+     "tiles": [
+      "d4cc180f4fb03112964e7ff6d83a39d7837255dc8f1e320e3ec10cac07b4cd91",
+      "ab0c05b2d8dc3850c75f9e3531926e3f46168e53161f5bf15b27231d0db06a78",
+      "e99507e17b12e72c05a5f7eb4111b11bebb4973d4b4e0843a36822c97d025d77",
+      "2da71dc83ac6069388b787ebede885dd4a23a4220b9c9bac9fe738cf2fd4e82f",
+      "2508672ee2443bcd47d114aae80b2c9ad3fc2400b41e70cbd2fa3894a0632b12",
+      "a7006e17e3f86e8aecd0ebe4613c3efb17a230828d864f1f0e7e64c2926f1210"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-006",
+     "tiles": [
+      "4a78ab5aef24ec9b64e0d9eab0091aafbef2a671486d4afd14b29645b55fcb2d",
+      "1679002dd5c58cdf27cdff04c8bd627f93ae366f9534ca82f83138c63b0f02eb",
+      "1ba6716c84a8f1cbd98299b6c2509fd8c3763695051803e625fabd8c470b5a5f",
+      "6fd97a77856627eea75c5f8265577eabda7668538c6ecb998a78047b2a62651b",
+      "4f3ec95167a6a548036afddec5eacb3a155371f4e2b1bc5c0d8bbee57666528c",
+      "93872e96ce03c2de3eeef65190c36b372d1a18ad5def6d6511ae327dcc8055de"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-007",
+     "tiles": [
+      "e1761751c9bc8969209af8b138fc911f9d260772be38f829705251daf7a0b676",
+      "23274e3e2fa7ed53811076d62212f40976aeb9353e2701cde06ee6638e6b31e4",
+      "c1232501acb6c3186a7a84eaf496287dc00c770f71c402d3da2536e11e642e02",
+      "79509d9273df7deb80595d27ac1f00cb38962714c005cf2f0ec082a084b5caec",
+      "6bd3f8535b3c5802450292d079dc78be3fe421056fb9baed8c97281b8578f801",
+      "8701c830055c339025aecdb59c2e94ab6d8bfbe209f87507fca3d88b6f374dfe"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-008",
+     "tiles": [
+      "34316c499b642aa473b45949dc901118b6a7a4a3a85baa56221cf5c95ec7f254",
+      "cfeaee69a0c2089ecc2a8f468719b52565efd49c04558cb512ca31609c20ec64",
+      "6853879d3379693edb4f88f809a16a3904bc97f2172617e9ac4461c473cc5612",
+      "668c965ecd05c6f80e8d35f24b93599f5f833d53a68763e414ea816e6d72e83c",
+      "a43e55dfaac8517930399ac84950dff6931e31c3e9c4dccc5b592a8699571bcd",
+      "e1e16d76b9b195f33d9351aa5c5998900042ddc6b3f60fb5ad9e9e70b619b43b"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-009",
+     "tiles": [
+      "7be43c435032ebac5c60d133cfb599ccd32f0b22926f5314432f34128a489226",
+      "c87241b6ae3c5f2aaded423a4c958313d88d1ce45f67e5b87e0b7ad3ce5eb415",
+      "5aa637dce0815138171ee40baa4165a093e5ae4052c6d9f0166b028eb147e598",
+      "bc41464233dec56d2d52033b3d1815baa23c873da0e25a323b08f488c5ce7871",
+      "458c2556529834a7da67d29a0286ea9471dfbf319d3b335c770d19f3c840e72d",
+      "9e4c9f5f33d2424ae1d49b4d0dc470a1a9a24022e8f8188f8e37f5d981f6dd86"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-010",
+     "tiles": [
+      "b6973dfac7b318bdab053066f0c078e4637349a9305fe74e8c0336fcf3bf5913",
+      "63b791693fd6b8d8960f880446f653c43f3049cf0c2d6ee4adb4d91b0e0fcb59",
+      "a5293294a17a56ebabdca07d04299b8b8e0553febc2ac37aa8b0bea1e7d6bfbc",
+      "0dea2e6d79e9a9e7c3223abac9372bc01afd8546ab1e605db498583169265b28",
+      "6ccfe046e085c95b58c2af538a3d55c99219d1ab122f980638f945e4c07d1cd4",
+      "6fefe8fbb2575c3fbc18540ec992a566a27aaac756e2ae06dd574a9ff848eeec"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-011",
+     "tiles": [
+      "b3ae90b8772d0d07be3d8eb6b20a8995b2431e40b4e6929f40be3bfb1fe6a16b",
+      "e0709e97c2d557252c339c72e4451e92ec023fd92823333c76b2ad5578714199",
+      "6b8c68f73fba5c2d52216c99e6b0fca7d667cd14f5b4b97c033f861a46dce960",
+      "014491a9c42f6031ac39c4acfb16adc05759add33894cd2945c84279773109b1",
+      "036f845b4495cbed6631dab9b0c447d87abea22af0e2bad5ee35be5a2889bae1",
+      "0a4113d440fcef97ca94ff08f644f7310925300ccbabc2ee3dd2671ebbaad876"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-012",
+     "tiles": [
+      "1efd55f09952ec6b4b4675238ce1df16e7bb6c5c34b1e9cd66416e1c4ffca19d",
+      "937b336169e6a439f70c60800f5548b5c645a61eae425bf7276df42fe91d3858",
+      "f387991cc7e58e7cb9466cf8fdc84a92e8feb41264dae9d0df7ca12f207704ad",
+      "4af72a0c650209250035887938f1fb412b0b5ff060573c8d4cd4cad8b9b6dc13",
+      "6cce742434e86b75432fa964400ee5e1bb0de77a4c5b86cac509e577f1cc5958",
+      "3d65390d72d3c3f7267c0c46b4f6ce51e803ba71765c3e1179b84caac8f49d41"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-013",
+     "tiles": [
+      "944743808cce55e3c0d2f4c62454aa89ed4b49d70dd9afedd8238198f3905825",
+      "ba91fa5a1184f5fa695af01be849d17bf550c6a3e33f8617c07c8aa0861212e8",
+      "390fa5d62c8ff00a8e7a6f70731858e6d6ce7ae88425cf11c1c0bd2c97dfe84e",
+      "ddda18ae8aea2691032f1b0f8a363848ffa4c0b5e2f57b2dac5110efa552a0fa",
+      "fa7b4723dcc94d1121601a010d1cbb358271912b2cd419489efd805a20d5d2ae",
+      "32843f642603d85a00304385a6f4d9bc7012f84fe3bd82be2593a4f416c48338"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-014",
+     "tiles": [
+      "d022d031328ccd82fec3975414eb835108699d76515e0e1ac23346429aa9a3ac",
+      "12ec499e09a955ad98142d4bb7ec3ae159f5be81200d1ed5c0342279da9d94ed",
+      "06155fbe35d77a989e222628621268c6ed5863f33cf553c323b7e3890d2b5232",
+      "0c1aedd4a13a83f489ba2ee625af6d7fdcfc8f5e34edab1496eb5f6692ec1b37",
+      "b5fbbd7cec35071bf06e5ccd501ab7b6dc768b234f63646d1cbe5815cafcaf66",
+      "1ff92f6b839f9f14415900acce41a37c0a434350cf00ccff9fee05b9b6d3edff"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-015",
+     "tiles": [
+      "f6379851a729b957e6ae3cb75e3e69fdf40a96fe3a45ea535d018b78fcec04ab",
+      "c5d93c88d5acdb229760c340b719594b50cf20a48cd318742fb305878a83f022",
+      "515d7452c0b97aff5d3e2ee447f4ca8d5e91da4ecce865fdbbf8170c2ad13e4e",
+      "3b7864daa4dc63b9b5768495115e63d09244b69d1bfa4d62b5fd3526aba3c3a7",
+      "658b4c07a70a6aac9e715fb3467371133530c13145be8d4946c9cb1e01cdc3df",
+      "a449ac0a439d60f1245fb90bb33f8f907950f8e376b009117efe120c20cc2336"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-016",
+     "tiles": [
+      "dcc0d6e025cdce8a64b383082aef3f4750762ebcd53b51091ccce6940ec66b2b",
+      "4f80e4ee748a6d003961a5cc21624f5474361a8c88f9406b4046d84b2d8802d7",
+      "dc7b775ed7f13435de26c185912f7700591b682bebb5479620d01140a35e5925",
+      "34690fe652bb22c932c4cbcf0c2f32447551bd49443e1d83af3908a7899d8758",
+      "c8ba03a8c23c11598a46e488c2a506cd1e920263113cf6fb1f9d9bcc0563ab34",
+      "b247a2e74b9bc0c8bcc761c864ec02c75c8aa6d5ae76635ea9f1f65111e08691"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-017",
+     "tiles": [
+      "3c66cf274f0986021f36ef535f54211eb2cb5840273609cab97baf7ebe4599ea",
+      "4c3cc2fc54c50c47794b74816867a55e7ca0ea34a9fe5221f8ab1b183c73a9bc",
+      "c3f9b13cce71da0a81ceb5baa00de7c276d61c84aafa9edce11037da4ef1419f",
+      "b70b4d567a5d6d93a11b16115f118eacb9be42c2997b6ae24dd334feb39e3143",
+      "edb9017095423b7359ecdbc2490ec313d1e804e3481bcb34b871d9b991821973",
+      "1b54961d1b859647cedf4042840cfe3b7af7ef3d8806f6c67c32a950686f1ab9"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-018",
+     "tiles": [
+      "ed076a513e097fc912eb6155f0be0b5a659f8b54e66fa968d76c6ce9aa7bf6c9",
+      "1e8a5ddf8d57e8daa96f97a25f90c9c430faa832e04f7482177979314908b521",
+      "79229c85b55ee8ecd97e4de880690a295ef693173a3dd735ec6adbd17e10592c",
+      "640120821c0f03df0315e1259eaf39522b1a2f246195988402efe742e8651e90",
+      "7154e5eb0d0ba3cff8a0c3990d9cfdbbf5e24f4e08a1baf646e3e8111b525081",
+      "37cac21902bb58e38aa646f7ee15f165500a58feec76085b9637497e222ca4e8"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-019",
+     "tiles": [
+      "7ecf9cdb2bc3cf7a72684d88612140b4ff63006ab43274b3519032bb02836a98",
+      "fe2678d444050ff3b65eede43a6114c6da376a7a9ea72711001136a729d14d2f",
+      "858d4e7edbcde61690d41c9521cccb26cbdc818ea619e13939786dc8e8f989bd",
+      "291c27b7d5c1cc4f9dda28ffc8d8113c82a2a848a366158d172d33c87d19f784",
+      "d25c9d10738890931b375138cc4f2611924f6f5cc7e1412e4de57496bc64fcb0",
+      "b1df076e2225f10aa4824b1bfb4a0ef350eb68bb48066a7bcaeb401f729abac3"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-020",
+     "tiles": [
+      "9ffb7040cfd8caed6b2b58927c4bade6bc9ecb5976f89260cdbe735fef35b395",
+      "2d11b0555d865c09eba97232fc1c71c8d6087d1193864ea4267209d50fdcab64",
+      "7cc87b0c03ccdc8489b0af80be6bdfbc84c60c4e3ee66505e94b1a8865df80ab",
+      "988cc2efddb110c5af72d8c7f745041a01300f4f933de0159064726c1be57ab0",
+      "8c5569be5aeaaf6a193729bdaea5e6810d4d551c469f1e33b6d062953e0f3948",
+      "b8195259a651f1000004a27795936da683d56d08b1a7a9a51701b257bfa639a7"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-021",
+     "tiles": [
+      "e1734e8835272691e808d62b181f8740e55f70fdfb9d04014465bf236083b4e9",
+      "60ad19cf3d3b975ffd6ba1cc553afb814214f65ddeb9e38a1271f2ae69106a1a",
+      "9485ed591b7772d648c4fe63057d5961fdce36af0994ca6803dbda95b813701c",
+      "e4c30c11dd1c8b19f61daf215d980ae8616173948a68045c816bdaaba30101e2",
+      "3dcd13c8774cd9bd690ac211ba7c3f0f739b50113b2d3b776d07942caa8792c0",
+      "92933364c9fe5a299d755e19830636eca05122f516d36a136bb4dac901d2d7d3"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act3-jungle-ruins-floor-022",
+     "tiles": [
+      "3c2f4549fc3a6977fe9c653756bad967f5aea39afed1b2c821c99bdab66d65b4",
+      "9e355e39288f16909b26436bb25c93f8131b36c5d92b650a5378c900edfcc27c"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-001",
+     "tiles": [
+      "52f5970f2ee8c0189501918039c3e9937250fb4a1e2562505aaa52529f62a0cc",
+      "73f7ad92990f59754e422900c27fb15fd83565a195c2d47b0081a769d04d9186",
+      "18bd9bd3b7c4b90943ae63d3e1865a49e3b8a06426dbaba3255e4d283bfa5375",
+      "01174405ddfc29bf8543b9a9b36f3044826e5278d327d1fd917059a740acbca1",
+      "05b72f44f51e05b78c1c312590eaed62496944d153f50f4d8feb8efa7fdb03e7",
+      "c0c98423d273bd87ac6db3120d16ac5f61ba2a94565a7cee7214cc7faa9121ef"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-002",
+     "tiles": [
+      "1ecce7bde30409302c05155c1ff184d035f89fbd05d8bef37150c0875281f54f",
+      "3666793bd3263bee23f75a7fd4f56277ea49395129be851e18a294c24dc81fe1",
+      "71c1087aa02f2b3599d19148189ceb930097315fdf9f37ac852a1c9f3597da50",
+      "275bbdf6122a2e78b70ddf3f4c536c634d52a3132e9d48d2860fb0ded85ff4ff",
+      "2162bb483b4bad2d58c5bff4894fd98787cca40882a7f8e78a690a319b04c069",
+      "5b6a095c3e925811c15ea1fcb47a302ad7bc73f9f5d2fb94f6ab09a7e3db0fc5"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-003",
+     "tiles": [
+      "bdf73ac807ca7d478ef687929a25e4932cf1f010b5815d831d285fb351dbca9f",
+      "4fc8bdfb269722303991fae358de5a521b85e72b5ce7fe8c873c041cd29823fa",
+      "526f62277dce62c6b3461d6c670e57b15c9e6be87a2339b50b6f48e9147b8df3",
+      "bbf55595c9bea30563c52f5fb97d22e67d4d8821ffed745a00439f0116a234bd",
+      "94ed2eaab64bb88feb73c79859394c92eb23e11a18fee937ef9c0f3bd2ad2ed6",
+      "d2b6224e4a453ce3059b20260e685c12575d694b4dde46261e2835c471ed30a1"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-004",
+     "tiles": [
+      "54caba463b5f23aa442b5f7bd771d8942c170002083b8ee8aa31431d2073ecfb",
+      "87ecc13367dfad8238a3756784446544ce7381c65679b6b236151e32b0b63207",
+      "6cf7810b8dae6f2e9957ff9eb9fb57411dc07ef2d6732847050bf49195157109",
+      "73928bf6875f5d0e29af2cfddd4333b9008e8e7bc1cf2458e10a6768e717fc53",
+      "e4a413fcd46a3970a2ff50127eaceec937c8535ccf653ca379c7f9f6bedd5837",
+      "73512f1aa850a0be7b12e9c5100e41202f8da6fff8b61c62cb0f80954d459912"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-005",
+     "tiles": [
+      "135758922aa136d749ca0cc68a2476f803e7d238748d44b0d883dadddc0f9f04",
+      "64f9007727cf5608979f2e9bb468c66776b2832885c28a689de45f7b415fc9ab",
+      "63ac46197404a28092412d3c762a99d094e5fd2a07427ca531e116998ce21f61",
+      "e9bd5503bf7c98fb7588f5d6678774f0b10d49299e9a7f2c105a6cb0c6146ff0",
+      "0927d93cf7535c5a1cff3fd2563cb7d278bb721086996318aa5da5bd9e155587",
+      "75702e212ebf0ecd44e77b924e4ccc9facb12569942c9a74ba32c53a4197fe27"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-006",
+     "tiles": [
+      "e85459172901c7e7490ee72f89eb9cb561c022882a305027ced1e14bc7199f02",
+      "9c9683e60864aaa9cba796857175bd753327c474bf84d0076a65f1ddced6ff1c",
+      "9a3728e8b446aa040f2fcf081ea212a3e4f999218eab794fef6f3d6fdc0700ea",
+      "3783a1cd7e8211b1c94f27921662e9a0bbe5b4f5395c0c5154a000ac971bea44",
+      "b9ebede5a87a02a6f1d467a0c790c051047781b983cb55b1b449c5eca30efd57",
+      "93f630a706eeb31f6956c424c29ec0c0c4ed5138f15f83047031a607bb8e6f78"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-007",
+     "tiles": [
+      "ff55c84e642a698ae372188f964bf7aec3f32c13bfd8f1487d4b3b001d31a11e",
+      "5f121061c30597f27cb7886dfeae73cdc438ab6964301a67cf177f0f91651ba1",
+      "577df0efc4c4c3252d5d9b6966c74515228d45567b11eb475658b174440da4dc",
+      "3113b09d6a2beaef4e25a93318af0f835db61093e1e7dc824ac461637cc9761e",
+      "bca7de379e4a9e4bab2b0d39fa95202ae61ed94c3596d7bdf9a02423f349ff65",
+      "939ce87f85b21263153463c9bee60685941ad3f14291361ca51f1ed5215e60f2"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-008",
+     "tiles": [
+      "3f778fce3689f795f19e73d8a7f458ca9bdb1ddeb8b2045371fd45a197d00dab",
+      "1cdacf409ce11a92978d576f75a8cffa62ba8ed29a2221cd37e6f5f8f223e7f0",
+      "9f5cfdf2512b3bb44ab5c4ca98b362e47688bf656b8ea78312ff931eb5e5da6b",
+      "8ed3f8cc08e2b2c22aba9397d660d9840756b69412ed36a78f3b7e16dcc8be1b",
+      "e05d7f879d83407bd709bea19db465b1a87a476e8bfad396999d253f09cf1bb6",
+      "2ed37be48ca060f6e2bf37cd3eec4e371db35efd4ffde36c87d187a3c1a6fb06"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-009",
+     "tiles": [
+      "71b7591d378c2de0b6351693b30c2504603c7caf11c412337e794fa37bd698c9",
+      "91ecc681669076f529fc670038b24b6117e0dd9bb02f8854eb0e6dcbbcab6364",
+      "f7262cc5f1dc8ffaf249dc2bda3449eb40559650385dd5bdb6669d6521d53564",
+      "cc693b6a45ba2d9abe5b479a57dd9fe355f6e9651993bcb7952964d745eccafc",
+      "f0bd76b1644c6515d9e8b676e8d167a184ff472e5f6f912ff25a544ab26072c9",
+      "6f8e26a8a03bc4a8c5d2e0a34c175fb90125c30e090eac576f10068e37bf9250"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-010",
+     "tiles": [
+      "52f606757f297ddab7ce76c0d63b598ada541b447b3860a4c3b4b734af0e1a7c",
+      "fd6a75e9cf0e2f43abdc02e1d2cdb77acfc8ed16646c7a6c5b06d9c91006d181",
+      "3ab4fbdc5434a226e92771833c25b834467289cd51784dcd96038f6e5b781508",
+      "60288489ad0daa43454544907beafe39a9b24250e763462769bbba2c0a53dd38",
+      "78bffd379c451bfabbea1174ce647b2ba507d6d03cce083340a2816ec8e9c451",
+      "7be49a2f199e4b55b6578cb04054480847bf6f2d983b52b0ac680a52fe1f072f"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-011",
+     "tiles": [
+      "9dde8ebe82c02e6db7902676f31a6ce02ef48f3fee62dd19b239f4a6c0eb4091",
+      "3641b0efeeba2854a8430a9d161f728b667ff691fff5ade375391fb5f7c84bc4",
+      "880f3358b713d37ab8480fe80b52d5b29a69e26e1ff8d9e2d67645ac572cd2ad",
+      "836c8c956812d8bdad53a105edfe20ed4bc350726cdd22f4c0086521cd4ec29b",
+      "6d96e7ee71b53a4dd4c2fb6be5d15912b223ce33ff116e624f30dad0f383ef7f",
+      "307412774e22c65641fccb5250d04f8e069d0de8e4d7bfe751bb1b77d41700b7"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-012",
+     "tiles": [
+      "00ffaac7d9e353d2dd9f40dc681ef50f28b4a6a90f2d9bc7733fe347d80b8115",
+      "af2cd7e1478c5c6adac1abfc29b68719ed06422c98b4f9f6ca2c66f26f8f1f06",
+      "f1a50b2472e4da3be54e181a73dadf454ae4705b509980f30e538cb3b11cef4e",
+      "a1ee8e253a2e50a1ce63160a1811ac99f20101ee7b3d03a6f89b83ff63309ca2",
+      "fdcaf6b87623a1e7f2f24fc50bca14ce5ffca66030cd01c49faff6bfa29ba0fd",
+      "4184c337e9a2b511f66e052e4523be237847ececb4dfb573fc3815ecf62c5593"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-013",
+     "tiles": [
+      "5eb50f3ca54d429019445def33a0a3b259d5554ed8072cc533f1c7ba896acaec",
+      "38147c19b622f84f442a368cd1017249988421b9126c0b7bb2e21230e7fb0fcf",
+      "4792e7de84d8a39697baea82aefcbdd72076a5150cc8d6ce49ba4ff073cd9b37",
+      "755ecd095ad4d9395f9732eba7d55cd80833f9202258f47abea542081e35e883",
+      "aa52f0e5621783d896056adae4bc49543eb90ee1cdeea5bfad15178331650483",
+      "15907b78a936c29176e097bf424c41fe86d8b281d8adb026ac19883e3f08a46d"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-014",
+     "tiles": [
+      "18c20ca014e1f199658b6dd8f6ceba21ab5032811689a33db44648e2b3881518",
+      "db04b52a527604d875da743d21b3f3da947803255e3137bd6b956b6e31743c56",
+      "d7ad40b29ef2d5eb4eb619e9404fcb79c7c2188b208eecbdda721ecc46797b0d",
+      "d7983da3349f087d903136c07eeab953a9d79c8459731ef2135a7d513d3a3920",
+      "71f5cbaaf2b93d082a2b269b42e3f1101606975de3058c01f9a10347d502201e",
+      "7e39bc612f7a891d5e809b6af2bdbfdfdeca31018505f682c04d73e85ff40218"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-015",
+     "tiles": [
+      "098178ff74e90c66eca5d9cb14eb14506c442d82c6802e8a1856aedcf4adc686",
+      "69ce7642ab6c4dfa500e5fa7b2e9d6b6dad799c9528569e2ab3a1b972dbe9983",
+      "471530b57ad4a8b09ce885e54eed842290fbc72a07b335dff5d8fd75399bcdb3",
+      "a9624f9641fcfdee66ea3e7456364f5e9a0418d0ced63798f55e1990c0cf45aa",
+      "b0973761679bb696b02db5f5b18e8a7882024dfbca26b706be6a4c8cae4b42cb",
+      "b0a027f9d6a39d9e07e59760d5ded5990106bbf226b289903b11269e71dd9797"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-016",
+     "tiles": [
+      "ab534ff022a21742d304094c0cb8bd6133182706da372dd87eaacce2d4b84814",
+      "a58e8e1a2aa4da52a3b850daf83e16e393ca0af4dc704c9a0fde37a9bb4b4822",
+      "71252a4f13bf7d13256d2f6c95a64d827e3a82bf6cda650a0aeb575fba591ded",
+      "8c6cdabf43ee08958fbe4f55a167b7f6bdc593c3aad12ce6ed73bbd3869a503b",
+      "97ff952bb4083c14962cdb0ee06810516c0ac162eef700c37fec438c8faa018b",
+      "48778c711da382550b34768289b5d345334c647406b05e33614f5f64d81460b8"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-017",
+     "tiles": [
+      "ba4dc111fbb4daa1dd7c1f39f8a4cea5db072c464ce6eb0c6ba7d2901dd6f5a5",
+      "1c5d905abb109e13050407dd367fffabf533322083f9dab0dbb8e5664ef08b1f",
+      "95a5eb1f7d93a12dcf7cf5de047ffffdf3b90377d40386bcd8fb7d7dd69f5d10",
+      "62ce79d0d58651df78528398cfdff4fa87f51dcf1c2a0987a7434e3a2613e085",
+      "121533876580b8ad6aa5409917541e7c8788456500a1494eb92e4db5536ec09a",
+      "687d2229fb0b863d1e3e13563505b149009783d81a3f460498d341ed852efcbd"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-018",
+     "tiles": [
+      "290ddf638b418d8c0b139daf8c89a18e2db49ec4f0cb5a81b2cf47d76624fafa",
+      "1fc8c2169ad4fbede94204f5552090a24e865c12e3dcd52f5ab565ad6db87e08",
+      "c69dbb603d1553dce9631603feeea0ef111d4bc400ec3cc894f0fa175ee6b823",
+      "a628e5717c3eb0b9109b231e184c079b73b3a08f4ba2139c2bdc4c9fbbcef9ea",
+      "ee6be5a9bc6d21a438f2e19d661ac82622e12bf77a9329343018b07f6fd80f33",
+      "18d83d058fff7f51e4059ddcda71f7fb5b67311edcdb90e21cd3c585918fe098"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-019",
+     "tiles": [
+      "01c87b911480fb1e0ab1cf84eeb6852c1277590dd82ce13fc8faf6f9168d3f69",
+      "7a9acf90487f0caead1074aa538d02348adc4eb7fa34d3839f0906da0dd45b96",
+      "e0f8bf53b7eba55b9a3f09158a37f86a1e2ab07d50c70167bf300e8dc9488ffd",
+      "63cf19f3617e131f942e4f940f8f7f78aa8f19cf417c7a3dc9338b765bb2455a",
+      "938caecf645e117302f1ba31be58afa0185a896d6f52d74aeea0d54fdb36cebd",
+      "78c0666e3e009ba176142abb72217e3a73a4fa6c1229f91202b2da7ac063c66e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-jungle-ruins-wall-020",
+     "tiles": [
+      "aa77dd7e407a0565087c9d18653c531d481d72c5a72a416a45a74701aa5c59d3",
+      "070f13a1c211ce3ee36940ff3b4101d30dcc39ef66cc4508a59884047a3a3f4b",
+      "9687b25ce3d9c92834cd921e4611a92d31052b203486d57291aca4f595a0efb4",
+      "d79e9bd9e283f91c0af0500e9736102a551bcf03ada617a34e352752144ad49b",
+      "62306c1d04355a53a0b429576b295705c66fa70771163d622be1e7c981e676fb",
+      "7f35b90d37a1c9b84b9f84bd4c6ec24c5e73ae911a5a2c88212da446de749501"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "act3",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}
