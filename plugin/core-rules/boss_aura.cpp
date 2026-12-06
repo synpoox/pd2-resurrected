@@ -10,6 +10,7 @@
 // 10 auras (AuraSkillIds), so the decision sets the skill and level itself. Monster 704, any failed lookup (no monster
 // data, a bank without the skill) and a failed install keep the loader's native auras.
 #include "boss_aura.h"
+#include "../core-events/part_registry.h"
 
 #include <D2RLPlugin/encounters.h>
 
@@ -104,3 +105,9 @@ void InstallBossAura(const D2RL::PluginContext* context, char* report, size_t si
 void BossAuraState(const parts::Part& part, char* out, size_t size) noexcept {
 	std::snprintf(out, size, "%s: %s; PD2 aura picks %u", part.word, part.report, g_picks.load());
 }
+
+namespace {
+
+PartReg g_part(150, "bosses", InstallBossAura, BossAuraUses, BossAuraState);
+
+}  // namespace

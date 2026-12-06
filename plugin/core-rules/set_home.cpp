@@ -1,6 +1,7 @@
 // The SDK's LocalPlayerReady arrives after initial town placement. Keep the existing
 // save-read hook for placement only. Commands resolve the current game independently.
 #include "chat_commands.h"
+#include "../core-events/part_registry.h"
 #include "character_time.h"
 #include "lan_identity.h"
 
@@ -100,3 +101,9 @@ void InstallSetHomePlacement(const D2RL::PluginContext* context, char* report, s
 	if (installed) pd2::lan::Start(context);
 	std::snprintf(report, reportSize, "home placement %s", installed ? "on" : "OFF");
 }
+
+namespace {
+
+PartReg g_part(170, "home", InstallSetHomePlacement, SetHomePlacementUses);
+
+}  // namespace

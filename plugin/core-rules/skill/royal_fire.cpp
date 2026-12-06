@@ -1,5 +1,6 @@
 // royal_fire
 #include "common.h"
+#include "../../core-events/part_registry.h"
 #include "registry.h"
 
 #include "ai_registry.h"
@@ -151,3 +152,9 @@ auto CltDoRoyalFire(Unit* unit, int32_t skillId, int32_t level) noexcept -> int3
 PD2R_SLOT(38, CltDo, 123, static_cast<CltDoFn>(CltDoRoyalFire), "royal fire")
 PD2R_ROUTE(18, RadamentBossRoyalFire, SrvDoRoyalFire)
 PD2R_ROUTE(19, LucionRoyalFire, SrvDoRoyalFire)
+
+namespace {
+
+PartReg g_arenaPart(30, "arena", Reported<InstallArenaSpots>);  // Royal Fire reads the arena centre (#962)
+
+}  // namespace

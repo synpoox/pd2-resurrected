@@ -17,6 +17,9 @@
 //   the host; with no handle the transmute is refused.
 // Native: the SDK has no cube-recipe service, and the matcher and search run inside D2R's cube packet handler.
 #include "cube_stacks.h"
+#include "../core-events/part_registry.h"
+#include "buy_stacks.h"
+#include "stash_stacks.h"
 
 #include "cube_leftover.h"
 #include "log.h"
@@ -515,3 +518,18 @@ auto CubeStackCounters(char* out, size_t size) noexcept -> void {
 	std::snprintf(out, size, "stack matches %u, leftovers back %u, refused (no player handle) %u, deferred %u, dropped %u",
 	              g_stackMatches.load(), g_leftovers.load(), g_noHandle.load(), g_deferred.load(), g_dropped.load());
 }
+
+namespace {
+
+// One part for the three stack rules: cube, stash and vendor buy.
+void InstallStacks(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	char rules[200] = "", stash[100] = "", buy[60] = "";
+	const int installed = InstallCubeStacks(context, rules, sizeof(rules)) + (InstallStashStacks(context, stash, sizeof(stash)) ? 1 : 0) +
+	                      (InstallBuyStacks(context, buy, sizeof(buy)) ? 1 : 0);
+	std::snprintf(report, size, "%d/3 installed: %s, %s, %s", installed, rules, stash, buy);
+}
+
+PartReg g_part(70, "stacks", InstallStacks);
+CountersReg g_counters(50, CubeStackCounters);
+
+}  // namespace

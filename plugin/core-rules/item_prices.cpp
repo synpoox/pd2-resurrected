@@ -26,6 +26,7 @@
 //    SUnitNpc.cpp sell handlers (server). So the client refuses as it does for a quest item and the item stays where it was,
 //    and a host refuses a sell message too. Native: no PluginSDK service decides what a vendor takes.
 #include "item_prices.h"
+#include "../core-events/part_registry.h"
 
 #include "item_price.h"
 #include "item_rules.h"
@@ -315,3 +316,10 @@ auto ItemPriceCounters(char* out, size_t size) noexcept -> void {
 	std::snprintf(out, size, "item prices: %u prices without the stack quantity, %u repair quotes capped, highest repair quote %d, %u vendor sales refused",
 	              g_weaponSkips.load(), g_repairCaps.load(), g_repairMax.load(), g_sellRefusals.load());
 }
+
+namespace {
+
+PartReg g_part(80, "prices", Reported<InstallItemPrices>);
+CountersReg g_counters(80, ItemPriceCounters);
+
+}  // namespace

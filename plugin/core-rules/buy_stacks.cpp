@@ -16,6 +16,7 @@
 // npcmenu buy path (0x11204d, 0x11205f) gets the same redirects, or a second orb buy requests a free cell while
 // the server expects the scroll/tome destination (4, page 0xff) and rejects it before charging gold.
 #include "buy_stacks.h"
+#include "../core-events/part_registry.h"
 
 #include "item_rules.h"
 #include "log.h"
@@ -148,3 +149,9 @@ auto InstallBuyStacks(const D2RL::PluginContext* context, char* report, size_t r
 auto BuyStackCounters(char* out, size_t size) noexcept -> void {
 	std::snprintf(out, size, "buy stacks: %u merges", g_merges.load());
 }
+
+namespace {
+
+CountersReg g_counters(70, BuyStackCounters);
+
+}  // namespace

@@ -1,4 +1,5 @@
 #include "chat_commands.h"
+#include "../core-events/part_registry.h"
 #include "combat_stats.h"
 
 #include "character_time.h"
@@ -653,3 +654,9 @@ void StopChatCommands() noexcept {
 	lan::Stop();
 	store::StopPlayerPersistence();
 }
+
+namespace {
+
+PartReg g_part(160, "chat", Reported<InstallChatCommands>, ChatCommandUses);  // after "sockets": its channel carries guest commands (#1144)
+
+}  // namespace

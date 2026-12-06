@@ -2,44 +2,29 @@
 // Shared (host and client must match) and NativeHooks; a mod-scoped plugin in <game>\mods\<mod>\d2rloader\plugins (ADR 0004, #1180).
 // On a game image other than the one in rvas_*.h it loads, logs the stamp and leaves every part off.
 //
-// Parts: each has a one-word name for the log, the status command and core-rules-off.txt
-// (<game>\mods\<mod>\d2rloader\config\core-rules-off.txt), which leaves listed parts out to bisect a crash.
+// Parts: each feature file registers its own (core-events/part_registry.h); each has a one-word name for the log, the status
+// command and core-rules-off.txt (<game>\mods\<mod>\d2rloader\config\core-rules-off.txt), which leaves listed parts out
+// to bisect a crash.
 #include <D2RLPlugin/api.h>
 #include <D2RLPlugin/lifecycle.h>
 
-#include "../core-events/arena_spots.h"  // the "arena" part: Royal Fire reads the arena centre (#962)
-#include "almanac.h"
-#include "boss_aura.h"
-#include "buy_stacks.h"
+#include "../core-events/part_registry.h"
 #include "chat_commands.h"
-#include "shrine_rules.h"
 #include "crash_guard.h"
-#include "property_ids.h"
-#include "require_entries.h"
-#include "cube_rules.h"
-#include "cube_stacks.h"
-#include "item_prices.h"
-#include "stash_stacks.h"
-#include "pd2_engine.h"
-#include "item_rules.h"
 #include "image_gate.h"
 #include "log.h"
-#include "lod_records.h"
 #include "loot_rules.h"
-#include "merc_ai.h"
 #include "merc_rules.h"
-#include "socket_rules.h"
 #include "off_switch.h"
-#include "parts.h"
+#include "pd2_engine.h"
+#include "property_ids.h"
 #include "skill_functions.h"
-#include "summon_ai.h"
 
 #include <windows.h>
 
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <iterator>
 
 #ifndef MODKIT_PLUGIN_NAME
 #define MODKIT_PLUGIN_NAME "core-rules"
@@ -68,102 +53,14 @@ constexpr D2RL::PluginInfo Info {
 	.flags       = D2RL::PluginFlags::Shared | D2RL::PluginFlags::NativeHooks,
 };
 
-void InstallSkills(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	InstallSkillFunctions(context, report, size);  // the summary line; `core-rules installs` lists each install (#2286)
+void InstallParts(const D2RL::PluginContext* context) noexcept {
+	size_t count = 0;
+	parts::Part* list = Parts(&count);
+	if (RegistryOverflowed()) {
+		plog::Warn("parts registry full: some parts or counters are not registered");
+	}
+	image_gate::InstallAll(list, count, context, PluginName, g_imageKnown);
 }
-
-void InstallItems(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[600] = "";
-	const int installed = InstallItemRules(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, ItemRuleCount(), rules);
-}
-
-void InstallCube(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallCubeRules(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, CubeRuleCount(), rules);
-}
-
-void InstallAlmanacPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallAlmanac(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/1 installed: %s", installed, rules);
-}
-
-void InstallShrinesPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[300] = "";
-	const int installed = InstallShrines(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/1 installed: %s", installed, rules);
-}
-
-void InstallStacks(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "", stash[100] = "", buy[60] = "";
-	const int installed = InstallCubeStacks(context, rules, sizeof(rules)) + (InstallStashStacks(context, stash, sizeof(stash)) ? 1 : 0) +
-	                      (InstallBuyStacks(context, buy, sizeof(buy)) ? 1 : 0);
-	std::snprintf(report, size, "%d/3 installed: %s, %s, %s", installed, rules, stash, buy);
-}
-
-void InstallPrices(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	InstallItemPrices(context, report, size);
-}
-
-void InstallMercs(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallMercRules(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, MercRuleCount(), rules);
-}
-
-void InstallSockets(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallSocketRules(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, SocketRuleCount(), rules);
-}
-
-void InstallChat(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	InstallChatCommands(context, report, size);
-}
-
-void InstallLoot(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallLootRules(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, LootRuleCount(), rules);
-}
-
-void InstallSummons(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[256] = "";
-	const int installed = InstallSummonAi(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, SummonAiCount(), rules);
-}
-
-void InstallMercAiPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallMercAi(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, MercAiCount(), rules);
-}
-
-void InstallArena(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	InstallArenaSpots(context, report, size);
-}
-
-parts::Part g_parts[] = {
-	{"lodrecords", true, InstallLodRecords},  // first: no game code, only a file the loader reads in Phase 11 (#2732)
-	{"skills", true, InstallSkills},
-	{"arena", true, InstallArena},
-	{"items", true, InstallItems},
-	{"mercs", true, InstallMercs},
-	{"cube", true, InstallCube},
-	{"stacks", true, InstallStacks},
-	{"prices", true, InstallPrices},
-	{"almanac", true, InstallAlmanacPart},
-	{"shrines", true, InstallShrinesPart},
-	{"loot", true, InstallLoot},
-	{"sockets", true, InstallSockets},
-	{"summons", true, InstallSummons},
-	{"mercai", true, InstallMercAiPart, nullptr, MercAiUses},
-	{"bosses", true, InstallBossAura, BossAuraState, BossAuraUses},
-	{"chat", true, InstallChat, nullptr, ChatCommandUses},  // after "sockets": its channel carries guest commands (#1144)
-	{"home", true, InstallSetHomePlacement, nullptr, SetHomePlacementUses},
-};
 
 // Cast Triggers allocates its 5 relay pages upward from the image (within +0x70000000) when tables load, and D2R's
 // render-context init can fill that window first (#1180). Hold the first 16 free 64 KB blocks from plugin load and
@@ -259,49 +156,16 @@ auto StatusCommand(D2R::Game::Client* client, const D2RL::ConsoleCommandContext*
 		std::snprintf(line, sizeof(line), "off-file: %s", off_switch::Words());
 		command->plugin->WriteConsoleMessage(line);
 	}
-	parts::WriteStatus(g_parts, std::size(g_parts), command);
-	SkillFunctionCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);  // also in the plugin log, for game checks and crash reports
-	ItemRuleCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	MercRuleCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	CubeRuleCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	CubeStackCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	StashStackCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	BuyStackCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	ItemPriceCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	AlmanacCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	ShrineCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	LootRuleCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	SocketRuleCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	SummonAiCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
-	MercAiCounters(line, sizeof(line));
-	command->plugin->WriteConsoleMessage(line);
-	plog::Info("%s", line);
+	size_t count = 0;
+	const parts::Part* list = Parts(&count);
+	parts::WriteStatus(list, count, command);
+	size_t counterCount = 0;
+	const CountersFn* counters = Counters(&counterCount);
+	for (size_t i = 0; i < counterCount; ++i) {
+		counters[i](line, sizeof(line));
+		command->plugin->WriteConsoleMessage(line);
+		plog::Info("%s", line);  // also in the plugin log, for game checks and crash reports
+	}
 	return D2RL::ConsoleCommandResult::Handled;
 }
 
@@ -333,7 +197,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	InstallMercGear(context);   // not a part: the off file cannot drop it, or saves would lose merc items (#1627)
 	propids::Init(context);
 	g_imageKnown = image_gate::Bind(context->exeBase);
-	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, g_imageKnown);
+	InstallParts(context);
 	return context->RegisterConsoleCommand(PluginName, StatusCommand,
 	                                       "PD2 Resurrected Core Rules: every part and its counters; `installs [failed]` lists each skills install; `armageddon` (dev) turns a Phase Blade into the Armageddon Blade.");
 }

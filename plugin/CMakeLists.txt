@@ -75,6 +75,7 @@ set(CORE_RULES_VERSION "0.4.0")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	"${D2R_TOOLKIT_DIR}/plugin-template/src/skill_router.cpp"  # the toolkit's router: slot 190 dispatches this mod's skill routes
 	core-events/arena_spots.cpp  # Royal Fire's ring centre reads the arena's centre spot (#962)
+	core-events/part_registry.cpp  # the PD2R parts registry, one per DLL (#2873)
 	core-rules/plugin.rc  # ABI manifest resource: D2RLoader rejects a plugin DLL without it
 )
 # The per-encounter placement data (#947), one file per encounter: built into every plugin that reads placements.h.
@@ -122,6 +123,7 @@ target_link_libraries(plugin_aa_settings_host PRIVATE core_common)
 # extra production source names it in PD2R_CHECK_EXTRA_<name>.
 set(PD2R_CHECK_EXTRA_parts_uses_check core-events/part_registry.cpp)
 set(PD2R_CHECK_EXTRA_image_gate_check core-events/part_registry.cpp)
+set(PD2R_CHECK_EXTRA_merc_gear_check core-events/part_registry.cpp)  # merc_rules.cpp registers its part
 set(PD2R_CHECK_EXTRA_altar_page_check core-events/altar_page.cpp)
 file(GLOB PD2R_CHECK_SOURCES CONFIGURE_DEPENDS tests/*_check.cpp)
 foreach(_source IN LISTS PD2R_CHECK_SOURCES)
