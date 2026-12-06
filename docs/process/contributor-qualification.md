@@ -78,8 +78,8 @@ and claim one as [CONTRIBUTING](../../CONTRIBUTING.md) says (comment; a maintain
 
 | # | Change | Requirements | Evidence |
 |---|---|---|---|
-| 4.1 | **Docs**: a fix to any `.md` (not `docs/deviations.md`) | No changelog fragment needed | PR link |
-| 4.2 | **Data**: one value in a `files/data/` table, from an issue that says whether the change differs from PD2 (a tester without PD2 cannot tell); a `docs/deviations.md` row when it does | `changelog.d/<issue>-<slug>.md`, one sentence ending `(#<issue>, thanks @<handle>)` ([pathways](../contributions/pathways.md)) | PR link; 3.1 rerun output pasted in the PR; PR says the tester has no PD2 install for `pd2_diff.py` |
+| 4.1 | **Docs**: a fix to any `.md` (not in `docs/deviations/`) | No changelog fragment needed | PR link |
+| 4.2 | **Data**: one value in a `files/data/` table, from an issue that says whether the change differs from PD2 (a tester without PD2 cannot tell); a `docs/deviations/` row when it does | `changelog.d/<issue>-<slug>.md`, one sentence ending `(#<issue>, thanks @<handle>)` ([pathways](../contributions/pathways.md)) | PR link; 3.1 rerun output pasted in the PR; PR says the tester has no PD2 install for `pd2_diff.py` |
 | 4.3 | **Plugin**: a harmless change in `plugin/` (a log message or comment that compiles) | 3.2 rerun; fragment only if player-visible | PR link; build output |
 
 For each PR, opened from the fork into `synpoox/pd2-resurrected:<dev>`:

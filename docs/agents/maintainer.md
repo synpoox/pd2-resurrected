@@ -4,7 +4,7 @@ Rules that need the owner's machine, game slots, runners or AI orchestration. Mo
 
 ## Merge gate (owner side)
 
-- Docs-only PRs (`.md`, docs, `changelog.d/`, but not `docs/deviations.md`): `table-diff` passes at its first step (#2551); they merge like any other PR once `table-diff` and `unit` are green.
+- Docs-only PRs (`.md`, docs, `changelog.d/`, but not `docs/deviations/`): `table-diff` passes at its first step (#2551); they merge like any other PR once `table-diff` and `unit` are green.
 - Runners offline: run `tools/pd2_diff.py` locally and paste the report for the final commit.
 - Order: push, open the PR, then review (Opus) and game check in parallel, then fixes, then squash-merge.
 - After merge, delete the branch on the remote and locally.

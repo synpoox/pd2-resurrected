@@ -86,7 +86,7 @@ The audit's related to-hit call and hit-by-missile call are visible at `0x103063
 - **Item procs from different players.** Two players' independent procs should each have a chance to hit. The port keeps those casts independent, including same-row Nova rings that can suppress each other in PD2.
 - **Overlapping monster missiles.** The owner accepts that distinct monster casts may land more hits on the same target than in PD2. The timer changes hit eligibility. Damage per landed hit is outside this decision.
 
-The same cast still shares a timer on each target. The [deviation list](../../deviations.md#engine-rules) records this policy alongside the original research in [#2011](https://github.com/synpoox/pd2-resurrected/issues/2011).
+The same cast still shares a timer on each target. The [deviation list](../../deviations/05-engine-cut.md#engine-rules) records this policy alongside the original research in [#2011](https://github.com/synpoox/pd2-resurrected/issues/2011).
 
 ## Reproduction and handoff
 

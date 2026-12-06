@@ -8,7 +8,7 @@ name: gate
 # A fork PR passes only by a maintainer's trusted run of the reviewed commit: workflow_dispatch on a trusted/pr-<n>
 # branch at that exact SHA, and only after tools/fork_owner_approval.py passes (docs/agents/fork-validation.md, #2525, #2587). The runner's job-started hook
 # (tools/ci_runner_guard.ps1) is the hard guard: a PR's own copy of this file can change runs-on, the hook it cannot.
-# Docs-only pushes start no run (paths:), except the gate inputs docs/deviations.md. Every PR runs the job, so the
+# Docs-only pushes start no run (paths:), except the gate inputs docs/deviations/** (and its old path, a pointer, for one release, #2870). Every PR runs the job, so the
 # required check always reports; a docs-only PR passes at its first step (#2551, tools/gate_docs_only.py).
 # Only a real gate run may carry a check named table-diff (#897): the default branch's ruleset requires it and GitHub counts a skipped
 # check as passing, so no event may start a run of this workflow whose job is skipped. Close events go to
@@ -16,7 +16,7 @@ name: gate
 on:
   push:
     branches: [main, next]
-    paths: ['**', '!**/*.md', '!docs/**', '!changelog.d/**', 'docs/deviations.md']
+    paths: ['**', '!**/*.md', '!docs/**', '!changelog.d/**', 'docs/deviations/**', 'docs/deviations.md']
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:  # trusted validation of a reviewed fork-PR commit (#2525)

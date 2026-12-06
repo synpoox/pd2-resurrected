@@ -69,11 +69,11 @@ py -3 -m unittest discover -s tools/tests
 
 ## Docs
 
-Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`, but not `docs/deviations.md`) get a fast `table-diff` pass, but on a fork PR `table-diff` and `unit` show red by design; a maintainer merges them.
+Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`, but not the deviation list `docs/deviations/`) get a fast `table-diff` pass, but on a fork PR `table-diff` and `unit` show red by design; a maintainer merges them.
 
 ## Data tables
 
-Edit the table or JSON in `files/data/`; never add a JSON patch. D2R JSON keys are case-sensitive (see [AGENTS.md](AGENTS.md), "Mod data"). Anything that deliberately differs from PD2 gets a row in [docs/deviations.md](docs/deviations.md), which is the table-diff gate's input. Check your change with the tool tests and, for a work item's scope, paste the output into the PR:
+Edit the table or JSON in `files/data/`; never add a JSON patch. D2R JSON keys are case-sensitive (see [AGENTS.md](AGENTS.md), "Mod data"). Anything that deliberately differs from PD2 gets a row in its section of [docs/deviations/](docs/deviations/README.md), which is the table-diff gate's input. Check your change with the tool tests and, for a work item's scope, paste the output into the PR:
 
 ```bash
 py -3 tools/pd2_diff.py --scope P2

@@ -5,7 +5,7 @@
 d2rAI-toolkit's shared/classic_import diff does the comparing; this file gives it the mod's paths, id lists, scopes and
 fixes. Reads PD2's tables from the PD2 extract (pd2_table.pd2_extract) and the mod's from files/data/ (D2R's own table where files/data has none). A
 table that pd2-import.txt lists is `committed` (PD2's, imported); any other is D2R's.
-Exit 0: every deviation is on docs/deviations.md; 1: some are not (listed in the report); 2: the list or an id list is
+Exit 0: every deviation is on docs/deviations/ (the deviation list's section files); 1: some are not (listed in the report); 2: the list or an id list is
 broken.
 """
 from __future__ import annotations
@@ -64,7 +64,7 @@ def gate(root: Path, d2r: Path, scope: str) -> D.Report:
         return {**args, "fix": D.fix_of(I.finishes(*fixes))}
 
     return D.gate(pd2_data / "global" / "excel", root / "files" / "data" / "global" / "excel", d2r / "global" / "excel",
-                  root / "docs" / "deviations.md", STATUSES, SCOPES[scope], lists,
+                  root / "docs" / "deviations", STATUSES, SCOPES[scope], lists,
                   json.loads(tables.read_text("utf-8")) if tables.is_file() else {}, None, compare_args, "PD2",
                   "run `python tools/pd2_extract.py` (the merge's first step) or pass --root a checkout that has them",
                   lambda name: f"data/global/excel/{name}" in imported, "committed", strict_whole_table=True)

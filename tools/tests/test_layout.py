@@ -19,10 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASELINE = Path(__file__).with_name("layout_baseline.json")
 MD_MAX_BYTES = 60_000  # Git blob bytes: one read stays under roughly 15k tokens
 MD_MAX_LINE = 2_000
-SIZE_EXEMPT = {"CHANGELOG.md"}
-# shortcut: the gate-pattern table (D4) is a section of this one file; W5 gives it its own path, which joins SIZE_EXEMPT.
-GATE_FILE = "docs/deviations.md"
-GATE_SECTION = re.compile(rb"^## Gate patterns\n.*?(?=^## |\Z)", re.M | re.S)
+SIZE_EXEMPT = {"CHANGELOG.md", "docs/deviations/10-gate-patterns.md"}  # the gate-pattern table (D4) has its own path (#2870)
 ROOT_FOLDERS = ("tools", "plugin", "docs", "merge", "tests", "companions", "release", "art", ".github", "files")
 # A path in another repo is tied to it: the repo just before it ("toolkit `x`", "the toolkit's own finder (x"), the next
 # item of a list that starts so ("d2r-tools: `x` and `y`"), or a repo#issue after it before the next path ("x (harness#4)").
@@ -55,17 +52,16 @@ def read(f):
 def _markdown(files, read):
     for f in files:
         if f.endswith(".md") and not f.startswith("files/") and f not in SIZE_EXEMPT:
-            raw = read(f)
-            yield f, GATE_SECTION.sub(b"", raw) if f == GATE_FILE else raw
+            yield f, read(f)
 
 
 def oversized_markdown(files, read):
-    """Rule 3: no tracked Markdown file above 60 KB (the gate-pattern section not counted)."""
+    """Rule 3: no tracked Markdown file above 60 KB (SIZE_EXEMPT not counted)."""
     return [f for f, raw in _markdown(files, read) if len(raw) > MD_MAX_BYTES]
 
 
 def long_markdown_lines(files, read):
-    """Rule 3: no tracked Markdown line above 2,000 bytes (the gate-pattern section not counted).
+    """Rule 3: no tracked Markdown line above 2,000 bytes (SIZE_EXEMPT not counted).
 
     One entry per long line, keyed by its content hash, so inserting other lines does not move it."""
     out = []
@@ -255,7 +251,7 @@ class LayoutRatchet(unittest.TestCase):
         long = {k: k.encode() * (MD_MAX_LINE // len(k) + 1) for k in ("gate", "after", "other", "kept", "added", "gone")}
         h = lambda f, k: f"{f}: {hashlib.sha1(long[k]).hexdigest()[:12]}"  # noqa: E731
         fake = {
-            "docs/README.md": b"[ok](ok.md) [agents](agents/) [dev](deviations.md) [wide](wide.md) prose.md agents/ci.md\n"
+            "docs/README.md": b"[ok](ok.md) [agents](agents/) [dev](deviations/10-gate-patterns.md)[wide](wide.md) prose.md agents/ci.md\n"
                               b"`[CI](code.md)` ![img](image.md)\n```\n[F](fenced.md)\n```\n[open](unclosed.md\n"
                               b"[a](borrow.md [b](agents/y.md) and [c](stray.md some text) end) [t](titled.md \"T\")\n"
                               b"[a](<split.md\n\ny>)\n[p](a_(b).md#c(d)) [s](<x y.md>)\n",
@@ -269,7 +265,7 @@ class LayoutRatchet(unittest.TestCase):
             "docs/split.md": b"", "docs/a_(b).md": b"", "docs/x y.md": b"",
             "docs/big.md": b"short line\n" * (MD_MAX_BYTES // 11 + 1),
             "docs/wide.md": b"y" * (MD_MAX_LINE + 1) + b"\n" + long["kept"] + b"\n" + long["added"] + b"\n" + long["kept"] + b"\n",
-            "docs/deviations.md": b"## Gate patterns\n" + long["gate"] + b"\n## Next\n" + long["after"] + b"\n",
+            "docs/deviations/10-gate-patterns.md": b"## Gate patterns\n" + long["gate"] + b"\n" * (MD_MAX_BYTES + 1),
             "docs/gate.md": b"## Gate patterns\n" + long["other"] + b"\n",
             "tools/pd2_table.py": b"def pd2_extract():\n    pass\n# tools/gone.py tools/NAME tools/pd2_25d_ tools/pd2_tabl\n"
                                   b"# tools/pd2_table.ps1 tools/pd2_table.pd2_extract tools/pd2_table.nothing\n"
@@ -289,8 +285,8 @@ class LayoutRatchet(unittest.TestCase):
         new, fixed = compare(found, known)
         self.assertEqual(new, {
             "oversized_markdown": ["docs/big.md"],
-            # a second long line in a baselined file, the line after the gate section, another file's "Gate patterns"
-            "long_markdown_lines": sorted([h("docs/deviations.md", "after"), h("docs/gate.md", "other"),
+            # a second long line in a baselined file, another file's "Gate patterns" (the gate file is SIZE_EXEMPT)
+            "long_markdown_lines": sorted([h("docs/gate.md", "other"),
                                            h("docs/wide.md", "added"), h("docs/wide.md", "kept") + " #2",
 f"docs/wide.md: {hashlib.sha1(b'y' * (MD_MAX_LINE + 1)).hexdigest()[:12]}"]),
             "dangling_paths": ["docs/ok.md: files/data/missing2.txt", "docs/ok.md: tools/gone2.py", "docs/ok.md: tools/gone3.py",
