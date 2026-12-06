@@ -1016,6 +1016,19 @@
     780
    ]
   },
+  "1233bd0dfac45accfabf91a49ca4f07450920b8dfbb56d3bc9885579dbd98bcc": {
+   "art": "c98cbaed43f62a901a5f748bd7fb2f397ef3fa0d2cee4a881bd0f6d536e57a33",
+   "maps": [
+    "jungle1",
+    "jungle2",
+    "jungle3"
+   ],
+   "provenance": "b0181c6c79349cec552ee1e867018f834939a46f2db07e0cbaf9b0bfb5e18ae9",
+   "size": [
+    320,
+    1412
+   ]
+  },
   "123e8c94080c71fb03662c20756e7bd7b14de180aa2e14d405f9b6b7ff3beb43": {
    "art": "f6eac054d236e7f5269d896828e9f26d5ee52ab49ab80b2fc161481a643f8292",
    "maps": [
@@ -2293,6 +2306,19 @@
     316
    ]
   },
+  "2b0c45eda16c38591417b2f79941c9921288f32bf392769a781d82381a37b150": {
+   "art": "c7f9d876421ad3541fda95aecd6f9869aa588aebacf4a8dac65676cc85817ce5",
+   "maps": [
+    "jungle1",
+    "jungle2",
+    "jungle3"
+   ],
+   "provenance": "2273dab94dda4c19707aa33b8f2d1320855874c9bbbbaed14f07d410e38ec9b0",
+   "size": [
+    524,
+    1040
+   ]
+  },
   "2b21f169890408369259fd9f5ab825c8fe3181c52f0dd181f7320a34b30d24f1": {
    "art": "223b7fe5fd3fd1bc419c3ae51347bfd4b000dd92b90d7897fcaf36ecfcd26def",
    "maps": [
@@ -3034,7 +3060,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "5febd1ff756e9bca26a2d2884f5cd1c3e239d8c84578135efcc7559bc3b7952c",
+   "provenance": "16b5dcc285d4129a8cb9be6fb320714cb2a422c69ce3d028e61b03a97c4ac1f7",
    "size": [
     188,
     264
@@ -3878,7 +3904,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "106ee0eba86de1ad6e862b66945a0df234305f37c00d4461e687cf42a101d0ef",
+   "provenance": "b0181c6c79349cec552ee1e867018f834939a46f2db07e0cbaf9b0bfb5e18ae9",
    "size": [
     468,
     1896
@@ -4115,7 +4141,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "106ee0eba86de1ad6e862b66945a0df234305f37c00d4461e687cf42a101d0ef",
+   "provenance": "b0181c6c79349cec552ee1e867018f834939a46f2db07e0cbaf9b0bfb5e18ae9",
    "size": [
     368,
     1712
@@ -4460,6 +4486,19 @@
    "size": [
     208,
     268
+   ]
+  },
+  "55d4a4f7c08e05c032a300875f958b6b4a68d27ba63a1492cf0e99654d0c5026": {
+   "art": "768da4789be079ee6c57e66b055d4b3f993b98e6f43049e1e97deae22f77f691",
+   "maps": [
+    "jungle1",
+    "jungle2",
+    "jungle3"
+   ],
+   "provenance": "16b5dcc285d4129a8cb9be6fb320714cb2a422c69ce3d028e61b03a97c4ac1f7",
+   "size": [
+    232,
+    524
    ]
   },
   "562aedb7e074fc36a3eeb601bc85f3dd1d1e993f968a3719146b4e844b89f99c": {
@@ -5249,7 +5288,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "106ee0eba86de1ad6e862b66945a0df234305f37c00d4461e687cf42a101d0ef",
+   "provenance": "b0181c6c79349cec552ee1e867018f834939a46f2db07e0cbaf9b0bfb5e18ae9",
    "size": [
     564,
     1984
@@ -5710,7 +5749,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "5febd1ff756e9bca26a2d2884f5cd1c3e239d8c84578135efcc7559bc3b7952c",
+   "provenance": "16b5dcc285d4129a8cb9be6fb320714cb2a422c69ce3d028e61b03a97c4ac1f7",
    "size": [
     640,
     920
@@ -5980,7 +6019,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "5febd1ff756e9bca26a2d2884f5cd1c3e239d8c84578135efcc7559bc3b7952c",
+   "provenance": "16b5dcc285d4129a8cb9be6fb320714cb2a422c69ce3d028e61b03a97c4ac1f7",
    "size": [
     480,
     820
@@ -7015,7 +7054,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "5febd1ff756e9bca26a2d2884f5cd1c3e239d8c84578135efcc7559bc3b7952c",
+   "provenance": "16b5dcc285d4129a8cb9be6fb320714cb2a422c69ce3d028e61b03a97c4ac1f7",
    "size": [
     536,
     488
@@ -7995,7 +8034,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "106ee0eba86de1ad6e862b66945a0df234305f37c00d4461e687cf42a101d0ef",
+   "provenance": "b0181c6c79349cec552ee1e867018f834939a46f2db07e0cbaf9b0bfb5e18ae9",
    "size": [
     364,
     1496
@@ -8645,7 +8684,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "6d752939294fc7300c0c5a7aa106e950234386d440498b9a69014baf3dae8f9b",
+   "provenance": "2273dab94dda4c19707aa33b8f2d1320855874c9bbbbaed14f07d410e38ec9b0",
    "size": [
     488,
     1168
@@ -9110,7 +9149,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "106ee0eba86de1ad6e862b66945a0df234305f37c00d4461e687cf42a101d0ef",
+   "provenance": "b0181c6c79349cec552ee1e867018f834939a46f2db07e0cbaf9b0bfb5e18ae9",
    "size": [
     320,
     1420
@@ -12346,7 +12385,7 @@
     "jungle2",
     "jungle3"
    ],
-   "provenance": "5febd1ff756e9bca26a2d2884f5cd1c3e239d8c84578135efcc7559bc3b7952c",
+   "provenance": "16b5dcc285d4129a8cb9be6fb320714cb2a422c69ce3d028e61b03a97c4ac1f7",
    "size": [
     592,
     504

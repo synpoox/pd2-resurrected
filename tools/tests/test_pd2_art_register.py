@@ -107,6 +107,17 @@ class RegisterTest(unittest.TestCase):
         self.assertTrue(any("off its cell" in p for p in rows[1]["problems"]), rows[1])
         self.assertNotIn(1, arts)
 
+    def test_owner_accepted_moved_keeps_the_art_where_it_landed(self):   # #2926
+        s = blank()
+        b = draw(s, self.cells["w"], (180, 60), roll=(40, 0))
+        entry = self.entry("w", b)
+        sha = R.sheet({"name": "t", "entries": [entry]}, s, self.ex, self.up)[0][0]["tile_sha256"]
+        rows, arts, _ = R.sheet({"name": "t", "entries": [entry]}, s, self.ex, self.up, {sha: {"gate": "moved", "reason": "r"}})
+        self.assertEqual(rows[0]["problems"], [])
+        self.assertEqual(rows[0]["fit_move"], [0, 0])
+        self.assertEqual(rows[0]["accepted"]["problems"], ["moved"])
+        self.assertIn(0, arts)
+
     def test_wrong_scale_fails(self):
         s = blank()
         box = draw(s, self.cells["f"], (40, 160), scale=G * 0.5)

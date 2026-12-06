@@ -170,9 +170,10 @@ def piece(slot: np.ndarray) -> tuple:
     return found, (int(x.min()), int(y.min()), int(x.max()) + 1, int(y.max()) + 1)
 
 
-def register(slot: np.ndarray, B: np.ndarray, guide: tuple) -> tuple:
+def register(slot: np.ndarray, B: np.ndarray, guide: tuple, keep_moved: bool = False) -> tuple:
     """-> (candidate RGB float at the 4x cell's size, piece box in the slot, 4x px per painted px, the fit's move).
-    `guide`: (x, y) scale the guide drew the 4x cell at."""
+    `guide`: (x, y) scale the guide drew the 4x cell at. keep_moved: the owner accepted this tile on the `moved` gate
+    (owner-accepted.json): a piece too far off is not moved back, it stays where the painting landed (#2926)."""
     found, (pl, pt, pr, pb) = piece(slot)
     ys, xs = np.nonzero(B[..., 3] > 0.18 * 255)
     if not len(ys):
@@ -195,6 +196,8 @@ def register(slot: np.ndarray, B: np.ndarray, guide: tuple) -> tuple:
         return fill(cand, known)
     cand = place(0, 0)
     dy, dx = offset(cand, B)
+    if math.hypot(dy, dx) > SHIFT_MAX and keep_moved:
+        return cand, [pl, pt, pr, pb], 2 / (sx + sy), [0, 0]
     if math.hypot(dy, dx) > SHIFT_MAX:
         raise RegisterError(f"painted detail sits {dy:+d}, {dx:+d} px off its cell after the box fit: moved")
     return (place(-dy, -dx) if dy or dx else cand), [pl, pt, pr, pb], 2 / (sx + sy), [-dy, -dx]
@@ -458,7 +461,8 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = 
             if not (0 <= col < COLS and 0 <= r < ROWS):
                 raise RegisterError(f"guide_box {g} is off the sheet")
             cand, box, k, move = register(np.ascontiguousarray(raw[r * SLOT:(r + 1) * SLOT, col * SLOT:(col + 1) * SLOT, :3]),
-                                          B, ((g[2] - g[0]) / (w * SCALE), (g[3] - g[1]) / (h * SCALE)))
+                                          B, ((g[2] - g[0]) / (w * SCALE), (g[3] - g[1]) / (h * SCALE)),
+                                          (accept or {}).get(row["tile_sha256"], {}).get("gate") == "moved")
             px = np.dstack([np.clip(np.rint(lock(B, cand, floor, k)), 0, 255).astype(np.uint8), B[..., 3]])
             correct(px, S, rect, floor)
             keep_coarse(px, B, k)
@@ -471,6 +475,8 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = 
             if ok:
                 row["accepted"] = {"problems": ok, "reason": acc["reason"]}
                 problems = [p for p in problems if p not in ok]
+            if acc and acc["gate"] == "moved":   # kept where the painting landed (register: keep_moved)
+                row["accepted"] = {"problems": ["moved"], "reason": acc["reason"]}
             row.update(generated_rect=[box[0] + col * SLOT, box[1] + r * SLOT, box[2] + col * SLOT, box[3] + r * SLOT],
                        fit_move=move, **metrics, problems=problems)
             if not problems:

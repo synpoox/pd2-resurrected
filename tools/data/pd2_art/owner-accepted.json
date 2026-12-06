@@ -4,6 +4,21 @@
   "reason": "owner accepted 2026-12-06, ImageGen refuses the gore decal: ships as stock 4x",
   "tile": "jungle1_floor/(0, 16, 55, 0)"
  },
+ "1233bd0dfac45accfabf91a49ca4f07450920b8dfbb56d3bc9885579dbd98bcc": {
+  "gate": "halo",
+  "reason": "owner accepted 2026-12-06, first attempt ships with its halo (+8)",
+  "tile": "act3-jungle/wall_1_10_7"
+ },
+ "2b0c45eda16c38591417b2f79941c9921288f32bf392769a781d82381a37b150": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, retry, art kept where it landed (-27 px)",
+  "tile": "act3-jungle/wall_2_10_26"
+ },
+ "55d4a4f7c08e05c032a300875f958b6b4a68d27ba63a1492cf0e99654d0c5026": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (+42 px)",
+  "tile": "act3-jungle/tree_14_0_1"
+ },
  "5e97089481e885b9af14dada6a4ed1be60c6df7d2ca042c5ddac38c0143051a4": {
   "gate": "not painted",
   "reason": "owner accepted 2026-12-06, ImageGen refuses the gore decal: ships as stock 4x",
