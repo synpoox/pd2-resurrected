@@ -9,7 +9,7 @@ name: gate
 # branch at that exact SHA, and only after tools/fork_owner_approval.py passes (docs/agents/fork-validation.md, #2525, #2587). The runner's job-started hook
 # (tools/ci_runner_guard.ps1) is the hard guard: a PR's own copy of this file can change runs-on, the hook it cannot.
 # Docs-only pushes start no run (paths:), except the gate inputs docs/deviations/** (and its old path, a pointer, for one release, #2870). Every PR runs the job, so the
-# required check always reports; a docs-only PR passes at its first step (#2551, tools/gate_docs_only.py).
+# required check always reports; a docs-only PR passes at its first step (#2551, the toolkit's tools/docs_only.py, #2877).
 # Only a real gate run may carry a check named table-diff (#897): the default branch's ruleset requires it and GitHub counts a skipped
 # check as passing, so no event may start a run of this workflow whose job is skipped. Close events go to
 # gate-control.yml, which cancels the PR's gate run (#847) from a job with another name.
@@ -58,23 +58,30 @@ jobs:
           fetch-depth: 2 # the PR merge commit and its base parent, for the docs-only check
       - name: Docs-only check
         # #2551: HEAD is the PR merge commit; its diff to the base parent is the PR's change. Anything unexpected (no
-        # merge commit, head moved, git error, empty diff, no classifier on the base) leaves docs_only unset, so the full
-        # gate runs. The classifier is the base's copy, so a PR cannot make its own check pass.
+        # merge commit, head moved, git error, empty diff, no classifier at the base's toolkit pin) leaves docs_only unset,
+        # so the full gate runs. The classifier is the toolkit's tools/docs_only.py at the base's toolkit.version, so a PR
+        # cannot make its own check pass. Its flags are the docs rules: changelog.d/ is docs, the deviation list is a gate input.
         id: docs
         if: ${{ github.event_name == 'pull_request' }}
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MAIN: ${{ vars.D2R_TOOLKIT }}
         run: |
           $parent = git rev-parse HEAD^2
           if ($LASTEXITCODE -or $parent -ne $env:HEAD_SHA) { Write-Host "no PR merge commit for $env:HEAD_SHA: full gate"; exit 0 }
           # --no-renames: a rename lists both paths, so moving a gate input into docs/ still runs the gate
           $files = git diff --no-renames --name-only HEAD^1 HEAD
           if ($LASTEXITCODE) { Write-Host "git diff failed: full gate"; exit 0 }
-          $classifier = Join-Path $env:RUNNER_TEMP gate_docs_only.py
-          $source = git show HEAD^1:tools/gate_docs_only.py
-          if ($LASTEXITCODE) { Write-Host "no classifier on the base: full gate"; exit 0 }
+          $pin = "$(git show HEAD^1:toolkit.version | Select-String -Pattern '^\s*[0-9a-fA-F]{40}\s*$' | Select-Object -First 1 -ExpandProperty Line)".Trim()
+          if (-not $pin) { Write-Host "no toolkit pin on the base: full gate"; exit 0 }
+          git -C $env:MAIN cat-file -e "$pin^{commit}"  # no 2>$null: under 5.1 and stop it would throw, not fall back
+          # objects only, no ref writes: safe while other jobs fetch in the same checkout
+          if ($LASTEXITCODE) { git -C $env:MAIN fetch -q --no-write-fetch-head origin $pin }
+          $classifier = Join-Path $env:RUNNER_TEMP docs_only.py
+          $source = git -C $env:MAIN show "${pin}:tools/docs_only.py"
+          if ($LASTEXITCODE) { Write-Host "no classifier at toolkit $pin: full gate"; exit 0 }
           $source | Set-Content -Path $classifier -Encoding ascii
-          $result = $files | py -3 -I $classifier
+          $result = $files | py -3 -I $classifier --docs "changelog.d/*" --gate-input "docs/deviations/*" --gate-input "docs/deviations.md"
           if ($LASTEXITCODE) { Write-Host "classifier failed: full gate"; exit 0 }
           Write-Host "docs-only: $result"
           # ascii: Windows PowerShell 5.1 writes utf8 with a BOM, which would hide the key
