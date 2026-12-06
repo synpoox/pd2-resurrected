@@ -81,8 +81,10 @@ jobs:
           Add-Content -Path $env:GITHUB_OUTPUT -Value "docs_only=$result" -Encoding ascii
       - name: Pin the toolkit
         if: ${{ steps.docs.outputs.docs_only != 'true' }}
-        # the commit toolkit.version names, in its own worktree (tools/ci_toolkit.ps1): the runner's shared checkout is never moved
-        run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
+        # the commit toolkit.version names, in its own worktree (.github/actions/pin-toolkit): the runner's shared checkout is never moved
+        uses: ./.github/actions/pin-toolkit
+        with:
+          main: ${{ vars.D2R_TOOLKIT }}
       - name: PD2 baseline
         if: ${{ steps.docs.outputs.docs_only != 'true' }}
         run: |

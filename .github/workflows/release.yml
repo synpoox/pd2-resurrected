@@ -64,8 +64,10 @@ jobs:
           if (-not $v) { throw "no version in mod.json" }
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - name: Pin the toolkit
-        # the commit toolkit.version names, in its own worktree (tools/ci_toolkit.ps1): the runner's shared checkout is never moved
-        run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
+        # the commit toolkit.version names, in its own worktree (.github/actions/pin-toolkit): the runner's shared checkout is never moved
+        uses: ./.github/actions/pin-toolkit
+        with:
+          main: ${{ vars.D2R_TOOLKIT }}
       - name: Python packages
         run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML
       - name: Tool tests
@@ -148,7 +150,9 @@ jobs:
           name: release
           path: release-files
       - name: Pin the toolkit
-        run: powershell -ExecutionPolicy Bypass -File tools\ci_toolkit.ps1 -Main "${{ vars.D2R_TOOLKIT }}"
+        uses: ./.github/actions/pin-toolkit
+        with:
+          main: ${{ vars.D2R_TOOLKIT }}
       - name: GitHub release
         env:
           PACKS: ${{ inputs.packs }}
