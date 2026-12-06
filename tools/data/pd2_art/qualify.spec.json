@@ -1,0 +1,34 @@
+{
+ "name": "qualify",
+ "batches": [
+  {
+   "name": "ancestral-trial",
+   "maps": ["frozenriver1", "frozenriver2", "frozenriver3"],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and dark blue-grey/teal palette at the same brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief, fracture lines, layers and small frost seams. Preserve plain medium-grey sheet background and all empty slots. No light effects, color shift, glow, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "floor": "Keep every diamond's four corners fixed. Keep wood plank grain, paving borders, ice banks, rare existing stains and root patterns precisely in their own places. Keep flat dark voids flat and preserve tile joins. Visible remastered shale and fine translucent ice cracks inside the existing areas only.",
+    "wall": "Retouch each separate ice bank, sheer cliff face, stalagmite, weathered prop or rock overhang in its own slot. Keep the exact silhouette, the horizontal rock top and vertical wall faces, and the holes and shadows as in the reference. Resolve overlapping thin ice facets and dark rock strata, preserving existing frost colors. Preserve existing wood posts or frozen props whenever present with their original materials. Clearer ice fracture detail and chipped rock faces at the original contrast."
+   }
+  },
+  {
+   "name": "ruined-cistern",
+   "maps": ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a sunken desert ruin. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original warm palette: dusty grey-brown paving, grey-tan sand, earth-toned limestone and muted olive plants, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief, stone grain, chipped edges and fine sand grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no blue or cool grey, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "floor": "Keep every diamond's four corners fixed. Keep paving joints, sand, rubble, stains and edge patterns precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine dust, mineral grain and worn stone detail inside the existing areas only; no new grid, grates, slabs or pavement.",
+    "wall": "Retouch each separate wall, arch, column, rubble pile or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening, iron bar and shadow as in the reference. Define masonry blocks, chipped limestone edges and weathered mortar at the original contrast and color.",
+    "tree": "Retouch each separate palm or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original muted olive and brown colors. Resolve finer leaf ribs, dry tips and trunk bark at the original brightness."
+   }
+  },
+  {
+   "name": "torajan-jungle",
+   "maps": ["jungle1", "jungle2", "jungle3"],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a dense river jungle. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark mossy greens, muddy browns, murky river water and weathered grey ruin stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "floor": "Keep every diamond's four corners fixed. Keep riverbanks, water edges, grass, mud, roots and ruin paving precisely in their own places and at their own contrast. Keep flat dark water flat and preserve tile joins. Fine leaf litter, wet mud, grass blades and stone grain inside the existing areas only.",
+    "wall": "Retouch each separate cliff, riverbank, ruin wall or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define moss, roots, carved stone and wet rock at the original contrast and color.",
+    "tree": "Retouch each separate tree or plant group in its own slot. Keep the exact footprint, trunks, branches and every leaf cluster in place and the original dark greens and browns. Resolve finer leaves, bark and hanging vines at the original brightness, without adding foliage."
+   }
+  }
+ ]
+}
