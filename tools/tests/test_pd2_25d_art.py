@@ -90,7 +90,9 @@ class ArtTests(unittest.TestCase):
         self.assertEqual(A.art_for(missing, self.manifest), {})
         with unittest.mock.patch.object(A, "MANIFEST", self.manifest):
             self.assertIsNone(I.art_key(missing, "e", "u", {}))
-        self.assertEqual(A.rows(), {}, "the manifest in git starts empty")
+        for tile, row in A.rows().items():   # the manifest in git: one well-formed row per tile (#2924)
+            self.assertRegex(tile + row["art"] + row["provenance"], "^[0-9a-f]{192}$")
+            self.assertEqual(len(row["size"]), 2)
 
     def test_a_row_takes_its_art_under_the_pipelines_alpha(self):
         art = self.wall_art()

@@ -169,6 +169,8 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(G.tile_sha(a), G.tile_sha(b))
         b[0, 4, 0] ^= 1
         self.assertNotEqual(G.tile_sha(a), G.tile_sha(b))
+        import pd2_art_register
+        self.assertEqual(G.tile_sha(a), pd2_art_register.tile_sha(a), "plans and manifest rows share one tile key (#2924)")
 
     def test_batches_take_only_what_earlier_ones_left(self):
         tiles = [{"tile": "a", "kind": "floor", "name": "x", "maps": "m1,m2"}, {"tile": "b", "kind": "prop", "name": "y", "maps": "m2"}]

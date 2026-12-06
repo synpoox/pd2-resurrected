@@ -59,7 +59,7 @@ and upscales are in the cache. The lane never builds or installs.
 
 A rerun of step 2 after all listed sheets are imported prints no lines, so that session generates nothing, but only
 when the scope (`--first N`, or the whole batch) fits in one session's 60. A larger batch lists its next sheets
-instead: Torajan Jungle has 92, so the second session gets the remaining 32.
+instead: Torajan Jungle has 97, so the second session gets the remaining 37.
 
 ## Where things are
 

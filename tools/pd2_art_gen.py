@@ -50,11 +50,10 @@ def cache_root() -> Path:
 
 
 def tile_sha(rgba) -> str:
-    """The art key of one tile picture (h, w, 4) uint8: its size, alpha and RGB under alpha > 0."""
-    import numpy as np
-    a = rgba[..., 3]
-    rgb = np.where(a[..., None] > 0, rgba[..., :3], 0).astype(np.uint8)
-    return hashlib.sha256(b"%dx%d\n" % (rgba.shape[1], rgba.shape[0]) + a.tobytes() + rgb.tobytes()).hexdigest()
+    """The art key of one tile picture (h, w, 4) uint8: the register's, which the build's manifest rows are keyed by (#2924)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from pd2_art_register import tile_sha as key
+    return key(rgba)
 
 
 def kind_of(atlas: str, name: str) -> str:
