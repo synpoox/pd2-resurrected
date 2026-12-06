@@ -5,7 +5,7 @@ name: tests
 # are read directly (ADR 0007). Only this repository's own branches reach the runner: a fork PR, or a run in a fork's own
 # Actions (#2579), runs the job on a hosted runner and fails at once, because a skipped required check counts as passing
 # (the gate does the same, #901). A fork PR passes only by a maintainer's dispatch on trusted/pr-<n> at the reviewed SHA
-# after tools/fork_owner_approval.py passes (docs/agents/fork-validation.md, #2525, #2587); the runner's job-started hook (tools/ci_runner_guard.ps1) is the hard guard.
+# after the toolkit's tools/fork_approval.py passes (docs/agents/fork-validation.md, #2525, #2587); the runner's job-started hook (the toolkit's tools/ci_runner_guard.ps1) is the hard guard.
 on:
   push:
     branches: [main, next]  # next: the development branch after the cutover (#2446, #2449)

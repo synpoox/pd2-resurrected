@@ -5,9 +5,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 
 ## CI and gate
 
-- `ci_runner_guard.ps1`: job-started hook for the owner's self-hosted runners; refuses fork PR workflows.
 - `check_plugin_repro.py`: fails when a built plugin DLL can differ between two builds of one commit (#2537).
-- `fork_owner_approval.py`: exits 0 only if the owner approved importing a fork PR at its current head (#2587).
 - `pd2_diff.py`: the `table-diff` gate: committed tables against the PD2 baseline. No test: it is the gate itself (`.github/workflows/gate.yml`).
 
 ## Install

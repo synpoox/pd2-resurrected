@@ -12,7 +12,7 @@ else the first `d2rAI-toolkit` folder up the tree. Orchestrator lanes set `D2R_T
 - A PD2 bug we fix also gets `pd2-origin` and a row in `docs/pd2/origin-bugs.md`.
 - Controller PRs update `docs/controller.md`; binds mirror PD2 or D2R native binds, never invented.
 - Skip issues assigned to anyone but the owner (`synpoox`) or labelled `good first issue`/`help wanted`, unless handed out.
-- Fork PRs: no import, `trusted/pr-<n>` push or dispatch until `py -3 tools/fork_owner_approval.py <n> --sha <sha>` exits 0
+- Fork PRs: no import, `trusted/pr-<n>` push or dispatch until `py -3 -I <toolkit>/tools/fork_approval.py <n> --sha <sha> --repo synpoox/pd2-resurrected --owner synpoox` exits 0
   (`docs/agents/fork-validation.md`). Agents never add, remove or re-add `owner-approved`.
 
 ## Merge gate
