@@ -21,8 +21,12 @@ class PluginCut(unittest.TestCase):
             self.assertIsNone(pattern.search(p.read_text(encoding="utf-8", errors="replace")), p.name)
 
     def test_every_cmake_source_exists(self):
-        for f in re.findall(r"^\s+(core-events/\S+\.(?:cpp|rc))\s*$", (ROOT / "plugin" / "CMakeLists.txt").read_text(encoding="utf-8"), re.M):
-            self.assertTrue((ROOT / "plugin" / f).exists(), f)
+        # A named source exists and every glob matches a file (#2866): a cut folder leaves no dangling pattern behind.
+        cmake = (ROOT / "plugin" / "CMakeLists.txt").read_text(encoding="utf-8")
+        names = re.findall(r"(?<![\w/$}-])([\w-]+/[\w/*-]+\.(?:cpp|rc))", cmake)
+        self.assertIn("core-events/*.cpp", names)
+        for f in names:
+            self.assertTrue(any((ROOT / "plugin").glob(f)) if "*" in f else (ROOT / "plugin" / f).exists(), f)
 
 
 if __name__ == "__main__":

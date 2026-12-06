@@ -3,8 +3,7 @@
 layout_baseline.json beside this file records today's violations. A new one fails; a fixed one fails until it is
 dropped from the baseline. `py -3 tools/tests/test_layout.py --prune` drops fixed entries only; a new entry is added
 to the JSON by hand, so the diff shows it on its own.
-Rules: docs/research/architecture/assessment-2026-12/plan.md section 2 (3, 4, 7, 10, 11, 13).
-Rule 6 (no source in a plugin target root) is not checked until W2 globs the target folders.
+Rules: docs/research/architecture/assessment-2026-12/plan.md section 2 (3, 4, 6, 7, 10, 11, 13).
 """
 import collections
 import hashlib
@@ -39,6 +38,8 @@ TEXT = (".md", ".py", ".ps1", ".yml", ".toml", ".cpp", ".h")
 DLL = r"(?:aa-)?(?:core-rules|core-events|core-ui|settings-host)(?:\.dll)?"
 OWNER = re.compile(rf"\s*(?://|/\*|--)\s*{DLL}(?:\s*(?:,|and)\s*{DLL})*\s*:")  # "// core-ui: ..." or "// core-rules, core-ui: ..."
 SCRIPT = r"[^/`\s]+\.(?:py|ps1)"
+# The target roots plugin/CMakeLists.txt globs (#2866); settings-host keeps its hand list, so rule 6 skips it.
+TARGET_ROOTS = ("plugin/core-rules", "plugin/core-events", "plugin/core-ui")
 
 
 def tracked():
@@ -215,8 +216,13 @@ def common_without_owner(files, read):
     return out
 
 
+def target_root_sources(files, read):
+    """Rule 6: a globbed plugin target root takes no new source; new code goes in plugin/<target>/<feature>/."""
+    return sorted(f for f in files if f.endswith((".cpp", ".h")) and posixpath.dirname(f) in TARGET_ROOTS)
+
+
 RULES = {r.__name__: r for r in (oversized_markdown, long_markdown_lines, dangling_paths, unindexed_docs,
-                                 common_without_owner)}
+                                 common_without_owner, target_root_sources)}
 
 
 def compare(found, known):
@@ -275,6 +281,7 @@ class LayoutRatchet(unittest.TestCase):
             "plugin/common/shared.inc": b"// table\n",
             "plugin/core-ui/x.cpp": b"// tests/x_check.cpp\n",
             "plugin/tests/x_check.cpp": b"",
+            "plugin/core-ui/feature/y.cpp": b"", "plugin/settings-host/plugin.cpp": b"", "plugin/core-rules/z.h": b"",
         }
         found = {name: rule(list(fake), fake.__getitem__) for name, rule in RULES.items()}
         known = {"unindexed_docs": ["docs/old.md"], "oversized_markdown": ["docs/wide.md"],
@@ -293,6 +300,7 @@ f"docs/wide.md: {hashlib.sha1(b'y' * (MD_MAX_LINE + 1)).hexdigest()[:12]}"]),
             "unindexed_docs": ["docs/agents/ci.md", "docs/big.md", "docs/borrow.md", "docs/code.md", "docs/fenced.md", "docs/gate.md",
                                "docs/image.md", "docs/prose.md", "docs/split.md", "docs/stray.md", "docs/unclosed.md"],
             "common_without_owner": ["plugin/common/negated.h", "plugin/common/orphan.h", "plugin/common/shared.inc"],
+            "target_root_sources": ["plugin/core-rules/z.h", "plugin/core-ui/x.cpp"],
         })
         self.assertEqual(fixed, {"unindexed_docs": ["docs/old.md"], "oversized_markdown": ["docs/wide.md"],
                                  "long_markdown_lines": [h("docs/wide.md", "gone")]})
