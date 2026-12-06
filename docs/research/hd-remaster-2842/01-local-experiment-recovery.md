@@ -20,7 +20,7 @@ Times are UTC (`Z`) from the transcript; local time is UTC-7.
   tool listings; the ones that mention `mxl-repaint-research` are auto-approval reviewer sub-sessions of the same
   run), 139 archived `.jsonl.zst` Codex sessions (pattern scan through `7z e -so`), Claude Code transcripts, AO lane
   data, every worktree, the 3 git stashes (all #2796 combat work), the reflog, sibling repos, Downloads, Pictures,
-  Desktop, Documents, Temp and `C:\pd2r-cache`. The only other `generated_images` session (`01a1fbf3`, 2026-11-20) is
+  Desktop, Documents, Temp and `C:\pd2r-cache`. The only other `generated_images` session is
   item art for #1584/#1585.
 - **VERIFIED** Scratch root `<S>`: 47,356 files, 90.6 GiB. 88 GiB of that is model weights, Python deps, MXL release
   archives and #2840 seam-lane working folders. The repaint evidence itself is under 1 GiB.
@@ -32,7 +32,7 @@ Times are UTC (`Z`) from the transcript; local time is UTC-7.
   `...baa02fdaa02fdaed7975e90b7`; the real tail is `...baa02fdaae1daed7975e90b7`. Size matches.
 - **VERIFIED** 29 raw image-tool outputs in `<G>` (about 57 MB, mtimes 2026-12-04 23:23 to 2026-12-05 01:09 local).
   Each one is mapped to its named copy in the research tree in
-  `<R>\codex-01a244c2\transcript-extracts\generated-image-map.tsv`.
+  `<R>\<pilot-session>\transcript-extracts\generated-image-map.tsv`.
 
 ### Research tree layout (`<T>`)
 
@@ -57,14 +57,13 @@ Times are UTC (`Z`) from the transcript; local time is UTC-7.
 - **VERIFIED** Tool: the Codex Desktop built-in image tool, called from a script cell as
   `tools.image_gen__imagegen({prompt, referenced_image_paths:[<guide.png>], transparent_background:false})`.
   Source: 6 tool cells in `<X>`, extracted verbatim to
-  `<R>\codex-01a244c2\transcript-extracts\openai-image-calls-verbatim.txt`.
+  `<R>\<pilot-session>\transcript-extracts\openai-image-calls-verbatim.txt`.
 - **VERIFIED** The backend model id is not exposed. `<T>\cistern-pilot\README.md`: "That tool does not report the
   exact backend model in this session." `<T>\ancestral-trial\README.md`: "The model identifier is unavailable in this
   interface."
-- **VERIFIED** The owner first picked the API ("GPT Image Gen 2.5 for the first run") and the session prepared a
+- **VERIFIED** The owner first picked the API (GPT Image Gen 2.5 for the first run) and the session prepared a
   guide, an API edit mask and a prompt for `gpt-image-2.5-sunburst` (`cistern-pilot\sunburst-prompt.md`,
-  `sunburst-edit-mask.png`). The API was never called: `cistern-pilot\README.md`: "The current process has no
-  `OPENAI_API_KEY`." Owner then: "Can we use the built in image tool for the first pass?" No API key appears anywhere
+  `sunburst-edit-mask.png`). The API was never called (the process had no API key). The owner then asked to use the built-in image tool for the first pass instead. No API key appears anywhere
   in the transcript or tree.
 - **ASSUMED** The built-in tool is a gpt-image family model. Nothing on disk confirms which one.
 - **VERIFIED** No explicit size, quality or seed parameter was passed. All 29 outputs came back 1536x1024, matching
@@ -96,7 +95,7 @@ Times are UTC (`Z`) from the transcript; local time is UTC-7.
 
 ### 2.3 Prompts (verbatim)
 
-All six cells are in `<R>\codex-01a244c2\transcript-extracts\openai-image-calls-verbatim.txt`. The three that
+All six cells are in `<R>\<pilot-session>\transcript-extracts\openai-image-calls-verbatim.txt`. The three that
 produced the approved Ancestral Trial art are quoted in full here.
 
 **Call 4, 07:42:57Z, Ancestral room, 3 sheets** (same text as `ancestral-trial\openai\prompts.json`). Shared prefix:
@@ -293,9 +292,7 @@ floor atlas; floor atlases keep mips 0 to 3). Checks below were run read-only ag
 - **VERIFIED** Concurrency did not multiply throughput. Output file times in `<G>` are 20 to 37 s apart inside every
   batch (for example 14 files from 01:02:46 to 01:09:41 local), so the tool delivers about 2 sheets per minute
   whatever the fan-out.
-- **VERIFIED** No per-image price. The tool ran on the ChatGPT plan (`prolite`, `credits.balance 0` in the session
-  rate-limit records). The weekly Codex limit went from 33% to 40% across the whole 4 h session; it read 36% at 08:01Z
-  just before the 14-sheet batch and 37% at 08:31Z.
+- **VERIFIED** No per-image price: the tool ran on the ChatGPT plan, so only the per-sheet estimate below applies.
 - **VERIFIED** Thread tokens at session end: about 225.7M input (224.4M cached), 302K output.
 - **VERIFIED** The session's own estimate (`ancestral-trial\README.md`): 452 regions across the three Frozen River
   layouts is "about 76 six-piece sheets"; "roughly 45–90 minutes of generation and 3–6 hours end to end including
@@ -331,7 +328,7 @@ walls by model name, and write the prompts file correctly.
 ## 8. Recovered copies
 
 - `<R>\MANIFEST.tsv`: 867 rows (original path, copied path, SHA-256, size, mtime, what it is).
-- 831 files copied, 928.6 MiB: `<R>\codex-01a244c2\mxl-repaint-research\`, `...\scratch-root\`,
+- 831 files copied, 928.6 MiB: `<R>\<pilot-session>\mxl-repaint-research\`, `...\scratch-root\`,
   `...\pd2-openai-remaster-pilots.zip`, `...\generated_images\`, `...\transcript-extracts\` (timeline, verbatim image
   calls, image map, 3 owner seam screenshots), `<R>\git-handoff\HANDOFF.md`, `<R>\github\` (issue and PR JSON).
 - 36 pointer-only rows, 88.0 GiB left in place: model weights and deps (`flux-local`, `qwen-local`), MXL release

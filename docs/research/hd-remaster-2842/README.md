@@ -12,7 +12,7 @@ Evidence (read these for refs; this file only concludes):
 | [02-upstream-reuse-matrix.md](02-upstream-reuse-matrix.md) | MXL "Reimagined Maps" end to end, reuse matrix with file:line refs |
 | [03-pipeline-and-restructure.md](03-pipeline-and-restructure.md) | 2.5D pipeline, cache keys, #2862 state, geometry-fix invariants, integration point |
 | [04-map-artwork-inventory.md](04-map-artwork-inventory.md) | measured levels, layouts, tiles, families, exceptional classes |
-| [05-openai-image-api.md](05-openai-image-api.md) | models, capabilities, pricing, batch, local credentials |
+| [05-openai-image-api.md](05-openai-image-api.md) | models, capabilities, pricing, batch, API requirements |
 
 Local artifacts outside any worktree: the local research folder (`recovered\` 832 files, 929 MiB
 with `MANIFEST.tsv`; `inventory\` script and TSVs; `upstream\` clones at `af17598` and toolkit `4029d2d`; `docs\` a copy of this folder).
@@ -97,7 +97,7 @@ Explicitly not done: no MXL pin bump (re-keys every map and every ESRGAN tile, b
 
 ## 3. Recovered local experiments
 
-| Item | Where (under `recovered\codex-01a244c2\`) | Status |
+| Item | Where (under `recovered\<pilot-session>\`) | Status |
 |---|---|---|
 | 29 raw generated sheets (3 Cistern, 26 Ancestral) | `generated_images\` | reusable input for re-registration |
 | Guides, masks, layout JSON, scene inventory | `mxl-repaint-research\ancestral-trial\`, `cistern-pilot\` | method reusable; re-export from current cache |
