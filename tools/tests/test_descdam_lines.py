@@ -34,9 +34,9 @@ class DescDamLines(unittest.TestCase):
         text = (ROOT / "plugin" / "core-ui" / "descdam_lines.h").read_text(encoding="utf-8")
         ids = re.search(r"Ids\[\]\s*=\s*\{([^}]*)\}", text).group(1)
         self.assertEqual([int(x) for x in ids.split(",")], [11, 13, 15, 25, 26])
-        plugin = (ROOT / "plugin" / "core-ui" / "plugin.cpp").read_text(encoding="utf-8")
-        self.assertIn('{"descdam", true, descdam_lines::Install', plugin)
         cpp = (ROOT / "plugin" / "core-ui" / "descdam_lines.cpp").read_text(encoding="utf-8")
+        # registered as an engine part with no off default (#2873): on unless core-ui-off.txt lists it
+        self.assertIn('PartReg g_part(130, "descdam", descdam_lines::Install, descdam_lines::Uses);', cpp)
         self.assertIn('"pd2 lines on"', cpp)
 
 
