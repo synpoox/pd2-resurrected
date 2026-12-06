@@ -53,6 +53,8 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `pd2_art.py`: HD art from PD2's classic pictures, upscaled 4x with Real-ESRGAN (#205).
 - `pd2_art_qa.py`: compares a map's legacy, stock 4x and remastered art from one camera and reports the HD remaster metrics (#2923).
 - `pd2_art_gen.py`: map remaster guide planner, request cache and import of Codex-painted sheets (#2922).
+- `pd2_art_register.py`: cuts a repainted guide sheet back to per-tile 4x map art, colour-locked and gated (#2921).
+- `pd2_art_mxl.py`: MXL2012-D2R's floor and sprite colour corrections, vendored for pd2_art_register (#2921).
 - `pd2_panels.py`: D2R panel art redrawn for the grids PD2 makes wider (#299).
 - `pd2_skill_icons.py`: skill icon sheets from PD2's art.
 - `pd2_skilltrees.py`: skill tree backgrounds redrawn to PD2's layout (#84).
