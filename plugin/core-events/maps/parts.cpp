@@ -16,8 +16,6 @@
 #include "treasure_fallen.h"
 #include "wanderer.h"
 
-#include <cstdio>
-
 namespace {
 
 // The signature entries the Dark Wanderer part reads (wanderer.cpp, ai_hooks.cpp, level_fx.cpp): it installs on any image
@@ -35,90 +33,21 @@ sigscan::Entry* const WandererUses[] = {
 	&d2r::sig::RecordOffsets,
 };
 
-void InstallMapeventsPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallMapEvents(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-void InstallEventsPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallEventPortals(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-void InstallGuardianaiPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallGuardianAi(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-PartReg r40(40, "mapevents", InstallMapeventsPart);
-PartReg r110(110, "events", InstallEventsPart);
-void InstallWandererPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallWanderer(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-void InstallTreasureFallenPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallTreasureFallen(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-void InstallInvadersPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallInvaders(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-void InstallInvaderartPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallInvaderArt(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-void InstallAnyamapsPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallAnyaMaps(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-// The map event's Gheed (#1842): PD2's unique stock in his store, and he stands still
-void InstallGheedStorePart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallGheedStore(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-// Lieutenant of Sin's cooldown casts (#1871)
-void InstallMegademonAiPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallMegademonAi(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-// Ormus' Gidbinn ring is corrupted (#1950)
-void InstallOrmusRingPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallOrmusRing(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
+PartReg r40(40, "mapevents", Counted<InstallMapEvents, 1>);
+PartReg r110(110, "events", Counted<InstallEventPortals, 1>);
 sigscan::Entry* const AnyamapsUses[] = {&d2r::sig::FindUnit, &d2r::sig::ItemRecord};
 sigscan::Entry* const OrmusRingUses[] = {&d2r::sig::FindUnit, &d2r::sig::ItemPage, &d2r::sig::UnitPackedXY};
 
-PartReg r240(240, "anyamaps", InstallAnyamapsPart, AnyamapsUses);
+PartReg r240(240, "anyamaps", Counted<InstallAnyaMaps, 1>, AnyamapsUses);
 CountersReg c240(240, AnyaMapsCounters);
-PartReg r160(160, "guardianai", InstallGuardianaiPart);
-PartReg r170(170, "wanderer", InstallWandererPart, WandererUses);
-PartReg r180(180, "treasurefallen", InstallTreasureFallenPart);
-PartReg r190(190, "invaders", InstallInvadersPart);
-PartReg r195(195, "invaderart", InstallInvaderartPart);
-PartReg r260(260, "gheedstore", InstallGheedStorePart);
-PartReg r270(270, "megademonai", InstallMegademonAiPart);
-PartReg r280(280, "ormusring", InstallOrmusRingPart, OrmusRingUses);
+PartReg r160(160, "guardianai", Counted<InstallGuardianAi, 1>);
+PartReg r170(170, "wanderer", Counted<InstallWanderer, 1>, WandererUses);
+PartReg r180(180, "treasurefallen", Counted<InstallTreasureFallen, 1>);
+PartReg r190(190, "invaders", Counted<InstallInvaders, 1>);
+PartReg r195(195, "invaderart", Counted<InstallInvaderArt, 1>);
+PartReg r260(260, "gheedstore", Counted<InstallGheedStore, 1>);  // The map event's Gheed (#1842): PD2's unique stock in his store, and he stands still
+PartReg r270(270, "megademonai", Counted<InstallMegademonAi, 1>);  // Lieutenant of Sin's cooldown casts (#1871)
+PartReg r280(280, "ormusring", Counted<InstallOrmusRing, 1>, OrmusRingUses);  // Ormus' Gidbinn ring is corrupted (#1950)
 CountersReg c40(40, MapEventsCounters);
 CountersReg c120(120, EventPortalsCounters);
 CountersReg c200(200, GuardianAiCounters);

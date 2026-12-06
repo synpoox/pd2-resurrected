@@ -4,17 +4,9 @@
 
 #include "map_open.h"
 
-#include <cstdio>
-
 namespace {
 
-void InstallOpenPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallMapOpen(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, MapOpenCount(), rules);
-}
-
-PartReg r20(20, "open", InstallOpenPart);
+PartReg r20(20, "open", Counted<InstallMapOpen, MapOpenCount>);
 CountersReg c20(20, MapOpenCounters);
 
 }  // namespace

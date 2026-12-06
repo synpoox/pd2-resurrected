@@ -4,17 +4,9 @@
 
 #include "cube_ops.h"
 
-#include <cstdio>
-
 namespace {
 
-void InstallCubePart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallCubeOps(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, CubeOpCount(), rules);
-}
-
-PartReg r10(10, "cube", InstallCubePart);
+PartReg r10(10, "cube", Counted<InstallCubeOps, CubeOpCount>);
 CountersReg c10(10, CubeOpCounters);
 
 }  // namespace

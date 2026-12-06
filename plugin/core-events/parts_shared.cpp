@@ -11,18 +11,6 @@
 
 namespace {
 
-void InstallKeysPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallKeyDrops(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
-void InstallMaxLevelPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	char rules[200] = "";
-	const int installed = InstallMaxLevelAura(context, rules, sizeof(rules));
-	std::snprintf(report, size, "%d/%d installed: %s", installed, 1, rules);
-}
-
 // The placement registry (#947): counts what the encounter files registered; a duplicate encounter or id is a defect
 void InstallPlacementsPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	(void)context;
@@ -41,8 +29,8 @@ void PlacementsCounters(char* out, size_t size) noexcept {
 }
 
 PartReg r55(55, "placements", InstallPlacementsPart);
-PartReg r60(60, "keys", InstallKeysPart);
-PartReg r61(61, "maxlevel", InstallMaxLevelPart);
+PartReg r60(60, "keys", Counted<InstallKeyDrops, 1>);
+PartReg r61(61, "maxlevel", Counted<InstallMaxLevelAura, 1>);
 CountersReg c50(50, KeyDropsCounters);
 CountersReg c55(55, PlacementsCounters);
 CountersReg c56(56, QuantityDropsCounters);
