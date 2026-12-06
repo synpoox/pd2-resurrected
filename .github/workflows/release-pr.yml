@@ -134,6 +134,6 @@ jobs:
           fi
           git push origin "$branch"   # never forced: the branch's own commits stay
           if [ -z "$(gh pr list --head "$branch" --base "$BASE" --state open --json number -q '.[].number')" ]; then
-            body=$(printf 'Release preparation for %s from %s@%s (tools/prepare_release.py --bump %s).\n\nAdd the release issue (`Closes #<n>`) above this line. Review the player notes in release/notes/ and docs/release-notes/. Merging this publishes nothing.\n\nRelease-Version: %s\n' "$VERSION" "$BASE" "$base_sha" "$BUMP" "$VERSION")
+            body=$(printf 'Release preparation for %s from %s@%s (tools/prepare_release.py --bump %s).\n\nAdd the release issue (`Closes #<n>`) above this line. Review the player notes in release/notes/. Merging this publishes nothing.\n\nRelease-Version: %s\n' "$VERSION" "$BASE" "$base_sha" "$BUMP" "$VERSION")
             gh pr create --base "$BASE" --head "$branch" --title "$title" --body "$body"
           fi

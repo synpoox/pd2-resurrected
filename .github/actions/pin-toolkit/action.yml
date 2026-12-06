@@ -1,0 +1,33 @@
+name: Pin the toolkit
+description: >-
+  Runs the toolkit's tools/ci_toolkit_pin.ps1 from the commit toolkit.version pins: that commit in its own worktree,
+  D2R_TOOLKIT, PYTHONPATH, D2R_TOOLKIT_STRICT and MODKIT_CASCLIB set for later steps. The shared checkout is never moved.
+inputs:
+  main:
+    description: The runner's shared d2rAI-toolkit checkout (vars.D2R_TOOLKIT)
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: powershell
+      env:
+        MAIN: ${{ inputs.main }}
+      run: |
+        $ErrorActionPreference = 'Continue'  # native stderr is progress here; every git call's exit code is checked
+        # the helper comes from the pinned commit itself: the shared checkout's HEAD is never moved, so it may predate it
+        $pin = "$(Select-String -LiteralPath toolkit.version -Pattern '^\s*[0-9a-fA-F]{40}\s*$' -List | ForEach-Object Line)".Trim()
+        if (-not $pin) { throw "toolkit.version: no full 40-character commit SHA" }
+        git -C $env:MAIN cat-file -e "$pin^{commit}" 2>$null
+        if ($LASTEXITCODE) {
+            # objects only, no ref writes: safe while other jobs fetch in the same checkout
+            git -C $env:MAIN fetch -q --no-write-fetch-head origin $pin
+            if ($LASTEXITCODE) { throw "toolkit commit $pin is not on the origin of $env:MAIN (pushed?)" }
+        }
+        $toolkit = "tools/ci_toolkit_pin.ps1"  # the helper's path in the pinned commit
+        $helper = Join-Path $env:RUNNER_TEMP "ci_toolkit_pin-$pin.ps1"
+        git -C $env:MAIN show "${pin}:$toolkit" | Set-Content -Encoding utf8 $helper
+        if ($LASTEXITCODE) { throw "toolkit $pin has no $toolkit (pin a commit with toolkit #416)" }
+        # the worktree folder and lock the deleted local copy used: same paths, and old and new jobs still take turns
+        $base = if ($env:PD2R_CACHE) { Join-Path $env:PD2R_CACHE "toolkit" } else { Join-Path $env:RUNNER_TOOL_CACHE "pd2r-toolkit" }
+        powershell -ExecutionPolicy Bypass -File $helper -Main $env:MAIN -Base $base -MutexName 'Global\pd2r-ci-toolkit'
+        exit $LASTEXITCODE

@@ -118,7 +118,7 @@ class ReleasePr(unittest.TestCase):
         self.assertIn("(#1)", log)   # the changelog keeps issue numbers
         notes = (self.root / "release/notes" / f"{v}.md").read_text("utf-8")
         self.assertEqual(notes, "## Changed\n\n- Fixed the boss.\n")
-        self.assertEqual((self.root / "docs/release-notes" / f"{v}.md").read_text("utf-8"), notes)
+        self.assertFalse((self.root / "docs/release-notes").exists())   # one notes tree (#2871)
         (self.root / "release/notes" / f"{v}.md").write_text("Edited by hand.\n", "utf-8")
         self.fragment("2-late.md", "#### Changed\n\n- Late fix (#2).\n")
         self.assertEqual(self.bump("patch")["version"], v)   # unpublished: kept, not bumped twice

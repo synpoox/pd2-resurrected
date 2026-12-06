@@ -26,11 +26,11 @@ python tools/prepare_release.py --bump patch|minor|major|X.Y.Z[-suffix] [--no-pa
 python tools/prepare_release.py --bump patch [--no-packs]                                           # edit the tree
 ```
 
-It sets the version at every site (`mod.json` version and description, README status, `docs/README.md`, the four
+It sets the version at every site (`mod.json` version and description, README status, the four
 plugin versions in `plugin/CMakeLists.txt` and each `plugin.cpp`), folds `changelog.d/` into `CHANGELOG.md` under
 `### <version> (<date>)` with the toolkit's fold (the fragments are deleted; the changelog keeps issue numbers), and
-drafts the player notes `release/notes/<version>.md` and `docs/release-notes/<version>.md` without issue numbers or
-links. Edit the drafts in the PR: a rerun never overwrites them, and refuses launcher notes that carry `#<n>` or a link.
+drafts the player notes `release/notes/<version>.md` (the only notes copy) without issue numbers or
+links. Edit the draft in the PR: a rerun never overwrites them, and refuses launcher notes that carry `#<n>` or a link.
 A keyword bumps the last published version (tag `v<version>` on origin); while `mod.json`'s version is still
 unpublished, a rerun keeps it and folds newer fragments into the same section, so reruns are safe. A version that is
 already tagged is refused. It also stages `dist/release-stage.toml` to check the package inputs.
