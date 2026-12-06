@@ -182,7 +182,9 @@ class RegisterTest(unittest.TestCase):
         base = ["sheet", "--layout", str(self.root / "l.json"), "--raw", str(self.root / "raw.png"), "--export",
                 str(self.ex), "--up", str(self.up), "--store", str(self.root / "store")]
         real = R.gates
-        miss = lambda *a: (real(*a)[0] + ["t/1: seam where it meets its neighbours (step ratio 1.74)"], real(*a)[1])
+
+        def miss(*a):
+            return real(*a)[0] + ["t/1: seam where it meets its neighbours (step ratio 1.74)"], real(*a)[1]
         with unittest.mock.patch.object(R, "gates", miss):
             self.assertEqual(R.main(base + ["--accepted", str(self.root / "none.json"), "--out", str(self.root / "a.json")]), 1)
             sha = json.loads((self.root / "a.json").read_text())["entries"][0]["tile_sha256"]
