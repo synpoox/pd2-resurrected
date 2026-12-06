@@ -41,7 +41,6 @@
   "docs/adr/0005-hd-presets-generated-from-pd2-ds1.md: tools/pd2_painter.py",
   "docs/adr/0006-cartographer-and-core-events.md: docs/cartographer/migration.md",
   "docs/deviations/01-features-cut.md: merge/z-maps-cut.txt",
-  "docs/process/maintainer-release.md: tools/ci_toolkit.ps1",
   "plugin/build.ps1: docs/toolkit-finder.md",
   "plugin/common/shrine_math.h: docs/research/w37-server-rules.md",
   "plugin/core-events/maps/native_zhar.cpp: tools/pd2_ids.py",
