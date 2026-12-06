@@ -46,7 +46,7 @@ class SurveyTests(unittest.TestCase):
         self.assertEqual([r[2] for r in L.support_rows({13: 4, 16: 2, 99: 1})], ["ignored", "drawn", "ignored"])
 
 
-LIFTS = {"lower": 0.02, "floor": 0.04, "skirt": 0.06}
+LIFTS = {"lower": (0.01, 0.034), "floor": 0.04, "skirt": 0.06}
 UP = [(0.0, 1.0, 0.0)] * 3
 
 

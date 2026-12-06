@@ -251,10 +251,10 @@ def check_mesh(cls: str, pos, tris, lifts, normals=()) -> list:
         out.append(f"{bad} shading normals not unit or not lit from above")
     ys = [p[1] for p in pos]
     if cls == "lower":
-        want = lifts["lower"]
-        if max(abs(y - want) for y in ys) > EPS:
-            out.append(f"lower wall off its lift {want}: y {min(ys):.3f}..{max(ys):.3f}")
-        if want >= lifts["floor"]:
+        lo, hi = lifts["lower"]   # pd2_25d_stage.lower_lift: falls from its picture's top to its bottom
+        if min(ys) < lo - EPS or max(ys) > hi + EPS:
+            out.append(f"lower wall off its lift {lo}..{hi}: y {min(ys):.3f}..{max(ys):.3f}")
+        if hi >= lifts["floor"]:
             out.append("lower wall lift not under the floor art's")
     # floor art: FLOOR_LIFT plus 0.01 per floor layer (sprite_scene write_floor), over lower walls, under the skirts
     if cls == "rock" and not (lifts["floor"] - EPS <= min(ys) and max(ys) < lifts["skirt"] - EPS):
@@ -316,7 +316,8 @@ def verify(a) -> dict:
     m = json.loads((root / "manifest.json").read_text("utf-8"))
     key = m["name"][:-len(".ds1")]
     scene = json.loads((data / "hd/env/preset" / (key + ".json")).read_text("utf-8-sig"))
-    lifts = {"lower": ss.LOWER_LIFT, "floor": ws.FLOOR_LIFT, "skirt": ss.SKIRT_LIFT}
+    from pd2_25d_stage import LOWER_BOTTOM, LOWER_TOP
+    lifts = {"lower": (LOWER_BOTTOM, LOWER_TOP), "floor": ws.FLOOR_LIFT, "skirt": ss.SKIRT_LIFT}
     models, problems, per_class = {}, [], {}
     fade = {"with": {}, "without": {}}
     for e in scene.get("entities", ()):

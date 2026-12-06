@@ -240,6 +240,17 @@ class KeySpecularTests(unittest.TestCase):
             self.assertEqual(b["dependencies"]["json"], [{"path": rel}])
 
 
+class LowerLiftTests(unittest.TestCase):
+    """#2952: one slope for every lower wall, so of two cells' overlapping pixels the later row's is nearer the camera."""
+
+    def test_the_later_row_is_higher_and_every_lift_between_ground_and_floor(self):
+        for row, want in ((-80, S.LOWER_TOP), (0, S.LOWER_TOP), (S.LOWER_SPAN, S.LOWER_BOTTOM), (2000, S.LOWER_BOTTOM)):
+            self.assertAlmostEqual(S.lower_lift(row), want)
+        self.assertTrue(0 < S.LOWER_BOTTOM < S.LOWER_TOP < 0.04)   # black ground, floor art (MXL FLOOR_LIFT)
+        for row in range(0, S.LOWER_SPAN - 40, 40):   # the same screen pixel: the earlier cell's 40 px per row lower
+            self.assertGreater(S.lower_lift(row), S.lower_lift(row + 40))
+
+
 class StackFlatTests(unittest.TestCase):
     """#2364: two wall layers' lower walls in one cell z-fight, so they are separated and verify's zfight finds none.
     #2952: the earlier ones sink (the last stays at the lift every other cell's lower wall has); a later roof is lifted."""
@@ -270,9 +281,9 @@ class StackFlatTests(unittest.TestCase):
             got = json.loads(scene.read_text("utf-8"))
             self.assertEqual(L.zfight(got["entities"], classes(got)), [])
             ys = [e["components"][0]["position"]["y"] for e in got["entities"]]
-            sunk = [round(-n * S.LOWER_LIFT / 3, 6) for n in (2, 1)]   # a stack of 3: earlier layers 2/3 and 1/3 down
+            sunk = [round(-n * S.LOWER_BOTTOM / 3, 6) for n in (2, 1)]   # a stack of 3: earlier layers 2/3 and 1/3 down
             self.assertEqual(ys, sunk + [0.0, 0.0, 0.0, 0.0, 0.0, S.LAYER_GAP])
-            self.assertGreater(S.LOWER_LIFT + min(ys), 0)   # still over the black ground
+            self.assertGreater(S.LOWER_BOTTOM + min(ys), 0)   # still over the black ground
             clean = json.dumps({"entities": doc["entities"][2:5]})
             scene.write_text(clean, encoding="utf-8")
             self.assertEqual(S.stack_flat(scene), 0)

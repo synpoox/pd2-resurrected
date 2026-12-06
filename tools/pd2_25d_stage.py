@@ -234,16 +234,40 @@ def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path, rep
 
 FLAT = ("lower", "roof", "rock")   # the flat pieces pd2_25d_light.zfight checks
 LAYER_GAP = 0.03                   # MXL walls_sprite.LAYER_GAP: what its upright pieces get per wall layer
-LOWER_LIFT = 0.02                  # MXL sprite_scene.LOWER_LIFT: a lower wall's paint over the black ground (y 0)
+LOWER_TOP, LOWER_BOTTOM = 0.034, 0.01   # a lower wall's lift at its picture's top and bottom: over the ground (y 0), under the floor art (0.04)
+LOWER_SPAN = 800                   # px of picture (diamond frame) over which it falls from LOWER_TOP to LOWER_BOTTOM
+
+
+def lower_lift(row: float) -> float:
+    """The lift of a lower wall's pixel `row` px below its cell's diamond top. One slope for every lower wall: where two
+    of different cells overlap, the earlier cell's pixel lies 40 px per row further down its picture, so it is lower and
+    the later cell covers it, as classic's cell-by-cell order does (#2952: a corner's fog over the cliff 13 rows below)."""
+    return LOWER_TOP - (LOWER_TOP - LOWER_BOTTOM) * min(1.0, max(0.0, row / LOWER_SPAN))
+
+
+def tilted_lower(ss):
+    """MXL lower_mesh (its picture painted on the floor, raised along the camera's view line, so the picture stays on its
+    screen points) with lower_lift per vertex instead of one LOWER_LIFT. The quad is affine to the screen, so the lift is
+    exact across it; a floor point (x, z) lies 4 (x + z) px below the cell's diamond top (maps_flat.floor_point)."""
+    def lower_mesh(rect, uv_rect):
+        import maps_flat   # MXL's, on the path once sprite_scene runs
+        verts, tris = maps_flat.paint_mesh(rect, uv_rect, ss.ws.WALL_Y)
+        out = []
+        for p, n, t, uv in verts:
+            lift = lower_lift(4 * (p[0] + p[2]))
+            d = lift * ss.VIEW_XZ_PER_Y
+            out.append(((p[0] + d, p[1] + lift, p[2] + d), n, t, uv))
+        return out, tris
+    return lower_mesh
 
 
 def stack_flat(scene: Path) -> int:
     """Separate the flat pieces of one class that sit at one place (two DS1 wall layers holding lower walls in one cell, as
     Zhar's library does), as classic draws its layers in order; their coplanar pictures z-fight otherwise. A later roof or
     rock is lifted LAYER_GAP per piece under it. Lower walls instead sink each earlier layer under the cell's last one by a
-    share of LOWER_LIFT: classic draws lower walls cell by cell before any floor, so a lifted one would cover the cliffs of
-    the cells after it and the floor art over it (#2952: a pale slab on frozenforestv1's cliff). The earliest stays over
-    the black ground. The scene is rewritten only when a piece moved. -> the pieces moved."""
+    share of LOWER_BOTTOM: classic draws lower walls cell by cell before any floor, so a lifted one would cover the cliffs
+    of the cells after it and the floor art over it (#2952: a pale slab on frozenforestv1's cliff). The earliest stays
+    over the black ground. The scene is rewritten only when a piece moved. -> the pieces moved."""
     from pd2_25d_light import model_class
     doc = json.loads(scene.read_text("utf-8-sig"))
     stacks = {}
@@ -261,7 +285,7 @@ def stack_flat(scene: Path) -> int:
     lifted = 0
     for k, ps in stacks.items():
         for i, p in enumerate(ps):
-            dy = -(len(ps) - 1 - i) * LOWER_LIFT / len(ps) if k[0] == "lower" else LAYER_GAP * i
+            dy = -(len(ps) - 1 - i) * LOWER_BOTTOM / len(ps) if k[0] == "lower" else LAYER_GAP * i
             if dy:
                 p["y"] = round(p.get("y", 0) + dy, 6)
                 lifted += 1
@@ -679,7 +703,7 @@ def budget_checked(ss, build):
     return checked
 
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, pooled_variants around MapHandle.__init__, scene_budget for its limits and budget_checked around its build (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, scene_budget for its limits and budget_checked around its build (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
@@ -687,6 +711,7 @@ def sprite_scene(mxl: str, argv: list) -> int:
     ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss, ss.MapHandle.walls)
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
+    ss.lower_mesh = tilted_lower(ss)
     ss.limits = scene_budget()
     ss.build = budget_checked(ss, ss.build)
     write_index = ss.Models.write_index
