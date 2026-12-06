@@ -6,3 +6,6 @@
 
 # Its bytes are the extract stamp and the gate cache key: the same on every checkout and machine (#2521).
 /pd2-baseline.json -text
+
+# The frozen remaster plans are compared byte for byte (#2922).
+/tools/data/pd2_art/** -text
