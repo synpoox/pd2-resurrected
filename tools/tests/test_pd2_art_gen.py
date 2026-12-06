@@ -26,10 +26,11 @@ class FixturePlan(unittest.TestCase):
         committed = (DATA / "qualify.plan.json").read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(G.plan_bytes(G.plan(spec, tiles)), committed)
 
-    def test_odd_tiles_plan_is_reproducible(self):
-        spec = json.loads((DATA / "odd-tiles.spec.json").read_text("utf-8"))
-        committed = (DATA / "odd-tiles.plan.json").read_bytes().replace(b"\r\n", b"\n")
-        self.assertEqual(G.plan_bytes(G.plan(spec, G.read_tiles(DATA / "odd-tiles.tiles.tsv"))), committed)
+    def test_odd_tile_plans_are_reproducible(self):
+        for name in ("odd-tiles", "odd-halo-retry"):
+            spec = json.loads((DATA / f"{name}.spec.json").read_text("utf-8"))
+            committed = (DATA / f"{name}.plan.json").read_bytes().replace(b"\r\n", b"\n")
+            self.assertEqual(G.plan_bytes(G.plan(spec, G.read_tiles(DATA / f"{name}.tiles.tsv"))), committed, name)
 
     def test_every_tile_on_exactly_one_sheet(self):
         p = json.loads((DATA / "qualify.plan.json").read_text("utf-8"))
