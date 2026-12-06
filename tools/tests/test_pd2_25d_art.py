@@ -147,6 +147,14 @@ class ArtTests(unittest.TestCase):
             self.assertNotIn(I.art_key(self.export, "e", "u", {}), (None, k))
         self.assertIn("pd2_25d_art.py", I.STEP_TOOLS)
 
+    def test_a_row_no_map_lays_is_counted_as_stale(self):
+        tile = tile_sha(self.cell(self.small, WALL))
+        self.rows({tile: {"art": "a" * 64}, "f" * 64: {"art": "b" * 64}})
+        with unittest.mock.patch.object(A, "MANIFEST", self.manifest), unittest.mock.patch.object(I, "ART_USED", set()):
+            I.art_key(self.export, "e", "u", {})
+            self.assertEqual(I.ART_USED, {tile})
+            self.assertEqual(A.unused(I.ART_USED), ["f" * 64])
+
 
 if __name__ == "__main__":
     unittest.main()

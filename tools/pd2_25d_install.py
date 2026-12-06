@@ -477,10 +477,14 @@ def step_key(**parts) -> str:
     return sha_bytes(json.dumps(parts, sort_keys=True).encode("utf-8"))[:24]
 
 
+ART_USED = set()   # the manifest's tiles some map of this build lays (art_key), for build()'s stale-row count
+
+
 def art_key(export: Path, export_sha: str, up_sha: str, env: dict) -> str | None:
     """The key of one map's art step (#2920): the upscale output, the export it was made from, the art each of the map's
     tiles takes and pd2_25d_art.py; None when no manifest row names a tile of the map (the step is skipped, no key moves)."""
     art = A.art_for(export)
+    ART_USED.update(art)
     return step_key(step="art", export=export_sha, atlas=up_sha, art=art, code=code_of("pd2_25d_art.py"), mxl=MXL_REV,
                     env=env) if art else None
 
@@ -727,6 +731,9 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
             break
         except DevicesChanged:   # the stored probe was stale: stored() is now the live answer, so this runs once
             print("Vulkan devices changed since the stored probe: keying the maps again", flush=True)
+    stale = A.unused(ART_USED)
+    if stale:   # art for a tile no map lays now (repacked or dropped): drawn by nothing, so fix or drop the row
+        print(f"art: {len(stale)} manifest rows match no tile of any map: {', '.join(t[:12] for t in stale[:20])}", flush=True)
     adds, laid, models = [], {}, []
     for m, src in zip(MAPS, built):
         adds.append(lay_map(src, merged / "data", Path(m["name"]).stem, models, laid))

@@ -59,6 +59,11 @@ def art_for(export: Path, manifest: Path = None) -> dict:
     return out
 
 
+def unused(used: set, manifest: Path = None) -> list:
+    """The manifest's tiles not in `used` (no map of the build lays them), sorted."""
+    return sorted(set(rows(manifest)) - set(used))
+
+
 def blob(store: Path, sha: str):
     """The art PNG `sha` from the store, hash checked -> rgba."""
     obj = store / "objects" / "sha256" / sha[:2] / sha
