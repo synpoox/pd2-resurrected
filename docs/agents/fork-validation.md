@@ -107,7 +107,7 @@ scripts at `<sha>` the base's own bytes, and the same holds for every other exec
 A new push makes a new head SHA. Its only `table-diff` and `unit` runs are the fork's refused ones, so the PR is
 blocked again until steps 1-6 run for the new SHA. Closing and reopening at the same SHA adds a newer refused run,
 which also blocks it until a fresh dispatch. A dispatch from any other branch never lands on the PR head. Qualification
-steps 6.2-6.3 ([contributor-qualification.md](contributor-qualification.md)) prove both cases live.
+steps 6.2-6.3 ([contributor-qualification.md](../process/contributor-qualification.md)) prove both cases live.
 
 Owner decisions that would shrink this risk:
 
@@ -116,7 +116,7 @@ Owner decisions that would shrink this risk:
 
 Residual risk: layer 4 and step 1 are a person. A GitHub App with its own identity reporting the trusted checks, required by
 `integration_id` in the ruleset, would remove it; that needs the second identity the cutover plan already lists as an
-owner decision ([next-main-cutover.md](next-main-cutover.md), Promotion gate).
+owner decision ([next-main-cutover.md](../process/next-main-cutover.md), Promotion gate).
 
 ## Owner settings
 

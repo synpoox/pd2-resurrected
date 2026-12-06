@@ -60,7 +60,7 @@ release metadata back. Repository settings and rulesets are #2449's; nothing her
 ## Release
 
 The toolkit's `release/stage.py` packages the built mod (the whole build above, plus the plugins below) with
-`release/package_release.py` and `release.toml`: `dist/PD2Resurrected-<version>.7z`, release notes with the changelog
+the toolkit's `release/package_release.py` and `release.toml`: `dist/PD2Resurrected-<version>.7z`, release notes with the changelog
 section and the deviation list, and `SHA256SUMS`. It needs 7-Zip, and a `### <version> (<date>)` section in
 `CHANGELOG.md` for mod.json's version: rename `### Unreleased` on release day.
 

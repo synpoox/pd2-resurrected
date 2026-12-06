@@ -7,11 +7,12 @@ Lane IDs (W36, IR3, MS4, UB2, ...) in file names are the research ticket codes; 
 - [loader-1.4.md](loader-1.4.md) — players: D2RLoader 1.4.x support, one-way saves, changed companions, multiplayer
 - [deviations.md](deviations.md) — every place the port differs from PD2 (CI gate input)
 - [roadmap.md](roadmap.md) — alpha roadmap, one row per issue with its merged PR
-- [adr/](adr/) — architecture decision records (0001-0007; 0002 and 0005 are superseded)
-- [agents/](agents/) — agent conventions: [issue-tracker.md](agents/issue-tracker.md), [triage-labels.md](agents/triage-labels.md), [domain.md](agents/domain.md), [game-check.md](agents/game-check.md), [game-slots.md](agents/game-slots.md), [next-main-cutover.md](agents/next-main-cutover.md)
+- [adr/](adr/) — architecture decision records (0001-0008; 0002 and 0005 are superseded, 0006 in part by 0008)
+- [agents/](agents/) — agent conventions: [issue-tracker.md](agents/issue-tracker.md), [triage-labels.md](agents/triage-labels.md), [domain.md](agents/domain.md), [game-check.md](agents/game-check.md), [game-slots.md](agents/game-slots.md), [maintainer.md](agents/maintainer.md), [ci-tiers.md](agents/ci-tiers.md), [fork-validation.md](agents/fork-validation.md), [local-tools.md](agents/local-tools.md)
 - [controller.md](controller.md) — every controller control the mod ships, with source and status
 - [console-commands.md](console-commands.md) — console commands the plugins add
 - [testing/TESTING.md](testing/TESTING.md) — regression checks
+- [player-persistence.md](player-persistence.md) — the player SQLite database core-rules keeps
 - [release-notes/](release-notes/) — player release notes, 0.2.1 to 0.4.0
 
 ## Player guides
@@ -58,6 +59,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [pd2/unported-rows.md](pd2/unported-rows.md) — The remaining unported rows in the port
 - [pd2/summon-ai.md](pd2/summon-ai.md) — PD2's summon AI changes
 - [contributions/ascendant-assets.md](contributions/ascendant-assets.md) — RuffnecKk's Dark and Light Ascendant assets
+- [contributions/pathways.md](contributions/pathways.md) — Contribution pathways
 
 ## Process and tooling
 
@@ -65,6 +67,10 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 
 - [process/modkit-validation.md](process/modkit-validation.md) — modkit validation errors
 - [process/release-rehearsal.md](process/release-rehearsal.md) — Release rehearsal: install, upgrade, roll back (#966)
+- [process/maintainer-release.md](process/maintainer-release.md) — Maintainer build, import and release
+- [process/contributor-qualification.md](process/contributor-qualification.md) — Contributor qualification runbook
+- [process/next-main-cutover.md](process/next-main-cutover.md) — next/main cutover plan (done: #2449, #2450)
+- [upstream-requests/drafts.md](upstream-requests/drafts.md) — Upstream request drafts (D2RLoader, PluginSDK)
 
 ## Research: skills, missiles and combat hooks (W-lane notes)
 
@@ -153,6 +159,7 @@ Generic D2RLoader, D2R engine and agent-workflow knowledge lives in the d2rAI-to
 ## Research: process and tooling
 
 - [research/process/pd2-merge-speed.md](research/process/pd2-merge-speed.md) — pd2_merge speed (#803)
+- [research/loader-1.4.0/](research/loader-1.4.0/README.md) — D2RLoader 1.4.0 compatibility audit and migration (closed: #2673, #2675)
 - [research/architecture/assessment-2026-12/](research/architecture/assessment-2026-12/README.md) — repository structure assessment, refreshed 2026-12-05, and the open owner decisions (#2856)
 
 ## Research: multiplayer

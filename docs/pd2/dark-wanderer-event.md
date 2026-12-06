@@ -129,7 +129,7 @@ The owner's "no hover" is not PD2's. If wanted, it is a data deviation: `isSel` 
 
 ## 6. Cartographer
 
-pd2r has no `mapevents.txt` under `files/data/global/excel/d2rloader/cartographer/`: PD2's events run in
+pd2r never shipped a Cartographer `mapevents.txt` (its `d2rloader/cartographer/` data went with #2377): PD2's events run in
 `core-events/map_events.cpp` (its own roll and room activation, also on Cartographer's native maps,
 deviations.md "Map events on the native maps"). Cartographer's own `mapevents.txt` (kinds Boss, Ambush,
 Horde, Treasure, Shrine) cannot express a delayed boss or a state-gated drop and is not needed. No d2r-tools change.

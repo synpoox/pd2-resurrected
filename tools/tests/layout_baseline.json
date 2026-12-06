@@ -5,7 +5,6 @@
   "docs/pd2/patch-table-audit.md"
  ],
  "long_markdown_lines": [
-  "docs/cartographer/contracts.md: 562bf627c91f",
   "docs/deviations.md: 7cc12197657a",
   "docs/deviations.md: c06571fd431e",
   "docs/features/core-rules.md: 0f7d25635e39",
@@ -42,19 +41,11 @@
   "docs/pd2/patch-table-audit.md: dea92aec0a5b"
  ],
  "dangling_paths": [
-  "NOTICE.md: tools/model_lod_desc.py",
   "companions/config/controller-qol-updates.toml: docs/SKILL-DISCOVERY-CONFIG.md",
   "docs/adr/0005-hd-presets-generated-from-pd2-ds1.md: merge/presets-hd.d",
   "docs/adr/0005-hd-presets-generated-from-pd2-ds1.md: tools/pd2_painter.py",
   "docs/adr/0006-cartographer-and-core-events.md: docs/cartographer/migration.md",
-  "docs/agents/game-check.md: tools/pad.py",
-  "docs/cartographer/contracts.md: files/data/global/excel/d2rloader/cartographer/maps.txt",
-  "docs/cartographer/contracts.md: tools/pd2_cutmaps.py",
   "docs/deviations.md: merge/z-maps-cut.txt",
-  "docs/pd2/dark-wanderer-event.md: files/data/global/excel/d2rloader/cartographer",
-  "docs/process/maintainer-release.md: release/package_release.py",
-  "docs/process/release-rehearsal.md: tools/toolkit_path.py",
-  "merge/README.md: files/data/hd/character/enemy/ascendant.json",
   "plugin/build.ps1: docs/toolkit-finder.md",
   "plugin/common/shrine_math.h: docs/research/w37-server-rules.md",
   "plugin/core-events/maps/native_zhar.cpp: tools/pd2_ids.py",
@@ -71,17 +62,7 @@
   "tools/pd2_25d_upscale.py: tools/maps_upscale.py",
   "tools/pd2_table.py: tools/toolkit_path.py"
  ],
- "unindexed_docs": [
-  "docs/agents/ci-tiers.md",
-  "docs/agents/contributor-qualification.md",
-  "docs/agents/fork-validation.md",
-  "docs/agents/local-tools.md",
-  "docs/agents/maintainer.md",
-  "docs/contributions/pathways.md",
-  "docs/player-persistence.md",
-  "docs/process/maintainer-release.md",
-  "docs/upstream-requests/drafts.md"
- ],
+ "unindexed_docs": [],
  "common_without_owner": [
   "plugin/common/account_stats.sql",
   "plugin/common/character_time.sql",

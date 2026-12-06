@@ -23,7 +23,15 @@ The five `.github/ISSUE_TEMPLATE` forms (bug, feature, PD2 parity, test report, 
 
 Every PR body opens with the issue it solves: `Closes #<n>` when merging it finishes the issue (GitHub then closes it), `Part of #<n>` when it does not. A PR with no issue gets one opened first, so the why lives in the tracker.
 
-The merge gate is in `AGENTS.md`, "Gate rule".
+The merge gate is in `AGENTS.md`, "Merge gate".
+
+## Filing and lane rules
+
+- Issues are short: the goal and a "Done when" line. Scope goes in the lane prompt, not the issue.
+- The next lane is the oldest open issue.
+- `docs/roadmap.md`'s Issue column links the issue and is never rewritten after a merge (no PR links).
+- File side findings as issues, with their state and a `bug` or `enhancement` label, and real sub-issue or blocked_by
+  links. Restate owner reports neutrally.
 
 ## Pull requests as a triage surface
 
