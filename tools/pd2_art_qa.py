@@ -128,7 +128,10 @@ def cell_masks(cells, scale, shape):
     """[(cell, bbox, diamond mask in the bbox)] of every map cell whose centre falls in the frame (hdkit Frame geometry)."""
     left, top = (cells[0] - (cells[3] + 1)) * CELL_DX, (cells[0] + cells[1]) * CELL_DY - RISE
     hw, hh = CELL_DX * scale, CELL_DY * scale
-    px_of = lambda cx, cy: (((cx - cy) * CELL_DX - left) * scale, ((cx + cy) * CELL_DY - top) * scale)
+
+    def px_of(cx, cy):
+        return ((cx - cy) * CELL_DX - left) * scale, ((cx + cy) * CELL_DY - top) * scale
+
     out = []
     for cy in range(cells[1], cells[3] + 1):
         for cx in range(cells[0], cells[2] + 1):

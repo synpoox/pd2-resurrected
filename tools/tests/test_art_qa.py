@@ -25,7 +25,9 @@ def lowres(r, n):
 
 class Gate(unittest.TestCase):
     def test_busy_refuses_and_free_passes(self):
-        busy = lambda globs: SimpleNamespace(free=False, why="lock held: game.lock.3")
+        def busy(globs):
+            return SimpleNamespace(free=False, why="lock held: game.lock.3")
+
         with self.assertRaises(SystemExit) as e:
             qa.gate(0, check=busy, globs=[])
         self.assertIn("game.lock.3", str(e.exception))
