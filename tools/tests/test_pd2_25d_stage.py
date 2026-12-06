@@ -733,7 +733,7 @@ class TextureLimitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "tools").mkdir()
             (Path(tmp) / "tools/sprite_scene.py").write_text(fake, "utf-8")
-            (Path(tmp) / "tools/walls_hd.py").write_text(walls_hd, "utf-8")
+            (Path(tmp) / "tools/walls_hd.py").write_text(walls_hd + "KINK, PAD = 80, 4\nfloor_mesh = None\n", "utf-8")
 
             def run(**opts):
                 for m in ("sprite_scene", "walls_hd"):
@@ -870,6 +870,36 @@ class TextureLimitTests(unittest.TestCase):
                 x, y = places[k]
                 got = band[round(v0 * bh):round(v1 * bh), round(u0 * bw):round(u1 * bw)]
                 self.assertTrue(np.array_equal(got, px[y * scale:(y + 32) * scale, x * scale:(x + 4) * scale]))
+
+
+class ClippedFloorMeshTests(unittest.TestCase):
+    """#2953: a floor picture smaller than its cell is laid over its own rect only, never stretched over the diamond."""
+    import types
+    WS = types.SimpleNamespace(KINK=80, PX_PER_UNIT=8.0, FLOOR_LIFT=0.04, PAD=4, floor_mesh=lambda rect, uv: "mxl",
+                               wound=lambda verts, n, base, faces: [tuple(base + i for i in f) for f in faces])
+
+    def mesh(self, rect, uv=(0.5, 0.25, 0.75, 0.5)):
+        return S.clipped_floor_mesh(self.WS)(rect, uv)
+
+    def test_a_full_or_nearly_full_tile_keeps_mxls_mesh(self):
+        for rect in ((0, 0, 160, 79), (0, 0, 158, 79), (2, 1, 160, 78)):   # within solid_edges' 2 texels of the 160 x 80 diamond
+            self.assertEqual(self.mesh(rect), "mxl")
+
+    def test_descends_void_speck_samples_only_its_own_picture(self):
+        verts, tris = self.mesh((107, 13, 116, 24))   # (0, 26, 22): 26/86's 9 x 11 picture
+        self.assertEqual(len(tris), len(verts) - 2)
+        du, dv = 2 * 0.25 / 9, 2 * 0.25 / 11          # the 2 texels solid_edges spreads
+        for (x, y, z), _n, _t, (u, v) in verts:
+            self.assertEqual(y, 0.04)
+            self.assertTrue(0 <= x <= 10 and 0 <= z <= 10)                       # inside its cell
+            self.assertTrue(0.5 - du - 1e-9 <= u <= 0.75 + du + 1e-9 and 0.25 - dv - 1e-9 <= v <= 0.5 + dv + 1e-9)
+        xs = sorted(p[0] for p, *_ in verts)
+        self.assertLess(xs[-1] - xs[0], 4)                                       # a speck, not the 10-unit diamond
+
+    def test_a_pit_edge_keeps_its_lower_part_only(self):
+        verts, _ = self.mesh((0, 35, 160, 79))   # (0, 50, 61): the lower part of a pit edge
+        self.assertIn((10.0, 0.04, 10.0), [p for p, *_ in verts])               # MXL's bottom corner (80, 80)
+        self.assertNotIn((0.0, 0.04, 0.0), [p for p, *_ in verts])              # the top corner (80, 0) is cut
 
 
 class LevelColumnsTests(unittest.TestCase):

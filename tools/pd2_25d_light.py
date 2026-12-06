@@ -221,7 +221,7 @@ def light(a) -> dict:
 
 # ---- verify ------------------------------------------------------------------------------------------------------------
 VIEW = (math.sqrt(1.5), 1.0, math.sqrt(1.5))   # toward the camera (sprite_scene: it looks along (-S, -1, -S))
-EPS = 2e-3     # model positions are int16-quantised (about 1e-3 world units at these scales)
+EPS = 2.5e-3   # model positions are int16-quantised by their largest coordinate: half a step at a 16-cell floor chunk (160 units) is 2.44e-3
 
 
 def model_class(path: str) -> str:
