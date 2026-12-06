@@ -389,7 +389,7 @@ def sha_file(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path) -> tuple:
+def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = None) -> tuple:
     """-> (rows, art pixels by row index, input shas): every entry of one sheet registered, locked and gated."""
     from PIL import Image
     size = (COLS * SLOT, ROWS * SLOT)
@@ -429,6 +429,11 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path) -> tuple:
             correct(px, S, rect, floor)
             keep_coarse(px, B, k)
             problems, metrics = gates(label, S, B, px, cand, U.FLOOR_GROWN if floor else 0)
+            # owner-accepted near-misses (--accept): the exact miss is kept in the row, the art is stored (#2925)
+            ok = [p for p in problems if (accept or {}).get(f"{name}/{e['tile']}") and accept[f"{name}/{e['tile']}"] in p]
+            if ok:
+                row["accepted"] = ok
+                problems = [p for p in problems if p not in ok]
             row.update(generated_rect=[box[0] + col * SLOT, box[1] + r * SLOT, box[2] + col * SLOT, box[3] + r * SLOT],
                        fit_move=move, **metrics, problems=problems)
             if not problems:
@@ -440,13 +445,14 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path) -> tuple:
 
 
 def run(args) -> int:
+    accept = dict(a.rsplit("=", 1) for a in args.accept or ())
     store = args.store or os.environ.get("PD2R_ART_STORE")
     if not store:
         raise RegisterError("no art store: give --store or set PD2R_ART_STORE")
     store = Path(store)
     out = out_path(args.out, store) if args.out else None
     layout =json.loads(Path(args.layout).read_text(encoding="utf-8"))
-    rows, arts, inputs = sheet(layout, U.load(args.raw)[..., :3], Path(args.export), Path(args.up))
+    rows, arts, inputs = sheet(layout, U.load(args.raw)[..., :3], Path(args.export), Path(args.up), accept)
     for i, px in arts.items():
         data = png(px)
         rows[i]["art_sha256"] = hashlib.sha256(data).hexdigest() if args.dry_run else put(data, store)
@@ -480,6 +486,8 @@ def main(argv=None) -> int:
     s.add_argument("--store", help="art store (default PD2R_ART_STORE; one is required)")
     s.add_argument("--meta", help="JSON of request fields for the provenance (prompt, model, guide sha, ...)")
     s.add_argument("--out", help="write the provenance and its sha here (a new file outside the store)")
+    s.add_argument("--accept", action="append", metavar="ATLAS/TILE=TEXT",
+                   help="the owner accepted this tile's gate miss whose message holds TEXT: keep its art, record the miss")
     s.add_argument("--dry-run", action="store_true", help="store nothing")
     args = ap.parse_args(argv)
     try:

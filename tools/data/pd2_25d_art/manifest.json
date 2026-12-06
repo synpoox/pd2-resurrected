@@ -269,6 +269,19 @@
     316
    ]
   },
+  "0c17391b22517256ed4d2281356e86f4c9c4e76c477d4d6384ce4bb4bec2eb06": {
+   "art": "0b9eea5a49723a5af6eb4f10d4a069538793ddcf5e28a88400f97b54b766703f",
+   "maps": [
+    "ruinedcistern",
+    "ruinedcisternv2",
+    "ruinedcisternv3"
+   ],
+   "provenance": "ca2cb17155b4ee668549b112a8353deddcfac05a41266802809ff1f2c6d01612",
+   "size": [
+    480,
+    820
+   ]
+  },
   "0d1f5748a749e998eb2f46cdc5566688225cc82268d15f27fcecc43910853fbb": {
    "art": "a0069ce2dfc171ab4f833bfcbe7982ead4b3b8a5c4d591da9c381cd98665b11f",
    "maps": [
@@ -1582,7 +1595,7 @@
     "ruinedcisternv2",
     "ruinedcisternv3"
    ],
-   "provenance": "3dfa8b3507585ac2ea1bd04c3f4e0e49a042bce823102d90aa8de970c50d69ab",
+   "provenance": "6955065937c1788e97412b38d39fd903c36bd5f613f90ebaddb870a3569b8436",
    "size": [
     640,
     316
@@ -1726,7 +1739,7 @@
     "ruinedcisternv2",
     "ruinedcisternv3"
    ],
-   "provenance": "07546a70837a367fe26c3edb62189344cdf1e5f748784a612088f34599fb5173",
+   "provenance": "0c918cc3d8ae2ffcc9ed029328174a8a3291c8f52a55e55ee1e0eb63458a50b9",
    "size": [
     640,
     316
@@ -1932,7 +1945,7 @@
     "ruinedcisternv2",
     "ruinedcisternv3"
    ],
-   "provenance": "07546a70837a367fe26c3edb62189344cdf1e5f748784a612088f34599fb5173",
+   "provenance": "0c918cc3d8ae2ffcc9ed029328174a8a3291c8f52a55e55ee1e0eb63458a50b9",
    "size": [
     640,
     316
@@ -2006,7 +2019,7 @@
     "ruinedcisternv2",
     "ruinedcisternv3"
    ],
-   "provenance": "3dfa8b3507585ac2ea1bd04c3f4e0e49a042bce823102d90aa8de970c50d69ab",
+   "provenance": "6955065937c1788e97412b38d39fd903c36bd5f613f90ebaddb870a3569b8436",
    "size": [
     640,
     316
@@ -2374,7 +2387,7 @@
     "ruinedcisternv2",
     "ruinedcisternv3"
    ],
-   "provenance": "3dfa8b3507585ac2ea1bd04c3f4e0e49a042bce823102d90aa8de970c50d69ab",
+   "provenance": "6955065937c1788e97412b38d39fd903c36bd5f613f90ebaddb870a3569b8436",
    "size": [
     640,
     316
@@ -2562,7 +2575,7 @@
     "ruinedcisternv2",
     "ruinedcisternv3"
    ],
-   "provenance": "07546a70837a367fe26c3edb62189344cdf1e5f748784a612088f34599fb5173",
+   "provenance": "0c918cc3d8ae2ffcc9ed029328174a8a3291c8f52a55e55ee1e0eb63458a50b9",
    "size": [
     640,
     316
@@ -3813,6 +3826,19 @@
     316
    ]
   },
+  "b47232cc806807d2a233a0f0d50688d48401ed22237b8696016dc7319bca2780": {
+   "art": "61812b6bd81d3dbb05cd5e1faf9013a44b0b0170abe4d513314b9d5c3eedde5e",
+   "maps": [
+    "ruinedcistern",
+    "ruinedcisternv2",
+    "ruinedcisternv3"
+   ],
+   "provenance": "0c918cc3d8ae2ffcc9ed029328174a8a3291c8f52a55e55ee1e0eb63458a50b9",
+   "size": [
+    640,
+    316
+   ]
+  },
   "b50d3d56ccc63270ac5ede5796b242c219d4bf64a9df77bcb6a32a03aff8933a": {
    "art": "3d8cbdb31eda5c397db89242f2418aa81f9df65b7f4725f1e84dca48fb9faf09",
    "maps": [
@@ -3820,7 +3846,7 @@
     "ruinedcisternv2",
     "ruinedcisternv3"
    ],
-   "provenance": "07546a70837a367fe26c3edb62189344cdf1e5f748784a612088f34599fb5173",
+   "provenance": "0c918cc3d8ae2ffcc9ed029328174a8a3291c8f52a55e55ee1e0eb63458a50b9",
    "size": [
     640,
     316
@@ -4777,6 +4803,19 @@
     316
    ]
   },
+  "e088faeb36ab8281c75d4b886f7581bcd19e1fd6161f7a8d282f80484fc6c82c": {
+   "art": "3f2b9ef43780b65ad244acf5f1a3dc109c118f1bae4291546e9d630c1605ea8a",
+   "maps": [
+    "ruinedcistern",
+    "ruinedcisternv2",
+    "ruinedcisternv3"
+   ],
+   "provenance": "6955065937c1788e97412b38d39fd903c36bd5f613f90ebaddb870a3569b8436",
+   "size": [
+    640,
+    316
+   ]
+  },
   "e123292c952b7ed58151afeaea5c074b150b69aa88325ac0c512b84748fdc0b0": {
    "art": "44ee9a078fca5bbc335d75a6f7d05b1c952880a6abadc5acb12f113aee19e62e",
    "maps": [
@@ -5000,7 +5039,7 @@
     "ruinedcisternv2",
     "ruinedcisternv3"
    ],
-   "provenance": "07546a70837a367fe26c3edb62189344cdf1e5f748784a612088f34599fb5173",
+   "provenance": "0c918cc3d8ae2ffcc9ed029328174a8a3291c8f52a55e55ee1e0eb63458a50b9",
    "size": [
     640,
     316

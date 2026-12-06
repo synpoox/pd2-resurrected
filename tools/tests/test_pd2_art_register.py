@@ -170,6 +170,27 @@ class RegisterTest(unittest.TestCase):
         R.correct(px, S, [0, 0, 160, 79], True)
         self.assertEqual(int(px[..., :3].max()), 0)
 
+    def test_accept_keeps_an_owner_accepted_miss_and_records_it(self):   # #2925
+        s = blank()
+        box = draw(s, self.cells["w"], (180, 60))
+        from PIL import Image
+        import unittest.mock
+        Image.fromarray(s).save(self.root / "raw.png")
+        ent = self.entry("w", box)
+        (self.root / "l.json").write_text(json.dumps({"name": "t", "entries": [ent]}))
+        base = ["sheet", "--layout", str(self.root / "l.json"), "--raw", str(self.root / "raw.png"), "--export",
+                str(self.ex), "--up", str(self.up), "--store", str(self.root / "store")]
+        real = R.gates
+        miss = lambda *a: (real(*a)[0] + ["t/1: local luma shift 1.11 levels"], real(*a)[1])
+        key = f"{ent['atlas']}/{ent['tile']}"
+        with unittest.mock.patch.object(R, "gates", miss):
+            self.assertEqual(R.main(base + ["--out", str(self.root / "a.json")]), 1)
+            self.assertEqual(R.main(base + ["--accept", key + "=offset", "--out", str(self.root / "b.json")]), 1)
+            self.assertEqual(R.main(base + ["--accept", key + "=local luma shift", "--out", str(self.root / "c.json")]), 0)
+        row = json.loads((self.root / "c.json").read_text())["entries"][0]
+        self.assertEqual(row["accepted"], ["t/1: local luma shift 1.11 levels"])
+        self.assertIn("art_sha256", row)
+
     def test_cli_stores_art_and_provenance_immutably(self):
         s = blank()
         box = draw(s, self.cells["w"], (180, 60))
