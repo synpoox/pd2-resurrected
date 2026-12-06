@@ -86,6 +86,11 @@ class ArtTests(unittest.TestCase):
                                store=str(self.store), mxl=None, map="fix")
         return A.apply(a, bleed)
 
+    def test_manifest_keeps_the_parked_sample_rows(self):   # #2926: a rewrite of the manifest must start from the file in git, not drop rows
+        rows = A.rows()
+        self.assertGreaterEqual(sum(1 for r in rows.values() if r["maps"] == []), 84)   # #2927's parked samples
+        self.assertGreaterEqual(len(rows), 1096)   # frozenriver, cistern, jungle and the parked rows: it only grows
+
     def test_an_empty_manifest_reads_no_atlas_and_moves_no_key(self):
         missing = self.root / "no-such-export"
         self.assertEqual(A.art_for(missing, "fix", self.manifest), {})
