@@ -41,13 +41,13 @@ int32_t OriginalDispatch(Game*, int32_t event, Unit* unit, Unit*, void*) noexcep
     Check(At<uint16_t>(node, EventNodeEvent) == event, "other item events preserved");
     return 42;
 }
-// A handler unlinks the last thorns node mid-dispatch and its memory is reused (#2849): the restore must skip it
 int missileList = 1;  // the missile hit's handler list cell: 1, none (#2965)
 int32_t OriginalThunk(Game* game, int32_t event, Unit* unit, Unit* target, void* damage, void* list) noexcept {
     Check(list == &missileList, "the missile hit's handler list reaches D2RCore's thunk (#2965)");
     return OriginalDispatch(game, event, unit, target, damage);
 }
 
+// A handler unlinks the last thorns node mid-dispatch and its memory is reused (#2849): the restore must skip it
 int32_t FreeingDispatch(Game*, int32_t, Unit* unit, Unit*, void*) noexcept {
     auto* other = At<uint8_t*>(At<uint8_t*>(unit, UnitEventNodes), EventNodeNext);
     auto* dropped = At<uint8_t*>(other, EventNodeNext);
