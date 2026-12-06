@@ -43,7 +43,6 @@ tile	kind	w	h	name	maps
 145b3cd0e2b9e9660244f810bdbc4c91a97064ed372dfaa82940fa1100a56ae8	prop	129	85	expansion-wildtemple-interior-a5/prop_12_4_12	tombsofkanemith
 14b6f54a35c2f4351cd2ca9ccd504ceec96268ae46819c639a8eb90253b5bd0b	floor	160	79	fallengardens_floor/(0, 3, 9, 1)	fallengardens
 174b19cfde0098ec5132af8264fd4fad4f571c248c8b368d575cb6a666a3dbf6	floor	160	79	throne1_floor/(0, 10, 44, 0)	throne1,throne2
-17e39926326c6eaa0a4729876f32ff8b03e3ff91df165a6c4b8d82339854f281	lower	160	696	expansion-siege-cliff-a5/lower_19_0_22	zharice
 185b8f219ca31e7e25999be783b560a59e8635198ccf9459775f94f9e97d9679	floor	115	58	throne1_floor/(0, 10, 42, 0)	throne1,throne2,throne3
 18b78a95bdea955d31eaf708b5b35d4ceb6b31eb4d8ab6820432dba3edddc102	floor	160	79	throne1_floor/(0, 10, 26, 0)	throne1,throne2,throne3
 1b9076fd714a985e5d39322452cd2d434eb54ee08300674adc7ec74289d535a3	roof	158	78	expansion-wildtemple-entrance-a5/roof_15_23_12	tombsofkanemith
@@ -51,7 +50,6 @@ tile	kind	w	h	name	maps
 1d1e82ed8a08800b89ee2b05a2114ecab869ad228675096a5cc6a33dc7fa7fb6	roof	113	79	expansion-wildtemple-entrance-a5/roof_15_23_4	tombsofkanemith
 1d4dbf203436cab3081534474e29bbc249b61dadc94661ae98b7fabb99c37257	floor	146	79	fallengardens_floor/(0, 60, 13, 0)	fallengardens,zharice
 1da24e9099bf6f32d8da72a42029955dc3276ba6929de3a38f96b50ccee5efb5	floor	160	79	throne1_floor/(0, 7, 9, 0)	throne1,throne2
-1e2caa603890926049a635eaab5b910001ad8dfd5dbf633b110e67e908491d9d	prop	36	124	expansion-wildtemple-entrance-a5/propv1_12_20_0	tombsofkanemith
 1e3abacb41b39f36a1e079bc5e47fb66f09b2fce4ff3ac9415698a4e4ac37c61	wall	85	72	expansion-baallair-worldstone-a5/wall_1_6_5	throne1,throne2,throne3
 1e6f637c2e52a5dc1216cb2292a2513dc9dc501e90fe3f286ce16af6e409ad97	roof	160	79	expansion-wildtemple-entrance-a5/roof_15_21_19	tombsofkanemith
 1e9f049333c229dbb72777f99031e1299e6a6b28e7faae7068ceacb3d7d2f4f9	wall	130	217	expansion-baallair-walls-a5/wall_1_0_7	fallengardens,throne1,throne2,throne3
@@ -121,10 +119,8 @@ tile	kind	w	h	name	maps
 3dd423e3c1e9cf7c707566dcaae5b78a9914364a1a20f16a6551e35f45087e8b	roof	111	79	expansion-wildtemple-entrance-a5/roof_15_21_4	tombsofkanemith
 3f16fa6050bc0cdd1a08ff6cdf849ca7a9610fb2def0001e66f37302b2a17993	tree	104	248	pd2assets-fallengardentrees-a5/tree_14_1_6	fallengardens
 3f325dfef68971bb004ff76bb7cf22a0795d309e66b3bc4248e7f0f28a1860d6	floor	160	70	throne1_floor/(0, 7, 27, 0)	throne1,throne2,throne3
-3f34d6f689b2ff0ca802483f912c58c489b231fe37b268423e9ab73bfff7c0bb	prop	50	44	expansion-wildtemple-interior-a5/prop_12_4_9	tombsofkanemith
 3f413c68c250a5841b128c7a8d333ee1615d34ae30572136579b3796c8c0e2ff	floor	160	79	fallengardens_floor/(0, 15, 51, 0)	fallengardens
 404f1c724b743b6ef9adcd41ee49915ea88a0c918c09c15896ee4096eb332e46	wall	98	152	expansion-wildtemple-entrance-a5/wall_5_20_0	tombsofkanemith
-409562e9e906d1470e3d6cfe1cd5d45852cc67a835c4c7406f56678f9afacb19	lower	160	748	expansion-siege-cliff-a5/lower_16_0_16	zharice
 413e621355886635e8fd186b25167d2d2dedef22ca97524e2fc28d87e5d3011d	prop	87	114	expansion-baallair-floor-a5/prop_12_5_2	fallengardens
 41ae887ee0a4a7bcab3c6602c335ac6584f32d4b16eff6d020271bcda45a4dc0	wall	116	182	expansion-baallair-walls-a5/wall_2_1_10	throne1,throne2,throne3
 41b7ca276be5110006457beca243873f22933a6bea44d50d31c696e45ae0f716	wall	88	155	expansion-wildtemple-entrance-a5/wallv5_2_20_0	tombsofkanemith
@@ -152,7 +148,6 @@ tile	kind	w	h	name	maps
 50d6e072fb06d86a0341114ab0ebd453fdbc00338acac3a4af1e65f6ec3caeb6	wall	121	216	expansion-baallair-walls-a5/wall_1_0_2	fallengardens,throne1,throne2,throne3
 51650e2864306533a991889cc140d7f5956b6906c2cb9141669c737bad023fac	roof	160	69	expansion-wildtemple-entrance-a5/roof_15_23_26	tombsofkanemith
 52be883fa50cea75bacb2b53674c02f8085a12b42e02ec38a6248b09f14df5a8	floor	160	79	throne1_floor/(0, 0, 0, 24)	throne1,throne2,throne3
-530e623925d32e29cf2b972b59039057a9144269eeb1cbce8b353943ffa35b5e	lower	160	736	expansion-siege-cliff-a5/lower_16_0_19	zharice
 532ffa3a0650416dd03d1a949abb750527f3f1adf1af93289574283ec1f5aa04	roof	60	55	expansion-wildtemple-entrance-a5/roof_15_21_29	tombsofkanemith
 537eb9131b950ebc1ec0f5635d15c5336e24b69a7eaf2244836722065a7f4b5a	floor	160	79	fallengardens_floor/(0, 0, 0, 9)	fallengardens,throne1,throne2,throne3
 53ae7ea279e369b7db022b55ba9d4cf413bd958facb813582bf3d06b0410050e	prop	86	210	pd2assets-xxthrone-a5/prop_12_7_4	throne1,throne2
@@ -166,9 +161,7 @@ tile	kind	w	h	name	maps
 5b074a19bf164ec96b6c4c9d6d9a6bfaa5cab251e81236f077b4251076e2f142	wall	92	61	pd2assets-fallengardenwall-a5/wall_1_51_0	fallengardens
 5b475aac5582909a816303bbc8c09c05722a93eee1407f400d6a0d1a46088a01	wall	80	175	expansion-baallair-worldstone-a5/wall_1_3_17	throne1,throne2,throne3
 5b8d84b100a6ad0a18dbdc676059b878db52dcf4cb7e0cea9617cc222fc460c7	wall	110	65	expansion-baallair-worldstone-a5/wall_1_3_19	throne1,throne2,throne3
-5b9f1f91790ed792812d3eaddcbacfa26efde3bf0e3fb116d074c919f4b162fb	prop	36	124	expansion-wildtemple-entrance-a5/propv3_12_20_0	tombsofkanemith
 5bea87bccfbe60a5aa12dd57f2343525449e996be8f9e6d7cdcea58d50a943ea	floor	160	79	throne1_floor/(0, 0, 0, 14)	throne1,throne2,throne3
-5c2995ea4d9b6e32601790ff8c2b996d1c90e93c648d2e647f0aa2d78c924d02	lower	160	742	expansion-siege-cliff-a5/lower_17_0_2	zharice
 5c4646109d187c47a3c751c5943233239289a0f48b3cf767654ca349bf0774d1	roof	160	79	expansion-wildtemple-entrance-a5/roof_15_23_8	tombsofkanemith
 5c7fd5cc985f6a9dd985e8c41bad7afe6b22ab3a5051435e75c4f09941e27889	roof	123	71	expansion-wildtemple-entrance-a5/roof_15_23_28	tombsofkanemith
 5d84e189d06e37ed1a8a10e8f09c03c3579734b6604042da4e6c889962ba4b39	floor	160	79	throne1_floor/(0, 7, 5, 0)	throne1,throne2
@@ -183,11 +176,8 @@ tile	kind	w	h	name	maps
 629769aa665ff0901d7f00cd28a90fea69cef592a5e77a0a98abe231a361279d	wall	95	152	expansion-wildtemple-entrance-a5/wallv1_6_20_0	tombsofkanemith
 62b4c4832eaba47b9c51dd88c02b4e3f1df3622ee4eec39245c07b54f9f6a940	floor	160	79	fallengardens_floor/(0, 3, 4, 1)	fallengardens
 62e753c75546c4ab44e1bbad97eb7fa140f2b9233a6e33dc26f011c16284325b	floor	160	79	throne1_floor/(0, 0, 0, 26)	throne1,throne2,throne3
-63085f78d6834cf6e3468ce3bea1c56d79052fb2ad0886fd700434a0804aa6c5	floor	160	79	tombsofkanemith_floor/(0, 21, 0, 1)	tombsofkanemith
 637ff3cbceb84d0df56a393f882039dfb8db9ed5c3220bbede6dad4066dd5e05	prop	97	194	expansion-baallair-walls-a5/prop_12_0_2	fallengardens,throne1,throne2,throne3
-641f4a6ce3e0468a172c4f93cc640992d71dd7054848994ba4f839685ce96e6e	lower	160	777	expansion-siege-cliff-a5/lower_17_0_0	zharice
 6427cf0cfb175ad402a2b4f3e8ced8b12c0068240cde741add76c2ec786117f2	floor	160	79	throne1_floor/(0, 7, 13, 0)	throne1,throne2,throne3
-65501abf01c19bdbe07e92c55d1e77f4752958f5f30f0292d8f2eee5f58d8e4c	prop	101	149	expansion-wildtemple-interior-a5/prop_12_4_6	tombsofkanemith
 6680118be679c3aeaba1be259b675f00d8e9a058d1b0893df44367081e3208bb	floor	160	79	fallengardens_floor/(0, 0, 0, 11)	fallengardens,throne1,throne2,throne3
 66ff1a76360becd2f8e41537df0b4722fe28868408ac959cb43bcd68b52a9423	wall	122	218	expansion-baallair-walls-a5/wall_1_0_9	throne1,throne2,throne3
 67d21b60056419299b566553e184965d6805fde14432c21c45d5ac48c5971842	wall	121	96	expansion-baallair-walls-a5/wall_2_1_0	fallengardens,throne1,throne2,throne3
@@ -243,10 +233,7 @@ tile	kind	w	h	name	maps
 852dff6f5c8010c84c68e51ebec279ac53322d7345db9f302271aad42932cd84	wall	104	245	expansion-wildtemple-entrance-a5/wall_2_20_7	tombsofkanemith
 85d86ecf5d93ac3ee4b1ce2803087bd7eb38a0d10e11c6115abcffcebbb80ae2	wall	126	98	expansion-baallair-walls-a5/wall_1_1_0	throne1,throne2,throne3
 86714bff44d014e2b6d2f73adfd8a463c07fa7eaecc8a145d8de5909cfffc1dd	floor	160	79	throne1_floor/(0, 7, 22, 0)	throne1,throne2,throne3
-86cc8d7925255428a516bbdbdf65e5e7d49ebed266d2924c65f8534d51286f1f	lower	160	776	expansion-siege-cliff-a5/lowerv2_17_0_0	zharice
 86f01033ba224c3857f87b3d4be354612086749402be9c9166629ce52666566c	wall	128	98	expansion-baallair-walls-a5/wall_1_1_2	fallengardens,throne1,throne2,throne3
-87506cbbd642796f26cbbd92bd1e30c1cb0590e58c4a1bbc23ecdcbe8accbb34	lower	160	777	expansion-siege-cliff-a5/lowerv1_17_0_0	zharice
-8946499c3d21efba4fced845912046d2e6d4854d0cbf8323c76f9362859fecc6	floor	160	79	tombsofkanemith_floor/(0, 21, 0, 4)	tombsofkanemith
 8aba549ab0cd50271173ca5364649207c03017943ebcc7776142190ad80646e7	floor	160	79	fallengardens_floor/(0, 3, 39, 0)	fallengardens
 8ac0efd0b9f0991ac87863de209b707bd900107f2b6b71d85ab2c6e07e56ea28	lower	83	152	pd2assets-sanctuaryreindexed-a5/lower_16_31_1	zharice
 8b3390778fc8e4e6592ea1711e06ed1261eb5f6b1d733724c992f4fc272cea3a	wall	122	108	expansion-baallair-walls-a5/wall_2_1_1	fallengardens,throne1,throne2,throne3
@@ -265,13 +252,11 @@ tile	kind	w	h	name	maps
 9276894107596d97b4b2d0e93287f077fe04f802edf4bfd96e9c1cc3a9c203a6	floor	160	79	throne1_floor/(0, 6, 8, 0)	throne1,throne2,throne3
 93ee4129fc08f24f49127bf0a656601a2aaac107c10f8283ca3ac04e3d49fedb	lower	160	742	expansion-siege-cliff-a5/lower_17_0_6	zharice
 93f7d5a1636d25239bc07b1c08812c2dda81befcda9cc27103d2a761aca0b05b	wall	126	99	expansion-baallair-walls-a5/wall_2_1_2	throne1,throne2,throne3
-943ec1771657a436d1e56a0761fef940b3571ddba78672495646b364589b7b1b	lower	160	737	expansion-siege-cliff-a5/lower_17_0_19	zharice
 94a2c427fe16f486b21f499eda3befa6e898b6fddc9800e5ac9db67b0427288e	roof	156	79	expansion-wildtemple-entrance-a5/roof_15_23_1	tombsofkanemith
 94d9ccbfbac5fdb2819a80e1c407f42fc57b29ebf58f453977b4bb82bdc0d3c7	floor	160	79	throne1_floor/(0, 7, 7, 0)	throne1,throne2
 958ae58c7d39ee6f591de9298d56fad7b9f5c120b19a3ed99779c8fd9d88e889	floor	160	79	throne1_floor/(0, 6, 10, 0)	throne1,throne2,throne3
 95cedeb21996d7401ea13b94c63f8413df9889a4f8a03d91ba2d189ce9eb1663	roof	160	79	expansion-wildtemple-entrance-a5/roof_15_23_20	tombsofkanemith
 95e234b1628b51033fc23c5ba3e88037b2e5216629ece49bd8aa5a3a420baec6	floor	94	67	zharice_floor/(0, 30, 6, 0)	zharice
-96037664e47bc29e9f8a5af678683312fd46b71342f977b2d2f5579f53024513	floor	160	79	tombsofkanemith_floor/(0, 21, 0, 2)	tombsofkanemith
 9688e5671db612dc970185aed264f21c6ecf011a3db33bc3d1071580a033f1db	floor	160	79	throne1_floor/(0, 7, 2, 0)	throne1,throne2,throne3
 973a0d72c9bae8df3942667714f76f35700f2b56fed4890b7feb13d3bcc219dd	floor	160	79	throne1_floor/(0, 7, 6, 0)	throne1,throne2
 97b9f51b3b411dd73c710c3a9871a55f2b8cf71fb64985a788bc295eb6e35a97	floor	160	79	fallengardens_floor/(0, 3, 1, 0)	fallengardens
@@ -280,7 +265,6 @@ tile	kind	w	h	name	maps
 98830e2b7f891356e453922032b38cc1b88bc702b150e3bd10af6e84ee74e369	floor	160	79	throne1_floor/(0, 0, 0, 20)	throne1,throne2,throne3
 98d2c69a0c47e0161903a52fb343c5a7d0941546c02f68d63c3466814860946f	wall	80	291	expansion-wildtemple-entrance-a5/wall_2_20_8	tombsofkanemith
 99dcbf053c6be8b6605d84fc9775a2b84ca47c35f717e5c1bb03399c764114cc	roof	116	61	expansion-wildtemple-entrance-a5/roof_15_23_27	tombsofkanemith
-9a4dbba45e6465a86bffc50c32a7aa40808e2a1a22f984f268799fcc76e568cc	floor	160	79	tombsofkanemith_floor/(0, 21, 0, 8)	tombsofkanemith
 9aa63b7b854f23fdd217bc393994ee92d950ea3322a3f6d75209e3d3524538d5	floor	156	78	zharice_floor/(0, 50, 7, 0)	zharice
 9adf51f10fbaad7fed29ff35cb1e4bdbd435d23ce5129b8bcd5efc32cec71492	roof	160	79	expansion-wildtemple-entrance-a5/roof_15_23_21	tombsofkanemith
 9b15c8f97bf4715f51a29ac51d824cc4fb9f93eb7b101b430d37749273d7ac5d	wall	128	57	pd2assets-fallengardentrees-a5/wall_7_10_26	fallengardens
@@ -288,7 +272,6 @@ tile	kind	w	h	name	maps
 9b1bc97206415f73d7e00cb0213abdd38dedd64d035332e73a1a5e474668af78	floor	160	79	throne1_floor/(0, 6, 0, 0)	throne1,throne2,throne3
 9b2e897d41705b2538a76e3cfaec405513ffea192b7eb41a0a518e71a908e345	floor	160	79	fallengardens_floor/(0, 3, 6, 1)	fallengardens
 9c1416649d53e04a69552f28fb950d8c17f86ad6fcb0df95d3cc8cc1db5fa406	lower	157	542	expansion-baallair-worldstone-a5/lower_16_5_1	throne1,throne2,throne3
-9ca66414f17b0c7b18a5b2f818d5bedb87c7b22cacebbfed2c854d224b51381c	floor	160	79	tombsofkanemith_floor/(0, 21, 0, 3)	tombsofkanemith
 9cd76000d37341f2ade5941f412f5e0fc35a230d7d6652834553e9661cadecf3	prop	106	123	expansion-wildtemple-interior-a5/prop_12_3_1	tombsofkanemith
 9debe829faf262b5b57939bd08786dac5314e3e30017bff7f5935c5dbd9b1d3c	roof	160	79	expansion-wildtemple-entrance-a5/roof_15_21_7	tombsofkanemith
 a039c0211369ae263157ff9b270162c3626d6c3d0785b67c6277d37700fb7b44	wall	85	72	expansion-baallair-worldstone-a5/wall_1_6_7	throne2
@@ -296,7 +279,6 @@ a2a510d6e1ce432bdd52d4f798b9b78f35d5a9f55d66016a533dac39865125ca	floor	160	79	fa
 a2efdcfa69e588b031b95054302635fe9399ea819f13734c10d4865ce17afaaf	floor	160	66	throne1_floor/(0, 7, 18, 0)	throne1,throne2,throne3
 a35bcedf1d719fbc3e995ffbe4f3ec8c478170d2265d28b189ba80f1483c8277	wall	88	152	expansion-wildtemple-entrance-a5/wall_2_20_0	tombsofkanemith
 a4217eb2c062a8a73ec5db4cf067f3770c21f731f684e11c6f5df2de6aad1a68	floor	160	79	tombsofkanemith_floor/(0, 20, 36, 0)	tombsofkanemith
-a436ed82299cabbfef0f36256550521daa5f15cbe84b86610ad0600f2927bdff	lower	160	742	expansion-siege-cliff-a5/lower_17_0_4	zharice
 a4aaffbf78c87df88992f7cf9ee7cb42b2d0c09f450e295d541c6ed9487ede31	roof	66	62	expansion-wildtemple-entrance-a5/roof_15_23_11	tombsofkanemith
 a4e2d6debef78ceb2d4a61f0fdd9eaff67b051bd79bba798b7a03682b9e8a73c	floor	160	79	throne1_floor/(0, 6, 7, 0)	throne1,throne2,throne3
 a4f381b4bc594ddc9728edbe9760628b70164cf089b0db87882c265b55dd435c	wall	98	630	expansion-baallair-worldstone-a5/wall_2_5_1	throne1,throne2,throne3
@@ -331,7 +313,6 @@ b119b69c62d2653099c916702c24a555bcbb2b5b727a79c63355e603e06d5a3f	roof	5	12	expan
 b13f438021ec6af0c1387dceb1727c1d30107b55f9116a46a6f869f6452e830f	tree	27	40	pd2assets-fallengardentrees-a5/tree_14_0_17	fallengardens
 b46b96ce297cabc3a23f3d1ad04d2e84b13323d34a70c03e0a0cec176fb5e996	wall	132	221	expansion-baallair-walls-a5/wall_2_1_5	fallengardens,throne1,throne2,throne3
 b56c926baca1b78af660b60f26c87c9d8c389868ad27371a02487d1348a42155	floor	160	79	tombsofkanemith_floor/(0, 60, 40, 0)	tombsofkanemith
-b632a7377703083fa704cbf5c83c3d3d73a907964dbf20c459f28f61e21abc4c	floor	160	79	tombsofkanemith_floor/(0, 21, 0, 6)	tombsofkanemith
 b6388f8ff98870d8c5378e63df4dfecf846d017c53137e17277bac69af83c48d	floor	47	31	fallengardens_floor/(0, 60, 4, 0)	fallengardens
 b66aef4ba202ff70cc58e3b78db9f38d3a3a4b0c05ba5e0bacaf50c21870332b	wall	85	72	expansion-baallair-worldstone-a5/wall_2_6_6	throne1,throne2
 b6ac11aa9bd7b78b16bb3e1d2dc2b09fc2c75015c31c5c49f2afb354da8717d2	roof	159	77	expansion-wildtemple-entrance-a5/roof_15_21_3	tombsofkanemith
@@ -358,7 +339,6 @@ c124acdacd395be82f2f8475962c41354100a5f59ee66500dfd0f17e51b1baf7	wall	116	176	ex
 c1500ab5399b1f46a848b41ad5f7046e1b85dc050039648c106ae7a489697b9b	lower	124	575	pd2assets-a5_cliff_parts-a5/lower_16_50_3	zharice
 c17144bb125f9dbbf9c27e521efffcbd181c1ba529b989091e53dad756dbcd2e	floor	160	79	tombsofkanemith_floor/(0, 20, 17, 0)	tombsofkanemith
 c1c444ef830d5355ad8e26e713317c10ab77b18a3a3a0064ecd1ae2e0ad7afd1	floor	160	79	fallengardens_floor/(0, 3, 7, 0)	fallengardens
-c3e9cacab445542a25054aa335c9bb00e712fa5c1f4111c1b512959cf67f54b7	prop	36	124	expansion-wildtemple-entrance-a5/prop_12_20_0	tombsofkanemith
 c3fd4d49100fa9d3283ce0621043c6de9aba84d91796a5756825c52b29bd3593	wall	92	152	expansion-wildtemple-entrance-a5/wall_1_21_0	tombsofkanemith
 c4033ba34ded9b6364ffcd43243b80c80c22eec34b7b5d07beb848d27040e9ea	floor	160	79	throne1_floor/(0, 6, 4, 0)	throne1,throne2,throne3
 c447f8c3f26ad28680fdbe8b662dc6299c89b5d20a8ac3fc5dd9ff7f1d58e695	floor	160	79	fallengardens_floor/(0, 3, 46, 0)	fallengardens
@@ -383,14 +363,12 @@ cd2968a8180902ae380e0c23dd82b27afc6b6d81ef6bd686959c4d5d59a06e92	wall	80	218	exp
 ce6af0311426bc03ca881b0686959d0e9b9c92431fc630264542ac54a1305e81	floor	160	79	fallengardens_floor/(0, 0, 0, 1)	fallengardens,throne1,throne2,throne3
 ce8558530b9be971d1d2f3ea252cb8822298fe043dbbd5fccf0e4fc5d463d23b	wall	133	504	expansion-baallair-worldstone-a5/wall_2_5_0	throne1,throne2,throne3
 d040f258699061d8d174bf3a2a38f13647751748428660cb1a42c4d6566741ed	floor	142	79	fallengardens_floor/(0, 60, 20, 0)	fallengardens,zharice
-d0c50186127c91f22cfefca2060a8af9607de9406d165042c5c4c0c75ee97592	lower	160	748	expansion-siege-cliff-a5/lower_17_0_3	zharice
 d20d2f5d2751372c161668f0ead8d4c61061e5fe6a776282d8c6ffa24c3e5d43	floor	160	79	fallengardens_floor/(0, 3, 7, 1)	fallengardens
 d2a017d19ecea620677b0ed438ab9b4a8c17f6a6c53c31acc9b2e47a623f6c38	prop	86	210	pd2assets-xxthrone-a5/prop_12_7_2	throne1,throne2
 d2d7d9903d6a8a1c48cd8c5dd578d4bc16ab3d4d36c4cf0ff1bdbe30c2166dc5	floor	160	79	throne1_floor/(0, 6, 9, 0)	throne1,throne2,throne3
 d43796954eeeb1da8b46f5833e3f79e7d7f95d481f56779e2553577c87189dc6	wall	157	253	pd2assets-kanemith-a5/wall_1_54_2	tombsofkanemith
 d5388ce20029bf53614695846a06fcf021d6d58911962155bc09120908a72dc6	wall	116	105	expansion-baallair-walls-a5/wall_2_0_6	fallengardens,throne1,throne2,throne3
 d5406ce6aaccf11be46f0fb8b13a3738aab2c8ad1bc69c3e9f167670f4ef8df9	lower	160	759	expansion-siege-cliff-a5/lower_16_0_6	zharice
-d553d36b671683d5c9adcbc4efe52a762ce2beeefbd809d01e5033cb7d2eb49b	lower	160	754	expansion-siege-cliff-a5/lower_16_0_20	zharice
 d59ed079f6da6fd3aea122f512f46452adedb521a550cae30d48a771d807fb78	floor	160	79	fallengardens_floor/(0, 3, 5, 2)	fallengardens
 d6f119514ba1e04b8962245e25acacee9ca8ab9c7801fbbb6e66482e1cb5df40	wall	53	65	pd2assets-fallengardenwall-a5/wall_7_51_0	fallengardens
 d83817ceddc71e0a5d4540a8b11c99d57c691147f22c341f6e8bcb122ad326cb	floor	160	79	tombsofkanemith_floor/(0, 20, 39, 0)	tombsofkanemith
@@ -406,8 +384,6 @@ db7199fd270bcfe77ba22cd877406a7134bfd0701769bc7134e4b22030edb74f	wall	98	80	expa
 db9bc7b7475cf378756be395cd8fcfa1613f9dd5ff30af14596e042136a8b703	wall	116	615	expansion-baallair-worldstone-a5/wall_2_5_2	throne1,throne2,throne3
 dc2ffe9a8dd3aeb3a7e11b570c11048ced72b6f5d13170b2b26cdbee1421672f	lower	157	539	expansion-baallair-worldstone-a5/lower_17_5_0	throne1,throne2,throne3
 dded8fa2fc256ff033b5826301cfb78fb6441dd9dffe8ba3c415a6cbff92ad85	floor	160	79	zharice_floor/(0, 51, 17, 0)	zharice
-de3c7b786ffa3233e5d64e1f16b9e4e463c09016cd6af33bb32cb3a3aa834c64	prop	84	190	expansion-wildtemple-entrance-a5/prop_12_20_3	tombsofkanemith
-def835f75bda55d4af94294e84da7c0340f2469509c573c47393f7bd1971e3b8	prop	127	157	expansion-wildtemple-interior-a5/prop_12_4_5	tombsofkanemith
 dfc5513dc6dff729653db69cd3fa6519a1bfe556aab239d437b39d856cadba1a	floor	160	79	fallengardens_floor/(0, 4, 57, 0)	fallengardens
 dfd0e3f53b5eaa62c0de6e6762b536c62c87f5649e4ea536655a3d8ab06f554f	roof	160	79	expansion-wildtemple-entrance-a5/roof_15_21_13	tombsofkanemith
 dfd38b6e610cce53ba0ab54868da532b9d70af3ad18bcc67d348308e27c97407	floor	160	79	throne1_floor/(0, 0, 0, 19)	throne1,throne2,throne3
@@ -444,9 +420,7 @@ f223e9cb474e2469a5a5ce29cd0a6ce1facad469c0e6280ce601a34120fbf709	floor	160	79	fa
 f2454b5d4ffaaf540ce7734633095e30c0819668b26a28e53b15914d20362d81	wall	88	173	expansion-baallair-worldstone-a5/wall_1_3_13	throne1,throne2,throne3
 f304dfd968ad6a734165920520634d73bc049e2c125476b5ec345aabb61ba49b	roof	160	79	expansion-wildtemple-entrance-a5/roof_15_23_14	tombsofkanemith
 f3521f588662172500100b8d119b71f8b80ee7b0514f736b9195d85ebf41a156	prop	86	210	pd2assets-xxthrone-a5/prop_12_7_6	throne1,throne2
-f398ced6ef9ffcd7843b17daa2598859ac231faa126c502cc3b1c2223a951d0f	floor	160	79	tombsofkanemith_floor/(0, 21, 0, 7)	tombsofkanemith
 f58b94af785d3bec63c9cebee19f3c4499cd512760e2c289b43d9793698fb913	wall	88	155	expansion-wildtemple-entrance-a5/wallv1_2_20_0	tombsofkanemith
-f5f90f3c47e1a720d9c2018a6b9c5108b93f2c6ef746a1e53815d8dcf79d4bfd	prop	64	45	expansion-wildtemple-interior-a5/prop_12_4_8	tombsofkanemith
 f61c934f829b4cbe77c8bd317bb82aaa142a2bba1e64e297ff404ad97c5a140d	wall	56	150	expansion-baallair-walls-a5/wall_2_1_9	throne1,throne2,throne3
 f645f4c4715ecc66c98a88d60213f35cde387f650d6838a8059775b1f6217fb3	floor	160	79	tombsofkanemith_floor/(0, 60, 41, 0)	tombsofkanemith
 f6d1dd4cfe64da1587f0cb7e3766508294c82e3bcd5ff82be680c948833a844c	tree	150	277	pd2assets-fallengardentrees-a5/tree_14_0_18	fallengardens
@@ -458,7 +432,6 @@ fb4ee46fa51b4ff138fda284787c73dad9037dbef1e9098315ca1076aa366caa	roof	160	79	exp
 fbad95f81e9f8148f5e47aafe288b754862c73a4553071929d4125d737f85f1b	prop	107	170	expansion-baallair-floor-a5/prop_12_5_1	fallengardens
 fd1452504cc8bf622dd9d82bf1b3496dacaeee096e97bedb98dbac0591ec64c6	floor	160	79	throne1_floor/(0, 7, 8, 0)	throne1,throne2
 fe64798c7c4aa22c3eb90d1f1c84c77b90756b4145037411cf4983368d412cc9	wall	160	216	pd2assets-sanctuaryreindexed-a5/wall_7_30_1	zharice
-fe949011c90e345e386d0d238fb49a3c088ee0ec348ddf9ca0076e482e1ab7d8	prop	127	108	expansion-wildtemple-interior-a5/prop_12_4_3	tombsofkanemith
 ff166be330f07b224a3c21eff19516741d1d9d33eafcf3f99e820bc6e3509902	floor	160	79	fallengardens_floor/(0, 4, 55, 0)	fallengardens
 ff4430998924402560366a54dce4ea8be2f724a82060692c794a264e3442db9f	floor	160	79	throne1_floor/(0, 2, 1, 0)	throne1,throne2
 ffa3bbf6ddfe69d8e25ecff1e0c94ef91c2226bf273c30bcf847175b215b39b7	wall	116	181	expansion-baallair-walls-a5/wall_1_2_1	throne1
