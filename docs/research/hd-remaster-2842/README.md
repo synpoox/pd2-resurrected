@@ -209,6 +209,8 @@ Acceptance (all measured on compiled assets; any miss blocks the go):
 One sample per class on single-DS1 builds (`lava1`, `poisonedwell`, `fortress1`, `ashenplains1`, `siege1`), judged in HDKit
 (3 spots each, stock 4x built without art against the remaster; art never touched Real-ESRGAN, every step a cache hit).
 Gates are seam, halo and alpha only (#2969). 14 sheets plus 2 retry sheets, 84 tiles.
+The 84 manifest rows are samples, parked with `"maps": []` so no install reads them: a map takes art only when every
+tile has a row (no ESRGAN/Codex mix). To qualify one again, list its map in the rows' `maps` on a scratch copy.
 
 | Class | Sample | Tiles | Registration | HDKit section 6 |
 |---|---|---|---|---|

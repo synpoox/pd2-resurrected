@@ -96,8 +96,9 @@ class ArtTests(unittest.TestCase):
             self.assertEqual(len(row["size"]), 2)
             # only qualified maps take art: any other map's art step, and so its stage 4x and light keys, stay as they were
             self.assertIn(row["maps"], (["frozenriver1"], ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
-                                        ["ruinedcisternv2", "ruinedcisternv3"], ["lava1"], ["poisonedwell"], ["fortress1"],
-                                        ["ashenplains1"], ["siege1", "siege2"]), tile)   # the qualified fixtures (#2924, #2925, #2927)
+                                        ["ruinedcisternv2", "ruinedcisternv3"], []), tile)   # the qualified fixtures (#2924, #2925); [] = parked sample (#2927)
+        for stem in ("lava1", "poisonedwell", "fortress1", "ashenplains1", "siege1", "siege2"):   # sample-only art: no partial Codex maps
+            self.assertEqual(A.rows(map_name=stem), {}, stem)
 
     def test_a_row_for_another_map_moves_no_key_of_this_one(self):
         art = self.wall_art()
