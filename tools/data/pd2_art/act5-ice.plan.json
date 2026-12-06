@@ -1,0 +1,1017 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "zharice",
+    "tombsofkanemith"
+   ],
+   "name": "act5-ice-zhar-kanemith",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of frozen ice caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark blue-grey teal ice, charcoal rock, muted frost and dark weathered wood, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: fractured ice plates, rime, rock strata and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep ice banks, paving borders, water edges and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine fractured ice, hairline cracks and matte frost inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of frozen ice caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark blue-grey teal ice, charcoal rock, muted frost and dark weathered wood, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: fractured ice plates, rime, rock strata and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or stone and rime at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of frozen ice caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark blue-grey teal ice, charcoal rock, muted frost and dark weathered wood, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: fractured ice plates, rime, rock strata and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original dark colors. Resolve finer bark and branches at the original brightness, without adding anything.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of frozen ice caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark blue-grey teal ice, charcoal rock, muted frost and dark weathered wood, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: fractured ice plates, rime, rock strata and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate ice bank, cliff face, spire, pillar, prop or rock overhang in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define layered translucent ice, chipped rock strata and rime edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act5-ice-zhar-kanemith-floor-001",
+     "tiles": [
+      "e73c5f98ba5bd90c12a188fd598749dfdf2d786c968b61183b6694b658c2a412",
+      "c647a7f5cd44bc0cc806d669ad0927b3b229d43bb28d8cb16b2c9e6aafb21518",
+      "3528f14e4a9ecf2b670f026b3f09cb4f7667ec3e8208f32324c0e2c50839875e",
+      "1d4dbf203436cab3081534474e29bbc249b61dadc94661ae98b7fabb99c37257",
+      "3bd0503e105a4f96fe7a0d29e117129f31ed04714110a82c25ec3b7a91a0753b",
+      "5fbc4abbeb69b1cf254798b0c9fbed886727c731390ac763f2b10a0871bbfca1"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-zhar-kanemith-floor-002",
+     "tiles": [
+      "d040f258699061d8d174bf3a2a38f13647751748428660cb1a42c4d6566741ed",
+      "a8f828da3ad70c7fed071d8fce7f2c693545808e8533de5fa84840c58d6605e9",
+      "297d1220638644847ef607f46fd5269ec9dcef72c98ccc3475506dcdcb790c3e",
+      "ca004e6dd02810b2272f36dea7880c08436147fb59cd83f43d42d66d9c26e5a8",
+      "c17144bb125f9dbbf9c27e521efffcbd181c1ba529b989091e53dad756dbcd2e",
+      "6aecd0e18a81a2cdc660d691aa0eb12cd304fb7f238d126cc8b101577c740dbc"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-zhar-kanemith-floor-003",
+     "tiles": [
+      "bd3d30028724b058565b366ce6d9152e0ccb7febe877ed3015d1527fc442187e",
+      "f0d9c82f9bee8bb8ab3aae1e4f1286d9d366592349f8c66711dda9efcfc93edf",
+      "84760a51db3623bf8560d300f99444d4dd934d4e1d77ee3bc1d5819a3fe4e815",
+      "f7f5da68e0df4f49afcd70b8626ee27712fa8b442a789b6736a7df506a5d5f29",
+      "a4217eb2c062a8a73ec5db4cf067f3770c21f731f684e11c6f5df2de6aad1a68",
+      "6f3b51077e44be21a97b55944af741e81f711aa0c8688341a03d8014d317f418"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-zhar-kanemith-floor-004",
+     "tiles": [
+      "d83817ceddc71e0a5d4540a8b11c99d57c691147f22c341f6e8bcb122ad326cb",
+      "6888fb445ba948ebd28453a10c19a9f5b858e3d0e30cc19973e63628c144c141",
+      "2d1862615169515cdf39bca8ed3c81e4c4cc6f335cd5efe9571f41628a5158ee",
+      "8ce0948f9f32f8a767e70841cfc2a54462ddf409a7e8af6e24ac789d0f125be8",
+      "63085f78d6834cf6e3468ce3bea1c56d79052fb2ad0886fd700434a0804aa6c5",
+      "96037664e47bc29e9f8a5af678683312fd46b71342f977b2d2f5579f53024513"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-zhar-kanemith-floor-005",
+     "tiles": [
+      "9ca66414f17b0c7b18a5b2f818d5bedb87c7b22cacebbfed2c854d224b51381c",
+      "8946499c3d21efba4fced845912046d2e6d4854d0cbf8323c76f9362859fecc6",
+      "7cfaf03fe7bd3d6a36a032efd9c41fe3872d130c0df1e5840e4a37724711daf8",
+      "b632a7377703083fa704cbf5c83c3d3d73a907964dbf20c459f28f61e21abc4c",
+      "f398ced6ef9ffcd7843b17daa2598859ac231faa126c502cc3b1c2223a951d0f",
+      "9a4dbba45e6465a86bffc50c32a7aa40808e2a1a22f984f268799fcc76e568cc"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-zhar-kanemith-floor-006",
+     "tiles": [
+      "7cc6e9c800c2c8bd98ecb414f9d3152f46b8de7bd074c0e6586fcbea00c18e30",
+      "cc24fb5f22ba90b48f71894bc75ba92690c1b3f773c21081505411ac2e467837",
+      "b56c926baca1b78af660b60f26c87c9d8c389868ad27371a02487d1348a42155",
+      "f645f4c4715ecc66c98a88d60213f35cde387f650d6838a8059775b1f6217fb3",
+      "a85818d6ede59ded2c5d8d95d79c5a34d15e3c3b8d6ccdb6598c49ae749c532e",
+      "95e234b1628b51033fc23c5ba3e88037b2e5216629ece49bd8aa5a3a420baec6"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-zhar-kanemith-floor-007",
+     "tiles": [
+      "ee9ac5d45498d78c903271ab41b0bc401f7edfc0f81bf26559fea81a00cfddaf",
+      "4f676ae76eb0290d147c59009b6fd8233f89b2c2b973418e626850e951337fce",
+      "2091c4d158e8cc1d5cda50e04a085a58edec75d60990d779e98705a173353785",
+      "da5d88a46b2c36dd6fb6fbcdd5efa39ed5ef911eb6ee4812de22ef0968cfd0f5",
+      "9aa63b7b854f23fdd217bc393994ee92d950ea3322a3f6d75209e3d3524538d5",
+      "e2c847c0fce3a436457b0bfb466b0406017d1a630b9525811f8ad0321914a544"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-zhar-kanemith-floor-008",
+     "tiles": [
+      "dded8fa2fc256ff033b5826301cfb78fb6441dd9dffe8ba3c415a6cbff92ad85",
+      "e0011c12c658459968b470b56164805c138b0e75019bc123a5bb640b85eb7e47"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-001",
+     "tiles": [
+      "849c1d3ccef2032fc8f27af7f1c6a9502d3cfaf8304f68ab30eff1f3227304fc",
+      "e017df05b73272f08a4512e9d651dc7e7c2d585eb0f9ba86fa8c2dd8678b0f76",
+      "4e11c83c631e1fcd74a7d919f55a77a7958bdaca4d6b15e8f4f5c02aa3066d3e",
+      "6a0d139dd18c0c9ae452e9eb93d7b58c605b2d58baabf10fa7af903bbdfcd42c",
+      "409562e9e906d1470e3d6cfe1cd5d45852cc67a835c4c7406f56678f9afacb19",
+      "530e623925d32e29cf2b972b59039057a9144269eeb1cbce8b353943ffa35b5e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-002",
+     "tiles": [
+      "d553d36b671683d5c9adcbc4efe52a762ce2beeefbd809d01e5033cb7d2eb49b",
+      "d5406ce6aaccf11be46f0fb8b13a3738aab2c8ad1bc69c3e9f167670f4ef8df9",
+      "acd331500f69bf6378495fd397a69954b60b8a508e2e95be985f58e4e76ad456",
+      "641f4a6ce3e0468a172c4f93cc640992d71dd7054848994ba4f839685ce96e6e",
+      "943ec1771657a436d1e56a0761fef940b3571ddba78672495646b364589b7b1b",
+      "5c2995ea4d9b6e32601790ff8c2b996d1c90e93c648d2e647f0aa2d78c924d02"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-003",
+     "tiles": [
+      "d0c50186127c91f22cfefca2060a8af9607de9406d165042c5c4c0c75ee97592",
+      "a436ed82299cabbfef0f36256550521daa5f15cbe84b86610ad0600f2927bdff",
+      "93ee4129fc08f24f49127bf0a656601a2aaac107c10f8283ca3ac04e3d49fedb",
+      "6ad48766829c3bd28d1d776b82f27995a334e72e0ee5b541e8a3af86612bd493",
+      "e0533aee04363c187b18139e1a8732d6f5280a6a5943b17373857ccde12d3517",
+      "17e39926326c6eaa0a4729876f32ff8b03e3ff91df165a6c4b8d82339854f281"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-004",
+     "tiles": [
+      "87506cbbd642796f26cbbd92bd1e30c1cb0590e58c4a1bbc23ecdcbe8accbb34",
+      "86cc8d7925255428a516bbdbdf65e5e7d49ebed266d2924c65f8534d51286f1f",
+      "c3e9cacab445542a25054aa335c9bb00e712fa5c1f4111c1b512959cf67f54b7",
+      "de3c7b786ffa3233e5d64e1f16b9e4e463c09016cd6af33bb32cb3a3aa834c64",
+      "60112df66e8ef0795db5c195e6f391e04ad63bacc6e02e1cff82b1f831146d4a",
+      "0bf26b17fd2a0aeb7f2317c21650bd53a35c136a42ff53bdf8bade4d1b4c3e20"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-005",
+     "tiles": [
+      "1e2caa603890926049a635eaab5b910001ad8dfd5dbf633b110e67e908491d9d",
+      "ac751b044b864ea88e5a73e86e5a834a3276cb6aef6596547941b0b2f2ccf449",
+      "5b9f1f91790ed792812d3eaddcbacfa26efde3bf0e3fb116d074c919f4b162fb",
+      "219a45470d185795511be2fffc79c0586329fec4a4dc0666cf7b3149e0534ab7",
+      "c3fd4d49100fa9d3283ce0621043c6de9aba84d91796a5756825c52b29bd3593",
+      "a35bcedf1d719fbc3e995ffbe4f3ec8c478170d2265d28b189ba80f1483c8277"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-006",
+     "tiles": [
+      "c6793daaf62c5fef164d2ff8bcf26484029ab1bd37a65a2e691fa4ba81444e74",
+      "b91336ee37f3d8d7416214db1bde51acd51eb633c57fe8fd196b24b4459d6ddc",
+      "852dff6f5c8010c84c68e51ebec279ac53322d7345db9f302271aad42932cd84",
+      "98d2c69a0c47e0161903a52fb343c5a7d0941546c02f68d63c3466814860946f",
+      "2c51149f4b507a40fdfad96aca41968e62e6f99804ef7c209b63b12168fc322c",
+      "26110f1111212d83ca9145982a8f72c98a7775e4efc288468e84169b4db00cb0"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-007",
+     "tiles": [
+      "404f1c724b743b6ef9adcd41ee49915ea88a0c918c09c15896ee4096eb332e46",
+      "a8e1f65958954fa6ec7edb6ad149e4c6a387273a439132391789e67cb3c3c4f4",
+      "1291df0f4fa3493a308454459e797b56f227124d26f43f49f34c4e84668900f1",
+      "0ccc0c7225fad17f2057b54bd7cc4849b201866bbc8ada8a8fd94c1cdab781c1",
+      "f58b94af785d3bec63c9cebee19f3c4499cd512760e2c289b43d9793698fb913",
+      "629769aa665ff0901d7f00cd28a90fea69cef592a5e77a0a98abe231a361279d"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-008",
+     "tiles": [
+      "efd9b88bfbb4f2c57a8187e732a604f7261c59a7495179c83dc1f2345da4afe5",
+      "13d36fb96a427d79cceffaf2581a6b5c0422a955f272a44f1c8aac97c7d2ad57",
+      "a5d97880542b62cc11024b05c212ae0e7bb443e86149914e63943bf4be8d3069",
+      "0b51ab25a25af08b81721fa794667a66bdc63bad90f0a25839b70f08bbc9f4a1",
+      "0b23c1e77dc1b02fad134ae74ee72f439b99442f740eb1d76572c2c73643d485",
+      "cbadb81a221b0e19941cf71324483715d9c91834088b8e13460f13946b039987"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-009",
+     "tiles": [
+      "af8d150335ad26053ae3f53f78f319e1b0e940165aa8010a1f43517402226f56",
+      "4a312b4fcf6dd07f4b758455fa234306e5bb6001fb9a9636c21136117f1ba646",
+      "41b7ca276be5110006457beca243873f22933a6bea44d50d31c696e45ae0f716",
+      "2b9993a72c1622e2be0f2c93cc40749694c3fbb34d59ab1fac5135d98a794d8c",
+      "43f6c0d3dc6387b7470fcf3da87b8a8cfb147f0d454ba820fb35ceb011a4064e",
+      "37ad4c109e17e223f64253acfc1c002299d7e59bd53d8625bc07b0466a864a99"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-010",
+     "tiles": [
+      "0d2621b3933d7a6051b50f7842ba48bbecc7aedf05e92a983d2765f59939895f",
+      "8c85d2f2abefac418dba126648f6589659fddc5a1d2a882cc49730ef29533b28",
+      "9cd76000d37341f2ade5941f412f5e0fc35a230d7d6652834553e9661cadecf3",
+      "5ef4f7abf7fbaee841f7a917851bf5eaa536c5463bf647cf6ff78c89424c0505",
+      "bc66448ccdbf911884153207fe0d4c02266a5971939063e9dd3e700107530eff",
+      "da2c9852f69fe1e31b780dc988a05a223db04f9a46371a4965208a02a39ac084"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-011",
+     "tiles": [
+      "145b3cd0e2b9e9660244f810bdbc4c91a97064ed372dfaa82940fa1100a56ae8",
+      "e31b3a2619079cb23634c3452350b24f5ab645888b565377c6ea40edb7e4711c",
+      "0e84cf01c3a4a2a82babb9dd339b3486fec8711d8b10f89e96011441320d21be",
+      "fe949011c90e345e386d0d238fb49a3c088ee0ec348ddf9ca0076e482e1ab7d8",
+      "def835f75bda55d4af94294e84da7c0340f2469509c573c47393f7bd1971e3b8",
+      "65501abf01c19bdbe07e92c55d1e77f4752958f5f30f0292d8f2eee5f58d8e4c"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-012",
+     "tiles": [
+      "f5f90f3c47e1a720d9c2018a6b9c5108b93f2c6ef746a1e53815d8dcf79d4bfd",
+      "3f34d6f689b2ff0ca802483f912c58c489b231fe37b268423e9ab73bfff7c0bb",
+      "be986d22740a6d2f08d71c6bf9e1ec26a0b7751061b4b89d32ab06f652b954ae",
+      "c0c3e2980872a7a2270d063140f2440136f013a95c86648e2e4d01d25337ab1d",
+      "ab507160a6cc84d78f48572283ceb11d2585f38758403096189c656ef612cb7b",
+      "3b00b286c1f23e80f8537eb81dde75efa4e52cb607f250a2f91134403224540e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-013",
+     "tiles": [
+      "12a6d406e04a18adcdfff702fef4a0b870048d608d21338755748912b80b1838",
+      "c7ad149f35c35cf90cb71f86a33bbdb7f769945cd374ae9e12c628f56c68dfb0",
+      "a67bcefd68c4e783fd29d35e5cf195627cdddd39f758c96b8715dc30856719fd",
+      "c1500ab5399b1f46a848b41ad5f7046e1b85dc050039648c106ae7a489697b9b",
+      "61ef71bbe3722b1a2f37d4bddb3f95a4cc6e73c85e32650903d1f8ede1454170",
+      "00f4ea52994265033444b6f8ede86ebf452bf15dac9b6aa573180e16deff8357"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-014",
+     "tiles": [
+      "4f722712c3d91da4cf7ac291e3ae54a9d7fba9076e2bd228f58d1b981ebeedd5",
+      "d43796954eeeb1da8b46f5833e3f79e7d7f95d481f56779e2553577c87189dc6",
+      "8ac0efd0b9f0991ac87863de209b707bd900107f2b6b71d85ab2c6e07e56ea28",
+      "00c32b0b44e48c73999fd915187d84256310556c03d508a5bd45946706dd6102",
+      "29602e13a5393701328b9b0af9f399b2f49607ae5c28dd9618cdb6f1c111e3cb",
+      "bc22ad9a0908326dc3f0db3e838f04a2cbc35e25b9c9bcd84b7988ea760fa234"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-zhar-kanemith-wall-015",
+     "tiles": [
+      "2997010ac3d64353eaeb8ed3173c00229e76979ad04114afc878ff4e5485b365",
+      "fe64798c7c4aa22c3eb90d1f1c84c77b90756b4145037411cf4983368d412cc9"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-001",
+     "tiles": [
+      "2d2be8ef71f01cc176ed0063f4d91a98c63b9c8052ad842784d07b307d44230a",
+      "6e1f4ea1bfa1c01bfc4b43446ec2e4f9784cbd6308fe5fabbe31cfabd2c737ce",
+      "e2f2cb52ee2cc7e533fce759dc50a62cd5d7580b7fbaa6ed3772f54b60f97cfa",
+      "e828d9c58f5c00dbd385ca819b3e1d096a2e0831f19dd01491c4a09aa596e314",
+      "dfd0e3f53b5eaa62c0de6e6762b536c62c87f5649e4ea536655a3d8ab06f554f",
+      "586591cf9218167bdb048291f03ae9e47b44e6051070a87851827a7880b8c88c"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-002",
+     "tiles": [
+      "4f8a25c5ae8e7e261ca2caa279ce52202dd394246d4af6933e12e8597c5491a0",
+      "985d04ebc4dac5ab9e404dfb58561f2efdbdd7d0ee20831c51d577821f58a2fc",
+      "0a88168279a7817a2c551f41c9fd189d186c4a6d5e52a959c959bdae066068fc",
+      "1e6f637c2e52a5dc1216cb2292a2513dc9dc501e90fe3f286ce16af6e409ad97",
+      "da8eb739136531cc851e3de05bfc63624f7cfceab57c6be4945ceb7136c9ebf9",
+      "71edd90c0fb6e085f629773710303d65a337ec33e63ea663de20b905fc2dfa75"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-003",
+     "tiles": [
+      "9088d2fb3eda8e97f45cdec99fd1a9193a9618a8f7751cf8f0665e7520613ff9",
+      "ec638630ae2ae83c95d6ecd0c91d94322cc332d13c54a7e731fbd2d4f58a2508",
+      "7be7477d92f9a9e7ead92d7679f55c771fa5e3ede351a7c7c99e451f4fbb44c5",
+      "0974b625b70c70de905d1ab6a5181dd1800b4c0fa64ecf8eec8d7b8b42495f6c",
+      "27990f4dd745b2076741dd4524c69b0cafb75e5342c9c293a91aa0178206ca01",
+      "e279a1ba2f69a90a4a88870d577a3dd2b577ea3759c1b42f97ca854bc276eb47"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-004",
+     "tiles": [
+      "532ffa3a0650416dd03d1a949abb750527f3f1adf1af93289574283ec1f5aa04",
+      "b6ac11aa9bd7b78b16bb3e1d2dc2b09fc2c75015c31c5c49f2afb354da8717d2",
+      "b8c2e5602192aae12809c2c6ab03214fc3e6ae8f545908568d7fe68609a75a05",
+      "3dd423e3c1e9cf7c707566dcaae5b78a9914364a1a20f16a6551e35f45087e8b",
+      "68546c34a437f01a96d7644a27193f11e2e7822b3626b6a85bb61300d8c8a385",
+      "9debe829faf262b5b57939bd08786dac5314e3e30017bff7f5935c5dbd9b1d3c"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-005",
+     "tiles": [
+      "c5441aecbe9255dc11bc5196cef6e97430265fc947ad30206ca8c9ab004fafc4",
+      "78130ecb7ebc19ee86c8f412caff92f73fce4fc511dc63735d6e36b95fe2ae0d",
+      "8c7a7bbcfbb45ab15e5f721ae233e65a3e6ee7bc89edc1f59e2fbe0b5c9f36f6",
+      "94a2c427fe16f486b21f499eda3befa6e898b6fddc9800e5ac9db67b0427288e",
+      "3125b417d9a5bcc3d827b3fdcf5dad69d04a3bedd155fed21fac7fcbfab28b26",
+      "a4aaffbf78c87df88992f7cf9ee7cb42b2d0c09f450e295d541c6ed9487ede31"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-006",
+     "tiles": [
+      "1b9076fd714a985e5d39322452cd2d434eb54ee08300674adc7ec74289d535a3",
+      "af39954fc031ada99808639acfdb048dae33bbb9f8b11cf6a0aa1a26af7557bf",
+      "f304dfd968ad6a734165920520634d73bc049e2c125476b5ec345aabb61ba49b",
+      "fb4ee46fa51b4ff138fda284787c73dad9037dbef1e9098315ca1076aa366caa",
+      "362e4197453e08164b21f1e67db3ddfe0d96538f4e6fae144725b12f0678ff9b",
+      "b119b69c62d2653099c916702c24a555bcbb2b5b727a79c63355e603e06d5a3f"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-007",
+     "tiles": [
+      "0e93b65adf7da82294cb1adc079b07064efd9bf2caf2fa7e3347da0c558bcb41",
+      "555cc65b5f3245adce861920f1406e53d69d374948ca4ce2d15e0012e6fc2611",
+      "95cedeb21996d7401ea13b94c63f8413df9889a4f8a03d91ba2d189ce9eb1663",
+      "9adf51f10fbaad7fed29ff35cb1e4bdbd435d23ce5129b8bcd5efc32cec71492",
+      "b7585eb72c114d4fb902871e028c9c4221e3e92b720382802525f6e24df11f71",
+      "b8d485338752a11ea58ac97ea0726be6296de52d9941d4f6203ff5cfce64c491"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-008",
+     "tiles": [
+      "35896ea37a166ddccb3f861f69cc97770fa795bb88fe2a01c3ee93ce509a97e7",
+      "51650e2864306533a991889cc140d7f5956b6906c2cb9141669c737bad023fac",
+      "99dcbf053c6be8b6605d84fc9775a2b84ca47c35f717e5c1bb03399c764114cc",
+      "5c7fd5cc985f6a9dd985e8c41bad7afe6b22ab3a5051435e75c4f09941e27889",
+      "d85c944e211670daf63ffdc3d073988d76934088d1415c9c477d6e7239dfcf94",
+      "c0f1de031104b2f81b798c2e92da344b3e2fbf87321a8b08f581a6464504234d"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-009",
+     "tiles": [
+      "846c239a8802527bcff521066c73253864bcaf202690ad8585fb002315bda967",
+      "4df2b3ccd9c03368f4a3f9b0fa28274e4b0e88edc794d6fe7ca9c06f6d1386a3",
+      "f7a89ee8f7181364761bd3133b8aa26c7b5492b4120625af60516c914fdb1606",
+      "c7ae43621a68443fe71a7fde07354d716d610dc39bdd9984d1b01e909182cf31",
+      "1d1e82ed8a08800b89ee2b05a2114ecab869ad228675096a5cc6a33dc7fa7fb6",
+      "ab1820e85e0fb4bff246296926f1067efc89a303bb7e9624b5635c9c9b32d0d7"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-zhar-kanemith-roof-010",
+     "tiles": [
+      "2039cc0dfa86fe5088fec4cfb6a2bb30fa7cc2a3626049d9a3f57485e7d88a7b",
+      "0b36fbf3df32f681c2a3d269b20f6f62f4bbb367e5a88508bc827f83b6d57ea8",
+      "5c4646109d187c47a3c751c5943233239289a0f48b3cf767654ca349bf0774d1",
+      "051ac3fe768e4f23c40503c5df8d0db0817c22fed3b32e5b7282606fec726b5e"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "throne1",
+    "throne2",
+    "throne3"
+   ],
+   "name": "act5-ice-throne",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of the cold stone halls and ruined gardens around the Worldstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, ash and dull earth with muted frost, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: carved stone, worn paving, cracked rock and frozen grit. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep paving, cracks, borders and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, hairline cracks and worn edges inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of the cold stone halls and ruined gardens around the Worldstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, ash and dull earth with muted frost, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: carved stone, worn paving, cracked rock and frozen grit. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or stone and rime at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of the cold stone halls and ruined gardens around the Worldstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, ash and dull earth with muted frost, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: carved stone, worn paving, cracked rock and frozen grit. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original dark colors. Resolve finer bark and branches at the original brightness, without adding anything.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of the cold stone halls and ruined gardens around the Worldstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, ash and dull earth with muted frost, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: carved stone, worn paving, cracked rock and frozen grit. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate wall, pillar, arch, statue or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define carved relief, chipped stone blocks and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-001",
+     "tiles": [
+      "0e81c1fbbde39c8b4c46b0ddf84cb84479df18a2c6d450f464d1cbe2c8b22a39",
+      "ce6af0311426bc03ca881b0686959d0e9b9c92431fc630264542ac54a1305e81",
+      "8d78b7f29738b8373ef71fbe48edbb378f1489a134b0b31fc2f84e8cc3a36a36",
+      "6680118be679c3aeaba1be259b675f00d8e9a058d1b0893df44367081e3208bb",
+      "f223e9cb474e2469a5a5ce29cd0a6ce1facad469c0e6280ce601a34120fbf709",
+      "4c8b089635ff1f5928febd9ce0adc7b9e2ae2e67587d4b740d886e6dddba1237"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-002",
+     "tiles": [
+      "71224e4378cc8d39783c6a52d8e9e1058e7c220bf0ebe614424e960e33f72594",
+      "eb1617f6e51e8aacd11e57dd1de35dfa11ab0be4f6ff0ed4c9ef7833feaa9707",
+      "aaaa96964f168c18f33a591a3ea462ce878afe5f00752cdb369c49225e473115",
+      "0f5551e2c477dc0519ab6cdd5d59367c3a643818d1f204cc508ccb9c3555406f",
+      "47740b31262966fe8cab1535c972ec065d454b397674f388f5cfdddaf295ac64",
+      "cb7b2c1a3cb357a4ed52cc052bae5a6ce570eea3fe368abb7bceb5cd64a95f37"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-003",
+     "tiles": [
+      "5e96d6e2ccf2a7fe3d5c3738abcbd879d71673ec787374c7ce70da9b0b63f8ec",
+      "537eb9131b950ebc1ec0f5635d15c5336e24b69a7eaf2244836722065a7f4b5a",
+      "5bea87bccfbe60a5aa12dd57f2343525449e996be8f9e6d7cdcea58d50a943ea",
+      "24676dd3f435840dd7c6ef865aebfe61ad23d823d21d363bb121b01985215bf5",
+      "809a29a705a89403455e01ccda5236c4dcadaac4cf7c55433c61a070af36b0a4",
+      "2b3ccf2db255067bfa3ba848971074a8f2401b9e7569663f890dbb5944028e1a"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-004",
+     "tiles": [
+      "b99cff2d35ff1701deabd1490040a4d6b2b79940391ebabc2adf1f417a75e31f",
+      "dfd38b6e610cce53ba0ab54868da532b9d70af3ad18bcc67d348308e27c97407",
+      "98830e2b7f891356e453922032b38cc1b88bc702b150e3bd10af6e84ee74e369",
+      "a5002e847058a33568602b6862dc384c2d2e95ed330420c4f2d389c6e08b4376",
+      "2bcf2e0dc7005416d1216b0851c35ec71bd0e583c66e458a274a3715e514a843",
+      "5504c769375124752958c62b7ac8acf2afea5c849efff6d2aad8bb9c687a2ee7"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-005",
+     "tiles": [
+      "52be883fa50cea75bacb2b53674c02f8085a12b42e02ec38a6248b09f14df5a8",
+      "32ab9d948258f53e3726a1a3a59d598fd2869eb7cb2bf504d326cef882ddcbd0",
+      "62e753c75546c4ab44e1bbad97eb7fa140f2b9233a6e33dc26f011c16284325b",
+      "36abb1739a53f11afbe87c6abb6ea14d3ab1844a99eff8cd3b24fdd3416dd37c",
+      "5e518cb729070eff33c5bea0382bfcd2f23646adca9b72aa04dbcb8214ae5471",
+      "bb1984d7de0120d6363366d0d68af3899be59b5c9cfdd46d8611509a43c619fa"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-006",
+     "tiles": [
+      "ba966677b9ae2ef3461c2a383ca3a46ebac350cc279c3735ff8d9f7dc32dd853",
+      "1eeb493845d6ef26487ebcd88e111e170c4ab667026fd3ee97a79badb95aa2bb",
+      "18b78a95bdea955d31eaf708b5b35d4ceb6b31eb4d8ab6820432dba3edddc102",
+      "339e3996e315eab1268741c0ec8409f64fa74bc728aa7006987d4cbc10783805",
+      "b0ff6fc462bde5118945a43d6babb1d3e8f0efc863572eb132f607de449a98fd",
+      "12e0ac1d3bd02e5f10f0bafc4a206019fb5a52979d7b93fd698f6ee7fb881ea9"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-007",
+     "tiles": [
+      "aeb94c19433ec753d82f750fbabd01cc42031d5175a528ea15e3f3f67cadbe27",
+      "185b8f219ca31e7e25999be783b560a59e8635198ccf9459775f94f9e97d9679",
+      "f1bdff011f0216d3aac4cc5b4ada408d8ce652ffaa534297472d79cbfb6eafae",
+      "174b19cfde0098ec5132af8264fd4fad4f571c248c8b368d575cb6a666a3dbf6",
+      "7c7d1cca69f0d41f1de865148bc0343c8cc5a68c666426744c9902d8f38e048b",
+      "00f6fa73fc9a6ed00c4cbf94df38642cda260804a75458ec2be925ffcd0d9247"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-008",
+     "tiles": [
+      "ec184606c7d2105442f0ada5fc1db599394c4d7bb56f8536462911ec1eb5594a",
+      "a6f48d572c2d154e22ff795e6f1721fe7a527b0c265e20f58e06a1709b9fc92e",
+      "ff4430998924402560366a54dce4ea8be2f724a82060692c794a264e3442db9f",
+      "9b1bc97206415f73d7e00cb0213abdd38dedd64d035332e73a1a5e474668af78",
+      "a8f77edaffa33b3a63b861142db9a60eddad76bc201359dc7aac872073b34419",
+      "958ae58c7d39ee6f591de9298d56fad7b9f5c120b19a3ed99779c8fd9d88e889"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-009",
+     "tiles": [
+      "688b281cc0cf4252dd525c029888c2dbf30411f01f77f721d9c9674d5c4bf17e",
+      "31b976351233dee77f58cd3ae8d11a6c03055e45b2bcff5434b1d8591d5577e0",
+      "2970d484ffe9fcab702bef1b461f2654b7093d38bd2be9293bc3d49584ae97c2",
+      "21e9124c20ae10af78bbb0770b89261ca7f8adc847f27c23f423fbd95e542ffc",
+      "ccda9d07e685917545304b4c864c11d4595a2a53a86724105275ad94b2d1e021",
+      "4f1e0a75da5a26243eb78c2e2793a5bec47c8a381cc9fcb34940f696f6689dd3"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-010",
+     "tiles": [
+      "0eb109b00256682d0a09f7a59f9748f49fe0a1bb3c6307e65e8200ce18491cb3",
+      "c4033ba34ded9b6364ffcd43243b80c80c22eec34b7b5d07beb848d27040e9ea",
+      "2d217c6f8fe62e67372b7b824b0f900e256119f37c0b8f27f7e479cb053aad8d",
+      "239b27cf0f411bd648a1ba1662d90ee346e1d8e24b56478afe76c549461c9616",
+      "a4e2d6debef78ceb2d4a61f0fdd9eaff67b051bd79bba798b7a03682b9e8a73c",
+      "9276894107596d97b4b2d0e93287f077fe04f802edf4bfd96e9c1cc3a9c203a6"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-011",
+     "tiles": [
+      "d2d7d9903d6a8a1c48cd8c5dd578d4bc16ab3d4d36c4cf0ff1bdbe30c2166dc5",
+      "13e990ddab29fc2f31f6b7017ded84b084f57fe9cfe30e912e28b9d7a6e14a41",
+      "a72d4bf3e126b91766353fcb430f60fe08680d4b1b8f35c00b586fdfb2312d4c",
+      "6b03a79bc7e80d7527fc90a9ba56fd3380e816f21e913e866a089e0dc16dfd1b",
+      "9b174c60f9085f225dd3f3b8f2a0019cd74b673a5c274646d5c7542f24cefe8d",
+      "2324d6318fb0dd13294a23baa1a324ebef6fc46f9a90aee5b4bca43586409722"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-012",
+     "tiles": [
+      "6427cf0cfb175ad402a2b4f3e8ced8b12c0068240cde741add76c2ec786117f2",
+      "02af8206a66938dca895520b37b01ba32acaeb0af416e793490708356a75e13e",
+      "28a3b7ba0cea4f465962ffe133aa2669cddc903b3659f60cb5d6c0891a0d6081",
+      "a2efdcfa69e588b031b95054302635fe9399ea819f13734c10d4865ce17afaaf",
+      "82870a239c5a49de6006ab0329247171a8f941af1d4874f5969481c3871f4ebc",
+      "9688e5671db612dc970185aed264f21c6ecf011a3db33bc3d1071580a033f1db"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-013",
+     "tiles": [
+      "e1e6c553781d5c46362e2d24cb9a29dc438eb9b0bd9134b2bffb8d7af3e7cc31",
+      "86714bff44d014e2b6d2f73adfd8a463c07fa7eaecc8a145d8de5909cfffc1dd",
+      "ca8536c56df2bb176f287fe5eb88b16bfc14bcac3cc76e468fd6817ecc98ce94",
+      "72191386f00870c85df6beaa7ed70ece243b16f1ae0194830d71cd409652ffe0",
+      "c013545ca7a076bf5a28f0ae3173a7ebc47e1fe801150b13ab5531e544c3c254",
+      "3f325dfef68971bb004ff76bb7cf22a0795d309e66b3bc4248e7f0f28a1860d6"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-014",
+     "tiles": [
+      "228b6623eb86b4e13e983cf0984c38f8533bf7cfe53f4cf7e8e55e3bd25516ca",
+      "749d82e3e1e5ee216db38a397d21e0177260fff07ec040097a003dddd082208b",
+      "777f66ad06dd77961d34bf3a0aadb036c39775c2d06fe2924889a9666849d55d",
+      "137b37cc1f60c382c136babc405cf8c65c99566199e2d6d05dff651c923c1137",
+      "5d84e189d06e37ed1a8a10e8f09c03c3579734b6604042da4e6c889962ba4b39",
+      "973a0d72c9bae8df3942667714f76f35700f2b56fed4890b7feb13d3bcc219dd"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-throne-floor-015",
+     "tiles": [
+      "94d9ccbfbac5fdb2819a80e1c407f42fc57b29ebf58f453977b4bb82bdc0d3c7",
+      "fd1452504cc8bf622dd9d82bf1b3496dacaeee096e97bedb98dbac0591ec64c6",
+      "1da24e9099bf6f32d8da72a42029955dc3276ba6929de3a38f96b50ccee5efb5",
+      "6f68837553ff89b293b2e5f509eb8402203973fa968a1f203fa2dd29c188fa70",
+      "e4b327f21372f5ebc8bba7a74ac15e6995d30f4627df36d2e12663059a98d891"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-001",
+     "tiles": [
+      "032bb17b34483aaff1392fbd1c51aaa62018f2a456abe45d2993a300c672302b",
+      "39413e94aeec885501e6aa0e6db819b0a1d76fc0a78fc50726fcfad388fa1765",
+      "21cce79a344c0d9baf5a0c7a99f0c3ba24541543a6d192d0f28546d5b866160b",
+      "6d5ab50c0715ae0908ef5d7796c522a89f39d7fb1a45189f620a34c88b31deb4",
+      "637ff3cbceb84d0df56a393f882039dfb8db9ed5c3220bbede6dad4066dd5e05",
+      "2284263fa01aca1048111978ff557728e5523d33e29c3853be2cc5b72d32e191"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-002",
+     "tiles": [
+      "e51af52c77a48df4703a1eb2335b272cc3178eb8a9e949e39176d22f317e55c4",
+      "7ead816ee6d0cc2863f01ea826a30e3f07b00d9335e57e18b8e67bbf1fe25b6c",
+      "2fb9dd964bc72ba37b5a396c5b5b4a64fe9d5202ee22b50b2f3127fff5b21e94",
+      "50d6e072fb06d86a0341114ab0ebd453fdbc00338acac3a4af1e65f6ec3caeb6",
+      "a6e43c0de93b6d57edfa78ecfbd5b9b97b300a607ac59a083aa8b59f40c36f48",
+      "e782dfa8e2763b765db9fc78c7c928a9771a86088f1c92db6df82d220caa0ff7"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-003",
+     "tiles": [
+      "1e9f049333c229dbb72777f99031e1299e6a6b28e7faae7068ceacb3d7d2f4f9",
+      "66ff1a76360becd2f8e41537df0b4722fe28868408ac959cb43bcd68b52a9423",
+      "85d86ecf5d93ac3ee4b1ce2803087bd7eb38a0d10e11c6115abcffcebbb80ae2",
+      "561d9fc9d4d7033505e39212c4d73574b20951a94a619eef94affbba800ddf71",
+      "04dd55d8ddbb39620d4e9fbaf318037df3decacebaeb31eda97f3434e2a4a70e",
+      "86f01033ba224c3857f87b3d4be354612086749402be9c9166629ce52666566c"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-004",
+     "tiles": [
+      "b90d89e8a0656019ad56d92bb4caa9e84165342c98334881aae5bea33de34ad8",
+      "db5f4df1f2d0f7117812b0b50eef191b67cecd94ea82018bdadbf6d55284576b",
+      "c60f5a618ed790976374428a5d7a86504760955f3f43d98418423131baab26c3",
+      "6811c3fa7040934f84a793e9b7e500a484e5a84682fb7e90c170a7b5c391f332",
+      "ffa3bbf6ddfe69d8e25ecff1e0c94ef91c2226bf273c30bcf847175b215b39b7",
+      "b06a7f455ec3dcb4b0a9eb3a86d8f28fa63a4e50b6db0855a2485e1ddcddcac0"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-005",
+     "tiles": [
+      "8142d008cae169126d7f52a1bc4bf1fa10f2bdf1d12b0cb2b98400f8a3a64f71",
+      "332191aca10fd77336dd4af3195ae9a35eefa27e2d3a3758f771cbc2d824c181",
+      "84958b4f0f36173076b949a31a2e72db33c10d55b32acbba75a2daa950be4ae5",
+      "efc8a64f8fd2c8ff4ca0846f1d4adeef586688cc7b59c46be73e9129b817e999",
+      "d5388ce20029bf53614695846a06fcf021d6d58911962155bc09120908a72dc6",
+      "341ab509f750d65decad4cdd5739947c0bd7fa5f425bd17facec89a07f6ae1ee"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-006",
+     "tiles": [
+      "38570c6db4ed90874a3465544c43b7d118faeb3d6cff3396cc617064da3a95d0",
+      "67d21b60056419299b566553e184965d6805fde14432c21c45d5ac48c5971842",
+      "8b3390778fc8e4e6592ea1711e06ed1261eb5f6b1d733724c992f4fc272cea3a",
+      "41ae887ee0a4a7bcab3c6602c335ac6584f32d4b16eff6d020271bcda45a4dc0",
+      "93f7d5a1636d25239bc07b1c08812c2dda81befcda9cc27103d2a761aca0b05b",
+      "bf5998710ae6106ef2223add7dbaaf3c28eb58141aa771a73218caa1e49ab0d8"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-007",
+     "tiles": [
+      "b46b96ce297cabc3a23f3d1ad04d2e84b13323d34a70c03e0a0cec176fb5e996",
+      "f61c934f829b4cbe77c8bd317bb82aaa142a2bba1e64e297ff404ad97c5a140d",
+      "e6e0cfdcc1af3847df5e0fae48e514b793d99e446fc854457cc7f5ba1746cb43",
+      "6a323c6ec030840a915650a1e52276efe646aa9245d8014766a6201b4ff989df",
+      "11c37e3e3a1c801391ec41049bb2da83043045f94de84b2a1b3ca41b4bef3d3f",
+      "43413b7fdb9b2a316ffc3855700f38771fbc729c549cbd6e17bbb8e89a0d7e6c"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-008",
+     "tiles": [
+      "8fd7a5408b11501d6adb747656df1a4931590110c5023cafcf0acaa3def9c005",
+      "4b8822b044d0da5efeab8619aba6fa56a7157ced2d920c5d164bd03db25357be",
+      "2a3a10edc6a9c34d298128a0f64bd1e1395cd2501ce9e90beac0e2fc10ad716b",
+      "bd51d5cad191e7bf2bcbd782e3fb091fc48f795469684e02201d49a2328412e0",
+      "cd2968a8180902ae380e0c23dd82b27afc6b6d81ef6bd686959c4d5d59a06e92",
+      "0a9c5eb250e5d62813e7f300a72becefb4365c2f7dbac144121126450482474a"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-009",
+     "tiles": [
+      "0cd2d053049cc4fee8e1f0355c28dbae273fac59aef3ab6b14441fc2e7a0788f",
+      "9c1416649d53e04a69552f28fb950d8c17f86ad6fcb0df95d3cc8cc1db5fa406",
+      "dc2ffe9a8dd3aeb3a7e11b570c11048ced72b6f5d13170b2b26cdbee1421672f",
+      "74fce70485b0f24e21ce7bd649b8c16f888af252d8db4c6554f4af1046c4fd02",
+      "56b4022206c41770bce300bf64bede0a14e4fb89fc585296041b71dbe82e5307",
+      "1ef1223664ac178825915a9625763cfa848616127c57419ee9f996e8dfe5a5f4"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-010",
+     "tiles": [
+      "30cce80b96540ef4d9511952742b8b0ebf23b5fc30f645c5566241515e9548d2",
+      "f2454b5d4ffaaf540ce7734633095e30c0819668b26a28e53b15914d20362d81",
+      "5b475aac5582909a816303bbc8c09c05722a93eee1407f400d6a0d1a46088a01",
+      "3655026d0098a1a0ad3be51585d2917189dcdaac5118e57063a82adc752616da",
+      "5b8d84b100a6ad0a18dbdc676059b878db52dcf4cb7e0cea9617cc222fc460c7",
+      "e44856ffb9ce8375f6cdb12dde9a423211b0bf66d4c58a4b9ff1e1867457023e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-011",
+     "tiles": [
+      "68f6afcbeb1076dd2b2421c23c969654c728ab170882a8e12ff03d45a8b65c59",
+      "1e3abacb41b39f36a1e079bc5e47fb66f09b2fce4ff3ac9415698a4e4ac37c61",
+      "a039c0211369ae263157ff9b270162c3626d6c3d0785b67c6277d37700fb7b44",
+      "ce8558530b9be971d1d2f3ea252cb8822298fe043dbbd5fccf0e4fc5d463d23b",
+      "a4f381b4bc594ddc9728edbe9760628b70164cf089b0db87882c265b55dd435c",
+      "db9bc7b7475cf378756be395cd8fcfa1613f9dd5ff30af14596e042136a8b703"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-012",
+     "tiles": [
+      "6af347ab1fb24adea387a74c836e349e851566df618ec4dfd85774c5cd542114",
+      "d9a682b71571aef0a099f00664bf81a71eca949dcfcafc66cc7a1923fcd8450c",
+      "9103402772730df09bf7fc99e730f731a22464b93e882790a48ee804de1f8990",
+      "6bfe5be27635c6860b3b95eecd447440d90aac26e787fbb1f2f2ee8ff8befea7",
+      "db7199fd270bcfe77ba22cd877406a7134bfd0701769bc7134e4b22030edb74f",
+      "436d4f468828836a02a512a43e9b1781f88c16ae9712859059425ff4f50f9771"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-013",
+     "tiles": [
+      "b66aef4ba202ff70cc58e3b78db9f38d3a3a4b0c05ba5e0bacaf50c21870332b",
+      "57e0e9e8b890a453d42f29eb6d762409b60157f6da67463bb0c26b34df4eb32a",
+      "d2a017d19ecea620677b0ed438ab9b4a8c17f6a6c53c31acc9b2e47a623f6c38",
+      "48db56f43b8d79a59411d2a2fdf687c2b6c31ed56287e49f849554b4c41fba38",
+      "53ae7ea279e369b7db022b55ba9d4cf413bd958facb813582bf3d06b0410050e",
+      "bde91807da12bfeb10da8fead7863ab577b5a2cf3d17eeb2288a909b52a381a2"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-throne-wall-014",
+     "tiles": [
+      "f3521f588662172500100b8d119b71f8b80ee7b0514f736b9195d85ebf41a156",
+      "c6572fe039da5b85389fdbc4f662a56a0303ff53c904cdfa76bd2ee8072c028f",
+      "4f1645e04a670236dcaa4fd2e7528052274b5aecce1ec6f11baeec5d706430da",
+      "02569ce8442e9811a24b83740ce05175e809f8e74675d73ef9a7a94b7739bdf0"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "fallengardens"
+   ],
+   "name": "act5-ice-fallen-gardens",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of the cold stone halls and ruined gardens around the Worldstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, ash and dull earth with muted frost, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: carved stone, worn paving, cracked rock and frozen grit. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every diamond's four corners fixed. Keep paving, cracks, borders and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, hairline cracks and worn edges inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of the cold stone halls and ruined gardens around the Worldstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, ash and dull earth with muted frost, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: carved stone, worn paving, cracked rock and frozen grit. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or stone and rime at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of the cold stone halls and ruined gardens around the Worldstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, ash and dull earth with muted frost, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: carved stone, worn paving, cracked rock and frozen grit. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original dark colors. Resolve finer bark and branches at the original brightness, without adding anything.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of the cold stone halls and ruined gardens around the Worldstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, ash and dull earth with muted frost, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: carved stone, worn paving, cracked rock and frozen grit. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Retouch each separate wall, pillar, arch, statue or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define carved relief, chipped stone blocks and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-001",
+     "tiles": [
+      "7ccec33972c95a721b8c59da9be855b5471fd57083309b651b00025df67a9c8e",
+      "47f1c3799c701e382d72dcc7417ca2e59c93ea5dd43258d70ce557d01ff125b6",
+      "3f413c68c250a5841b128c7a8d333ee1615d34ae30572136579b3796c8c0e2ff",
+      "048927638592703c8c6fe171f95fb610059a04ecd9bafa36f18114b2b7325a78",
+      "3419e2f09ab2d4c64c9169c508a3d3155182a46579e0c5e92025132a3df199bf",
+      "0604453d216bf312489c8f7b70c7b1a2110700de145636e1132f76886d196cfd"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-002",
+     "tiles": [
+      "2f70a35bc3a9f0bdcd0f7f05cdba7afbd7c1bb9d0bf45194abf04da81517b51f",
+      "4e4567fc8732c719e5c294c491f5e8fa2a26e035f05f6c3c5f8661d78b663315",
+      "ab21004f4996b407b37c0c5fbc6dfd1544593e60ed17dce21164e665669b161d",
+      "582e276037f67f00feb666c030f6d010371794a778e5cb012924358b5ba710d3",
+      "97b9f51b3b411dd73c710c3a9871a55f2b8cf71fb64985a788bc295eb6e35a97",
+      "1f40f290f11853ecc8869a97de9a1a34b85de91487d8600b17919b17d1d051a1"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-003",
+     "tiles": [
+      "4e6a2cd96e1ee23b0b4505d7377219868db308b7a4eaa51d88336c95d1ee72b3",
+      "1235e1955bd04da22b6ca8f21c2f99727d76d8e7de48bd953c8636a038769fe8",
+      "67fbd8c2e5858be3882f67e5a78b803fe2f0d47401add09b326b9ce40f77c42d",
+      "b70ac348668e14044f8c08344ab0c2741ff9726dc98b26940b00db6110e58926",
+      "ef32765316949141f6074e2638ecefb97bccd74dbd237fa65ca8d2926231a55c",
+      "7d64086200d002de80e92bad38357a78393cd5a20c9403cacb6da6cad946b6c2"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-004",
+     "tiles": [
+      "8aba549ab0cd50271173ca5364649207c03017943ebcc7776142190ad80646e7",
+      "5f32771b4a598e11359d629453bf34a997beaeb5ef72c731dce06a79ec99c912",
+      "62b4c4832eaba47b9c51dd88c02b4e3f1df3622ee4eec39245c07b54f9f6a940",
+      "d939df51ef13b41903bc53c46cce3c33535f2df6b87298cd4e91c7ccf46baabc",
+      "f90c69fbd6527f101d1e933b0548a475567a40f8a55897ed4c03f1d564a1d01e",
+      "68e76264f9409142a71a051918e7a7e437c6d25597b52cfb785cd887e18df192"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-005",
+     "tiles": [
+      "2a05a8f7eb3a2fa50b4ae2d622ea4fb4bd6644189dfc3ae11bb65ae54c844dae",
+      "cc1aee80fe81752edc0cedab7ce07fced4f2d4bb0a8128a2a7a6fc10f61ef28d",
+      "c447f8c3f26ad28680fdbe8b662dc6299c89b5d20a8ac3fc5dd9ff7f1d58e695",
+      "8da1a7c4525b4a6e0de1454a73885b379e1fb18b7793c174619438b8ac071e23",
+      "aefb4824dc2887710dbccc6ebb19d465a850abc4c2afaa1ccf87e7f6c201b75b",
+      "e62bb217e6504aae63d94fdf10f8fe6a608bf2a0d97581b1c11337cd5485143d"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-006",
+     "tiles": [
+      "ef9a41e0efa15edb30e158e5d445b3f470c5d38d917263fd14ccfc61c6df2fd4",
+      "d59ed079f6da6fd3aea122f512f46452adedb521a550cae30d48a771d807fb78",
+      "f8ff950a27a521e354a381ff38d9cd17c475708906e4e0b0804e2173c34e1691",
+      "a875c8f4f9d2fabf601f3c5f78a10f655687277aca3b98d784cc91c12392635a",
+      "7c3dcd421e4f5bbe97968df8a2da81634c0c263fd65f99960d2635a835917c2f",
+      "0ac4be7e88b0125f40f76b167e329f1b8880231ddb72397dd410134a555bb808"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-007",
+     "tiles": [
+      "2d42f72280f33b3374891eefd9ed5a9ec9ee03b24c681ef1b1fdd626ab4b7a2a",
+      "9b2e897d41705b2538a76e3cfaec405513ffea192b7eb41a0a518e71a908e345",
+      "c1c444ef830d5355ad8e26e713317c10ab77b18a3a3a0064ecd1ae2e0ad7afd1",
+      "d20d2f5d2751372c161668f0ead8d4c61061e5fe6a776282d8c6ffa24c3e5d43",
+      "3cc3a0885c59a5909067277536278b8bf7edab0d62c09ff6e385067fc68b9199",
+      "c90d40253a32f3635b1f6a4342f63ad709998ab62ec56843804d96ffb6f25bff"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-008",
+     "tiles": [
+      "91023cf790b9930ea075739ab149ec13f5b7c36c4497f0b161a4d5928ef9b4aa",
+      "14b6f54a35c2f4351cd2ca9ccd504ceec96268ae46819c639a8eb90253b5bd0b",
+      "97e0e34c3ec098c41383b8765ed0223547e7eb4d066bb38ffd09b95b1f326019",
+      "eb4eaae0dc2dc1e32bca1057301b1be426fafed4f7909ea14aa82888a4b817ee",
+      "ff166be330f07b224a3c21eff19516741d1d9d33eafcf3f99e820bc6e3509902",
+      "2291177ad1ffde53cadb39976cfeaefe443c4df27f516cfe149b860752b6397a"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-009",
+     "tiles": [
+      "dfc5513dc6dff729653db69cd3fa6519a1bfe556aab239d437b39d856cadba1a",
+      "50020e5674399a302b9071212653b9b55ae21f2f3708de3b5e46717f7567eb5e",
+      "3632db2ca6cd595fbcaca17488b1406eab402bdea2eb3d0419178ceae35867d5",
+      "a2a510d6e1ce432bdd52d4f798b9b78f35d5a9f55d66016a533dac39865125ca",
+      "a52845e884276677a019e146669b7e14589aa7bd3bfdec179c3cd9be70ce004c",
+      "a63e760f1276795d628c82d618a9a956447fd1c5d84585231352d19582a1ef58"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-010",
+     "tiles": [
+      "7dfcd3f0267e2ef7efa7bbcf00388944e5dd089b4cceeb3835bc570e51f4620c",
+      "afd6d0bdf345b37fe2d9708fb750cea7b2cfcc53df26bc260df39535783b630d",
+      "ea1b29321279853fe62b0701f45bc3f7301aae75b605426fe96e52c247ae58cf",
+      "773586b75ebc8e10a7a53fcf00c1b5ee5556e519a9ffbb1f1cf0a092b9a288b8",
+      "08db12952cbe426186ebb10282892a989680410ebccec569557c18c26286a862",
+      "4526b59c97439e41d808b9d8d12d4fb62a785c04ffbdbbc23fe68856c7e6eff8"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-011",
+     "tiles": [
+      "3266d63a9f0482407f70857b4802f8bad90f69887f96b52d9e7482b2ad3c16d1",
+      "218228c837f2b8537f38d494eda39eac2f09754a7403d39ef70e6d4bf90cdf90",
+      "7970d9a519be8dc46e0cde141fb2e278b837fa4fb977c2662db967330e36086a",
+      "04b9866c111cfb9d56c31fc7901ebd72de3665a8eaeabff8c229ea07b48d8026",
+      "0266ce65b632a35585a83cd081e63dbf5fef2632380ad08ca44621731ccd5c3f",
+      "b6388f8ff98870d8c5378e63df4dfecf846d017c53137e17277bac69af83c48d"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-fallen-gardens-floor-012",
+     "tiles": [
+      "0f10bc54bbb2e151ea2a974a1bf7639cbb24e4ca3b7b45eff81f603a92689e29",
+      "77c21d8baf4e4bdaa6f30792f3ae37d1803f0884c0bc021aa94a40c0aae3cdb0",
+      "3544bfd89ec71db097ce322f9620d93d4b76b7e4c893d3eab37769dd60e3f0ab",
+      "2d94e5dbe813f961140357f8a5ba14451298903199ab2360774fed132bb6de47"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-fallen-gardens-wall-001",
+     "tiles": [
+      "00b3c53bf8d4cd7b586ddfb9a532b06f6c3c22ee2495f8ffeb5de8f50ffbea3f",
+      "fbad95f81e9f8148f5e47aafe288b754862c73a4553071929d4125d737f85f1b",
+      "413e621355886635e8fd186b25167d2d2dedef22ca97524e2fc28d87e5d3011d",
+      "84610193bd483821f9fa807d91642bf07b03de9dfe7bfe93f5f8e070c1f036d5",
+      "6ce4ac1784c11bacb6e75280cc8108cdd899a9415962496e69b2f723ab8c342e",
+      "c124acdacd395be82f2f8475962c41354100a5f59ee66500dfd0f17e51b1baf7"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-fallen-gardens-wall-002",
+     "tiles": [
+      "3ab50c6a6dc7839dbd0656f792be1bca113eb203ee207ca6705c0789365d4210",
+      "9b15c8f97bf4715f51a29ac51d824cc4fb9f93eb7b101b430d37749273d7ac5d",
+      "5b074a19bf164ec96b6c4c9d6d9a6bfaa5cab251e81236f077b4251076e2f142",
+      "1ca93edf1e36480c8605caa83de320c1d48e8e496ce949cc15b6ce306526aea0",
+      "2afe462fee14a184259a202bd4010125c038d7c8e7e2b9fad06e2ea87cd4794e",
+      "456b426304c572d0115b67f81017e274d16d8a18ae78750fa4ad7a592584100c"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-fallen-gardens-wall-003",
+     "tiles": [
+      "db5de66304dd954a1726d64a69fcef30058c553e40ece547c767766f5e84a468",
+      "8ed40456960b73f99452fee2ff11f75edfdec51bf20be2721273f586c73db39e",
+      "d6f119514ba1e04b8962245e25acacee9ca8ab9c7801fbbb6e66482e1cb5df40"
+     ]
+    },
+    {
+     "group": "tree",
+     "id": "act5-ice-fallen-gardens-tree-001",
+     "tiles": [
+      "0e0097d19b36705778d17b0840154f44b276c42c86307e7b072c4284fe8d266c",
+      "721abcc908b8d1e888b9c722352f09d02b03726d99522779c5ce4e33ff46ce7c",
+      "8ebee312c8ef73363a1cbd293fc434012d211485d59d6d5c7ac9632aa928a918",
+      "c5e966db04d70fb3ded501075541ada93694f5ed7cdf9b079ebe393b92291460",
+      "77c4dac9fd97a795d8bbf3783635d3b6d5cab419189442dd2e4f2daf1d613514",
+      "794c59f1a25ad8cbf32a6bcf06273a2974dedaa59caf409c0780a03fd5779cc4"
+     ]
+    },
+    {
+     "group": "tree",
+     "id": "act5-ice-fallen-gardens-tree-002",
+     "tiles": [
+      "25abf6efea3fddfb9b6a86860fcda49efe582a5a5fe395a1be1b407cc7114198",
+      "b13f438021ec6af0c1387dceb1727c1d30107b55f9116a46a6f869f6452e830f",
+      "f6d1dd4cfe64da1587f0cb7e3766508294c82e3bcd5ff82be680c948833a844c",
+      "286058d71dea8eb8454a7912004084e2c284fe46ebe7acaf232b2de348528bf6",
+      "a5b0f58b168856952677d0b17430f9ed33990b011347f35f0ad9cd72387d321a",
+      "371d21c7ca8dfdeda1b5da7db70fa6d1536dd02be8313da36e5ee0c859b107ab"
+     ]
+    },
+    {
+     "group": "tree",
+     "id": "act5-ice-fallen-gardens-tree-003",
+     "tiles": [
+      "206c1a4beffd1eff5e82f7e3d36e3dde837f3e12eecb08998bf462ae46fa2054",
+      "e2ee15bde05d09d435c2d567d037c4f94ec52eb933a61985185b0b56ff968c17",
+      "5e4b8b10c46a25d9bc6c4e4816a7684a336b8d133d849e8be0092746b0e4baff",
+      "c6e06bb1efaec9215a0aa51b0eab8bae7bae4cadc8dcd22166d47f3fe54355f1",
+      "91761e196cfd28bfa3c7700792d4c5bb87bd60ad3d80d54433147323ec205460",
+      "1283e7cf54ed77058ac83c8fa2abd37eb3c06ad3c09cca8c7e1146d7ea96758f"
+     ]
+    },
+    {
+     "group": "tree",
+     "id": "act5-ice-fallen-gardens-tree-004",
+     "tiles": [
+      "3f16fa6050bc0cdd1a08ff6cdf849ca7a9610fb2def0001e66f37302b2a17993"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "act5-ice",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}
