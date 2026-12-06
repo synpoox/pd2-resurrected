@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -82,24 +83,45 @@ class ArtTests(unittest.TestCase):
 
     def apply(self, out="out"):
         a = argparse.Namespace(export=self.export, up=self.up, out=self.root / out, manifest=self.manifest,
-                               store=str(self.store), mxl=None)
+                               store=str(self.store), mxl=None, map="fix")
         return A.apply(a, bleed)
 
     def test_an_empty_manifest_reads_no_atlas_and_moves_no_key(self):
         missing = self.root / "no-such-export"
-        self.assertEqual(A.art_for(missing, self.manifest), {})
+        self.assertEqual(A.art_for(missing, "fix", self.manifest), {})
         with unittest.mock.patch.object(A, "MANIFEST", self.manifest):
-            self.assertIsNone(I.art_key(missing, "e", "u", {}))
+            self.assertIsNone(I.art_key("fix", missing, "e", "u", {}))
         for tile, row in A.rows().items():   # the manifest in git: one well-formed row per tile (#2924)
             self.assertRegex(tile + row["art"] + row["provenance"], "^[0-9a-f]{192}$")
             self.assertEqual(len(row["size"]), 2)
+            # only qualified maps take art: any other map's art step, and so its stage 4x and light keys, stay as they were
+            self.assertEqual(row["maps"], ["frozenriver1"], tile)
+
+    def test_a_row_for_another_map_moves_no_key_of_this_one(self):
+        art = self.wall_art()
+        tile = tile_sha(self.cell(self.small, WALL))
+        self.rows({tile: {"art": self.put(art), "size": list(art.shape[1::-1]), "maps": ["elsewhere"]}})
+        with unittest.mock.patch.object(A, "MANIFEST", self.manifest):
+            self.assertEqual(A.art_for(self.export, "fix"), {})
+            self.assertIsNone(I.art_key("fix", self.export, "e", "u", {}))
+            self.assertEqual(A.art_for(self.export, "elsewhere"), {tile: A.rows()[tile]["art"]})
+        self.assertEqual(self.apply()["atlases"], {}, "apply leaves another map's tile alone")
+
+    def test_the_store_defaults_to_art_next_to_the_25d_cache(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("PD2R_ART_STORE", "PD2R_25D_CACHE", "PD2R_CACHE")}
+        with unittest.mock.patch.dict(os.environ, {**env, "PD2R_25D_CACHE": str(self.root / "c" / "25d")}, clear=True):
+            self.assertEqual(A.store_root(), self.root / "c" / "art")
+        with unittest.mock.patch.dict(os.environ, {**env, "PD2R_CACHE": str(self.root / "c")}, clear=True):
+            self.assertEqual(A.store_root(), self.root / "c" / "art")
+        with unittest.mock.patch.dict(os.environ, {**env, "PD2R_ART_STORE": str(self.root / "s")}, clear=True):
+            self.assertEqual(A.store_root(), self.root / "s")
 
     def test_a_row_takes_its_art_under_the_pipelines_alpha(self):
         art = self.wall_art()
         sha = self.put(art)
         tile = tile_sha(self.cell(self.small, WALL))
-        self.rows({tile: {"art": sha, "size": list(art.shape[1::-1])}})
-        self.assertEqual(A.art_for(self.export, self.manifest), {tile: sha})
+        self.rows({tile: {"art": sha, "size": list(art.shape[1::-1]), "maps": ["fix"]}})
+        self.assertEqual(A.art_for(self.export, "fix", self.manifest), {tile: sha})
         got = self.apply()
         self.assertEqual(got["atlases"]["fix"]["art"], {"wall": sha})
         out = A.U.load(self.root / "out" / "fix_atlas.png")
@@ -114,7 +136,7 @@ class ArtTests(unittest.TestCase):
 
     def test_a_missing_blob_fails_with_its_sha(self):
         sha = hashlib.sha256(b"never stored").hexdigest()
-        self.rows({tile_sha(self.cell(self.small, WALL)): {"art": sha}})
+        self.rows({tile_sha(self.cell(self.small, WALL)): {"art": sha, "maps": ["fix"]}})
         with self.assertRaises(SystemExit) as e:
             self.apply()
         self.assertIn(sha, str(e.exception.code))
@@ -124,18 +146,18 @@ class ArtTests(unittest.TestCase):
         sha = self.put(self.wall_art())
         obj = self.store / "objects" / "sha256" / sha[:2] / sha
         obj.write_bytes(png(self.wall_art(shift=5)))
-        self.rows({tile_sha(self.cell(self.small, WALL)): {"art": sha}})
+        self.rows({tile_sha(self.cell(self.small, WALL)): {"art": sha, "maps": ["fix"]}})
         with self.assertRaises(SystemExit) as e:
             self.apply()
         self.assertIn("does not hash", str(e.exception.code))
 
     def test_art_that_fails_the_cell_checks_or_size_fails(self):
         tile = tile_sha(self.cell(self.small, WALL))
-        self.rows({tile: {"art": self.put(self.wall_art(shift=60))}})   # a bright edge halo
+        self.rows({tile: {"art": self.put(self.wall_art(shift=60)), "maps": ["fix"]}})   # a bright edge halo
         with self.assertRaises(SystemExit) as e:
             self.apply("a")
         self.assertIn("halo", str(e.exception.code))
-        self.rows({tile: {"art": self.put(self.wall_art()[:-4])}})
+        self.rows({tile: {"art": self.put(self.wall_art()[:-4]), "maps": ["fix"]}})
         with self.assertRaises(SystemExit) as e:
             self.apply("b")
         self.assertIn("the cell", str(e.exception.code))
@@ -143,17 +165,17 @@ class ArtTests(unittest.TestCase):
     def test_the_art_step_keys_its_art_and_the_installed_key_its_manifest(self):
         tile = tile_sha(self.cell(self.small, WALL))
         with unittest.mock.patch.object(A, "MANIFEST", self.manifest):
-            self.rows({tile: {"art": "a" * 64}})
-            k = I.art_key(self.export, "e", "u", {})
-            self.rows({tile: {"art": "b" * 64}})
-            self.assertNotIn(I.art_key(self.export, "e", "u", {}), (None, k))
+            self.rows({tile: {"art": "a" * 64, "maps": ["fix"]}})
+            k = I.art_key("fix", self.export, "e", "u", {})
+            self.rows({tile: {"art": "b" * 64, "maps": ["fix"]}})
+            self.assertNotIn(I.art_key("fix", self.export, "e", "u", {}), (None, k))
         self.assertIn("pd2_25d_art.py", I.STEP_TOOLS)
 
     def test_a_row_no_map_lays_is_counted_as_stale(self):
         tile = tile_sha(self.cell(self.small, WALL))
-        self.rows({tile: {"art": "a" * 64}, "f" * 64: {"art": "b" * 64}})
+        self.rows({tile: {"art": "a" * 64, "maps": ["fix"]}, "f" * 64: {"art": "b" * 64, "maps": ["fix"]}})
         with unittest.mock.patch.object(A, "MANIFEST", self.manifest), unittest.mock.patch.object(I, "ART_USED", set()):
-            I.art_key(self.export, "e", "u", {})
+            I.art_key("fix", self.export, "e", "u", {})
             self.assertEqual(I.ART_USED, {tile})
             self.assertEqual(A.unused(I.ART_USED), ["f" * 64])
 

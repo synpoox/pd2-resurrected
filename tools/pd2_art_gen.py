@@ -14,7 +14,7 @@ its key is tile_sha(): sha256 of its size, alpha and opaque RGB, so a picture sh
 A guide is the pilot's sheet (1536x1024, 3x2 slots of 512, each tile Lanczos-fitted into 448 on grey 104): the tile's
 4x Real-ESRGAN pixels (the upscale entry whose upscale.json names the export png) under the 1x alpha. A request's key is
 sha256 of the guide's and mask's pixels and the prompt, so a sheet already in the cache is never generated again and
-re-running the same command resumes. The store (PD2R_ART_STORE, else <PD2R_CACHE>\\art, else .cache\\art) holds
+re-running the same command resumes. The store (PD2R_ART_STORE, else the `art` folder next to the 2.5D cache) holds
 requests/<2 hex>/<key>/ (guide.png, mask.png, prompt.txt, request.json, result.json once imported), raw sheets as
 objects/sha256/<2 hex>/<sha> (toolkit hdkit.store), ledger.jsonl and plans/<plan>/<batch>/status.json. No network.
 """
@@ -37,11 +37,8 @@ PER_SHEET = GRID[0] * GRID[1]
 
 
 def store_root() -> Path:
-    if os.environ.get("PD2R_ART_STORE"):
-        return Path(os.environ["PD2R_ART_STORE"])
-    if os.environ.get("PD2R_CACHE"):
-        return Path(os.environ["PD2R_CACHE"]) / "art"
-    return ROOT / ".cache" / "art"
+    from pd2_25d_art import store_root as root   # the build's rule, so both find one store
+    return root()
 
 
 def cache_root() -> Path:
@@ -51,7 +48,6 @@ def cache_root() -> Path:
 
 def tile_sha(rgba) -> str:
     """The art key of one tile picture (h, w, 4) uint8: the register's, which the build's manifest rows are keyed by (#2924)."""
-    sys.path.insert(0, str(ROOT / "tools"))
     from pd2_art_register import tile_sha as key
     return key(rgba)
 
