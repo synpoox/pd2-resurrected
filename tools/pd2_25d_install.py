@@ -57,6 +57,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import pd2_25d_stage as S  # noqa: E402
 import pd2_25d_upscale as U  # noqa: E402
+import pd2_25d_art as A  # noqa: E402
 import model_lod_records as R  # noqa: E402
 
 MXL_REV = "71a840313da4530f2bc4bf92b6513706fcf2364d"
@@ -255,7 +256,7 @@ def d2r_extract(game: Path, toolkit: Path | None, dest: Path, D2R_FILES: tuple) 
 def cache_key(d2r: dict, data: Path, mxl_rev: str, esrgan: str, MAPS: list) -> str:
     repo = {}
     files = [*(data / "global/excel").glob("*.txt"), data / S.LOD_DESC, *(data / "global/tiles/pd2r25d").glob("*.ds1"),
-             *(data / "global/tiles/PD2assets").glob("*.dt1"), *LAMPS.glob("*.txt")]
+             *(data / "global/tiles/PD2assets").glob("*.dt1"), *LAMPS.glob("*.txt"), A.MANIFEST]
     for f in sorted(files):
         repo[f"{f.parent.name}/{f.name}"] = sha_bytes(f.read_bytes())
     code = {f.name: sha_bytes(f.read_bytes()) for f in sorted(TOOLS.glob("pd2_25d_*.py"))}
@@ -346,7 +347,7 @@ def map_key(m: dict, data: Path, d2r: dict, env: dict) -> str:
 
 
 FINE_KEYS = os.environ.get("PD2R_25D_FINE_KEYS") != "0"   # #2505: the default; =0 is the rollback to whole-file keys
-STEP_TOOLS = ("pd2_25d_stage.py", "pd2_25d_upscale.py", "pd2_25d_light.py")   # what the map steps run
+STEP_TOOLS = ("pd2_25d_stage.py", "pd2_25d_upscale.py", "pd2_25d_light.py", "pd2_25d_art.py")   # what the map steps run
 
 
 def code_of(name: str) -> dict:
@@ -476,6 +477,14 @@ def step_key(**parts) -> str:
     return sha_bytes(json.dumps(parts, sort_keys=True).encode("utf-8"))[:24]
 
 
+def art_key(export: Path, export_sha: str, up_sha: str, env: dict) -> str | None:
+    """The key of one map's art step (#2920): the upscale output, the export it was made from, the art each of the map's
+    tiles takes and pd2_25d_art.py; None when no manifest row names a tile of the map (the step is skipped, no key moves)."""
+    art = A.art_for(export)
+    return step_key(step="art", export=export_sha, atlas=up_sha, art=art, code=code_of("pd2_25d_art.py"), mxl=MXL_REV,
+                    env=env) if art else None
+
+
 def light_key(m: dict, data: Path, d2r: dict, stage_sha: str, env: dict) -> str:
     """The key of one map's light + verify step: the 4x stage's output, the map's levels.txt row, the lamp tables, the D2R
     files it reads and pd2_25d_light.py (verify is the same file, so a cached light output is a verified one)."""
@@ -567,6 +576,10 @@ def build_map(i: int, m: dict, data: Path, d2r: Path, d2r_sha: dict, mxl: Path, 
     up = cached_step(store, ku, w / "4x", lambda o: run(TOOLS / "pd2_25d_upscale.py", "atlas", "--mxl", mxl, "--esrgan", esrgan,
                      "--export", s1 / "export", "--cache", cache / "esrgan", "--out", o,
                      "--devices", json.dumps(env["devices"])), hits, miss)
+    ka = art_key(s1 / "export", kept_sha(s1, "export"), kept_sha(up), env)
+    if ka:   # stored repaint art for some of its tiles (#2920)
+        up = cached_step(store, ka, w / "art", lambda o, u=up: run(TOOLS / "pd2_25d_art.py", "apply", "--mxl", mxl,
+                         "--export", s1 / "export", "--up", u, "--out", o), hits, miss)
     k4 = step_key(step="stage 4x", stage1=k1, out1=kept_sha(s1, "1x"), atlas=kept_sha(up))
     s4 = cached_step(store, k4, w / "stage", lambda o: run(stage, "build", *common, "--albedo", up, "--out", o), hits, miss)
 

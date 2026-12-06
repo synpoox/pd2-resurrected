@@ -66,6 +66,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `pd2_25d_upscale.py`: 4x tile atlases for a staged overlay (#2323).
 - `pd2_25d_automap.py`: automap rows and checks for a staged preset (#2325).
 - `pd2_25d_install.py`: builds the 2.5D floor and wall images at install (#2418).
+- `pd2_25d_art.py`: puts stored per-tile repaint art on the 4x atlases between the upscale and the stage 4x (#2920).
 - `prune_25d_cache.py`: inventories the shared 2.5D cache and, with `--delete`, removes what nothing uses (#2506).
 
 ## Art makers

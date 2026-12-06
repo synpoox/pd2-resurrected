@@ -72,7 +72,14 @@ if todo:
             out["maps"].append(ku)
             if not (store / ku / ".done").exists():
                 continue
-            k4 = I.step_key(step="stage 4x", stage1=k1, out1=kept(k1, "1x"), atlas=kept(ku))
+            atlas = kept(ku)
+            ka = I.art_key(store / k1 / "out" / "export", kept(k1, "export"), atlas, env) if hasattr(I, "art_key") else None
+            if ka:   # #2920: the stage 4x of a map with stored art reads the art step's output
+                out["maps"].append(ka)
+                if not (store / ka / ".done").exists():
+                    continue
+                atlas = kept(ka)
+            k4 = I.step_key(step="stage 4x", stage1=k1, out1=kept(k1, "1x"), atlas=atlas)
             out["maps"].append(k4)
             if (store / k4 / ".done").exists():
                 out["maps"].append(I.light_key(m, data, d2r, kept(k4), env))
