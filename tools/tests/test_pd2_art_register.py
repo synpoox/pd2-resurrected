@@ -141,6 +141,17 @@ class RegisterTest(unittest.TestCase):
         self.assertAlmostEqual(R.de00((50, 2.6772, -79.7751), (50, 0, -82.7485)), 2.0425, places=4)
         self.assertAlmostEqual(R.de00(R.lab((10, 200, 30)), R.lab((10, 200, 30))), 0.0)
 
+    def test_coarse_luma_is_kept_per_block(self):   # #2924: pd2_art_qa holds every map cell's mean luma to 1.0
+        rng = np.random.default_rng(3)
+        B = np.dstack([rng.integers(40, 200, (316, 640, 3)), np.full((316, 640), 255)]).astype(np.uint8)
+        px = B.copy()
+        px[:80, :160, :3] += 6                                    # one block brighter, the tile mean barely moves
+        px[100:, 300:, :3] = np.clip(px[100:, 300:, :3].astype(int) + rng.integers(-30, 30, (216, 340, 3)), 0, 255)
+        self.assertGreater(R.local_shift(px, B), R.LOCAL_LUMA_MAX)
+        R.keep_coarse(px, B, 1.4)
+        self.assertLess(R.local_shift(px, B), 0.5 * R.LOCAL_LUMA_MAX)
+        self.assertGreater(np.abs(px.astype(int) - B).mean(), 3, "fine painted detail stays")
+
     def test_tile_sha_ignores_hidden_rgb(self):
         S = np.zeros((4, 4, 4), np.uint8)
         S[1:3, 1:3] = 200

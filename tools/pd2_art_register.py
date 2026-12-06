@@ -60,6 +60,10 @@ SCALE_RANGE = ((0.68, 1.42), (0.67, 1.44))  # x, y: painted box over the guide's
 SHIFT_MAX = 6.0                            # px at 4x: the fit's move after the box fit
 OFFSET_MAX = 2.0                           # px at 4x: residual offset after the fit
 LUMA_SHIFT_MAX = 1.0                       # levels: mean luma of the art against the 4x cell
+COARSE, COARSE_PASSES = 8, 4               # painted px, passes: above this scale the art keeps the 4x cell's luma
+LOCAL_BLOCK = (160, 80)                    # 4x px (w, h): a quarter of a floor cell each way
+LOCAL_LUMA_MAX = 1.0                       # levels: mean luma of any LOCAL_BLOCK of the art against the 4x cell's (#2924:
+                                           # pd2_art_qa holds every map cell to 1.0, and a wall sprite spans several)
 DE00_MAX = 3.0                             # dE00 of the art's mean colour against the 4x cell's
 LUMA = np.array([0.21, 0.72, 0.07], np.float32)   # the pilot's luma for the lock
 
@@ -222,6 +226,15 @@ def lock(B: np.ndarray, cand: np.ndarray, floor: bool, k: float) -> np.ndarray:
     return source * (1 - w) + art * w
 
 
+def keep_coarse(px: np.ndarray, B: np.ndarray, k: float) -> None:
+    """The 4x cell's luma above COARSE painted px, in full and last (after the lock's chroma and MXL's corrections, in
+    the gates' luma), so every map cell keeps its mean (#2924); in place."""
+    a = B[..., 3].astype(np.float32) / 255
+    for _ in range(COARSE_PASSES):   # each pass takes back what the last one's blur spilled across a block border
+        d = masked_blur(U._lum(B) - U._lum(px), a, COARSE * k)
+        px[..., :3] = np.clip(np.rint(px[..., :3] + d[..., None]), 0, 255).astype(np.uint8)
+
+
 def correct(px: np.ndarray, S: np.ndarray, rect: list, floor: bool) -> None:
     """MXL2012-D2R's corrections on one cell (a one-cell atlas), in place."""
     places, rects = {"t": (0, 0)}, {"t": tuple(rect)}
@@ -286,6 +299,19 @@ def offset(cand: np.ndarray, B: np.ndarray) -> tuple:
     return int(dy - h if dy > h // 2 else dy), int(dx - w if dx > w // 2 else dx)
 
 
+def local_shift(out: np.ndarray, B: np.ndarray) -> float:
+    """The largest |mean luma change| over the LOCAL_BLOCK blocks of the cell that are at least half opaque."""
+    use, d = B[..., 3] > 0.75 * 255, U._lum(out) - U._lum(B)
+    bw, bh = LOCAL_BLOCK
+    worst = 0.0
+    for y in range(0, B.shape[0], bh):
+        for x in range(0, B.shape[1], bw):
+            u = use[y:y + bh, x:x + bw]
+            if u.sum() * 2 >= bw * bh:
+                worst = max(worst, abs(float(d[y:y + bh, x:x + bw][u].mean())))
+    return worst
+
+
 def gates(label: str, S: np.ndarray, B: np.ndarray, out: np.ndarray, cand: np.ndarray, grown: int) -> tuple:
     """-> (problems, metrics) of the art `out` for the 1x cell S and its 4x cell B."""
     problems, seam, halo = U.check_cell(label, S, out, SCALE, grown)
@@ -299,9 +325,12 @@ def gates(label: str, S: np.ndarray, B: np.ndarray, out: np.ndarray, cand: np.nd
         problems.append(f"{label}: offset {off:.1f} px after the fit")
     if abs(shift) > LUMA_SHIFT_MAX:
         problems.append(f"{label}: mean luma shift {shift:+.2f} levels")
+    local = local_shift(out, B)
+    if local > LOCAL_LUMA_MAX:
+        problems.append(f"{label}: local luma shift {local:.2f} levels")
     if de > DE00_MAX:
         problems.append(f"{label}: mean colour dE00 {de:.2f}")
-    return problems, {"offset_px": round(off, 2), "luma_shift": round(shift, 3), "de00": round(de, 3),
+    return problems, {"offset_px": round(off, 2), "luma_shift": round(shift, 3), "local_luma_shift": round(local, 3), "de00": round(de, 3),
                       "seam_ratio": None if seam is None else round(seam, 3), "halo": None if halo is None else round(halo, 2)}
 
 
@@ -398,6 +427,7 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path) -> tuple:
                                           B, ((g[2] - g[0]) / (w * SCALE), (g[3] - g[1]) / (h * SCALE)))
             px = np.dstack([np.clip(np.rint(lock(B, cand, floor, k)), 0, 255).astype(np.uint8), B[..., 3]])
             correct(px, S, rect, floor)
+            keep_coarse(px, B, k)
             problems, metrics = gates(label, S, B, px, cand, U.FLOOR_GROWN if floor else 0)
             row.update(generated_rect=[box[0] + col * SLOT, box[1] + r * SLOT, box[2] + col * SLOT, box[3] + r * SLOT],
                        fit_move=move, **metrics, problems=problems)
