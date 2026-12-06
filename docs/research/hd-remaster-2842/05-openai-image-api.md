@@ -60,9 +60,6 @@ Per-image output token counts for 2.5/2.6 are NOT published in text (the cost ca
 
 Scale: 3,000 sheets at 1024x1024 high is about $480 sync or $240 batch. Only the 2.5 models offer both batch and an edit-precision model (Sunburst).
 
-## Local credential status (checked, no values printed)
+## API requirements
 
-- `OPENAI_API_KEY`: not set (process, User, Machine). `OPENAI_ORG_ID`: not set.
-- `codex --version`: codex-cli 0.174.0.
-- `~/.codex/auth.json`: `auth_mode` = `chatgpt` (ChatGPT subscription login; no API key field). `config.toml` model = gpt-6.2-sol.
-- An API key and funded org (and possible org verification) are needed for the Images or Batch API.
+- An API key and a funded org (and possible org verification) are needed for the Images or Batch API.

@@ -7,19 +7,13 @@ Every claim is marked **VERIFIED** (with the path or quote it rests on) or **ASS
 
 ## Path shorthand
 
-| Short | Path |
-| --- | --- |
-| `<S>` | `<codex-home>\visualizations\2026\12\05\01a244c2-874b-7d20-85a6-541b61ecf9d8` (session scratch root) |
-| `<T>` | `<S>\mxl-repaint-research` (research tree) |
-| `<G>` | `<codex-home>\generated_images\01a244c2-874b-7d20-85a6-541b61ecf9d8` (image tool outputs) |
-| `<X>` | `<codex-home>\sessions\2026\12\04\rollout-2026-12-04T22-52-09-01a244c2-874b-7d20-85a6-541b61ecf9d8.jsonl` (transcript, 391 MB) |
-| `<R>` | `the recovered archive (see README)` (copies made by this recovery) |
+Shorthand (machine-specific locations are not recorded): `<S>` the session scratch root, `<T>` its `mxl-repaint-research` tree, `<G>` the image tool output folder, `<X>` the session transcript, `<R>` the recovered archive (see README).
 
 Times are UTC (`Z`) from the transcript; local time is UTC-7.
 
 ## 1. What exists and where
 
-- **VERIFIED** One session did all the repaint work: Codex Desktop session `01a244c2-874b-7d20-85a6-541b61ecf9d8`
+- **VERIFIED** One session did all the repaint work: Codex Desktop session `<session>`
   (cli 0.171.0-alpha.13.2, model `gpt-6.2-sol`), 2026-12-05 05:52Z to 09:52Z (22:52 to 02:52 local), cwd the
   pd2-resurrected checkout on `next` @ `bdbbb7b6`. Source: session header and timestamps in `<X>`; 43 owner messages.
 - **VERIFIED** No other repaint work was found. Searched: all Codex sessions (225 mention the image tool name only in
@@ -228,19 +222,11 @@ Source for all of this: `ancestral-trial\openai\preview-openai.py`, `openai-full
 
 ## 3. What worked, what failed, what the owner said
 
-### Owner verdicts (quotes from `<X>`, in order)
+### Owner verdicts (summary)
 
-| Pass | Owner said | Outcome |
-| --- | --- | --- |
-| Cistern, OpenAI pass 1 | "It replaced grey sand with a blue grates." Later: "The first pass looked ok, it was mostly the blue tiles that was bad. The tree in the first pass was actually an improvement" | floor rejected, palm liked |
-| Cistern, OpenAI passes 2 and 3 | objects "being brightened a tad too much"; "Keeping the original floor colors is not necessary, it should remain close" | led to the luma cap in registration |
-| Cistern, Klein | "Not bad"; then "The Flux pass was definitely the best, however, a little too much detail gets lost on the bricks/pillar" | best Cistern result |
-| Cistern, 50/50 Klein blend | "I meant a fresh Klein run" | rejected as an approach |
-| Cistern, Klein edge-tuned | "Looks fine now. Can you do the entire room" | **approved**, full room done with Klein |
-| Ancestral room, Klein | "No difference. Try a strong pass of OpenAI Image Gen, keeping colors/brightness similar to current 4x" | rejected (too weak) |
-| Ancestral room, OpenAI strong | "Much better. Do the entire room" | **approved** |
-| Ancestral full room, OpenAI | "Proceed with a one-map variant pilot and in-game preview of Ancestral Trial" | **approved to go in game** |
-| `frozenriver1` in game | "There's noticeable seams between the tiles in the openAI generation. It's most noticeable in the water, not so much in the ice, but I also saw these seams in Cistern" | open problem |
+- Cistern: the first OpenAI pass changed the floor too much (rejected) but its tree was liked; later passes brightened objects too much, which led to the luma cap in registration. The Klein pass was the best, losing slightly too much brick/pillar detail; after edge tuning it was approved and the full room was done with Klein.
+- Ancestral room: Klein showed no difference; a strong OpenAI pass keeping 4x colors and brightness was approved for the full room, then approved for a one-map in-game pilot of Ancestral Trial.
+- `frozenriver1` in game: visible seams between tiles in the OpenAI output (most in water, less in ice, also seen in Cistern). Open problem.
 
 ### Worked
 
