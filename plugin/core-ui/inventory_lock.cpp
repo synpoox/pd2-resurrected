@@ -17,6 +17,7 @@
 // A TCP/IP guest sends its lock preference to the host over a private SDK channel.
 // shortcut: no "I can't" sound on a refused move. The charm rows (#1727) are locked by the 0x19 take and 0x18 put messages.
 #include "inventory_lock.h"
+#include "../core-events/part_registry.h"
 
 #include "image_gate.h"
 #include "log.h"
@@ -903,3 +904,10 @@ void Counters(char* out, size_t size) noexcept {
 }
 
 }  // namespace inventory_lock
+
+namespace {
+
+PartReg g_part(70, "lock", false, inventory_lock::Install);  // PD2's Lock Inventory: the padlock locks the player's and the mercenary's body slots (#1578)
+CountersReg g_counters(40, inventory_lock::Counters);
+
+}  // namespace

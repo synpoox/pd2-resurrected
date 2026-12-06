@@ -32,6 +32,7 @@
 //
 // shortcut: single player and the host only.
 #include "monsters_remaining.h"
+#include "../core-events/part_registry.h"
 
 #include "inventory_lock.h"  // HostGame
 
@@ -325,3 +326,10 @@ void Counters(char* out, size_t size) noexcept {
 }
 
 }  // namespace monsters_remaining
+
+namespace {
+
+PartReg g_part(100, "monsters", false, monsters_remaining::Install);  // PD2 Monsters Remaining: hostile monsters left in the level, in the zone info (#1534)
+CountersReg g_counters(70, monsters_remaining::Counters);
+
+}  // namespace

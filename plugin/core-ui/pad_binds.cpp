@@ -3,6 +3,7 @@
 // Its stack-tab Activate hook also tops up an inventory stack after a mouse Ctrl+click out of a stack tab (#1775).
 // shortcut: the SDK emits no shop, merc or "Move 5" event, so those three PD2 binds are not here (docs/controller.md).
 #include "pad_binds.h"
+#include "../core-events/part_registry.h"
 
 #include "controller_split.h"
 #include "hotkeys.h"
@@ -444,3 +445,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 }
 
 }  // namespace pad_binds
+
+namespace {
+
+PartReg g_part(20, "padbinds", false, pad_binds::Install);  // pad chords on an item: LB + RB + A sends a whole stack to the Cube (#1472)
+
+}  // namespace

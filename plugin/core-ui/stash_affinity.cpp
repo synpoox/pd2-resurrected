@@ -24,6 +24,7 @@
 // shortcut: no chat line when a page is full (the item just comes back to the inventory, and the log says why); add
 // one with a string if players miss it.
 #include "stash_affinity_parts/shared.h"
+#include "../core-events/part_registry.h"
 
 namespace stash_affinity {
 
@@ -196,3 +197,10 @@ void Counters(char* out, size_t size) noexcept {
 }
 
 }  // namespace stash_affinity
+
+namespace {
+
+PartReg g_affinityPart(80, "affinity", false, stash_affinity::Install);  // quick-moved maps, bossing and map materials go to their reserved shared stash pages (#1553)
+CountersReg g_affinityCounters(50, stash_affinity::Counters);
+
+}  // namespace

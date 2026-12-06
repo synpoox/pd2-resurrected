@@ -18,6 +18,7 @@
 //   26 arrows        0x103ae000: (weapon + the skill's elemental) x SrcDam / 128, coloured by EType
 // Slots are written with PatchWriteU64, each expecting the pointer it holds at install (D2R's function).
 #include "descdam_lines.h"
+#include "../core-events/part_registry.h"
 
 #include "kick_base.h"
 #include "log.h"
@@ -338,3 +339,10 @@ void Counters(char* out, size_t size) noexcept {
 }
 
 }  // namespace descdam_lines
+
+namespace {
+
+PartReg g_part(130, "descdam", descdam_lines::Install, descdam_lines::Uses);  // descdam 11, 13, 15, 25 and 26 print PD2's line (#2005)
+CountersReg g_counters(90, descdam_lines::Counters);
+
+}  // namespace

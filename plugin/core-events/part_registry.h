@@ -1,5 +1,5 @@
 // The PD2R parts registry (#943, #2873; the part type and its install and status code are plugin-common's parts.h), built
-// into core-events and core-rules (each DLL has its own): a feature registers its parts and status counters with a
+// into core-events, core-rules and core-ui (each DLL has its own): a feature registers its parts and status counters with a
 // PartReg / CountersReg object; plugin.cpp installs them sorted by order, which is the install sequence the log shows.
 // Orders are one sequence per DLL: a new part takes an unused number.
 #pragma once
@@ -20,6 +20,8 @@ using CountersFn = void (*)(char* out, size_t size) noexcept;
 struct PartReg {
 	PartReg(int order, const char* word, parts::InstallFn install, std::span<sigscan::Entry* const> uses = {},
 	        parts::StateFn state = nullptr) noexcept;
+	// `engine` false: the part reads no game address (SDK only), so it installs on any game image.
+	PartReg(int order, const char* word, bool engine, parts::InstallFn install) noexcept;
 };
 
 // Install adapters, so a part registers its feature's install function without a wrapper.

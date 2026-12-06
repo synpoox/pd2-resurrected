@@ -20,6 +20,7 @@
 // way the decompiled lookup matches D2R's rows. PD2's own cels 1499-1575 draw from HD strips Default14/15 (#1601, #2564);
 // the map memory rejects a cel at or past the strips' summed frames, so a cel past them would hang the next save (#212).
 #include "level_automap.h"
+#include "../core-events/part_registry.h"
 
 #include "level_types_v1.h"
 #include "log.h"
@@ -290,3 +291,12 @@ void Counters(char* out, size_t size) noexcept {
 }
 
 }  // namespace level_automap
+
+namespace {
+
+// The 2.5D test level 170 draws its walls on the minimap; the Pandemonium Fortress keeps D2R's (#2346); PD2's map
+// level types 36+ draw their automap from core-ui's automap.txt (#2370).
+PartReg g_part(140, "automap", level_automap::Install);
+CountersReg g_counters(100, level_automap::Counters);
+
+}  // namespace

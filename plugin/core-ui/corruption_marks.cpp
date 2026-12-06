@@ -13,6 +13,7 @@
 // outcome's `Socketed (N)` line is not a property line: SocketLine (0x2c1760) reddens it.
 // Client copy only, UI thread, as item_quantity's tab counts: the server's item and the save are untouched.
 #include "corruption_marks.h"
+#include "../core-events/part_registry.h"
 
 #include "corruption_lines.h"
 #include "cube_input_match.h"
@@ -299,3 +300,10 @@ void Counters(char* out, size_t size) noexcept {
 }
 
 }  // namespace corruption_marks
+
+namespace {
+
+PartReg g_part(110, "corrupt", corruption_marks::Install);  // the lines a corruption added or changed are red (#2070)
+CountersReg g_counters(80, corruption_marks::Counters);
+
+}  // namespace

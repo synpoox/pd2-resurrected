@@ -106,6 +106,7 @@ target_link_libraries(plugin_core_events PRIVATE core_common)
 set(CORE_UI_VERSION "0.4.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
+	core-events/part_registry.cpp  # the PD2R parts registry, one per DLL (#2873)
 )
 file(GLOB PD2R_CORE_UI_OWN CONFIGURE_DEPENDS core-ui/*.cpp core-ui/stash_affinity_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_OWN})
@@ -124,6 +125,7 @@ target_link_libraries(plugin_aa_settings_host PRIVATE core_common)
 set(PD2R_CHECK_EXTRA_parts_uses_check core-events/part_registry.cpp)
 set(PD2R_CHECK_EXTRA_image_gate_check core-events/part_registry.cpp)
 set(PD2R_CHECK_EXTRA_merc_gear_check core-events/part_registry.cpp)  # merc_rules.cpp registers its part
+set(PD2R_CHECK_EXTRA_stash_affinity_check core-events/part_registry.cpp)  # stash_tabs.cpp and stash_affinity.cpp register parts
 set(PD2R_CHECK_EXTRA_altar_page_check core-events/altar_page.cpp)
 file(GLOB PD2R_CHECK_SOURCES CONFIGURE_DEPENDS tests/*_check.cpp)
 foreach(_source IN LISTS PD2R_CHECK_SOURCES)

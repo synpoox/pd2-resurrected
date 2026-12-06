@@ -1,4 +1,5 @@
 #include "legacy_point_buttons.h"
+#include "../core-events/part_registry.h"
 
 #include "sig_hook.h"
 
@@ -62,3 +63,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 }
 
 }  // namespace legacy_point_buttons
+
+namespace {
+
+PartReg g_part(150, "legacy-points", legacy_point_buttons::Install);
+
+}  // namespace

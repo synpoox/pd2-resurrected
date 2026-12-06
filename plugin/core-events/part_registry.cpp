@@ -52,18 +52,26 @@ void Sort() noexcept {
 	r.isSorted = true;
 }
 
-}  // namespace
-
-PartReg::PartReg(int order, const char* word, parts::InstallFn install, std::span<sigscan::Entry* const> uses,
-                 parts::StateFn state) noexcept {
+void Add(int order, const parts::Part& part) noexcept {
 	Registry& r = Reg();
 	if (r.partCount == Capacity) {
 		r.overflow = true;
 		return;
 	}
-	// engine: every part reads game addresses; with `uses` the entries gate it, without it the image does
 	r.partOrder[r.partCount] = order;
-	r.parts[r.partCount++] = parts::Part {word, true, install, state, uses};
+	r.parts[r.partCount++] = part;
+}
+
+}  // namespace
+
+PartReg::PartReg(int order, const char* word, parts::InstallFn install, std::span<sigscan::Entry* const> uses,
+                 parts::StateFn state) noexcept {
+	// engine: the part reads game addresses; with `uses` the entries gate it, without it the image does
+	Add(order, parts::Part {word, true, install, state, uses});
+}
+
+PartReg::PartReg(int order, const char* word, bool engine, parts::InstallFn install) noexcept {
+	Add(order, parts::Part {word, engine, install});
 }
 
 CountersReg::CountersReg(int order, CountersFn fn) noexcept {

@@ -1,4 +1,5 @@
 #include "legacy_cel_cache.h"
+#include "../core-events/part_registry.h"
 
 #include "log.h"
 #include "sig.h"
@@ -316,3 +317,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 }
 
 }  // namespace legacy_cel_cache
+
+namespace {
+
+PartReg g_part(160, "legacy-cel-cleanup", legacy_cel_cache::Install);
+
+}  // namespace

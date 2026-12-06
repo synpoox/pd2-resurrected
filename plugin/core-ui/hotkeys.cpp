@@ -15,6 +15,7 @@
 // map currency and bossing items to their reserved shared page (stash affinity).
 // shortcut: identify never spends a tome's last charge (SDK limit); other items go to the personal stash (no tab pick).
 #include "hotkeys.h"
+#include "../core-events/part_registry.h"
 #include "almanac_identify.h"
 #include "hotkey_gate.h"
 
@@ -615,3 +616,11 @@ auto StashBindIsShiftRight() noexcept -> bool {
 }
 
 }  // namespace hotkeys
+
+namespace {
+
+// PD2 inventory hotkeys: Ctrl, Shift and Ctrl+Shift right click drop, stash and Cube, Shift+left click identifies;
+// configurable (#1567)
+PartReg g_part(30, "hotkeys", false, hotkeys::Install);
+
+}  // namespace
