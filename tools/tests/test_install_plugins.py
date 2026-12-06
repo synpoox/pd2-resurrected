@@ -12,6 +12,8 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1]
 SCRIPT = (TOOLS / "install.ps1").read_text(encoding="utf-8")
 MOD = json.loads((TOOLS.parent / "mod.json").read_text(encoding="utf-8"))["name"]
+sys.path.insert(0, str(TOOLS))
+KIT = __import__("pd2_table").toolkit(TOOLS.parent)
 
 # Stands in for `py` on PATH: logs each call, a base install resets both modinfo savepaths as modkit install does,
 # and FAKE_FAIL makes the companions install or the 2.5D map link fail, or `modkit build` report a validation error or crash.
@@ -30,7 +32,10 @@ def base_install():
     for m in (root / "modinfo.json", root / (os.environ["FAKE_MOD"] + ".mpq") / "modinfo.json"):
         m.parent.mkdir(parents=True, exist_ok=True)
         m.write_text(json.dumps({"name": os.environ["FAKE_MOD"], "savepath": os.environ["FAKE_MOD"] + "/"}))
-if head.endswith("install_target.py"):
+if head == "-c":  # the toolkit's move_retired: run it for real
+    import subprocess
+    sys.exit(subprocess.call([sys.executable, *a]))
+elif head.endswith("install_target.py"):
     print("backup=" + os.environ["FAKE_BACKUP"])
 elif head == "-m" and "install" in a:
     base_install()
@@ -78,7 +83,7 @@ class KnownPlugins(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("powershell"), "install.ps1 needs Windows PowerShell")
-class ManualInstallSavepaths(unittest.TestCase):
+class InstallHarness(unittest.TestCase):
     """#2617: a manual -Data install runs the base install once and puts both custom savepaths back, even when a later
     step fails. Scratch folders and a fake py only: no game, slot, save or cache is touched."""
 
@@ -93,7 +98,7 @@ class ManualInstallSavepaths(unittest.TestCase):
         (repo / "tools" / "pd2_25d_install.py").write_text("", encoding="utf-8")
         (repo / "mod.json").write_text(json.dumps({"name": MOD}), encoding="utf-8")
         (repo / "companions").mkdir()
-        (repo / "companions" / "manifest.json").write_text('{"companions": []}', encoding="utf-8")
+        shutil.copy(TOOLS.parent / "companions" / "manifest.json", repo / "companions" / "manifest.json")
         release = repo / "plugin" / "build" / "Release"
         release.mkdir(parents=True)
         for name in ("core-rules", "core-events", "core-ui", "aa-settings-host"):
@@ -105,7 +110,6 @@ class ManualInstallSavepaths(unittest.TestCase):
             f = self.game / "mods" / MOD / rel
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(json.dumps({"name": MOD, "savepath": save}), encoding="utf-8")
-        (self.tmp / "kit").mkdir()
         bin_ = self.tmp / "bin"
         bin_.mkdir()
         (bin_ / "fake_py.py").write_text(FAKE_PY, encoding="utf-8")
@@ -118,8 +122,16 @@ class ManualInstallSavepaths(unittest.TestCase):
 
     def run_install(self, fail="", *extra):
         return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.repo / "tools" / "install.ps1"),
-                               "-Game", str(self.game), "-Data", str(self.repo), "-Toolkit", str(self.tmp / "kit"), *extra],
+                               "-Game", str(self.game), "-Data", str(self.repo), "-Toolkit", str(KIT), *extra],
                               env=dict(self.env, FAKE_FAIL=fail), capture_output=True, text=True)
+
+    def calls(self):
+        return self.log.read_text().splitlines() if self.log.exists() else []
+
+
+@unittest.skipUnless(shutil.which("powershell"), "install.ps1 needs Windows PowerShell")
+class ManualInstallSavepaths(InstallHarness):
+    """#2617: see InstallHarness."""
 
     def install(self, fail=""):
         r = self.run_install(fail)
@@ -137,9 +149,6 @@ class ManualInstallSavepaths(unittest.TestCase):
 
     def test_map_link_failure(self):
         self.assertNotEqual(self.install("maps"), 0)
-
-    def calls(self):
-        return self.log.read_text().splitlines() if self.log.exists() else []
 
     def test_validation_error_stops_the_install(self):  # #171: no install of data the validator rejects
         images = "hd/env/model/pd2r25d/m.model"
@@ -169,45 +178,63 @@ class ManualInstallSavepaths(unittest.TestCase):
         self.assertNotEqual(self.run_install("validate", "-NoValidate").returncode, 0)
 
 
-class DroppedCompanionCleanup(unittest.TestCase):
-    """#1920, #2687, #2875: the toolkit's install backs up the files our manifest's "retired" list names even with no
-    install record; listed companions, first-party plugins, unrelated files and bindandsummon.toml stay."""
+@unittest.skipUnless(shutil.which("powershell"), "install.ps1 needs Windows PowerShell")
+class DroppedCompanionCleanup(InstallHarness):
+    """#1920, #2687, #2875: a full -Data install backs up, through the toolkit's move_retired, every unlisted DLL that is
+    not ours with its config, and the dropped companions' configs; listed companions, first-party plugins and
+    bindandsummon.toml stay. Not with -KeepExtras, not when the install fails, not from the toolkit's own install."""
 
-    MANIFEST = json.loads((TOOLS.parent / "companions" / "manifest.json").read_text(encoding="utf-8"))
-    DROPPED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll",
-               "plugins/d2rl-celestialrayone-left-click-auras.dll", "plugins/BindAndSummon.dll",
-               "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml")
-    KEPT = ("plugins/core-rules.dll", "plugins/core-ui.dll", "plugins/aa-settings-host.dll", "plugins/someone-else.dll",
-            "config/d2rloader.toml", "config/bindandsummon.toml")  # still read by the retained Bind And Summon
+    MOVED = ("plugins/Item Roll Ranges.dll", "plugins/d2rl-mercenary-drop-on-hire.dll", "plugins/BindAndSummon.dll",
+             "plugins/someone-else.dll", "config/someone-else.toml", "config/mercenary-drop-on-hire.toml",
+             "config/item-roll-ranges.toml", "config/celestialrayone.left-click-auras.toml")
+    KEPT = ("plugins/core-rules.dll", "plugins/aa-settings-host.dll", "plugins/pyre-lootfilter.dll",
+            "plugins/bind-and-summon.dll", "config/d2rloader.toml", "config/pyre-lootfilter.toml",
+            "config/bindandsummon.toml")  # still read by the retained Bind And Summon
 
-    def test_retired_files_back_up(self):
-        sys.path.insert(0, str(__import__("pd2_table").toolkit(TOOLS.parent)))
-        from release.companions import overlay
-        tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp, True)
-        root, mod_dir, backup = tmp / "repo", tmp / "game" / "mods" / MOD, tmp / "backup"
-        (root / "companions" / "config").mkdir(parents=True)
-        (root / "companions" / "manifest.json").write_text(json.dumps(self.MANIFEST), encoding="utf-8")
-        (root / "mod.json").write_text(json.dumps({"name": MOD}), encoding="utf-8")
-        listed = [dst for c in self.MANIFEST["companions"] for dst in c["files"].values() if not dst.endswith("/")]
-        for rel in listed:  # the fetched companions, laid over the mod folder
-            (root / "generated" / "companions" / rel).parent.mkdir(parents=True, exist_ok=True)
-            (root / "generated" / "companions" / rel).write_text(rel, encoding="utf-8")
-        for rel in self.DROPPED + self.KEPT:
-            f = mod_dir / "d2rloader" / rel
+    def lay(self, base):
+        for rel in self.MOVED + self.KEPT:
+            f = base / "d2rloader" / rel
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(rel, encoding="utf-8")
-        overlay(root, mod_dir, prune=True, backup=backup)
-        for rel in self.DROPPED:
-            self.assertFalse((mod_dir / "d2rloader" / rel).exists(), rel)
-            self.assertEqual((backup / "d2rloader" / rel).read_text(encoding="utf-8"), rel)
-        for rel in [f"d2rloader/{r}" for r in self.KEPT] + listed:
-            self.assertTrue((mod_dir / rel).is_file(), rel)
+        return base / "d2rloader"
 
-    def test_retired_never_names_a_listed_or_still_read_file(self):
-        listed = {d.casefold() for c in self.MANIFEST["companions"] for d in c["files"].values()}
-        for rel in self.MANIFEST["retired"]:
-            self.assertNotIn(rel.casefold(), listed | {"d2rloader/config/bindandsummon.toml"}, rel)
+    def assert_kept(self, loader, rels):
+        for rel in rels:
+            self.assertTrue((loader / rel).is_file(), rel)
+
+    def test_default_install_backs_up_unlisted(self):  # review point 2
+        loader = self.lay(self.game / "mods" / MOD)
+        r = self.run_install()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assert_kept(loader, self.KEPT)
+        for rel in self.MOVED:
+            self.assertFalse((loader / rel).exists(), rel)
+            self.assertEqual((self.tmp / "backup" / "d2rloader" / rel).read_text(encoding="utf-8"), rel)
+
+    def test_keep_extras_moves_nothing(self):  # review point 1
+        loader = self.lay(self.game / "mods" / MOD)
+        r = self.run_install("", "-KeepExtras")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assert_kept(loader, self.MOVED + self.KEPT)
+
+    def test_failed_map_link_moves_nothing(self):  # review point 4
+        loader = self.lay(self.game / "mods" / MOD)
+        self.assertNotEqual(self.run_install("maps").returncode, 0)
+        self.assert_kept(loader, self.MOVED + self.KEPT)
+
+    def test_toolkit_install_alone_moves_nothing(self):  # review point 3: companions.py install / overlay, no record
+        sys.path.insert(0, str(KIT))
+        from release.companions import overlay
+        manifest = json.loads((self.repo / "companions" / "manifest.json").read_text(encoding="utf-8"))
+        self.assertNotIn("retired", manifest)
+        (self.repo / "companions" / "config").mkdir()
+        for dst in (d for c in manifest["companions"] for d in c["files"].values() if not d.endswith("/")):
+            f = self.repo / "generated" / "companions" / dst
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(dst, encoding="utf-8")
+        loader = self.lay(self.game / "mods" / MOD)
+        overlay(self.repo, self.game / "mods" / MOD, prune=True, backup=self.tmp / "backup")
+        self.assert_kept(loader, self.MOVED + self.KEPT)
 
 
 if __name__ == "__main__":

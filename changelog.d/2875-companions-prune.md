@@ -1,3 +1,3 @@
 #### Changes
 
-- Installs back up dropped companion plugins through the toolkit's retired list (#2875).
+- Back up removed companion plugins during installation (#2875).

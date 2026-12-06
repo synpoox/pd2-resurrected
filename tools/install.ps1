@@ -160,7 +160,7 @@ if ($Data) {
             if ($companions) {
                 Push-Location $Data
                 try {
-                    py -3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from release.companions import overlay; overlay(Path('.'), Path(sys.argv[2]), prune=True, backup=Path(sys.argv[3]))" $Toolkit $root $backup
+                    py -3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from release.companions import overlay; overlay(Path('.'), Path(sys.argv[2]), prune=True)" $Toolkit $root
                     if ($LASTEXITCODE -ne 0) { throw "companions overlay failed ($LASTEXITCODE)" }
                     $companionsInstalled = $true
                 } finally { Pop-Location }
@@ -170,7 +170,7 @@ if ($Data) {
             # so it is the one base install (#2617).
             Push-Location $Data
             try {
-                py -3 (Join-Path $Toolkit "release\companions.py") install --game $Game --backup-dir $backup
+                py -3 (Join-Path $Toolkit "release\companions.py") install --game $Game
                 if ($LASTEXITCODE -ne 0) { throw "companions install failed ($LASTEXITCODE)" }
                 $companionsInstalled = $true
             } finally { Pop-Location }
@@ -195,4 +195,24 @@ if ($Data) {
     }
 }
 
+if ($companionsInstalled -and -not $KeepExtras) {
+    # Companions the manifest dropped but the toolkit's recorded-file prune never knew (#1920): every unlisted DLL that is
+    # not ours, with its config, goes to the backup through the toolkit's move_retired (#2875), never deleted. A dropped
+    # companion's config is named after its plugin id, not its DLL, and the prune may delete the DLL first, so those
+    # configs are listed by the DLL that wrote them (#2687). Add a row when a companion is dropped or replaced.
+    $retiredConfigs = @{ "Item Roll Ranges.dll" = "item-roll-ranges.toml"; "d2rl-celestialrayone-left-click-auras.dll" = "celestialrayone.left-click-auras.toml" }
+    $m = Get-Content (Join-Path $Data "companions\manifest.json") -Raw | ConvertFrom-Json
+    $listed = @($m.companions | ForEach-Object { $_.files.PSObject.Properties.Value }) + @($m.project_files.PSObject.Properties.Value) |
+        Where-Object { $_ } | ForEach-Object { Split-Path $_ -Leaf }
+    $stray = @(Get-ChildItem $plugins -Filter *.dll -File -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notlike "core-*" -and $_.Name -ne "aa-settings-host.dll" -and $listed -notcontains $_.Name })
+    $rels = @($stray | ForEach-Object { "d2rloader/plugins/$($_.Name)"; "d2rloader/config/$($_.BaseName -replace '^d2rl-', '').toml" })
+    $rels += @($retiredConfigs.Keys | Where-Object { $listed -notcontains $_ } | ForEach-Object { "d2rloader/config/$($retiredConfigs[$_])" })
+    # Never moved (-ne ignores case): the retained Bind And Summon still reads the original BindAndSummon.dll's settings.
+    $rels = @($rels | Where-Object { $_ -ne "d2rloader/config/bindandsummon.toml" })
+    if ($rels) {
+        py -3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from release.companions import move_retired; [print('moved unlisted companion ' + m) for m in move_retired(Path(sys.argv[2]), sys.argv[4:], set(), Path(sys.argv[3]))]" $Toolkit (Split-Path (Split-Path $plugins -Parent) -Parent) $backup @rels
+        if ($LASTEXITCODE -ne 0) { throw "moving unlisted companions failed ($LASTEXITCODE)" }
+    }
+}
 if (-not $companionsInstalled) { Write-Warning "companions were not installed or updated: pass -Data <project with companions/manifest.json>" }

@@ -1,24 +1,7 @@
 {
-  "_note": "Pinned companion plugins (issue #15). sha256 from each release's SHA256SUMS (a `commit` entry: of the file at that commit; a `url` entry: of the download). Our settings for a companion are in companions/config/, copied over the zip's. files: zip path -> path in the installed mod folder. Bump one companion per PR, after the coexistence check. Pyre Loot Filter carries the mod's loader_settings (the installer merges every entry's; no mod-level spot exists). add_shared_tabs 19: core-ui's reserved stash affinity pages (#1553, #2383). retired: files dropped companions put in the mod folder, which install backs up (#1920, #2875); add a row when one is dropped. Not bindandsummon.toml: the retained Bind And Summon still reads it.",
+  "_note": "Pinned companion plugins (issue #15). sha256 from each release's SHA256SUMS (a `commit` entry: of the file at that commit; a `url` entry: of the download). Our settings for a companion are in companions/config/, copied over the zip's. files: zip path -> path in the installed mod folder. Bump one companion per PR, after the coexistence check. Pyre Loot Filter carries the mod's loader_settings (the installer merges every entry's; no mod-level spot exists). add_shared_tabs 19: core-ui's reserved stash affinity pages (#1553, #2383).",
   "config": [
     "companions/config/"
-  ],
-  "retired": [
-    "d2rloader/plugins/BindAndSummon.dll",
-    "d2rloader/plugins/Item Roll Ranges.dll",
-    "d2rloader/plugins/better-xp-bar.dll",
-    "d2rloader/plugins/d2rl-celestialrayone-left-click-auras.dll",
-    "d2rloader/plugins/d2rl-mercenary-drop-on-hire.dll",
-    "d2rloader/plugins/d2rl-ruffneckk-item-durability.dll",
-    "d2rloader/plugins/d2rl-ruffneckk-mass-identify.dll",
-    "d2rloader/config/Item Roll Ranges.toml",
-    "d2rloader/config/item-roll-ranges.toml",
-    "d2rloader/config/better-xp-bar.toml",
-    "d2rloader/config/celestialrayone-left-click-auras.toml",
-    "d2rloader/config/celestialrayone.left-click-auras.toml",
-    "d2rloader/config/mercenary-drop-on-hire.toml",
-    "d2rloader/config/ruffneckk-item-durability.toml",
-    "d2rloader/config/ruffneckk-mass-identify.toml"
   ],
   "companions": [
     {
