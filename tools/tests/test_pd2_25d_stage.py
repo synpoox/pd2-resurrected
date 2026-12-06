@@ -241,7 +241,8 @@ class KeySpecularTests(unittest.TestCase):
 
 
 class StackFlatTests(unittest.TestCase):
-    """#2364: two wall layers' lower walls in one cell z-fight; the later one is lifted, so verify's zfight finds none."""
+    """#2364: two wall layers' lower walls in one cell z-fight, so they are separated and verify's zfight finds none.
+    #2952: the earlier ones sink (the last stays at the lift every other cell's lower wall has); a later roof is lifted."""
 
     @staticmethod
     def piece(name, model, x, z, y=0.0):
@@ -252,22 +253,27 @@ class StackFlatTests(unittest.TestCase):
         import pd2_25d_light as L
         lower = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/lower_%d_0_1.model"
         wall = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/wall_1_0_1.model"
+        roof = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/roof_15_0_1.model"
         doc = {"entities": [self.piece("mxt_17_9_0", lower % 17, 170.0, 90.0), self.piece("mxt_17_9_1", lower % 16, 170.0, 90.0),
                             self.piece("mxt_1_1_0", wall, 10.0, 10.0), self.piece("mxt_1_1_1", wall, 10.0, 10.0),
-                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0)]}
+                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0), self.piece("mxt_17_9_2", lower % 19, 170.0, 90.0),
+                            self.piece("mxt_3_3_0", roof, 30.0, 30.0), self.piece("mxt_3_3_1", roof, 30.0, 30.0)]}
         def classes(d):
             return {c["filename"].lower(): L.model_class(c["filename"].lower()) for e in d["entities"]
                     for c in e["components"] if c.get("filename")}
-        self.assertEqual(L.zfight(doc["entities"], classes(doc)), [("mxt_17_9_0", "mxt_17_9_1")])
+        self.assertEqual(L.zfight(doc["entities"], classes(doc)),
+                         [("mxt_17_9_0", "mxt_17_9_1"), ("mxt_17_9_0", "mxt_17_9_2"), ("mxt_3_3_0", "mxt_3_3_1")])
         with tempfile.TemporaryDirectory() as tmp:
             scene = Path(tmp) / "scene.json"
             scene.write_text(json.dumps(doc), encoding="utf-8")
-            self.assertEqual(S.stack_flat(scene), 1)
+            self.assertEqual(S.stack_flat(scene), 3)
             got = json.loads(scene.read_text("utf-8"))
             self.assertEqual(L.zfight(got["entities"], classes(got)), [])
             ys = [e["components"][0]["position"]["y"] for e in got["entities"]]
-            self.assertEqual(ys, [0.0, S.LAYER_GAP, 0.0, 0.0, 0.0])   # only the later lower wall moves
-            clean = json.dumps({"entities": doc["entities"][2:]})
+            sunk = [round(-n * S.LOWER_LIFT / 3, 6) for n in (2, 1)]   # a stack of 3: earlier layers 2/3 and 1/3 down
+            self.assertEqual(ys, sunk + [0.0, 0.0, 0.0, 0.0, 0.0, S.LAYER_GAP])
+            self.assertGreater(S.LOWER_LIFT + min(ys), 0)   # still over the black ground
+            clean = json.dumps({"entities": doc["entities"][2:5]})
             scene.write_text(clean, encoding="utf-8")
             self.assertEqual(S.stack_flat(scene), 0)
             self.assertEqual(scene.read_text("utf-8"), clean)   # untouched, byte for byte

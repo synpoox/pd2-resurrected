@@ -234,16 +234,19 @@ def audit(out_data: Path, d2r: Path, scene: Path, lod_base: Path, mxl: Path, rep
 
 FLAT = ("lower", "roof", "rock")   # the flat pieces pd2_25d_light.zfight checks
 LAYER_GAP = 0.03                   # MXL walls_sprite.LAYER_GAP: what its upright pieces get per wall layer
+LOWER_LIFT = 0.02                  # MXL sprite_scene.LOWER_LIFT: a lower wall's paint over the black ground (y 0)
 
 
 def stack_flat(scene: Path) -> int:
-    """Lift each flat piece that sits where a flat piece of its class already sits (two DS1 wall layers holding lower
-    walls in one cell, as Zhar's library does) by LAYER_GAP per piece under it, so a later layer draws on top, as classic
-    draws its layers in order; their coplanar pictures z-fight otherwise. The scene is rewritten only when a piece moved.
-    -> the pieces lifted."""
+    """Separate the flat pieces of one class that sit at one place (two DS1 wall layers holding lower walls in one cell, as
+    Zhar's library does), as classic draws its layers in order; their coplanar pictures z-fight otherwise. A later roof or
+    rock is lifted LAYER_GAP per piece under it. Lower walls instead sink each earlier layer under the cell's last one by a
+    share of LOWER_LIFT: classic draws lower walls cell by cell before any floor, so a lifted one would cover the cliffs of
+    the cells after it and the floor art over it (#2952: a pale slab on frozenforestv1's cliff). The earliest stays over
+    the black ground. The scene is rewritten only when a piece moved. -> the pieces moved."""
     from pd2_25d_light import model_class
     doc = json.loads(scene.read_text("utf-8-sig"))
-    seen, lifted = {}, 0
+    stacks = {}
     for e in doc.get("entities", ()):
         comps = e.get("components", ())
         model = next((c.get("filename") for c in comps if c.get("type") == "ModelDefinitionComponent"), None)
@@ -254,11 +257,14 @@ def stack_flat(scene: Path) -> int:
         if p is None:
             continue
         k = (cls, round(p.get("x", 0), 3), round(p.get("y", 0), 3), round(p.get("z", 0), 3))
-        under = seen.get(k, 0)
-        seen[k] = under + 1
-        if under:
-            p["y"] = round(p.get("y", 0) + LAYER_GAP * under, 6)
-            lifted += 1
+        stacks.setdefault(k, []).append(p)
+    lifted = 0
+    for k, ps in stacks.items():
+        for i, p in enumerate(ps):
+            dy = -(len(ps) - 1 - i) * LOWER_LIFT / len(ps) if k[0] == "lower" else LAYER_GAP * i
+            if dy:
+                p["y"] = round(p.get("y", 0) + dy, 6)
+                lifted += 1
     if lifted:
         scene.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     return lifted
