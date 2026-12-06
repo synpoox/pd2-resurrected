@@ -51,9 +51,12 @@ def store_root() -> Path:
 
 
 def rows(manifest: Path = None, map_name: str = None) -> dict:
-    """The manifest's rows; with map_name only those that list that map."""
+    """The manifest's rows; with map_name (a DS1 stem, or the install's 'pd2r25d/<stem>.ds1') only those that list it."""
     tiles = json.loads(Path(manifest or MANIFEST).read_text("utf-8"))["tiles"]
-    return tiles if map_name is None else {t: r for t, r in tiles.items() if map_name in r.get("maps", ())}
+    if map_name is None:
+        return tiles
+    stem = Path(map_name).stem
+    return {t: r for t, r in tiles.items() if stem in r.get("maps", ())}
 
 
 def art_for(export: Path, map_name: str, manifest: Path = None) -> dict:

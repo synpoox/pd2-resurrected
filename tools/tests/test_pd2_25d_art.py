@@ -105,6 +105,8 @@ class ArtTests(unittest.TestCase):
             self.assertEqual(A.art_for(self.export, "fix"), {})
             self.assertIsNone(I.art_key("fix", self.export, "e", "u", {}))
             self.assertEqual(A.art_for(self.export, "elsewhere"), {tile: A.rows()[tile]["art"]})
+            self.assertEqual(A.art_for(self.export, "pd2r25d/elsewhere.ds1"), A.art_for(self.export, "elsewhere"),
+                             "build_map passes the install's map name")
         self.assertEqual(self.apply()["atlases"], {}, "apply leaves another map's tile alone")
 
     def test_the_store_defaults_to_art_next_to_the_25d_cache(self):
