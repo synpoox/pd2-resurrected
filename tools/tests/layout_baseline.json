@@ -1,5 +1,10 @@
 {
  "oversized_markdown": [
+  "docs/deviations.md",
+  "docs/features/core-rules.md",
+  "docs/pd2/patch-table-audit.md"
+ ],
+ "long_markdown_lines": [
   "docs/cartographer/contracts.md",
   "docs/deviations.md",
   "docs/features/core-rules.md",
@@ -13,9 +18,13 @@
   "docs/adr/0005-hd-presets-generated-from-pd2-ds1.md: merge/presets-hd.d",
   "docs/adr/0005-hd-presets-generated-from-pd2-ds1.md: tools/pd2_painter.py",
   "docs/adr/0006-cartographer-and-core-events.md: docs/cartographer/migration.md",
+  "docs/agents/game-check.md: tools/pad.py",
+  "docs/cartographer/contracts.md: files/data/global/excel/d2rloader/cartographer/maps.txt",
   "docs/cartographer/contracts.md: tools/pd2_cutmaps.py",
   "docs/deviations.md: merge/z-maps-cut.txt",
+  "docs/pd2/dark-wanderer-event.md: files/data/global/excel/d2rloader/cartographer",
   "docs/process/maintainer-release.md: release/package_release.py",
+  "merge/README.md: files/data/hd/character/enemy/ascendant.json",
   "plugin/common/shrine_math.h: docs/research/w37-server-rules.md",
   "plugin/core-events/maps/native_zhar.cpp: tools/pd2_ids.py",
   "plugin/core-events/nihlathak_ai.cpp: docs/research/map-events-audit.md",
@@ -24,7 +33,9 @@
   "plugin/core-rules/shrine_rules.cpp: docs/research/w37-server-rules.md",
   "tools/ci_toolkit.ps1: tools/build_casclib.ps1",
   "tools/pd2_25d_install.py: docs/maps-hd.md",
-  "tools/pd2_25d_upscale.py: tools/maps_upscale.py"
+  "tools/pd2_25d_install.py: files/data/hd/env/model/pd2r25d",
+  "tools/pd2_25d_upscale.py: tools/maps_upscale.py",
+  "tools/pd2_table.py: tools/toolkit_path.py"
  ],
  "unindexed_docs": [
   "docs/agents/ci-tiers.md",
@@ -46,6 +57,7 @@
   "plugin/common/corruption_lines.h",
   "plugin/common/cube_input_match.h",
   "plugin/common/cube_leftover.h",
+  "plugin/common/event_link.h",
   "plugin/common/event_roll.h",
   "plugin/common/host_game.h",
   "plugin/common/hotkey_gate.h",
@@ -53,8 +65,12 @@
   "plugin/common/invader_art_path.h",
   "plugin/common/invader_dress.h",
   "plugin/common/item_price.h",
+  "plugin/common/kick_base.h",
   "plugin/common/lan_progress.sql",
+  "plugin/common/level_types_v1.h",
   "plugin/common/line_spread.h",
+  "plugin/common/loader140_cache.inc",
+  "plugin/common/loader_slots.h",
   "plugin/common/lod_records.h",
   "plugin/common/log_once.h",
   "plugin/common/map_stack.h",
@@ -63,11 +79,14 @@
   "plugin/common/pad_modifier.h",
   "plugin/common/parry_roll.h",
   "plugin/common/pd2_engine.h",
+  "plugin/common/placements.h",
   "plugin/common/player_identity.sql",
+  "plugin/common/player_identity_sql.h.in",
   "plugin/common/player_store.cpp",
   "plugin/common/player_store.h",
   "plugin/common/property_ids.h",
   "plugin/common/quantity_rolls.h",
+  "plugin/common/rathma_pair.h",
   "plugin/common/rathma_split.h",
   "plugin/common/require_entries.h",
   "plugin/common/set_home.h",
@@ -76,6 +95,7 @@
   "plugin/common/stash_home.h",
   "plugin/common/stash_stack.h",
   "plugin/common/stash_toml.h",
+  "plugin/common/test_cmd.h",
   "plugin/common/warlord_rules.h"
  ]
 }
