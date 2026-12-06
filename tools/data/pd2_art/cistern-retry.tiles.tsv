@@ -1,0 +1,7 @@
+tile	kind	w	h	name	maps
+042409299d33ec673cd43bb5fa7277bfe56562540dad2ce3c5371227d922bcf4	tree	153	307	act2-outdoors-palm-a2/tree_14_0_2	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+2ab7dcfbcd1d341169da984ad2f127bd554626b25bbbaa3b7dbad3be79c50a97	wall	50	138	act2-sewer-radament-a2/wall_2_4_1	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+363f294bb454e883a0529e6c729df67674ff8cfc5bb2f16b70f5d5adea51ce3e	tree	160	216	act2-outdoors-palm-a2/tree_14_0_0	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+5c125f5b36a953b568ef9115e1cabeb6b0ba2cecc771e52c6835bbf53453c68b	floor	160	79	ruinedcistern_floor/(0, 38, 30, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+94bcaa61f59b163b9d2e18707c0e1601ca4a0248b2c51e4e2f68264d7488c060	floor	160	79	ruinedcistern_floor/(0, 39, 49, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3
+c5b8ade7b539e1495b5d0f603eab6635c99d99d65caabd8d9d4a051f93d0ab2a	floor	160	79	ruinedcistern_floor/(0, 39, 48, 0)	ruinedcistern,ruinedcisternv2,ruinedcisternv3

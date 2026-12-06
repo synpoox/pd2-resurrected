@@ -1,0 +1,62 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "ruinedcistern",
+    "ruinedcisternv2",
+    "ruinedcisternv3"
+   ],
+   "name": "ruined-cistern-retry",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a sunken desert ruin. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original warm palette: dusty grey-brown paving, grey-tan sand, earth-toned limestone and muted olive plants, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief, stone grain, chipped edges and fine sand grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no blue or cool grey, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep paving joints, sand, rubble, stains and edge patterns precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine dust, mineral grain and worn stone detail inside the existing areas only; no new grid, grates, slabs or pavement.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a sunken desert ruin. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original warm palette: dusty grey-brown paving, grey-tan sand, earth-toned limestone and muted olive plants, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief, stone grain, chipped edges and fine sand grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no blue or cool grey, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate palm or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original muted olive and brown colors. Resolve finer leaf ribs, dry tips and trunk bark at the original brightness.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a sunken desert ruin. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original warm palette: dusty grey-brown paving, grey-tan sand, earth-toned limestone and muted olive plants, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief, stone grain, chipped edges and fine sand grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no blue or cool grey, no light effects, glow, gloss, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, arch, column, rubble pile or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening, iron bar and shadow as in the reference. Define masonry blocks, chipped limestone edges and weathered mortar at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "ruined-cistern-retry-floor-001",
+     "tiles": [
+      "5c125f5b36a953b568ef9115e1cabeb6b0ba2cecc771e52c6835bbf53453c68b",
+      "c5b8ade7b539e1495b5d0f603eab6635c99d99d65caabd8d9d4a051f93d0ab2a",
+      "94bcaa61f59b163b9d2e18707c0e1601ca4a0248b2c51e4e2f68264d7488c060"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "ruined-cistern-retry-wall-001",
+     "tiles": [
+      "2ab7dcfbcd1d341169da984ad2f127bd554626b25bbbaa3b7dbad3be79c50a97"
+     ]
+    },
+    {
+     "group": "tree",
+     "id": "ruined-cistern-retry-tree-001",
+     "tiles": [
+      "363f294bb454e883a0529e6c729df67674ff8cfc5bb2f16b70f5d5adea51ce3e",
+      "042409299d33ec673cd43bb5fa7277bfe56562540dad2ce3c5371227d922bcf4"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "cistern-retry",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}
