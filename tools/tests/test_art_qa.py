@@ -45,9 +45,7 @@ class Gate(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
             cfg = Path(d) / "t.toml"
-            cfg.write_text('[runs]
-dir = "runs"
-', "utf-8")
+            cfg.write_text(chr(10).join(['[runs]', 'dir = "runs"', '']), "utf-8")
             self.assertTrue(qa.lock_globs(str(cfg))[0].endswith("game.lock.*"))
         self.assertEqual(qa.lock_globs(str(Path(d) / "none.toml")), [])
 
