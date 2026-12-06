@@ -15,8 +15,8 @@ colour on the opaque pixels (the pipeline's alpha stays), bleeds the colour 8 px
 as maps_upscale.upscale_atlas does) and runs pd2_25d_upscale.check_atlas, whose gates the art must pass. OUT/art.json
 records which art each atlas took. A row whose blob is missing or does not hash to its name fails the step: the keys
 already name the art, so a fallback to Real-ESRGAN would publish another picture under the same key. No network.
-Store: --store, else PD2R_ART_STORE, else the `art` folder next to the 2.5D cache (C:/pd2r-cache/art for both
-PD2R_CACHE=C:/pd2r-cache and PD2R_25D_CACHE=C:/pd2r-cache/25d).
+Store: --store, else PD2R_ART_STORE, else the `art` folder next to the 2.5D cache (<PD2R_CACHE>/art, which is also
+the sibling of PD2R_25D_CACHE when that is <PD2R_CACHE>/25d).
 """
 import argparse
 import hashlib
