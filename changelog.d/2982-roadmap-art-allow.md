@@ -1,1 +1,3 @@
-Roadmap artwork in docs/roadmap-art no longer trips the hosted-portability screenshot check.
+#### Changes
+
+- Stop the hosted portability check flagging the roadmap artwork (#2982).
