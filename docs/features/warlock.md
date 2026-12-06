@@ -103,3 +103,10 @@ Data-only, from the [rebalance proposal](../research/warlock/rebalance-proposal.
 - Horazon's Splendor: full-set Enchant oskill 30 to 18, two-piece fire pierce 25 to 15 (I6, D7).
 - The four Warlock charge suffixes that list `head` (Miasma Bolt, Lethargy, Rancor, Apocalypse) also roll on `grim` (I7).
 - Chaos and Demon tree prefixes (the eight Warlock grimoire-and-knife rows without `tkni`) exclude throwing knives (`tkni`) as Eldritch's do (I8).
+| Blood Oath | Redirect `calc1` = `min(blvl,20)`: 1% per hard point, cap 20 | Hard points buy the redirect (#2987) |
+| Engorge | Life steal `Param11` 15 to 10, `min(ln21,50)` | Capped like PD2's Life Tap (#2987) |
+| Consume | Life `par3 + blvl` | Hard points buy the life (#2987) |
+| Bind Demon | Affix gates `calc2-5` read `blvl`; tooltip too | Champion and unique tiers by hard points (#2987) |
+| Hex Siphon | Enemy damage `-(10 + blvl)` | PD2's Weaken is -29% at 20 (#2987) |
+| Mirrored Blades | Blade count `calc5` reads `blvl` | Count on hard points (#2987) |
+| Summon Defiler, Blood Boil | `localdelay` 25 | Cooldowns (#2987) |
