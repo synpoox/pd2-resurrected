@@ -42,6 +42,12 @@ int32_t OriginalDispatch(Game*, int32_t event, Unit* unit, Unit*, void*) noexcep
     return 42;
 }
 // A handler unlinks the last thorns node mid-dispatch and its memory is reused (#2849): the restore must skip it
+int missileList = 1;  // the missile hit's handler list cell: 1, none (#2965)
+int32_t OriginalThunk(Game* game, int32_t event, Unit* unit, Unit* target, void* damage, void* list) noexcept {
+    Check(list == &missileList, "the missile hit's handler list reaches D2RCore's thunk (#2965)");
+    return OriginalDispatch(game, event, unit, target, damage);
+}
+
 int32_t FreeingDispatch(Game*, int32_t, Unit* unit, Unit*, void*) noexcept {
     auto* other = At<uint8_t*>(At<uint8_t*>(unit, UnitEventNodes), EventNodeNext);
     auto* dropped = At<uint8_t*>(other, EventNodeNext);
@@ -120,7 +126,7 @@ int main() {
     Put(thorns2.data(), EventNodeEvent, uint16_t{3});
     Put(thorns2.data(), EventNodeStat, int32_t{Lightning});
     g_dispatch = OriginalDispatch;
-    g_missileDispatch = OriginalDispatch;
+    g_missileDispatch = OriginalThunk;
     const int before = hits;
     Check(Dispatch(game, 3, unit, target, aura) == 42 && hits == before + 1 &&
         At<uint16_t>(thorns.data(), EventNodeEvent) == 3 && At<uint16_t>(thorns2.data(), EventNodeEvent) == 3,
@@ -129,7 +135,7 @@ int main() {
         Put(node, EventNodeEvent, uint16_t{0});
     }
     const int missileBefore = hits;
-    Check(MissileDispatch(game, 0, unit, target, nullptr) == 42 && hits == missileBefore + 1 &&
+    Check(MissileDispatch(game, 0, unit, target, nullptr, &missileList) == 42 && hits == missileBefore + 1 &&
         At<uint16_t>(thorns.data(), EventNodeEvent) == 0, "missile-hit dispatch handles thorns once with no damage block");
     for (auto* node : {thorns.data(), other.data(), thorns2.data()}) {
         Put(node, EventNodeEvent, uint16_t{3});

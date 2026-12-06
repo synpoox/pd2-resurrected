@@ -1,0 +1,1 @@
+- Fixed a crash when a missile hits a unit with item events, such as an Iron Golem made from an item (#2965).

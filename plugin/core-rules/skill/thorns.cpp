@@ -42,8 +42,11 @@ constexpr uint8_t EventEntry[] = {0x40, 0x53, 0x55, 0x56, 0x57, 0x41, 0x56, 0x48
 sigscan::Entry PetOwner {"ThornsPetOwner", "thorns", sigscan::Kind::Code, 0, 0,
 	"40 53 48 83 ec 20 48 8b d9 e8 ?? ?? ?? ?? 83 f8 01 0f 85 ?? ?? ?? ?? 48 85 db"};
 using DispatchFn = int32_t (*)(Game*, int32_t, Unit*, Unit*, void*) noexcept;
+// D2RCore's thunk 0x5881e0 takes a sixth argument, the caller's handler list (the missile hit passes &1, "none");
+// D2RCore's dispatcher reads it as a tagged pointer, so dropping it called stale stack memory (#2965)
+using ThunkFn = int32_t (*)(Game*, int32_t, Unit*, Unit*, void*, void*) noexcept;
 DispatchFn g_dispatch = nullptr;
-DispatchFn g_missileDispatch = nullptr;  // D2RCore's thunk, called by the missile hit for event 0
+ThunkFn g_missileDispatch = nullptr;  // D2RCore's thunk, called by the missile hit for event 0
 // The missile hit's two event-0 calls (93847: 0x463ca0, 0x463dc3), each unique in the image
 constexpr const char* MissileHitTail = "48 8d 44 24 68 48 c7 44 24 68 01 00 00 00 0f 57 c0 48 89 44 24 28 0f 57 c9 "
 	"48 89 7c 24 20 4d 8b ce 4d 8b c7 33 d2 49 8b cc f3 0f 7f 44 24 70 f3 0f 7f 4d 80 e8";
@@ -109,9 +112,10 @@ auto Thorns(Game* game, int32_t, Unit* unit, Unit* attacker, void*, int32_t pack
 	return 1;
 }
 
-auto Wrap(DispatchFn original, Game* game, int32_t event, Unit* unit, Unit* target, void* damage) noexcept -> int32_t {
+template <typename Original>
+auto Wrap(Original original, Game* game, int32_t event, Unit* unit, Unit* target, void* damage) noexcept -> int32_t {
 	if (game == nullptr || unit == nullptr || target == nullptr || (event != 0 && event != 3)) {
-		return original(game, event, unit, target, damage);
+		return original();
 	}
 	struct Node { uint8_t* address; int32_t stat; d2r::EventNodeRef ref; };
 	std::vector<Node> nodes;
@@ -124,7 +128,7 @@ auto Wrap(DispatchFn original, Game* game, int32_t event, Unit* unit, Unit* targ
 	for (const auto& node : nodes) {
 		*reinterpret_cast<uint16_t*>(node.address + EventNodeEvent) = 0xffff;
 	}
-	const int32_t result = original(game, event, unit, target, damage);
+	const int32_t result = original();
 	for (const auto& node : nodes) {
 		d2r::RestoreEventNode(unit, node.ref, 0xffff, static_cast<uint16_t>(event));
 	}
@@ -141,11 +145,12 @@ auto Wrap(DispatchFn original, Game* game, int32_t event, Unit* unit, Unit* targ
 }
 
 auto Dispatch(Game* game, int32_t event, Unit* unit, Unit* target, void* damage) noexcept -> int32_t {
-	return Wrap(g_dispatch, game, event, unit, target, damage);
+	return Wrap([&]() noexcept { return g_dispatch(game, event, unit, target, damage); }, game, event, unit, target, damage);
 }
 
-auto MissileDispatch(Game* game, int32_t event, Unit* unit, Unit* target, void* damage) noexcept -> int32_t {
-	return Wrap(g_missileDispatch, game, event, unit, target, damage);
+auto MissileDispatch(Game* game, int32_t event, Unit* unit, Unit* target, void* damage, void* list) noexcept -> int32_t {
+	return Wrap([&]() noexcept { return g_missileDispatch(game, event, unit, target, damage, list); }, game, event, unit,
+	            target, damage);
 }
 }  // namespace
 
