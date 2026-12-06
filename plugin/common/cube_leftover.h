@@ -33,6 +33,12 @@ constexpr auto Back(uint32_t original, uint32_t rest, int32_t now) noexcept -> u
 	return original > static_cast<uint32_t>(now) ? original - static_cast<uint32_t>(now) : 0;
 }
 
+// #2899 backstop: a leftover is made back as one stack, which createItem refuses past the source's max stack (D2R's
+// GetMaxStack; 0 when unresolved, taken as misc.txt's 50), so such a press is refused before anything is consumed
+constexpr auto FitsOneStack(uint32_t rest, int32_t maxStack) noexcept -> bool {
+	return rest <= static_cast<uint32_t>(maxStack > 0 ? maxStack : 50);
+}
+
 // What the executor hook does with a press (#2658). A row that leaves units of a stack is not run in the press: the whole
 // transmute (consume and leftover) runs later in one game-thread job, so a job the SDK drops leaves the stack whole.
 enum class Press : uint8_t {

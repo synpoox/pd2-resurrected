@@ -1,6 +1,7 @@
-// Host self-check of common/cube_leftover.h (#2129, #2658).
+// Host self-check of common/cube_leftover.h (#2129, #2658) and the Cube binds' take (stash_home.h CubeTake, #2899).
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target cube_leftover_check
 #include "cube_leftover.h"
+#include "stash_home.h"
 
 #include <cstdint>
 #include <initializer_list>
@@ -163,6 +164,61 @@ int main() {
 		      Append(batch, count, 3, step2, 1) && count == 2 && batch[0] == 4 && batch[1] == 7);
 		const int many[] = {1, 2};
 		check("a batch with no room refuses and adds nothing", !Append(batch, count, 3, many, 2) && count == 2);
+	}
+	{
+		// #2899: a Cube bind takes at most the max stack (50) off a stash tab's stack; the rest stays home, nothing made or lost
+		using pd2::affinity::CubeTake;
+		struct Case { int32_t had, take; };
+		for (const Case c : {Case {255, 50}, Case {250, 50}, Case {51, 50}, Case {50, 50}, Case {2, 2}, Case {1, 1}}) {
+			const int32_t take = CubeTake(c.had, 50), home = c.had - take;
+			check("a Cube take gives the max stack or the whole stack", take == c.take && take + home == c.had && take <= 50);
+		}
+		check("an unreadable max stack caps at 50", CubeTake(250, 0) == 50 && CubeTake(40, 0) == 40);
+		check("a larger max stack (a quiver) moves whole", CubeTake(350, 500) == 350);
+		int32_t home = 255, cube = 0, presses = 0;
+		while (home > 0) {  // repeated takes empty a 255 cell in 50s: 50 x5 + 5
+			const int32_t take = CubeTake(home, 50);
+			home -= take;
+			cube += take;
+			++presses;
+		}
+		check("repeated takes conserve the stack", cube == 255 && presses == 6);
+	}
+	{
+		// #2899 backstop: a press whose leftover is past the max stack is refused with nothing consumed
+		struct Stack { uint32_t have, need; };
+		const auto press = [](Stack* stacks, int n, uint32_t& made) {
+			for (int i = 0; i < n; ++i) {
+				const uint32_t use = stacks[i].have < stacks[i].need ? stacks[i].have : stacks[i].need;
+				if (use < stacks[i].have && !FitsOneStack(stacks[i].have - use, 50)) {
+					return false;
+				}
+			}
+			for (int i = 0; i < n; ++i) {  // the executor takes each stack whole and the rest is made back
+				const uint32_t use = stacks[i].have < stacks[i].need ? stacks[i].have : stacks[i].need;
+				stacks[i].have = Back(stacks[i].have, stacks[i].have - use, 0);
+			}
+			++made;
+			return true;
+		};
+		uint32_t made = 0;
+		Stack irra250[] = {{250, 1}};
+		check("250 irra, need 1: refused, all 250 kept", !press(irra250, 1, made) && irra250[0].have == 250 && made == 0);
+		Stack irra51[] = {{51, 1}};
+		check("51 irra, need 1: runs, 50 back", press(irra51, 1, made) && irra51[0].have == 50 && made == 1);
+		Stack exact[] = {{1, 1}};
+		check("exact quantity: consumed, nothing back", press(exact, 1, made) && exact[0].have == 0 && made == 2);
+		Stack bulk[] = {{60, 50}, {60, 50}, {60, 50}};
+		check("bulk x50 with three stacks of 60: 10 + 10 + 10 back",
+		      press(bulk, 3, made) && bulk[0].have == 10 && bulk[1].have == 10 && bulk[2].have == 10 && made == 3);
+		Stack mixed[] = {{40, 1}, {255, 50}};
+		check("two stacks, one leaving past 50: refused, both whole",
+		      !press(mixed, 2, made) && mixed[0].have == 40 && mixed[1].have == 255 && made == 3);
+		Stack again[] = {{50, 1}};
+		for (int i = 0; i < 5; ++i) press(again, 1, made);
+		check("repeated presses conserve units", again[0].have == 45 && made == 8);
+		check("FitsOneStack: 50 fits, 51 does not, an unresolved max is 50",
+		      FitsOneStack(50, 50) && !FitsOneStack(51, 50) && FitsOneStack(50, 0) && !FitsOneStack(249, 0) && FitsOneStack(300, 500));
 	}
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;

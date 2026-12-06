@@ -226,6 +226,16 @@ constexpr auto StackCap(uint32_t code) noexcept -> int32_t {
 }
 static_assert(StackCap(Code("m01")) == 50 && StackCap(Code("imma")) == 255 && StackCap(Code("dcbl")) == 255);
 
+// #2899: units of a stack of `quantity` the Cube binds send to the Cube. Stacks outside the stash cap at their max stack
+// (`maxStack`, misc.txt's 50 for every stash-tab stackable), so a stash tab's 255 gives maxStack and the rest stays home.
+// maxStack 0 (unreadable) is taken as WithdrawMax. Never 0 for a stack of 1 or more.
+constexpr auto CubeTake(int32_t quantity, int32_t maxStack) noexcept -> int32_t {
+	const int32_t cap = maxStack > 0 ? maxStack : WithdrawMax;
+	return quantity > cap ? cap : quantity;
+}
+static_assert(CubeTake(255, 50) == 50 && CubeTake(51, 50) == 50 && CubeTake(50, 50) == 50 && CubeTake(1, 50) == 1 &&
+              CubeTake(250, 0) == 50 && CubeTake(350, 500) == 350);
+
 // The count of a stack after another of the same item merges into it; 0 when a count is unknown (below 1) or the sum
 // passes max, and the incoming item goes back whole (#1744)
 constexpr auto MergedCount(int32_t have, int32_t add, int32_t max) noexcept -> int32_t {

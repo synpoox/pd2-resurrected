@@ -2,6 +2,7 @@
 #pragma once
 
 #include <D2RLPlugin/api.h>
+#include <D2RLPlugin/item.h>
 
 namespace hotkeys {
 
@@ -9,4 +10,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 
 // True when the stash bind is on and is Shift + right click (the stack tabs' take-out follows it, #2180).
 auto StashBindIsShiftRight() noexcept -> bool;
+
+// #2899, game thread: a Cube bind's move of a stack past its max stack (a stash tab holds 255, misc.txt 50). One transaction
+// debits the max from the stack in place and makes it in the Cube, so a failure moves nothing; the rest stays home. A stack
+// with rolls or a map's stats is not split and stays home. False: the stack fits, so the caller moves it whole.
+auto CubeSplit(D2RL::PlayerHandle player, const D2RL::Items::ItemInfo& item, D2RL::Items::Result* status) noexcept -> bool;
 }

@@ -1,0 +1,1 @@
+- Fixed the Cube hotkey and LB + RB + A sending stash stacks past 50 to the Cube, which lost units in a transmute (#2899).

@@ -27,6 +27,7 @@
 #include "stash_affinity.h"
 #include "stash_home.h"
 
+#include <D2RLPlugin/game_rules.h>
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item_interactions.h>
 #include <D2RLPlugin/threads.h>
@@ -59,6 +60,7 @@ const D2RL::PluginContext* g_context = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
+const D2RL::GameRuleService* g_rules = nullptr;  // optional: without it a Cube move caps at aff::WithdrawMax
 
 constexpr char DefaultFile[] =
     "# PD2 inventory hotkeys (core-ui). Each action is \"modifiers+button\": modifiers shift, ctrl, alt; button left or right.\n"
@@ -207,6 +209,47 @@ static_assert(!ToMapsPage(pd2::affinity::HomeOf(pd2::affinity::Code("m01")).cate
 static_assert(!ToMapsPage(pd2::affinity::HomeOf(pd2::affinity::Code("m01")).category, pd2::affinity::Code("m01"), 0));
 static_assert(!ToMapsPage(pd2::affinity::HomeOf(pd2::affinity::Code("imma")).category, pd2::affinity::Code("imma"), pd2::affinity::Code("m01")));
 
+}  // namespace
+
+auto CubeSplit(D2RL::PlayerHandle player, const items::ItemInfo& item, items::Result* status) noexcept -> bool {
+	uint32_t max = 0;
+	if (g_rules == nullptr || g_rules->getTotalMaxStack(g_context, item.handle, &max) != D2RL::GameRules::Result::Success) max = 0;
+	const int32_t take = pd2::affinity::CubeTake(item.quantity, static_cast<int32_t>(max));
+	if (take >= item.quantity) return false;
+	if (g_items == nullptr) {  // hotkeys did not install: fail closed rather than move the stack whole
+		*status = items::Result::Unavailable;
+		return true;
+	}
+	// the 50 is made new: an item with rolls (or a map's stats) would lose them, so it stays home whole
+	if (item.quality != items::Quality::Normal || pd2::affinity::HomeOf(item.code).category == pd2::affinity::Category::Maps) {
+		plog::Info("cube take: a stack of %d %08x past its max stack %d not sent: it is not a plain stack", item.quantity, item.code, take);
+		*status = items::Result::Unsupported;
+		return true;
+	}
+	const items::TransactionInput input {.item = item.handle, .quantity = static_cast<uint32_t>(take)};
+	const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
+	                                  .code = item.code,
+	                                  .quality = items::Quality::Normal,
+	                                  .qualityRecordId = items::RandomQualityRecord,
+	                                  .itemLevel = item.itemLevel,
+	                                  .seedMode = items::SeedMode::Random,
+	                                  .quantity = static_cast<uint32_t>(take),
+	                                  .durability = items::DefaultValue,
+	                                  .stateFlags = item.stateFlags,
+	                                  .destination = {.structSize = items::ItemDestinationSize, .container = items::ItemContainer::Cube,
+	                                                  .placement = items::Placement::Automatic}};
+	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
+	const items::Transaction transaction {.structSize = items::TransactionSize, .player = player, .inputCount = 1, .outputCount = 1,
+	                                      .inputs = &input, .outputs = &spec, .outputItems = &made, .outputCapacity = 1};
+	items::TransactionResult result {.structSize = items::TransactionResultSize};
+	*status = g_items->executeTransaction(g_context, &transaction, &result);
+	plog::Info("cube take: %08x x%d: %d to the Cube, %d stay (result %u)", item.code, item.quantity, take,
+	           *status == items::Result::Success ? item.quantity - take : item.quantity, static_cast<uint32_t>(*status));
+	return true;
+}
+
+namespace {
+
 void Run(const Job& job) noexcept {
 	Find find {job.code, job.runtimeId};
 	if (!Look(job.player, items::ContainerBit(job.container), &find)) {
@@ -215,6 +258,8 @@ void Run(const Job& job) noexcept {
 	}
 	items::ExistingItemOperation ops[2] {};
 	uint32_t count = 1;
+	bool split = false;  // #2899: CubeSplit ran the move
+	items::Result splitStatus = items::Result::Success;
 	bool wasHomed = false;
 	bool almanac = false;
 	D2RL::ItemHandle spentScroll = D2RL::InvalidItemHandle;
@@ -261,6 +306,7 @@ void Run(const Job& job) noexcept {
 		}
 		const items::ItemContainer to = job.act == Act::Cube ? (from == items::ItemContainer::Cube ? items::ItemContainer::Inventory : items::ItemContainer::Cube)
 		                                                     : (from == items::ItemContainer::Inventory ? items::ItemContainer::PersonalStash : items::ItemContainer::Inventory);
+		split = to == items::ItemContainer::Cube && CubeSplit(job.player, find.info, &splitStatus);
 		ops[0].structSize = items::ExistingItemOperationSize;
 		ops[0].kind = items::ExistingItemOperationKind::Move;
 		ops[0].item = find.found;
@@ -290,7 +336,7 @@ void Run(const Job& job) noexcept {
 	const items::ExistingItemTransaction transaction {
 		.structSize = items::ExistingItemTransactionSize, .player = job.player, .operationCount = count, .operations = almanac ? all.data() : ops};
 	items::ExistingItemTransactionResult result {.structSize = items::ExistingItemTransactionResultSize};
-	items::Result status = g_items->executeExistingItemTransaction(g_context, &transaction, &result);
+	items::Result status = split ? splitStatus : g_items->executeExistingItemTransaction(g_context, &transaction, &result);
 	if (wasHomed && status != items::Result::Success) {  // its page is full or missing (add_shared_tabs): the personal stash; the watch then fails to route it there and sends it back to the inventory, as a quick-move ends
 		ops[0].move.destination.container = items::ItemContainer::PersonalStash;
 		ops[0].move.destination.sharedStashPage = 0;
@@ -566,6 +612,10 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	    !D2RL::HasInventoryServiceField(g_inventory, D2RL::InventoryServiceRequiredSize)) {
 		std::snprintf(report, size, "FAILED (an item, item interaction, inventory or thread service is missing)");
 		return;
+	}
+	if (context->QueryService(&g_rules) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasGameRuleServiceField(g_rules, D2RL::GameRuleServiceRequiredSize)) {
+		g_rules = nullptr;
 	}
 	LoadConfig(context->pluginConfigPath);
 	uint32_t mask = D2RL::ItemInteractions::DefaultContainerMask;

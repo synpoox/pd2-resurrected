@@ -117,6 +117,10 @@ auto BuyFinder(void* inventory, Unit* item, Unit* a3) noexcept -> Unit* {
 
 }  // namespace
 
+auto ItemMaxStack(Unit* item) noexcept -> int32_t {
+	return g_maxStack != nullptr && item != nullptr ? g_maxStack(item) : 0;
+}
+
 auto InstallBuyStacks(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	using sigscan::State;
 	const uint64_t base = context->exeBase;

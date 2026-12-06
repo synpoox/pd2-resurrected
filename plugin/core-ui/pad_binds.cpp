@@ -1,4 +1,4 @@
-// LB + RB + A on a stack in a stash or stack tab sends the whole stack to the Cube (#1472). The pad's A activates the focused
+// LB + RB + A on a stack in a stash or stack tab sends the stack to the Cube (#1472), at most its max stack (#2899). The pad's A activates the focused
 // item (ItemInteractionService, UI thread, before D2R acts); the move is a game-thread transaction on the server unit, found by code and id as in stack_split.
 // Its stack-tab Activate hook also tops up an inventory stack after a mouse Ctrl+click out of a stack tab (#1775).
 // shortcut: the SDK emits no shop, merc or "Move 5" event, so those three PD2 binds are not here (docs/controller.md).
@@ -10,6 +10,7 @@
 #include "pd2_engine.h"
 #include "sig.h"
 #include "sig_hook.h"
+#include "stash_home.h"
 
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
@@ -61,6 +62,13 @@ void MoveNow(const D2RL::PluginContext*, void*) noexcept {
 	g_busy = false;
 	if (found == D2RL::InvalidItemHandle) {
 		plog::Info("padbinds: stack of %d to the Cube failed: item not found", job.quantity);
+		return;
+	}
+	// #2899: a stash tab's stack past its max stack sends only the max (hotkeys::CubeSplit, shared with Ctrl+Shift+right click)
+	items::ItemInfo info {.structSize = items::ItemInfoSize};
+	items::Result split = items::Result::Success;
+	if (g_items->getItemInfo(g_context, found, &info) == items::Result::Success && hotkeys::CubeSplit(job.player, info, &split)) {
+		if (split != items::Result::Success) plog::Warn("padbinds: stack of %d to the Cube failed (%u)", job.quantity, static_cast<uint32_t>(split));
 		return;
 	}
 	items::ExistingItemOperation op {};
@@ -349,7 +357,7 @@ void OnActivateCell(void* widget, uint64_t focus) noexcept {
 			// A mouse click on a stack cell while RB is held also takes this path (shortcut: not told apart from the pad's A).
 			if (g_inventory->getLocalPlayer(g_context, &player) == D2RL::Inventory::Result::Success &&
 			    g_inventory->getCursorItem(g_context, player, &cursor) == D2RL::Inventory::Result::NotFound) {
-				g_bulk(widget, nullptr, whole ? 3 : 0, whole ? 255 : 5);
+				g_bulk(widget, nullptr, whole ? 3 : 0, whole ? pd2::affinity::WithdrawMax : 5);  // #2899: at most 50 leave a 255 cell
 				return;
 			}
 		}
@@ -440,7 +448,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	if (g_key == nullptr || d2r::sig::UnitClassOf.rva == 0 || d2r::sig::UnitStat.rva == 0) {
 		plog::Warn("padbinds: Ctrl+click out of a stack tab does not top up inventory stacks (signature not found)");
 	}
-	std::snprintf(report, size, "LB + RB + A sends the whole stack under the pad focus to the Cube");
+	std::snprintf(report, size, "LB + RB + A sends the stack under the pad focus to the Cube (up to its max stack)");
 }
 
 }  // namespace pad_binds
