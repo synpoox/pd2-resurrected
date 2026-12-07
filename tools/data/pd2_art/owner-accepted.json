@@ -113,5 +113,35 @@
   "gate": "seam",
   "reason": "owner rule 2026-12-06: best Codex attempt ships after one retry; first attempt (step ratio 2.32) beats act2-retry (3.24)",
   "tile": "market2_floor/(0, 8, 24, 0)"
+ },
+ "11b051129819d71122a4e7d4c3a66666d5c5b53be85f6a3d3bc5f214e1e3edd8": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; retry (-48 px, first -49): kept where it landed",
+  "tile": "act3-travincal-gate-a3/wall_2_32_0"
+ },
+ "1964cf17c672bad4c86564c993ea05906ed4e0f4c1620cea50707055a0080fe7": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt (-21 px, retry -22): kept where it landed",
+  "tile": "act3-travincal-walls-a3/wall_1_48_7"
+ },
+ "29cc6bdd12a75066c4636607d6410bb1957cc5c78834194d44f56e005347fb9d": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt (-18 px, retry -18): kept where it landed",
+  "tile": "act3-kurast-walls-a3/wall_2_20_6"
+ },
+ "5f4bbe698482f2c6886373febd84e50401b8f50e6900637f94b3c1d581befc03": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt (-20 px, retry -32): kept where it landed",
+  "tile": "act3-kurast-walls-a3/wall_2_20_3"
+ },
+ "ccbdd8ffd38511682b7566b99d6113a8f5200043bb400af909c4f63ffd68b196": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt ships with its seam (step ratio 1.61, retry 2.69)",
+  "tile": "zharkurast_floor/(0, 5, 56, 0)"
+ },
+ "d17e5bdccbbb51cb80aa6c3497442170462c345fe0f4da6ca65a0bfb9408c320": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt (-29 px, retry -31): kept where it landed",
+  "tile": "act3-travincal-gate-a3/wall_2_32_3"
  }
 }

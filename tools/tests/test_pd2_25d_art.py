@@ -25,6 +25,9 @@ ACT1_MAPS = {"tristmap", "tristmapv2", "tristmapv3", "skovosstrongholdv1", "skov
 ACT2_MAPS = {"market2", "caldeum", "caldeum2", "caldeum3", "arcanemap", "arcanemap2", "djinnsdomain", "djinnsdomainred", "djinnsdomainboss",
              "palace1", "palace2", "palace3", "palace4", "palace5", "palace6", "zharlibrary", "imperial_palace", "tomb1", "tomb2", "tomb3",
              "tomb4", "imperialpalacebossroom", "bitterdepths"}
+ACT3_MAPS = {"sewermap1", "sewermap2", "sewermap3", "riverofblood", "riverofblood2", "riverofblood3", "riverofblood4", "lucionvault",
+             "kurastopenwide", "kurastopenwide2", "kurastopenwide3", "zharkurast", "spider_dungeon1", "spider_dungeon2", "spider_dungeon3",
+             "necropolis_1", "necropolis_2", "urehcity", "nemyrmonastery"}
 
 WALL, OTHER = (4, 4, 40, 60), (52, 4, 20, 30)   # x, y, w, h
 
@@ -106,9 +109,9 @@ class ArtTests(unittest.TestCase):
             self.assertRegex(tile + row["art"] + row["provenance"], "^[0-9a-f]{192}$")
             self.assertEqual(len(row["size"]), 2)
             # only qualified maps take art: any other map's art step, and so its stage 4x and light keys, stay as they were
-            if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); tiles shared across the sets
+            if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS | ACT3_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); Act 3 (#2931); tiles shared across the sets
                 continue
-            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS], (["frozenriver1"],   # Act 2 maps join shared rows (#2930)
+            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS | ACT3_MAPS], (["frozenriver1"],   # Act 2 and 3 maps join shared rows (#2930, #2931)
                                         ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
                                         ["ruinedcisternv2", "ruinedcisternv3"], [], ["jungle1", "jungle2", "jungle3"], ["jungle1", "jungle2"],
                                         ["jungle1", "jungle3"], ["jungle2", "jungle3"], ["jungle1"], ["jungle2"], ["jungle3"]), tile)   # the qualified fixtures (#2924, #2925, #2926); [] = parked sample (#2927)
