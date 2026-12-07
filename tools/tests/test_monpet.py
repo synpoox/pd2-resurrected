@@ -32,7 +32,7 @@ SUPERUNIQUES = (
 )
 
 
-class Monpet,(unittest.TestCase):
+class Monpet(unittest.TestCase):
     def setUp(self):
         dt.need(self)
 
