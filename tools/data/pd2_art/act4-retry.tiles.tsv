@@ -1,0 +1,6 @@
+tile	kind	w	h	name	maps
+13cf70899bb5a1e7d82116a709c13005c664945c428adc4be41abd4f9313b3d9	lower	110	287	act4-mesa-inv_wall-a4/lower_17_12_2	realmoftorment1,realmoftorment2,realmoftorment3,sanctuaryofsin,sanctuaryofsinv2,sanctuaryofsinv3
+2949b7130973bb24d00b899776888a2c35d8182d8cc7b97fbaaf19082abde6c1	lower	160	311	act4-mesa-inv_wall-a4/lower_18_12_0	realmoftorment1,realmoftorment2,realmoftorment3,sanctuaryofsin,sanctuaryofsinv2,sanctuaryofsinv3
+33606d9e8dccdb758216e17a921ca3ab8518945331aee5f204d0236bb8c971da	floor	160	79	necropolis_3_floor/(0, 51, 23, 0)	necropolis_3,voideventmap
+7897702d143078a19bcf2699e6fbc1872c708140013faa84ea9aeb906bf3654e	floor	160	79	necropolis_3_floor/(0, 51, 24, 0)	necropolis_3,voideventmap
+88398ad0a246fe67b5def4bfcdcf2ef9461c4a171bc764676b16d414be74dcec	wall	94	152	act4-mesa-chain_walls-a4/wall_2_14_6	holeofterror,mesa1,mesa2,mesa3,mesa4,mesa5,mesa6,necropolis_3,realmoftorment1,realmoftorment2,realmoftorment3
