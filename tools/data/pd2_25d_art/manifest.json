@@ -203,6 +203,8 @@
    "art": "e7b5babaa8951c558175e8d4736b4b1524904b07c73b3b648302f7a6e42fbaf2",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -645,6 +647,9 @@
   "01580c70d84629fedcf2aefb7239a4b2ab3d92881f3d51b279b4e0d6192b199b": {
    "art": "b73f301e8c431174e5579183cc24b410abfa9fc52ed5b3434c4087c562aa7bca",
    "maps": [
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -1522,6 +1527,9 @@
     "djinnsdomain",
     "djinnsdomainred",
     "fallengardens",
+    "jungle1",
+    "jungle2",
+    "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
@@ -2332,6 +2340,8 @@
    "art": "8a936bc2b1bab21fc5e827118aff4052e2775f3396d450ae221c0a3a02416bc2",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -3691,6 +3701,8 @@
    "art": "3f62846882d3876abf39be4ccc1c58605f0cca6d58e82b762dcd898368ee1d31",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -3985,6 +3997,8 @@
    "art": "8bfc1f3393fc6aa26da476b80ba95c7054a1b4bf24cb00776c91253476aed427",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "8ca71e145297ca59edfa9c3e940079ac3284ad67c973c91a204804c958c32207",
@@ -4869,7 +4883,9 @@
   "099d633a7d68aa8ff2b17a4205a341b758d7069fff7ba1bdd6e2564eaa7d61d2": {
    "art": "a978b0c1765b58b4166e5ce00eb67f679d69f4a54ee795677999838ebe12f375",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "99bf22f5e86f9100aa4e858b85506fbc618f14ad8192145b9bbca672fb0fa836",
    "size": [
@@ -5248,6 +5264,8 @@
    "art": "48cc9a174707339d3c679aa1e55b1fd7dae7657ebb84e4441efe3553682ca210",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
@@ -5465,6 +5483,8 @@
    "art": "ba37d8f714bee59fabfc56c17b2fb1f7a6eb044158a45f0a34f999f14f365c06",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -5682,7 +5702,9 @@
   "0b476823cd3c574413ecfbff6762d35a3fc9d450cb50592ae7c4e31fdb2f556b": {
    "art": "7164f5f3a8e6b980f05e8e02c669bb5cce83510d0784fcad0300de44640530a2",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
    "size": [
@@ -6031,6 +6053,8 @@
    "art": "3f892f2da7c53b87cc939e32d6f3a79e6461cb9e1e4bb51a2e98aa85df4dc3f8",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -6573,6 +6597,8 @@
    "art": "a0069ce2dfc171ab4f833bfcbe7982ead4b3b8a5c4d591da9c381cd98665b11f",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -6711,7 +6737,9 @@
   "0d571c207318277a5c2480094467811a94f0f40bf79395f786ffb00f62d2b47a": {
    "art": "70ec49366ab5eed84dc48667bedb4c88a4e9eecf822bef7d2f4413a8ed7c4a78",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "d017666ee738d9ee4c6bb2144ab543b5fae9aff796413791035523a9c5f249ec",
    "size": [
@@ -6857,6 +6885,8 @@
    "art": "1ed86f67f9b87e470a5d0aa5ff3d0d4b434e72c14c4e5f92a2340c4debd5ca37",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -7332,6 +7362,8 @@
    "art": "e65e085b3e45bb7515396403339dc01370be37f65060dd56cda2dc7008494bc6",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "c7c3ef40e9f8e90729a75a6ce7d07cc6cfaa4c5b1c67a4003191e36c6ee6a193",
@@ -7653,7 +7685,9 @@
   "0f3568e637663db1d49ea33c579fb0040272e10b0f35f110efa180f0798a7b0f": {
    "art": "2bd77459180577d915005dbb593dae1ee51776a1cc747bff58c6380d84309ffb",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
    "size": [
@@ -8240,6 +8274,8 @@
    "art": "16ddd559be879e7aa4aa72cba24d03fabd886fe1defd0bd832f0297de09deb09",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "8ca71e145297ca59edfa9c3e940079ac3284ad67c973c91a204804c958c32207",
@@ -8803,6 +8839,8 @@
    "art": "8fb65b5c5429b364ad2185301855e8227dfd6af06b006532aa11064c953d8cc3",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "922147e934ff58d50f57f3609defc3e70ad34d75faf9794c92812e972da08f75",
@@ -9576,7 +9614,9 @@
   "134232af773dbf0640652d1b20791c312cb9dd6aae63769bfee1ca66fd83e5ae": {
    "art": "1b050ed02e18369f08fba78cd279c05b0f601a8a002c02632bbdb37e2ccde314",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
    "size": [
@@ -9814,6 +9854,8 @@
    "art": "8ba7f7c401dfcc08e3f80fdb379b9266d2e309905919639a406920a8ab2f520e",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -9987,7 +10029,9 @@
   "13f1ea93a0081f5841c6efac3f49ef4a6480f171f07d93cb146187716b74e20c": {
    "art": "30546d06514ad3f0dcbc12062642f594889c5f3ea3f51978d463a07408ad63d5",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "ceb2d925e1dee9288e4bc0def1dff4906711bfeb87f0ec29e579feb5e803c6b8",
    "size": [
@@ -10753,7 +10797,9 @@
   "158bf288a307f5b446e12bdab886e6856932a1a3fc7252744b44bf1f453def7f": {
    "art": "29a55fcddf9a4677678fd2d8470328d96f43c6277fdf6e754a3e6d22d53aacc8",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "69c37cd198534f817fff57dd41aa7def0211c1ab3a1b2dd8d8cb4c832c599fc4",
    "size": [
@@ -11143,7 +11189,9 @@
   "166d7dcd360935a90aa359be0ae7676223f2921fe2cd6403bb3ba3e4c77a8cbf": {
    "art": "9419aba2559c57755bf7e73d4aa510b5f53e7a421f8631586e7a1eb5a867e09c",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
    "size": [
@@ -11253,6 +11301,8 @@
    "art": "3cb0ef26f5dd9c4ee8c5edc829eb6e8c7d4e4b9a65e87dd082c21c846e1a165e",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "b045460888114d56ce7e5e6ca192e115f424fe14e1d4df050a5c6f48e15caa39",
@@ -12015,6 +12065,8 @@
    "art": "1f23cc576ca47723cb5cc993d38ad6981c385d4547813352154f30e7093f81b6",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -12043,6 +12095,8 @@
    "art": "fd4c31c7ac0d542c895d8c527fb06381d764f049241f22fb782e9e4c3d0edd77",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -12822,6 +12876,8 @@
    "art": "1dd2c90193b36becb20afb4132f92a71276218b23cb495b824a7f038d78579ae",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -13035,7 +13091,9 @@
   "1a734ea978a27c1141a25f3ba814eaebd250bfa64f42a5a0393486326223ce11": {
    "art": "1dd510b30c6193a625b7cbd493db1accfdfe2e8617e5312f68ebdef2653e29db",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "ad010b575554dbde4b20ffb565a8fab10696b382aa4c6e938cc18bc99506d460",
    "size": [
@@ -13731,6 +13789,8 @@
    "art": "bb2157c49f0506f08845eb94b321aa864f9c2519f95f21a14e0eedce79664849",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
@@ -13742,7 +13802,9 @@
   "1c516bfdd11569690d443b823d9134254f72039acecad4922fa86250958d80f0": {
    "art": "623d2f48168a6a1501ae75827ecfff44af49a3a19690f4a48282b43dfca634a8",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "bebe0144f6e1d3d47a0bed1f701a20b543e909b70be0fc7e51ebbcd354082cf7",
    "size": [
@@ -14047,6 +14109,8 @@
    "art": "ec9e885e486e93fbdd5ff1c550bab3c293e75c0429a7035822966ec866c2ff6c",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -14930,6 +14994,8 @@
    "art": "ccb2c8efe3c30ab389ae05c1d5cedb6f482100cf3aa8f2cac427a93f1921d5b5",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
@@ -15335,6 +15401,8 @@
    "art": "dc1e9d5fc550d677027df0b4ec9a19937dff8990fa532cc83b825aeccc2b5778",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "497464ea92ca50e4c1ce20fe2ee0117404f886a4a929f3323cad769c3f01ea93",
@@ -15714,7 +15782,8 @@
   "2011de18515c4a56ce9268d7ed28ce2d8af3403615cd464747256ad28d566c1c": {
    "art": "227c7196610c6fa7fb118ed888502c29b5b232bc61122b2068d5a265ddaba6d7",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver3"
    ],
    "provenance": "8d5a511d896ded39365a0edb39d13025f39faab4ff934cf8167e686eaed1b8f4",
    "size": [
@@ -16025,7 +16094,9 @@
   "20b8ec0d0a0bef2931fd4ea1f9cadb5e0a46b713b4774c0333a8bbfbac243868": {
    "art": "1414a8ceb35320d72155c7435fec9fb296325a21a164bd0f025a565a0c2f7d54",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
    "size": [
@@ -16384,6 +16455,8 @@
    "art": "a03c4797a45614de7797d1b443f4f38b8c8e6a40328ab964e8e489d8d2c34eb0",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
@@ -16607,6 +16680,8 @@
    "art": "c95f7d3064cca8e174da42d89fe95f6ca2b1b7945ac8a4e7f91737c4e55d53b2",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
@@ -16707,7 +16782,9 @@
   "2205849cefc6f3eef415326bb6bb065e1ae7646a881897a973dc6ea0e18b9afe": {
    "art": "108d23647eccdf0c6e25a844879b10efbb8d9f483ee8f3f24dd3b225cd2933d5",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
    "size": [
@@ -16834,7 +16911,9 @@
   "224a70f9c65960ccbfe1d99615a55b684b032ad6512b5b5450f3b0a3eaeba286": {
    "art": "7eb2a5a7fa2465a671d02ef658f98ecc16dee9944653c89043fecc245c30ba23",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "e2779fe7555fa6603690e25d649f3278c12058f2a1c43b315f958cee281d1bff",
    "size": [
@@ -17415,6 +17494,8 @@
    "art": "40cb8b5bce4594d7849edea1ae046a9d289bfed0f8627bb6a6e96f297be5da99",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "c20442dcd88950f0db3861f01269e8593ea7d246ec4281d34286cd33df0e3d66",
@@ -17495,6 +17576,8 @@
    "art": "27757e28c39f695c0535b815de5b476290a25cfe6045c680106679f2e13664e6",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -17520,7 +17603,9 @@
   "23a42aefb456e2a9b8c4830b0eb06a1fa7b31ebb1a9a8ceec7a7609421c570fe": {
    "art": "f2c4dac5058f2b453eb7700174956b9ddc2e5b10fe78489f2bcf78762b73ea92",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "8d5a511d896ded39365a0edb39d13025f39faab4ff934cf8167e686eaed1b8f4",
    "size": [
@@ -18048,6 +18133,8 @@
    "art": "ef94a438fea022b369b76e743c9c8019ce37ee092afec7de3ae3d8631cface8e",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "5f677135e6656d6623bf857d364e37d5ea00a4984b8fc78d4a30fa6357f15ebb",
@@ -18094,6 +18181,8 @@
    "art": "21a628ab24b0b7a918b9059d46f84526205a7db9b88b30f0aad3ed86db14364e",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "572b0f9ee1da66b6f2138cb7aa327112d9af204f3e9953e4c2489f46c88eebd1",
@@ -18441,6 +18530,8 @@
    "art": "b90070d5cad72991e360d1ca40c28ddee288bd1129c86305bd864533d163cfd7",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "cb768d0427bad50136cae7933d4fe851a0e5f2832a4f086732ffe87153dd126e",
@@ -18483,7 +18574,9 @@
   "25b87f740d3f66661cca409555e206f59f20b9eb357a2ea83d6ea26cda95a08b": {
    "art": "bce4a53041d494a5d50021cf45f978395a23df296c9f42649686569edf3f7c77",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "c7c3ef40e9f8e90729a75a6ce7d07cc6cfaa4c5b1c67a4003191e36c6ee6a193",
    "size": [
@@ -20049,6 +20142,8 @@
    "art": "28f4b338226672d4aeaf95f0730e11c86611e030cf83e6ee2cacdc7e378f8f38",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -20144,6 +20239,9 @@
   "28deeb70c53b49c5fbdf5ffdca98f41249d6eef1e19a4c66d0dc281ca9f46c29": {
    "art": "f01fdbdd17d186dbd7998e83c4378ef293bbf7bcafe524354c5a69b17393072f",
    "maps": [
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -20624,7 +20722,9 @@
   "2a03ac039f02ac7287bde2cc58a909a43184b5fa60b76b663434ac2d959524be": {
    "art": "84d86819100da3360949dc07be641cf6d79361051b47220336468bae16a351c9",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "eece1c51a60212cb7c3db1c7bdaf27ac64dca0b3ae23a96c9152d2c62455dd02",
    "size": [
@@ -20943,6 +21043,8 @@
    "art": "51e0a815f1b1467872e0c8098663e22f5a763d692da020c0495270f73d6e9f2c",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -20970,6 +21072,8 @@
    "art": "409242d3cde73979b6b40157fc9b365c67e4fe424e0403b091e91d41ab5860ad",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -21394,6 +21498,8 @@
    "art": "eaeac60e0dd1dabdbefe41482fba87fad94d5b4507724948b884af50c1d9c874",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -21985,6 +22091,8 @@
    "art": "ee575356c85f0ef4706b1eb54ccb582334d9e8458290eef987837b501028db51",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -22436,6 +22544,8 @@
    "art": "3a13420e6ad2d6c2a4efe35a4e7122107ee20366fa8179b4232499a2083c5178",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -22566,7 +22676,9 @@
   "2e939b16f636918c0b79767b79b14d28368bc4bec31831b8eeb1c76f1acad7e2": {
    "art": "6fe197e79c0ee819f63f1184e61e4d2243873412077bb66915b77621c3996ff8",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "d017666ee738d9ee4c6bb2144ab543b5fae9aff796413791035523a9c5f249ec",
    "size": [
@@ -22591,7 +22703,9 @@
   "2eaf0e59b5f515c85c93a8c54485b891ebaf919e4c8933c5336392e3bf8bf8c8": {
    "art": "e3c2e41e4d29358c3be71e6f615b04b40763b5b0e63735bb2e2d396f066045a4",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
    "size": [
@@ -22628,6 +22742,8 @@
    "art": "d71187e7dc216dba52cf68eb66d54b0cf8c792a883c6df7d92169937fb49e7c9",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -22677,6 +22793,8 @@
    "art": "c88300584a2f615dd411a63e34a4bd36dcebbf0a0c88167e982626f298385012",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -24277,6 +24395,8 @@
    "art": "aa41af46c9838167d58f575b977f5039552797daaaab1fd08092e9539d59281d",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -24810,6 +24930,8 @@
    "art": "bbdd6ebc0636a7d0ae56e53446e8814e3dd42a64c332d82c1655eacb13937989",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
@@ -25170,7 +25292,8 @@
   "341f54a22a81ac7f5810c4e0d0b8c192c7aa52e6863473ac87bc69b4bd7de5b6": {
    "art": "a89ea3c464dec758a36aae16b7846fe36a51c8d61eb5da46035a6a14a99c5dd1",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver3"
    ],
    "provenance": "b045460888114d56ce7e5e6ca192e115f424fe14e1d4df050a5c6f48e15caa39",
    "size": [
@@ -25459,7 +25582,9 @@
   "348e7369f74fea764c0495bf0eb21c664aa534f0c895f4d8a6777d32c46e6b06": {
    "art": "7ba2152e0cff89399b8d5ff11afa180668a8be3b0bee933e36451f3801799635",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
    "size": [
@@ -25704,7 +25829,9 @@
   "350dd0baf81ff21503542a664685909978601040ff6735ac81d7b612e9a22ba4": {
    "art": "c666752692b544605159760e80b8e8193c9a1f447546e3b551fc90534caf42e2",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "eece1c51a60212cb7c3db1c7bdaf27ac64dca0b3ae23a96c9152d2c62455dd02",
    "size": [
@@ -27035,6 +27162,8 @@
    "art": "d9708867b5eb347a08759e8a2c452a936080d06e48af75e217e2ee4275e65dcf",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
@@ -27140,6 +27269,8 @@
   "385b30a0f8dfa31dc5eaaec54ee9e6bf650e6144495473eee3e9a01c96a770f4": {
    "art": "44ea1b4b1aefbff9ad6bdf553f4e84900495106212c16ef6932b6858124d8e1b",
    "maps": [
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -27313,6 +27444,8 @@
    "art": "80c2d935ee4ab76271d737faa6fdff1270741a203a5663e0fc64cc257f4ce67c",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "8ca71e145297ca59edfa9c3e940079ac3284ad67c973c91a204804c958c32207",
@@ -27670,6 +27803,8 @@
    "art": "39682225e27efeb32ca492cb168b2e5825ab5f8484850eea045ffa786140026e",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -28473,6 +28608,7 @@
    "art": "573446d287d89cc67374648777a7905be73ef3f2f31cbd00542732df463835ad",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
     "zharice"
    ],
    "provenance": "8d5a511d896ded39365a0edb39d13025f39faab4ff934cf8167e686eaed1b8f4",
@@ -28806,6 +28942,8 @@
    "art": "5d847377e9d18685c75f51af792f38dcdc770e5c14cd8d3a4e57ff4120fd21a3",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "387ebf2d0d075d1aaae84ed1df1f8ac68d454afc37ca714dba1e09575c2fafb6",
@@ -29422,7 +29560,9 @@
   "3cff11f4b173ce9f5d92e5bbbe6ae5278f29f3553c81c6852eefcba3d4be0e12": {
    "art": "00198057854eda75e009c133dcd122a2b72c9df57a5e48e4d82ee192eec221e5",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
    "size": [
@@ -29939,6 +30079,8 @@
    "art": "4638e0f8d527915b9221268fdbd85e2d6d1b0f3794cae8f1baf5020f74064c02",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -30082,7 +30224,9 @@
   "3ea530481e9546fcc9a63d51c84c2d00878545ceb3848c6117547164a2291432": {
    "art": "09df311885602146190cb1ee980351d559fff92be6dbbdc7db00e6d1938d9eaf",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
    "size": [
@@ -30161,6 +30305,8 @@
    "art": "fab1eb87f64d42a5e0dec23982b400e6cdd8ca3baa8f13098570d0b1888e7f39",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "cd9206ec355d22bee7fb6b90c87feecb6cf69b80fa896071aa4c4abb4b6e44ec",
@@ -32434,6 +32580,8 @@
    "art": "fed61cf12d0e6d680c1ac75cf22f924bc490a44a7584a45eb1e92aeb8a0436a8",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -33143,6 +33291,8 @@
    "art": "e422e45d465af03d20ee5cc0a84828eea6be058115934dd613d48f65f551c0bc",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
@@ -33837,7 +33987,8 @@
   "45eedd93b033fb5a3f908830685a1e3650b99a0ea37558f856dcbe8747f2de5e": {
    "art": "7d7611706d9dcfecaec61657fce783462c3ab52d5ee1f42cb1d2d45b4e1deec7",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver3"
    ],
    "provenance": "922147e934ff58d50f57f3609defc3e70ad34d75faf9794c92812e972da08f75",
    "size": [
@@ -34236,6 +34387,8 @@
    "art": "c5fc0c9f6c54c00dd37e7f56b3cf033e6b30a0b19119c3992e843f3947793954",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -35209,6 +35362,8 @@
    "art": "3ec428180bf0640b9e8dac5ceb021cf1ba7ad3aed8c09dad48778e769be82a6d",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -36270,6 +36425,8 @@
    "art": "c16268cbab41a21f40a0a27ec2c5f86da2b483e5efbea57c49c90094b254e1f1",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
@@ -36492,7 +36649,9 @@
   "4b8118afcbc53dc2872097ac5b67974d5910fa037e441024833dd939ad67d4e0": {
    "art": "443206a869733a62e382d926951aa80a31607560049738cecd4c33bb93e18dd8",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "eece1c51a60212cb7c3db1c7bdaf27ac64dca0b3ae23a96c9152d2c62455dd02",
    "size": [
@@ -37295,7 +37454,9 @@
   "4d2e0eba8900b745776785eb6ff21f9ce0255c64dbadecc3a8c88eac47ea1dab": {
    "art": "36d899307fc2133af163483d78b66f8fafa26593c40ad3c1432b90f18b08dea4",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "ad010b575554dbde4b20ffb565a8fab10696b382aa4c6e938cc18bc99506d460",
    "size": [
@@ -37793,6 +37954,8 @@
    "art": "525184768f40c539f3229a2fe2cdc41fc3c83e45c250ed0f539ddb1305de3cd0",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -38217,7 +38380,9 @@
   "4f50aa3c92dea03177c9d1808820ed29ba1bed87891eb817b4457997a2ebaf57": {
    "art": "0fd95b591c4584e793c6f844a22544ccd156b2fcb0f9fcb61de492488afd999a",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
    "size": [
@@ -38228,7 +38393,9 @@
   "4f56f000faf167e8fff457f7f1cf51d2c23ab03d7f5fd89b1169f88a236f9a48": {
    "art": "34143f83a81ff63d99eb0ab9a414d40b51b658b1269dd12821770378f32d887c",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
    "size": [
@@ -38441,6 +38608,8 @@
    "art": "364d701e9668840575e7587072f2a96c0743745417a117245768c0dd3906e1b7",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -40219,6 +40388,8 @@
    "art": "0e000348477fab068e097e0bd54d73837d23499addadd12c81ec37fd008e9faa",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
@@ -40301,6 +40472,8 @@
    "art": "28e5b71d6150d30f4ca1e795df50cddd0814507af59f5b79277101c27af59038",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -40460,6 +40633,8 @@
    "art": "d0c850c788b6992dc10db845e0c5c8f27e43c78ce935c0f6b2921a4c74174fcc",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -40722,6 +40897,8 @@
    "art": "19fc2bd85700ab8887dcc7e8a1fbfc25ba7898202f2de7a158c6da6d0ca1650b",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "c7c3ef40e9f8e90729a75a6ce7d07cc6cfaa4c5b1c67a4003191e36c6ee6a193",
@@ -40734,6 +40911,8 @@
    "art": "19d356c9491279c51d51de53248a4de90f03406bd3ff9086b6f435aa06173aae",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -40914,6 +41093,8 @@
    "art": "488d27890ed67293842285ba04489d77d873f603a6a686fd6c3ef7c66640688d",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "bebe0144f6e1d3d47a0bed1f701a20b543e909b70be0fc7e51ebbcd354082cf7",
@@ -41529,6 +41710,8 @@
    "art": "42d04133efd47029af5ae02ec768d1e2d6fbf5c6a60e1d8414fefa924711d967",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -41592,6 +41775,8 @@
    "art": "ea4d75d713be0637fd06ce825e5d95a1d6a7c921ed2acd29b7040ed5c2583c2a",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
@@ -42354,6 +42539,8 @@
    "art": "35068303d899d43e123dda27c4230a67f150b8fcfc9d2510f939df2eead882b0",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -42539,6 +42726,8 @@
    "art": "c42c290108ac1704a67c9f42bd35787087fb44e5eb5b17222424fa57503b27fb",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -42690,6 +42879,8 @@
    "art": "9ed0e1d12fb44ebbe179b26119fa248710006be69c6640baf1ed67fe62adcbcd",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -43558,7 +43749,9 @@
   "59ec0b86090caa70a1f41dd4ef5098bef71e51c21213d30cf52e1b715c735fa4": {
    "art": "315d88673e13ed49ae43ea96161422f417a195cb0528e72f27f22d0ca7794ad6",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
    "size": [
@@ -43663,6 +43856,8 @@
    "art": "edadd497754ec6494feefad2be680b41bbda5c8c0e4c77105d1120476be24c98",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
@@ -44365,6 +44560,8 @@
    "art": "c414784b6dd53c961b2b1bf88e45ff7f4fc5548f88a3ea7cbd71fed1910033fa",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "97643b01c4fdce1d25ea38b486b0457eada20415a3175c4cbbcc1b56d2a4c031",
@@ -47486,7 +47683,9 @@
   "627722a420d00bb384476a2005b62167cdc4281c9f78deba79ea27631a9c9407": {
    "art": "bd0b7f8fde2b372c596c10b81034d1ef8201261b2c53319675a55e515532c66d",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "922147e934ff58d50f57f3609defc3e70ad34d75faf9794c92812e972da08f75",
    "size": [
@@ -48232,6 +48431,8 @@
    "art": "da6982d91410010dea35989e903e8daf493758169194028129fa1aec86562807",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -48310,7 +48511,9 @@
   "63e51f19429a1a6dda7ce71f2f58dfb79c4cbbac3d66a0dbf8df3252640b06d2": {
    "art": "4b4d492a70c427c912768e7315abbcb8d3d1ebd1db3fbd5ba8924a56bf3243f7",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "b045460888114d56ce7e5e6ca192e115f424fe14e1d4df050a5c6f48e15caa39",
    "size": [
@@ -50029,6 +50232,8 @@
    "art": "2b05da353f2c1f2e0ee6d20d6890819348b70e0ec7b2ad7eedecdf18c6385c2a",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
@@ -50682,6 +50887,7 @@
   "6909a3557f38fd25426c184d305036bb68a991f26ebab915f80ea8002c2dcb6d": {
    "art": "1d84e012b6f366b194d5320c10141cd85e50b4624a32d8e9622f3295fe3efc86",
    "maps": [
+    "frozenriver2",
     "zharice"
    ],
    "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
@@ -50734,6 +50940,8 @@
    "art": "9a288ca43343fa76a764e95275798834081556320d69f632f547f46764cce81f",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -50938,6 +51146,8 @@
    "art": "5e91731d0695eedaa6d1403b22ca317cfd4ef5f41191d3640d4093a555d2f8cf",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "c411f3c566b90f8865f7dfc203c68f5ad2480ec881309ad699d998df7202767e",
@@ -51867,6 +52077,8 @@
    "art": "42046b1a41bedf9e1feb1f12ab466dd8bf428b9b9a02d2b796234809aa70c69e",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -53141,6 +53353,8 @@
    "art": "43023c170f44b72be5c8c1d12d40ee656b8a0329cce4f6f7c2b2041e2c9a1fbf",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "5f677135e6656d6623bf857d364e37d5ea00a4984b8fc78d4a30fa6357f15ebb",
@@ -53153,6 +53367,8 @@
    "art": "8f934ece9731a51365947a5bd02dbb2a49fe6c017b5f12b20d18cdd6b1ee679c",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -53549,6 +53765,8 @@
    "art": "b0f1be204a7ef857da790d42e42c234ed4b4692eddf0066f40ee1c09e34a6b64",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -54838,6 +55056,8 @@
    "art": "c897bb02dabbab76e0bacd710ec06a94783d2d8018a26d9fd8a3b643cc1cdbda",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -55009,6 +55229,8 @@
    "art": "8a926f1d4fa64a3d6e955c3b655a0afc7da24e9f501e6c394bd4192e2866a766",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -55325,6 +55547,8 @@
    "art": "005b6c8a77e82352a03777b1cf29151b11a5ea65a7f507470b70b0ce714bf723",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "d017666ee738d9ee4c6bb2144ab543b5fae9aff796413791035523a9c5f249ec",
@@ -55575,6 +55799,8 @@
    "art": "37ab157b004a3dbbaa7f8b069b060dd572c397eab9ae65790546ac3794d115ac",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
@@ -55894,7 +56120,9 @@
   "743859282fdc8303c6403e226da3de72dd6864cde5689a4f505ba271785da494": {
    "art": "37ac1a467099739a099297df5c5b0ef3fcd8d0f9b763a132fd25cabe3655869e",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
    "size": [
@@ -55921,6 +56149,8 @@
    "art": "683852926b1b1eef4b289352cff1633f7540e09b3c7c00a144c4022142fcd245",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "497464ea92ca50e4c1ce20fe2ee0117404f886a4a929f3323cad769c3f01ea93",
@@ -55996,6 +56226,8 @@
    "art": "a88190b781ad9326954490fb407e823e40b95e997f355adefbba4c7801be7611",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -57050,6 +57282,8 @@
    "art": "6271ae62dafaf7c9b99fbd897e9f62488ba304de8785aeee76ec706c33f7c927",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -57661,6 +57895,8 @@
    "art": "ac5782cbcc297e9c8c86cd1fd483cd1316758b7520a21cc742104f0a943d59ab",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -57711,7 +57947,9 @@
   "78188051bcf41d610b43e4c62cc4f634a2b5d611a3f9f98397a3649b03a4f5f5": {
    "art": "d86c5333c398495bfd9998250673f723eb857a7f58c07bc188d3c5589235f4c9",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "69c37cd198534f817fff57dd41aa7def0211c1ab3a1b2dd8d8cb4c832c599fc4",
    "size": [
@@ -57803,6 +58041,8 @@
    "art": "ad363a5ffdabad41b516600c914cdf307077045dd329e3d6ddf781f1a0cff828",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "99bf22f5e86f9100aa4e858b85506fbc618f14ad8192145b9bbca672fb0fa836",
@@ -57891,6 +58131,8 @@
    "art": "e8038dfa4780152fbd28c57bdc0c6d4f11019b79862cd04aaa9778a5125b4a9f",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -60055,6 +60297,9 @@
   "7d37f7ed94a64f46f84b6e978e2da47853e77511f4eb2cc5a431c3097a2e21f5": {
    "art": "358a4198572ad34f2916125be956b4459bebbbafd83a1105b511fa558233383b",
    "maps": [
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -60594,7 +60839,9 @@
   "7e3c7212c7ba8993c23480157f0779c3d1eaca9cc4ba9be85f2f71b90485cc98": {
    "art": "ef85a7be402b94c9710bc769d018a38756ded9bfec4d810eb1c710f3f16fcc28",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
    "size": [
@@ -61094,6 +61341,8 @@
    "art": "4797322c6ec0fa996208bdd7429e95687c769aae8294f24d3f18241bfd4ae8f7",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -61986,7 +62235,9 @@
   "80f688371be1a13af4a2028ae8d55219af7a1a523d042ec5acce18718e254c16": {
    "art": "110bce977ea2395360b9ded48cd791bda33cb504e64549f0c8933a72376242b7",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "24b53000e3ec9cd95069ebd8fb6b06e9a72e67e67da70e8882f63c9bf2d5a487",
    "size": [
@@ -62532,6 +62783,8 @@
    "art": "e9e374e3673946993bd27c1b7b56a55610821cfa251d976e20443df507b99f56",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "387ebf2d0d075d1aaae84ed1df1f8ac68d454afc37ca714dba1e09575c2fafb6",
@@ -63717,6 +63970,8 @@
    "art": "56b1b50d7e3c38cb24ae58db4947971ce95e4357ae12a569b0516e38a4f9bfba",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -65074,7 +65329,9 @@
   "87aee6581c14f31749b74509a5dc9dce0e46027ed0409f6773afbef92825646e": {
    "art": "e618ac01fb9dde6403fc2a7dddd238289cae38e5251a86ff1f19e7ae8ad7070b",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "497464ea92ca50e4c1ce20fe2ee0117404f886a4a929f3323cad769c3f01ea93",
    "size": [
@@ -65425,6 +65682,8 @@
    "art": "c79878cbdd2319fae8646438801097ae494d28e781b136d0cef7555cbff1a673",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -65493,7 +65752,9 @@
   "88bb3b238ca57d8e22e2a791e3c8aa16c05beff4683f3b70c96cefdef13a853a": {
    "art": "7646ca134bc2922f1582c99e1f5b5273c527936e3f0bfae71b4e0c907a7f7509",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "c7c3ef40e9f8e90729a75a6ce7d07cc6cfaa4c5b1c67a4003191e36c6ee6a193",
    "size": [
@@ -65939,6 +66200,8 @@
    "art": "49c2dc88b474481838c014fda7d9e0d78c34462bcc0fd74190776e73a97bbe0c",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -66290,6 +66553,8 @@
    "art": "178e816f78ba8a8279c21f0f03a5a977344c33c73555d1542a4a5b7a7837336e",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "d728886aad19d19a15b88eb0abb7705e3e0efa31d530bd9c55177ce98a4b8509",
@@ -68038,6 +68303,8 @@
    "art": "42b55765d087fb212b411e2570dd9d43bc1656328ef6506223e7c36401063b6f",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
@@ -68415,7 +68682,9 @@
   "8e96a96a9c626d7175ccd596791f50d5d025ce9c006ef60f6fe393a663103ef5": {
    "art": "b1193d0d2d482b5ded9bb7badc981ce5115c16569e1702ae7e97dbd2ce8d99b9",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
    "size": [
@@ -69059,7 +69328,9 @@
   "8fa7e0bf6feca416006f1edb985d90e6e2d2319cf566875c3460a87bc2f20962": {
    "art": "abe06349b82e1f286323c7d68b44dfd4016fdb85b907c0469aec98e233b8160f",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "8d5a511d896ded39365a0edb39d13025f39faab4ff934cf8167e686eaed1b8f4",
    "size": [
@@ -69272,6 +69543,8 @@
    "art": "82440f70186a5ce8329233224df54c5d7f7223b9b78e083d623325934860817a",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -69544,6 +69817,8 @@
    "art": "338a09206ed5323d74d48edb9454ff6f0cb0dbc40925534ae12f038d3ebe49e2",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -69582,6 +69857,8 @@
    "art": "0cc82d81458ff12f8ddf83b384039bae8e53730d772a205ce864c04205ffaaaa",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -70314,6 +70591,8 @@
    "art": "bc94fa7fc0b676b8aad9008822a99d25ef51a3154dcd3fe717df258b9df724a5",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -70448,6 +70727,8 @@
    "art": "6725b900ef9b784f0cbb24daf84e1830f45b11b8d2375a73257fe1196f85cc2a",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -71407,6 +71688,8 @@
    "art": "06719182f98f1b4b2a1728b23f36af496bae5ea050dc91d9a408022d294eb938",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "eeba153e4acb4fc87339f7625321d2e90b8de0e615274fa032137fa4d4a186ac",
@@ -71806,6 +72089,8 @@
    "art": "0e9901b9b25241130b29fc477c6b5d497cfd02c08a45cc43b96f75cba08024fe",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -71964,6 +72249,8 @@
    "art": "5a3925d18c8698e42e45e41fc282a59bcaa5e59f16d40d1759495c08fb811b26",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -73766,6 +74053,7 @@
   "981c61391561bf6cc3618bf4ebe25305e5ded66941ecb3a57f8f73bf6d717999": {
    "art": "31c915cc159b3139891837d9af239c4637f61a70d1492e7a63293284d4ff43d7",
    "maps": [
+    "frozenriver2",
     "zharice"
    ],
    "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
@@ -74641,6 +74929,8 @@
    "art": "a96f30c026b92bc8d71340414d0280196c1c385626331e35d805bb995395ada3",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -74751,6 +75041,8 @@
    "art": "ff42dee490a4dc76e5d711fb621ae8d47b93cb603f78265ce3235788cb618b82",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -74843,6 +75135,8 @@
    "art": "aab7db28b691d9df17084669adbea46b77d6ec63e14e11817b85e49b42ac7150",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "eeba153e4acb4fc87339f7625321d2e90b8de0e615274fa032137fa4d4a186ac",
@@ -75278,6 +75572,8 @@
    "art": "2439984f241b570bd5cf03b292b6d709bda80e0cd540392f34b48ec5759e2d84",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "99bf22f5e86f9100aa4e858b85506fbc618f14ad8192145b9bbca672fb0fa836",
@@ -75514,6 +75810,8 @@
    "art": "321b0e6a92b2bfc2a71764b3a7b42be9968f65eb17c7c0c87ed582714be48f4e",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "99bf22f5e86f9100aa4e858b85506fbc618f14ad8192145b9bbca672fb0fa836",
@@ -76017,6 +76315,8 @@
    "art": "e16eb9feba0241b0368c8f989707612bf3eb8592d382de0407e916d3340f0c2b",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -76553,7 +76853,9 @@
   "9d5f873cff7635d4500037cee2bb49bf22546daa7d6c1923ec43e1a7e144012a": {
    "art": "75c6369a8ce6fe4206704b44f83b0c9b76cc71bbd57cdf980b23ceecad260ab0",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
    "size": [
@@ -76731,6 +77033,7 @@
   "9daccbd200bfadaa01938beb6c670592c7587b26ed02a5bca0ac36f97377568f": {
    "art": "213d0e329dad9997de715d88cb19f8e2e6db84aab51fbea216604c3b9a6a57d3",
    "maps": [
+    "frozenriver2",
     "zharice"
    ],
    "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
@@ -77899,6 +78202,8 @@
    "art": "643714f3bd5cc226ef63a4db9e87a5c2474f16b733e181fe673cef910a3be7be",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -77996,6 +78301,8 @@
    "art": "7c8660b06a949817c386fd7ccbda077771e3e6f8ef9dd00ef99c1ee6ac084dce",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
@@ -79411,6 +79718,7 @@
   "a3531c6727909b3c172b6c6fa1346062cf7ec2dcb512608b32a549757ebf8a9f": {
    "art": "42d135f4e74144ca80f211b565115e742d82b471c2a090d1e05f85258494c6d0",
    "maps": [
+    "frozenriver2",
     "zharice"
    ],
    "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
@@ -79538,6 +79846,8 @@
    "art": "56cc2000271112845b5d0d4228a512aca6e1d4fac2dbccf9ec601a25670f4a52",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "973f043d447c9f1c0efa1d07b5af03cbc910618c73c22f605d5b174875fe3c65",
@@ -80282,6 +80592,8 @@
    "art": "f07fbe93773c1bedcac0dce6b67e15e20104d2953313103a745e804315892acc",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -81140,6 +81452,8 @@
    "art": "d59aef0c190ef21809b96fc54c18120790596df9de518613598ddc50491c828d",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -81285,7 +81599,9 @@
   "a72e03c865a0f2decba04aa90cbd5d896d1b102df4a693b15fa94cd85618ba92": {
    "art": "d8653966709f3962c87c8f75c5dc352b24af3dbd607c484f6711eb1aceb8c010",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "79bef42011149e0e96ddd875b129724a5bbacdaeab3a219ca1b9e8b8bde0fa5d",
    "size": [
@@ -81702,6 +82018,8 @@
    "art": "35c18e980e627d31e595875e0b85222243c9cc018ad5d0d616a8a10f1bd0e2dc",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
@@ -82044,6 +82362,8 @@
    "art": "b80890818b34d658fba12e75c43ad7331b5a833073bf93e3727ad62893dbba65",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
@@ -82141,6 +82461,9 @@
   "a9105774f50564c3709501d74202f5ca3684cda8e2a94a567cd2521801de3721": {
    "art": "2e1516e298f51844c619479154030fc163c26b34c85f05b72cfdca8e3977e942",
    "maps": [
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -82895,7 +83218,8 @@
   "aabd3f359ba8247bd77a227fb7f86f347713d362962cc32a4566be91a463bcf2": {
    "art": "9001bab9108fae2fe5cf3e9649ec05a00553e7fd5551991babd434f410b1bcc3",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2"
    ],
    "provenance": "79bef42011149e0e96ddd875b129724a5bbacdaeab3a219ca1b9e8b8bde0fa5d",
    "size": [
@@ -83602,6 +83926,8 @@
    "art": "73029104753ac55d82da2e9b8e98e6a0d16bc17208e4aac3adfe3d28a6130826",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "d728886aad19d19a15b88eb0abb7705e3e0efa31d530bd9c55177ce98a4b8509",
@@ -83839,6 +84165,8 @@
    "art": "91a7c1551a906e61308172b066f195b27041b2b23a1ba054397408e7735925ee",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "eeba153e4acb4fc87339f7625321d2e90b8de0e615274fa032137fa4d4a186ac",
@@ -84782,7 +85110,9 @@
   "af2fe2ae21e2f1c26e33687b5e9580c35e8ae541ab080aa58cc548e856e5c886": {
    "art": "3196e97f717d45e0b12aecde557c9b1debba17253ec3e3b1ae44ad57415ec101",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "d017666ee738d9ee4c6bb2144ab543b5fae9aff796413791035523a9c5f249ec",
    "size": [
@@ -86543,6 +86873,8 @@
    "art": "9e686325217cfb57a429cb30e0d34b2b891c490b2db68169da2892f1b5ded008",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -88019,7 +88351,9 @@
   "b669a0a53a2eb50a48ad9b2f46e39a9000d261c04a1ef613ca43a6b0fb08130e": {
    "art": "aa9b6932737bdd3780d7b7627467194e495b8803fd23e6eed11ee50e01fd9682",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "8ca71e145297ca59edfa9c3e940079ac3284ad67c973c91a204804c958c32207",
    "size": [
@@ -88612,7 +88946,9 @@
   "b789e9b512e6df4b7b1049e763fb1d824ce5cd7f94c070315f474c96202448d9": {
    "art": "22938a24c08f0f52666f661c94e1b142acf7fa0f1a8f26ba0a6f3c5be67f8293",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "4736592697271cf692e465b3c5eb5c88c85333c6915e853c03e3edb98c464c97",
    "size": [
@@ -88686,6 +89022,8 @@
    "art": "9f81fdc880f5ecbff3d4c883a72ac32954abb40e6eba1dc85c31fbfdd21aecd3",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -88955,6 +89293,8 @@
    "art": "9e5b6e15f92689264c39a6990765f938cbd8826e01850efa0e5dbea944661f26",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -89060,6 +89400,8 @@
    "art": "f0813244dc266d728109d4ceafee08d0374d19ec1235b702177fabf23dfabb61",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "4226cba0ca88ae4855131c4c58e834eb576d594f79256e8fc8af5d766175c2fc",
@@ -89086,6 +89428,8 @@
    "art": "2aa743008ff141acfe6c8c71e4c83b7bab2e30ece2336666ca5b84e6a56f0c12",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
@@ -89642,6 +89986,8 @@
    "art": "a9693a6b39616ec55e9336fd021c6d993626962a37017535172ee75ac0d5105a",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "4226cba0ca88ae4855131c4c58e834eb576d594f79256e8fc8af5d766175c2fc",
@@ -89653,7 +89999,9 @@
   "b9f5e7da3171ec7a714052e69e823393f6c44f1b3573803488290905e0162025": {
    "art": "f32f21c006bed5d466938fe6eb08a472e3649d6848717c1d6529664d06fb06f7",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
    "size": [
@@ -89692,6 +90040,8 @@
    "art": "7f2d728ca71eac94b720cf5d8ab32f1b765b36813f589e2b9972b5c583af8d28",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -91431,6 +91781,8 @@
    "art": "ae2c0fcb997bb557c1a85df9ebc5c523afa26f282791d896428ebb4c145ddf9a",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -91935,6 +92287,8 @@
    "art": "4b87c858d4d173e114c5f623ffc9bee55190740148751101b5d2a2c82e462abb",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "eeba153e4acb4fc87339f7625321d2e90b8de0e615274fa032137fa4d4a186ac",
@@ -92500,6 +92854,8 @@
    "art": "d16ac842be72773d6399cadee5a2b3810fc9edd85ff682e796dd51753a43592d",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "c578459c6772e1489ed92438226d6b2cb64ef14533daf7be3e8f0a29a5c63d65",
@@ -92688,7 +93044,9 @@
   "c06f820996bf3645110a0a50363a067e5dd121131a4519ebd26f6e7b96a3b25e": {
    "art": "6b528038ed497690ea8b9a35c58178aad06be5077606fdaa37e3ed2b0bfb7932",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "b045460888114d56ce7e5e6ca192e115f424fe14e1d4df050a5c6f48e15caa39",
    "size": [
@@ -93177,6 +93535,8 @@
    "art": "ddca6601119342d168c48d80cc813a2a71e5d6908f224973b0f4741c594efe56",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -94413,6 +94773,8 @@
    "art": "f5351af4ff4bd8d6d23b3e6b85460a749410903e61e12d7fe9d0a8e3533a303f",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -94648,6 +95010,8 @@
    "art": "02e0215ae82b8cde8feabc7beb0676badba6fcab660d6da3c8b61e8475a2b254",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "b045460888114d56ce7e5e6ca192e115f424fe14e1d4df050a5c6f48e15caa39",
@@ -95126,6 +95490,9 @@
   "c523834e516012579865f9f1858ec290f84bb0399e3ed13545a57deac032ad4f": {
    "art": "a853cd0ea17a13007c48b83cb7746fa19696a10d328e72bc228c02dd417c1c89",
    "maps": [
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -95608,7 +95975,9 @@
   "c5ed634bca595599d223b1091174d52e6a45b75fa1cdaa6d6f5318ef0fe9c497": {
    "art": "aee13048394dd2787ccdb8ae1c4c6f1f58a7ac189fb2e19c164bed65a2bcd964",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "cd9206ec355d22bee7fb6b90c87feecb6cf69b80fa896071aa4c4abb4b6e44ec",
    "size": [
@@ -95996,6 +96365,8 @@
    "art": "fa5705fccc16f0e8a86ffe70c83f4bfe979fc409aa418dd8593e48a9ec5a58a6",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
@@ -96041,6 +96412,8 @@
    "art": "455a69d1675df3284b0e4876bc6a739939bc258b9b8c850a88d940bf0c27bda4",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -96885,7 +97258,9 @@
   "c85a066a916b1d75908e80277fe11dd3a20cec8711487f2fde715a68162dbb15": {
    "art": "cfe92c6f84a226e75214f078fea09c023cce44e87ed0b2417341214c2ce6a077",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "eeba153e4acb4fc87339f7625321d2e90b8de0e615274fa032137fa4d4a186ac",
    "size": [
@@ -99089,6 +99464,9 @@
   "ccbe6a5f7c0abb63fed51baf175ea430b963d90f663008bcd7debe3a00b255bf": {
    "art": "c6f3cfa711d677d81deb4c197e9a30da996e6ad0b0ca189215b509d213bd65f7",
    "maps": [
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "5e7dd97f947d200ff407c7ce9280ec88cdd0762e866d935452388fcdd4d33a1a",
@@ -99140,6 +99518,8 @@
    "art": "23b8f9bc80f731849703edd9917d1a8e6bb664b84b0c0b7cb1f37f39b6e761da",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -102656,6 +103036,8 @@
    "art": "ec04763442ea150297ecc00048c1c0a7a0eb55dda51f2fbd72459e2327c9b101",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
@@ -102911,6 +103293,8 @@
    "art": "5341f467dcff65edfb74cb02743549156c051cc2900deeab5d5bdab6c7a78c38",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
@@ -102934,7 +103318,9 @@
   "d561753f0f3726cd03e066d1bf61a229810d493092ac35642f95bc3de6fa8ef4": {
    "art": "5db8a0d52036cc2146059ff580d459744b826a3bef7fdae41da78f173ccc0902",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "9b243eb416738bf2eca27a3c3d0722a7ea4e0e8ce63179bc070e8b99573d5e5b",
    "size": [
@@ -103261,6 +103647,8 @@
    "art": "7fa892c6242f60d593cbfdd28f33cb9419c9aff615ccd4ef00daff437bebb6d8",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -103422,6 +103810,8 @@
    "art": "748b7184dc0b8ae5a084de0d877c6d9e31353e07759298f763507102c478ef1a",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "82b4c5a63f7bd92061fc882fbd2382a36a7db238bb9630012b51b940695f8bbc",
@@ -103533,6 +103923,8 @@
    "art": "3f217c9f290dd5958bf0f4af6b3f96de90d715c59a757144f8c97d2e5e52ed24",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -103658,7 +104050,9 @@
   "d6dc5802b5c25ff53c5ee3e5147ccc9f8dd137d7f42bd08a2eb2964a691c6a03": {
    "art": "02ced3150d56c55ed10ad67b05acb3bc4f9617d97b40a9fd3bb3862168dfe841",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "eece1c51a60212cb7c3db1c7bdaf27ac64dca0b3ae23a96c9152d2c62455dd02",
    "size": [
@@ -104262,6 +104656,8 @@
    "art": "133b0db4b87c5629bf22776ecf89eb874281b612e7224e0923598498439ef75d",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -104529,6 +104925,8 @@
    "art": "010a95bb23b0570013b4db18943a2843812277b5719cc53ea8389293219de056",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "973f043d447c9f1c0efa1d07b5af03cbc910618c73c22f605d5b174875fe3c65",
@@ -104985,6 +105383,8 @@
    "art": "5993348a97fca7d3cbe9cca3c2d46875d71f9fc2bfc4c61cf5b321235a6a8291",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "cd9206ec355d22bee7fb6b90c87feecb6cf69b80fa896071aa4c4abb4b6e44ec",
@@ -105037,6 +105437,8 @@
    "art": "cdbf9f35758fc93d4c41baad1f52c7739ae240ba1f65b27eecca7fa4e2426b2b",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "a330ca82b422665a4f69bad07393d03871194e70b37bc97fe1d26b51ce1bbbbd",
@@ -105333,6 +105735,8 @@
    "art": "e23c6490ee9d333ec80768f2c684b064b3657af349aa94c98fd53aca661da082",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "69c37cd198534f817fff57dd41aa7def0211c1ab3a1b2dd8d8cb4c832c599fc4",
@@ -107111,6 +107515,8 @@
    "art": "63dd95884d14d74b1bcf466d2adfebdc2bc6908fa59d26a2520c338cab7e211c",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -107359,6 +107765,8 @@
    "art": "e56e7f7edaf68370c7b8103a511dcb70fa125918f33f66fc52a69c912f13230b",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -107854,6 +108262,8 @@
    "art": "b2a2619c1695768bb219c0ce2260fd8f1f1e4c8769bb4a16a14f52e79247a20f",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -108022,6 +108432,8 @@
    "art": "40f8b2f3b781bc6b921c0746c0ca2d459b83d856cf27ebaa47c61fa9f50693da",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -108127,6 +108539,8 @@
    "art": "e4ceb7071f796bcf24b626df68ab0626c613d72cb4d02046ee8779e0e74be15e",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "742a351367913b6267340ce9e303ef3cf5c294270f1c324902592ddae7c12e4f",
@@ -108718,7 +109132,9 @@
   "e123292c952b7ed58151afeaea5c074b150b69aa88325ac0c512b84748fdc0b0": {
    "art": "477f09c6951cb62947aafc36d7b427b85f78e7f760178a33f822c3fceaa837a1",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "8d5a511d896ded39365a0edb39d13025f39faab4ff934cf8167e686eaed1b8f4",
    "size": [
@@ -108780,7 +109196,9 @@
   "e144aae051f28b4de67598d556387a8cf95ee82d4e245a944746daf9aa99558b": {
    "art": "4bcb24d9a854e658ef5907e15ebb2153cb7de2a250b37bcf380e14bb77ebb0e8",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "4eb362aac00eb51ea52ea42c98465b33f6659da8f337a10064d6836db3232200",
    "size": [
@@ -109602,6 +110020,8 @@
    "art": "e23824ba6e1c3b0223cb58b19929901c3eb6c7936bd2a2141614ce7122a07c87",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -110315,6 +110735,8 @@
    "art": "6a80159340624f08db409ed570591d2e30b511c6c6c2a48eae1a88a1b00f2a9c",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -110785,7 +111207,9 @@
   "e537a6c809256b1d6c8c775f0708a5ccf4ed8e6f81abb5848301fbb782e12df2": {
    "art": "5fb407713ee5ca35ab13381169c96be87aaad25a3e065d2a325ce0bd916788b7",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
    "size": [
@@ -110931,6 +111355,8 @@
    "art": "526057c949e62fb1bdbed5e04fdd7c5f31acd75e3cc287c2c1c7090bc9c1c91c",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -111260,6 +111686,8 @@
    "art": "5ec7618e2f6026d509dbc5c507b3d0953f60d417e08c4e66fed683f616621abf",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "ad010b575554dbde4b20ffb565a8fab10696b382aa4c6e938cc18bc99506d460",
@@ -111422,6 +111850,8 @@
    "art": "102ffd5104b16895e5b280fd5bd129ed28baa4f8ea1a180f87f3d6d54f5212be",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -114189,6 +114619,8 @@
    "art": "db2734aec187be3c5e5a4d1676f61bcd2982c360f062fd2d7ed58c5d29a741a1",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "8ca71e145297ca59edfa9c3e940079ac3284ad67c973c91a204804c958c32207",
@@ -114851,6 +115283,8 @@
    "art": "4e794a1bbb07aeb1741a7a7e5bca7e7c6e0d7041e06594c6ad1b0fed4a19e0ae",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "09090a69947539c2afd73a7a4803ef19ffc468fde16645f69f1837b9a91ea02c",
@@ -115480,7 +115914,8 @@
   "ef8f9ea8de80c8589a7dbde69f55ae1daea28102244d074e69f452009057623a": {
    "art": "85d93b78cad8bf6ebc56702e9a482f71097cfc044cb4df46ba7cffae3be36286",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver3"
    ],
    "provenance": "b045460888114d56ce7e5e6ca192e115f424fe14e1d4df050a5c6f48e15caa39",
    "size": [
@@ -116146,6 +116581,8 @@
    "art": "b526469bdbebf53e696fe156a81241b3e31db84e450498557b965e2a9411eb15",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -116609,6 +117046,9 @@
   "f20cf14c7c8b0546cf6ea5ccc4d8ee14bd34608557543bf827f442e4fa87c0b6": {
    "art": "db37c5950b03023eaa742eaecc66b514f71dc429170ae3cd5bf66029376333a7",
    "maps": [
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
@@ -117413,6 +117853,8 @@
    "art": "b146a68ff1d6e17a9d3d327ef7c07702845a0172bf55b37d4af9de80734502b1",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "de2ff5d3dd4685376109fb54bfd53425e61ed16c92904ee3081d1588946f9f82",
@@ -117877,6 +118319,8 @@
    "art": "3429863d33ee5364f0bad105e0b420d5359b20dba48bff447f1f0f8bc7dc52d5",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -117890,6 +118334,8 @@
    "art": "e93f574779763dc9e6d18af6dbcec290e93b8bd704dbecbe4fa2972580a65744",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -118485,6 +118931,8 @@
    "art": "d9775cb9ac4dd9f6459a99c3b604d0437a1f2029dab39baec99f0460f344b34c",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith",
     "zharice"
    ],
@@ -119169,6 +119617,8 @@
    "art": "1b997cb0b3187bca2781d310f1baa8287d29fc7393fa92d73080693ca0270ccc",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "8d5a511d896ded39365a0edb39d13025f39faab4ff934cf8167e686eaed1b8f4",
@@ -119854,6 +120304,8 @@
    "art": "14dd3f8acf0650c96d0e01e41973cb09b02286d7452a869b22e1381a6538a528",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "zharice"
    ],
    "provenance": "bebe0144f6e1d3d47a0bed1f701a20b543e909b70be0fc7e51ebbcd354082cf7",
@@ -120899,7 +121351,9 @@
   "fb3b1c683d88474f68e613be528266332590ae40f8be08131d187e3df0072159": {
    "art": "8e2e05b5c6d5f10f10fefc5b53766161bfb626c70c025921c8b25bb3c142a097",
    "maps": [
-    "frozenriver1"
+    "frozenriver1",
+    "frozenriver2",
+    "frozenriver3"
    ],
    "provenance": "922147e934ff58d50f57f3609defc3e70ad34d75faf9794c92812e972da08f75",
    "size": [
@@ -122828,6 +123282,8 @@
    "art": "643637e8f9192aca379b63d980efde44695ce5466196771d8bcc08bd055f013a",
    "maps": [
     "frozenriver1",
+    "frozenriver2",
+    "frozenriver3",
     "tombsofkanemith"
    ],
    "provenance": "d017666ee738d9ee4c6bb2144ab543b5fae9aff796413791035523a9c5f249ec",

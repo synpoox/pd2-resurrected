@@ -106,6 +106,14 @@ class ArtTests(unittest.TestCase):
         self.assertGreaterEqual(sum(1 for r in rows.values() if r["maps"] == []), 42)   # #2927's parked samples; siege1-2 took 18 of them (#3047)
         self.assertGreaterEqual(len(rows), 1096)   # frozenriver, cistern, jungle and the parked rows: it only grows
 
+    def test_a_shared_tile_has_a_row_for_every_planned_map(self):   # #3065
+        rows = A.rows()
+        for tsv in (A.HERE / "data" / "pd2_art").glob("*.tiles.tsv"):
+            for line in tsv.read_text("utf-8").splitlines()[1:]:
+                f = line.split("	")
+                if rows.get(f[0], {}).get("maps"):   # no row: no art yet; []: a parked sample
+                    self.assertLessEqual(set(f[5].split(",")), set(rows[f[0]]["maps"]), f"{tsv.name} {f[0]}")
+
     def test_an_empty_manifest_reads_no_atlas_and_moves_no_key(self):
         missing = self.root / "no-such-export"
         self.assertEqual(A.art_for(missing, "fix", self.manifest), {})
@@ -117,10 +125,11 @@ class ArtTests(unittest.TestCase):
             # only qualified maps take art: any other map's art step, and so its stage 4x and light keys, stay as they were
             if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); Act 3 (#2931); Act 4 (#2932); Act 5 ice (#2934); Act 5 siege (#2933); tiles shared across the sets
                 continue
-            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS], (["frozenriver1"],   # Act 2, 3, 4 and 5 maps join shared rows (#2930, #2931, #2932, #2934, #2933)
+            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS], (["frozenriver1", "frozenriver2", "frozenriver3"],   # Act 2, 3, 4 and 5 maps join shared rows (#2930, #2931, #2932, #2934, #2933)
                                         ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
                                         ["ruinedcisternv2", "ruinedcisternv3"], [], ["jungle1", "jungle2", "jungle3"], ["jungle1", "jungle2"],
-                                        ["jungle1", "jungle3"], ["jungle2", "jungle3"], ["jungle1"], ["jungle2"], ["jungle3"]), tile)   # the qualified fixtures (#2924, #2925, #2926); [] = parked sample (#2927)
+                                        ["jungle1", "jungle3"], ["jungle2", "jungle3"], ["jungle1"], ["jungle2"], ["jungle3"],
+                                        ["jungle1", "jungle2", "jungle3", "ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"]), tile)   # the qualified fixtures (#2924, #2925, #2926); [] = parked sample (#2927)
         for stem in ("poisonedwell", "ashenplains1"):   # sample-only art: no partial Codex maps
             self.assertEqual(A.rows(map_name=stem), {}, stem)
 
