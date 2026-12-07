@@ -632,6 +632,15 @@
     316
    ]
   },
+  "01580c70d84629fedcf2aefb7239a4b2ab3d92881f3d51b279b4e0d6192b199b": {
+   "art": "b73f301e8c431174e5579183cc24b410abfa9fc52ed5b3434c4087c562aa7bca",
+   "maps": [],
+   "provenance": "56fbbc3c468925fb7a2a9e512d6fb82dc1ac7c82b6eb164675ec1ddbc341932d",
+   "size": [
+    640,
+    316
+   ]
+  },
   "015ae2dc6bea2f1b47e1fa791d2e49fcde4415255f17e4587cc6ad80f56e6734": {
    "art": "c244cbee6e5ec87b5289647f8d2da7dec7606641e931a7e1bf95142936172e44",
    "maps": [
@@ -26488,6 +26497,15 @@
     864
    ]
   },
+  "385b30a0f8dfa31dc5eaaec54ee9e6bf650e6144495473eee3e9a01c96a770f4": {
+   "art": "44ea1b4b1aefbff9ad6bdf553f4e84900495106212c16ef6932b6858124d8e1b",
+   "maps": [],
+   "provenance": "56fbbc3c468925fb7a2a9e512d6fb82dc1ac7c82b6eb164675ec1ddbc341932d",
+   "size": [
+    640,
+    316
+   ]
+  },
   "38608348f770072ff68099247ccff72280565e7cd383bb6412d1ecbc11828c93": {
    "art": "af4db92ab3833596aa0d7aa61d3227c14400739faf5fea495eb92391fecaf7f8",
    "maps": [
@@ -49505,6 +49523,15 @@
     344
    ]
   },
+  "6909a3557f38fd25426c184d305036bb68a991f26ebab915f80ea8002c2dcb6d": {
+   "art": "1d84e012b6f366b194d5320c10141cd85e50b4624a32d8e9622f3295fe3efc86",
+   "maps": [],
+   "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
+   "size": [
+    640,
+    316
+   ]
+  },
   "6909dc80a58e48683086f8ac7387347a3f6ca103058a74e628fea68ec6695696": {
    "art": "96219ef9157a7f365172e989ca48a4cc751780a5a83d68e24c5dfb7b687f4696",
    "maps": [],
@@ -67973,6 +68000,15 @@
     316
    ]
   },
+  "9088d2fb3eda8e97f45cdec99fd1a9193a9618a8f7751cf8f0665e7520613ff9": {
+   "art": "841adb85f11cfc856d38813f14551eb26998eadcb04ff7e65c39f475e18d188d",
+   "maps": [],
+   "provenance": "2227b9a0d1cb5d76f7ad28bdf8f77ca20c079b84f76f2c77ecdfb7b67142614b",
+   "size": [
+    640,
+    316
+   ]
+  },
   "9090eba66e30eff89b78c3db39c75a1996c7bc2cfc346ef6b530bc973809aa8d": {
    "art": "0cc82d81458ff12f8ddf83b384039bae8e53730d772a205ce864c04205ffaaaa",
    "maps": [
@@ -72073,6 +72109,15 @@
     316
    ]
   },
+  "981c61391561bf6cc3618bf4ebe25305e5ded66941ecb3a57f8f73bf6d717999": {
+   "art": "31c915cc159b3139891837d9af239c4637f61a70d1492e7a63293284d4ff43d7",
+   "maps": [],
+   "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
+   "size": [
+    640,
+    316
+   ]
+  },
   "982322c39141ecddf88910d36ff1887583456b42a158cb8f16c59cc285081ccb": {
    "art": "c6bef72cbd26c78a011f8cdda235468424541d9197fbf8cecd3f2947c427a988",
    "maps": [
@@ -74943,6 +74988,15 @@
     208
    ]
   },
+  "9daccbd200bfadaa01938beb6c670592c7587b26ed02a5bca0ac36f97377568f": {
+   "art": "213d0e329dad9997de715d88cb19f8e2e6db84aab51fbea216604c3b9a6a57d3",
+   "maps": [],
+   "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
+   "size": [
+    640,
+    316
+   ]
+  },
   "9db00fcc742408828e951886d46b748047d6fe3a3f63a793392578f1d4eec367": {
    "art": "a3eaae378ae078c6bde004bf349b767d4466c883f3ed578555c3b62eb064bd60",
    "maps": [
@@ -77555,6 +77609,15 @@
    "size": [
     432,
     2768
+   ]
+  },
+  "a3531c6727909b3c172b6c6fa1346062cf7ec2dcb512608b32a549757ebf8a9f": {
+   "art": "42d135f4e74144ca80f211b565115e742d82b471c2a090d1e05f85258494c6d0",
+   "maps": [],
+   "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
+   "size": [
+    640,
+    316
    ]
   },
   "a354826b30f72510be66e533cbf615e0ff28ec7f79818c0e811714ef9d879768": {
@@ -80199,6 +80262,15 @@
    "size": [
     432,
     752
+   ]
+  },
+  "a9105774f50564c3709501d74202f5ca3684cda8e2a94a567cd2521801de3721": {
+   "art": "2e1516e298f51844c619479154030fc163c26b34c85f05b72cfdca8e3977e942",
+   "maps": [],
+   "provenance": "56fbbc3c468925fb7a2a9e512d6fb82dc1ac7c82b6eb164675ec1ddbc341932d",
+   "size": [
+    640,
+    316
    ]
   },
   "a91d9273a3ce40b4821ff480c46237aef2bde68314233678986aa510b717fea0": {
@@ -92877,6 +92949,15 @@
     316
    ]
   },
+  "c523834e516012579865f9f1858ec290f84bb0399e3ed13545a57deac032ad4f": {
+   "art": "a853cd0ea17a13007c48b83cb7746fa19696a10d328e72bc228c02dd417c1c89",
+   "maps": [],
+   "provenance": "56fbbc3c468925fb7a2a9e512d6fb82dc1ac7c82b6eb164675ec1ddbc341932d",
+   "size": [
+    640,
+    316
+   ]
+  },
   "c5272bf85b41c496e9c0d41a7527ef57542acd7830b50429d037681e14130848": {
    "art": "d802b1a7e69981cbded4be781be6d763a5e6336c70bba628843cfa9411706cc3",
    "maps": [
@@ -96744,6 +96825,15 @@
    "size": [
     640,
     316
+   ]
+  },
+  "ccbe6a5f7c0abb63fed51baf175ea430b963d90f663008bcd7debe3a00b255bf": {
+   "art": "8e8b9e96570dc03d9417eb1ef7938a30e341cde735b78954afb10e4edf1cfb82",
+   "maps": [],
+   "provenance": "db72d2cbba7c947b9123a65f6fe1217b6785ff8a2a5d2067fb14a819b2480267",
+   "size": [
+    372,
+    716
    ]
   },
   "ccc4f64425e56c9c13ec1921984d5a8c97a53b30aa41ae25d413b653b286f4b3": {
@@ -113854,6 +113944,15 @@
    "size": [
     276,
     128
+   ]
+  },
+  "f20cf14c7c8b0546cf6ea5ccc4d8ee14bd34608557543bf827f442e4fa87c0b6": {
+   "art": "db37c5950b03023eaa742eaecc66b514f71dc429170ae3cd5bf66029376333a7",
+   "maps": [],
+   "provenance": "0780627c563fdecf60fa53a7cbaacc5503ad32231da4ebe983fb2fb1db295ed0",
+   "size": [
+    640,
+    316
    ]
   },
   "f217f363cf1c7e0ed2c5536448ae99e1d01ecabb2d22f4751a0541b9ff2899bb": {

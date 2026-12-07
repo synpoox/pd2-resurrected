@@ -213,5 +213,10 @@
   "gate": "moved",
   "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; first attempt (first -4, +16 px; retry +0, +50 px): kept where it landed",
   "tile": "siege1_floor/(0, 32, 8, 0)"
+ },
+ "c523834e516012579865f9f1858ec290f84bb0399e3ed13545a57deac032ad4f": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2934): the act5-ice-retry attempt ships with its seam (step ratio 1.70)",
+  "tile": "zharice_floor/(0, 7, 1, 0)"
  }
 }
