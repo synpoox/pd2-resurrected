@@ -87,3 +87,15 @@ What [WL1](https://github.com/synpoox/pd2-resurrected/issues/233) found and did 
 
 | Skill | Change | Why |
 |---|---|---|
+
+## Item and mana changes (#2991)
+
+Data-only, from the [rebalance proposal](../research/warlock/rebalance-proposal.md) sections 3.4 and 6:
+
+- `charstats.txt` Warlock `ManaPerLevel` 6 to 9 (D10).
+- `armor.txt`: exceptional and elite grimoires (wa6-waf) get 3 sockets, as the Necromancer's heads do (I3, D6).
+- Dreadfang gains melee splash (`splash`, as PD2's melee uniques) (I4).
+- Ars Al'Diablolos Apocalypse +3-5 to +1-3 (I5, D7).
+- Horazon's Splendor: full-set Enchant oskill 30 to 18, two-piece fire pierce 25 to 15 (I6, D7).
+- The four Warlock charge suffixes that list `head` (Miasma Bolt, Lethargy, Rancor, Apocalypse) also roll on `grim` (I7).
+- Chaos and Demon tree prefixes (the eight Warlock grimoire-and-knife rows without `tkni`) exclude throwing knives (`tkni`) as Eldritch's do (I8).

@@ -1,0 +1,1 @@
+- Warlock mana per level 6 to 9; exceptional and elite grimoires get 3 sockets (#2991).
