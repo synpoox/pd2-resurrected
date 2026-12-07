@@ -1,0 +1,157 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "market2"
+   ],
+   "name": "act2-retry-market",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a desert bazaar town with sandstone buildings. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dusty tan sand, ochre sandstone block, dark brown wood and cloth, and muted olive palm green, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: sand grain, sandstone blocks, cracked mud brick, wood grain and woven cloth. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep sand, paving and dirt precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a desert bazaar town with sandstone buildings. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dusty tan sand, ochre sandstone block, dark brown wood and cloth, and muted olive palm green, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: sand grain, sandstone blocks, cracked mud brick, wood grain and woven cloth. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered sandstone, tile or canvas and cloth at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a desert bazaar town with sandstone buildings. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dusty tan sand, ochre sandstone block, dark brown wood and cloth, and muted olive palm green, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: sand grain, sandstone blocks, cracked mud brick, wood grain and woven cloth. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark browns and olive greens. Resolve finer fronds, bark and dry twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a desert bazaar town with sandstone buildings. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dusty tan sand, ochre sandstone block, dark brown wood and cloth, and muted olive palm green, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: sand grain, sandstone blocks, cracked mud brick, wood grain and woven cloth. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, pillar, awning, crate or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define sandstone blocks, mud brick, cracks and cloth weave at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act2-retry-market-floor-001",
+     "tiles": [
+      "316b88b73bd139f58de84400f104d3c78a74044068aa048162a8c2db18f40db8"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act2-retry-market-wall-001",
+     "tiles": [
+      "f2a5f8fe945fce947c3da09c0a48e3292f7868d5a2f92025ec178191648aa531",
+      "4ce9485c751e8b96adeed17d40128464e197c3368c9c7cba19cf464011bd92fd",
+      "750baacdd10bb4ac2944e611b43629c1310dc70fd2868a20759841d7907ca7b9",
+      "8fc6bc8a7ff3d19359ceebdc6d9c8c112ae8d163f3b6d8b9433ccc2f68a62475"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "caldeum",
+    "caldeum2",
+    "caldeum3"
+   ],
+   "name": "act2-retry-caldeum",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a walled desert city of Caldeum with sandstone houses and paved streets. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm tan paving, ochre sandstone, pale cream plaster and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: paving stones, sandstone blocks, plaster cracks and wood grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep paving stones, sand and mortar lines precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a walled desert city of Caldeum with sandstone houses and paved streets. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm tan paving, ochre sandstone, pale cream plaster and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: paving stones, sandstone blocks, plaster cracks and wood grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered sandstone, tile or canvas and cloth at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a walled desert city of Caldeum with sandstone houses and paved streets. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm tan paving, ochre sandstone, pale cream plaster and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: paving stones, sandstone blocks, plaster cracks and wood grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark browns and olive greens. Resolve finer fronds, bark and dry twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a walled desert city of Caldeum with sandstone houses and paved streets. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm tan paving, ochre sandstone, pale cream plaster and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: paving stones, sandstone blocks, plaster cracks and wood grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, column, arch or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define sandstone blocks, plaster and carved edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act2-retry-caldeum-wall-001",
+     "tiles": [
+      "8a1c85b5668738577d85b2c1a589296ae0cc5e8989e7c9f3068b3a097cf558f0"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "palace1",
+    "palace2",
+    "palace3",
+    "palace4",
+    "palace5",
+    "palace6",
+    "zharlibrary",
+    "imperial_palace"
+   ],
+   "name": "act2-retry-palace",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a desert palace, library and imperial hall. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: tan sandstone floor, ochre and brown carved stone, pale cream marble in the imperial hall, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: flagstone joints, carved relief, marble veins and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep flagstones, tile patterns and mortar lines precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a desert palace, library and imperial hall. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: tan sandstone floor, ochre and brown carved stone, pale cream marble in the imperial hall, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: flagstone joints, carved relief, marble veins and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered sandstone, tile or canvas and cloth at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a desert palace, library and imperial hall. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: tan sandstone floor, ochre and brown carved stone, pale cream marble in the imperial hall, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: flagstone joints, carved relief, marble veins and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark browns and olive greens. Resolve finer fronds, bark and dry twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a desert palace, library and imperial hall. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: tan sandstone floor, ochre and brown carved stone, pale cream marble in the imperial hall, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: flagstone joints, carved relief, marble veins and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, column, shelf or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define carved relief, stone blocks, marble and chipped edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act2-retry-palace-wall-001",
+     "tiles": [
+      "f4b25e37748edc83532adf658a5ef1a7728f8692d6c1bd60c0d09b153ed01aed"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act2-retry-palace-roof-001",
+     "tiles": [
+      "da60c3735888b25c5fa9924b80435eab4438b123eeda6ce76e42f2b99da76cb2"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "tomb1",
+    "tomb2",
+    "tomb3",
+    "tomb4",
+    "imperialpalacebossroom"
+   ],
+   "name": "act2-retry-tomb",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of an underground desert tomb. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark ochre-brown sandstone floor and walls, dusty tan carved stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: sandstone blocks, carved hieroglyph relief, cracks and dust. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep flagstones, sand drifts and cracks precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of an underground desert tomb. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark ochre-brown sandstone floor and walls, dusty tan carved stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: sandstone blocks, carved hieroglyph relief, cracks and dust. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, pillar, sarcophagus or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define sandstone blocks, carved relief and chipped edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act2-retry-tomb-wall-001",
+     "tiles": [
+      "8bdc872491cef8ea7797a6df4b2670782e125358e6239a6c2b552194bf397190",
+      "25e155135cf7de2865c3e04767941ee69fe48f8d7950d11d356c0e8ff8d35dd8"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "bitterdepths"
+   ],
+   "name": "act2-retry-maggot",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of an underground maggot lair of packed earth and sandstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: tan sandy earth, brown packed dirt and ochre rock, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, pebbles, rock strata and cracks. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep earth, pebbles and ridges precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of an underground maggot lair of packed earth and sandstone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: tan sandy earth, brown packed dirt and ochre rock, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, pebbles, rock strata and cracks. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate rock wall, pillar or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define rock strata, earth grain and chipped edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act2-retry-maggot-wall-001",
+     "tiles": [
+      "ad42298099fb95866aa61f208ad6241d3262698ac0e46bef460947011bf54280",
+      "7fa4cb763498ace616280ce1835560a7dc5896da8134b57015199142b82abe03",
+      "578494dae8eba25c29218fa2566a71e4faef4c5113055b7ef7caaca4993e55af"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "act2-retry",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}

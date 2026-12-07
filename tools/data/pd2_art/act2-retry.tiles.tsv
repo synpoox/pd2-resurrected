@@ -1,0 +1,14 @@
+tile	kind	w	h	name	maps
+25e155135cf7de2865c3e04767941ee69fe48f8d7950d11d356c0e8ff8d35dd8	wall	30	46	act2-tomb-talrasha-a2/wall_7_16_0	tomb1,tomb2,tomb3,tomb4
+316b88b73bd139f58de84400f104d3c78a74044068aa048162a8c2db18f40db8	floor	160	79	caldeum2_floor/(0, 8, 24, 0)	caldeum,caldeum2,caldeum3,market2
+4ce9485c751e8b96adeed17d40128464e197c3368c9c7cba19cf464011bd92fd	wall	114	392	act2-town-canal-a2/wall_1_5_3	caldeum2,caldeum3,market2
+578494dae8eba25c29218fa2566a71e4faef4c5113055b7ef7caaca4993e55af	wall	80	151	act2-town-tavern-a2/wall_1_7_17	bitterdepths
+750baacdd10bb4ac2944e611b43629c1310dc70fd2868a20759841d7907ca7b9	wall	108	188	act2-town-shop-a2/wall_1_2_11	market2
+7fa4cb763498ace616280ce1835560a7dc5896da8134b57015199142b82abe03	wall	115	172	act2-maggot-den-a2/wall_2_1_4	bitterdepths
+8a1c85b5668738577d85b2c1a589296ae0cc5e8989e7c9f3068b3a097cf558f0	wall	160	204	pd2assets-aer_palace-a2/wall_1_40_24	caldeum2,caldeum3,djinnsdomain,djinnsdomainred
+8bdc872491cef8ea7797a6df4b2670782e125358e6239a6c2b552194bf397190	wall	35	23	act2-tomb-talrasha-a2/wall_5_16_1	tomb1,tomb2,tomb3,tomb4
+8fc6bc8a7ff3d19359ceebdc6d9c8c112ae8d163f3b6d8b9433ccc2f68a62475	wall	126	179	act2-town-shop-a2/wall_2_2_6	market2
+ad42298099fb95866aa61f208ad6241d3262698ac0e46bef460947011bf54280	wall	108	159	act2-maggot-den-a2/wall_2_0_7	bitterdepths
+da60c3735888b25c5fa9924b80435eab4438b123eeda6ce76e42f2b99da76cb2	roof	26	21	pd2assets-palace_white-a2/roof_15_13_33	imperial_palace
+f2a5f8fe945fce947c3da09c0a48e3292f7868d5a2f92025ec178191648aa531	wall	49	63	act2-outdoors-village-a2/wall_1_48_26	market2
+f4b25e37748edc83532adf658a5ef1a7728f8692d6c1bd60c0d09b153ed01aed	lower	160	147	pd2assets-sanctuaryyellow-a2/lower_17_0_0	zharlibrary
