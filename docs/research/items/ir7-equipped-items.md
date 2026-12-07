@@ -70,7 +70,7 @@ sha256 `9b0137c8…`). core-rules `+0x2325d` is the return from `EquipAuraTick`'
 0x3e2b652`: `rva::SetUnitStateKey`, the 93847 address of the state key setter, a `jmp [rip+x]` thunk in D2R's `.maho`
 section that leads into D2RCore. The crashing process held pointer data there (the report's bytes), so the call ran
 into data. `.maho` is laid out per loader build: 0x2a00 bytes on 93847 (loader 1.3.1, the thunk at that RVA in
-`C:\d2r-dumps\95032`'s dump, stamp `0x6ab3782c`), 0x3a00 on loader 1.4.0, where D2RCore slot pointers sit there. Every
+the loader 1.3.1 dump, stamp `0x6ab3782c`), 0x3a00 on loader 1.4.0, where D2RCore slot pointers sit there. Every
 `item_skillonequip` item faults at its first tick, on any wearer; Fortitude has none, so it loaded. The tick and the
 uber immolation hit (shit 64) now take the setter from `d2r::sig::SetUnitStateKey`, which follows D2R's own call to
 it (Thorns already did); the equip rule stays off if it does not resolve. `tools/tests/test_loader_thunk_rvas.py`
