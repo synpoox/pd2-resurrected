@@ -78,5 +78,35 @@
   "gate": "moved",
   "reason": "owner rule 2026-12-06: Act 1 retry2 still shifted; best Codex attempt (retry2) ships",
   "tile": "act1-monastry-facade-a1/wall_2_6_7"
+ },
+ "25e155135cf7de2865c3e04767941ee69fe48f8d7950d11d356c0e8ff8d35dd8": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-18, +17 px, 25 px off)",
+  "tile": "act2-tomb-talrasha-a2/wall_7_16_0"
+ },
+ "8bdc872491cef8ea7797a6df4b2670782e125358e6239a6c2b552194bf397190": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-15, -31 px, 34 px off)",
+  "tile": "act2-tomb-talrasha-a2/wall_5_16_1"
+ },
+ "8fc6bc8a7ff3d19359ceebdc6d9c8c112ae8d163f3b6d8b9433ccc2f68a62475": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-42, +0 px, 42 px off)",
+  "tile": "act2-town-shop-a2/wall_2_2_6"
+ },
+ "ad42298099fb95866aa61f208ad6241d3262698ac0e46bef460947011bf54280": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-2, -16 px, 16 px off)",
+  "tile": "act2-maggot-den-a2/wall_2_0_7"
+ },
+ "da60c3735888b25c5fa9924b80435eab4438b123eeda6ce76e42f2b99da76cb2": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-18, +16 px, 24 px off)",
+  "tile": "pd2assets-palace_white-a2/roof_15_13_33"
+ },
+ "f2a5f8fe945fce947c3da09c0a48e3292f7868d5a2f92025ec178191648aa531": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-19, +2 px, 19 px off)",
+  "tile": "act2-outdoors-village-a2/wall_1_48_26"
  }
 }

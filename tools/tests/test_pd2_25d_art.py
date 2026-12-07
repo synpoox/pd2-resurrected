@@ -108,7 +108,8 @@ class ArtTests(unittest.TestCase):
             # only qualified maps take art: any other map's art step, and so its stage 4x and light keys, stay as they were
             if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); tiles shared across the sets
                 continue
-            self.assertIn(row["maps"], (["frozenriver1"], ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
+            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS], (["frozenriver1"],   # Act 2 maps join shared rows (#2930)
+                                        ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
                                         ["ruinedcisternv2", "ruinedcisternv3"], [], ["jungle1", "jungle2", "jungle3"], ["jungle1", "jungle2"],
                                         ["jungle1", "jungle3"], ["jungle2", "jungle3"], ["jungle1"], ["jungle2"], ["jungle3"]), tile)   # the qualified fixtures (#2924, #2925, #2926); [] = parked sample (#2927)
         for stem in ("lava1", "poisonedwell", "fortress1", "ashenplains1", "siege1", "siege2"):   # sample-only art: no partial Codex maps
