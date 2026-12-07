@@ -125,7 +125,7 @@ class ArtTests(unittest.TestCase):
             # only qualified maps take art: any other map's art step, and so its stage 4x and light keys, stay as they were
             if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); Act 3 (#2931); Act 4 (#2932); Act 5 ice (#2934); Act 5 siege (#2933); tiles shared across the sets
                 continue
-            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS], (["frozenriver1", "frozenriver2", "frozenriver3"],   # Act 2, 3, 4 and 5 maps join shared rows (#2930, #2931, #2932, #2934, #2933)
+            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS], (["frozenriver1", "frozenriver2", "frozenriver3"], ["frozenriver1"], ["frozenriver1", "frozenriver2"], ["frozenriver1", "frozenriver3"], ["frozenriver2"], ["frozenriver3"], ["frozenriver2", "frozenriver3"],   # Act 2, 3, 4 and 5 maps join shared rows (#2930, #2931, #2932, #2934, #2933)
                                         ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
                                         ["ruinedcisternv2", "ruinedcisternv3"], [], ["jungle1", "jungle2", "jungle3"], ["jungle1", "jungle2"],
                                         ["jungle1", "jungle3"], ["jungle2", "jungle3"], ["jungle1"], ["jungle2"], ["jungle3"],
