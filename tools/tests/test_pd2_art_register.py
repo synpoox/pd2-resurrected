@@ -219,6 +219,26 @@ class RegisterTest(unittest.TestCase):
             R.keep_rim = real
         self.assertEqual(seen, [self.cells["w"].shape])
 
+    def test_a_flat_one_colour_floor_keeps_its_cell_when_owner_accepted(self):   # #3049: raised "no area to lock"
+        from PIL import Image
+        for d in (self.ex, self.up):   # the floor diamond in one flat dark colour, which the lock leaves to the cell
+            p = d / "t_floor_atlas.png"
+            px = np.asarray(Image.open(p)).copy()
+            px[..., :3] = 48
+            Image.fromarray(px).save(p)
+        cell = self.cells["f"].copy()
+        cell[..., :3] = 48
+        s = blank()
+        entry = self.entry("f", draw(s, cell, (30, 140), lift=6))
+        rows, arts, _ = self.run_sheet(s, [entry])
+        self.assertEqual(arts, {})
+        self.assertTrue(any("flat one-colour cell" in p for p in rows[0]["problems"]), rows[0])
+        rows, arts, _ = R.sheet({"name": "t", "entries": [entry]}, s, self.ex, self.up,
+                                {rows[0]["tile_sha256"]: {"gate": "flat", "reason": "r"}})
+        self.assertEqual(rows[0]["problems"], [])
+        self.assertEqual(rows[0]["accepted"]["reason"], "r")
+        np.testing.assert_array_equal(arts[0], cell)   # the 4x cell, painting ignored
+
     def test_tile_sha_ignores_hidden_rgb(self):
         S = np.zeros((4, 4, 4), np.uint8)
         S[1:3, 1:3] = 200

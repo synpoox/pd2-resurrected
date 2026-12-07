@@ -17,8 +17,9 @@ pd2_25d_upscale.py `atlas` output built from it (the current 4x art, the referen
             (moved or resized).
   lock      the pilot's maths (pd2r-2842 research doc 01 sections 2.4, 2.5): luma mean and spread matched to the 4x
             cell, 53% of its large-scale shading restored, chroma = the cell's plus 24% of the painted difference,
-            feathered back to the cell at the rim; flat dark floor areas keep the cell. Then MXL2012-D2R's corrections
-            (pd2_art_mxl.py): floors match_paving_tone and clear_void_floors, sprites lift_shadows.
+            feathered back to the cell at the rim; flat dark floor areas keep the cell. A cell with no area left to lock (a
+            flat one-colour floor, #3049) keeps its 4x cell and fails `flat` unless owner-accepted per tile sha. Then
+            MXL2012-D2R's corrections (pd2_art_mxl.py): floors match_paving_tone and clear_void_floors, sprites lift_shadows.
   alpha     always the 4x cell's: the painting never changes a silhouette.
   gates     alpha equal to the pipeline's; pd2_25d_upscale.check_cell (ALPHA_LOSS_MAX, HALO_MAX, SEAM_MAX) against
             the 1x cell; residual offset after the fit (edge phase correlation against the low-passed 4x cell) at
@@ -80,6 +81,10 @@ LUMA = np.array([0.21, 0.72, 0.07], np.float32)   # the pilot's luma for the loc
 
 class RegisterError(ValueError):
     pass
+
+
+class FlatCell(RegisterError):
+    """The lock area is empty: a flat one-colour cell the lock leaves to the 4x cell everywhere (#3049)."""
 
 
 # ---- small image helpers (numpy only) ----------------------------------------------------------------------------------
@@ -225,7 +230,7 @@ def normalize(source: np.ndarray, cand: np.ndarray, a: np.ndarray, mask: np.ndar
     sy, gy = source @ LUMA, cand @ LUMA
     area = mask > 0.40
     if not area.any():
-        raise RegisterError("no area to lock (cell too thin)")
+        raise FlatCell("no area to lock (cell too thin)")
     y = (gy - gy[area].mean()) * np.clip(sy[area].std() / max(1, gy[area].std()), 0.72, 1.24) + sy[area].mean()
     y = y + 0.53 * (masked_blur(sy, a, 22 * k) - masked_blur(y, a, 22 * k))
     sc, gc = source - sy[..., None], cand - gy[..., None]
@@ -479,12 +484,17 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = 
             cand, box, k, move = register(np.ascontiguousarray(raw[r * SLOT:(r + 1) * SLOT, col * SLOT:(col + 1) * SLOT, :3]),
                                           B, ((g[2] - g[0]) / (w * SCALE), (g[3] - g[1]) / (h * SCALE)),
                                           (accept or {}).get(row["tile_sha256"], {}).get("gate") == "moved")
-            px = np.dstack([np.clip(np.rint(lock(B, cand, floor, k)), 0, 255).astype(np.uint8), B[..., 3]])
+            try:
+                locked, flat = lock(B, cand, floor, k), []
+            except FlatCell:   # #3049: nothing to lock, so the tile keeps its 4x cell; fails unless owner-accepted on `flat`
+                locked, flat = B[..., :3], [f"{label}: flat one-colour cell, no area to lock: keeps its 4x cell"]
+            px = np.dstack([np.clip(np.rint(locked), 0, 255).astype(np.uint8), B[..., 3]])
             correct(px, S, rect, floor)
             keep_coarse(px, B, k)
             if not floor:   # a piece's painted rim is a line at its joins (#2927, #3018); floors have pad_floor_edges and the seam gate
                 keep_rim(px, B)
             problems, metrics = gates(label, S, B, px, cand, U.FLOOR_GROWN if floor else 0)
+            problems = flat + problems
             # a tile the owner accepted on a named gate (tools/data/pd2_art/owner-accepted.json): the miss stays in the row, the art is stored
             acc = (accept or {}).get(row["tile_sha256"])
             ok = [p for p in problems if acc and acc["gate"] in p]
