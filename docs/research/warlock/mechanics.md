@@ -335,10 +335,22 @@ than 5.45x (G3); Ring of Fire's direct hits are one per target per cast, as §0 
 (G10); Psychic Ward absorbs physical damage only, so C2's layering holds against physical attackers only (G4);
 Eldritch Blast's nova hits only hexed units (G5).
 
-## Left for the runtime checks (#2985)
+## Runtime checks (#2985)
 
-G1 (srvdmg 16; speed), G2 (echo on-hit effects; Cleave crushing blow; PD2 splash on Cleave, mirrors and echoes), G4
-(boss stun outcome), G5 (hex recast order), G7, G8 (damage reduction on the redirected hit), G9, G11 (kept affixes,
-aura pool, validity test), G12 (one sigil at a time; Rancor on own demons), G13 (chain depth), G14 (explosion splash,
-hit recovery), G15 (cloud stacking, Chains' speed stat, Abyss ticks), G16 (immune value, debuff length). The list with
-what to observe is on #2985.
+One Hell run in Slot3 on `9459a69b5bf19c2d8f999a72123eac773d67d4b6` with loader 1.4 and the existing level-99 Warlock. The pinned `monpet.txt` already includes #3013, so G11 checks the post-override build discussed in §9.2.
+
+| Check | Runtime result |
+| --- | --- |
+| G1 | Echoing Strike showed five blades at 20 Mirrored Blades points and one after removal. Damage per cast, Hex Bane damage per echo, and cast versus attack speed were unverified in a short run. |
+| G2 | Crushing blow, open wounds, leech, procs, and PD2 splash were unverified in a short run. |
+| G4 | Psychic Ward's melee stun on bosses and act bosses was unverified in a short run. |
+| G5 | Hex Siphon replaced the caster's Hex Bane buff icon while Bane still showed over six minutes remaining. Replacement on the target was unverified in a short run. |
+| G7 | The two-hander damage column with a grimoire and Levitate's requirement reductions were unverified in a short run. |
+| G8 | Damage reduction on Blood Oath's redirected hit was unverified in a short run. |
+| G9 | Tainted Fire Ball damage and AI cast rate, and Goatman attack-speed stacking, were unverified in a short run. |
+| G11 | Bind Demon showed its cast-start effect on `goatmanmap`. Conversion, excluded targets, retained affixes, and the aura pool were unverified in a short run. |
+| G12 | Casting Lethargy, Rancor, and Death in succession showed each new ring as the previous ring faded. Whether the gameplay effects overlap and whether Rancor affects owned demons were unverified in a short run. |
+| G13 | Sigil Death's explosion chain depth was unverified in a short run. |
+| G14 | Ring of Fire cast and rendered. Hits per cast, adjacent explosion splash, and hit-recovery lock were unverified in a short run. |
+| G15 | Miasma cloud stacking, the Chains speed stat, and Abyss tick count were unverified in a short run. |
+| G16 | Apocalypse debuff duration and its effect on fire-immune resistance were unverified in a short run. |
