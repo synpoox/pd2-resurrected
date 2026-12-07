@@ -354,3 +354,13 @@ One Hell run in Slot3 on `9459a69b5bf19c2d8f999a72123eac773d67d4b6` with loader 
 | G14 | Ring of Fire cast and rendered. Hits per cast, adjacent explosion splash, and hit-recovery lock were unverified in a short run. |
 | G15 | Miasma cloud stacking, the Chains speed stat, and Abyss tick count were unverified in a short run. |
 | G16 | Apocalypse debuff duration and its effect on fire-immune resistance were unverified in a short run. |
+
+### Round 2 targeted checks
+
+Hell in Slot4 on `93516ffc5e656af2b1ea4cf6f7ba0b684b7e3d98`, with loader 1.4 and the level-99 Warlock.
+
+| Check | Runtime result |
+| --- | --- |
+| G1 | With the same Short Sword, Diablo lost 764 HP at 0 Mirrored Blades hard points (180,425 to 179,661) and 699 HP at 20 (179,661 to 178,962). The five-echo cast dealt 91.5% of the one-echo cast's damage, consistent with the proposed split. A normal hit removed 13 HP (178,962 to 178,949). Echoing Strike adds its own flat damage, so the split comparison uses the two casts. |
+| G11 | A unique `goatmanmap` at 5% life converted with 20 Bind Demon hard points. The combat log recorded the successful roll, and a blue-white aura remained visible after channeling. Retention of the demon's pre-bind affixes or aura remains unverified. |
+| Bind Demon exclusions (#3025) | `MarketBoss` stayed hostile at 23,364 of 467,296 HP after a six-second Bind Demon attempt with the pet slot empty. The Warlock responded “Impossible” and no pet appeared, as expected. |
