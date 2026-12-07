@@ -1,0 +1,75 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "zharice",
+    "tombsofkanemith"
+   ],
+   "name": "act5-ice-retry-zhar-kanemith",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of frozen ice caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark blue-grey teal ice, charcoal rock, muted frost and dark weathered wood, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: fractured ice plates, rime, rock strata and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep ice banks, paving borders, water edges and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine fractured ice, hairline cracks and matte frost inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of frozen ice caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark blue-grey teal ice, charcoal rock, muted frost and dark weathered wood, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: fractured ice plates, rime, rock strata and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or stone and rime at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of frozen ice caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark blue-grey teal ice, charcoal rock, muted frost and dark weathered wood, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: fractured ice plates, rime, rock strata and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original dark colors. Resolve finer bark and branches at the original brightness, without adding anything.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of frozen ice caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark blue-grey teal ice, charcoal rock, muted frost and dark weathered wood, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: fractured ice plates, rime, rock strata and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate ice bank, cliff face, spire, pillar, prop or rock overhang in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define layered translucent ice, chipped rock strata and rime edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act5-ice-retry-zhar-kanemith-floor-001",
+     "tiles": [
+      "385b30a0f8dfa31dc5eaaec54ee9e6bf650e6144495473eee3e9a01c96a770f4",
+      "a9105774f50564c3709501d74202f5ca3684cda8e2a94a567cd2521801de3721",
+      "28deeb70c53b49c5fbdf5ffdca98f41249d6eef1e19a4c66d0dc281ca9f46c29",
+      "7d37f7ed94a64f46f84b6e978e2da47853e77511f4eb2cc5a431c3097a2e21f5",
+      "c523834e516012579865f9f1858ec290f84bb0399e3ed13545a57deac032ad4f",
+      "01580c70d84629fedcf2aefb7239a4b2ab3d92881f3d51b279b4e0d6192b199b"
+     ]
+    },
+    {
+     "group": "floor",
+     "id": "act5-ice-retry-zhar-kanemith-floor-002",
+     "tiles": [
+      "f20cf14c7c8b0546cf6ea5ccc4d8ee14bd34608557543bf827f442e4fa87c0b6",
+      "981c61391561bf6cc3618bf4ebe25305e5ded66941ecb3a57f8f73bf6d717999",
+      "a3531c6727909b3c172b6c6fa1346062cf7ec2dcb512608b32a549757ebf8a9f",
+      "6909a3557f38fd25426c184d305036bb68a991f26ebab915f80ea8002c2dcb6d",
+      "9daccbd200bfadaa01938beb6c670592c7587b26ed02a5bca0ac36f97377568f"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act5-ice-retry-zhar-kanemith-wall-001",
+     "tiles": [
+      "ccbe6a5f7c0abb63fed51baf175ea430b963d90f663008bcd7debe3a00b255bf"
+     ]
+    },
+    {
+     "group": "roof",
+     "id": "act5-ice-retry-zhar-kanemith-roof-001",
+     "tiles": [
+      "9088d2fb3eda8e97f45cdec99fd1a9193a9618a8f7751cf8f0665e7520613ff9"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "act5-ice-retry",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}

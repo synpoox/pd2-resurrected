@@ -1,0 +1,19 @@
+{
+ "name": "act5-ice-retry",
+ "batches": [
+  {
+   "name": "act5-ice-retry-zhar-kanemith",
+   "maps": [
+    "zharice",
+    "tombsofkanemith"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of frozen ice caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark blue-grey teal ice, charcoal rock, muted frost and dark weathered wood, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: fractured ice plates, rime, rock strata and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join.",
+    "floor": "Keep every diamond's four corners fixed. Keep ice banks, paving borders, water edges and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine fractured ice, hairline cracks and matte frost inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "Retouch each separate ice bank, cliff face, spire, pillar, prop or rock overhang in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define layered translucent ice, chipped rock strata and rime edges at the original contrast and color.",
+    "tree": "Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original dark colors. Resolve finer bark and branches at the original brightness, without adding anything.",
+    "roof": "Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or stone and rime at the original contrast and color."
+   }
+  }
+ ]
+}
