@@ -87,6 +87,10 @@ What [WL1](https://github.com/synpoox/pd2-resurrected/issues/233) found and did 
 
 | Skill | Change | Why |
 |---|---|---|
+| Sigil Lethargy | Slow is `-min(15 + level, 45)` (was a flat -50); defense cut stops at -60. Still not a curse. | PD2's Decrepify caps at -60 and slows bosses; a flat -50 on one point was too much ([#2988](https://github.com/synpoox/pd2-resurrected/issues/2988)) |
+| Sigil Rancor | Enrage chance 75% to 100% | PD2's Confuse value; removes the un-enraged quarter that hit harder |
+| Sigil Death | Execute is `5 + hard points * 2/5` percent (5% at 1, 13% at 20; was a flat 13%); tooltip reads it | Execute now scales with investment |
+| Sigil Death Explosion | 70-120% of the victim's life to 5-10% | PD2's Corpse Explosion values |
 
 ## Item and mana changes (#2991)
 
