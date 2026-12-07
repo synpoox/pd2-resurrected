@@ -46,6 +46,7 @@
    "art": "4be3b888f96e92fd8d16e17def6daa8cdb161d0f2f6ec87d3b7377d4cf141ce1",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "5f63c3b02419e8d34b4add019b198c943d4dbad31cea3fa21c31b5b324d40397",
@@ -524,7 +525,8 @@
   "01174405ddfc29bf8543b9a9b36f3044826e5278d327d1fd917059a740acbca1": {
    "art": "9d36baa7a21ad470d582b37e43285c02b0df781c41863f797074386b80091e79",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "628684822b78c04096a07b3823b46ca7a97880b74bf1593f11158d4f8a301ab5",
    "size": [
@@ -688,7 +690,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "7ddc2e42607cb4a678650811bb9ff5353bb980ea9b6aee493c72e0c5948a4908",
    "size": [
@@ -705,6 +708,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "96d07e0c09c768556e02081f402174b1dbcf56442ae5c1eddf74e7948bde8008",
@@ -773,6 +777,7 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "22770fcdd4e2edf0b5db9b5b5fc850df788ba43fbdc51f5baddd783056808b4a",
@@ -799,6 +804,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -928,7 +934,8 @@
   "01e5e9d2fdf97eb5c3f540f952b3972dcf8eea089d90074d782cd200da7e080e": {
    "art": "b35a49af8934777b5fcb00975460134ee6bccf5a4997f7459752c0bf5d0f6bdf",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "156fd9c2a19d5ba2b6addf5d815c8a8d477fb3037e8411e5527cee302c9b6bc0",
    "size": [
@@ -1159,6 +1166,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "8e40faf3060835b435c808307b34bc830ad47f912a3d848bab7fcfa880b12733",
@@ -1255,6 +1263,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "66967105490e84603e92432f2f51e7ac419ea6c5b62a62e37c618f1c35d01ba0",
@@ -1379,6 +1388,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -1490,6 +1500,7 @@
     "kurastopenwide3",
     "market2",
     "necropolis_1",
+    "necropolis_2",
     "ruinedcistern",
     "ruinedcisternv2",
     "ruinedcisternv3",
@@ -1725,7 +1736,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "85276ce7ad3ce40c296e67141b5b9ae4485c02d594b8b7a2437567ab45e33640",
    "size": [
@@ -1819,7 +1831,8 @@
    "art": "d9b6065a186f646e47fa0ced49def63d3bcadce3a4588c373a886192ae1e88e7",
    "maps": [
     "kurastopenwide",
-    "kurastopenwide2"
+    "kurastopenwide2",
+    "necropolis_2"
    ],
    "provenance": "bcae91b5a8d089e956fee3cf3e534bd94f490eb916fcb0155b1d79cce5f9c8d6",
    "size": [
@@ -1963,7 +1976,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "228ec58e578c9488fcc179a705c930e479357423134be0c61f9ac66ee3212137",
    "size": [
@@ -2161,7 +2175,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "7ddc2e42607cb4a678650811bb9ff5353bb980ea9b6aee493c72e0c5948a4908",
    "size": [
@@ -2559,7 +2574,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "bc1d5980affa630a36164a7cc5a38d454accc46e53fbc0d0af51570196b659d2",
    "size": [
@@ -2724,7 +2740,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f1b9c4b9f8380b09c3545a8a114f8f14272a4e345cbe0cdf140c4915bdfaa10d",
    "size": [
@@ -2825,7 +2842,9 @@
   },
   "05b72f44f51e05b78c1c312590eaed62496944d153f50f4d8feb8efa7fdb03e7": {
    "art": "15f89d768efce197303d63a080f9a62fa3443dd7c7ad589651940a170fe1db0a",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "628684822b78c04096a07b3823b46ca7a97880b74bf1593f11158d4f8a301ab5",
    "size": [
     520,
@@ -2927,7 +2946,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ffe77596e83932f82e9029d40769868a60a02b732d4474fb6d7e0af78c652d81",
    "size": [
@@ -2962,6 +2982,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3eef3cdb5e0ec4d0b29d21fdac706a98b4dcf6bf1bafda9ac30f7d700f2beba1",
@@ -2988,6 +3009,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "e0af54e0659016f08b800afaff32b1f56e321c72335d4ecf0303bc52ac8d826b",
@@ -3035,7 +3057,9 @@
   },
   "06155fbe35d77a989e222628621268c6ed5863f33cf553c323b7e3890d2b5232": {
    "art": "8db89fba37afdb8b8ab183d6a6166415ad0618fce2686f05e225bdb3955e66c0",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "fae723bf74b7d8081147a8ec2790dc624d7ba90fad0119cd1125c8e5560cfabe",
    "size": [
     640,
@@ -3154,7 +3178,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "15778fedeb64f5be6b59c2b95c6791270f4289c62ddcaef57fc1c6e807aa600f",
    "size": [
@@ -3172,6 +3197,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3eef3cdb5e0ec4d0b29d21fdac706a98b4dcf6bf1bafda9ac30f7d700f2beba1",
@@ -3337,6 +3363,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "e0af54e0659016f08b800afaff32b1f56e321c72335d4ecf0303bc52ac8d826b",
@@ -3391,7 +3418,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "bcae91b5a8d089e956fee3cf3e534bd94f490eb916fcb0155b1d79cce5f9c8d6",
    "size": [
@@ -3563,6 +3591,7 @@
    "art": "08aabb874e4cf6aa4abd7bef78a11badd390c5528a5d3484cdbc1ad9cfa100e2",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "4df250cab3bfd3518eec6be88b1a1947743b0e50aa661c3fdebc869eda3106d2",
@@ -3793,7 +3822,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "30da9417c5135ecfb37742e60712f76505714d7083f89850ca9334b31905cb57",
    "size": [
@@ -3817,7 +3847,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "7ddc2e42607cb4a678650811bb9ff5353bb980ea9b6aee493c72e0c5948a4908",
    "size": [
@@ -3865,7 +3896,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "b348d2a333a19280e8fd6c0d3719d35f473d8972599666406af6c9cc3b78eb27",
    "size": [
@@ -4229,7 +4261,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "7a9b852b2a61e6a761c2f121badc06ae4e2ce05743f7bab88ce82c49bfd6e3f0",
    "size": [
@@ -4439,7 +4472,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "1e34007ff661acbdc918f718b9f932d7f157d63cc83d4feede6d78a4d82367e5",
    "size": [
@@ -4534,7 +4568,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d42384f7fafb494551c19a6412a5d52eb6297fc027dd40601d01e2dee2ec5738",
    "size": [
@@ -4727,6 +4762,7 @@
    "art": "2ddc65c294a8a0b7ac6372dd8e13da04d273f6edd2cafcf041107845e077e189",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "ad800d04285f24e7388af8448e6655cdb8d7e75e1f36e6e916948bb1e6d6949f",
@@ -5014,7 +5050,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "255124ea46c5ae6dc69bb1ff35d8c6793c3e6666890dc0367ef4aaf12ae7a24a",
    "size": [
@@ -5215,7 +5252,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "24900dfbd1eea1db412a01cf17f3d95f5e68362ca02c1ce07f861646c18456b2",
    "size": [
@@ -5422,6 +5460,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "9915289eec88912a0f63b9df26bea0b3644524e1aba8a0197e02f1c7f8664eaf",
@@ -5460,7 +5499,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "13e21ae16692991a676ad1fa74c30417fe4ffd986e6f79dc22025da1de3187d1",
    "size": [
@@ -5474,7 +5514,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f19b6cdc0d094ca84716040131a81b135f274cf0b4a5e1ae5286b2dbc1af7173",
    "size": [
@@ -5632,7 +5673,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "7a9b852b2a61e6a761c2f121badc06ae4e2ce05743f7bab88ce82c49bfd6e3f0",
    "size": [
@@ -5698,6 +5740,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "13252aa5e21154559212e5915ce5af14cf8e1f996ce2dadee7f87b5b8e53bc13",
@@ -5767,7 +5810,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2c731937062053340c051bc9eb83c5a0cb952db4f4f9a410a3ff71a3428d7fd3",
    "size": [
@@ -5919,7 +5963,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f38ba785767b038c717a92ef9bd1a3777a8e26dbb8a5930605bde8a2769df58d",
    "size": [
@@ -5978,7 +6023,9 @@
   },
   "0c1aedd4a13a83f489ba2ee625af6d7fdcfc8f5e34edab1496eb5f6692ec1b37": {
    "art": "416f4d7a40e064b098353f37e68025afea8f4eb1a5475f6500ba2ad2888a5730",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "fae723bf74b7d8081147a8ec2790dc624d7ba90fad0119cd1125c8e5560cfabe",
    "size": [
     640,
@@ -6037,6 +6084,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "012cfa36646614edf4f65b9a33679e45fbfd8bfc92f4297490a20c7567937cbb",
@@ -6300,7 +6348,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "13e21ae16692991a676ad1fa74c30417fe4ffd986e6f79dc22025da1de3187d1",
    "size": [
@@ -6433,7 +6482,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fdda5a3813c143ad1dcfef605cde4afcb79676f4ab7dbe3a46589a80f48c5c90",
    "size": [
@@ -6730,6 +6780,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -7105,7 +7156,8 @@
    "art": "bd741b058ee6c47ac1b246e8a6c55afa6e4f88493e3952d71266735e7a79ce47",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "85276ce7ad3ce40c296e67141b5b9ae4485c02d594b8b7a2437567ab45e33640",
    "size": [
@@ -7256,7 +7308,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "58ce26e53321e9e33620bc419f0ca4aafcc181c3b67f620afd6ce20e0dc7e9f7",
    "size": [
@@ -7439,7 +7492,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "53cdfcb62ac228888df519330588b5b6c9f05079f73f532edf42cd3a738bc046",
    "size": [
@@ -7452,7 +7506,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "acf7d1492f39c4c812ab7ae8ab9a4a35bf12d375759b45afd37c4ff0aa0a855c",
    "size": [
@@ -7820,7 +7875,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "d42384f7fafb494551c19a6412a5d52eb6297fc027dd40601d01e2dee2ec5738",
    "size": [
@@ -7960,7 +8016,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "24900dfbd1eea1db412a01cf17f3d95f5e68362ca02c1ce07f861646c18456b2",
    "size": [
@@ -8027,7 +8084,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "30da9417c5135ecfb37742e60712f76505714d7083f89850ca9334b31905cb57",
    "size": [
@@ -8053,6 +8111,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "riverofblood",
     "riverofblood2",
     "riverofblood3",
@@ -8076,7 +8135,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "2575d6f0c273b40a9ef64b133418addc6b94f3f6af7004a7b894e81a767337b8",
    "size": [
@@ -8089,7 +8149,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "601fd01f3ea8d23ed77392cfb0b63be0257e06962ed57d207dce221465e8c64c",
    "size": [
@@ -8135,6 +8196,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "75746cb91eab3ea4fbf445d2ce527525c62d1c155f94ef8b5d83626f0cc9c526",
@@ -8198,7 +8260,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "19d8b4c78a5c2bd295bab5a6c1949c43120530083f5c5550acf00b9a5fa270cf",
    "size": [
@@ -8358,6 +8421,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -8392,7 +8456,8 @@
   "1160ccdcbf1696c7fbf808d0d34ccbecdd4f65597f06bac41451511f69395cd7": {
    "art": "3611cec8702236a089184941925bd830a6d716c9f2bfecc92f10275f58fb7e94",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d5107685d441195518e12a5d38fbd43097be25ef11575d32e420dfc403ae9b72",
    "size": [
@@ -8487,7 +8552,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f6a294a6e7d3c94a2207b9f234e04fbb8dfe8f51910f50d9ae9ce1d694bed956",
    "size": [
@@ -8791,6 +8857,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "48122ff959a086a247ea03f862681e6165ecc6397114089302dad19f8cceade4",
@@ -9056,6 +9123,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "96d07e0c09c768556e02081f402174b1dbcf56442ae5c1eddf74e7948bde8008",
@@ -9141,7 +9209,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "5ab45a7e2216a43fc344ab4fa8be67e19d9bfd2035b0dff4018529a97d30724c",
    "size": [
@@ -9570,6 +9639,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "c8c5e9cc36131cea426a4c319ae5aa584b0ac2e4ffa0d8c6d1a14c6749d72509",
@@ -9649,6 +9719,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3eef3cdb5e0ec4d0b29d21fdac706a98b4dcf6bf1bafda9ac30f7d700f2beba1",
@@ -9762,6 +9833,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "afdf4bea3320a58b04acb33c529fefa9ea6e42af3f3d8f81954bb126460156f9",
@@ -9775,7 +9847,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "6093f46e6e0ccd22137fdcbb1f37141865d8497102e2fe89a01c2b52bc34512f",
    "size": [
@@ -9852,6 +9925,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -10007,7 +10081,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "ae60f64f5b8de40d6e71b164adf0da2e5155851526c959d72ec30bf2830c8946",
    "size": [
@@ -10596,7 +10671,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "2165d664ba006e405236e08356325d2aaffa406fcba981b4455a818de8badb02",
    "size": [
@@ -10695,7 +10771,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "cb2489d83e67b0083ff1ddc2d52284048f3dacab58420f782791d2e16c272a70",
    "size": [
@@ -10872,7 +10949,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "16866bd501f1a74e8c27d4491e5bbcf20ac8be327d8578dcfe2784eba3fb03a1",
    "size": [
@@ -11107,7 +11185,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "58ce26e53321e9e33620bc419f0ca4aafcc181c3b67f620afd6ce20e0dc7e9f7",
    "size": [
@@ -12013,7 +12092,8 @@
   "18bd9bd3b7c4b90943ae63d3e1865a49e3b8a06426dbaba3255e4d283bfa5375": {
    "art": "f37df79ebe653d2a00ce956de9fe77c782d9824d10bd99d41a62524ee41557e4",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "628684822b78c04096a07b3823b46ca7a97880b74bf1593f11158d4f8a301ab5",
    "size": [
@@ -12169,7 +12249,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "0088cdae85cc6f7dfe2a42314acf337eefd0d630ddad7c82d10b335675491237",
    "size": [
@@ -12380,7 +12461,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ba1ec3e35929721cc56376842a8cd6bd1471894dd22b2d5e6831667cf80502f3",
    "size": [
@@ -12446,7 +12528,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "00fd172bba0ad84b3586d6b537be8491c068c6559f2c6ef6483b18efd24d9788",
    "size": [
@@ -12672,7 +12755,8 @@
    "art": "ef43132320ecdf0813e3f5d500599c43caf6c87188975810ead9899d6bc50a77",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "b7a7c7d3d94629f5083d3c5d7a2fc1e83ed778a47e448289fe528ba4f7a80f8c",
    "size": [
@@ -12772,6 +12856,7 @@
    "art": "0ddcfae2db5a7c9df5edd1dbaad6b5a631ac90397a345f9e13669ced5873d559",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "56fe30647572c988d0a38ec4826f061daf2735242ecaad2da9c1029b05836a2f",
@@ -12933,7 +13018,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "58ce26e53321e9e33620bc419f0ca4aafcc181c3b67f620afd6ce20e0dc7e9f7",
    "size": [
@@ -13358,7 +13444,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "f0053003e53d9d2b472881fd48348ca326a1f0b2104f1fdbabd8710dd1cf2435",
    "size": [
@@ -13386,7 +13473,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "5b14f6107cbaccedd17173ea4e9d3ae0f10c28b1848d6ce6d5433393e83a0fb0",
    "size": [
@@ -13400,7 +13488,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "4cd94ecac578d5b6bc719c25e6a65445afa57aa20fb6f5b6a91eb33f8cb4a1e2",
    "size": [
@@ -13482,7 +13571,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "30da9417c5135ecfb37742e60712f76505714d7083f89850ca9334b31905cb57",
    "size": [
@@ -13776,7 +13866,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "19d8b4c78a5c2bd295bab5a6c1949c43120530083f5c5550acf00b9a5fa270cf",
    "size": [
@@ -14344,7 +14435,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "b348d2a333a19280e8fd6c0d3719d35f473d8972599666406af6c9cc3b78eb27",
    "size": [
@@ -14620,7 +14712,8 @@
   "1ecce7bde30409302c05155c1ff184d035f89fbd05d8bef37150c0875281f54f": {
    "art": "6c7b44eaf6d65cf6754f2062ecf9bf902f5a42bb60784ca157ea01399ba7029d",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "bbb6dc0d3b801c6f11ce69564061b8e8974fbd1056e94f61660e62879d3a21c2",
    "size": [
@@ -14828,7 +14921,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "15778fedeb64f5be6b59c2b95c6791270f4289c62ddcaef57fc1c6e807aa600f",
    "size": [
@@ -15132,7 +15226,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "cb2489d83e67b0083ff1ddc2d52284048f3dacab58420f782791d2e16c272a70",
    "size": [
@@ -15301,7 +15396,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "5b14f6107cbaccedd17173ea4e9d3ae0f10c28b1848d6ce6d5433393e83a0fb0",
    "size": [
@@ -15338,7 +15434,9 @@
   },
   "1ff92f6b839f9f14415900acce41a37c0a434350cf00ccff9fee05b9b6d3edff": {
    "art": "e38cd4f11fe6687bc64663d5d28a3dedd9706c4a59aec1a0a6ac31bf2765336a",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "fae723bf74b7d8081147a8ec2790dc624d7ba90fad0119cd1125c8e5560cfabe",
    "size": [
     640,
@@ -15714,6 +15812,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "aee735dcd84e7c32aec62cfe01242fe2b6dd34fe56f13e70d2e591fdac36083f",
@@ -15961,7 +16060,8 @@
   "2162bb483b4bad2d58c5bff4894fd98787cca40882a7f8e78a690a319b04c069": {
    "art": "26e6998484aede93d48405adb3135175bcb567e99a5cbe480eaf24674445ae3d",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "bbb6dc0d3b801c6f11ce69564061b8e8974fbd1056e94f61660e62879d3a21c2",
    "size": [
@@ -16169,6 +16269,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "68a652a809e66b63204b0705a06320e8e3223ec04188d5c007765e14eb0c1add",
@@ -16391,7 +16492,8 @@
   "221ba22a76e4427e913c4bd95718a224474015cf61b703406a669d5242f00518": {
    "art": "f382dd88f036bbd0cda90a33ec163568dadfd336d404e5326706a3e27bbc26de",
    "maps": [
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "adf1d19ccbfaf367abcaaa2a6e5a56e684eb8d93e77ca352faf8360ded8a7a81",
    "size": [
@@ -16691,7 +16793,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "294434b7a080acf25b2928afcdd532645387d4b37bfdee8b5d717ae866c2bbb8",
    "size": [
@@ -16794,7 +16897,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "34e4560cb9cd25a1bf4fb867d92d92e99eeda27858789074e3e281c75eab4d96",
    "size": [
@@ -17077,7 +17181,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "3729f8eb6644a3723d19aa019473f2641824118dc12fcb70fc91372aef6a2002",
    "size": [
@@ -17196,7 +17301,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "2575d6f0c273b40a9ef64b133418addc6b94f3f6af7004a7b894e81a767337b8",
    "size": [
@@ -17320,7 +17426,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "7a9b852b2a61e6a761c2f121badc06ae4e2ce05743f7bab88ce82c49bfd6e3f0",
    "size": [
@@ -17498,6 +17605,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3eef3cdb5e0ec4d0b29d21fdac706a98b4dcf6bf1bafda9ac30f7d700f2beba1",
@@ -17907,6 +18015,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -17957,7 +18066,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fdce48908b21f73e8c658b37b5d8b3cfb01316ef87d0781d298a2cdc8073a3fa",
    "size": [
@@ -18154,7 +18264,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "24900dfbd1eea1db412a01cf17f3d95f5e68362ca02c1ce07f861646c18456b2",
    "size": [
@@ -18395,6 +18506,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "13252aa5e21154559212e5915ce5af14cf8e1f996ce2dadee7f87b5b8e53bc13",
@@ -18591,6 +18703,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "eaf3382e100ee5df9b715142ec1f0050d98df5e6d0c5b3b35ff7ddfd0d04cbc8",
@@ -18723,7 +18836,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "30da9417c5135ecfb37742e60712f76505714d7083f89850ca9334b31905cb57",
    "size": [
@@ -18816,7 +18930,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "a1448afa86980daf5fdf54005d4ce0aefc9686ff61c538df331cc23eae82c544",
    "size": [
@@ -18830,6 +18945,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "68a652a809e66b63204b0705a06320e8e3223ec04188d5c007765e14eb0c1add",
@@ -18947,7 +19063,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "9349d57babb640f6ad50b72b3bfb95e86f5568a8ac4005a12ed13bafdcf7f7ab",
    "size": [
@@ -18980,7 +19097,8 @@
   "275bbdf6122a2e78b70ddf3f4c536c634d52a3132e9d48d2860fb0ded85ff4ff": {
    "art": "ec221ed3f7509ed822c5f121ec7ead4da230b8b815d777006a87b185b7f9fa92",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "bbb6dc0d3b801c6f11ce69564061b8e8974fbd1056e94f61660e62879d3a21c2",
    "size": [
@@ -19058,6 +19176,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -19616,6 +19735,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "eaf3382e100ee5df9b715142ec1f0050d98df5e6d0c5b3b35ff7ddfd0d04cbc8",
@@ -19657,6 +19777,15 @@
     "imperialpalacebossroom"
    ],
    "provenance": "eac7c508cd6a73965154ca23e48af550663a9bd20b7f2670bafc638702ac8f7c",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "28deeb70c53b49c5fbdf5ffdca98f41249d6eef1e19a4c66d0dc281ca9f46c29": {
+   "art": "f01fdbdd17d186dbd7998e83c4378ef293bbf7bcafe524354c5a69b17393072f",
+   "maps": [],
+   "provenance": "5dd9cce2fec9db4122de9a98071aff40dcb6ec1267f642ffcf39e0c5430fa294",
    "size": [
     640,
     316
@@ -19958,6 +20087,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "e0af54e0659016f08b800afaff32b1f56e321c72335d4ecf0303bc52ac8d826b",
@@ -20002,7 +20132,8 @@
   "29a25f04c276c1ab3ffcea8fbaf66183f7fb2345c3f1cb2936feea4fcf90eee0": {
    "art": "432ad0ad3c4ddb2d55065094476fc85c2fa109cb92a2716b3475ca53f35308f2",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "c803c93ea4afe903c3f4ecc57d923699a80a19d6390b9b1f628116e46c85d3ac",
    "size": [
@@ -20030,6 +20161,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "75746cb91eab3ea4fbf445d2ce527525c62d1c155f94ef8b5d83626f0cc9c526",
@@ -20145,6 +20277,7 @@
    "art": "9783b867b43b6ef35d1d25f583c0dc08d27a9c4cac24d7a68f803e841435d9d2",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "5f63c3b02419e8d34b4add019b198c943d4dbad31cea3fa21c31b5b324d40397",
@@ -20317,7 +20450,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "deda38abd9c54d14b678fdab626847e0768440d40246e15dfe802904db54b5cd",
    "size": [
@@ -20535,7 +20669,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2e66f2f0ce07073348feb9e5df871337928acd1065a771aa270907aecb379b23",
    "size": [
@@ -20566,7 +20701,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "5ab45a7e2216a43fc344ab4fa8be67e19d9bfd2035b0dff4018529a97d30724c",
    "size": [
@@ -20837,7 +20973,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1e34007ff661acbdc918f718b9f932d7f157d63cc83d4feede6d78a4d82367e5",
    "size": [
@@ -20849,6 +20986,7 @@
    "art": "0fdfd28367d9d8d340963c40c2d9aecfd5a1c900bedc29c35066fef95c048a49",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "6e058e43c32f4782f22692d799c4058113e473eeedd4b6ed8cd8d1b1f040e9ae",
@@ -21468,6 +21606,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -21769,7 +21908,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f8b2b2dbd05c02cc18228838b521707f10daecb3eff0f156403eb23f0913e86a",
    "size": [
@@ -21872,7 +22012,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1e34007ff661acbdc918f718b9f932d7f157d63cc83d4feede6d78a4d82367e5",
    "size": [
@@ -21989,7 +22130,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "2575d6f0c273b40a9ef64b133418addc6b94f3f6af7004a7b894e81a767337b8",
    "size": [
@@ -22424,7 +22566,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "2165d664ba006e405236e08356325d2aaffa406fcba981b4455a818de8badb02",
    "size": [
@@ -22538,7 +22681,8 @@
    "art": "ce14247594166d202410c1e831f24dfdeba0799f386f2e1f150af655696b5127",
    "maps": [
     "jungle2",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d9e8f4696f44ebace376ec32c03648464e8fe0f0867717def4c70d068395f499",
    "size": [
@@ -22627,7 +22771,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "15778fedeb64f5be6b59c2b95c6791270f4289c62ddcaef57fc1c6e807aa600f",
    "size": [
@@ -22653,7 +22798,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "8c504b6cbee8e26e44bddca504230467bfc32404a94517354b8512fb0ff4f9bc",
    "size": [
@@ -22666,7 +22812,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fb8db4e5927bc8b7a3ab13f336f8e6e63b6844eb4d00c84c93ad6fb0cf32bccc",
    "size": [
@@ -22880,6 +23027,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -23219,7 +23367,8 @@
   "3113b09d6a2beaef4e25a93318af0f835db61093e1e7dc824ac461637cc9761e": {
    "art": "9ebdf4fa5c1a6b4de74887c3b9a959faf55073c9ead8d6c60894682e71cd5087",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f0fe10d6363a6e18ea5cd3f4320470097e037c33ab5ba5169997f822f2a3224a",
    "size": [
@@ -23476,7 +23625,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1ca030ff2dde7eee4399fcdceec31b0117e91f9c9a84ea323ec1091a4ecb0655",
    "size": [
@@ -23769,6 +23919,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -24040,7 +24191,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "791c267c6e90d64852cc9705de45d4c2412a642c7ad51225f5e408b147668c86",
    "size": [
@@ -24119,6 +24271,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "0341627ea36cc4e4002e2a4aaf47401d80650b84cc16b90a3cfe6b0b3cec9d4c",
@@ -24496,6 +24649,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -24617,7 +24771,8 @@
   "3435e4df2a93279f8cc7df3882aa931959e1709601cde8671e177285173a467b": {
    "art": "fa9f20ecad7a48f5d36d153452ac888f5a709c443488e3cc4277242b57bba70f",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "dcffc04491ae7636467972a7a7c706f4d02b6fc9db41dfdf1958a8898d891612",
    "size": [
@@ -25143,7 +25298,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fdce48908b21f73e8c658b37b5d8b3cfb01316ef87d0781d298a2cdc8073a3fa",
    "size": [
@@ -25245,6 +25401,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "f8b2b2dbd05c02cc18228838b521707f10daecb3eff0f156403eb23f0913e86a",
@@ -25292,7 +25449,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "64eaec0523f5fd0c84fffad9575a13b8c55d885c7a5f501b2df2350ff7a01e9b",
    "size": [
@@ -25319,7 +25477,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "d42384f7fafb494551c19a6412a5d52eb6297fc027dd40601d01e2dee2ec5738",
    "size": [
@@ -25359,6 +25518,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "e5229f48a63819d9413de5de57f9d1e65137f028ef5549e54139c7fed9f9adba",
@@ -25656,7 +25816,9 @@
   },
   "3666793bd3263bee23f75a7fd4f56277ea49395129be851e18a294c24dc81fe1": {
    "art": "a05ce3ff7318ab3a23957c5cef86a77ce095510ae4a5a886108302fe55513b5e",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "20b7f6ad5f100cee6dd83ad459a3c8626b3ed9195b8eb137850df36e6bc4ca61",
    "size": [
     572,
@@ -25716,6 +25878,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "96d07e0c09c768556e02081f402174b1dbcf56442ae5c1eddf74e7948bde8008",
@@ -25846,7 +26009,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "470fa415e04cda1a960af64d792283badba34f3f21f667f5becbf2a1501af4b3",
    "size": [
@@ -25860,7 +26024,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "5ab45a7e2216a43fc344ab4fa8be67e19d9bfd2035b0dff4018529a97d30724c",
    "size": [
@@ -26131,7 +26296,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "bcae91b5a8d089e956fee3cf3e534bd94f490eb916fcb0155b1d79cce5f9c8d6",
    "size": [
@@ -26744,7 +26910,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "a2f94ea4cca031b5ad79d476332d53aad1bf2ab5b1c403f10b45952a683e3647",
    "size": [
@@ -26846,7 +27013,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "4845536f7c608f1f6eaceb6ae4dfabb027dd02528ebde25a84245c6808b00738",
    "size": [
@@ -27062,7 +27230,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "58ce26e53321e9e33620bc419f0ca4aafcc181c3b67f620afd6ce20e0dc7e9f7",
    "size": [
@@ -27317,7 +27486,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "cb2489d83e67b0083ff1ddc2d52284048f3dacab58420f782791d2e16c272a70",
    "size": [
@@ -27413,7 +27583,8 @@
   "3a6d1e1728e011fce26fa71cf80ab8a3cf665460dc1f287b9cde85de4ef96bfa": {
    "art": "f2d16e595b3e982d4c08917f8e914279c3f5bc9ef662fac9c92d692cba5e3e87",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "156fd9c2a19d5ba2b6addf5d815c8a8d477fb3037e8411e5527cee302c9b6bc0",
    "size": [
@@ -27604,6 +27775,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -27631,7 +27803,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "58ce26e53321e9e33620bc419f0ca4aafcc181c3b67f620afd6ce20e0dc7e9f7",
    "size": [
@@ -27823,7 +27996,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "53cdfcb62ac228888df519330588b5b6c9f05079f73f532edf42cd3a738bc046",
    "size": [
@@ -27892,7 +28066,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "7ddc2e42607cb4a678650811bb9ff5353bb980ea9b6aee493c72e0c5948a4908",
    "size": [
@@ -28034,7 +28209,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "3271fe40dcf700e7992e4e6a4c6f865e11d05a0976fa86218d1efeab848cf958",
    "size": [
@@ -28085,6 +28261,7 @@
    "art": "1284375dc2ced7806aea5e341798eea2f3aebaa9188d18e2c4e1700f55c1874f",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "16a75e8835bc42c1e4deaf85b0945cd44ab6d1d8172448e804285a3476c4bfe7",
@@ -28146,7 +28323,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "4cd94ecac578d5b6bc719c25e6a65445afa57aa20fb6f5b6a91eb33f8cb4a1e2",
    "size": [
@@ -28382,7 +28560,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "deda38abd9c54d14b678fdab626847e0768440d40246e15dfe802904db54b5cd",
    "size": [
@@ -28406,7 +28585,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "294434b7a080acf25b2928afcdd532645387d4b37bfdee8b5d717ae866c2bbb8",
    "size": [
@@ -28636,7 +28816,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "0088cdae85cc6f7dfe2a42314acf337eefd0d630ddad7c82d10b335675491237",
    "size": [
@@ -28663,6 +28844,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "f8b2b2dbd05c02cc18228838b521707f10daecb3eff0f156403eb23f0913e86a",
@@ -28907,7 +29089,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "e5229f48a63819d9413de5de57f9d1e65137f028ef5549e54139c7fed9f9adba",
    "size": [
@@ -28998,7 +29181,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "cb2489d83e67b0083ff1ddc2d52284048f3dacab58420f782791d2e16c272a70",
    "size": [
@@ -29015,7 +29199,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "470fa415e04cda1a960af64d792283badba34f3f21f667f5becbf2a1501af4b3",
    "size": [
@@ -29297,7 +29482,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "791c267c6e90d64852cc9705de45d4c2412a642c7ad51225f5e408b147668c86",
    "size": [
@@ -29391,6 +29577,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "e0af54e0659016f08b800afaff32b1f56e321c72335d4ecf0303bc52ac8d826b",
@@ -29931,7 +30118,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1ca030ff2dde7eee4399fcdceec31b0117e91f9c9a84ea323ec1091a4ecb0655",
    "size": [
@@ -30155,7 +30343,8 @@
   "402347aa2975c67b0f911b69add59f39bbeb2798bb8c25f2d80b23854175c1ee": {
    "art": "43c1110d7ae8dfe7a81ccc5aabbe0935d4fec31d45c484d628b7da2738bbb79b",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "156fd9c2a19d5ba2b6addf5d815c8a8d477fb3037e8411e5527cee302c9b6bc0",
    "size": [
@@ -30475,7 +30664,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "4cd94ecac578d5b6bc719c25e6a65445afa57aa20fb6f5b6a91eb33f8cb4a1e2",
    "size": [
@@ -30558,7 +30748,8 @@
   "410b11ce6c198257a21ce21d31e482ef09db87d6562663ee47c54dd5eae6f5e6": {
    "art": "63b4ec3ed4a2bb9c4e4ab64cb0d26b61a21081b7cbd390f4b72ab52df01f326a",
    "maps": [
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "a822ec6c345978c2655408b8b6d0da8b1abad261bc728c2d8169b3331249dfa9",
    "size": [
@@ -30621,6 +30812,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "riverofblood",
     "riverofblood2",
     "riverofblood3",
@@ -30855,7 +31047,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "16866bd501f1a74e8c27d4491e5bbcf20ac8be327d8578dcfe2784eba3fb03a1",
    "size": [
@@ -31616,7 +31809,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "13e21ae16692991a676ad1fa74c30417fe4ffd986e6f79dc22025da1de3187d1",
    "size": [
@@ -32042,7 +32236,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "9349d57babb640f6ad50b72b3bfb95e86f5568a8ac4005a12ed13bafdcf7f7ab",
    "size": [
@@ -32099,7 +32294,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fdda5a3813c143ad1dcfef605cde4afcb79676f4ab7dbe3a46589a80f48c5c90",
    "size": [
@@ -32407,7 +32603,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "0abf02949aade1060619a82c5302e2b0adad276e2b12dd53b83bf497913b6104",
    "size": [
@@ -32419,6 +32616,7 @@
    "art": "691d7f134ef84e6593135ec7682795cdcb2a6620fb9ea6e8b4e75487a8d49aaf",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "4df250cab3bfd3518eec6be88b1a1947743b0e50aa661c3fdebc869eda3106d2",
@@ -32752,7 +32950,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "f0053003e53d9d2b472881fd48348ca326a1f0b2104f1fdbabd8710dd1cf2435",
    "size": [
@@ -32945,7 +33144,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2fab2aecc8b84392cb497164eadeb7a906269db47bc0b2d29101aa97b1661865",
    "size": [
@@ -33140,7 +33340,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "601fd01f3ea8d23ed77392cfb0b63be0257e06962ed57d207dce221465e8c64c",
    "size": [
@@ -33225,6 +33426,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "f52b721d31914563681cf955da543f603885012ba7cd346cd1fee68c4ae24c19",
@@ -33328,7 +33530,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ba1ec3e35929721cc56376842a8cd6bd1471894dd22b2d5e6831667cf80502f3",
    "size": [
@@ -33341,7 +33544,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "34e4560cb9cd25a1bf4fb867d92d92e99eeda27858789074e3e281c75eab4d96",
    "size": [
@@ -33522,7 +33726,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "791c267c6e90d64852cc9705de45d4c2412a642c7ad51225f5e408b147668c86",
    "size": [
@@ -33698,7 +33903,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fdda5a3813c143ad1dcfef605cde4afcb79676f4ab7dbe3a46589a80f48c5c90",
    "size": [
@@ -33760,7 +33966,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ba1ec3e35929721cc56376842a8cd6bd1471894dd22b2d5e6831667cf80502f3",
    "size": [
@@ -33787,6 +33994,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -33856,7 +34064,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "13e21ae16692991a676ad1fa74c30417fe4ffd986e6f79dc22025da1de3187d1",
    "size": [
@@ -33894,7 +34103,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1e34007ff661acbdc918f718b9f932d7f157d63cc83d4feede6d78a4d82367e5",
    "size": [
@@ -34034,6 +34244,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "48122ff959a086a247ea03f862681e6165ecc6397114089302dad19f8cceade4",
@@ -34048,7 +34259,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "7a9b852b2a61e6a761c2f121badc06ae4e2ce05743f7bab88ce82c49bfd6e3f0",
    "size": [
@@ -34335,7 +34547,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "35999f3ecff73959c6581ba2e0db438683a719cae2771b1b6e1d3f5a9becc671",
    "size": [
@@ -35156,7 +35369,8 @@
   "4aa796d26b86ab0394640f3934ca736dd8847aa6bbdd932bfd19344f1b9fca4c": {
    "art": "c0527fdb96b16d36fa30bea6708c8b56055ccdac0e8d9c4bd8b868c335c8ec57",
    "maps": [
-    "jungle1"
+    "jungle1",
+    "necropolis_2"
    ],
    "provenance": "8e40faf3060835b435c808307b34bc830ad47f912a3d848bab7fcfa880b12733",
    "size": [
@@ -35224,7 +35438,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f1b9c4b9f8380b09c3545a8a114f8f14272a4e345cbe0cdf140c4915bdfaa10d",
    "size": [
@@ -35342,6 +35557,7 @@
    "art": "853236202fdca95dd88f70d2121453a2db711e0317fae0d2089525d79271271b",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "16a75e8835bc42c1e4deaf85b0945cd44ab6d1d8172448e804285a3476c4bfe7",
@@ -35369,7 +35585,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "aee735dcd84e7c32aec62cfe01242fe2b6dd34fe56f13e70d2e591fdac36083f",
    "size": [
@@ -35481,7 +35698,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "eaf3382e100ee5df9b715142ec1f0050d98df5e6d0c5b3b35ff7ddfd0d04cbc8",
    "size": [
@@ -36150,7 +36368,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "85276ce7ad3ce40c296e67141b5b9ae4485c02d594b8b7a2437567ab45e33640",
    "size": [
@@ -36261,6 +36480,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "f8b2b2dbd05c02cc18228838b521707f10daecb3eff0f156403eb23f0913e86a",
@@ -36402,7 +36622,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "a9a94c30acf7ebaa46941a7e2f30b71e85ad2078422ea4ee005b60e3e6bba2ed",
    "size": [
@@ -36529,6 +36750,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "48122ff959a086a247ea03f862681e6165ecc6397114089302dad19f8cceade4",
@@ -37062,6 +37284,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "f8b2b2dbd05c02cc18228838b521707f10daecb3eff0f156403eb23f0913e86a",
@@ -37154,7 +37377,8 @@
    "art": "d04698d07418c3cef9e4613ba4d51bccaa535fd8289351388e6866a58bfb9fdc",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "532c5b20a8c5ae92442c720a80fd07f2968176efb37706df28090ca87edd6827",
    "size": [
@@ -38097,6 +38321,7 @@
    "art": "6bf79eb8813a04a8aec86f5f3418d4a7cc883402927612762874d47dc71d9792",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "16a75e8835bc42c1e4deaf85b0945cd44ab6d1d8172448e804285a3476c4bfe7",
@@ -38206,7 +38431,8 @@
    "art": "a71c658f8f2d2ca5489032e87c31c8e805a4a9569c01e596b390f6400e3d2dec",
    "maps": [
     "jungle2",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d9e8f4696f44ebace376ec32c03648464e8fe0f0867717def4c70d068395f499",
    "size": [
@@ -38266,6 +38492,17 @@
     316
    ]
   },
+  "515d7452c0b97aff5d3e2ee447f4ca8d5e91da4ecce865fdbbf8170c2ad13e4e": {
+   "art": "68dc6c3df7440406e4f07046270eb18cf936ebe59975880304044d49724f3745",
+   "maps": [
+    "necropolis_2"
+   ],
+   "provenance": "939c06aef3c5083233d8957ae46ce6242c41454f68a97ad7f1742b4a368847da",
+   "size": [
+    640,
+    316
+   ]
+  },
   "5162bdb012017ee322c945d242175854e1a163cf0b615ff7730b281937a9cfc2": {
    "art": "864137bd8ab8ac9880146dc12f826daa2d09f202b9feee9ff338ceb08a9dd6eb",
    "maps": [
@@ -38291,7 +38528,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ba1ec3e35929721cc56376842a8cd6bd1471894dd22b2d5e6831667cf80502f3",
    "size": [
@@ -38454,7 +38692,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "a2f94ea4cca031b5ad79d476332d53aad1bf2ab5b1c403f10b45952a683e3647",
    "size": [
@@ -38476,7 +38715,8 @@
   "51d109ffec2a4efeff6e3895ede59c15bb875a3da7d0591715f7457748188e44": {
    "art": "b2b3d8b2eb0b880c57e07452eee058c736a6acb587f56652d11ef2072006b006",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "c803c93ea4afe903c3f4ecc57d923699a80a19d6390b9b1f628116e46c85d3ac",
    "size": [
@@ -38936,7 +39176,9 @@
   },
   "52f5970f2ee8c0189501918039c3e9937250fb4a1e2562505aaa52529f62a0cc": {
    "art": "0da774e797e33c45481fbf051079a037f1d1d8ce3a6fdafc8c3190dc5377e243",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "628684822b78c04096a07b3823b46ca7a97880b74bf1593f11158d4f8a301ab5",
    "size": [
     520,
@@ -38945,7 +39187,9 @@
   },
   "52f606757f297ddab7ce76c0d63b598ada541b447b3860a4c3b4b734af0e1a7c": {
    "art": "a96241efb74d5dee812d5123ed681aff646aa2cc4612ab7b8e6eda95264c28f4",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "e3b610dc789f798dba4fa46aad9fe0fbabc8a09deb3c36b1be2a514133d10ac4",
    "size": [
     320,
@@ -39049,7 +39293,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "990d1026526892fe2713494d8cfcbd4c4b9b28e6c2cc9f4d0d9b4fb4ab5f0341",
    "size": [
@@ -39200,7 +39445,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fb8db4e5927bc8b7a3ab13f336f8e6e63b6844eb4d00c84c93ad6fb0cf32bccc",
    "size": [
@@ -39308,7 +39554,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "5ab45a7e2216a43fc344ab4fa8be67e19d9bfd2035b0dff4018529a97d30724c",
    "size": [
@@ -39421,7 +39668,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "acf7d1492f39c4c812ab7ae8ab9a4a35bf12d375759b45afd37c4ff0aa0a855c",
    "size": [
@@ -39745,7 +39993,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "3271fe40dcf700e7992e4e6a4c6f865e11d05a0976fa86218d1efeab848cf958",
    "size": [
@@ -39759,7 +40008,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2c731937062053340c051bc9eb83c5a0cb952db4f4f9a410a3ff71a3428d7fd3",
    "size": [
@@ -39870,7 +40120,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "4845536f7c608f1f6eaceb6ae4dfabb027dd02528ebde25a84245c6808b00738",
    "size": [
@@ -39884,6 +40135,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "66967105490e84603e92432f2f51e7ac419ea6c5b62a62e37c618f1c35d01ba0",
@@ -40109,6 +40361,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "13252aa5e21154559212e5915ce5af14cf8e1f996ce2dadee7f87b5b8e53bc13",
@@ -40269,7 +40522,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "0abf02949aade1060619a82c5302e2b0adad276e2b12dd53b83bf497913b6104",
    "size": [
@@ -40337,7 +40591,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "464244a32bcca23362a8ee57d7c2225db3a3269d6aca64b2361681b38f02c1c8",
    "size": [
@@ -40425,7 +40680,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "8e9de0a708eb606ef7be879214e42300ec5376f6e26ea74fe057dcc0d07b2b9b",
    "size": [
@@ -40715,7 +40971,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "3271fe40dcf700e7992e4e6a4c6f865e11d05a0976fa86218d1efeab848cf958",
    "size": [
@@ -41178,6 +41435,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -41252,7 +41510,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "9349d57babb640f6ad50b72b3bfb95e86f5568a8ac4005a12ed13bafdcf7f7ab",
    "size": [
@@ -41294,6 +41553,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "f6a294a6e7d3c94a2207b9f234e04fbb8dfe8f51910f50d9ae9ce1d694bed956",
@@ -41307,7 +41567,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "6093f46e6e0ccd22137fdcbb1f37141865d8497102e2fe89a01c2b52bc34512f",
    "size": [
@@ -41829,6 +42090,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -41929,7 +42191,8 @@
   "58a6450f86db6e2b9c1b30ae193472afae9e55983fd04145a5a5c9edeb1c8e2b": {
    "art": "5636786779cd8ccfad68e38f0b0b16f53f61368eb0ea7521ea25544b02fe1185",
    "maps": [
-    "jungle1"
+    "jungle1",
+    "necropolis_2"
    ],
    "provenance": "b3c5f4eeed0c6ec5d93647df7afe8d769bef5a8c8383e8e8eb6da3a27a236147",
    "size": [
@@ -42033,7 +42296,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ffe77596e83932f82e9029d40769868a60a02b732d4474fb6d7e0af78c652d81",
    "size": [
@@ -42363,7 +42627,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "3208d41baff64550a2caf10f14b1b04658bcf59717e110711f47a1c0d5f84133",
    "size": [
@@ -42445,7 +42710,8 @@
   "59b88247dec0c8b305fc6627ef134efebb42296f7e8664201ed81838c4dc407f": {
    "art": "4eae298560c68d81baeeb90e20f05e4b7496047a9f18e21dd1ff425bd9346adf",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d5107685d441195518e12a5d38fbd43097be25ef11575d32e420dfc403ae9b72",
    "size": [
@@ -42494,7 +42760,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "3271fe40dcf700e7992e4e6a4c6f865e11d05a0976fa86218d1efeab848cf958",
    "size": [
@@ -42523,6 +42790,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "96d07e0c09c768556e02081f402174b1dbcf56442ae5c1eddf74e7948bde8008",
@@ -42774,7 +43042,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "36825df93b5a66791f12b010b950549e3a3842dd1884136720c2fa5372f05575",
    "size": [
@@ -42789,6 +43058,7 @@
     "jungle2",
     "jungle3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "00fd172bba0ad84b3586d6b537be8491c068c6559f2c6ef6483b18efd24d9788",
@@ -43041,7 +43311,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "deda38abd9c54d14b678fdab626847e0768440d40246e15dfe802904db54b5cd",
    "size": [
@@ -43177,7 +43448,9 @@
   },
   "5b6a095c3e925811c15ea1fcb47a302ad7bc73f9f5d2fb94f6ab09a7e3db0fc5": {
    "art": "7178b3c4b8c543d06948e4185d107cbfc04f2fb1a13eda2a6ff57a4052d3d41f",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "20b7f6ad5f100cee6dd83ad459a3c8626b3ed9195b8eb137850df36e6bc4ca61",
    "size": [
     388,
@@ -43275,6 +43548,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "13252aa5e21154559212e5915ce5af14cf8e1f996ce2dadee7f87b5b8e53bc13",
@@ -43520,7 +43794,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "0088cdae85cc6f7dfe2a42314acf337eefd0d630ddad7c82d10b335675491237",
    "size": [
@@ -44053,7 +44328,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "16866bd501f1a74e8c27d4491e5bbcf20ac8be327d8578dcfe2784eba3fb03a1",
    "size": [
@@ -44067,7 +44343,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "6b7efa60473a7b6799afae415730f9e5fe4a970a6418b10360c95fc5cf63ed52",
    "size": [
@@ -44265,7 +44542,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "35999f3ecff73959c6581ba2e0db438683a719cae2771b1b6e1d3f5a9becc671",
    "size": [
@@ -44452,7 +44730,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "464244a32bcca23362a8ee57d7c2225db3a3269d6aca64b2361681b38f02c1c8",
    "size": [
@@ -44876,7 +45155,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "f0053003e53d9d2b472881fd48348ca326a1f0b2104f1fdbabd8710dd1cf2435",
    "size": [
@@ -44966,7 +45246,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "3208d41baff64550a2caf10f14b1b04658bcf59717e110711f47a1c0d5f84133",
    "size": [
@@ -45292,7 +45573,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "5b14f6107cbaccedd17173ea4e9d3ae0f10c28b1848d6ce6d5433393e83a0fb0",
    "size": [
@@ -45305,7 +45587,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "bcae91b5a8d089e956fee3cf3e534bd94f490eb916fcb0155b1d79cce5f9c8d6",
    "size": [
@@ -45350,6 +45633,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "0341627ea36cc4e4002e2a4aaf47401d80650b84cc16b90a3cfe6b0b3cec9d4c",
@@ -45522,7 +45806,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "a2f94ea4cca031b5ad79d476332d53aad1bf2ab5b1c403f10b45952a683e3647",
    "size": [
@@ -45562,6 +45847,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "riverofblood",
     "riverofblood2",
     "riverofblood3",
@@ -45580,7 +45866,8 @@
   "60a489fd91686fb48c8f192152befd79e2d231c32c5f2adf4acf6fa7c58d2a7a": {
    "art": "d9b048722f17002a96bf79ab114f13c4e14740f49c1d3082dcdd6b665f48b6b2",
    "maps": [
-    "jungle1"
+    "jungle1",
+    "necropolis_2"
    ],
    "provenance": "b348d2a333a19280e8fd6c0d3719d35f473d8972599666406af6c9cc3b78eb27",
    "size": [
@@ -45701,6 +45988,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -45814,7 +46102,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "64eaec0523f5fd0c84fffad9575a13b8c55d885c7a5f501b2df2350ff7a01e9b",
    "size": [
@@ -45870,7 +46159,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f38ba785767b038c717a92ef9bd1a3777a8e26dbb8a5930605bde8a2769df58d",
    "size": [
@@ -45976,7 +46266,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "470fa415e04cda1a960af64d792283badba34f3f21f667f5becbf2a1501af4b3",
    "size": [
@@ -46448,7 +46739,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "67c4fd8273cf6b02c84693b84c71398a303bfec86f9c8e49e2273d28544c8962",
    "size": [
@@ -46499,7 +46791,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "199c24155982cdc74888101c42ca2e99167c7119848634c728d27b1e854dd7d3",
    "size": [
@@ -46787,7 +47080,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ba1ec3e35929721cc56376842a8cd6bd1471894dd22b2d5e6831667cf80502f3",
    "size": [
@@ -47201,6 +47495,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3192ee2117adb099f818bd1e14a611e68012c524318ca98865e718e2ee68a810",
@@ -47275,6 +47570,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -47293,7 +47589,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "48122ff959a086a247ea03f862681e6165ecc6397114089302dad19f8cceade4",
    "size": [
@@ -48003,6 +48300,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "7993d16e4b8afdcb572ed0839856eacdefc51a0b575acb0cbff760c4e06207d4",
@@ -48108,6 +48406,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "c8c5e9cc36131cea426a4c319ae5aa584b0ac2e4ffa0d8c6d1a14c6749d72509",
@@ -48258,7 +48557,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "33061ae11efd91ebe411cfa31e958592c12b84b43cbd4605e7542a7aa6d1b531",
    "size": [
@@ -48343,6 +48643,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "7993d16e4b8afdcb572ed0839856eacdefc51a0b575acb0cbff760c4e06207d4",
@@ -48431,7 +48732,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "990d1026526892fe2713494d8cfcbd4c4b9b28e6c2cc9f4d0d9b4fb4ab5f0341",
    "size": [
@@ -48560,6 +48862,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "012cfa36646614edf4f65b9a33679e45fbfd8bfc92f4297490a20c7567937cbb",
@@ -48873,7 +49176,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "36825df93b5a66791f12b010b950549e3a3842dd1884136720c2fa5372f05575",
    "size": [
@@ -49457,6 +49761,7 @@
    "art": "78444f314940fb7642983c011a01dd4da07f0a0300d3340e9b47919d5b8cf492",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "6e058e43c32f4782f22692d799c4058113e473eeedd4b6ed8cd8d1b1f040e9ae",
@@ -49584,6 +49889,7 @@
    "art": "dbc702153d33a600d582feff84484108af86b69fcf688e80652b7c968d8966ff",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "5f63c3b02419e8d34b4add019b198c943d4dbad31cea3fa21c31b5b324d40397",
@@ -49740,7 +50046,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "68a652a809e66b63204b0705a06320e8e3223ec04188d5c007765e14eb0c1add",
    "size": [
@@ -50008,7 +50315,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "228ec58e578c9488fcc179a705c930e479357423134be0c61f9ac66ee3212137",
    "size": [
@@ -50529,6 +50837,7 @@
    "art": "8490e1cbbe46f1ed7e48fed81027d31f232a6e306311425178cc7707084193fc",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "4df250cab3bfd3518eec6be88b1a1947743b0e50aa661c3fdebc869eda3106d2",
@@ -50799,7 +51108,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "3271fe40dcf700e7992e4e6a4c6f865e11d05a0976fa86218d1efeab848cf958",
    "size": [
@@ -51645,7 +51955,8 @@
   "6d70215ab8d358bf0a3eff4b0a8e00abb2d287ede821177b4bfea7b6f3de0017": {
    "art": "92eb688afb85e9c64748be1ce94b872dbf459596137d3ea89f831c4440510529",
    "maps": [
-    "jungle1"
+    "jungle1",
+    "necropolis_2"
    ],
    "provenance": "8e40faf3060835b435c808307b34bc830ad47f912a3d848bab7fcfa880b12733",
    "size": [
@@ -51786,7 +52097,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "00fd172bba0ad84b3586d6b537be8491c068c6559f2c6ef6483b18efd24d9788",
    "size": [
@@ -52193,6 +52505,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "96d07e0c09c768556e02081f402174b1dbcf56442ae5c1eddf74e7948bde8008",
@@ -52329,6 +52642,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "96d07e0c09c768556e02081f402174b1dbcf56442ae5c1eddf74e7948bde8008",
@@ -52357,6 +52671,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "8c504b6cbee8e26e44bddca504230467bfc32404a94517354b8512fb0ff4f9bc",
@@ -52508,7 +52823,9 @@
   },
   "6f8e26a8a03bc4a8c5d2e0a34c175fb90125c30e090eac576f10068e37bf9250": {
    "art": "3abbdaa25aaecbe6cd8bca9d1f0c4ab09d151e6d1bc7c06503ea275049fd6007",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "5ba6396ca05a02bc8a797b8c8db231ec3ba665c0395b71615649d7fc4123c6a9",
    "size": [
     320,
@@ -52815,7 +53132,8 @@
    "art": "aa516880d1cd88591dbf1d0f8d0a18434092e12d66e01b55b9b10b6e0ecd4c6c",
    "maps": [
     "jungle2",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d9e8f4696f44ebace376ec32c03648464e8fe0f0867717def4c70d068395f499",
    "size": [
@@ -52985,7 +53303,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "8e9de0a708eb606ef7be879214e42300ec5376f6e26ea74fe057dcc0d07b2b9b",
    "size": [
@@ -53098,7 +53417,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "36825df93b5a66791f12b010b950549e3a3842dd1884136720c2fa5372f05575",
    "size": [
@@ -53235,7 +53555,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "24900dfbd1eea1db412a01cf17f3d95f5e68362ca02c1ce07f861646c18456b2",
    "size": [
@@ -53571,7 +53892,9 @@
   },
   "71c1087aa02f2b3599d19148189ceb930097315fdf9f37ac852a1c9f3597da50": {
    "art": "821fa2e35cbb480a29bdcd9e2281d0198392f1e0e6de3168080dba832dfcacc3",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "20b7f6ad5f100cee6dd83ad459a3c8626b3ed9195b8eb137850df36e6bc4ca61",
    "size": [
     528,
@@ -53618,7 +53941,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "kurastopenwide"
+    "kurastopenwide",
+    "necropolis_2"
    ],
    "provenance": "1135e94f25246391b5624cae8044aabc3674cfef13bb7c0c1c6e24d17c3df480",
    "size": [
@@ -53810,7 +54134,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "4845536f7c608f1f6eaceb6ae4dfabb027dd02528ebde25a84245c6808b00738",
    "size": [
@@ -53919,7 +54244,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1a17148346f7fde6a1b048001c318d5ab5734844358088ace47d2c0d6d50af72",
    "size": [
@@ -53965,7 +54291,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "3208d41baff64550a2caf10f14b1b04658bcf59717e110711f47a1c0d5f84133",
    "size": [
@@ -54079,7 +54406,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "0abf02949aade1060619a82c5302e2b0adad276e2b12dd53b83bf497913b6104",
    "size": [
@@ -54109,6 +54437,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "8c504b6cbee8e26e44bddca504230467bfc32404a94517354b8512fb0ff4f9bc",
@@ -54490,6 +54819,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "66967105490e84603e92432f2f51e7ac419ea6c5b62a62e37c618f1c35d01ba0",
@@ -54572,7 +54902,9 @@
   },
   "73f7ad92990f59754e422900c27fb15fd83565a195c2d47b0081a769d04d9186": {
    "art": "646fb32f5196668d7dc0f4e804b6f539b2f54e09c1c1e8054de06f3671f7130a",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "628684822b78c04096a07b3823b46ca7a97880b74bf1593f11158d4f8a301ab5",
    "size": [
     376,
@@ -55008,7 +55340,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "fb8db4e5927bc8b7a3ab13f336f8e6e63b6844eb4d00c84c93ad6fb0cf32bccc",
    "size": [
@@ -55095,6 +55428,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -55317,7 +55651,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f6a294a6e7d3c94a2207b9f234e04fbb8dfe8f51910f50d9ae9ce1d694bed956",
    "size": [
@@ -55962,7 +56297,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "1135e94f25246391b5624cae8044aabc3674cfef13bb7c0c1c6e24d17c3df480",
    "size": [
@@ -56726,7 +57062,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1a17148346f7fde6a1b048001c318d5ab5734844358088ace47d2c0d6d50af72",
    "size": [
@@ -56809,7 +57146,8 @@
   "78dce89d83f35c61912819fbcdbe0226b050d7ab6ef6aa1c07465a623256486b": {
    "art": "fccb8a51a06673422f6eb687c0d8bf64b7957f3a74ac028b592e18cb162fee1a",
    "maps": [
-    "jungle1"
+    "jungle1",
+    "necropolis_2"
    ],
    "provenance": "b7a7c7d3d94629f5083d3c5d7a2fc1e83ed778a47e448289fe528ba4f7a80f8c",
    "size": [
@@ -56885,7 +57223,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "b9eb993d7ba3dce7d8d4657ee349be8b7b217c5033e3e2ed219911fec1484141",
    "size": [
@@ -57060,7 +57399,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "24900dfbd1eea1db412a01cf17f3d95f5e68362ca02c1ce07f861646c18456b2",
    "size": [
@@ -57149,7 +57489,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "36825df93b5a66791f12b010b950549e3a3842dd1884136720c2fa5372f05575",
    "size": [
@@ -57161,6 +57502,7 @@
    "art": "06a124869198c7667a7270dfd2d2829ede3e7e7d9f3c0c0d1547e75968e3a1ac",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "6e058e43c32f4782f22692d799c4058113e473eeedd4b6ed8cd8d1b1f040e9ae",
@@ -57280,7 +57622,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "8e40faf3060835b435c808307b34bc830ad47f912a3d848bab7fcfa880b12733",
    "size": [
@@ -57440,7 +57783,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "19d8b4c78a5c2bd295bab5a6c1949c43120530083f5c5550acf00b9a5fa270cf",
    "size": [
@@ -57965,6 +58309,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "66967105490e84603e92432f2f51e7ac419ea6c5b62a62e37c618f1c35d01ba0",
@@ -58618,6 +58963,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -58698,6 +59044,15 @@
    "art": "735af69111139425ac9065ef0ccd481b6a99925452504efc55f4914d958c79a4",
    "maps": [],
    "provenance": "7405cc02a5e8ee6d72142b1b946772744c7d7e216dc820c885d2f9cf9b9322e5",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "7d37f7ed94a64f46f84b6e978e2da47853e77511f4eb2cc5a431c3097a2e21f5": {
+   "art": "358a4198572ad34f2916125be956b4459bebbbafd83a1105b511fa558233383b",
+   "maps": [],
+   "provenance": "5dd9cce2fec9db4122de9a98071aff40dcb6ec1267f642ffcf39e0c5430fa294",
    "size": [
     640,
     316
@@ -58926,7 +59281,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "6b7efa60473a7b6799afae415730f9e5fe4a970a6418b10360c95fc5cf63ed52",
    "size": [
@@ -59137,7 +59493,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "2575d6f0c273b40a9ef64b133418addc6b94f3f6af7004a7b894e81a767337b8",
    "size": [
@@ -59442,7 +59799,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f38ba785767b038c717a92ef9bd1a3777a8e26dbb8a5930605bde8a2769df58d",
    "size": [
@@ -59737,6 +60095,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "66967105490e84603e92432f2f51e7ac419ea6c5b62a62e37c618f1c35d01ba0",
@@ -59860,7 +60219,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f1b9c4b9f8380b09c3545a8a114f8f14272a4e345cbe0cdf140c4915bdfaa10d",
    "size": [
@@ -60032,6 +60392,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "68a652a809e66b63204b0705a06320e8e3223ec04188d5c007765e14eb0c1add",
@@ -60384,6 +60745,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -60452,6 +60814,7 @@
    "art": "20673ea468404d1520a8d07325d205027243d323f31a7cd574dd5826ddfec082",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "6e058e43c32f4782f22692d799c4058113e473eeedd4b6ed8cd8d1b1f040e9ae",
@@ -60491,7 +60854,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "990d1026526892fe2713494d8cfcbd4c4b9b28e6c2cc9f4d0d9b4fb4ab5f0341",
    "size": [
@@ -60767,7 +61131,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "33061ae11efd91ebe411cfa31e958592c12b84b43cbd4605e7542a7aa6d1b531",
    "size": [
@@ -60977,7 +61342,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "19d8b4c78a5c2bd295bab5a6c1949c43120530083f5c5550acf00b9a5fa270cf",
    "size": [
@@ -61335,7 +61701,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "fb8db4e5927bc8b7a3ab13f336f8e6e63b6844eb4d00c84c93ad6fb0cf32bccc",
    "size": [
@@ -61384,7 +61751,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "a1448afa86980daf5fdf54005d4ce0aefc9686ff61c538df331cc23eae82c544",
    "size": [
@@ -61409,7 +61777,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "19d8b4c78a5c2bd295bab5a6c1949c43120530083f5c5550acf00b9a5fa270cf",
    "size": [
@@ -61487,7 +61856,8 @@
    "art": "cef1a011c4aa8f5eca2e3f5280ea1b60596f3065cd874adfa0254209d0a24e34",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "b3c5f4eeed0c6ec5d93647df7afe8d769bef5a8c8383e8e8eb6da3a27a236147",
    "size": [
@@ -61527,7 +61897,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "67c4fd8273cf6b02c84693b84c71398a303bfec86f9c8e49e2273d28544c8962",
    "size": [
@@ -61810,7 +62181,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "15778fedeb64f5be6b59c2b95c6791270f4289c62ddcaef57fc1c6e807aa600f",
    "size": [
@@ -62046,7 +62418,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "2c731937062053340c051bc9eb83c5a0cb952db4f4f9a410a3ff71a3428d7fd3",
    "size": [
@@ -62136,7 +62509,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "35999f3ecff73959c6581ba2e0db438683a719cae2771b1b6e1d3f5a9becc671",
    "size": [
@@ -62368,6 +62742,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "387e3ceaac29e193dcfff2aa370cea4b8cd9963e9692bece4d954207fe2979f3",
@@ -62436,7 +62811,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "4cd94ecac578d5b6bc719c25e6a65445afa57aa20fb6f5b6a91eb33f8cb4a1e2",
    "size": [
@@ -62570,7 +62946,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ba1ec3e35929721cc56376842a8cd6bd1471894dd22b2d5e6831667cf80502f3",
    "size": [
@@ -62681,6 +63058,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "e0af54e0659016f08b800afaff32b1f56e321c72335d4ecf0303bc52ac8d826b",
@@ -62834,7 +63212,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "255124ea46c5ae6dc69bb1ff35d8c6793c3e6666890dc0367ef4aaf12ae7a24a",
    "size": [
@@ -62892,7 +63271,8 @@
    "art": "be3792e4d97191e2c2fd3eab04973ef2a908fab11dc1fbfda45b8d755162c1a7",
    "maps": [
     "jungle2",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d9e8f4696f44ebace376ec32c03648464e8fe0f0867717def4c70d068395f499",
    "size": [
@@ -63031,6 +63411,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -63383,6 +63764,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "7993d16e4b8afdcb572ed0839856eacdefc51a0b575acb0cbff760c4e06207d4",
@@ -63516,6 +63898,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -63866,6 +64249,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "990d1026526892fe2713494d8cfcbd4c4b9b28e6c2cc9f4d0d9b4fb4ab5f0341",
@@ -63992,7 +64376,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "8548c24f16dcda52aa392a4a37498c9e7acb6324631f7764ec5b28b0934fe820",
    "size": [
@@ -64087,7 +64472,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "0088cdae85cc6f7dfe2a42314acf337eefd0d630ddad7c82d10b335675491237",
    "size": [
@@ -64676,7 +65062,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f6a294a6e7d3c94a2207b9f234e04fbb8dfe8f51910f50d9ae9ce1d694bed956",
    "size": [
@@ -64712,7 +65099,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f19b6cdc0d094ca84716040131a81b135f274cf0b4a5e1ae5286b2dbc1af7173",
    "size": [
@@ -64861,6 +65249,7 @@
    "art": "f3094cccdaef149bc8fc622d43c3ea8cea21825492f8f1f742af4b6de08b7137",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "1ced591ece78d53124a58417deab0ede6a294586f1f8bbe26d5fe941ff64e556",
@@ -65121,6 +65510,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -65168,6 +65558,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "8e9de0a708eb606ef7be879214e42300ec5376f6e26ea74fe057dcc0d07b2b9b",
@@ -65303,7 +65694,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "6b7efa60473a7b6799afae415730f9e5fe4a970a6418b10360c95fc5cf63ed52",
    "size": [
@@ -65371,7 +65763,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "35999f3ecff73959c6581ba2e0db438683a719cae2771b1b6e1d3f5a9becc671",
    "size": [
@@ -65389,6 +65782,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "e5229f48a63819d9413de5de57f9d1e65137f028ef5549e54139c7fed9f9adba",
@@ -65664,7 +66058,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "00fd172bba0ad84b3586d6b537be8491c068c6559f2c6ef6483b18efd24d9788",
    "size": [
@@ -65905,7 +66300,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "15778fedeb64f5be6b59c2b95c6791270f4289c62ddcaef57fc1c6e807aa600f",
    "size": [
@@ -66120,7 +66516,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "64eaec0523f5fd0c84fffad9575a13b8c55d885c7a5f501b2df2350ff7a01e9b",
    "size": [
@@ -66171,7 +66568,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "6ff4d096d46cee8a997bb2c6aac89e0405e4223a7d101964d142abfb205df598",
    "size": [
@@ -66342,6 +66740,7 @@
    "art": "63e531be974f9be6949e13233fd081e62b5c7aa87270da1f970fbd3c4c8863af",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "1ced591ece78d53124a58417deab0ede6a294586f1f8bbe26d5fe941ff64e556",
@@ -66559,7 +66958,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "00fd172bba0ad84b3586d6b537be8491c068c6559f2c6ef6483b18efd24d9788",
    "size": [
@@ -66646,7 +67046,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1a17148346f7fde6a1b048001c318d5ab5734844358088ace47d2c0d6d50af72",
    "size": [
@@ -66659,7 +67060,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "67c4fd8273cf6b02c84693b84c71398a303bfec86f9c8e49e2273d28544c8962",
    "size": [
@@ -66788,6 +67190,7 @@
    "art": "542cad7fcab072d5639bbc785ece0f90f5f3d44b232cf5d3d2fca0a1f90a00c9",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "ad800d04285f24e7388af8448e6655cdb8d7e75e1f36e6e916948bb1e6d6949f",
@@ -66915,7 +67318,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "4845536f7c608f1f6eaceb6ae4dfabb027dd02528ebde25a84245c6808b00738",
    "size": [
@@ -67040,6 +67444,7 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "462d08dea024fc53690e35a78913bcb0fe3c4c7fa0668c6a4f7fabf4470b24c2",
@@ -67125,7 +67530,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f1b9c4b9f8380b09c3545a8a114f8f14272a4e345cbe0cdf140c4915bdfaa10d",
    "size": [
@@ -67299,6 +67705,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "8c504b6cbee8e26e44bddca504230467bfc32404a94517354b8512fb0ff4f9bc",
@@ -67731,7 +68138,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "bcae91b5a8d089e956fee3cf3e534bd94f490eb916fcb0155b1d79cce5f9c8d6",
    "size": [
@@ -67792,7 +68200,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "b348d2a333a19280e8fd6c0d3719d35f473d8972599666406af6c9cc3b78eb27",
    "size": [
@@ -67912,7 +68321,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2c731937062053340c051bc9eb83c5a0cb952db4f4f9a410a3ff71a3428d7fd3",
    "size": [
@@ -67992,7 +68402,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "0abf02949aade1060619a82c5302e2b0adad276e2b12dd53b83bf497913b6104",
    "size": [
@@ -68317,7 +68728,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "fdce48908b21f73e8c658b37b5d8b3cfb01316ef87d0781d298a2cdc8073a3fa",
    "size": [
@@ -68412,7 +68824,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "cb2489d83e67b0083ff1ddc2d52284048f3dacab58420f782791d2e16c272a70",
    "size": [
@@ -68614,7 +69027,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "2c731937062053340c051bc9eb83c5a0cb952db4f4f9a410a3ff71a3428d7fd3",
    "size": [
@@ -68653,7 +69067,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fb8db4e5927bc8b7a3ab13f336f8e6e63b6844eb4d00c84c93ad6fb0cf32bccc",
    "size": [
@@ -68694,6 +69109,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "012cfa36646614edf4f65b9a33679e45fbfd8bfc92f4297490a20c7567937cbb",
@@ -68788,7 +69204,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "58ce26e53321e9e33620bc419f0ca4aafcc181c3b67f620afd6ce20e0dc7e9f7",
    "size": [
@@ -68838,7 +69255,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "85276ce7ad3ce40c296e67141b5b9ae4485c02d594b8b7a2437567ab45e33640",
    "size": [
@@ -68991,7 +69409,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "9349d57babb640f6ad50b72b3bfb95e86f5568a8ac4005a12ed13bafdcf7f7ab",
    "size": [
@@ -69004,7 +69423,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "53cdfcb62ac228888df519330588b5b6c9f05079f73f532edf42cd3a738bc046",
    "size": [
@@ -69030,7 +69450,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f19b6cdc0d094ca84716040131a81b135f274cf0b4a5e1ae5286b2dbc1af7173",
    "size": [
@@ -69266,7 +69687,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "2575d6f0c273b40a9ef64b133418addc6b94f3f6af7004a7b894e81a767337b8",
    "size": [
@@ -69583,7 +70005,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "255124ea46c5ae6dc69bb1ff35d8c6793c3e6666890dc0367ef4aaf12ae7a24a",
    "size": [
@@ -69739,7 +70162,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "791c267c6e90d64852cc9705de45d4c2412a642c7ad51225f5e408b147668c86",
    "size": [
@@ -70178,7 +70602,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "228ec58e578c9488fcc179a705c930e479357423134be0c61f9ac66ee3212137",
    "size": [
@@ -70202,7 +70627,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "36825df93b5a66791f12b010b950549e3a3842dd1884136720c2fa5372f05575",
    "size": [
@@ -70447,7 +70873,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ffe77596e83932f82e9029d40769868a60a02b732d4474fb6d7e0af78c652d81",
    "size": [
@@ -70624,7 +71051,8 @@
   "94ed2eaab64bb88feb73c79859394c92eb23e11a18fee937ef9c0f3bd2ad2ed6": {
    "art": "69c241793798e3b6d4e26a4ab7bab95d08646ca642b7e50f633c3354313b1be3",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "ade799946f05c4089ee27b2139e2c75af62625d907ea50cd3b5c187d9f9be1d7",
    "size": [
@@ -70829,6 +71257,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -70883,7 +71312,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "35999f3ecff73959c6581ba2e0db438683a719cae2771b1b6e1d3f5a9becc671",
    "size": [
@@ -70992,6 +71422,7 @@
    "art": "ea3cbd12314098f317a9225d00a1d11d197d92ac536fe2d125b721a16aa0b0ad",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3824fd13066cad9a4227d7e6561cf45bce2d053f922e7086b10c1a539652246a",
@@ -71218,7 +71649,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "791c267c6e90d64852cc9705de45d4c2412a642c7ad51225f5e408b147668c86",
    "size": [
@@ -71270,6 +71702,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "c8c5e9cc36131cea426a4c319ae5aa584b0ac2e4ffa0d8c6d1a14c6749d72509",
@@ -71690,7 +72123,8 @@
    "art": "2dffe1010a5130771f32eb78081ce5129e9315779d0195d3ea7c3064ab882216",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "532c5b20a8c5ae92442c720a80fd07f2968176efb37706df28090ca87edd6827",
    "size": [
@@ -71889,6 +72323,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "nemyrmonastery"
    ],
    "provenance": "255124ea46c5ae6dc69bb1ff35d8c6793c3e6666890dc0367ef4aaf12ae7a24a",
@@ -72031,7 +72466,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "67c4fd8273cf6b02c84693b84c71398a303bfec86f9c8e49e2273d28544c8962",
    "size": [
@@ -72241,7 +72677,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "464244a32bcca23362a8ee57d7c2225db3a3269d6aca64b2361681b38f02c1c8",
    "size": [
@@ -72504,6 +72941,7 @@
    "art": "3c7b0d07aae0a684bdefdd887a79af17bb5f756a96c24fc0706e870d83d028bd",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3824fd13066cad9a4227d7e6561cf45bce2d053f922e7086b10c1a539652246a",
@@ -72824,7 +73262,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1a17148346f7fde6a1b048001c318d5ab5734844358088ace47d2c0d6d50af72",
    "size": [
@@ -72987,6 +73426,7 @@
    "art": "ccaaad444e8e8c6eb1d85e674598ab9e5b07c7de0313364fa7bb1f5483f02227",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3824fd13066cad9a4227d7e6561cf45bce2d053f922e7086b10c1a539652246a",
@@ -73088,7 +73528,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "f0053003e53d9d2b472881fd48348ca326a1f0b2104f1fdbabd8710dd1cf2435",
    "size": [
@@ -73308,7 +73749,8 @@
   "9a5c6b632974b39faa952d0393e95c4165ac62100e2b15f794f6a3265d6d4b1c": {
    "art": "267fd4e318f55d4bd6443ce9b39ae99f4ae9b105308375336db36bb01542aac0",
    "maps": [
-    "jungle1"
+    "jungle1",
+    "necropolis_2"
    ],
    "provenance": "b7a7c7d3d94629f5083d3c5d7a2fc1e83ed778a47e448289fe528ba4f7a80f8c",
    "size": [
@@ -73409,7 +73851,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "16866bd501f1a74e8c27d4491e5bbcf20ac8be327d8578dcfe2784eba3fb03a1",
    "size": [
@@ -73423,6 +73866,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "13252aa5e21154559212e5915ce5af14cf8e1f996ce2dadee7f87b5b8e53bc13",
@@ -73504,6 +73948,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "48122ff959a086a247ea03f862681e6165ecc6397114089302dad19f8cceade4",
@@ -73537,7 +73982,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "cb7e534c43826d60ec023779bf86f33d529b663265f4cf6a481be17737cdb6f4",
    "size": [
@@ -73736,6 +74182,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "c8c5e9cc36131cea426a4c319ae5aa584b0ac2e4ffa0d8c6d1a14c6749d72509",
@@ -74018,7 +74465,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "acf7d1492f39c4c812ab7ae8ab9a4a35bf12d375759b45afd37c4ff0aa0a855c",
    "size": [
@@ -74164,7 +74612,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "8548c24f16dcda52aa392a4a37498c9e7acb6324631f7764ec5b28b0934fe820",
    "size": [
@@ -74288,7 +74737,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "a9a94c30acf7ebaa46941a7e2f30b71e85ad2078422ea4ee005b60e3e6bba2ed",
    "size": [
@@ -74835,7 +75285,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f19b6cdc0d094ca84716040131a81b135f274cf0b4a5e1ae5286b2dbc1af7173",
    "size": [
@@ -74879,7 +75330,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f38ba785767b038c717a92ef9bd1a3777a8e26dbb8a5930605bde8a2769df58d",
    "size": [
@@ -74892,7 +75344,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "f0053003e53d9d2b472881fd48348ca326a1f0b2104f1fdbabd8710dd1cf2435",
    "size": [
@@ -75059,7 +75512,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "5cc6baa181ed57c36a7c3c7e6664ac23fe19cee20cba6502ceaac8ad29bc0e12",
    "size": [
@@ -75226,6 +75680,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -75364,7 +75819,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1a17148346f7fde6a1b048001c318d5ab5734844358088ace47d2c0d6d50af72",
    "size": [
@@ -75501,7 +75957,8 @@
   "9e9b2730120de9eb222bd5d68ed5ab592cc1ac882715ffb163d2c820ddad1013": {
    "art": "f18875c5ab998cf581b711a1a6282bb902e4651ead5462e0f54ce454826db670",
    "maps": [
-    "jungle1"
+    "jungle1",
+    "necropolis_2"
    ],
    "provenance": "532c5b20a8c5ae92442c720a80fd07f2968176efb37706df28090ca87edd6827",
    "size": [
@@ -75580,7 +76037,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "9349d57babb640f6ad50b72b3bfb95e86f5568a8ac4005a12ed13bafdcf7f7ab",
    "size": [
@@ -76031,7 +76489,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ffe77596e83932f82e9029d40769868a60a02b732d4474fb6d7e0af78c652d81",
    "size": [
@@ -76121,7 +76580,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "6ff4d096d46cee8a997bb2c6aac89e0405e4223a7d101964d142abfb205df598",
    "size": [
@@ -76238,7 +76698,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "67c4fd8273cf6b02c84693b84c71398a303bfec86f9c8e49e2273d28544c8962",
    "size": [
@@ -76473,7 +76934,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "13e21ae16692991a676ad1fa74c30417fe4ffd986e6f79dc22025da1de3187d1",
    "size": [
@@ -76802,7 +77264,8 @@
   "a1beb92b9cc13f54e6327b5528f70e3070c3eb42fcb7bdc393bab691a98cd3d4": {
    "art": "05fdf6b60386123a6c160237f8566d3f3709d437a17c833e3aa2d1923fa73854",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "c803c93ea4afe903c3f4ecc57d923699a80a19d6390b9b1f628116e46c85d3ac",
    "size": [
@@ -76927,7 +77390,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2fab2aecc8b84392cb497164eadeb7a906269db47bc0b2d29101aa97b1661865",
    "size": [
@@ -76941,7 +77405,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "1e34007ff661acbdc918f718b9f932d7f157d63cc83d4feede6d78a4d82367e5",
    "size": [
@@ -77376,7 +77841,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "2165d664ba006e405236e08356325d2aaffa406fcba981b4455a818de8badb02",
    "size": [
@@ -77506,6 +77972,7 @@
    "art": "24febf3e5de7fc9369efe9969e143aa38f14f5ff0ca96d3f2c4f20e5d08eacb7",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "6e058e43c32f4782f22692d799c4058113e473eeedd4b6ed8cd8d1b1f040e9ae",
@@ -78102,6 +78569,7 @@
    "art": "84fb54750cc06ac3f3e4855d79475337dc90de922e5bb3f7064281d961bdf8e6",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "2b99131bd0e796d65209eecdefb2cf6fdcc71d5ea51baff8b509639be1358804",
@@ -78269,7 +78737,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1ca030ff2dde7eee4399fcdceec31b0117e91f9c9a84ea323ec1091a4ecb0655",
    "size": [
@@ -78380,7 +78849,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f19b6cdc0d094ca84716040131a81b135f274cf0b4a5e1ae5286b2dbc1af7173",
    "size": [
@@ -78478,7 +78948,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "b3c5f4eeed0c6ec5d93647df7afe8d769bef5a8c8383e8e8eb6da3a27a236147",
    "size": [
@@ -78518,7 +78989,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "deda38abd9c54d14b678fdab626847e0768440d40246e15dfe802904db54b5cd",
    "size": [
@@ -78573,7 +79045,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "53cdfcb62ac228888df519330588b5b6c9f05079f73f532edf42cd3a738bc046",
    "size": [
@@ -78642,7 +79115,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fdce48908b21f73e8c658b37b5d8b3cfb01316ef87d0781d298a2cdc8073a3fa",
    "size": [
@@ -78840,7 +79314,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f1b9c4b9f8380b09c3545a8a114f8f14272a4e345cbe0cdf140c4915bdfaa10d",
    "size": [
@@ -78866,7 +79341,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "acf7d1492f39c4c812ab7ae8ab9a4a35bf12d375759b45afd37c4ff0aa0a855c",
    "size": [
@@ -78905,7 +79381,8 @@
   "a6221c0c623396132e1214820ff7816ec5e9fe60eda6b44cf1c69df67602077d": {
    "art": "30a2643a8068f473d6d85d15102cd1162ef4f3528758cd4b4d442dc062766397",
    "maps": [
-    "kurastopenwide2"
+    "kurastopenwide2",
+    "necropolis_2"
    ],
    "provenance": "d156a42a9ebb5e52798130d242a270c8b9abc8162a2b04734fe1921e333950bc",
    "size": [
@@ -79026,7 +79503,8 @@
    "art": "d4b8974ae41c42ebd2c35691da03c4b0a63d0696566bdf4fce30e28082ecdcc2",
    "maps": [
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "68a652a809e66b63204b0705a06320e8e3223ec04188d5c007765e14eb0c1add",
    "size": [
@@ -79054,7 +79532,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1ca030ff2dde7eee4399fcdceec31b0117e91f9c9a84ea323ec1091a4ecb0655",
    "size": [
@@ -79235,7 +79714,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1a17148346f7fde6a1b048001c318d5ab5734844358088ace47d2c0d6d50af72",
    "size": [
@@ -79390,7 +79870,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f6a294a6e7d3c94a2207b9f234e04fbb8dfe8f51910f50d9ae9ce1d694bed956",
    "size": [
@@ -79811,7 +80292,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2e66f2f0ce07073348feb9e5df871337928acd1065a771aa270907aecb379b23",
    "size": [
@@ -80082,7 +80564,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "deda38abd9c54d14b678fdab626847e0768440d40246e15dfe802904db54b5cd",
    "size": [
@@ -80546,6 +81029,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "94294a7334b5324c66f951769f8da337412f861adfa1df41a4fae238973673a8",
@@ -80863,7 +81347,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "a9a94c30acf7ebaa46941a7e2f30b71e85ad2078422ea4ee005b60e3e6bba2ed",
    "size": [
@@ -80952,7 +81437,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "115c894cc88f99f7d5146b4c72c932810046616230a3f7fd501a88fc4c565366",
    "size": [
@@ -81024,6 +81510,7 @@
    "art": "ec14755c0071be77ea2d4253a4d4da804d7bd05f6fbb1f9005f88cbc8c929869",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "1ced591ece78d53124a58417deab0ede6a294586f1f8bbe26d5fe941ff64e556",
@@ -81116,7 +81603,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "eaf3382e100ee5df9b715142ec1f0050d98df5e6d0c5b3b35ff7ddfd0d04cbc8",
    "size": [
@@ -81358,7 +81846,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "fdce48908b21f73e8c658b37b5d8b3cfb01316ef87d0781d298a2cdc8073a3fa",
    "size": [
@@ -81421,7 +81910,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f1b9c4b9f8380b09c3545a8a114f8f14272a4e345cbe0cdf140c4915bdfaa10d",
    "size": [
@@ -81447,7 +81937,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "0088cdae85cc6f7dfe2a42314acf337eefd0d630ddad7c82d10b335675491237",
    "size": [
@@ -81469,7 +81960,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "5b14f6107cbaccedd17173ea4e9d3ae0f10c28b1848d6ce6d5433393e83a0fb0",
    "size": [
@@ -81648,7 +82140,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2c731937062053340c051bc9eb83c5a0cb952db4f4f9a410a3ff71a3428d7fd3",
    "size": [
@@ -82185,6 +82678,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "eaf3382e100ee5df9b715142ec1f0050d98df5e6d0c5b3b35ff7ddfd0d04cbc8",
@@ -82462,7 +82956,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "24900dfbd1eea1db412a01cf17f3d95f5e68362ca02c1ce07f861646c18456b2",
    "size": [
@@ -82777,7 +83272,8 @@
   "af05b7cc40df4eff9db1e31e624a1f8aca3c977e966c256c7912eefc2465447f": {
    "art": "ee9c073a854b721f9e0492d94ac0e79855bcc5182922a01de74c9453dbedfa56",
    "maps": [
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "a951ea9c20fb6aaec796741e69066324bfe62a7b901bc6a40938bd68252c4fdf",
    "size": [
@@ -83004,7 +83500,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "acf7d1492f39c4c812ab7ae8ab9a4a35bf12d375759b45afd37c4ff0aa0a855c",
    "size": [
@@ -83047,7 +83544,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "e5229f48a63819d9413de5de57f9d1e65137f028ef5549e54139c7fed9f9adba",
    "size": [
@@ -83120,6 +83618,7 @@
    "art": "3ce252d75ffc0f184da992b462d9b14b55ec9bbcef15c1e2e1da1d13c66b8cc3",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "56fe30647572c988d0a38ec4826f061daf2735242ecaad2da9c1029b05836a2f",
@@ -83149,7 +83648,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "3208d41baff64550a2caf10f14b1b04658bcf59717e110711f47a1c0d5f84133",
    "size": [
@@ -83542,6 +84042,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "48122ff959a086a247ea03f862681e6165ecc6397114089302dad19f8cceade4",
@@ -83657,7 +84158,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "64eaec0523f5fd0c84fffad9575a13b8c55d885c7a5f501b2df2350ff7a01e9b",
    "size": [
@@ -83796,7 +84298,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "3729f8eb6644a3723d19aa019473f2641824118dc12fcb70fc91372aef6a2002",
    "size": [
@@ -83858,7 +84361,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "6093f46e6e0ccd22137fdcbb1f37141865d8497102e2fe89a01c2b52bc34512f",
    "size": [
@@ -83898,7 +84402,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "64eaec0523f5fd0c84fffad9575a13b8c55d885c7a5f501b2df2350ff7a01e9b",
    "size": [
@@ -84079,6 +84584,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "e5229f48a63819d9413de5de57f9d1e65137f028ef5549e54139c7fed9f9adba",
@@ -84173,6 +84679,7 @@
    "art": "0dc9c2f3e2aefa83e005058f36a707ab9e584544924b59ee5cb7dc0d30cb125d",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "56fe30647572c988d0a38ec4826f061daf2735242ecaad2da9c1029b05836a2f",
@@ -84632,7 +85139,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "bcae91b5a8d089e956fee3cf3e534bd94f490eb916fcb0155b1d79cce5f9c8d6",
    "size": [
@@ -84645,7 +85153,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "33061ae11efd91ebe411cfa31e958592c12b84b43cbd4605e7542a7aa6d1b531",
    "size": [
@@ -84957,6 +85466,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -85125,7 +85635,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "16866bd501f1a74e8c27d4491e5bbcf20ac8be327d8578dcfe2784eba3fb03a1",
    "size": [
@@ -85437,7 +85948,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "255124ea46c5ae6dc69bb1ff35d8c6793c3e6666890dc0367ef4aaf12ae7a24a",
    "size": [
@@ -85464,6 +85976,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "7993d16e4b8afdcb572ed0839856eacdefc51a0b575acb0cbff760c4e06207d4",
@@ -85678,6 +86191,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -85716,6 +86230,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "012cfa36646614edf4f65b9a33679e45fbfd8bfc92f4297490a20c7567937cbb",
@@ -85740,7 +86255,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f6a294a6e7d3c94a2207b9f234e04fbb8dfe8f51910f50d9ae9ce1d694bed956",
    "size": [
@@ -85884,7 +86400,9 @@
   },
   "b5fbbd7cec35071bf06e5ccd501ab7b6dc768b234f63646d1cbe5815cafcaf66": {
    "art": "4d71496b2fbc26887a1a6fb263cfc5c3f9fe6505211eae32396720c4f8e48d33",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "fae723bf74b7d8081147a8ec2790dc624d7ba90fad0119cd1125c8e5560cfabe",
    "size": [
     640,
@@ -85915,7 +86433,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "228ec58e578c9488fcc179a705c930e479357423134be0c61f9ac66ee3212137",
    "size": [
@@ -85951,7 +86470,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "67c4fd8273cf6b02c84693b84c71398a303bfec86f9c8e49e2273d28544c8962",
    "size": [
@@ -86343,7 +86863,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "8548c24f16dcda52aa392a4a37498c9e7acb6324631f7764ec5b28b0934fe820",
    "size": [
@@ -87493,7 +88014,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f38ba785767b038c717a92ef9bd1a3777a8e26dbb8a5930605bde8a2769df58d",
    "size": [
@@ -87685,7 +88207,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "33061ae11efd91ebe411cfa31e958592c12b84b43cbd4605e7542a7aa6d1b531",
    "size": [
@@ -88072,6 +88595,7 @@
    "art": "34b639f25ce551b0da1e5f803e391aa8490222469226f9fc2eff29b256d15b16",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "16a75e8835bc42c1e4deaf85b0945cd44ab6d1d8172448e804285a3476c4bfe7",
@@ -88386,7 +88910,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "2165d664ba006e405236e08356325d2aaffa406fcba981b4455a818de8badb02",
    "size": [
@@ -88414,7 +88939,8 @@
    "art": "6e24a9eb3363cf290af6f3720f86ac533042fa1eb6da82ab59426d81a7c85396",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "b3c5f4eeed0c6ec5d93647df7afe8d769bef5a8c8383e8e8eb6da3a27a236147",
    "size": [
@@ -88547,6 +89073,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "f52b721d31914563681cf955da543f603885012ba7cd346cd1fee68c4ae24c19",
@@ -88561,7 +89088,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "8548c24f16dcda52aa392a4a37498c9e7acb6324631f7764ec5b28b0934fe820",
    "size": [
@@ -88725,6 +89253,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -89134,7 +89663,8 @@
     "jungle2",
     "jungle3",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "75746cb91eab3ea4fbf445d2ce527525c62d1c155f94ef8b5d83626f0cc9c526",
    "size": [
@@ -89260,7 +89790,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "36825df93b5a66791f12b010b950549e3a3842dd1884136720c2fa5372f05575",
    "size": [
@@ -89400,7 +89931,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fb8db4e5927bc8b7a3ab13f336f8e6e63b6844eb4d00c84c93ad6fb0cf32bccc",
    "size": [
@@ -89454,7 +89986,9 @@
   },
   "bdf73ac807ca7d478ef687929a25e4932cf1f010b5815d831d285fb351dbca9f": {
    "art": "037ddcad5545106b072371b4ba2dcfa3582530223b40693091f276d601dd4319",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "ade799946f05c4089ee27b2139e2c75af62625d907ea50cd3b5c187d9f9be1d7",
    "size": [
     432,
@@ -89490,6 +90024,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -89602,6 +90137,7 @@
    "art": "4ca26a9acfe3e73e9bbefe8983a7539b61ada8d8900eb55befd1180a800eb914",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "1ced591ece78d53124a58417deab0ede6a294586f1f8bbe26d5fe941ff64e556",
@@ -90247,6 +90783,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "4601ca12c39319873793e16e7721c1d13fc937dd99b3ecdc1157069646ee7710",
@@ -90272,7 +90809,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "6093f46e6e0ccd22137fdcbb1f37141865d8497102e2fe89a01c2b52bc34512f",
    "size": [
@@ -90418,7 +90956,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "601fd01f3ea8d23ed77392cfb0b63be0257e06962ed57d207dce221465e8c64c",
    "size": [
@@ -90531,7 +91070,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "1e34007ff661acbdc918f718b9f932d7f157d63cc83d4feede6d78a4d82367e5",
    "size": [
@@ -90556,7 +91096,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "f38ba785767b038c717a92ef9bd1a3777a8e26dbb8a5930605bde8a2769df58d",
    "size": [
@@ -90609,6 +91150,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -90766,7 +91308,8 @@
   "c0c98423d273bd87ac6db3120d16ac5f61ba2a94565a7cee7214cc7faa9121ef": {
    "art": "fead7326cacffe398f02e8143ecb829cbe10edcb7b1d8406e9eefb89ce0dded6",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "628684822b78c04096a07b3823b46ca7a97880b74bf1593f11158d4f8a301ab5",
    "size": [
@@ -91027,7 +91570,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "5ab45a7e2216a43fc344ab4fa8be67e19d9bfd2035b0dff4018529a97d30724c",
    "size": [
@@ -91828,6 +92372,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -92249,6 +92794,7 @@
    "art": "817955a67337050885699e8fd0965b21ce94623dfad709a874123d6c4391d42d",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "4df250cab3bfd3518eec6be88b1a1947743b0e50aa661c3fdebc869eda3106d2",
@@ -92369,6 +92915,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "13252aa5e21154559212e5915ce5af14cf8e1f996ce2dadee7f87b5b8e53bc13",
@@ -92987,6 +93534,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "66967105490e84603e92432f2f51e7ac419ea6c5b62a62e37c618f1c35d01ba0",
@@ -93062,6 +93610,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -93143,7 +93692,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "464244a32bcca23362a8ee57d7c2225db3a3269d6aca64b2361681b38f02c1c8",
    "size": [
@@ -93368,7 +93918,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "53cdfcb62ac228888df519330588b5b6c9f05079f73f532edf42cd3a738bc046",
    "size": [
@@ -93378,7 +93929,9 @@
   },
   "c5d93c88d5acdb229760c340b719594b50cf20a48cd318742fb305878a83f022": {
    "art": "4cbeb8b8c4ade36e56b1ec484314a6f753f8147bafb6c35b81fe9e2d3285eef8",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "8040362efbfaaaeaf33fc4664c4dfd287e4614d99030ec8aea6560844c8e5795",
    "size": [
     640,
@@ -93394,7 +93947,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d42384f7fafb494551c19a6412a5d52eb6297fc027dd40601d01e2dee2ec5738",
    "size": [
@@ -93502,7 +94056,8 @@
   "c5ff9b19424b859b9a6b46e4cd668a5154c7ae0e0199df6b1df21fb203254dd5": {
    "art": "f5c1e996cd03bfd827772ff0929fe2470d3369b744bd9400cdd3faad47a672da",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d5107685d441195518e12a5d38fbd43097be25ef11575d32e420dfc403ae9b72",
    "size": [
@@ -93860,7 +94415,8 @@
   "c69432f9577a12b8c713f8b7fe68dbcfa05432d6b120e8bed58c990135d6df8a": {
    "art": "2e4a5ca2e1f3bf705f1ec94a747eb2f7052eff7441979c434705a0d1b8010608",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d5107685d441195518e12a5d38fbd43097be25ef11575d32e420dfc403ae9b72",
    "size": [
@@ -93988,7 +94544,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "5ab45a7e2216a43fc344ab4fa8be67e19d9bfd2035b0dff4018529a97d30724c",
    "size": [
@@ -94469,7 +95026,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "8c504b6cbee8e26e44bddca504230467bfc32404a94517354b8512fb0ff4f9bc",
    "size": [
@@ -94729,7 +95287,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "33061ae11efd91ebe411cfa31e958592c12b84b43cbd4605e7542a7aa6d1b531",
    "size": [
@@ -95004,7 +95563,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "7ddc2e42607cb4a678650811bb9ff5353bb980ea9b6aee493c72e0c5948a4908",
    "size": [
@@ -95124,6 +95684,7 @@
    "art": "880622255c74f0ac699a82a357b435b8cdb43915163b88d55734db20873b2879",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "ad800d04285f24e7388af8448e6655cdb8d7e75e1f36e6e916948bb1e6d6949f",
@@ -95223,6 +95784,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -95454,6 +96016,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "9a4c4e83eb78146c07344a0058acd16883170b42f6b8aece6a4302b906123878",
@@ -96205,7 +96768,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "f0053003e53d9d2b472881fd48348ca326a1f0b2104f1fdbabd8710dd1cf2435",
    "size": [
@@ -96459,7 +97023,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "fdda5a3813c143ad1dcfef605cde4afcb79676f4ab7dbe3a46589a80f48c5c90",
    "size": [
@@ -96674,7 +97239,9 @@
   },
   "cc693b6a45ba2d9abe5b479a57dd9fe355f6e9651993bcb7952964d745eccafc": {
    "art": "2a03dba11f60d0c1088f9aa69686d190c888071cc59a7d12301fd33cd0c6e927",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "5ba6396ca05a02bc8a797b8c8db231ec3ba665c0395b71615649d7fc4123c6a9",
    "size": [
     320,
@@ -96926,6 +97493,7 @@
    "art": "6fd04eec8a9ffa6fa9965c8fecca675750ac58c9750f0f98dd3e74aa537af64b",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "4df250cab3bfd3518eec6be88b1a1947743b0e50aa661c3fdebc869eda3106d2",
@@ -97224,7 +97792,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "aee735dcd84e7c32aec62cfe01242fe2b6dd34fe56f13e70d2e591fdac36083f",
    "size": [
@@ -97445,7 +98014,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "30da9417c5135ecfb37742e60712f76505714d7083f89850ca9334b31905cb57",
    "size": [
@@ -97577,7 +98147,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "255124ea46c5ae6dc69bb1ff35d8c6793c3e6666890dc0367ef4aaf12ae7a24a",
    "size": [
@@ -97687,7 +98258,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "a2f94ea4cca031b5ad79d476332d53aad1bf2ab5b1c403f10b45952a683e3647",
    "size": [
@@ -98541,7 +99113,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "85276ce7ad3ce40c296e67141b5b9ae4485c02d594b8b7a2437567ab45e33640",
    "size": [
@@ -99334,7 +99907,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "4845536f7c608f1f6eaceb6ae4dfabb027dd02528ebde25a84245c6808b00738",
    "size": [
@@ -99453,6 +100027,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3eef3cdb5e0ec4d0b29d21fdac706a98b4dcf6bf1bafda9ac30f7d700f2beba1",
@@ -99638,7 +100213,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "601fd01f3ea8d23ed77392cfb0b63be0257e06962ed57d207dce221465e8c64c",
    "size": [
@@ -99702,6 +100278,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "e5229f48a63819d9413de5de57f9d1e65137f028ef5549e54139c7fed9f9adba",
@@ -99739,6 +100316,7 @@
    "art": "68a04f7e5d62fdc31e68322ff7792f06bf5e1caea1839bd8b4d1852f612f1a9b",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "1ced591ece78d53124a58417deab0ede6a294586f1f8bbe26d5fe941ff64e556",
@@ -99813,6 +100391,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "4601ca12c39319873793e16e7721c1d13fc937dd99b3ecdc1157069646ee7710",
@@ -100151,7 +100730,8 @@
   "d47d8230dc7722e0650b2913929eb3f7a762c10be0013bfaae0371d04aff1064": {
    "art": "8a697cd149a92570d1da3ac1dc4f94b17799c21e02accadcfd8fc96ba2929a05",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "156fd9c2a19d5ba2b6addf5d815c8a8d477fb3037e8411e5527cee302c9b6bc0",
    "size": [
@@ -100190,7 +100770,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "2575d6f0c273b40a9ef64b133418addc6b94f3f6af7004a7b894e81a767337b8",
    "size": [
@@ -100293,7 +100874,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "3208d41baff64550a2caf10f14b1b04658bcf59717e110711f47a1c0d5f84133",
    "size": [
@@ -100450,7 +101032,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "f19b6cdc0d094ca84716040131a81b135f274cf0b4a5e1ae5286b2dbc1af7173",
    "size": [
@@ -100498,7 +101081,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "2fd8f4a35a9bcf9b5efb09f620149deeed49dde5a205012f95dca589e51ea03e",
    "size": [
@@ -100901,7 +101485,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "2fd8f4a35a9bcf9b5efb09f620149deeed49dde5a205012f95dca589e51ea03e",
    "size": [
@@ -101373,7 +101958,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "8548c24f16dcda52aa392a4a37498c9e7acb6324631f7764ec5b28b0934fe820",
    "size": [
@@ -101387,6 +101973,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3"
@@ -102197,6 +102784,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "387e3ceaac29e193dcfff2aa370cea4b8cd9963e9692bece4d954207fe2979f3",
@@ -102259,7 +102847,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "8548c24f16dcda52aa392a4a37498c9e7acb6324631f7764ec5b28b0934fe820",
    "size": [
@@ -102741,7 +103330,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "601fd01f3ea8d23ed77392cfb0b63be0257e06962ed57d207dce221465e8c64c",
    "size": [
@@ -102821,7 +103411,8 @@
   "da44d2910036f02b4e63d444dc100d8097fdfc293589a27db777f0d84500789d": {
    "art": "e85217009dfb55fb7af7b79a0dcbbc110d7f1637ecfd3e263232e4fb8a00abec",
    "maps": [
-    "kurastopenwide2"
+    "kurastopenwide2",
+    "necropolis_2"
    ],
    "provenance": "68a652a809e66b63204b0705a06320e8e3223ec04188d5c007765e14eb0c1add",
    "size": [
@@ -103211,7 +103802,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "464244a32bcca23362a8ee57d7c2225db3a3269d6aca64b2361681b38f02c1c8",
    "size": [
@@ -103578,6 +104170,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3eef3cdb5e0ec4d0b29d21fdac706a98b4dcf6bf1bafda9ac30f7d700f2beba1",
@@ -103698,6 +104291,7 @@
    "art": "4a013d9a19a92578df0c2305fb85cd505c9273b8b1a506b94cab826e6ea5b520",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "2353f3a435af55e2ca9421b0d34b46bae6646c4905b430434d6de0746bcfac5e",
@@ -103759,6 +104353,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "f52b721d31914563681cf955da543f603885012ba7cd346cd1fee68c4ae24c19",
@@ -103891,6 +104486,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "9915289eec88912a0f63b9df26bea0b3644524e1aba8a0197e02f1c7f8664eaf",
@@ -104261,6 +104857,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "f52b721d31914563681cf955da543f603885012ba7cd346cd1fee68c4ae24c19",
@@ -104718,7 +105315,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "5b14f6107cbaccedd17173ea4e9d3ae0f10c28b1848d6ce6d5433393e83a0fb0",
    "size": [
@@ -104958,7 +105556,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "464244a32bcca23362a8ee57d7c2225db3a3269d6aca64b2361681b38f02c1c8",
    "size": [
@@ -105011,7 +105610,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "85276ce7ad3ce40c296e67141b5b9ae4485c02d594b8b7a2437567ab45e33640",
    "size": [
@@ -105055,7 +105655,8 @@
    "art": "45fd742eea5e6822d1805f8dc65cf82dc9f7e94851203b5484549e94a7e15b7b",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "532c5b20a8c5ae92442c720a80fd07f2968176efb37706df28090ca87edd6827",
    "size": [
@@ -105355,7 +105956,8 @@
    "art": "c29529cb489cbcb6173d419f6bab83acf4ec3f02b9647d524300ad4458553b51",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "33061ae11efd91ebe411cfa31e958592c12b84b43cbd4605e7542a7aa6d1b531",
    "size": [
@@ -105572,7 +106174,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d42384f7fafb494551c19a6412a5d52eb6297fc027dd40601d01e2dee2ec5738",
    "size": [
@@ -106041,7 +106644,8 @@
     "jungle2",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "7a096efd51729df5f3753a766cf90aec795072ef73b1d544e23b5c710236e4ed",
    "size": [
@@ -106205,7 +106809,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "13e21ae16692991a676ad1fa74c30417fe4ffd986e6f79dc22025da1de3187d1",
    "size": [
@@ -106319,7 +106924,8 @@
   "e156fa375ba11089539e7e854caf440db8ffe100a484b827751ad4d394b70571": {
    "art": "b8a3ae9242dacdc9f4ef49ae14131916206312e2df6d47654b64e8081480fc3d",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d5107685d441195518e12a5d38fbd43097be25ef11575d32e420dfc403ae9b72",
    "size": [
@@ -106349,7 +106955,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "7a9b852b2a61e6a761c2f121badc06ae4e2ce05743f7bab88ce82c49bfd6e3f0",
    "size": [
@@ -106432,7 +107039,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "0abf02949aade1060619a82c5302e2b0adad276e2b12dd53b83bf497913b6104",
    "size": [
@@ -106510,7 +107118,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "3208d41baff64550a2caf10f14b1b04658bcf59717e110711f47a1c0d5f84133",
    "size": [
@@ -106523,7 +107132,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ffe77596e83932f82e9029d40769868a60a02b732d4474fb6d7e0af78c652d81",
    "size": [
@@ -106595,7 +107205,8 @@
   "e1f56c7e5c91a9341f10ef4c9004b7cd90038eac6cbf928aefe15b6e7b633a78": {
    "art": "72b861ec4525496d828a7f05cbdf4d97462c82211dc9aa181fc673f8a78668ad",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "156fd9c2a19d5ba2b6addf5d815c8a8d477fb3037e8411e5527cee302c9b6bc0",
    "size": [
@@ -106825,6 +107436,7 @@
     "jungle2",
     "jungle3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "6db2d3bfa06792b57a3231e9b4a55bfcba7deae82dd005aa18b51e0846e5d5fe",
@@ -106967,6 +107579,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "f8b2b2dbd05c02cc18228838b521707f10daecb3eff0f156403eb23f0913e86a",
@@ -107016,7 +107629,8 @@
   "e2e672d9e2b41be9e91fa7c0d017dba3d206219378c5afe79f43b639e4add67e": {
    "art": "00de98a28fa14943fc56b8258c5b43b5895125bea39f6d003cf5b6e33d078bcf",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "d5107685d441195518e12a5d38fbd43097be25ef11575d32e420dfc403ae9b72",
    "size": [
@@ -107134,6 +107748,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "8c504b6cbee8e26e44bddca504230467bfc32404a94517354b8512fb0ff4f9bc",
@@ -107247,6 +107862,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "lucionvault",
+    "necropolis_2",
     "riverofblood",
     "riverofblood2",
     "riverofblood3",
@@ -107349,7 +107965,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2165d664ba006e405236e08356325d2aaffa406fcba981b4455a818de8badb02",
    "size": [
@@ -107446,7 +108063,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "9349d57babb640f6ad50b72b3bfb95e86f5568a8ac4005a12ed13bafdcf7f7ab",
    "size": [
@@ -107494,7 +108112,8 @@
   "e3bcc267e23d5bc9dbbaec2c973ec3e709e99bd32279bcfc87f15a686720a98d": {
    "art": "0f8de784e63bf3af34ae1c31638172b9ce56c33afa4045bc002beed6df708fd5",
    "maps": [
-    "jungle1"
+    "jungle1",
+    "necropolis_2"
    ],
    "provenance": "b7a7c7d3d94629f5083d3c5d7a2fc1e83ed778a47e448289fe528ba4f7a80f8c",
    "size": [
@@ -107754,6 +108373,7 @@
    "art": "2b87ec07fc1fbd2294f2036808a177a3740b629ed30a77993bb69708e8405923",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3824fd13066cad9a4227d7e6561cf45bce2d053f922e7086b10c1a539652246a",
@@ -108151,6 +108771,7 @@
    "art": "579cd717b0f3f0aea2d37293e5061a922a5fdd183c545b5405b5c4089e3d3d93",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "2b99131bd0e796d65209eecdefb2cf6fdcc71d5ea51baff8b509639be1358804",
@@ -108438,6 +109059,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "75746cb91eab3ea4fbf445d2ce527525c62d1c155f94ef8b5d83626f0cc9c526",
@@ -108476,7 +109098,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "199c24155982cdc74888101c42ca2e99167c7119848634c728d27b1e854dd7d3",
    "size": [
@@ -108559,6 +109182,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "f52b721d31914563681cf955da543f603885012ba7cd346cd1fee68c4ae24c19",
@@ -108583,7 +109207,8 @@
    "art": "5711e707f0020142fefd4f5d1a0bc18c036c75e39477bda5e2209f1ff154b2c4",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "b348d2a333a19280e8fd6c0d3719d35f473d8972599666406af6c9cc3b78eb27",
    "size": [
@@ -108774,7 +109399,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "4cd94ecac578d5b6bc719c25e6a65445afa57aa20fb6f5b6a91eb33f8cb4a1e2",
    "size": [
@@ -108826,7 +109452,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "228ec58e578c9488fcc179a705c930e479357423134be0c61f9ac66ee3212137",
    "size": [
@@ -109282,7 +109909,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "228ec58e578c9488fcc179a705c930e479357423134be0c61f9ac66ee3212137",
    "size": [
@@ -109398,7 +110026,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1ca030ff2dde7eee4399fcdceec31b0117e91f9c9a84ea323ec1091a4ecb0655",
    "size": [
@@ -109412,7 +110041,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "4845536f7c608f1f6eaceb6ae4dfabb027dd02528ebde25a84245c6808b00738",
    "size": [
@@ -109958,7 +110588,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "1ca030ff2dde7eee4399fcdceec31b0117e91f9c9a84ea323ec1091a4ecb0655",
    "size": [
@@ -110098,7 +110729,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "7a9b852b2a61e6a761c2f121badc06ae4e2ce05743f7bab88ce82c49bfd6e3f0",
    "size": [
@@ -110233,7 +110865,8 @@
    "art": "e235661d2652629eb2fb804c756e1af30ef61c5c6814d67851b29dbe3b655efb",
    "maps": [
     "jungle1",
-    "jungle2"
+    "jungle2",
+    "necropolis_2"
    ],
    "provenance": "b3c5f4eeed0c6ec5d93647df7afe8d769bef5a8c8383e8e8eb6da3a27a236147",
    "size": [
@@ -110534,6 +111167,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -110550,7 +111184,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "a9a94c30acf7ebaa46941a7e2f30b71e85ad2078422ea4ee005b60e3e6bba2ed",
    "size": [
@@ -110658,7 +111293,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "6b7efa60473a7b6799afae415730f9e5fe4a970a6418b10360c95fc5cf63ed52",
    "size": [
@@ -110911,7 +111547,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "deda38abd9c54d14b678fdab626847e0768440d40246e15dfe802904db54b5cd",
    "size": [
@@ -110952,7 +111589,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "3271fe40dcf700e7992e4e6a4c6f865e11d05a0976fa86218d1efeab848cf958",
    "size": [
@@ -111002,6 +111640,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "7993d16e4b8afdcb572ed0839856eacdefc51a0b575acb0cbff760c4e06207d4",
@@ -111057,6 +111696,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "f52b721d31914563681cf955da543f603885012ba7cd346cd1fee68c4ae24c19",
@@ -112221,7 +112861,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "7ddc2e42607cb4a678650811bb9ff5353bb980ea9b6aee493c72e0c5948a4908",
    "size": [
@@ -112268,6 +112909,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "6625ea6e6ab9dad6ebb00d5d68ef8c16b9ded19885e2d8a8be12ce81369ac2bd",
@@ -112324,7 +112966,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "d42384f7fafb494551c19a6412a5d52eb6297fc027dd40601d01e2dee2ec5738",
    "size": [
@@ -112831,7 +113474,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "15778fedeb64f5be6b59c2b95c6791270f4289c62ddcaef57fc1c6e807aa600f",
    "size": [
@@ -113370,7 +114014,9 @@
   },
   "f0bd76b1644c6515d9e8b676e8d167a184ff472e5f6f912ff25a544ab26072c9": {
    "art": "4327d783c36acb7b3db0312ec2d8c69541625a4e2ac1762917fc259a7a6dda23",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "5ba6396ca05a02bc8a797b8c8db231ec3ba665c0395b71615649d7fc4123c6a9",
    "size": [
     320,
@@ -113380,7 +114026,8 @@
   "f0cb5d002474bcc2ce8e93c18234e4dfca5bf1148784f68b8c93c3d706ba74ed": {
    "art": "38d772dd74ad3f191a557ae5442f4da6606b852539d5cba8256b8035085570df",
    "maps": [
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "c803c93ea4afe903c3f4ecc57d923699a80a19d6390b9b1f628116e46c85d3ac",
    "size": [
@@ -113655,6 +114302,7 @@
    "art": "1290b3ad7a143b61a5b9ee776bbe3f230f508c0f9694c52224ca7566e6268c76",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "2b99131bd0e796d65209eecdefb2cf6fdcc71d5ea51baff8b509639be1358804",
@@ -113756,7 +114404,8 @@
     "jungle3",
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "a2f94ea4cca031b5ad79d476332d53aad1bf2ab5b1c403f10b45952a683e3647",
    "size": [
@@ -113815,6 +114464,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -113830,7 +114480,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "6093f46e6e0ccd22137fdcbb1f37141865d8497102e2fe89a01c2b52bc34512f",
    "size": [
@@ -113856,6 +114507,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -114517,6 +115169,7 @@
    "art": "9b99efa81ff365a0812014c4c666047505a9947a590eb5380210a4f21d636a4f",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "5f63c3b02419e8d34b4add019b198c943d4dbad31cea3fa21c31b5b324d40397",
@@ -114763,6 +115416,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -115086,7 +115740,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "6b7efa60473a7b6799afae415730f9e5fe4a970a6418b10360c95fc5cf63ed52",
    "size": [
@@ -115474,7 +116129,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "ffe77596e83932f82e9029d40769868a60a02b732d4474fb6d7e0af78c652d81",
    "size": [
@@ -115633,7 +116289,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "4cd94ecac578d5b6bc719c25e6a65445afa57aa20fb6f5b6a91eb33f8cb4a1e2",
    "size": [
@@ -115681,6 +116338,7 @@
    "art": "e5fc5a975de62a3b26c0413d4979ead633665c1bf1a2d152fc94edff195427ce",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3824fd13066cad9a4227d7e6561cf45bce2d053f922e7086b10c1a539652246a",
@@ -115966,7 +116624,9 @@
   },
   "f6379851a729b957e6ae3cb75e3e69fdf40a96fe3a45ea535d018b78fcec04ab": {
    "art": "95f4536db874252e07369d4ec42fe5e609173b2ca105bb78ee4f88d3aeb4c128",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "8040362efbfaaaeaf33fc4664c4dfd287e4614d99030ec8aea6560844c8e5795",
    "size": [
     640,
@@ -116041,7 +116701,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "990d1026526892fe2713494d8cfcbd4c4b9b28e6c2cc9f4d0d9b4fb4ab5f0341",
    "size": [
@@ -116065,7 +116726,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "64eaec0523f5fd0c84fffad9575a13b8c55d885c7a5f501b2df2350ff7a01e9b",
    "size": [
@@ -116234,7 +116896,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "294434b7a080acf25b2928afcdd532645387d4b37bfdee8b5d717ae866c2bbb8",
    "size": [
@@ -116389,6 +117052,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "sewermap1",
     "sewermap2",
     "sewermap3",
@@ -116431,7 +117095,8 @@
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
-    "kurastopenwide3"
+    "kurastopenwide3",
+    "necropolis_2"
    ],
    "provenance": "3192ee2117adb099f818bd1e14a611e68012c524318ca98865e718e2ee68a810",
    "size": [
@@ -116509,7 +117174,9 @@
   },
   "f7262cc5f1dc8ffaf249dc2bda3449eb40559650385dd5bdb6669d6521d53564": {
    "art": "31ff9b12d856beb466e8ff05d9ace640ab3508c6c05cad9b11fa30661a09aeb9",
-   "maps": [],
+   "maps": [
+    "necropolis_2"
+   ],
    "provenance": "5ba6396ca05a02bc8a797b8c8db231ec3ba665c0395b71615649d7fc4123c6a9",
    "size": [
     320,
@@ -116697,7 +117364,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "fdce48908b21f73e8c658b37b5d8b3cfb01316ef87d0781d298a2cdc8073a3fa",
    "size": [
@@ -116729,6 +117397,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity",
     "zharkurast"
    ],
@@ -116901,7 +117570,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "19d8b4c78a5c2bd295bab5a6c1949c43120530083f5c5550acf00b9a5fa270cf",
    "size": [
@@ -117113,6 +117783,7 @@
    "art": "3c140dc80cbda424e60b9a27950d1856b4c8038c0a7788a337e8f3764b269165",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "16a75e8835bc42c1e4deaf85b0945cd44ab6d1d8172448e804285a3476c4bfe7",
@@ -117674,6 +118345,7 @@
    "art": "84c3a8eb79dc62572c11ccdf46c36c0255f5e2a834b148f316cc98aeddf5c3a3",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "16a75e8835bc42c1e4deaf85b0945cd44ab6d1d8172448e804285a3476c4bfe7",
@@ -117740,6 +118412,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "0341627ea36cc4e4002e2a4aaf47401d80650b84cc16b90a3cfe6b0b3cec9d4c",
@@ -118059,6 +118732,7 @@
     "kurastopenwide2",
     "kurastopenwide3",
     "necropolis_1",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "8e9de0a708eb606ef7be879214e42300ec5376f6e26ea74fe057dcc0d07b2b9b",
@@ -118240,7 +118914,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "5b14f6107cbaccedd17173ea4e9d3ae0f10c28b1848d6ce6d5433393e83a0fb0",
    "size": [
@@ -118363,7 +119038,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "30da9417c5135ecfb37742e60712f76505714d7083f89850ca9334b31905cb57",
    "size": [
@@ -118592,6 +119268,7 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
+    "necropolis_2",
     "urehcity"
    ],
    "provenance": "462d08dea024fc53690e35a78913bcb0fe3c4c7fa0668c6a4f7fabf4470b24c2",
@@ -118860,6 +119537,7 @@
    "art": "37f67f939cfff10756ceafa6949dec7874b3ba31c21f31a8ad101e8eaf867d7f",
    "maps": [
     "necropolis_1",
+    "necropolis_2",
     "zharkurast"
    ],
    "provenance": "3824fd13066cad9a4227d7e6561cf45bce2d053f922e7086b10c1a539652246a",
@@ -119074,7 +119752,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "35999f3ecff73959c6581ba2e0db438683a719cae2771b1b6e1d3f5a9becc671",
    "size": [
@@ -119246,7 +119925,8 @@
     "jungle1",
     "jungle2",
     "jungle3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "2165d664ba006e405236e08356325d2aaffa406fcba981b4455a818de8badb02",
    "size": [
@@ -119856,7 +120536,8 @@
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3",
-    "necropolis_1"
+    "necropolis_1",
+    "necropolis_2"
    ],
    "provenance": "cb2489d83e67b0083ff1ddc2d52284048f3dacab58420f782791d2e16c272a70",
    "size": [
@@ -120141,7 +120822,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "791c267c6e90d64852cc9705de45d4c2412a642c7ad51225f5e408b147668c86",
    "size": [
@@ -120419,7 +121101,8 @@
    "maps": [
     "jungle1",
     "jungle2",
-    "jungle3"
+    "jungle3",
+    "necropolis_2"
    ],
    "provenance": "6b7efa60473a7b6799afae415730f9e5fe4a970a6418b10360c95fc5cf63ed52",
    "size": [
