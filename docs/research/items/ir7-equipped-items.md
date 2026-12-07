@@ -50,8 +50,29 @@ D2R's stat callback (`0x46fdd0`, `(game, unit, item, stat << 32 | layer, old, ne
 - Phasing SelfAura: on the stat's change (the callback's new value) and on each tick, the unit's path collision mask
   loses (or gets back) `0x1000` on a player, `0x3000` on a monster.
 
+- the skill list: the wrapper also passes stat 375 to D2R's `item_nonclassskill` (97) case, same layer, before the
+  `item_aura` case ([#3069](https://github.com/synpoox/pd2-resurrected/issues/3069)). PD2's add is 1.13c's
+  `item_nonclassskill` sequence (through its version table: `#10708` no owner -1 entry, `#10008` add, `#10302` base
+  level 0, the player's skill packet, `#10056`), and D2R's case (`0x4701e2`: `0x33dcd0`, `0x33a010`, `0x33efb0`,
+  `0x47f330`, `0x337890`) is the same. Blade Shield SelfAura's srvdo 54 (`0x56f610`) and Thunder Storm SelfAura's
+  srvdo 29 (`0x554e3b`) look the skill up (`0x33dd40`) and cast nothing without it; srvdo 18, 23 and 124 do not.
+  srvst 28's PD2 gate is on the manual cast path only: the tick's dispatcher (`0x43acb0`) runs srvdo alone.
+
 Left approximated, on the [deviation list](../../deviations.md): PD2's two other path calls and its state 13/244 refresh,
-the skill-list add, and the Phasing tooltip line.
+the skill-list removal (D2R's case leaves the entry at base level 0; PD2 removes it), and the Phasing tooltip line.
+
+## The loader 1.4.0 crash ([#3069](https://github.com/synpoox/pd2-resurrected/issues/3069))
+
+Innocence on a mercenary faulted at game load on D2R 3.4.0 / loader 1.4.0-beta (Slot3, 2026-12-07; core-rules 0.4.1,
+sha256 `9b0137c8…`). core-rules `+0x2325d` is the return from `EquipAuraTick`'s `call r13`, `r13 = imageBase +
+0x3e2b652`: `rva::SetUnitStateKey`, the 93847 address of the state key setter, a `jmp [rip+x]` thunk in D2R's `.maho`
+section that leads into D2RCore. The crashing process held pointer data there (the report's bytes), so the call ran
+into data; the clean 1.4.0 dump has a thunk at the same RVA, so `.maho`'s layout is per process, not per build. Every
+`item_skillonequip` item faults at its first tick, on any wearer; Fortitude has none, so it loaded. The tick and the
+uber immolation hit (shit 64) now take the setter from `d2r::sig::SetUnitStateKey`, which follows D2R's own call to
+it (Thorns already did); the equip rule stays off if it does not resolve. `tools/tests/test_loader_thunk_rvas.py`
+keeps every `.maho` entry (`SetUnitStateKey`, `EventDispatchSlot`, `DamageTypeStepSlot`, `CrushingBlowApplySlot`)
+signature-only. Nothing in the save is involved: the fault is in the aura tick the equipped item starts.
 
 ## Game check
 

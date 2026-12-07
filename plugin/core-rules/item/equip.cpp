@@ -8,7 +8,12 @@ namespace itemrules {
 // PD2 copies D2's item aura for item_skillonequip (0x1036f640, 0x10345cc0): the skill runs as an item aura at the
 // stat's level. D2R's stat callback has no case for stat 375, so core-rules hands it item_aura's case, and the aura's
 // tick reads item_skillonequip where it reads item_aura.
+// PD2's 0x1036f640 also puts the skill on the wearer's list, as 1.13c's item_nonclassskill case does: #10708 (no
+// owner -1 entry) -> #10008 add, #10302 base level 0, the player's skill packet, #10056; at 0 #10302 removes it. D2R's
+// item_nonclassskill case (0x4701e2) is that sequence, so stat 375 goes there too. Blade Shield's srvdo 54 (0x56f610)
+// and Thunder Storm's srvdo 29 (0x554e3b) look the skill up on the list (0x33dd40) and do nothing without it (#3069).
 constexpr int32_t StatItemAura = 151;
+constexpr int32_t StatNonClassSkill = 97;  // item_nonclassskill
 constexpr int32_t StatSkillOnEquip = 375;  // item_skillonequip, merged id (PD2 191)
 constexpr int32_t SkillPhasing = 674;      // Phasing SelfAura, merged id (PD2 605): Spectral Plate
 constexpr int32_t SkillCharge = 107, SkillMonCharge = 486, SkillArmageddonSelfAura = 662;  // merged (PD2 107, 415, 593)
@@ -153,6 +158,8 @@ auto EquipStatCallback(Game* game, Unit* unit, Unit* item, uint64_t statLayer, i
 		return result;
 	}
 	const uint32_t layer = static_cast<uint32_t>(statLayer);
+	// The skill list first, then the aura, as PD2's order on equip
+	original(game, unit, item, (static_cast<uint64_t>(StatNonClassSkill) << 32) | layer, oldValue, newValue);
 	const uint64_t result = original(game, unit, item, (static_cast<uint64_t>(StatItemAura) << 32) | layer, oldValue,
 	                                 newValue);
 	if (unit != nullptr) {
@@ -226,7 +233,9 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 		return;
 	}
 	const auto stateKeyOf = d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitStateKey);
-	const auto setStateKey = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(SetUnitStateKey);
+	// By signature, never rva::SetUnitStateKey: that is a loader thunk in .maho whose place differs per process (the fixed
+	// 93847 RVA held data on loader 1.4.0 and faulted, #3069); the signature follows D2R's own call to it
+	const auto setStateKey = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetUnitStateKey);
 	const auto setFlag = d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(SetUnitFlag);
 	const int32_t savedKey = stateKeyOf(unit);
 	setStateKey(unit, stateKey);
@@ -270,8 +279,9 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
 	using namespace d2r::rva;
 	const bool zeroFound = FindZeroChargeSkills(context);  // before the init hook hands out a callback
-	// Both or neither: a callback without the tick would start item_skillonequip's aura and stop it at its first tick
-	const bool tick = context->InstallInlineHook(ItemAuraTick, ItemAuraTickEntry, sizeof(ItemAuraTickEntry),
+	// Both or neither: a callback without the tick would start item_skillonequip's aura and stop it at its first tick.
+	// The tick swaps the unit's state key, so it needs the setter (#3069)
+	const bool tick = d2r::sig::SetUnitStateKey.state == sigscan::State::Ok && context->InstallInlineHook(ItemAuraTick, ItemAuraTickEntry, sizeof(ItemAuraTickEntry),
 	                                             EquipAuraTick, &g_itemAuraTickOriginal);
 	const bool equip = tick && context->InstallInlineHook(StatCallbackInit, StatCallbackInitEntry,
 	                                                      sizeof(StatCallbackInitEntry), EquipStatCallbackInit,
