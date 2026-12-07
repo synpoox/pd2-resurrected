@@ -33,7 +33,7 @@ ACT4_MAPS = {"uberdiablolvl", "realmoftorment1", "realmoftorment2", "realmoftorm
              "pandemonium", "pandemonium2", "pandemonium3", "sanctuaryofsin", "sanctuaryofsinv2", "sanctuaryofsinv3"}
 ACT5_ICE_MAPS = {"zharice", "tombsofkanemith", "throne1", "throne2", "throne3", "fallengardens"}
 ACT5_SIEGE_MAPS = {"fortress1", "fortress2", "fortress3", "shadowsofwestmarchv1", "shadowsofwestmarchv3",
-                   "frozenforestv1", "frozenforestv2", "frozenforestv3"}   # Act 5 siege, fortress, Westmarch, barricade (#2933)
+                   "frozenforestv1", "frozenforestv2", "frozenforestv3", "siege1", "siege2"}   # Act 5 siege, fortress, Westmarch, barricade (#2933, siege1-2 #3047)
 
 WALL, OTHER = (4, 4, 40, 60), (52, 4, 20, 30)   # x, y, w, h
 
@@ -103,7 +103,7 @@ class ArtTests(unittest.TestCase):
 
     def test_manifest_keeps_the_parked_sample_rows(self):   # #2926: a rewrite of the manifest must start from the file in git, not drop rows
         rows = A.rows()
-        self.assertGreaterEqual(sum(1 for r in rows.values() if r["maps"] == []), 84)   # #2927's parked samples
+        self.assertGreaterEqual(sum(1 for r in rows.values() if r["maps"] == []), 42)   # #2927's parked samples; siege1-2 took 18 of them (#3047)
         self.assertGreaterEqual(len(rows), 1096)   # frozenriver, cistern, jungle and the parked rows: it only grows
 
     def test_an_empty_manifest_reads_no_atlas_and_moves_no_key(self):
@@ -121,7 +121,7 @@ class ArtTests(unittest.TestCase):
                                         ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
                                         ["ruinedcisternv2", "ruinedcisternv3"], [], ["jungle1", "jungle2", "jungle3"], ["jungle1", "jungle2"],
                                         ["jungle1", "jungle3"], ["jungle2", "jungle3"], ["jungle1"], ["jungle2"], ["jungle3"]), tile)   # the qualified fixtures (#2924, #2925, #2926); [] = parked sample (#2927)
-        for stem in ("poisonedwell", "ashenplains1", "siege1", "siege2"):   # sample-only art: no partial Codex maps; siege1-2 stay stock (wall_7_18_0, #3047)
+        for stem in ("poisonedwell", "ashenplains1"):   # sample-only art: no partial Codex maps
             self.assertEqual(A.rows(map_name=stem), {}, stem)
 
     def test_a_row_for_another_map_moves_no_key_of_this_one(self):

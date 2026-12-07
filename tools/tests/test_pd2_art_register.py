@@ -156,6 +156,21 @@ class RegisterTest(unittest.TestCase):
         with self.assertRaises(R.RegisterError):
             R.piece(noise)
 
+    def test_a_kept_speck_under_the_pieces_cut_does_not_read_as_a_resize(self):   # #3047: siege wall_7_18_0
+        B = np.zeros((200, 500, 4), np.uint8)
+        B[:, :300, :3] = (20 + (np.arange(300) // 10 % 2) * 40)[None, :, None]   # striped body, 60000 px
+        B[:, :300, 3] = 255
+        B[100:120, 480:496] = (30, 30, 30, 255)   # 320 px: over SPECK of the cell, under piece()'s 0.8% of the body
+        self.assertTrue(R.SPECK * (60000 + 320) < 320 < 0.008 * 60000)
+        slot = np.full((R.SLOT, R.SLOT, 3), GREY, np.uint8)
+        slot[100:260, 20:260] = R.resize(np.ascontiguousarray(B[:, :300, :3]), (240, 160))   # painted at the guide's 0.8
+        slot[180:196, 404:417] = 30   # the painting keeps the speck (208 px), piece() drops it
+        self.assertEqual(R.piece(slot)[1], (20, 100, 260, 260))
+        cand, box, k, move = R.register(slot, B, (0.8, 0.8))
+        self.assertEqual(box, [20, 100, 260, 260])
+        self.assertAlmostEqual(k, 1.25, places=2)
+        self.assertLessEqual(max(map(abs, move)), 2)
+
     def test_lock_holds_a_brighter_painting(self):
         s = blank()
         rows, arts, _ = self.run_sheet(s, [self.entry("f", draw(s, self.cells["f"], (30, 140), lift=40)),

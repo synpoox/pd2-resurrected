@@ -12,7 +12,7 @@ pd2_25d_upscale.py `atlas` output built from it (the current 4x art, the referen
 
   register  the piece is what differs from the slot's border grey by more than GREY_DIFF, closed, specks dropped; its
             box is fitted onto the 4x cell's alpha box (without parts under SPECK of its opaque px when the whole box
-            misses SCALE_RANGE, #3037), then moved by the phase correlation of its edges with the cell's (at most
+            misses SCALE_RANGE, #3037; then also without the parts piece() drops, #3047), then moved by the phase correlation of its edges with the cell's (at most
             SHIFT_MAX px). A piece scaled out of SCALE_RANGE of the guide's, or whose detail sits further off, fails
             (moved or resized).
   lock      the pilot's maths (pd2r-2842 research doc 01 sections 2.4, 2.5): luma mean and spread matched to the 4x
@@ -164,6 +164,11 @@ def resize(a: np.ndarray, size: tuple, nearest: bool = False) -> np.ndarray:
 
 
 # ---- register, lock ----------------------------------------------------------------------------------------------------
+def kept(sizes: np.ndarray) -> np.ndarray:
+    """Component sizes (0 = background) -> the parts a piece keeps: not a speck under 22 px or 0.8% of the largest."""
+    return sizes >= max(22, sizes.max() * 0.008)
+
+
 def piece(slot: np.ndarray) -> tuple:
     """(mask, box l t r b) of the painted piece in one slot (uint8 RGB)."""
     d = slot.astype(np.float32)
@@ -172,7 +177,7 @@ def piece(slot: np.ndarray) -> tuple:
     lab = components(shrink(U._grow(fg, 2), 2))
     sizes = np.bincount(lab.ravel())
     sizes[0] = 0
-    keep = sizes >= max(22, sizes.max() * 0.008)
+    keep = kept(sizes)
     # a cell in several parts is painted in parts (#3037); scattered noise specks are not a piece
     if sizes.max() <= PIECE_MIN and (sizes[keep].sum() <= PIECE_MIN or sizes.max() <= PIECE_MIN // 4):
         raise RegisterError(f"no piece in the slot (largest {sizes.max()} px, {sizes[keep].sum()} px in all)")
@@ -202,6 +207,8 @@ def register(slot: np.ndarray, B: np.ndarray, guide: tuple, keep_moved: bool = F
         sizes = np.bincount(lab.ravel())
         sizes[0] = 0
         body, ok = fit((sizes >= min(SPECK * sizes.sum(), sizes.max()))[lab])
+        if not ok:   # piece()'s own speck rule on the cell too: a speck the painting keeps but piece() drops (#3047)
+            body, ok = fit(kept(sizes)[lab])
         if not ok:
             raise RegisterError(f"piece is {sx / guide[0]:.2f} x {sy / guide[1]:.2f} of the guide's ({body[4] / guide[0]:.2f} x "
                                 f"{body[5] / guide[1]:.2f} without specks; box {[pl, pt, pr, pb]}): moved or resized")
