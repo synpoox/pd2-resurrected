@@ -1,0 +1,1 @@
+- Warlock: Tainted Fire Ball's upper level brackets are lowered.

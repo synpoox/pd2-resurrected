@@ -68,6 +68,7 @@ class WarlockBalance(unittest.TestCase):
         self.assertEqual((g["localdelay"], t["localdelay"]), ("25", "25"))
         f = next(r for r in self.skills if r["skill"] == "Tainted Fire Ball")
         self.assertEqual(f["Param8"], "8")
+        self.assertEqual([f[k] for k in ("EMinLev4", "EMinLev5", "EMaxLev4", "EMaxLev5")], ["38", "36", "40", "38"])
         for src in ("Blood Boil", "Summon Goatman"):
             self.assertIn(f"skill('{src}'.blvl)", f["EDmgSymPerCalc"])
         self.assertEqual((b["Param5"], b["Param6"], b["Param8"]), ("25", "15", "50"))
