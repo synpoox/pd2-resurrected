@@ -33,10 +33,6 @@ played the Warlock yet, so each tree's work item opens with a play session that 
 
 | Tree | Endgame build | Reference build | Target |
 |---|---|---|---|
-| Sigil Lethargy | Slow is `-min(15 + level, 45)` (was a flat -50); defense cut stops at -60. Still not a curse. | PD2's Decrepify caps at -60 and slows bosses; a flat -50 on one point was too much ([#2988](https://github.com/synpoox/pd2-resurrected/issues/2988)) |
-| Sigil Rancor | Enrage chance 75% to 100% | PD2's Confuse value; removes the un-enraged quarter that hit harder |
-| Sigil Death | Execute is `5 + hard points * 2/5` percent (5% at 1, 13% at 20; was a flat 13%); tooltip reads it | Execute now scales with investment |
-| Sigil Death Explosion | 70-120% of the victim's life to 5-10% | PD2's Corpse Explosion values |
 | Demon | Summoner (Summon Goatman, Summon Tainted, Summon Defiler, Bind Demon); Summon Tainted the likely main summon | PD2's Druid summoner | Mid-pack. Players rank D2R's pure summoner B to C tier, so it needs the most buffs |
 | Eldritch | Blade melee (Echoing Strike, Blade Warp, Mirrored Blades) | PD2's Sacrifice Paladin | Mid-pack. Players rank Echoing Strike D2R's strongest Warlock build, so it comes down |
 | Chaos | Fire (Ring of Fire, Flame Wave, Apocalypse) | PD2's Combustion Sorceress | Top tier |
@@ -91,6 +87,10 @@ What [WL1](https://github.com/synpoox/pd2-resurrected/issues/233) found and did 
 
 | Skill | Change | Why |
 |---|---|---|
+| Sigil Lethargy | Slow is `-min(15 + level, 45)` (was a flat -50); defense cut stops at -60. Still not a curse. | PD2's Decrepify caps at -60 and slows bosses; a flat -50 on one point was too much ([#2988](https://github.com/synpoox/pd2-resurrected/issues/2988)) |
+| Sigil Rancor | Enrage chance 75% to 100% | PD2's Confuse value; removes the un-enraged quarter that hit harder |
+| Sigil Death | Execute is `5 + hard points * 2/5` percent (5% at 1, 13% at 20; was a flat 13%); tooltip reads it | Execute now scales with investment |
+| Sigil Death Explosion | 70-120% of the victim's life to 5-10% | PD2's Corpse Explosion values |
 
 ## Item and mana changes (#2991)
 
