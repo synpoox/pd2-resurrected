@@ -1,1 +1,3 @@
-frozenriver2 and frozenriver3 now take the Ancestral Trial remaster art.
+#### Changes
+
+- Give frozenriver2 and frozenriver3 the remastered Ancestral Trial art (#3065).
