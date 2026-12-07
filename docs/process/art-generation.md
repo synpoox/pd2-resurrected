@@ -94,7 +94,10 @@ named gate is listed in `tools/data/pd2_art/owner-accepted.json` (tile sha, gate
 is recorded in the row's `accepted`. Never a global waiver. A retry plan (`cistern-retry.*`) is a new plan of the rejected
 tiles with a changed prompt, run as its own batch.
 
-A halo reject that is a painted rim (a brighter or darker line along a tall piece's left and right edges, not a bad
-painting) is fixed in registration, not by another generation: `pd2_art_register.py sheet ... --keep-rim` matches each
-piece's edge columns to the 4x cell's luma. Use it on a retry or odd-tile sheet only; it is off by default, so a re-run
-of any other sheet gives the same art as before (#2927).
+A painted rim (a brighter or darker line along a piece's left and right edges, where it meets its neighbour) is fixed
+in registration, not by another generation: `pd2_art_register.keep_rim` matches each piece's edge columns to the 4x
+cell's luma. It is on for every tile that is not a floor (#3018): #2973 (#2927) found that tall pieces come back from
+the image tool with such rims, and the halo gate averages the whole edge band, so a thin line passes it. While the step
+was opt-in, it left the Act 1 and Jungle joins with lines. Floors have `pad_floor_edges` and the seam gate instead.
+`tools/tests/test_pd2_25d_art.py` fails on any piece row registered without it. Rows registered before #3018 keep their old art
+until their sheet is registered again from its stored raw (provenance `keep_rim` false); that needs no generation.

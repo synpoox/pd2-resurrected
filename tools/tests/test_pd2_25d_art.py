@@ -216,5 +216,22 @@ class ArtTests(unittest.TestCase):
             self.assertEqual(A.unused(I.ART_USED), ["f" * 64])
 
 
+class KeepRimTests(unittest.TestCase):
+    def test_every_piece_row_was_registered_with_keep_rim(self):   # #3018: rimless pieces show lines at their joins
+        objects = A.store_root() / "objects" / "sha256"
+        if not objects.is_dir():
+            self.skipTest(f"no art store at {objects} (the owner's runner has one)")
+        provs, bad = {}, []
+        for tile, row in json.loads(A.MANIFEST.read_text("utf-8"))["tiles"].items():
+            p = row["provenance"]
+            if p not in provs:
+                provs[p] = json.loads((objects / p[:2] / p).read_text("utf-8"))
+            prov = provs[p]
+            entry = next(e for e in prov["entries"] if e["tile_sha256"] == tile)
+            if not entry["atlas"].endswith("_floor") and prov.get("keep_rim") not in (True, "not floor"):
+                bad.append(f"{tile[:12]} {entry['atlas']}/{entry['tile']} ({prov['sheet']})")
+        self.assertEqual(bad, [], f"{len(bad)} piece rows registered without keep_rim: register their sheets again")
+
+
 if __name__ == "__main__":
     unittest.main()

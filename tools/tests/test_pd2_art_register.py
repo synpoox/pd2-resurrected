@@ -178,6 +178,17 @@ class RegisterTest(unittest.TestCase):
         self.assertTrue((px[:, R.RIM + 2:w - R.RIM - 2] == before[:, R.RIM + 2:w - R.RIM - 2]).all())   # the interior is untouched
         self.assertTrue((px[..., 3] == 255).all())                                                      # alpha never changes
 
+    def test_sheet_keeps_the_rim_of_every_piece_but_no_floor(self):   # #3018: opt-in left Act 1 joins with lines
+        s = blank()
+        entries = [self.entry("f", draw(s, self.cells["f"], (30, 140))), self.entry("w", draw(s, self.cells["w"], (1024 + 180, 60)))]
+        seen, real = [], R.keep_rim
+        R.keep_rim = lambda px, B: seen.append(px.shape) or real(px, B)
+        try:
+            self.run_sheet(s, entries)
+        finally:
+            R.keep_rim = real
+        self.assertEqual(seen, [self.cells["w"].shape])
+
     def test_tile_sha_ignores_hidden_rgb(self):
         S = np.zeros((4, 4, 4), np.uint8)
         S[1:3, 1:3] = 200
