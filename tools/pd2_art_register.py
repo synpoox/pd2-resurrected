@@ -11,9 +11,10 @@ tile's whole 4x cell, in sheet px, which gives its slot and the scale the painte
 pd2_25d_upscale.py `atlas` output built from it (the current 4x art, the reference). Per entry:
 
   register  the piece is what differs from the slot's border grey by more than GREY_DIFF, closed, specks dropped; its
-            box is fitted onto the 4x cell's alpha box, then moved by the phase correlation of its edges with the
-            cell's (at most SHIFT_MAX px). A piece scaled out of SCALE_RANGE of the guide's, or whose detail sits
-            further off, fails (moved or resized).
+            box is fitted onto the 4x cell's alpha box (without parts under SPECK of its opaque px when the whole box
+            misses SCALE_RANGE, #3037), then moved by the phase correlation of its edges with the cell's (at most
+            SHIFT_MAX px). A piece scaled out of SCALE_RANGE of the guide's, or whose detail sits further off, fails
+            (moved or resized).
   lock      the pilot's maths (pd2r-2842 research doc 01 sections 2.4, 2.5): luma mean and spread matched to the 4x
             cell, 53% of its large-scale shading restored, chroma = the cell's plus 24% of the painted difference,
             feathered back to the cell at the rim; flat dark floor areas keep the cell. Then MXL2012-D2R's corrections
@@ -63,8 +64,9 @@ ACCEPTED = HERE / "data" / "pd2_art" / "owner-accepted.json"
 SCALE = 4
 SLOT, COLS, ROWS = 512, 3, 2               # the pilot's sheet: 1536 x 1024, 6 slots
 GREY_DIFF = 13                             # a piece pixel differs from the slot's grey by more than this
-PIECE_MIN = 1800                           # px of the largest piece component in a slot
+PIECE_MIN = 1800                           # px of the largest piece component in a slot (else of all its kept parts, #3037)
 SCALE_RANGE = ((0.68, 1.42), (0.67, 1.44))  # x, y: painted box over the guide's box of the cell's alpha
+SPECK = 0.005                              # share of the cell's opaque px: a part this small is left out of its box (#3037)
 SHIFT_MAX = 16.0                           # px at 4x: the fit's move after the box fit (#2925: a whole-sprite shift of up to 16 is corrected)
 OFFSET_MAX = 2.0                           # px at 4x: residual offset after the fit
 LUMA_SHIFT_MAX = 1.0                       # levels: mean luma of the art against the 4x cell
@@ -164,9 +166,10 @@ def piece(slot: np.ndarray) -> tuple:
     lab = components(shrink(U._grow(fg, 2), 2))
     sizes = np.bincount(lab.ravel())
     sizes[0] = 0
-    if sizes.max() <= PIECE_MIN:
-        raise RegisterError(f"no piece in the slot (largest {sizes.max()} px)")
-    found = (sizes >= max(22, sizes.max() * 0.008))[lab]
+    keep = sizes >= max(22, sizes.max() * 0.008)
+    if sizes.max() <= PIECE_MIN and sizes[keep].sum() <= PIECE_MIN:   # a cell in several parts is painted in parts (#3037)
+        raise RegisterError(f"no piece in the slot (largest {sizes.max()} px, {sizes[keep].sum()} px in all)")
+    found = keep[lab]
     y, x = np.nonzero(found)
     return found, (int(x.min()), int(y.min()), int(x.max()) + 1, int(y.max()) + 1)
 
@@ -176,15 +179,26 @@ def register(slot: np.ndarray, B: np.ndarray, guide: tuple, keep_moved: bool = F
     `guide`: (x, y) scale the guide drew the 4x cell at. keep_moved: the owner accepted this tile on the `moved` gate
     (owner-accepted.json): a piece too far off is not moved back, it stays where the painting landed (#2926)."""
     found, (pl, pt, pr, pb) = piece(slot)
-    ys, xs = np.nonzero(B[..., 3] > 0.18 * 255)
-    if not len(ys):
+    opaque = B[..., 3] > 0.18 * 255
+    if not opaque.any():
         raise RegisterError("the 4x cell has no alpha")
-    tx, ty, tw, th = int(xs.min()), int(ys.min()), int(xs.max()) + 1 - int(xs.min()), int(ys.max()) + 1 - int(ys.min())
-    sx, sy = (pr - pl) / tw, (pb - pt) / th
     (x0, x1), (y0, y1) = SCALE_RANGE
-    if not (x0 < sx / guide[0] < x1 and y0 < sy / guide[1] < y1):
-        raise RegisterError(f"piece is {sx / guide[0]:.2f} x {sy / guide[1]:.2f} of the guide's (box {[pl, pt, pr, pb]}):"
-                            " moved or resized")
+
+    def fit(m):
+        ys, xs = np.nonzero(m)
+        tx, ty, tw, th = int(xs.min()), int(ys.min()), int(xs.max()) + 1 - int(xs.min()), int(ys.max()) + 1 - int(ys.min())
+        sx, sy = (pr - pl) / tw, (pb - pt) / th
+        return (tx, ty, tw, th, sx, sy), x0 < sx / guide[0] < x1 and y0 < sy / guide[1] < y1
+    (tx, ty, tw, th, sx, sy), ok = fit(opaque)
+    if not ok:   # the painting leaves out a cell's detached specks (one opaque dot at its far edge doubles the box, #3037)
+        lab = components(opaque)
+        sizes = np.bincount(lab.ravel())
+        sizes[0] = 0
+        body, ok = fit((sizes >= min(SPECK * sizes.sum(), sizes.max()))[lab])
+        if not ok:
+            raise RegisterError(f"piece is {sx / guide[0]:.2f} x {sy / guide[1]:.2f} of the guide's (box {[pl, pt, pr, pb]}):"
+                                " moved or resized")
+        tx, ty, tw, th, sx, sy = body
     art = resize(np.ascontiguousarray(slot[pt:pb, pl:pr]), (tw, th)).astype(np.float32)
     mask = resize(found[pt:pb, pl:pr].astype(np.uint8) * 255, (tw, th), nearest=True) > 0
 

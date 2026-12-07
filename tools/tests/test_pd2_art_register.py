@@ -126,6 +126,31 @@ class RegisterTest(unittest.TestCase):
         self.assertTrue(any("moved or resized" in p for p in rows[0]["problems"]), rows[0])
         self.assertEqual(arts, {})
 
+    def test_a_detached_speck_does_not_set_the_scale(self):   # #3037: one dot at a cell's far edge doubled its box
+        from PIL import Image
+        wall = np.zeros((108, 88, 4), np.uint8)
+        wall[4:104, 4:44] = self.cells["w"][::4, ::4]   # the body, then a 2 px speck 36 px right of it
+        wall[50:52, 82:84] = (20, 20, 20, 255)
+        Image.fromarray(wall).save(self.ex / "speck_atlas.png")
+        (self.ex / "speck_atlas.json").write_text(json.dumps({"atlas": "speck", "size": [88, 108],
+                                                             "tiles": {"s": {"atlas_xy": [4, 4], "sprite_rect": [0, -100, 80, 0]}}}))
+        Image.fromarray(np.kron(wall, np.ones((4, 4, 1), np.uint8))).save(self.up / "speck_atlas.png")
+        s = blank()
+        boxes = []
+        for at, scale in (((100, 40), G), ((512 + 100, 40), G * 0.5)):   # the body painted right-sized, then resized
+            draw(s, self.cells["w"], at, scale)
+            boxes.append([at[0], at[1], at[0] + 320 * G, at[1] + 400 * G])
+        rows, arts, _ = self.run_sheet(s, [{"atlas": "speck", "tile": "s", "guide_box": b} for b in boxes])
+        self.assertEqual(rows[0]["problems"], [], rows[0])
+        self.assertIn(0, arts)
+        self.assertTrue(any("moved or resized" in p for p in rows[1]["problems"]), rows[1])
+        slot = np.full((R.SLOT, R.SLOT, 3), GREY, np.uint8)   # a cell in parts: each part under PIECE_MIN, all over it
+        for x in (40, 200, 360):
+            slot[100:140, x:x + 20] = 30
+        self.assertEqual(R.piece(slot)[1], (40, 100, 380, 140))
+        with self.assertRaises(R.RegisterError):
+            R.piece(np.where(np.arange(R.SLOT)[None, :, None] < 100, slot, GREY).astype(np.uint8))
+
     def test_lock_holds_a_brighter_painting(self):
         s = blank()
         rows, arts, _ = self.run_sheet(s, [self.entry("f", draw(s, self.cells["f"], (30, 140), lift=40)),
