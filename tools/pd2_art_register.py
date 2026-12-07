@@ -167,7 +167,8 @@ def piece(slot: np.ndarray) -> tuple:
     sizes = np.bincount(lab.ravel())
     sizes[0] = 0
     keep = sizes >= max(22, sizes.max() * 0.008)
-    if sizes.max() <= PIECE_MIN and sizes[keep].sum() <= PIECE_MIN:   # a cell in several parts is painted in parts (#3037)
+    # a cell in several parts is painted in parts (#3037); scattered noise specks are not a piece
+    if sizes.max() <= PIECE_MIN and (sizes[keep].sum() <= PIECE_MIN or sizes.max() <= PIECE_MIN // 4):
         raise RegisterError(f"no piece in the slot (largest {sizes.max()} px, {sizes[keep].sum()} px in all)")
     found = keep[lab]
     y, x = np.nonzero(found)
@@ -196,8 +197,8 @@ def register(slot: np.ndarray, B: np.ndarray, guide: tuple, keep_moved: bool = F
         sizes[0] = 0
         body, ok = fit((sizes >= min(SPECK * sizes.sum(), sizes.max()))[lab])
         if not ok:
-            raise RegisterError(f"piece is {sx / guide[0]:.2f} x {sy / guide[1]:.2f} of the guide's (box {[pl, pt, pr, pb]}):"
-                                " moved or resized")
+            raise RegisterError(f"piece is {sx / guide[0]:.2f} x {sy / guide[1]:.2f} of the guide's ({body[4] / guide[0]:.2f} x "
+                                f"{body[5] / guide[1]:.2f} without specks; box {[pl, pt, pr, pb]}): moved or resized")
         tx, ty, tw, th, sx, sy = body
     art = resize(np.ascontiguousarray(slot[pt:pb, pl:pr]), (tw, th)).astype(np.float32)
     mask = resize(found[pt:pb, pl:pr].astype(np.uint8) * 255, (tw, th), nearest=True) > 0

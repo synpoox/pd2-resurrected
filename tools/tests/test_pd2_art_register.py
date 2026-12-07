@@ -150,6 +150,11 @@ class RegisterTest(unittest.TestCase):
         self.assertEqual(R.piece(slot)[1], (40, 100, 380, 140))
         with self.assertRaises(R.RegisterError):
             R.piece(np.where(np.arange(R.SLOT)[None, :, None] < 100, slot, GREY).astype(np.uint8))
+        noise = np.full((R.SLOT, R.SLOT, 3), GREY, np.uint8)   # 40 specks of 60 px: over PIECE_MIN in all, still no piece
+        for i in range(40):
+            noise[20 + i // 8 * 60:30 + i // 8 * 60, 20 + i % 8 * 50:26 + i % 8 * 50] = 30
+        with self.assertRaises(R.RegisterError):
+            R.piece(noise)
 
     def test_lock_holds_a_brighter_painting(self):
         s = blank()
