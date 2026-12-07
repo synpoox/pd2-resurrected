@@ -95,7 +95,7 @@ What [WL1](https://github.com/synpoox/pd2-resurrected/issues/233) found and did 
 | Engorge | Life steal `Param11` 15 to 10, `min(ln21,50)` | Capped like PD2's Life Tap (#2987) |
 | Consume | Life `par3 + blvl` | Hard points buy the life (#2987) |
 | Bind Demon | Affix gates `calc2-5` read `blvl`; tooltip too | Champion and unique tiers by hard points (#2987) |
-| Bind Demon targets | `monpet.txt` drops 54 rows, so Bind Demon cannot bind them: the 22 stock superuniques, 17 boss rows (`boss=1`), 3 boss-fight summons and 12 event spawns (Baal's Minion waves, Void beasts, treasure fallen, Bitter Depths event pack). Boss-pack ordinary demons stay bindable. Consume is lost on those rows | Owner rule: no event, boss or boss-fight binds ([#2992](https://github.com/synpoox/pd2-resurrected/issues/2992)) |
+| Bind Demon targets | `monpet.txt` drops 54 rows, so Bind Demon cannot bind them: the 22 stock superuniques, 17 boss rows (`boss=1`), 3 boss-fight summons and 12 event spawns (Baal's Minion waves, Void beasts, treasure fallen, Bitter Depths event pack). Boss-pack ordinary demons stay bindable. Removing a row may also stop Consume on that monster (unconfirmed, needs a runtime check); the owner accepted that possible loss | Owner rule: no event, boss or boss-fight binds ([#2992](https://github.com/synpoox/pd2-resurrected/issues/2992)) |
 | Hex Siphon | Enemy damage `-(10 + blvl)` | PD2's Weaken is -29% at 20 (#2987) |
 | Mirrored Blades | Blade count `calc5` reads `blvl` | Count on hard points (#2987) |
 | Summon Defiler, Blood Boil | `localdelay` 25 | Cooldowns (#2987) |
