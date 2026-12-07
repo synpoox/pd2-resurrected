@@ -168,5 +168,21 @@ class LiveKeyTests(unittest.TestCase):
         self.assertEqual((keys, list(failed)), (set(), [str(broken)]))
 
 
+class ArtKeepTests(unittest.TestCase):
+    def test_the_export_art_gen_picks_and_its_upscale_are_kept_whatever_their_key(self):
+        sha = lambda b: __import__("hashlib").sha256(b).hexdigest()   # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp:
+            c = Path(tmp)
+            for name, png, t in (("oldexp", b"old", OLD), ("newexp", b"new", OLD + 100)):   # a key no checkout derives
+                entry(c / "maps" / name, {".done": b"x", "out/export/m_floor_atlas.json": b"{}", "out/export/a_atlas.png": png}, old=False)
+                os.utime(c / "maps" / name / ".done", (t, t))
+            for name, png, extra in (("upnew", b"new", {}), ("upold", b"old", {}), ("upart", b"new", {"out/art.json": b"{}"}),
+                                     ("upother", b"zzz", {})):
+                rec = json.dumps({"atlases": {"a": {"in_png": sha(png)}}}).encode()
+                entry(c / "maps" / name, {".done": b"x", "out/upscale.json": rec, **extra})
+            self.assertEqual(P.art_keep(c), {"newexp", "upnew"})
+            self.assertEqual(P.art_keep(c / "none"), set())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -10,6 +10,8 @@ from outside the orphans frees nothing). Live, so never deleted:
   KEEP_INSTALLED trees whatever points at them (prune_installed's policy: a slot at a path not scanned keeps its tree);
 - the installed key and every map step entry (stage 1x, upscale, art, stage 4x, light) of each checkout's own
   tools/pd2_25d_install.py on its own files/data, with and without PD2R_25D_FINE_KEYS (default: every git worktree);
+- the entries the art tools read whatever their key (#3015): per map the export pd2_art_gen.export_of() picks (the newest
+  by .done, so it may belong to no checkout's key) and the upscale entries holding that export's atlases;
 - anything changed in the last --min-age hours, and a <key>.<pid>.tmp whose process runs. A separate clone (not a git
   worktree of this repository) and its keys are protected only by --min-age, unless named with --checkout.
 Never touched: the Real-ESRGAN tile cache (esrgan/objects, esrgan/tiles), the tool downloads and devices.json.
@@ -33,7 +35,9 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 CHECK_EVERY = 50   # --delete looks for a starting build again after this many removals
 sys.path.insert(0, str(TOOLS))
+import hashlib  # noqa: E402
 import pd2_25d_install as I  # noqa: E402
+import pd2_art_gen as G  # noqa: E402
 
 # Run in each checkout's own tools/ (its key code may differ from this one): -> {"installed": key, "maps": [keys]}.
 # Read only: it never probes the GPU (the stored devices.json keys the steps) and never writes a .sha file.
@@ -111,6 +115,30 @@ def live_keys(trees: list, game: Path, toolkit: Path | None, cache: Path) -> tup
                 continue   # removed while this ran (a lane's worktree): it references nothing now
             failed[str(t)] = (r.stderr.strip().splitlines() or ["no output"])[-1]
     return keys, failed
+
+
+def art_keep(cache: Path) -> set:
+    """Names of the maps/ entries pd2_art_gen reads: for each map the export export_of() picks, and the finished upscale
+    entries (not an art step's copy) whose atlases were made from that export's pictures (Pixels.up). An art run's ledger
+    names batches, whose maps are these same exports, so no ledger read is needed."""
+    store, keep, atlases = cache / "maps", set(), set()
+    names = {p.name[:-len("_floor_atlas.json")] for p in store.glob("*/out/export/*_floor_atlas.json")}
+    for m in names:
+        try:
+            export = G.export_of(cache, m)
+        except SystemExit:   # no finished export of m
+            continue
+        keep.add(export.parents[1].name)
+        atlases.update(hashlib.sha256(f.read_bytes()).hexdigest() for f in export.glob("*_atlas.png"))
+    for uj in store.glob("*/out/upscale.json"):
+        if (uj.parents[1] / ".done").exists() and not (uj.parent / "art.json").exists():
+            try:
+                made = {a.get("in_png") for a in json.loads(uj.read_text("utf-8")).get("atlases", {}).values()}
+            except (OSError, ValueError, AttributeError):
+                continue
+            if made & atlases:
+                keep.add(uj.parents[1].name)
+    return keep
 
 
 def junction_targets(roots: list, cache: Path) -> set:
@@ -270,6 +298,8 @@ def main(argv=None) -> int:
         ap.error(f"--slots {a.slots} holds no Slot*/mods: a wrong folder would leave every slot's tree unprotected")
     trees = [Path(c) for c in a.checkout] if a.checkout else checkouts(TOOLS.parent)
     keys, failed = live_keys(trees, game, toolkit, cache)
+    art = art_keep(cache)
+    keys |= art
     roots = [*slots, game / "mods", *(d / "mods" for d in config_slots(toolkit)), *(t / "files/data" for t in trees)]
     linked, newest = junction_targets(roots, cache), newest_installed(cache)
     now, kept, orphans = time.time(), {}, []
@@ -283,7 +313,7 @@ def main(argv=None) -> int:
     by_kind = {}
     for kind, _p in orphans:
         by_kind[kind] = by_kind.get(kind, 0) + 1
-    print(json.dumps({"checkouts": len(trees), "checkouts_failed": failed, "live_keys": len(keys),
+    print(json.dumps({"checkouts": len(trees), "checkouts_failed": failed, "live_keys": len(keys), "art_keep": len(art),
                       "junction_targets": sorted(linked), "kept": kept, "orphans": by_kind,
                       "orphan_bytes": total, "reclaimable_bytes": freed,
                       "reclaimable_gib": round(freed / 2**30, 2)}, indent=1))
