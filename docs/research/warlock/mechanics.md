@@ -335,10 +335,22 @@ than 5.45x (G3); Ring of Fire's direct hits are one per target per cast, as §0 
 (G10); Psychic Ward absorbs physical damage only, so C2's layering holds against physical attackers only (G4);
 Eldritch Blast's nova hits only hexed units (G5).
 
-## Left for the runtime checks (#2985)
+## Runtime checks (#2985)
 
-G1 (srvdmg 16; speed), G2 (echo on-hit effects; Cleave crushing blow; PD2 splash on Cleave, mirrors and echoes), G4
-(boss stun outcome), G5 (hex recast order), G7, G8 (damage reduction on the redirected hit), G9, G11 (kept affixes,
-aura pool, validity test), G12 (one sigil at a time; Rancor on own demons), G13 (chain depth), G14 (explosion splash,
-hit recovery), G15 (cloud stacking, Chains' speed stat, Abyss ticks), G16 (immune value, debuff length). The list with
-what to observe is on #2985.
+One Hell run in Slot3 on `9459a69b5bf19c2d8f999a72123eac773d67d4b6` with loader 1.4 and the existing level-99 Warlock. The pinned `monpet.txt` already includes #3013, so G11 checks the post-override build discussed in §9.2.
+
+| Check | Observation | Matches proposal |
+| --- | --- | --- |
+| G1 | Echoing Strike showed five blades at 20 Mirrored Blades points and one after removal. Damage per cast, Bane per hit, and speed stat were not observable in a short run: the first cast killed the staged target and there was no per-hit trace. | Yes for blade count. Damage and speed unverified. |
+| G2 | Not observable in a short run: the short-sword fixture and aggregate DPS readout could not isolate crushing blow, open wounds, leech, procs, or splash for each hit source. | Unverified. |
+| G4 | Not observable in a short run: no controlled boss melee hit through Psychic Ward was captured. | Unverified. |
+| G5 | Casting Hex Siphon replaced the caster’s Hex Bane buff icon with over six minutes still showing on Bane. Target replacement was not observable in a short run: no paired target-state readout. | Yes on the caster. Target unverified. |
+| G7 | Not observable in a short run: no equipped two-hander plus grimoire fixture or paired damage and requirements readout. | Unverified. |
+| G8 | Not observable in a short run: no paired redirected-hit measurement on the same demon with and without damage reduction. | Unverified. |
+| G9 | Not observable in a short run: pet damage and AI cadence require isolated timed samples. | Unverified. |
+| G11 | Bind Demon began its cast effect on `goatmanmap`, which the pinned #3013 override includes. Conversion, affixes, aura pool, and rejection of an excluded target were not observable in a short run: no controlled weakened-target conversion or comparison was captured. | Yes for eligibility to start the cast on the #3013 build described in §9.2. Conversion unverified. |
+| G12 | Lethargy → Rancor → Death each produced a new ring while the previous ring faded. Gameplay overlap and the own-demon Rancor effect were not observable in a short run: the rings show rendering, and no allied-demon state trace was captured. | Yes for the visible replacement sequence. Gameplay overlap and allied effect unverified. |
+| G13 | Not observable in a short run: no controlled pack at known life and spacing was staged for a chain-depth measurement. | Unverified. |
+| G14 | Ring of Fire cast and rendered. Hits per cast, adjacent splash, and recovery lock were not observable in a short run: the staged large target had already died during the Echoing Strike check. | Unverified. |
+| G15 | Not observable in a short run: no target tick trace or controlled speed comparison was available. | Unverified. |
+| G16 | Not observable in a short run: no timing or fire-resistance readout for a controlled fire-immune target was captured. | Unverified. |
