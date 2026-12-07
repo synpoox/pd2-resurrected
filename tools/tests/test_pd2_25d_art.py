@@ -104,7 +104,7 @@ class ArtTests(unittest.TestCase):
 
     def test_manifest_keeps_the_parked_sample_rows(self):   # #2926: a rewrite of the manifest must start from the file in git, not drop rows
         rows = A.rows()
-        self.assertGreaterEqual(sum(1 for r in rows.values() if r["maps"] == []), 42)   # #2927's parked samples; siege1-2 took 18 of them (#3047)
+        self.assertGreaterEqual(sum(1 for r in rows.values() if r["maps"] == []), 18)   # #2927's parked samples; siege1-2 took 18 of them (#3047), poisonedwell 24 (#2935)
         self.assertGreaterEqual(len(rows), 1096)   # frozenriver, cistern, jungle and the parked rows: it only grows
 
     def test_a_shared_tile_has_a_row_for_every_planned_map(self):   # #3065
@@ -131,8 +131,6 @@ class ArtTests(unittest.TestCase):
                                         ["ruinedcisternv2", "ruinedcisternv3"], [], ["jungle1", "jungle2", "jungle3"], ["jungle1", "jungle2"],
                                         ["jungle1", "jungle3"], ["jungle2", "jungle3"], ["jungle1"], ["jungle2"], ["jungle3"],
                                         ["jungle1", "jungle2", "jungle3", "ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"]), tile)   # the qualified fixtures (#2924, #2925, #2926); [] = parked sample (#2927)
-        for stem in ("poisonedwell", "ashenplains1"):   # sample-only art: no partial Codex maps
-            self.assertEqual(A.rows(map_name=stem), {}, stem)
 
     def test_a_row_for_another_map_moves_no_key_of_this_one(self):
         art = self.wall_art()

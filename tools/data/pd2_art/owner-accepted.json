@@ -303,5 +303,15 @@
   "gate": "moved",
   "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
   "tile": "pd2assets-s13-boxes-a5/wall_1_9_3"
+ },
+ "aa603414d3518c26bc0253e35f5f717169d792305c6266e4ccebd2138d21d5c3": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (seam where it meets its neighbours (step ratio 1.60))",
+  "tile": "darktemple_floor/(0, 39, 48, 0)"
+ },
+ "42d8aa7aac44daf0835b99b6a6ec74ea951c477cb620faf60114e9269fc27fd4": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (seam where it meets its neighbours (step ratio 1.84))",
+  "tile": "darktemple_floor/(0, 39, 49, 0)"
  }
 }
