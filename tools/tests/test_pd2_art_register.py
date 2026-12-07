@@ -232,7 +232,7 @@ class RegisterTest(unittest.TestCase):
         entry = self.entry("f", draw(s, cell, (30, 140), lift=6))
         rows, arts, _ = self.run_sheet(s, [entry])
         self.assertEqual(arts, {})
-        self.assertTrue(any("flat one-colour cell" in p for p in rows[0]["problems"]), rows[0])
+        self.assertTrue(any("no area to lock" in p for p in rows[0]["problems"]), rows[0])
         rows, arts, _ = R.sheet({"name": "t", "entries": [entry]}, s, self.ex, self.up,
                                 {rows[0]["tile_sha256"]: {"gate": "flat", "reason": "r"}})
         self.assertEqual(rows[0]["problems"], [])

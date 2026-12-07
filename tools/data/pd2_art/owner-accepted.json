@@ -221,17 +221,17 @@
  },
  "515d7452c0b97aff5d3e2ee447f4ca8d5e91da4ecce865fdbbf8170c2ad13e4e": {
   "gate": "flat",
-  "reason": "#3049 flat one-colour floor keeps 4x cell",
+  "reason": "#3049 flat one-colour floor keeps 4x cell; orchestrator-approved under owner standing rule 2026-12-07",
   "tile": "necropolis_2_floor/(0, 50, 0, 0)"
  },
  "28deeb70c53b49c5fbdf5ffdca98f41249d6eef1e19a4c66d0dc281ca9f46c29": {
   "gate": "flat",
-  "reason": "#3049 flat one-colour floor keeps 4x cell",
+  "reason": "#3049 flat one-colour floor keeps 4x cell; orchestrator-approved under owner standing rule 2026-12-07",
   "tile": "zharice_floor/(0, 50, 1, 0)"
  },
  "7d37f7ed94a64f46f84b6e978e2da47853e77511f4eb2cc5a431c3097a2e21f5": {
   "gate": "flat",
-  "reason": "#3049 flat one-colour floor keeps 4x cell",
+  "reason": "#3049 flat one-colour floor keeps 4x cell; orchestrator-approved under owner standing rule 2026-12-07",
   "tile": "zharice_floor/(0, 7, 0, 2)"
  }
 }

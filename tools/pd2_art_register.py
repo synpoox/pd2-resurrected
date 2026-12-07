@@ -83,8 +83,8 @@ class RegisterError(ValueError):
     pass
 
 
-class FlatCell(RegisterError):
-    """The lock area is empty: a flat one-colour cell the lock leaves to the 4x cell everywhere (#3049)."""
+class NoLockArea(RegisterError):
+    """The lock area is empty: a flat one-colour or too thin cell, which the lock leaves to the 4x cell everywhere (#3049)."""
 
 
 # ---- small image helpers (numpy only) ----------------------------------------------------------------------------------
@@ -230,7 +230,7 @@ def normalize(source: np.ndarray, cand: np.ndarray, a: np.ndarray, mask: np.ndar
     sy, gy = source @ LUMA, cand @ LUMA
     area = mask > 0.40
     if not area.any():
-        raise FlatCell("no area to lock (cell too thin)")
+        raise NoLockArea("no area to lock (flat one-colour or thin cell)")
     y = (gy - gy[area].mean()) * np.clip(sy[area].std() / max(1, gy[area].std()), 0.72, 1.24) + sy[area].mean()
     y = y + 0.53 * (masked_blur(sy, a, 22 * k) - masked_blur(y, a, 22 * k))
     sc, gc = source - sy[..., None], cand - gy[..., None]
@@ -486,18 +486,20 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = 
                                           (accept or {}).get(row["tile_sha256"], {}).get("gate") == "moved")
             try:
                 locked, flat = lock(B, cand, floor, k), []
-            except FlatCell:   # #3049: nothing to lock, so the tile keeps its 4x cell; fails unless owner-accepted on `flat`
-                locked, flat = B[..., :3], [f"{label}: flat one-colour cell, no area to lock: keeps its 4x cell"]
+            except NoLockArea:   # #3049: nothing to lock, so the tile keeps its 4x cell; fails unless accepted on gate `flat`
+                locked, flat = B[..., :3], [f"{label}: no area to lock (flat one-colour or thin cell): keeps its 4x cell"]
             px = np.dstack([np.clip(np.rint(locked), 0, 255).astype(np.uint8), B[..., 3]])
             correct(px, S, rect, floor)
             keep_coarse(px, B, k)
             if not floor:   # a piece's painted rim is a line at its joins (#2927, #3018); floors have pad_floor_edges and the seam gate
                 keep_rim(px, B)
             problems, metrics = gates(label, S, B, px, cand, U.FLOOR_GROWN if floor else 0)
+            if flat and (accept or {}).get(row["tile_sha256"], {}).get("gate") == "flat":   # exact gate, never a substring
+                row["accepted"], flat = {"problems": flat, "reason": accept[row["tile_sha256"]]["reason"]}, []
             problems = flat + problems
             # a tile the owner accepted on a named gate (tools/data/pd2_art/owner-accepted.json): the miss stays in the row, the art is stored
             acc = (accept or {}).get(row["tile_sha256"])
-            ok = [p for p in problems if acc and acc["gate"] in p]
+            ok = [p for p in problems if acc and acc["gate"] != "flat" and acc["gate"] in p]
             if ok:
                 row["accepted"] = {"problems": ok, "reason": acc["reason"]}
                 problems = [p for p in problems if p not in ok]
