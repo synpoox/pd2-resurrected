@@ -4,11 +4,13 @@
 
 The rebuild uses a throwaway cache: stage 1x, art, stage 4x and light all run again. Only the upscale step is read from
 the shared cache (a miss stops it: this never starts Real-ESRGAN, #2970). The shared cache is never written.
---map: those maps only (default: all of them, which also fails on a file the tree has and the rebuild lacks).
---tree: the installed tree (default: the newest in <cache>/installed). Exit 1: they differ.
+--map: those maps only (default: all). Both directions count: with --map, the tree files that carry a map's name.
+--tree: the installed tree (default: the current key's in <cache>/installed; none: it stops). Exit 1: they differ.
 Not named pd2_25d_*: that would change every map cache key.
 """
 import argparse
+import json
+import re
 import shutil
 import sys
 import tempfile
@@ -17,7 +19,6 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import link_maps  # noqa: E402
 import pd2_25d_install as I  # noqa: E402
 
 
@@ -40,14 +41,28 @@ def atlas_aliases(built: Path, tree: Path) -> dict:
     return alias
 
 
-def compare(built: Path, tree: Path, whole: bool) -> list:
-    """The differences between BUILT's images and TREE's; WHOLE: files only TREE has count too."""
+def compare(built: Path, tree: Path, stems: list = None) -> list:
+    """The differences between BUILT's images and TREE's, both ways. STEMS (a subset build): a file only TREE has
+    counts when it carries one of those maps' names (the textures all maps share carry none)."""
     have, want = I.inventory(built), I.inventory(tree)
+    lacking = sorted(want.keys() - have.keys())
+    if stems:
+        s = "|".join(map(re.escape, stems))
+        own = re.compile(rf"/wallsprite/(m/({s})(/|_floor\d*_alb\.texture$)|t/[^/]*-({s})(/|_alb\.texture$))", re.I)
+        lacking = [r for r in lacking if own.search(r)]
     bad = [f"{r}: not in the cached tree" for r in sorted(have.keys() - want.keys())]
     bad += [f"{r}: differs" for r in sorted(have.keys() & want.keys()) if sha(built / r) != sha(tree / r)]
-    if whole:
-        bad += [f"{r}: not rebuilt" for r in sorted(want.keys() - have.keys())]
-    return bad
+    return bad + [f"{r}: not rebuilt" for r in lacking]
+
+
+def pick_tree(shared: Path, game: Path, data: Path, maps: list, explicit: Path = None) -> Path:
+    """EXPLICIT, else the installed tree of the current key (every map's, as the install keys it): never a stale one."""
+    tree = explicit or shared / "installed" / I.cache_key(
+        {".build.info": sha(game / ".build.info")}, data, I.MXL_REV, json.dumps(I.U.PINS, sort_keys=True), maps)
+    if not tree.is_dir():
+        sys.exit(f"no installed tree at {tree}" + ("" if explicit else
+                 " (the current key's): install the maps first, or name a tree with --tree"))
+    return tree
 
 
 def main(argv=None) -> int:
@@ -59,10 +74,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     start = time.time()
     shared, data = Path(I.default_cache()), I.ROOT / "files" / "data"
-    tree = a.tree or link_maps.pick(shared / "installed", data)
-    if not tree or not tree.is_dir():
-        sys.exit("no installed tree to compare with")
     todo = I.maps(data)
+    tree = pick_tree(shared, Path(a.game), data, todo, a.tree)
     if a.map:
         names = {n.lower() for n in a.map}
         todo = [m for m in todo if Path(m["name"]).stem.lower() in names]
@@ -94,7 +107,7 @@ def main(argv=None) -> int:
             for game_path in alias:
                 next(p for p in (built / I.ATLASES).glob("*/*") if "data/" + p.relative_to(built).as_posix().lower() == game_path).unlink()
         images = I.check_against_git(built, data, Path(tempfile.gettempdir()) / "l2938_mismatch")   # scenes, DS1s, LOD table
-        bad = compare(built, tree, whole=not a.map)
+        bad = compare(built, tree, a.map and [Path(m["name"]).stem for m in todo])
     took = time.time() - start
     print(f"{len(todo)} map(s), {len(images)} images vs {tree.name}: {len(bad)} differences, {took:.0f}s")
     print("\n".join(bad[:40]))
