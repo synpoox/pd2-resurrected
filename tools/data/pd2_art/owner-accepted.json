@@ -143,5 +143,45 @@
   "gate": "moved",
   "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt (-29 px, retry -31): kept where it landed",
   "tile": "act3-travincal-gate-a3/wall_2_32_3"
+ },
+ "291c5ac9ccd20eebe2e110f2cd453ce76ebe5d98a2960076fab6a3f1c114664e": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (+26 px, retry +26 px): kept where it landed",
+  "tile": "lava1_floor/(0, 29, 14, 0)"
+ },
+ "d2ae9e91f3dea3a9ce161d80941d3ba63f5f4c2570e0e32d658ed457064ceaa4": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (+19 px, retry +21 px): kept where it landed",
+  "tile": "lava1_floor/(0, 32, 2, 0)"
+ },
+ "73001d1b41da41ac45f571aa7b97c975aeed2a893c156f1e0894068039ff7ea6": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (-20 px, retry -22 px): kept where it landed",
+  "tile": "act4-lava-rocks-a4/wall_2_23_1"
+ },
+ "57c376187d9655c4d81b01eebded05c48906c888657a9fc02a991dd89287c675": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; retry (-31 px, first -48 px): kept where it landed",
+  "tile": "act4-mesa-surf_wall-a4/wall_9_10_1"
+ },
+ "33606d9e8dccdb758216e17a921ca3ab8518945331aee5f204d0236bb8c971da": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (step ratio 1.97, retry step ratio 2.19)",
+  "tile": "voideventmap_floor/(0, 51, 23, 0)"
+ },
+ "7897702d143078a19bcf2699e6fbc1872c708140013faa84ea9aeb906bf3654e": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; retry (step ratio 1.99, first step ratio 2.09)",
+  "tile": "voideventmap_floor/(0, 51, 24, 0)"
+ },
+ "13cf70899bb5a1e7d82116a709c13005c664945c428adc4be41abd4f9313b3d9": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (+29 px, retry +44 px): kept where it landed",
+  "tile": "act4-mesa-inv_wall-a4/lower_17_12_2"
+ },
+ "2949b7130973bb24d00b899776888a2c35d8182d8cc7b97fbaaf19082abde6c1": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (+26 px, retry +26 px): kept where it landed",
+  "tile": "act4-mesa-inv_wall-a4/lower_18_12_0"
  }
 }
