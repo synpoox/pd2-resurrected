@@ -96,7 +96,7 @@ For each PR, opened from the fork into `synpoox/pd2-resurrected:<dev>`:
 ### Phase 5: install into an isolated game copy
 
 Needs the tester's own D2R, 3.2 (`install.ps1` throws without `plugin\build\Release\core-*.dll`) and the `data` capability
-from 2.5 and 3.3 (`-Data .` runs `modkit build`). It always runs `tools/pd2_25d_install.py`, which downloads MXL2012-D2R
+from 2.5 and 3.3 (`-Data .` runs `modkit build`). On a first install it runs `tools/pd2_25d_install.py`, which downloads MXL2012-D2R
 and Real-ESRGAN and builds every 2.5D map on a Vulkan GPU into its cache (`PD2R_25D_CACHE`, else `PD2R_CACHE\25d`): see
 the disk, GPU and time budget in Machine prerequisites. Never install into the D2R that Battle.net updates.
 

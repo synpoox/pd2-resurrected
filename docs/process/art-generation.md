@@ -29,7 +29,7 @@ $batch = 'ancestral-trial'                        # the batch the orchestrator n
 $me    = '<your Codex session id>'             # exactly the name of your generated_images folder
 ```
 
-The batch's maps must have been installed once (`pd2_25d_install.py` or `install.ps1 -Data .`), so their exports
+The batch's maps must have been built once (`pd2_25d_install.py`), so their exports
 and upscales are in the cache. The lane never builds or installs.
 
 ## Session

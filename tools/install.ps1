@@ -181,7 +181,10 @@ if ($Data) {
         if (Test-Path $maps25d) {
             # Link maps that are already built; building them is pd2_25d_install.py's job (#3054)
             py -3 (Join-Path $Data "tools\link_maps.py") $modData
-            if ($LASTEXITCODE -ne 0) { throw "link_maps failed ($LASTEXITCODE)" }
+            if ($LASTEXITCODE -eq 2) {   # a first install on this machine: build them once
+                py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit --link $modData
+            }
+            if ($LASTEXITCODE -ne 0) { throw "2.5D maps failed ($LASTEXITCODE)" }
         }
     } finally {
         Pop-Location
