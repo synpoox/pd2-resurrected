@@ -91,8 +91,12 @@ class Coverage(unittest.TestCase):
         self.assertFalse(r["metrics"]["pass"]["registration"])
         self.assertFalse(r["metrics"]["pass"]["colour"])
         self.assertIn("miss: reg,col", cov.table([r]))
-        self.assertEqual(cov.not_current([r, {"layout": "x", "art": "current"}, {"layout": "y", "art": "-"},
-                                          {"layout": "z", "art": "none"}]), ["foo", "z"])
+        self.assertEqual(cov.not_current([r, {"layout": "x", "art": "current", "planned_without_row": 0},
+                                          {"layout": "z", "art": "none", "planned_without_row": 0}]), ["foo", "z"])
+
+    def test_no_rows_passes_only_without_a_plan(self):
+        self.assertEqual(cov.not_current([{"layout": "unplanned", "art": "-", "planned_without_row": 0}]), [])
+        self.assertEqual(cov.not_current([{"layout": "planned", "art": "-", "planned_without_row": 12}]), ["planned"])
 
 
 if __name__ == "__main__":

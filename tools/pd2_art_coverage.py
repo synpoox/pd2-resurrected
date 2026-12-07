@@ -16,10 +16,10 @@ it (all matched by the export atlases' names and sha, which upscale.json records
   (alpha equal), registration (phase shift, px at 4x), colour (mean luma shift, dE00 of the means), detail (Laplacian
   variance of the opaque interior, art at or above stock), luma change over the art atlases' opaque pixels (stricter
   than the plan's whole frame: atlases without art would only dilute it) and the art step's own halo/seam stats.
-
-Exit 1 when a layout has no cached export or its art is not current (stale, none): the final run after the rebuild
-must pass.
   Joins need a rendered scene: pd2_art_qa.py per spot, not here.
+
+Exit 1 when a layout has no cached export or its art is not current (stale, none, or no row while a plan lists tiles
+for it): the final run after the rebuild must pass.
 
 The newest export per layout stands for the installed one (shortcut: a cache holding a newer, never-installed export of
 a layout would be read instead; pass the install's key list if that ever matters).
@@ -174,8 +174,10 @@ def layout(name: str, s1: list, up: dict, art: dict, manifest: Path, plan: set, 
 
 
 def not_current(results: list) -> list:
-    """Layouts whose cached art is not exactly today's manifest rows (a layout without rows counts as current)."""
-    return [r["layout"] for r in results if r["art"] not in ("current", "-")]
+    """Layouts whose cached art is not exactly today's manifest rows; a layout without rows passes only when no plan
+    lists tiles for it (planned but not registered yet is not done)."""
+    return [r["layout"] for r in results
+            if not (r["art"] == "current" or (r["art"] == "-" and not r["planned_without_row"]))]
 
 
 def _pct(v):
