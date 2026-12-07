@@ -339,18 +339,18 @@ Eldritch Blast's nova hits only hexed units (G5).
 
 One Hell run in Slot3 on `9459a69b5bf19c2d8f999a72123eac773d67d4b6` with loader 1.4 and the existing level-99 Warlock. The pinned `monpet.txt` already includes #3013, so G11 checks the post-override build discussed in §9.2.
 
-| Check | Observation | Matches proposal |
-| --- | --- | --- |
-| G1 | Echoing Strike showed five blades at 20 Mirrored Blades points and one after removal. Damage per cast, Bane per hit, and speed stat were not observable in a short run: the first cast killed the staged target and there was no per-hit trace. | Yes for blade count. Damage and speed unverified. |
-| G2 | Not observable in a short run: the short-sword fixture and aggregate DPS readout could not isolate crushing blow, open wounds, leech, procs, or splash for each hit source. | Unverified. |
-| G4 | Not observable in a short run: no controlled boss melee hit through Psychic Ward was captured. | Unverified. |
-| G5 | Casting Hex Siphon replaced the caster’s Hex Bane buff icon with over six minutes still showing on Bane. Target replacement was not observable in a short run: no paired target-state readout. | Yes on the caster. Target unverified. |
-| G7 | Not observable in a short run: no equipped two-hander plus grimoire fixture or paired damage and requirements readout. | Unverified. |
-| G8 | Not observable in a short run: no paired redirected-hit measurement on the same demon with and without damage reduction. | Unverified. |
-| G9 | Not observable in a short run: pet damage and AI cadence require isolated timed samples. | Unverified. |
-| G11 | Bind Demon began its cast effect on `goatmanmap`, which the pinned #3013 override includes. Conversion, affixes, aura pool, and rejection of an excluded target were not observable in a short run: no controlled weakened-target conversion or comparison was captured. | Yes for eligibility to start the cast on the #3013 build described in §9.2. Conversion unverified. |
-| G12 | Lethargy → Rancor → Death each produced a new ring while the previous ring faded. Gameplay overlap and the own-demon Rancor effect were not observable in a short run: the rings show rendering, and no allied-demon state trace was captured. | Yes for the visible replacement sequence. Gameplay overlap and allied effect unverified. |
-| G13 | Not observable in a short run: no controlled pack at known life and spacing was staged for a chain-depth measurement. | Unverified. |
-| G14 | Ring of Fire cast and rendered. Hits per cast, adjacent splash, and recovery lock were not observable in a short run: the staged large target had already died during the Echoing Strike check. | Unverified. |
-| G15 | Not observable in a short run: no target tick trace or controlled speed comparison was available. | Unverified. |
-| G16 | Not observable in a short run: no timing or fire-resistance readout for a controlled fire-immune target was captured. | Unverified. |
+| Check | Runtime result |
+| --- | --- |
+| G1 | Echoing Strike showed five blades at 20 Mirrored Blades points and one after removal. Damage per cast, Hex Bane damage per echo, and cast versus attack speed were unverified in a short run. |
+| G2 | Crushing blow, open wounds, leech, procs, and PD2 splash were unverified in a short run. |
+| G4 | Psychic Ward's melee stun on bosses and act bosses was unverified in a short run. |
+| G5 | Hex Siphon replaced the caster's Hex Bane buff icon while Bane still showed over six minutes remaining. Replacement on the target was unverified in a short run. |
+| G7 | The two-hander damage column with a grimoire and Levitate's requirement reductions were unverified in a short run. |
+| G8 | Damage reduction on Blood Oath's redirected hit was unverified in a short run. |
+| G9 | Tainted Fire Ball damage and AI cast rate, and Goatman attack-speed stacking, were unverified in a short run. |
+| G11 | Bind Demon showed its cast-start effect on `goatmanmap`. Conversion, excluded targets, retained affixes, and the aura pool were unverified in a short run. |
+| G12 | Casting Lethargy, Rancor, and Death in succession showed each new ring as the previous ring faded. Whether the gameplay effects overlap and whether Rancor affects owned demons were unverified in a short run. |
+| G13 | Sigil Death's explosion chain depth was unverified in a short run. |
+| G14 | Ring of Fire cast and rendered. Hits per cast, adjacent explosion splash, and hit-recovery lock were unverified in a short run. |
+| G15 | Miasma cloud stacking, the Chains speed stat, and Abyss tick count were unverified in a short run. |
+| G16 | Apocalypse debuff duration and its effect on fire-immune resistance were unverified in a short run. |
