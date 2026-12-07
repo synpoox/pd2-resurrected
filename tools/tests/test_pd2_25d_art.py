@@ -34,6 +34,7 @@ ACT4_MAPS = {"uberdiablolvl", "realmoftorment1", "realmoftorment2", "realmoftorm
 ACT5_ICE_MAPS = {"zharice", "tombsofkanemith", "throne1", "throne2", "throne3", "fallengardens"}
 ACT5_SIEGE_MAPS = {"fortress1", "fortress2", "fortress3", "shadowsofwestmarchv1", "shadowsofwestmarchv3",
                    "frozenforestv1", "frozenforestv2", "frozenforestv3", "siege1", "siege2"}   # Act 5 siege, fortress, Westmarch, barricade (#2933, siege1-2 #3047)
+PD2_NEW_ART_MAPS = {"ashenplains1", "ashenplains2", "ashenplains3", "dakenshar", "darktemple", "darktemplev2", "darktemplev3", "demonroad1", "demonroad2", "demonroad3", "demonroad4", "descend", "descend_2", "descend_3", "descend_4", "diamondgates", "hellcavefortress", "hellcaves", "kyovoshad1", "kyovoshad2", "lucionarena", "nakrulabyss1", "nakrulabyss2", "poisonedwell", "poisonedwellv2", "poisonedwellv3", "torturehalls", "torturehalls2", "torturehalls3", "zharrivers"}   # PD2 new art (#2935)
 
 WALL, OTHER = (4, 4, 40, 60), (52, 4, 20, 30)   # x, y, w, h
 
@@ -123,9 +124,9 @@ class ArtTests(unittest.TestCase):
             self.assertRegex(tile + row["art"] + row["provenance"], "^[0-9a-f]{192}$")
             self.assertEqual(len(row["size"]), 2)
             # only qualified maps take art: any other map's art step, and so its stage 4x and light keys, stay as they were
-            if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); Act 3 (#2931); Act 4 (#2932); Act 5 ice (#2934); Act 5 siege (#2933); tiles shared across the sets
+            if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS | PD2_NEW_ART_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); Act 3 (#2931); Act 4 (#2932); Act 5 ice (#2934); Act 5 siege (#2933); tiles shared across the sets
                 continue
-            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS], (["frozenriver1", "frozenriver2", "frozenriver3"], ["frozenriver1"], ["frozenriver1", "frozenriver2"], ["frozenriver1", "frozenriver3"], ["frozenriver2"], ["frozenriver3"], ["frozenriver2", "frozenriver3"],   # Act 2, 3, 4 and 5 maps join shared rows (#2930, #2931, #2932, #2934, #2933)
+            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS | PD2_NEW_ART_MAPS], (["frozenriver1", "frozenriver2", "frozenriver3"], ["frozenriver1"], ["frozenriver1", "frozenriver2"], ["frozenriver1", "frozenriver3"], ["frozenriver2"], ["frozenriver3"], ["frozenriver2", "frozenriver3"],   # Act 2, 3, 4 and 5 maps join shared rows (#2930, #2931, #2932, #2934, #2933)
                                         ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
                                         ["ruinedcisternv2", "ruinedcisternv3"], [], ["jungle1", "jungle2", "jungle3"], ["jungle1", "jungle2"],
                                         ["jungle1", "jungle3"], ["jungle2", "jungle3"], ["jungle1"], ["jungle2"], ["jungle3"],

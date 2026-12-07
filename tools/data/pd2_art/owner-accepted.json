@@ -233,5 +233,35 @@
   "gate": "flat",
   "reason": "#3049 flat one-colour floor keeps 4x cell; orchestrator-approved under owner standing rule 2026-12-07",
   "tile": "zharice_floor/(0, 7, 0, 2)"
+ },
+ "25ae904bac2ca2dbc7bdeb7012754b017e46a4b7bc569da2eea1a1ca8b36aa96": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-descend-file2-a5/prop_12_9_18"
+ },
+ "5f2428fd75a4dab16996fdcf30a0bbd2baa314fca9c19f5df6a6d924a9a04c18": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-descend-file2-a5/prop_12_9_19"
+ },
+ "a4a6c90b3e68cf4f99d3e4e57e3c9878ae1d4dcfdaea63eac0e46dba2fad1fa8": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-torturehalls-file1-a5/prop_12_2_5"
+ },
+ "a6c8d57d4014cb4011dd03ac504ed223a500418acedaf429676d130b9b7674d5": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-torturehalls-file1-a5/prop_12_2_4"
+ },
+ "b73a63d6e6c30f57aa06fc1c8d27307b7591a9931b81a9dcda39ec932cf5cbc3": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-descend-file2-a5/prop_12_9_14"
+ },
+ "c09aca647ca6da950e239e4e5629b310c116aa27cedd121d62f7cd2968635c26": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-torturehalls-file1-a5/prop_12_2_6"
  }
 }

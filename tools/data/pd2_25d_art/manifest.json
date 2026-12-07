@@ -622,6 +622,17 @@
     316
    ]
   },
+  "0147c1c5dbe7b1da1c2ac7d837d7d48ccaeca332b3e5b654138f5872cf48821e": {
+   "art": "22a27d1c69f28abda1e7ceb10caed9beb27df187541923082c1b6b8e0f642d6e",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "2d4d0f3e9245aa2847e0ac019d1d012e2496744d4534fae907685433c3f065b3",
+   "size": [
+    640,
+    316
+   ]
+  },
   "014b15c2730ab5ab28aba37ca0410df2c464bb785cab836a259b8aa3dda98557": {
    "art": "b8c118404f954cd5ae5928e1505c5f9c189e3cd3048e4a93a99c9a0d08ee7020",
    "maps": [
@@ -2933,6 +2944,7 @@
   "05d24201fa45edd0e0e9a4e0f85caa0e99ebece4c0957398402b516000d2fa23": {
    "art": "9670dbe80400e0828d4adc6ea28ab8ddc89245e7b11dd829e660fceaadc21475",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -5378,6 +5390,17 @@
    "size": [
     412,
     352
+   ]
+  },
+  "0aabad0e7f3713a0a574dcc340d28189c730995ba07c93981ef1bc3fdccab5e6": {
+   "art": "3f3e16192220cb9840cd9f28ad4e1da226e629afa784054050cacb584b450280",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "2ec3a712aae21c5603d9f971d644dec2eadcf1d141c78467320ec06cdafc9b5e",
+   "size": [
+    640,
+    316
    ]
   },
   "0aaddb327fad8fd6f205685e2d0a8289ce38ce9fca9ac9b6849bef9185a61d94": {
@@ -9190,6 +9213,7 @@
   "1285eac9ffa347d871fccab05bc0d8bbc12f7b4f9ce92e12a5e22c8c360f60a8": {
    "art": "1b2f0cc0f01c9d182c5d558558abb669d0f1bec4b97eed74953de22279d53e29",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -10942,6 +10966,17 @@
     972
    ]
   },
+  "15f669b3f14d17ccfc821f27c4099a89d5add6b6e652718cfef20d2f7ae2a592": {
+   "art": "7f8f03ebccda8b8b904748c1755197468fdfc8d297c80dea7e0834a531a23a8c",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "70869f6e6d265ad66930897fe05304aea0148851bb449f9a324a7feffb87b606",
+   "size": [
+    640,
+    1200
+   ]
+  },
   "15f9a3faf765c456c040289e6bb19a0c0bcc5872bcd15f607aa48311425cb6d7": {
    "art": "3252c46700b6708c5b43ba812332e5d1662f06a9ca1f166f4ee0594fe9a82aca",
    "maps": [
@@ -12104,6 +12139,17 @@
    "size": [
     392,
     752
+   ]
+  },
+  "184942d5a64aa436a492b32dae9ddbd412dd4ba125e7d433acec7d3bada33958": {
+   "art": "367f47ab0e94bacc764ac47ed9188e3d41e98a561251bb533f96627cfd1ec3ec",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "a221c783083ee9a6fb65650061d4f073bab3d40792ea4c28bea6c6cf9eab316b",
+   "size": [
+    252,
+    1076
    ]
   },
   "185b8f219ca31e7e25999be783b560a59e8635198ccf9459775f94f9e97d9679": {
@@ -15632,6 +15678,7 @@
   "1fb5fd139a546db5ce9d1c15eb389900d21216996ddf9a815bbf36e38e3ffea5": {
    "art": "7e9e3c6ccf0c9ea58395a3a382204cf75a9ee211c4f0e51f458c4f1e546182a1",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -16648,6 +16695,7 @@
   "21cb495b507fe565c4ebde7c1c25db166da14a0221186e6320ea70e8b8f07ef8": {
    "art": "099ea83e13de0d1b6a3621db0c3b2b7deaa9cbb6c2c658f90d4785ed9e99a0ed",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -19662,6 +19710,17 @@
     316
    ]
   },
+  "279f0304700b9857af24a77fdc8a722ad772b5b00bf9efbcb1b1ec5947674237": {
+   "art": "20f30df918e22f56c0a453a4b0612abd8087f7056df82411141539c3fc170baf",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "2d4d0f3e9245aa2847e0ac019d1d012e2496744d4534fae907685433c3f065b3",
+   "size": [
+    640,
+    316
+   ]
+  },
   "27a37b56fe89038b7e8cd3bb7d8d431bd1cf5b35701dc28f6157f671a88d4295": {
    "art": "100361fa2dc5ef823cfc13cd838638f601ede0e9d711a7f1c6ae1d908db8a6cd",
    "maps": [
@@ -20033,6 +20092,17 @@
    "size": [
     408,
     684
+   ]
+  },
+  "289cd84896e6bc5ad5720d8eb560b7b2fe917b7752cb46afa43e4da27940570e": {
+   "art": "95fe700b7061ace3e55082c867e6cb2800c43c3af1edf9768c809434999a6ebf",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "d24bfdfb094d3297386b75464c1a88eca8c58443f3ebf55aeb859740a4042b20",
+   "size": [
+    640,
+    316
    ]
   },
   "28a3b7ba0cea4f465962ffe133aa2669cddc903b3659f60cb5d6c0891a0d6081": {
@@ -21319,12 +21389,24 @@
   "2b894d80839a1a7648b37377b9567714ab88c50ea16f5488fe6ddf4750e7fc59": {
    "art": "bd71e39ec25bf5d2a43f17d1807135f1425573b18340efb77c9f335bf5703c08",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
     "realmoftorment3"
    ],
    "provenance": "bc3f49dbcff1f5c536c91e33e7e7a392081eac7b33edebf7f1bf19f8163109aa",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2b8f909a6f9d2ff304a4faff9581dc6c02e368f40f84eeea03b541d188505551": {
+   "art": "c3b372f82de55a7a90c9be3c754e4caf5d665803e75fb7b62341ec31c6c14924",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "2d4d0f3e9245aa2847e0ac019d1d012e2496744d4534fae907685433c3f065b3",
    "size": [
     640,
     316
@@ -22807,6 +22889,7 @@
   "2edf20aedc1449fe43ce69ea6e06bdfff77f32cb881eda03309c8ef3a04fcb88": {
    "art": "fc3154848ac43e2236f3ec4474a0fe9cf8360afec8acc0301e27f48a8c1b76ab",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -25170,6 +25253,17 @@
     316
    ]
   },
+  "33e78cef524a2a49df01d0fd898d3579fa41d2de672f914a3e269360cdc36699": {
+   "art": "ef81db31349f907adc1190b1c274f3269ed85ba7771cb08b242c95f18e899753",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "d24bfdfb094d3297386b75464c1a88eca8c58443f3ebf55aeb859740a4042b20",
+   "size": [
+    640,
+    316
+   ]
+  },
   "33ee16ebf7f8da8726115e2ec563292e8928160c2c1d090bc4302f0cbfa826ff": {
    "art": "02b2f658d0a8936483fba705cb3050ae4c2226a4b00dc99173d892b303c0c141",
    "maps": [
@@ -26008,6 +26102,17 @@
     300
    ]
   },
+  "358c6d4ae25c6e1066ca1c58b8f72c2698cf127a75fe419e6abeab322a73dafa": {
+   "art": "944b23c5301cf3b2c7641bfe9430fa36020172842cdfa9f7f29be752a12eb6cc",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "3d7f567c8f3702c155904ed359d8ed2ed52141adea343e886bbe5180349b8a45",
+   "size": [
+    640,
+    316
+   ]
+  },
   "359fc85a685ab312b15600c8df232c08f100e8468989f98177888567eccaa11c": {
    "art": "3ba9ea18616399df25110c435d56345eb6ef669a1234c170823bfbdaa4fe06db",
    "maps": [
@@ -26134,6 +26239,17 @@
    "size": [
     632,
     964
+   ]
+  },
+  "35e46c3a2068913aa8d14b88f24046895e5b91f8e5d13ed65174f64f4d6b3fe6": {
+   "art": "a2a7bfb7787d9caa315421bce34c29f7c7625285d9797a3b65e55516a6b3416e",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "a221c783083ee9a6fb65650061d4f073bab3d40792ea4c28bea6c6cf9eab316b",
+   "size": [
+    152,
+    580
    ]
   },
   "35f0ccfd97e7833c395c7d53fd32997bb8f17d5d3c92d8d6f4a6b2b1d69c4e28": {
@@ -26414,6 +26530,17 @@
    "size": [
     572,
     1560
+   ]
+  },
+  "3677e520c93634feb13822165ebc92005cab88ecac3108552ab1ec92c69e669b": {
+   "art": "e49b881baee0fccb4d4f3d7a046fff85141b5b897c2c188a202646d3b359aebf",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "3d7f567c8f3702c155904ed359d8ed2ed52141adea343e886bbe5180349b8a45",
+   "size": [
+    640,
+    316
    ]
   },
   "367c3103185e95fc21731d6808e7462030bd506e079353d162138400a7344da2": {
@@ -28083,6 +28210,7 @@
   "3a33098648e73e4695ff5878492b7b4835b73cdc44f53579834a629dfa708833": {
    "art": "7a0ddffea7b2312070b124c5546c7bfd4dac465961f884d8be26b7736aa5a6f8",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -30930,6 +31058,17 @@
     "tomb4"
    ],
    "provenance": "bda712cf0574e26c86172349a2668833077d4570bcbabaf14da30c8c97cdad70",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "3ff901b64c31d153713a1b03040e0ff87c0dbe0b2459d269037ac3073af25a3e": {
+   "art": "28d834729b4fc74b338cea6ba5294c11094c9f02835f8a9f9692f9f81cf43d92",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "2d4d0f3e9245aa2847e0ac019d1d012e2496744d4534fae907685433c3f065b3",
    "size": [
     640,
     316
@@ -35254,6 +35393,17 @@
     1276
    ]
   },
+  "48e4759307d36449d5650e2fd663964169d220b7e7514b12e5920846c519dc2d": {
+   "art": "1abf518961d197be6787b4b423f9d21dbcf52c9e348c4c04d316c22a0ddf8b2d",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "d24bfdfb094d3297386b75464c1a88eca8c58443f3ebf55aeb859740a4042b20",
+   "size": [
+    640,
+    316
+   ]
+  },
   "48e9479a57be9552e5b4de6b075e241872b5fae295a150122f40107180cd61ee": {
    "art": "17096828dc985d954ea8dd189c535f1afe5066b73fa32de7b77a417c122e66cc",
    "maps": [
@@ -36177,6 +36327,7 @@
   "4aacee5d41cfc563e19ffee9beff799cb8c1943a011032d2864cbd47e752ccc4": {
    "art": "7bc1107e92fec98a85a53f2f8ca7a5fe699553cc26bdfb36e674115dc48c72c2",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -36992,6 +37143,17 @@
     316
    ]
   },
+  "4c6bc4c33811ab3566d71bcdbc6dc08d74c77151bb5f9c625dfc294edf166099": {
+   "art": "65f7526f80e3860e8a9ece5d1b24411809abc689174b646c15fb9304aef3af99",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "3d7f567c8f3702c155904ed359d8ed2ed52141adea343e886bbe5180349b8a45",
+   "size": [
+    640,
+    316
+   ]
+  },
   "4c7805ff90f1ca261c6049aa102b2faeac88502acda642958797594ad9fa3917": {
    "art": "1dc838bdc6c1e8b3fa7e126f001877472ea8dccd723df87178059ee487ebfddf",
    "maps": [
@@ -37020,6 +37182,7 @@
   "4c8bcd01730b4eafe29c44e190f0c115130e5d5cc06751e3c3703ef5bfde667d": {
    "art": "24b30223b854ecaed3b958bbde5d004cda53033e67cf43e12e3c45000c1f2b1b",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -43813,6 +43976,7 @@
   "5a11e6a094cf69f7e2c45f0321bf84174b5305321ecb6fc1ed844e47a3f5dfee": {
    "art": "9d4e1c5280be80efe869d7bd53ec0c0f92c66d779a7dff98239c63b1ff526a9e",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -45325,6 +45489,17 @@
    "size": [
     596,
     296
+   ]
+  },
+  "5d7c913369875b0d0614081244ca24cf0a6b1431fe38d8a40546974bcf5515a4": {
+   "art": "9302bac5ef43af22b0ab3798ee2eb47223aee06880bf720c08b596d94f8f5dbf",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "2ec3a712aae21c5603d9f971d644dec2eadcf1d141c78467320ec06cdafc9b5e",
+   "size": [
+    640,
+    316
    ]
   },
   "5d7d96b2860d0eaf0f4dfb20279d097b514b5db73dd1761c4191bc2034fe3b9a": {
@@ -47841,6 +48016,7 @@
   "62aaccc8d159a4106da9340e131e2047c207d89ff129bdeb9810ca2ac8445364": {
    "art": "088020236fdebc4df576e013c651ed7e7a3a8e7e0984f1463dd243e7a0a711c2",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -50034,6 +50210,7 @@
   "6735d32ebb4e7172f5ac1a27d6721cb32fda1aefd2e465a4063815fb003311fa": {
    "art": "c5f758c6f29554276b1c381118be45fcce0fe1406ed4ebffccfa1175196e36ac",
    "maps": [
+    "diamondgates",
     "voideventmap"
    ],
    "provenance": "ac5f204b9237f3727fb283e21da1cc15a3152924852cb492a388f968ca85c001",
@@ -53594,6 +53771,17 @@
     316
    ]
   },
+  "6ea8c56cabdde2a7fc79e07884023b438a87856f571914e081f6e314665d1049": {
+   "art": "277b5c4a8d82d1c796fc6942ae683aa6bc519ce1e8e13a64ca2be2d438591947",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "2ec3a712aae21c5603d9f971d644dec2eadcf1d141c78467320ec06cdafc9b5e",
+   "size": [
+    640,
+    316
+   ]
+  },
   "6ea95ebccf705181577567f7d95cff3fe273fd56f770054f136da63fd8750e2e": {
    "art": "141aa207ec533c90f2453385ca22bd3e7e49b6f1e1d352d05328582801e91223",
    "maps": [
@@ -54043,6 +54231,17 @@
     "palace6"
    ],
    "provenance": "e1effa40a23004e3fae30b3bef2668f219f692dd85d9dca7f65e6680a04bb74d",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "6fe7763255af7cffbd75dfdf343b0d65b7861d77d23ae52b509ffcd3b084df91": {
+   "art": "cffac07a09e7cbd068843c0d47ba58ef3efdf7a132c9b51c0c0ec317ab9efc04",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "3d7f567c8f3702c155904ed359d8ed2ed52141adea343e886bbe5180349b8a45",
    "size": [
     640,
     316
@@ -54880,6 +55079,7 @@
   "718e342c97eb6d00d026bec1c4b1c22197981def4e5efca36b57a226163fee43": {
    "art": "9048b269e4201b7245bd8cba0786ab9647e33e13a6799d9a340b10b54c07c239",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -55352,6 +55552,7 @@
   "724a44243aa6d6bc472a2e1a0da7ea8eba7abb0006a573d2dbdca1215e1068e9": {
    "art": "1bf4cd2471c06c3b4fbd6ebba6e37577a536d30ee497b8172c0c275e6d7f671c",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -56800,6 +57001,7 @@
   "75e00582790e6304c7f433a3982a3dec49192b60c543f357cbfde73e3f84cfaa": {
    "art": "a1ec5a648f4cd8b3dc9caaf96a9b9b93fd5d90c1db2743e9d204720c27b8d57e",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -57402,6 +57604,7 @@
   "76fef67b8d2a1a8c954e64286c16a87cda7bb058231ce2bca572ac9b086d4c4e": {
    "art": "f68aabde27b77cd515883c771200e7bec547b9133c7bc72d2469f2164f0af263",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -58202,6 +58405,7 @@
   "7883304c43dd5bac89feda0378b3a0a743f0a1a03f90d7bf7632af3330a3af89": {
    "art": "fdd9749d4b81777dfb019833a0326f5fe16effd15ef6cc05e7906c61945e8c2f",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -62276,6 +62480,17 @@
     316
    ]
   },
+  "8107c5c55dc159f6dd092b3938c0552f480c10cecd45d44e01aa13191fcf698b": {
+   "art": "300e37499d430dfe32d42c6c2e8af5eaceca1285ed7700e2209650ba79c513ed",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "3d7f567c8f3702c155904ed359d8ed2ed52141adea343e886bbe5180349b8a45",
+   "size": [
+    640,
+    316
+   ]
+  },
   "81096507b5b8cf1112d94bb0f44c204f8c1d507bbf516c5cf8f73ec424acc514": {
    "art": "39b2a73bedd161756a4465a4949e3493f3576b220909396cba9a3185c04a1f4c",
    "maps": [
@@ -62294,6 +62509,7 @@
   "811aeefdf40ca62e774f34bf5386952d754170a2dc44bf347b4f7dfadd09d7e8": {
    "art": "24706d1d7242b7d66ec9ef0e28f5bdd2c88745ae7c8f4513f58bd1466d7a83a7",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -62724,6 +62940,17 @@
    "size": [
     608,
     300
+   ]
+  },
+  "81ed163c6a1d99c77786dccef289bdd5f7cb5cb9622247eac175f3ac9772ba27": {
+   "art": "22a9854ec02233667121e78e825622c5c1d914ae59a8b9a1379b4e8fbc620ff2",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "d24bfdfb094d3297386b75464c1a88eca8c58443f3ebf55aeb859740a4042b20",
+   "size": [
+    640,
+    316
    ]
   },
   "81f71be0e7b5e557dc68ea4f1651ae4d4c4124dc1f8dd9f92a91c207fe09c700": {
@@ -64099,6 +64326,7 @@
   "853e892c2af228e81da69b89f6f27a6cb25fafdaaa05ecc422b571e8c52ee6e6": {
    "art": "04b15c4f6f7a0803401a776557842ff682772d22463460c30ccee38f92bc08db",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -64629,6 +64857,7 @@
   "86507d3a78cf0bee6580c02f6c6266b2ed532564807dd00b74018c396ca77699": {
    "art": "73f694b2270e17d6a55b4259e21487341001409cb75bbacb9694ccb8cc06c7a4",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -66020,6 +66249,17 @@
    "size": [
     368,
     420
+   ]
+  },
+  "8958fdb10134b6dc05fbdc803e3de2d9b7027048fe7aadb5124baba952f8a5ea": {
+   "art": "a06f1888caaae2e3e0e8b829767dc1e4ed9360cc21e0f4ed55b644ee1348d4c2",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "d24bfdfb094d3297386b75464c1a88eca8c58443f3ebf55aeb859740a4042b20",
+   "size": [
+    640,
+    316
    ]
   },
   "8966384eb30abfe57a6862b195d2f025ffd8997995112622bfc55dcf4d890c0a": {
@@ -73657,6 +73897,7 @@
   "97393a4c8f5bc51e5aebee4e7bc502e6b3ef00b465a928ce5c3877e53c2f2592": {
    "art": "55a471e01f531d9460ec4518ce2e4a06bfc2c48bb1ab9440dab0c60cd5672359",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -73741,6 +73982,7 @@
   "976916ab88e4ca6ed45eaa6c58fd5ffdd68909184a3b903e21abcd09144911d5": {
    "art": "149efec261a193b33efde07bdca0c72014a759444b6432c9992bd03ae2cffbb6",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -76413,6 +76655,17 @@
     316
    ]
   },
+  "9caedcf8260ab0880b5e44322ec1c213d85cc6d9c4125bb8a4926dd6b22194db": {
+   "art": "c0e2075bda4846818aa91c48ff0b32492867b47dbb902f1d66d80a26f069356b",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "70869f6e6d265ad66930897fe05304aea0148851bb449f9a324a7feffb87b606",
+   "size": [
+    148,
+    572
+   ]
+  },
   "9cb4f4f52889266708f0a1eb1a70e3b5ff0a6bc5762f5c2b781ff025303fcb44": {
    "art": "a3669740022d6ee43bcb204ffc330e2befbc3aeef13f28d077c00f275a1039a3",
    "maps": [
@@ -77119,6 +77372,7 @@
   "9dd19f66f7f8644c5cc136242ccff138e79b0ecbd7d3ecd5e9d57360709981c5": {
    "art": "7ea30176458d0b824005edb4733211991bce6af0aa70f39d07d1b8ec14088141",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -79615,6 +79869,17 @@
     316
    ]
   },
+  "a3203bbd0e2a08871de65530c7e61fdd72ebec0572ef6c2818aeb1601de5332b": {
+   "art": "b492e65de991320e3e6480df2df6c17022ea9e6130148111f925c828772f48cf",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "a221c783083ee9a6fb65650061d4f073bab3d40792ea4c28bea6c6cf9eab316b",
+   "size": [
+    252,
+    1076
+   ]
+  },
   "a326b516fec85d6ec1d643178a4550690b7a5ec87615ae760f3f004bb857b1cd": {
    "art": "fea3e4551c38d3e05463f0b82d76760461a2b2cf7a841329ea80cb0a3c68a906",
    "maps": [
@@ -80283,6 +80548,17 @@
     "shadowsofwestmarchv3"
    ],
    "provenance": "229d4bb8b591000bfe0ce76f7afbf99ae33a89cf6081a532933b43e7c8cd5f65",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "a4932e8f9cc3a59c2b59b4fa3446c4a0df34dc839edec6009266b15e75eba2ba": {
+   "art": "5bdbdcfbaef3ef36c6c394cef4d9a899dbbda10517d6e48c14e343d671204cec",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "3d7f567c8f3702c155904ed359d8ed2ed52141adea343e886bbe5180349b8a45",
    "size": [
     640,
     316
@@ -82935,6 +83211,7 @@
   "aa349b722e18d27bf52db6655f06bab56c8abfc3bda687c322c748b17b475c29": {
    "art": "d06997d9385624808f188d23c2fa32f6acd87e98c3f87179b0f1ee2590f41afc",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -84846,6 +85123,17 @@
     768
    ]
   },
+  "aea8c73eb0b5d8a519d34a8769fd6f154c87965a88af5701955ef9942ca33b25": {
+   "art": "768c8c23ded6624814475cc84a8c0f2e66090467d7e9aa5ed99c5fa2e6a2d5ae",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "d24bfdfb094d3297386b75464c1a88eca8c58443f3ebf55aeb859740a4042b20",
+   "size": [
+    640,
+    316
+   ]
+  },
   "aeb0d95cce259936a789aa2e3f941e183f97d15485512651a58881b8398d6882": {
    "art": "2ee0d23c7f6fe34708574f553cebdfbf6fe93a65bed7a9e8b31d689b760c9db5",
    "maps": [
@@ -86482,6 +86770,17 @@
    "size": [
     640,
     900
+   ]
+  },
+  "b20744cea3444a5bd9649cc3fd4ba2787164662d653f77fc139bf7e743b2f6e3": {
+   "art": "dddfd6e5a26115740613f1588120fbfb5420ff8b7b1d67a655bb272ed58694cf",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "70869f6e6d265ad66930897fe05304aea0148851bb449f9a324a7feffb87b606",
+   "size": [
+    640,
+    1468
    ]
   },
   "b20bb57ec3aa9f2c21c208a777ca81126eab5406e07d0c16764b807c7d05daa4": {
@@ -90054,6 +90353,7 @@
   "ba151e9034a3baef90d7691ea9733f22f96ff8d8ebfe66d8b16f8e45269433fc": {
    "art": "72b6eac6a521eaef68fa572b0240c698243160d0df42384156abc232b7225624",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -90839,6 +91139,7 @@
   "bbb66cacaf40ca385117112fed95d0c13d942c667f0c73fbce96f10ca59469c5": {
    "art": "67c26bd0b50705039e08305eb6ef96c09462ce17bfa2f3cdf9adc4a6421ceacb",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -98310,6 +98611,7 @@
   "ca3b1008bc4e8751bfcd47041e9b8023e21976aa80d2aa15cb48c4f7c08657f2": {
    "art": "f6d9746740245e75b5d6cfa70c2c9a8b5d9befb3ea8e43d16bd474bb3158f991",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -101583,6 +101885,7 @@
   "d1cf126df66d447b14d7915fdc6611b0f4dfd09ef064fe1e5c21e8baa3d153e2": {
    "art": "8f7edd4a34556d12ad2141650a6a5fed29b934e73428ebc6d9fa229999595d57",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -102640,6 +102943,17 @@
     "tristmapv3"
    ],
    "provenance": "8adf32937670b1ba3e12af1aa6873711a7a626858fb22aafa22c841998d449c3",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "d40b4f36e5d21689e02df6fc07c6b0d617b72ef8b8959e7cd796655d4b03d0be": {
+   "art": "70d66d12585870c2d7a576818b0c9195607a7bf482d1ddd113a45512e5c69036",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "2d4d0f3e9245aa2847e0ac019d1d012e2496744d4534fae907685433c3f065b3",
    "size": [
     640,
     316
@@ -105757,6 +106071,17 @@
    "size": [
     444,
     920
+   ]
+  },
+  "da8887a8429bc1bff8ae2b7a93c4e814ca956ada7b27dec05e693ad815466c48": {
+   "art": "f9151b5e1bfc73db74c4df4dfc0727a19432edbf51bc175cf772b3906e1c7576",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "70869f6e6d265ad66930897fe05304aea0148851bb449f9a324a7feffb87b606",
+   "size": [
+    640,
+    1196
    ]
   },
   "da8eb739136531cc851e3de05bfc63624f7cfceab57c6be4945ceb7136c9ebf9": {
@@ -110097,6 +110422,17 @@
     316
    ]
   },
+  "e321f325d6e7e64baa85d00a5f133a9fff40af3999a24dc1243da2378c6de904": {
+   "art": "947d00fb5ffb0ccfb0ad5c166cb102a5465b61a42d068886775e59c4b1d74de8",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "70869f6e6d265ad66930897fe05304aea0148851bb449f9a324a7feffb87b606",
+   "size": [
+    640,
+    584
+   ]
+  },
   "e321f7f8a56e379233030a7fa9f59b820400e4fc439a44fadf486d62d1ef9e46": {
    "art": "e87f811f44bb6da020d0a5d1a6c62d03da37e6793458425584eb71348064eb70",
    "maps": [
@@ -110625,6 +110961,7 @@
   "e43093f1f427721adcc979d259d2eb1a970cdd37856425e4f3c9fd6c627da3db": {
    "art": "b4db6317e6b6fe487ebd730b571402e416aaa8d8e97c4ddac627c5aeda8952a2",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -112375,6 +112712,7 @@
   "e7e5e19b537e187fa0a8cc61c719630d46ceb50d878f6d4300ec61b18f437ea1": {
    "art": "473dab10027ef133bbb07d137b4f1c83d6de25614be2254a4e9453524c290030",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -112985,6 +113323,7 @@
   "e9660954b0b7f3c777218dfb4ac170961f148a32751a2ef7ad9f3f0e2aa0a587": {
    "art": "4cb5fc08d0a9283c48e61c06445e856ade84e7661ae017cc5dc3ff1504f65279",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -115654,6 +115993,17 @@
     688
    ]
   },
+  "eeb5cbf7c531c82b314281b6ef3a2caf7bb3677bbad7ab951eef150cf8d98214": {
+   "art": "9c597107a9b2f37da0c2ba9e723f453c6308274dd7c67f9183ba3c7b7ed96a0e",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "2d4d0f3e9245aa2847e0ac019d1d012e2496744d4534fae907685433c3f065b3",
+   "size": [
+    640,
+    316
+   ]
+  },
   "eec121cc2dcc0576eb240b69b03041e9053aa5f3236c88ef318aa080882e8188": {
    "art": "7e10ae31a2c6f9c832bf516e41077f7cb315cbaa11b1034ee1e50ac323a88161",
    "maps": [],
@@ -116661,6 +117011,7 @@
   "f118f22f5596e29fcf6cc24ec810b025f6e92e4d8caca0855a47d759e7fb269d": {
    "art": "5f3694e12c09b309a04ece5cd068f12b135c7e45383b114218066ed7012995f1",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -118348,6 +118699,7 @@
   "f50573e771e040299c9a94d9e4f931558714a552a676f30e859df5d2b37c82ab": {
    "art": "f2643f85e1419a9e7d43e7bfc9181f27ccce26056ae3e6a7c6580d0398dac220",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -119154,6 +119506,7 @@
   "f64abbab225628bfbe1ad33aae0c54fee1fc0a684f2fe7b25d35a159ec6bf92a": {
    "art": "5f35a688dce063e4ddb1327cd68078cfbf7972ea37c1be41a9b34586bc7390ee",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "realmoftorment1",
     "realmoftorment2",
@@ -119826,6 +120179,7 @@
   "f7a036c97c3b9347aa03aa5658c98e129d9ecbfbdb302c8779d51d718d2ccd4b": {
    "art": "9392111ccc434bad06267cd54d2ed6a9254ef7dce92e9791d228e3ea431da79e",
    "maps": [
+    "diamondgates",
     "holeofterror",
     "pandemonium",
     "pandemonium2",
@@ -121738,6 +122092,17 @@
     316
    ]
   },
+  "fc22a5ee6af949f0ba1800c79ef108f940a7f688b2f4f892d747575f37e30648": {
+   "art": "8d86671361f4b651107320fdb013ce2c2cf94fd8b5f3361d0505beb0e632ec24",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "a221c783083ee9a6fb65650061d4f073bab3d40792ea4c28bea6c6cf9eab316b",
+   "size": [
+    252,
+    1076
+   ]
+  },
   "fc24ee3bcc57b3925cf16ee148d367fa489666651e7b44b24e740646f226ad5d": {
    "art": "f51bc2d3ea23d8f940c3955deef9a0028fe82cd5a9f27710a7f6887a2b3ec49b",
    "maps": [
@@ -123624,6 +123989,17 @@
    "size": [
     640,
     316
+   ]
+  },
+  "ffab1c7c03ca05394fda5330f86be2e67880b1ce6bd1588411f2917c90e4938a": {
+   "art": "6bd6a85f05dcfa4901cb01e5a07352e8ade9de88311badd9552be9e6c87daea1",
+   "maps": [
+    "diamondgates"
+   ],
+   "provenance": "70869f6e6d265ad66930897fe05304aea0148851bb449f9a324a7feffb87b606",
+   "size": [
+    640,
+    588
    ]
   },
   "ffb3ee8b3cfc5f8c160325334afd9af6fd370f2b7db8a513254bf50663d1209a": {
