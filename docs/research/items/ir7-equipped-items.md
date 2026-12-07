@@ -50,18 +50,25 @@ D2R's stat callback (`0x46fdd0`, `(game, unit, item, stat << 32 | layer, old, ne
 - Phasing SelfAura: on the stat's change (the callback's new value) and on each tick, the unit's path collision mask
   loses (or gets back) `0x1000` on a player, `0x3000` on a monster.
 
-- the skill list: the wrapper also passes stat 375 to D2R's `item_nonclassskill` (97) case, same layer, before the
+- the skill list: the wrapper also passes stat 375 to the `item_nonclassskill` (97) case, same layer, before the
   `item_aura` case ([#3069](https://github.com/synpoox/pd2-resurrected/issues/3069)). PD2's add is 1.13c's
   `item_nonclassskill` sequence (through its version table: `#10708` no owner -1 entry, `#10008` add, `#10302` base
-  level 0, the player's skill packet, `#10056`), and D2R's case (`0x4701e2`: `0x33dcd0`, `0x33a010`, `0x33efb0`,
-  `0x47f330`, `0x337890`) is the same. Blade Shield SelfAura's srvdo 54 (`0x56f610`) and Thunder Storm SelfAura's
+  level 0, the player's skill packet, `#10056`). On loader 1.4.0 the stat callback's entry (`0x46fdd0`) jumps to
+  D2RCore (`+0xa2b760`), whose own stat cases (`+0x4ad6c0`, `src/game/reimpl/stats/stat_change_runtime.cpp`) run, not
+  D2R.exe's body; its 97/107 case adds the same way: no owner -1 entry -> add, base level 0 (file line `0x2f`), the
+  skill packet for a player, then the refresh. D2R.exe's own case (`0x4701e2`) is the same sequence. Blade Shield SelfAura's srvdo 54 (`0x56f610`) and Thunder Storm SelfAura's
   srvdo 29 (`0x554e3b`) look the skill up (`0x33dd40`) and cast nothing without it; srvdo 18, 23 and 124 do not.
-  srvst 28's PD2 gate is on the manual cast path only: the tick's dispatcher (`0x43acb0`) runs srvdo alone. The case
-  was read from D2R.exe's body; the stat callback's entry is D2RCore's, so the running case is D2RCore's (oskills work
-  under the loader); a game check confirms it.
+  srvst 28's PD2 gate is on the manual cast path only: the tick's dispatcher (`0x43acb0`) runs srvdo alone.
+- removal, D2RCore's case: when the stat falls below 1 it takes the entry's base level, clamped to 0 and to a value
+  from a runtime-bound engine call `f(dataFlag, 0)` that was not identified. At 0 it clears the selected skill and sets
+  the base level to 0 (no remove flag), so the entry stays; above 0 the entry stays and the selection is cleared only
+  when its level with bonuses is 0. Stat 375's skills are SelfAura skills no class or monster has points in, so their
+  entry ends at base level 0 either way; a class skill (Blade Shield 277) is another skill id and is not touched.
+  Read from the D2RCore 1.4.0 binary (sha256 `ee2ad5b7...`, the matching Ghidra project) and the 1.4.0 game dump
+  (stamp `0x69a774a9`), not run.
 
 Left approximated, on the [deviation list](../../deviations.md): PD2's two other path calls and its state 13/244 refresh,
-the skill-list removal (D2R's case leaves the entry at base level 0; PD2 removes it), and the Phasing tooltip line.
+the skill-list removal (D2RCore's case leaves the entry at base level 0; PD2 removes it), and the Phasing tooltip line.
 
 ## The loader 1.4.0 crash ([#3069](https://github.com/synpoox/pd2-resurrected/issues/3069))
 
@@ -69,8 +76,9 @@ Innocence on a mercenary faulted at game load on D2R 3.4.0 / loader 1.4.0-beta (
 sha256 `9b0137c8…`). core-rules `+0x2325d` is the return from `EquipAuraTick`'s `call r13`, `r13 = imageBase +
 0x3e2b652`: `rva::SetUnitStateKey`, the 93847 address of the state key setter, a `jmp [rip+x]` thunk in D2R's `.maho`
 section that leads into D2RCore. The crashing process held pointer data there (the report's bytes), so the call ran
-into data. `.maho` is laid out per loader build: 0x2a00 bytes on 93847 (loader 1.3.1, the thunk at that RVA in
-the loader 1.3.1 dump, stamp `0x6ab3782c`), 0x3a00 on loader 1.4.0, where D2RCore slot pointers sit there. Every
+into data. `.maho` is laid out per loader build: 0x2a00 bytes on 93847 (loader 1.3.1, stamp `0x6ab3782c`: the thunk is at that
+RVA), 0x3a00 on loader 1.4.0 (stamp `0x69a774a9`), where D2R's own call to the setter (`0x1b824d`) goes to `0x3e2c034`
+and `0x3e2b652` holds D2RCore slot pointers. Every
 `item_skillonequip` item faults at its first tick, on any wearer; Fortitude has none, so it loaded. The tick and the
 uber immolation hit (shit 64) now take the setter from `d2r::sig::SetUnitStateKey`, which follows D2R's own call to
 it (Thorns already did); the equip rule stays off if it does not resolve. `tools/tests/test_loader_thunk_rvas.py`
