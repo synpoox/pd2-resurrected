@@ -91,6 +91,8 @@ class Coverage(unittest.TestCase):
         self.assertFalse(r["metrics"]["pass"]["registration"])
         self.assertFalse(r["metrics"]["pass"]["colour"])
         self.assertIn("miss: reg,col", cov.table([r]))
+        self.assertEqual(cov.not_current([r, {"layout": "x", "art": "current"}, {"layout": "y", "art": "-"},
+                                          {"layout": "z", "art": "none"}]), ["foo", "z"])
 
 
 if __name__ == "__main__":

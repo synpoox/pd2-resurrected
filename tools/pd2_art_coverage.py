@@ -7,7 +7,8 @@ takes the newest stage 1x export in CACHE/maps, the stock 4x upscale made from t
 it (all matched by the export atlases' names and sha, which upscale.json records as in_png), then reports:
 
 - coverage, in unique tiles (pd2_art_register.tile_sha): tiles; remastered (a manifest row lists the layout); of those,
-  owner-accepted gate misses; stock 4x (no row); of those, owner-accepted stock ("not painted"); planned in some
+  owner-accepted gate misses; stock 4x (no row); of those, tiles with any owner-accepted.json entry (e.g. "not
+  painted": the owner let it ship as stock 4x); planned in some
   tools/data/pd2_art/*.plan.json batch for the layout but without a row;
 - art: "current" when the cached art step put exactly today's manifest rows on the layout, "stale" when only an older
   one is cached (its metrics are then of that older art), "none" when no art step is cached, "-" when it has no row;
@@ -15,6 +16,9 @@ it (all matched by the export atlases' names and sha, which upscale.json records
   (alpha equal), registration (phase shift, px at 4x), colour (mean luma shift, dE00 of the means), detail (Laplacian
   variance of the opaque interior, art at or above stock), luma change over the art atlases' opaque pixels (stricter
   than the plan's whole frame: atlases without art would only dilute it) and the art step's own halo/seam stats.
+
+Exit 1 when a layout has no cached export or its art is not current (stale, none): the final run after the rebuild
+must pass.
   Joins need a rendered scene: pd2_art_qa.py per spot, not here.
 
 The newest export per layout stands for the installed one (shortcut: a cache holding a newer, never-installed export of
@@ -169,6 +173,11 @@ def layout(name: str, s1: list, up: dict, art: dict, manifest: Path, plan: set, 
     return out
 
 
+def not_current(results: list) -> list:
+    """Layouts whose cached art is not exactly today's manifest rows (a layout without rows counts as current)."""
+    return [r["layout"] for r in results if r["art"] not in ("current", "-")]
+
+
 def _pct(v):
     return "" if v is None else f"{100 * v:.1f}"
 
@@ -209,8 +218,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--cache", help="2.5D cache (default PD2R_25D_CACHE, else the install's default)")
     ap.add_argument("--map", action="append", help="layout (DS1 stem); default: all of files/data")
-    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) * 3 // 4),
-                    help="worker processes (each holds up to two 8192 x 16384 atlases, ~1.5 GB)")
+    ap.add_argument("--jobs", type=int, default=8,
+                    help="worker processes (each holds up to two 8192 x 16384 atlases, ~1.5 GB; leave the box headroom)")
     ap.add_argument("--manifest", default=str(MANIFEST))
     ap.add_argument("--json", help="write the full report here")
     ap.add_argument("--md", help="write the markdown table here (default: stdout)")
@@ -226,6 +235,8 @@ def main(argv=None) -> int:
     with ProcessPoolExecutor(max(1, a.jobs)) as ex:
         results = list(ex.map(_job, jobs))
     md = table(results) + (f"\nNo stage 1x export cached for: {', '.join(missing)}." if missing else "")
+    bad = not_current(results)
+    md += f"\nNot current ({len(bad)}): {', '.join(bad)}." if bad else ""
     md += f"\nMeasured in {time.time() - t0:.0f} s from {cache} (read only)."
     if a.json:
         Path(a.json).write_text(json.dumps({"schema": "pd2r.art-coverage/1", "layouts": results, "missing": missing},
@@ -234,7 +245,7 @@ def main(argv=None) -> int:
         Path(a.md).write_text(md + "\n", encoding="utf-8")
     else:
         print(md)
-    return 1 if missing else 0
+    return 1 if missing or bad else 0   # the final run must show every layout's art built from today's rows
 
 
 if __name__ == "__main__":
