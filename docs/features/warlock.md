@@ -98,6 +98,10 @@ What [WL1](https://github.com/synpoox/pd2-resurrected/issues/233) found and did 
 | Hex Siphon | Enemy damage `-(10 + blvl)` | PD2's Weaken is -29% at 20 (#2987) |
 | Mirrored Blades | Blade count `calc5` reads `blvl` | Count on hard points (#2987) |
 | Summon Defiler, Blood Boil | `localdelay` 25 | Cooldowns (#2987) |
+| Summon Goatman | Own damage `Param5/6` 10/10 to 15/15; new synergy +12% per hard point of Summon Tainted and Summon Defiler (a literal 12 in the formula: calc codes read Param1-8 only, all in use); `localdelay` 25; duplicate pierce stat removed | Endgame pet (#2990) |
+| Summon Tainted | `localdelay` 25 | Cooldown (#2990) |
+| Tainted Fire Ball | Synergy `Param8` 20 to 8, sources Blood Boil and Summon Goatman | Flatter damage (#2990). The level-bracket cells (`EMinLev4/5`, `EMaxLev4/5`) are unchanged: the proposal's 38/36 and 40/38 are not monotonic, pending the owner |
+| Blood Oath | Demon life `Param5/6` 50/35 to 25/15; resist `Param8` 79 to 50 | PD2 pet size (#2990) |
 
 ## Item and mana changes (#2991)
 

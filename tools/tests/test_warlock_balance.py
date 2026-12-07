@@ -56,6 +56,22 @@ class WarlockBalance(unittest.TestCase):
                     self.assertNotEqual(sub, "meteorfire", n)
                     self.assertEqual(self.missiles[sub]["HitShift"], "3", sub)  # D2R's value
 
+    def test_t10_demon_summon_cells(self):
+        # shortcut: guards the proposal 3.1/7.1 cells, not the evaluated tooltip numbers (no calc evaluator); upgrade with one
+        by = {r["skill"]: r for r in self.war}
+        g, t, b = by["Summon Goatman"], by["Summon Tainted"], by["Blood Oath"]
+        self.assertEqual((g["Param5"], g["Param6"]), ("15", "15"))
+        for src in ("Summon Tainted", "Summon Defiler"):
+            self.assertIn(f"skill('{src}'.blvl)", g["passivecalc3"])
+        self.assertIn("12*(", g["passivecalc3"])
+        self.assertEqual(g["passivestat7"], "")
+        self.assertEqual((g["localdelay"], t["localdelay"]), ("25", "25"))
+        f = next(r for r in self.skills if r["skill"] == "Tainted Fire Ball")
+        self.assertEqual(f["Param8"], "8")
+        for src in ("Blood Boil", "Summon Goatman"):
+            self.assertIn(f"skill('{src}'.blvl)", f["EDmgSymPerCalc"])
+        self.assertEqual((b["Param5"], b["Param6"], b["Param8"]), ("25", "15", "50"))
+
 
 if __name__ == "__main__":
     unittest.main()

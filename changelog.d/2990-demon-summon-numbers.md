@@ -1,0 +1,1 @@
+- Warlock: Goatman hits harder, Tainted Fire Ball is flatter, Blood Oath demons are less tanky.
