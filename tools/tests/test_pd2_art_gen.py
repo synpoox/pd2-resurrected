@@ -27,7 +27,7 @@ class FixturePlan(unittest.TestCase):
         self.assertEqual(G.plan_bytes(G.plan(spec, tiles)), committed)
 
     def test_odd_tile_plans_are_reproducible(self):
-        for name in ("odd-tiles", "odd-halo-retry", "act2", "act2-retry", "act3", "act3-retry", "act4", "act4-retry"):
+        for name in ("odd-tiles", "odd-halo-retry", "act2", "act2-retry", "act3", "act3-retry", "act4", "act4-retry", "act5-siege", "act5-siege-retry"):
             spec = json.loads((DATA / f"{name}.spec.json").read_text("utf-8"))
             committed = (DATA / f"{name}.plan.json").read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(G.plan_bytes(G.plan(spec, G.read_tiles(DATA / f"{name}.tiles.tsv"))), committed, name)

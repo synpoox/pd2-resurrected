@@ -1,0 +1,47 @@
+{
+ "name": "act5-siege-retry",
+ "batches": [
+  {
+   "name": "act5-retry-siege",
+   "maps": [
+    "siege1",
+    "siege2"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a besieged mountain pass with snow-dusted rock. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: cold dark grey-brown stone, faint grey snow, weathered brown timber and dull grey-green pine, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock strata, chipped faces, plank grain and fine stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join.",
+    "floor": "Keep every diamond's four corners fixed. Keep snow patches, dirt, stone paving and mud precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "Retouch each separate cliff, rock, wall or prop in its own slot. Keep the exact silhouette from foot to top, the tops, faces, openings, ledges and shadows as in the reference at the original contrast and color. The outermost 12 pixels along every edge of each piece must keep the reference's own colour and brightness exactly: no dark or bright outline, rim light, fringe, shadow line or edge glow; the new relief fades out before the edge. Flat pale strips (lower walls): keep the exact outline and the original grey-to-white fade, flat and front-facing, no added depth, shadow or dark edge, at most faint stone grain.",
+    "tree": "Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original dark colours. Resolve finer bark and needles at the original brightness, without adding foliage."
+   }
+  },
+  {
+   "name": "act5-retry-fortress",
+   "maps": [
+    "fortress1",
+    "fortress2",
+    "fortress3"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a besieged mountain fortress and its town. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: weathered grey-brown wood, dark timber, dull slate and grey stone with faint snow, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone blocks, shingle rows, plank grain and chipped slate. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join.",
+    "floor": "Keep every diamond's four corners fixed. Keep paving stones, dirt and snow patches precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "Retouch each separate wall, tower, gate, rock or prop in its own slot. Keep the exact silhouette from foot to top, the tops, faces, openings, ledges and shadows as in the reference at the original contrast and color. The outermost 12 pixels along every edge of each piece must keep the reference's own colour and brightness exactly: no dark or bright outline, rim light, fringe, shadow line or edge glow; the new relief fades out before the edge.",
+    "tree": "Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original dark colours. Resolve finer bark and needles at the original brightness, without adding foliage.",
+    "roof": "Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define shingle and plank grain and worn edges at the original contrast and color; do not add chimneys, gaps or new roof lines."
+   }
+  },
+  {
+   "name": "act5-retry-westmarch",
+   "maps": [
+    "shadowsofwestmarchv1",
+    "shadowsofwestmarchv3"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of the ruined town of Westmarch with stone houses. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dull grey stone, weathered grey-brown wood shingles, dark timber and muted brown earth with faint snow, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: paving stones, masonry, shingle rows, plank grain and cracks. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join.",
+    "floor": "Keep every diamond's four corners fixed. Keep paving stones, earth, mud and snow patches precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "Retouch each separate house wall, ruin, rock or prop in its own slot. Keep the exact silhouette from foot to top, the tops, faces, openings, ledges and shadows as in the reference at the original contrast and color. The outermost 12 pixels along every edge of each piece must keep the reference's own colour and brightness exactly: no dark or bright outline, rim light, fringe, shadow line or edge glow; the new relief fades out before the edge.",
+    "tree": "Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original dark colours. Resolve finer bark and needles at the original brightness, without adding foliage.",
+    "roof": "Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define shingle and plank grain and worn edges at the original contrast and color; do not add chimneys, gaps or new roof lines."
+   }
+  }
+ ]
+}
