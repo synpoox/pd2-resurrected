@@ -27,7 +27,7 @@ ACT2_MAPS = {"market2", "caldeum", "caldeum2", "caldeum3", "arcanemap", "arcanem
              "tomb4", "imperialpalacebossroom", "bitterdepths"}
 ACT3_MAPS = {"sewermap1", "sewermap2", "sewermap3", "riverofblood", "riverofblood2", "riverofblood3", "riverofblood4", "lucionvault",
              "kurastopenwide", "kurastopenwide2", "kurastopenwide3", "zharkurast", "spider_dungeon1", "spider_dungeon2", "spider_dungeon3",
-             "necropolis_1", "urehcity"}   # necropolis_2 and nemyrmonastery stay stock until #3037
+             "necropolis_1", "urehcity", "nemyrmonastery"}   # necropolis_2 stays stock (a flat floor tile, #3040)
 
 WALL, OTHER = (4, 4, 40, 60), (52, 4, 20, 30)   # x, y, w, h
 
