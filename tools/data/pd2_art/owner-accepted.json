@@ -313,5 +313,30 @@
   "gate": "seam",
   "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (seam where it meets its neighbours (step ratio 1.84))",
   "tile": "darktemple_floor/(0, 39, 49, 0)"
+ },
+ "b120a7c8655296da0d0062ff2640a2ace3279a8546c5deef2f8b1813f65785d5": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-descend-treegroups-a5/tree_14_0_10"
+ },
+ "48b3c9b1b2c612b01d393c93ec3e639f5ce5b6b287d8732e90fd8bfe766340ab": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-descend-treegroups-a5/tree_14_0_6"
+ },
+ "054dc0f21f42597841bd7382510fcb0fc9c1df023f6711afe1dde0143b2e6007": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-descend-camp-a5/wall_2_18_13"
+ },
+ "10c106ad4f9f382a205ce3a525664bc0acb89c19f537fe4e9fac38ae2b2f16f3": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-descend-cliff2-a5/lower_18_3_1"
+ },
+ "4f604bffa950935db0ad3d6258d34f8f1546aa369c743d61da43e70382c96bba": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-descend-cliff2-a5/lower_18_3_11"
  }
 }
