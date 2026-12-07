@@ -261,6 +261,52 @@ def tilted_lower(ss):
     return lower_mesh
 
 
+SKIRT_OVERLAP = 1.0   # classic px a skirt reaches above its floor line, behind its curtain (#3019)
+
+
+def overlapped_skirt(ss):
+    """MXL skirt_mesh (an upright tile's picture under its floor line, flat on the floor, raised `lift` along the view
+    line), its top SKIRT_OVERLAP px above the floor line instead of on it (#3019). The curtain (walls_sprite.tile_mesh)
+    stops on that line: two edges of other vertices on one screen line leave pixels neither draws, a dark line along the
+    diamond grid in game (the void shows). Above the line the skirt lies on the floor behind its curtain, so the curtain
+    covers it, and where it shows it shows the same picture pixel (the same screen point). As #2841's floor padding,
+    pieces now overlap across the cut. MXL's floor_point is inlined (no MXL import, so the unit test runs without it)."""
+    ws = ss.ws
+
+    def skirt_mesh(rect, uv_rect, lift=None):
+        lift = ss.SKIRT_LIFT if lift is None else lift
+        x0, y0, x1, y1 = rect
+        top, bottom = y0 + ws.WALL_Y, y1 + ws.WALL_Y
+        u0, v0, u1, v1 = uv_rect
+        k, o = ws.KINK, SKIRT_OVERLAP
+        if bottom <= 0:
+            return [], []
+
+        def foot(x):
+            return abs(x - k) / 2
+        # the corners of clamp(foot - o, top, bottom), MXL's kink and its floor-line-crosses-bottom cuts (walls_sprite.columns)
+        cuts = {x0, x1} | {x for x in (k, k - 2 * bottom, k + 2 * bottom, k - 2 * (top + o), k + 2 * (top + o),
+                                         k - 2 * (bottom + o), k + 2 * (bottom + o)) if x0 < x < x1}
+        xs = sorted(cuts)
+        n, t = (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0)
+        d = lift * ss.VIEW_XZ_PER_Y
+
+        def vertex(x, y):   # MXL maps_flat.floor_point, raised along the view line
+            dx, s = (x - k) / ws.PX_PER_UNIT, y / (ws.PX_PER_UNIT / 2)
+            return (((s + dx) / 2 + d, lift, (s - dx) / 2 + d), n, t,
+                    (u0 + (u1 - u0) * (x - x0) / (x1 - x0), v0 + (v1 - v0) * (y - top) / (bottom - top)))
+        verts, tris = [], []
+        for a, b in zip(xs, xs[1:]):
+            if foot(a) >= bottom and foot(b) >= bottom:
+                continue            # the curtain draws this column down to the picture's bottom: no cut, no skirt
+            ya, yb = (min(bottom, max(top, foot(x) - o)) for x in (a, b))
+            i = len(verts)
+            verts += [vertex(a, ya), vertex(b, yb), vertex(b, bottom), vertex(a, bottom)]
+            tris += ws.wound(verts, (0.0, 1.0, 0.0), i, [(0, 1, 2), (0, 2, 3)])
+        return verts, tris
+    return skirt_mesh
+
+
 def stack_flat(scene: Path) -> int:
     """Separate the flat pieces of one class that sit at one place (two DS1 wall layers holding lower walls in one cell, as
     Zhar's library does), as classic draws its layers in order; their coplanar pictures z-fight otherwise. A later roof or
@@ -741,7 +787,7 @@ def budget_checked(ss, build):
     return checked
 
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, scene_budget for its limits and budget_checked around its build (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, overlapped_skirt for its skirt_mesh, scene_budget for its limits and budget_checked around its build (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
@@ -751,6 +797,7 @@ def sprite_scene(mxl: str, argv: list) -> int:
     ss.ws.floor_mesh = clipped_floor_mesh(ss.ws)   # chunk_mesh and mesh_of look it up at each call
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
     ss.lower_mesh = tilted_lower(ss)
+    ss.skirt_mesh = overlapped_skirt(ss)   # mesh_of looks it up at each call
     ss.limits = scene_budget()
     ss.build = budget_checked(ss, ss.build)
     write_index = ss.Models.write_index

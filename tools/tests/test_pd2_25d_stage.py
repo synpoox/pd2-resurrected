@@ -902,6 +902,59 @@ class ClippedFloorMeshTests(unittest.TestCase):
         self.assertNotIn((0.0, 0.04, 0.0), [p for p, *_ in verts])              # the top corner (80, 0) is cut
 
 
+class OverlappedSkirtTests(unittest.TestCase):
+    """#3019: an upright tile's skirt reaches SKIRT_OVERLAP px above the floor line, where its curtain stops, so no
+    pixel on that line is left to neither (the dark diamond-grid lines in game), and it shows the picture's own pixels."""
+    import types
+    LIFT, VIEW = 0.06, 1.5 ** 0.5
+    WS = types.SimpleNamespace(KINK=80, PX_PER_UNIT=8.0, WALL_Y=80,
+                               wound=lambda verts, n, base, faces: [tuple(base + i for i in f) for f in faces])
+    SS = types.SimpleNamespace(ws=WS, SKIRT_LIFT=LIFT, VIEW_XZ_PER_Y=VIEW)
+    RECT, UV = (20, -100, 150, 10), (0.25, 0.5, 0.75, 0.625)   # 130 x 110 px, from 20 px above the cell's top corner to 90 below
+
+    def screen(self, p):   # the diamond-frame pixel the game camera shows a skirt point on (inverse of the vertex map)
+        x, _y, z = p
+        d = self.LIFT * self.VIEW
+        return 80 + 8 * (x - z), 4 * (x - d + z - d)
+
+    def covered(self, verts, tris, pt):
+        def side(a, b, c):
+            return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        for t in tris:
+            a, b, c = (self.screen(verts[i][0]) for i in t)
+            s = (side(a, b, pt), side(b, c, pt), side(c, a, pt))
+            if min(s) >= 0 or max(s) <= 0:
+                return True
+        return False
+
+    def test_the_skirt_covers_both_sides_of_the_floor_line(self):
+        verts, tris = S.overlapped_skirt(self.SS)(self.RECT, self.UV)
+        top, bottom = self.RECT[1] + 80, self.RECT[3] + 80
+        for x in range(self.RECT[0] + 1, self.RECT[2]):
+            foot = abs(x - 80) / 2
+            if not top < foot < bottom:
+                continue
+            for dy in (-S.SKIRT_OVERLAP + 0.05, -0.05, 0.0, 0.05, 1.0):   # the curtain draws rows above foot, the skirt now from foot - 1
+                if top < foot + dy < bottom:
+                    self.assertTrue(self.covered(verts, tris, (x, foot + dy)), (x, dy))
+            if foot - S.SKIRT_OVERLAP - 0.5 > top:
+                self.assertFalse(self.covered(verts, tris, (x, foot - S.SKIRT_OVERLAP - 0.5)))   # only the overlap: no more
+
+    def test_every_vertex_samples_the_picture_pixel_it_shows(self):
+        (x0, y0, x1, y1), (u0, v0, u1, v1) = self.RECT, self.UV
+        verts, _ = S.overlapped_skirt(self.SS)(self.RECT, self.UV)
+        for p, n, _t, (u, v) in verts:
+            sx, sy = self.screen(p)
+            self.assertEqual((p[1], n), (self.LIFT, (0.0, 1.0, 0.0)))
+            self.assertAlmostEqual(u, u0 + (u1 - u0) * (sx - x0) / (x1 - x0))
+            self.assertAlmostEqual(v, v0 + (v1 - v0) * (sy - (y0 + 80)) / (y1 - y0))
+
+    def test_no_skirt_where_the_curtain_reaches_the_pictures_bottom(self):
+        self.assertEqual(S.overlapped_skirt(self.SS)((0, -150, 160, -80), self.UV), ([], []))   # ends on the top corner's row
+        verts, _ = S.overlapped_skirt(self.SS)((0, -150, 160, -60), self.UV)   # ends 20 rows below it: the middle 80 columns
+        self.assertTrue(all(39 <= self.screen(p)[0] <= 121 for p, *_ in verts))
+
+
 class LevelColumnsTests(unittest.TestCase):
     def test_an_act_v_test_row_draws_no_edges(self):
         """PD2 194 Imperial Boss Map (Act V, DrawEdges 1) crashed the warp at D2R+0x21D111 (#2350)."""
