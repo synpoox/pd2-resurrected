@@ -233,7 +233,7 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 		return;
 	}
 	const auto stateKeyOf = d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitStateKey);
-	// By signature, never rva::SetUnitStateKey: that is a loader thunk in .maho whose place differs per process (the fixed
+	// By signature, never rva::SetUnitStateKey: that is a loader thunk in .maho, whose layout differs per loader build (the fixed
 	// 93847 RVA held data on loader 1.4.0 and faulted, #3069); the signature follows D2R's own call to it
 	const auto setStateKey = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetUnitStateKey);
 	const auto setFlag = d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(SetUnitFlag);

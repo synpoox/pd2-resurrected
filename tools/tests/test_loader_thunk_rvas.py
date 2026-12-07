@@ -1,6 +1,6 @@
 """Plugins reach loader-thunk entries by signature only (#3069).
 
-These rvas_93847 entries sit in D2R's .maho section, whose thunks and slots are laid out per process: on loader 1.4.0
+These rvas_93847 entries sit in D2R's .maho section, whose thunks and slots are laid out per loader build: on loader 1.4.0
 the fixed rva::SetUnitStateKey held data, and core-rules' item_skillonequip tick faulted there (Innocence).
 """
 import re

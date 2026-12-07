@@ -181,7 +181,7 @@ auto SrvHitUberImmolation(Game* game, Unit* missile, Unit* hit) noexcept -> int3
 	if (radius < 1 && owner != nullptr) {
 		radius = d2r::EvalCalc(game, owner, skill, SkAuraRangeCalc, skillId, level);
 	}
-	// By signature: rva::SetUnitStateKey is a loader thunk whose place differs per process (#3069)
+	// By signature: rva::SetUnitStateKey is a loader thunk whose place differs per loader build (#3069)
 	const auto setKey = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetUnitStateKey);
 	if (owner != nullptr && radius >= 1 && setKey != nullptr) {  // D2R's area walk does nothing below 1, as 1.13c's does
 		d2r::LeapKnockback damage;

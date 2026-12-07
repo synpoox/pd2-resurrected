@@ -56,7 +56,9 @@ D2R's stat callback (`0x46fdd0`, `(game, unit, item, stat << 32 | layer, old, ne
   level 0, the player's skill packet, `#10056`), and D2R's case (`0x4701e2`: `0x33dcd0`, `0x33a010`, `0x33efb0`,
   `0x47f330`, `0x337890`) is the same. Blade Shield SelfAura's srvdo 54 (`0x56f610`) and Thunder Storm SelfAura's
   srvdo 29 (`0x554e3b`) look the skill up (`0x33dd40`) and cast nothing without it; srvdo 18, 23 and 124 do not.
-  srvst 28's PD2 gate is on the manual cast path only: the tick's dispatcher (`0x43acb0`) runs srvdo alone.
+  srvst 28's PD2 gate is on the manual cast path only: the tick's dispatcher (`0x43acb0`) runs srvdo alone. The case
+  was read from D2R.exe's body; the stat callback's entry is D2RCore's, so the running case is D2RCore's (oskills work
+  under the loader); a game check confirms it.
 
 Left approximated, on the [deviation list](../../deviations.md): PD2's two other path calls and its state 13/244 refresh,
 the skill-list removal (D2R's case leaves the entry at base level 0; PD2 removes it), and the Phasing tooltip line.
@@ -67,7 +69,8 @@ Innocence on a mercenary faulted at game load on D2R 3.4.0 / loader 1.4.0-beta (
 sha256 `9b0137c8…`). core-rules `+0x2325d` is the return from `EquipAuraTick`'s `call r13`, `r13 = imageBase +
 0x3e2b652`: `rva::SetUnitStateKey`, the 93847 address of the state key setter, a `jmp [rip+x]` thunk in D2R's `.maho`
 section that leads into D2RCore. The crashing process held pointer data there (the report's bytes), so the call ran
-into data; the clean 1.4.0 dump has a thunk at the same RVA, so `.maho`'s layout is per process, not per build. Every
+into data. `.maho` is laid out per loader build: 0x2a00 bytes on 93847 (loader 1.3.1, the thunk at that RVA in
+`C:\d2r-dumps\95032`'s dump, stamp `0x6ab3782c`), 0x3a00 on loader 1.4.0, where D2RCore slot pointers sit there. Every
 `item_skillonequip` item faults at its first tick, on any wearer; Fortitude has none, so it loaded. The tick and the
 uber immolation hit (shit 64) now take the setter from `d2r::sig::SetUnitStateKey`, which follows D2R's own call to
 it (Thorns already did); the equip rule stays off if it does not resolve. `tools/tests/test_loader_thunk_rvas.py`
