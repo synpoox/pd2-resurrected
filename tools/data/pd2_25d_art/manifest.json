@@ -592,7 +592,9 @@
   },
   "03454398a8911cbbd63e7ec1dfb0e12d4fbf66c5559cff1355f696b6faddd68a": {
    "art": "74699995057614b4052d541e0712213d5f3d4c4aa4a5486683dd74286c1ee752",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "77e97404b5760ba0c4a79773aea32d3de0fde56c0af526e5e3451331fb1fdfb5",
    "size": [
     324,
@@ -773,7 +775,9 @@
   },
   "03f5758b73bd8af39231e252c65413888ee6aa16677479ae4a21392be7142539": {
    "art": "bbdbcc11edc9aa4a37b38bc3aa32a971aa5e27f94c3c34b3facc6b0eec641fd4",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "ceb03fc102e9237ebc45b66f0b8b443152d318b9035079378dbce35b2d8bf41c",
    "size": [
     640,
@@ -852,6 +856,7 @@
   "042409299d33ec673cd43bb5fa7277bfe56562540dad2ce3c5371227d922bcf4": {
    "art": "13932e99012156a11ba7a3ad771ad75b1a7fb58e9ad0cfcdb92601603a17c114",
    "maps": [
+    "caldeum",
     "ruinedcistern",
     "ruinedcisternv2",
     "ruinedcisternv3"
@@ -1093,7 +1098,9 @@
   },
   "05048f06196cea5ad8c90b540ff83a362fa88a63388fcd028637713f3c3501ef": {
    "art": "14712c6188e83825f6f4a039336646d7a8636c5f9e00c0adca09e8151d26a4bc",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "240b03cc7cca940b77522324f8db407c4f7a1d73130b15580df5ad87090a5d6d",
    "size": [
     640,
@@ -1675,7 +1682,9 @@
   },
   "0753018566fb55333d0baf1d12ef08413450ae745d7d2054168dac1ef16a2313": {
    "art": "d0eb37c1c07f6eecccda7f5054b8783938ca910bed24aea357be1063ac2c5e70",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "1b703030e20f9f9d91b0ad1e93e74eb794534e57ad1e41ffcc2d2959a0f2a99e",
    "size": [
     640,
@@ -1702,7 +1711,9 @@
   },
   "076c9ea6f5cdecb409aaa8d952a45960e20fd9a7c7f65b382a509de6545b6b90": {
    "art": "e33357eb9eed90507037dcfe2bff9633633154bc33ef0232807e327326dd32af",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c8141782e9b049fadad9ad42ff6d5c04d1689a2f11e70ba271f4473a98eb5028",
    "size": [
     452,
@@ -1748,7 +1759,9 @@
   },
   "07aa2343ce6024253a6a1cdffb5b8193c737575cc8609c20c12ed7a91df43896": {
    "art": "8df4cede709f4d9cc3a51f5501b36e5baad7297adbba1b7fbd43d20025ad97e0",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c467eb0dbbd2618152599af7e572704af11c45ae6cdda7d89c2da9eca09a75d5",
    "size": [
     640,
@@ -1829,7 +1842,9 @@
   },
   "07e9dd062e8e77b0a8a2baafd18dcbc89dd801043f2e5927aee80b0ce317b049": {
    "art": "ec6ef9b2471c7b606940e1080202ba16cc2bc267000e28b6fbcb621e42f0868a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "d9bb22fee1f4169fd7ecb923d5a4728c768ba92e4684714448a6898337114461",
    "size": [
     640,
@@ -2031,7 +2046,9 @@
   },
   "08e949b84e8723ec8a00d73bf30b12ddff0729a8084940fdf2b6ccb19cdfdd23": {
    "art": "887bbc4f0ff99d5f85e1d20002b52bb9198faa2c70efee7e2cbf41a7563d13c6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5855574eb78daaa9a02bfd2e0678cb290c5b55a2fc6453e5d1e64a9106a81456",
    "size": [
     324,
@@ -3488,7 +3505,9 @@
   },
   "0fb8cdfaa029bc2124fe669b1c4520776a44dbd6b8a741a769ac5eafb61878a8": {
    "art": "40990320b35c352abb761898c83c750460afeb94955579167ea7dbcd7b7dcee5",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3ba736b250d10a010a98a5f9d192b109a0acc04410ab51e67e541d174e1448c2",
    "size": [
     640,
@@ -3533,7 +3552,9 @@
   },
   "100e0622e0b922fb3743350b8cc183f8e138fa89ae220d21cd8d58477c375268": {
    "art": "f7eb6c8d78ee0bf06ccfec47c15bbce5076448a35ce47543a8ef1b7dd2ffbd72",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "074cf2230856985bbc66ca0fd1a4ecab103453fc34c88338feecd517ca503ffd",
    "size": [
     640,
@@ -3959,7 +3980,9 @@
   },
   "11e096488f0bce193a9e5efa2426047cf728363cd3e5db722dc8d7749c29ac74": {
    "art": "8295f2a6af687c1880cf628efc2585427324401838fc82274c90ef74d13f640c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f1101d5ed10e4d89de945c6a49578174c678b6b9229059ccec31187434657b99",
    "size": [
     640,
@@ -4106,7 +4129,9 @@
   },
   "129158d2f6e4ecf47e47119338f98bbb1a9a52cfdba97fdc72f239e5ccff581e": {
    "art": "54605ff265425ca25b74c7a06f201222d0959d902220c3d81ba3a9e814a0b286",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "240b03cc7cca940b77522324f8db407c4f7a1d73130b15580df5ad87090a5d6d",
    "size": [
     640,
@@ -4235,7 +4260,9 @@
   },
   "12ef4414425050c44cf672fdb737847503625c4ad63fa97f32029b26de68b03a": {
    "art": "323893885d2adbc6b72307785dd238484c41b2ce8392aa6236c2d237ce75b1e2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "8cb9543e86a164e80a7c72a16211e5c61ac84c556e6a2e7309bfce716282e52b",
    "size": [
     640,
@@ -4280,7 +4307,9 @@
   },
   "131f85f156bafcfee71d84b5f73702d1da06fdab5a3c27f8214ec7a3828fa3a9": {
    "art": "c48f50604a6b39c8fbfc2ee65a53d4be524d2d29eeb864e6c0fc9b9fde8b3326",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "4e38e11af0bf20cfe061004991197a5dff32a7cd4f41d17900b7af5eab405113",
    "size": [
     640,
@@ -4508,7 +4537,9 @@
   },
   "144eeda228294a7f3b3b5ba9909fbcff21b6839ebe9e6c89af453d96f4fe6b04": {
    "art": "7e6fb41601fdacc4ded17518d8c3febb460148460d339239ec6f02d8bb68e9d2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "9b5284054b719fc04cc2362837c75c92345f6d40c985b64428d7229cd5d9f2eb",
    "size": [
     640,
@@ -4623,7 +4654,9 @@
   },
   "1497b337cfee0a0454b2e509783c49de3e7e55753405fc2a561890c20163c052": {
    "art": "f4fc2220bce4de4df086f8b9f43d3eb81d2b482ddb21abc28f89ed4b2f9b09cd",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "7499dfe789b74b5084248cec243c33cc755c543939a911d553ff5f216088425b",
    "size": [
     640,
@@ -4659,7 +4692,9 @@
   },
   "149d8a6e9ec6e4a4840277f487cb39e6df42a96b08a54f6a9a0aeb37e54cee9e": {
    "art": "1e5d8ad8062cd5866561a1d305f8f2285ef94cf28177b44b74fdd371b5a6dca2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "1d1e885cb7426360c1f1aaa6841098b4cf304144a05118c7e30c34fa6bd4ff32",
    "size": [
     640,
@@ -4668,7 +4703,9 @@
   },
   "14abae79a813513a814d23da403c64013fb510915503ff05076eb6247194f1f7": {
    "art": "fa7fc706af6f6adaaffb306da36af35ae5d7ef1424b0b760925fa6bf6b97f8b6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "478690008dde968b99ef9f9c8a215ee9b8ed20541facc5320eea08ef47b6d26b",
    "size": [
     640,
@@ -4690,7 +4727,9 @@
   },
   "14b00794ee4e286d96366be03b1f064321ee67bf6520e8009acc5055b8d1f57a": {
    "art": "a0a973f33427564c0db4f6341901cb76681bc85301acbeee91f4a9636a8bd5dd",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "240b03cc7cca940b77522324f8db407c4f7a1d73130b15580df5ad87090a5d6d",
    "size": [
     640,
@@ -4901,7 +4940,9 @@
   },
   "157d984bc39808b8cae97a53433b5b6712a8b8ee1b825e993b3738129e38fc18": {
    "art": "7ab6dccff36591530460536f8e94a6384126dfe3a49d7e11f34b85cbc2338e6b",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "478690008dde968b99ef9f9c8a215ee9b8ed20541facc5320eea08ef47b6d26b",
    "size": [
     640,
@@ -5113,7 +5154,9 @@
   },
   "16853995ddd168a05ed063f6ff61801f1908af07cd060029db947f6f6b269702": {
    "art": "d2cda8c1c254a99b9efacec85010fed9f51ed72ea25db7d893f9c922baac865d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f02e37ec0f2831768338fc0931f894d9781a35182ec3d5061b570d0721c872b5",
    "size": [
     416,
@@ -5218,7 +5261,9 @@
   },
   "16e2e192d4b5b79f637b56885f8021c406ba687004a826538835480d25ed5dc5": {
    "art": "7e92918e68c802d5ac8768f0469a0727d80380435f8822938b73340bc9d0882e",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "478690008dde968b99ef9f9c8a215ee9b8ed20541facc5320eea08ef47b6d26b",
    "size": [
     640,
@@ -5263,7 +5308,9 @@
   },
   "16ffffb087b07b10dbee99767b78174f7ca9faea599bdbd297a11ddc2badbbca": {
    "art": "81e2fc53c8f6e8e8f685cb0450f57f3d33e2db0113dbfaf49e5ab5fea9ed9d6a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "77e97404b5760ba0c4a79773aea32d3de0fde56c0af526e5e3451331fb1fdfb5",
    "size": [
     320,
@@ -5385,7 +5432,9 @@
   },
   "179f1f1a0198168e4e0e045705eb654a56b55e214e5e8f27f13fea5a673a9ec5": {
    "art": "d57c25041244f15c0b1f9c7d64a7cc331937cbebcee7e20c388e993651aea98e",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c8141782e9b049fadad9ad42ff6d5c04d1689a2f11e70ba271f4473a98eb5028",
    "size": [
     640,
@@ -5531,7 +5580,9 @@
   },
   "183ba1175ebae041b003ed44f0e1a3c58b5883829c0bbdf294e8be7885b48c63": {
    "art": "a3399cbb47e2d78e4e1d8e75b578bda2dbcdd8ae8b52a42e0f0b7b4e3f8edbb2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "d9bb22fee1f4169fd7ecb923d5a4728c768ba92e4684714448a6898337114461",
    "size": [
     464,
@@ -5626,7 +5677,9 @@
   },
   "18b79e7955e6597ff6ccca1b203f667fd501b33c5308c7f4c397fedf34d1f4e3": {
    "art": "64bbdf47d6df5a64fa67d083f0dc03ef7234124002d10d4d99996512dd9035e5",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "9b5284054b719fc04cc2362837c75c92345f6d40c985b64428d7229cd5d9f2eb",
    "size": [
     640,
@@ -5644,7 +5697,9 @@
   },
   "18d62e2ee0c644b814bc050a5346baba83211f7d54b7f56a43eff80e761469e2": {
    "art": "e9feebd23d9f4dd42f6d09f5b33a022b600e36160c62725d2d0af455cc49432f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b8d30156f01a2162cc22eb0ca3b8589da373c93fc8f99e0cee5a2c64fe59addb",
    "size": [
     640,
@@ -5992,7 +6047,9 @@
   },
   "1a0b8b96bc4281f93fae0d8830db46b6d6bfd99336adf89cc1259864dc849158": {
    "art": "4f239dc905e0d0c354faccd68e02119abb98e08ccff9e0f261036b7d51111486",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "d9bb22fee1f4169fd7ecb923d5a4728c768ba92e4684714448a6898337114461",
    "size": [
     640,
@@ -6001,7 +6058,9 @@
   },
   "1a18691f15036eec9dc4659a4bf197cc84a275c6870379184499d6e7c6d5b076": {
    "art": "578627eed16a96a7aebc42ca6c4192e20af4da5dd55c5e6139615e8980533231",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5f35eb0d5c04c0c894c88072453c362ec33030017516676f467c9c201d5b45f9",
    "size": [
     88,
@@ -6124,7 +6183,9 @@
   },
   "1a86cf23800340296605283e0ae9948370fc41e6516baa3a5ce2c616f00d109d": {
    "art": "95596e6602206453b2e9dd2640fcd67daa784a95139345ba877812409784e0c6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "42995a52885290c17c081d7014d644388327e15d8c1a811ca4be6276fb81318a",
    "size": [
     640,
@@ -6133,7 +6194,9 @@
   },
   "1a8bfd1d04564c6314ba4e78d947ae431748e2340ddb00c6cacd89b939184e09": {
    "art": "33dd5297cd262d11f15b806883d7d9623b2390894d01186df2f837b7002744e8",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "fc60d5e139147700d1c4d5e8c2f6ca053e5d51c3906ee331d36dd0a4110cbf74",
    "size": [
     640,
@@ -6549,7 +6612,9 @@
   },
   "1c832721e728081af29b01d606542b017c87b222cf00e0ee6caebb76fb30285a": {
    "art": "2f3e2fa302a739ebf84a8fb0258978dc8db29c39f97b69b80fd07732bf3e7447",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "9b5284054b719fc04cc2362837c75c92345f6d40c985b64428d7229cd5d9f2eb",
    "size": [
     512,
@@ -6643,8 +6708,10 @@
   },
   "1d0e3b51198f2328fee528cada08d99b31b3a9cfa3f6953bcdad09719cf2e122": {
    "art": "8b418d961d976784679f320f320317fb9a2213d9767c1c474ae61a22128fd7d9",
-   "maps": [],
-   "provenance": "30eb12e34ce2125a1634ba7f8fed3bb44fb20a24895fcd4bbd79009cbf39de66",
+   "maps": [
+    "caldeum"
+   ],
+   "provenance": "a609dab487167d0fd1c543ab247765224a5ca5a312738b8f665a545e34bcdf79",
    "size": [
     640,
     316
@@ -6696,7 +6763,9 @@
   },
   "1d2a79af8c69c26eed460210259a5485d4f76f4cb3358c975fdb1d4e67eaabf0": {
    "art": "7f46400aa90c56b24522b37d6c24ffbd5edc4ae4984d986a6ad33357fc0b6256",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "01a339c8b0ba52ce3c017cbb97b47b6a1e1d1d817fb629b1e87912a1976ca462",
    "size": [
     636,
@@ -6705,7 +6774,9 @@
   },
   "1d2be1f506a2e5d000642a7c3fe5400d2c926498a7ac7e0cb09c8e976c35868e": {
    "art": "c92b7367e17e1e0f341c3d3ca97d094f219c68c581ba7e249c2d80eb8d3eec92",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "89a08e14279328858806e27b1f71ff4847eb9062d8783263ef931f80ca5ef676",
    "size": [
     640,
@@ -6751,7 +6822,9 @@
   },
   "1d4aaa9a533749b1bdd685cdc7b4be6d3a663e5c990761e57c0fd007c49ce207": {
    "art": "975b04f54f32507e22e5b00b2bb3101403d8867ec586854c5a74e7d9774ea3e4",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "8cb9543e86a164e80a7c72a16211e5c61ac84c556e6a2e7309bfce716282e52b",
    "size": [
     640,
@@ -6986,7 +7059,9 @@
   },
   "1ea6404ad620b6b03303c8e1289fc3ad23b13f41067ba1f08c1e73881e2cb7ff": {
    "art": "cf6bae324aac910b52fee25acded9d77acd323b5ff758fbeb6b43b3e09d240b5",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "36e9527443694bc4e571b52805d57af2a2009092d6de29c694848d313be86088",
    "size": [
     360,
@@ -7046,7 +7121,9 @@
   },
   "1edd0b492ad747467b1589c455dc853dc7030a53a954ab12e3681a9ed188bf7f": {
    "art": "061e7ae569db6e5b43bce151dab5741f95c0238ac050a09a696e91e00ac4b73b",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "29539d5c0d855b0d1bb86d64bc7cf6c65ca892bf41aa1c9199450341ab69a855",
    "size": [
     368,
@@ -7055,7 +7132,9 @@
   },
   "1ede9a19e943d3fb5fe8d72f015bc58e0cc08667cfa3912fb2f0cdbd52a07a8d": {
    "art": "beb99b06c819bd2343d9d1027f730d49ed179067076ce6c3ad47e088ccb632fa",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "89a08e14279328858806e27b1f71ff4847eb9062d8783263ef931f80ca5ef676",
    "size": [
     640,
@@ -7210,7 +7289,7 @@
   "1f7716a2e879f547c70df9c223d560ee8130af4362e46e3ec1ef77c8805447b9": {
    "art": "b7e3f7ab6dcf834dd549acd4bb2ad3e188161b87b96a298ce189ff7fee5d754b",
    "maps": [],
-   "provenance": "30eb12e34ce2125a1634ba7f8fed3bb44fb20a24895fcd4bbd79009cbf39de66",
+   "provenance": "a609dab487167d0fd1c543ab247765224a5ca5a312738b8f665a545e34bcdf79",
    "size": [
     640,
     316
@@ -7634,7 +7713,9 @@
   },
   "216a85f4d9226f7d18da2ce8faa740dceb9122453bcb5420cdc23fcc33279715": {
    "art": "e3968b10681846a8174071d1f21a9cd86668f6182188d15bebec960b49709f7f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "01a339c8b0ba52ce3c017cbb97b47b6a1e1d1d817fb629b1e87912a1976ca462",
    "size": [
     640,
@@ -8044,7 +8125,9 @@
   },
   "233e0db5f3007f9d2ef6270d75bfdd29c31b99a58bdc3ec7c6df2918ab0e5978": {
    "art": "39f8ef7d441b5ab5592f6cae9c5405cf00faad9e732d6778ba865d454b8d3530",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f1101d5ed10e4d89de945c6a49578174c678b6b9229059ccec31187434657b99",
    "size": [
     640,
@@ -8163,7 +8246,9 @@
   },
   "23e4d4e9c1f733f5d583a9ee4257f2442668cbe12312b8d9eff43cdb30ed3cda": {
    "art": "8868114b2816132eaa5b45d87f0536e722c43c9f4efbf81f2e6eb31d7f141db3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3cb94ade5e2cd045ac293d17150c9d9028a03f626f9802d3d83fa84d992076d6",
    "size": [
     640,
@@ -8245,7 +8330,9 @@
   },
   "2472f02079f85e51202ce3dde658e4ecf1ff74c2371b1493340704b2553ee9c2": {
    "art": "18163fb84cfb88cfdd43caf035596b5f3fcf0d4d6b2ca83c3f7e07bdfa7d9656",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "a9d125b32d9cb57b0b22e2d3863a704871fbccc8fec46e751510f2e1c20befd2",
    "size": [
     640,
@@ -8606,7 +8693,9 @@
   },
   "25dbc682d2416607959da3c878bd47efa46e78b34d06f809a42dde8301e74b31": {
    "art": "03a8a8fdbc96682a80dd13cb56bdc29c0f5c4ec23234ac836e4e0a3a17126c98",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "8f0df8f98289d06ac0ce824de6d06ee5c2111b541a3d974ea0cf14e30924c0ab",
    "size": [
     352,
@@ -8640,7 +8729,9 @@
   },
   "25f83daea89f57ee292a3c8d90b0280c185e85e31cfbeacbec7dc127079c958a": {
    "art": "9c1ac9d47827490338413cb9d81df4dd29fd548d2c41a939d1a1d77b4497b956",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "240b03cc7cca940b77522324f8db407c4f7a1d73130b15580df5ad87090a5d6d",
    "size": [
     640,
@@ -8876,6 +8967,7 @@
   "26f3ab8519d1da6bee5e89866d1d7bb80e8d8ecaedefb624532e676e1d3ebcc3": {
    "art": "401a6705402320b61f426d323df59b5e2ce94f58ca82fe52b178663c13112bfd",
    "maps": [
+    "caldeum",
     "tomb1",
     "tomb2",
     "tomb3",
@@ -9010,7 +9102,9 @@
   },
   "276327123cdb609eef33ce420584109e6a1f6c9c213bec1bfd08378cf404019d": {
    "art": "56587c1704448aa32478085b5ce8e931394114e53eb00a6a046858490ac937ac",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f53a364db30f6363a39e7758e91c6b76dcd0e6d22af8cd1ac9c62f9e9f75ac2b",
    "size": [
     480,
@@ -9502,7 +9596,9 @@
   },
   "29d643a2260a4506fc3293527f20dd6f4249d0517aa49ca36b8f06bed4eb88a0": {
    "art": "865315e24cc1985b50493b35074de9e52f42ba53f6c1ff4e267287739b45dbc7",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3cb94ade5e2cd045ac293d17150c9d9028a03f626f9802d3d83fa84d992076d6",
    "size": [
     640,
@@ -9602,7 +9698,9 @@
   },
   "2a9674b7ba08faf62369d580e2e830fa499aeebc3b60f26b4df2fd6f694f94a2": {
    "art": "63aed0bc8686b333a80e1c6fc78f56272d9228ad062105aa4e84ff5a0c4cda9a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "36e9527443694bc4e571b52805d57af2a2009092d6de29c694848d313be86088",
    "size": [
     80,
@@ -9755,7 +9853,9 @@
   },
   "2b665b84c56f621ad38882f4569b0c890545554235c5ca2113391aa646007b33": {
    "art": "d4c158a9e24723707155bbcf86acaa759aa32cf76dfd1a13ce8edc9cc34c5f97",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "478690008dde968b99ef9f9c8a215ee9b8ed20541facc5320eea08ef47b6d26b",
    "size": [
     640,
@@ -9940,7 +10040,9 @@
   },
   "2c726d3b06523aea1cd50567319552c3d34f288a5adcd791b75b6321c025adce": {
    "art": "8ce3cca54d36b99a385d53995d1676783a70854e591faf8f5497b9bbfe30ed7e",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "36e9527443694bc4e571b52805d57af2a2009092d6de29c694848d313be86088",
    "size": [
     360,
@@ -10060,7 +10162,9 @@
   },
   "2cdc874b6d52ef34e50fdac8bdbc93b18d3736a19392e95e246de1284d113637": {
    "art": "e426c37c0a0a0055034a9d5f57297e574e508cbe4c37ea5736a0e6daf6c7c4a8",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "eca46ae201518796a0077cd6e57bb28e2021595d43629b7e167d67d338d854f9",
    "size": [
     372,
@@ -10755,7 +10859,9 @@
   },
   "2fdb5053067340e1ec2124cfa7960cc780030fb19dce9367e665999b1e7ffa3d": {
    "art": "5a79aa1620c2d45244eb75938305f84730d53e5e6825fb2b533ff756f1fad69e",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6a89beb151477032bfb94f47a0b304611036ac994cce50b0be74e0c365e8b716",
    "size": [
     640,
@@ -10773,7 +10879,9 @@
   },
   "2fe6e7c5d4c927191f0e60257394705ed15f5d1c97e64dda4fad9ec86b95afe9": {
    "art": "e425947b3cc8b45046dc27d94b314013da03f27798645e9dcb0e03df25ac2b89",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5855574eb78daaa9a02bfd2e0678cb290c5b55a2fc6453e5d1e64a9106a81456",
    "size": [
     372,
@@ -10964,7 +11072,9 @@
   },
   "310ac19145a4b1cceebb35b59f5421f5166825304d1b1234c9299354a305c32f": {
    "art": "8a21078f70039f13c552267b33801f5f0d1cbe56a6f2ce5c21d6d800b6a21b87",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "7499dfe789b74b5084248cec243c33cc755c543939a911d553ff5f216088425b",
    "size": [
     204,
@@ -11024,9 +11134,22 @@
     316
    ]
   },
+  "316b88b73bd139f58de84400f104d3c78a74044068aa048162a8c2db18f40db8": {
+   "art": "53742045b3cfecf2dc18b6365da00c336c27ca8c3d1fae307548d38c234eb90b",
+   "maps": [
+    "caldeum"
+   ],
+   "provenance": "a609dab487167d0fd1c543ab247765224a5ca5a312738b8f665a545e34bcdf79",
+   "size": [
+    640,
+    316
+   ]
+  },
   "317103603dfe0ffd40ece60f5cf738bc9d665e2080f541f5bb4b85be34c79f61": {
    "art": "ae07a79f76af0742736e790b3014af470af4d04a4beadfc705677e5774c11543",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "42995a52885290c17c081d7014d644388327e15d8c1a811ca4be6276fb81318a",
    "size": [
     640,
@@ -11070,7 +11193,9 @@
   },
   "31c91c5114820602c74b227e5b39ab251f2cea204341fd8e1eea4e5883daf563": {
    "art": "be0bb3ebd46349ea9170d820e71b9a6e8ece024cce40aba51a03facfa81c0038",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3b7c12c40953a818197fa61bc663b4d59aa6f3aaf5e81357758b0dec2f2b00d3",
    "size": [
     380,
@@ -11092,7 +11217,9 @@
   },
   "320168c11b6dd5cc051540ae63723833dbcc71706d78c6b5617e86e70cbd92e8": {
    "art": "7550f86d5ac97257811d6e3d02493850ebdacaac41992ad7b98d5049aa63eef5",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "7499dfe789b74b5084248cec243c33cc755c543939a911d553ff5f216088425b",
    "size": [
     628,
@@ -11101,7 +11228,9 @@
   },
   "32113d4fc79a4514b97f09c38aa27616b0f4bcef38095f0fa674d95a1b2bdf2a": {
    "art": "f0b0a646826005fcf8ce622165b109637b0fba4d970c0d46d60210a80ba69a3a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5f35eb0d5c04c0c894c88072453c362ec33030017516676f467c9c201d5b45f9",
    "size": [
     640,
@@ -11202,7 +11331,9 @@
   },
   "32bfcbf13dce379643d46204328a0f9830707ab41f2ee5b0b8b7280c0777a482": {
    "art": "d92e2f069f64a5a9c79efba20fbfdd26b89bf0e6ceabc7700ae1f6e3ce39f084",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "531a29e16cbe0f225ac86c3942d712e8c4e2e643daab2fe2e063c5cb355d6533",
    "size": [
     504,
@@ -11362,7 +11493,9 @@
   },
   "335847a2adb6ac0e3df7da887b6391964720178a1fa24465b21edfb3a0b553d5": {
    "art": "2a5d01bdc0f16851e29147903c00ec20f295447852d1a4c0d9b4588070d20cf7",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "9b5284054b719fc04cc2362837c75c92345f6d40c985b64428d7229cd5d9f2eb",
    "size": [
     640,
@@ -11404,7 +11537,9 @@
   },
   "3381f0b0808e8bcc2e30dd26b69c43c96059c24b7d4c1fb8a3cacbe95c95ac8d": {
    "art": "45900a6e4fe098a0cbb2dacef20ef86ab5d5173f77ada4848f17f7854c71bb8a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3cb94ade5e2cd045ac293d17150c9d9028a03f626f9802d3d83fa84d992076d6",
    "size": [
     640,
@@ -11508,7 +11643,9 @@
   },
   "33f83d9f0ef739fd458b2291eb7204c7d24ea48ea5ab096c7182c27bcb9fa996": {
    "art": "44099979d28149dc3d25050bbd004e2aa5539ba76d8e7ae48b6b39d965ba33bf",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5855574eb78daaa9a02bfd2e0678cb290c5b55a2fc6453e5d1e64a9106a81456",
    "size": [
     368,
@@ -11528,7 +11665,9 @@
   },
   "3439cf6ff4b9cdb2e2693c8675c4946046491813b78ef0d7b71394c9ce015c04": {
    "art": "62331add467d0c34878ba9879ef3a5dce2ff2c99a3ca33423580c35354f64877",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "35e5ecf99cddf4fadff848d3853bc233fed9378aef151a60b80c2502b1ebbd01",
    "size": [
     640,
@@ -11747,7 +11886,9 @@
   },
   "350da6465f6d1306b75629f2326e568c19a53b4ff7d8e010fbbb6b25e455260b": {
    "art": "09c3704fc9f1997d783a60962340e4954a9db692b29d28c1573a134361429187",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "fc60d5e139147700d1c4d5e8c2f6ca053e5d51c3906ee331d36dd0a4110cbf74",
    "size": [
     640,
@@ -11864,7 +12005,9 @@
   },
   "359fc85a685ab312b15600c8df232c08f100e8468989f98177888567eccaa11c": {
    "art": "3ba9ea18616399df25110c435d56345eb6ef669a1234c170823bfbdaa4fe06db",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c8141782e9b049fadad9ad42ff6d5c04d1689a2f11e70ba271f4473a98eb5028",
    "size": [
     640,
@@ -11962,7 +12105,9 @@
   },
   "363e44185a250586cf50052d96df0fea85f83b7a508a6ba9bd0284dd4c54903d": {
    "art": "9281f3397a32bde079de4425773eb6d1d17e059d88e8573ab5f3d2dd9dea43c4",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c467eb0dbbd2618152599af7e572704af11c45ae6cdda7d89c2da9eca09a75d5",
    "size": [
     640,
@@ -11986,6 +12131,7 @@
   "363f294bb454e883a0529e6c729df67674ff8cfc5bb2f16b70f5d5adea51ce3e": {
    "art": "b7c2bed13d291a8c4b8b0479a22efdf546bf55a2014eebcb0d9a8942367ba15c",
    "maps": [
+    "caldeum",
     "ruinedcistern",
     "ruinedcisternv2",
     "ruinedcisternv3"
@@ -12926,7 +13072,9 @@
   },
   "3af3706e71e9d05a9b5586cc04c39950fc9a89d1910514ac299e3f441b9d8287": {
    "art": "a810556d33c335d8ef28fc0769ac2f770d898024d4ea1a6b6d1b3bca0f12537a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b85b81c3589b29091bb4a63f0a0a7516cfc50ecf9c4406501ed90d90cfa7a664",
    "size": [
     640,
@@ -12979,7 +13127,9 @@
   },
   "3b354ffe3faeb28295f2374675fffac17dbf5ec9adbb06707a94d8abea7b1342": {
    "art": "267ab76bf692ccdf7a333fbe908375c7a68ddb34261db4b705b76f703256934f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c8141782e9b049fadad9ad42ff6d5c04d1689a2f11e70ba271f4473a98eb5028",
    "size": [
     444,
@@ -13311,7 +13461,9 @@
   },
   "3cb9b8582f52c3da1add40b15eaa8f11a20399b81db9e53b38b7fa76a4b27cf4": {
    "art": "37c0c315473ccc7dbe5995a3b9931de17c631745fb4f3b5916b01f74a808d056",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f1101d5ed10e4d89de945c6a49578174c678b6b9229059ccec31187434657b99",
    "size": [
     640,
@@ -13662,7 +13814,9 @@
   },
   "3e556250a85185e3fb2661c5063e3e5a690f385405ab8aa529d2233937a71ee9": {
    "art": "999a21963d04b1f90c3bfd2ef69afff05d584df832522ffd6635af2a4dd40107",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6a89beb151477032bfb94f47a0b304611036ac994cce50b0be74e0c365e8b716",
    "size": [
     640,
@@ -14069,7 +14223,9 @@
   },
   "404a36eaff4333fca47ac0dd004993d9af080548d73d5b635818c55f302e5646": {
    "art": "bfff81a3f71baf92240d2245cb298be3a19278590aefc4da7688c0238291ee92",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "536fde8664fa2bb84c0f64f41c827dd0bd970b3abcdaff2b08840769ec839c5b",
    "size": [
     344,
@@ -14584,7 +14740,9 @@
   },
   "423ca2294a666d8e4508fdaaff256a56c6d0f82a74b622c32aa70c74246f12b7": {
    "art": "66da05197c3730e766d5204f02b81c8be39529df2c8a6c72e4229de64aa18250",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3cb94ade5e2cd045ac293d17150c9d9028a03f626f9802d3d83fa84d992076d6",
    "size": [
     640,
@@ -14886,7 +15044,9 @@
   },
   "4379a0bf23346c9bab26ec6567e77464402682636e392ecccfb4017d44abc489": {
    "art": "a44adb28939913d24bf45b38c988949637438b3ba472bc453b6d5b1f91092823",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "eca46ae201518796a0077cd6e57bb28e2021595d43629b7e167d67d338d854f9",
    "size": [
     640,
@@ -14895,7 +15055,9 @@
   },
   "437a63551414ca81173629b9c3a97e29175b57df416b81e17e46fb688d5dde78": {
    "art": "b83ad8a9fadef7554cd4658f701b2304fe7ef164414172c504cb06eaa8909abb",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "35e5ecf99cddf4fadff848d3853bc233fed9378aef151a60b80c2502b1ebbd01",
    "size": [
     640,
@@ -14989,7 +15151,9 @@
   },
   "43f64d4f3b8377d5fd143cebd495f639f7e164954733fca5deb316b169fe3805": {
    "art": "d24a7b44fd59c5815af9ad391c9f19b5b1dcc62dbe9e97c615856b78c699037d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "255bd081c7076d0a76d5a621ac8060e01e5138fb2712753557a7a08da55d80bd",
    "size": [
     172,
@@ -15099,7 +15263,9 @@
   },
   "446a3e1ca87a01f45848f4ec1e8c677350f86b0cd40eb66d83acef4c67bd9c66": {
    "art": "7fd6d35dff4163fca3f0a229000a9107b402e2806a624621d91a47a0139740ef",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "12e73c23076b251f0fde1d847e52c39f842af62f1c3512b4a649eae97ff56322",
    "size": [
     640,
@@ -15160,7 +15326,9 @@
   },
   "449c59d0a95d3f313dbfad847d209a1991aac4292fa53df4d7c35fec9dd78481": {
    "art": "703aa4fce177b81b7a04c9efc90d0732d81058c148cb10f86984e752b402d6a7",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "d9bb22fee1f4169fd7ecb923d5a4728c768ba92e4684714448a6898337114461",
    "size": [
     400,
@@ -15182,7 +15350,9 @@
   },
   "44af7202d1b59dfc137953dc5fbe1f673bcc177699e338fe1396bcdd35f07bd4": {
    "art": "c04828e3ed7355ba18fcae43c624df764b8b0cbcd3480698e739b1c783d8b9d1",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3ba736b250d10a010a98a5f9d192b109a0acc04410ab51e67e541d174e1448c2",
    "size": [
     640,
@@ -15697,7 +15867,9 @@
   },
   "46b8ea35d0c05fce73727560b4b08ba5c76ff5efa2a3c13726f9de8993a639a1": {
    "art": "2ce53b52aae13afedf01bb771dd1e463d6a3a52f27f0cd5a96cb293f50b60a31",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "01a339c8b0ba52ce3c017cbb97b47b6a1e1d1d817fb629b1e87912a1976ca462",
    "size": [
     640,
@@ -15777,7 +15949,9 @@
   },
   "46ece85884727bd55eb20564ea17206ecf6bed025a5d5835df90a4261d31001f": {
    "art": "e0209c5c21d142db05d61f05b25d2e74c524f9b5d0813ca69b102c37214adb4e",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3a4a69f6c2600a28dd36a51484b92a591094360671c13e9ade98968b15dca909",
    "size": [
     640,
@@ -15917,6 +16091,7 @@
   "479e681f47dca8c554376f3b53d279f4d5568155deb79d2f07a3102da79e6bf3": {
    "art": "1b35ea809601f8e4790fbfa78aab38abc5c2351b4951c058b5aa394d2fa36e09",
    "maps": [
+    "caldeum",
     "djinnsdomainboss"
    ],
    "provenance": "f65b464869edc494582116623af335ee2caefcf57ff3a9c88f4138f3ead49289",
@@ -16102,7 +16277,9 @@
   },
   "4885836b54aa75078da337fd50f2f72eb338d80fcafe208654c6147128c5850e": {
    "art": "1c53eeafc047ff34352b35ccbc52884c0ff03e31d15caedd33212e034cc6440b",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "531a29e16cbe0f225ac86c3942d712e8c4e2e643daab2fe2e063c5cb355d6533",
    "size": [
     480,
@@ -16147,7 +16324,9 @@
   },
   "48c9e56e5550f612109039c73e7cfe035e029f4b0582794d215b8730a5547c88": {
    "art": "ddff96dd5cc380ce4c7f86a9c75316cae11f6f632ac120ea75882684704000b7",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3a4a69f6c2600a28dd36a51484b92a591094360671c13e9ade98968b15dca909",
    "size": [
     640,
@@ -16303,7 +16482,9 @@
   },
   "49467f2c20e79ca1d586a02ea3f0340f9c6048192b05d93cc43857a01a431ffb": {
    "art": "18a8952cf2f82982590bf719cd48c853406c029694ec3300941e0f9c325e19f0",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "1b703030e20f9f9d91b0ad1e93e74eb794534e57ad1e41ffcc2d2959a0f2a99e",
    "size": [
     640,
@@ -16555,7 +16736,9 @@
   },
   "4a58991345393fe98d19441fb2e8dadb15c0ee5ed1e08d045fd407491ab03589": {
    "art": "143acb9a37d81cea912c48fa9e0ac34550b4dfd37ca46049367571549f851d20",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f1101d5ed10e4d89de945c6a49578174c678b6b9229059ccec31187434657b99",
    "size": [
     640,
@@ -16577,7 +16760,9 @@
   },
   "4a895073da1a74c84bbc88763a6d52f92c0eacca3c81b4231cf96224ba1195ae": {
    "art": "ea11421dfb41d77c23505a61dc07148b750e25bf6929c5bd805bd8ac651e3242",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c6787671b042b70232e8979cc22a8fdd57f4f66ee0f52dc8a7da30c7a8593708",
    "size": [
     428,
@@ -16799,7 +16984,9 @@
   },
   "4b35a34a18c8afd94727eec73491806371186873a9acfe90bd7f8d38dd71a0a4": {
    "art": "a9f86ffa5c772f4bc1b6b9c2204ffcd2cb4c39cff4cdad550ed2717ad70e1f58",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "a9d125b32d9cb57b0b22e2d3863a704871fbccc8fec46e751510f2e1c20befd2",
    "size": [
     640,
@@ -16965,7 +17152,9 @@
   },
   "4bebd8621da7add8064e4233f821db978feb39abf69690e642d72a053d2960ff": {
    "art": "6e05c0a9cd0b13adf0d979b03cdf10fa2c6347085664cda14ef7479d0cfcf057",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6d62a04a03ede755daa6f74551ab25ddf3ae05007301f4c2cd5eafe62c013b9e",
    "size": [
     640,
@@ -17054,7 +17243,9 @@
   },
   "4c90092e9373c3c2a62a02c10165cc797816add271fc22775f5ff81d305a2305": {
    "art": "0d3a10f2c71261f06d20c15089baae3b97abc9d21fb2fbd806e922658f7850fd",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "35e5ecf99cddf4fadff848d3853bc233fed9378aef151a60b80c2502b1ebbd01",
    "size": [
     640,
@@ -17459,7 +17650,9 @@
   },
   "4e376efc4e8d626b5b796439898d769273af0f3f4ed82c3954165a911e147a3a": {
    "art": "2c0cd358f71e8752cec654ac191be8e48cb05a67c60b788e60adab43361dba3c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c6787671b042b70232e8979cc22a8fdd57f4f66ee0f52dc8a7da30c7a8593708",
    "size": [
     640,
@@ -17654,7 +17847,9 @@
   },
   "4f34107104696cd0b256409d2e1d5cd0057ed9f239749439faec31f2fa0cfbf1": {
    "art": "b2efef6d0d0314415f652a64dcf1374fe189ccd62311b50bc31e4c9fecc523b6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3a4a69f6c2600a28dd36a51484b92a591094360671c13e9ade98968b15dca909",
    "size": [
     640,
@@ -17824,7 +18019,9 @@
   },
   "4fd2e6596497176e63a7c5d79c460d1da6359127fa80508fa2c5eb544baa4698": {
    "art": "0c07f31d549c4b2d8e0397fdc5e83449484fc05fe9b44f7d095a97675fb21edf",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "8f0df8f98289d06ac0ce824de6d06ee5c2111b541a3d974ea0cf14e30924c0ab",
    "size": [
     352,
@@ -18059,7 +18256,9 @@
   },
   "50e86e5bd1fb88c75d6e7f6e9f0b0fb6577c29bf47ba1103d87879327c78e192": {
    "art": "30c120abab2affa3bc40ab8bd853f9ff24b2586703863cda389f1043a56f637e",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f02e37ec0f2831768338fc0931f894d9781a35182ec3d5061b570d0721c872b5",
    "size": [
     380,
@@ -18185,7 +18384,9 @@
   },
   "5173f0e53afdead65596729f0f992cad5649e57f1b797af21ef84c7faec00d67": {
    "art": "edf4fd77416945c9cb8027147dcc103d6734007e9b6cb2802a101de12f8f95fc",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5855574eb78daaa9a02bfd2e0678cb290c5b55a2fc6453e5d1e64a9106a81456",
    "size": [
     320,
@@ -18458,7 +18659,9 @@
   },
   "52b6b89a80ef87d533a52b3ff16e94d2c32b7536e40ba29412c6533264c1ac40": {
    "art": "a6eb97671d9dea04bcefdd9311183ccb26c6279b73a2b5e8d9af970eeff1d7f3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "35e5ecf99cddf4fadff848d3853bc233fed9378aef151a60b80c2502b1ebbd01",
    "size": [
     640,
@@ -18701,7 +18904,9 @@
   },
   "54275cd9dc20ac8ca3c0fb9deda3534aa7dffe726d6ff78b1d6629be5639887b": {
    "art": "ceb3cd1b1ca8b6ba20633ff2c1ac807e222a4d49ad1baaee8ac7206b0b85f512",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "255bd081c7076d0a76d5a621ac8060e01e5138fb2712753557a7a08da55d80bd",
    "size": [
     204,
@@ -18754,7 +18959,9 @@
   },
   "54448b571e23db2435b7f4d91b6b4ce104eaf61ba7200ef2f5969a19ade8da59": {
    "art": "85808d4d353252883abc7a79b4421acacfcb391ec80d8b5448b5e8295e363823",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "525ecbba331684a01ed3af3332e61bdc5063844e6225152f0e62edbe6c90a28d",
    "size": [
     640,
@@ -18763,7 +18970,9 @@
   },
   "54505bfda8d27d373edfa702198e0c09625f72f40e661deb367e2b022e1d5c9a": {
    "art": "e8ae49dca1d781045a507a791c90c20ee5516777822b5d9e3f78e8782cf79b41",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "29539d5c0d855b0d1bb86d64bc7cf6c65ca892bf41aa1c9199450341ab69a855",
    "size": [
     104,
@@ -19047,7 +19256,9 @@
   },
   "54f0a18d9a861c7e74984e644b30c7a284f2ab08486cd8c5541201d004e547d9": {
    "art": "1693819049ceb6e7a36bd68bcec6e1eeef79582495be0becb01f2b808fa24c71",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f65b464869edc494582116623af335ee2caefcf57ff3a9c88f4138f3ead49289",
    "size": [
     640,
@@ -19436,7 +19647,9 @@
   },
   "56d084e3f5ad64938ed0309df0d69867cac027d6710226e773ae2ac3f4f2df24": {
    "art": "692c607b0efc9d95a5329337040a890743cc571f6066ca199a97c7a80f8692bb",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "8cb9543e86a164e80a7c72a16211e5c61ac84c556e6a2e7309bfce716282e52b",
    "size": [
     640,
@@ -19856,7 +20069,9 @@
   },
   "57f7f4a185f2e7e5e926feb8c8914b0ce57a435b04c89d77c2afba5304ff0248": {
    "art": "97f439f2dc7387a99f81c1add857cc6a1614b4bdc8f804c2e026e7e3a84e1e58",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "104cf1182cc541f188f0b7fdf243974f2f6454a32fc8d5f6251ea4cc67fccfd4",
    "size": [
     320,
@@ -19902,7 +20117,9 @@
   },
   "582d5dc4687d23392d211b20ebf9cd37a5a72165825404e0bc57d61ba5099b0f": {
    "art": "74d2274255201fa21e251fc90308c038c6171e464581f60028499fb230965de3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "525ecbba331684a01ed3af3332e61bdc5063844e6225152f0e62edbe6c90a28d",
    "size": [
     352,
@@ -20033,7 +20250,9 @@
   },
   "58a518ade4917ba459bc08889441e7a65c7712d42ffb08c3a0ee614469974062": {
    "art": "9591c8c9790cdb5eab555f3e6fe9087bc16ada451501717d4c0e45523fb33dae",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "36e9527443694bc4e571b52805d57af2a2009092d6de29c694848d313be86088",
    "size": [
     320,
@@ -20239,7 +20458,9 @@
   },
   "599333e091f83c110d4dd620b578fa577aab5374cbae5fe4fb465f4efe714eb3": {
    "art": "af1fba9a0d2a69eb4eb4abf2df9688222423ef21abe159983adce507ea2b879a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "eca46ae201518796a0077cd6e57bb28e2021595d43629b7e167d67d338d854f9",
    "size": [
     320,
@@ -20248,7 +20469,9 @@
   },
   "5998798604022aafd5ab4da9c2a34086abcc47eeacafc180749654155804c47e": {
    "art": "4609935be03abacfd7b659d606ce7b24df18fb3d88e1dfc013d338dc48a95a91",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "1b703030e20f9f9d91b0ad1e93e74eb794534e57ad1e41ffcc2d2959a0f2a99e",
    "size": [
     640,
@@ -20257,7 +20480,9 @@
   },
   "59be0bafb60fe88213a667d1fb7e624be9b43aedd76d4dd58eac35541de408bd": {
    "art": "6de45d1e6d1ead6840e261a8cd13bab61de639a1772d37aec6f377699d53cf7f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "a9d125b32d9cb57b0b22e2d3863a704871fbccc8fec46e751510f2e1c20befd2",
    "size": [
     640,
@@ -20493,7 +20718,9 @@
   },
   "5b31453a1181200a01c5b3e88268e16be0bbefdfc930105337cfe94ad8e2fff3": {
    "art": "6672f294cfa7caf09e271e706215b6c7a66011d2ca6d72d2ba9f9a5d8bec26b8",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "a9d125b32d9cb57b0b22e2d3863a704871fbccc8fec46e751510f2e1c20befd2",
    "size": [
     640,
@@ -20611,7 +20838,9 @@
   },
   "5bd8e83beaca2ebdb17fb4e5051155792393fc909e2f08a13d170dcf79f8cf13": {
    "art": "a9be55720650243f28c9c8e26871743484df21dd828579cdb7a18b2483ab47ac",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f1101d5ed10e4d89de945c6a49578174c678b6b9229059ccec31187434657b99",
    "size": [
     640,
@@ -20620,7 +20849,9 @@
   },
   "5bed1d3adaee94ae7c859b9bc9cfb524569cb9047dbe8e69fcda7aa9fe787a45": {
    "art": "b12fea7b1cf5ab7c84b66fc1aa906b4ae01871f1a0cfcca00f66d07bad94941a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "531a29e16cbe0f225ac86c3942d712e8c4e2e643daab2fe2e063c5cb355d6533",
    "size": [
     492,
@@ -20664,7 +20895,9 @@
   },
   "5c0e83ef5e5c40970f9be5194bf323712623bd05582731c0ee9fa9deb4f61a8c": {
    "art": "9b4d9238b0c2bb60ba8daa4a60f594822f1d506c342e2412569c54c2a49cd0ef",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "eca46ae201518796a0077cd6e57bb28e2021595d43629b7e167d67d338d854f9",
    "size": [
     368,
@@ -20686,7 +20919,9 @@
   },
   "5c1aa17e67d318fedc8f5f0d3bdf2a796aeefaf8fce98a79230a68a5d483f825": {
    "art": "dba332c59e88b5633eb76cec71cf17e8b4adf733cf39709a36ba6f9568109678",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "01a339c8b0ba52ce3c017cbb97b47b6a1e1d1d817fb629b1e87912a1976ca462",
    "size": [
     640,
@@ -21032,7 +21267,9 @@
   },
   "5dcbede6bde9a503e81726e82ba05c4fe10a02b5043dde4e80d93300cbba6335": {
    "art": "a0b09fac6217f4f5d1d55f7e1589c88f60a13890940ae9c69f70d3ad335878a2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "89a08e14279328858806e27b1f71ff4847eb9062d8783263ef931f80ca5ef676",
    "size": [
     640,
@@ -21041,7 +21278,9 @@
   },
   "5dd4cc25dad7c86cd4f74e7d4d9a2987be7c11e5fbb4eeba3fe501c3a8d36ed2": {
    "art": "d7e7c1e9a384e3f4ce08bf06036aadce043b3319f39e7e9235b0052427d9aed3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c6787671b042b70232e8979cc22a8fdd57f4f66ee0f52dc8a7da30c7a8593708",
    "size": [
     640,
@@ -21177,7 +21416,9 @@
   },
   "5e5ff708648b58a35cbf56b20b624af550fd195e474beac60d55239d2ce3ace1": {
    "art": "b6d7419e918cf3934942cf9c09e10a575c3d5f24c49846680933af9d1a8dcee2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "074cf2230856985bbc66ca0fd1a4ecab103453fc34c88338feecd517ca503ffd",
    "size": [
     640,
@@ -21186,7 +21427,9 @@
   },
   "5e9532fb9651d8da8ef6801213b4a2a383272e8fe679e10195d92da8c1a4f156": {
    "art": "4c04b9d6277318795762ec64fdcb06aad0c98fc7bac82e3b6ededab53b6ee11e",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "35e5ecf99cddf4fadff848d3853bc233fed9378aef151a60b80c2502b1ebbd01",
    "size": [
     640,
@@ -21303,7 +21546,9 @@
   },
   "5f35171579c4a316206ecb6694577e5559545a91aab1b2dee64087a4a14e8e10": {
    "art": "09d5d421d38372e5679d6917f4b9a34b74ecaf8dd56f582147acaf3042158700",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "104cf1182cc541f188f0b7fdf243974f2f6454a32fc8d5f6251ea4cc67fccfd4",
    "size": [
     320,
@@ -21336,7 +21581,9 @@
   },
   "5f55b4bf1096def8385ab1a058694b049680a348e43376b6a24239e2f568d2de": {
    "art": "a5c9051e2b73c00c6ec27bd1768698c764c2decfd7f157a5257e9615cdf2cc1a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "ceb03fc102e9237ebc45b66f0b8b443152d318b9035079378dbce35b2d8bf41c",
    "size": [
     640,
@@ -21384,7 +21631,9 @@
   },
   "5f7c40122fb385bb6383aeace888d7b4ca240d3383fd04a193e4729580099aac": {
    "art": "75ae504c04eb1f924ddf9b5f741bbe2ee085eeb604a4bbc46112f31826ce32dd",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "fc60d5e139147700d1c4d5e8c2f6ca053e5d51c3906ee331d36dd0a4110cbf74",
    "size": [
     640,
@@ -21657,7 +21906,9 @@
   },
   "60cebfb45f7c8c971599c0845c2454afa4e4b8358515c9cdece0134b6f915f3a": {
    "art": "8b02b5a77771a3caacb0d4d3ba2503e805186715ff170075e492a435ce8d0d62",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b8d30156f01a2162cc22eb0ca3b8589da373c93fc8f99e0cee5a2c64fe59addb",
    "size": [
     640,
@@ -21884,7 +22135,9 @@
   },
   "61f569e382d6a182ee015d90db876eedfc2b8ead4b1f9d58aaa438fb4c80942a": {
    "art": "6a232c467fdf30466e399a934b5f4c689cb3d470874c7796966b9c2b36b403b1",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "8f0df8f98289d06ac0ce824de6d06ee5c2111b541a3d974ea0cf14e30924c0ab",
    "size": [
     212,
@@ -21931,7 +22184,9 @@
   },
   "623e7fbad9dd3521c5e5afaf2839acfe6ce1fe0f49a50734a3ed0914732ba0c7": {
    "art": "58cf4a55b7b2ad6ff123bb88b8014e73f9e81fa0833f19b102a58e6fb6ae0bb2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "77e97404b5760ba0c4a79773aea32d3de0fde56c0af526e5e3451331fb1fdfb5",
    "size": [
     380,
@@ -22423,7 +22678,9 @@
   },
   "6471c4d92a6ad9a90bc8e534698f332d954e564492e08078e829ffdb46269e5f": {
    "art": "fc617da5f957f040b7387e33a425bd4b4c8ff60fe0caff588ba30ff6d307e82a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f53a364db30f6363a39e7758e91c6b76dcd0e6d22af8cd1ac9c62f9e9f75ac2b",
    "size": [
     436,
@@ -22589,7 +22846,9 @@
   },
   "65334e1260baf616a9c1d3dce14adb4b42c6e9165a3f167142d9047f84d42f9a": {
    "art": "4b40b2c98e4d05a759db8d53f3688797cc26d186fcdd3fffd4b458f5addb4c46",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "074cf2230856985bbc66ca0fd1a4ecab103453fc34c88338feecd517ca503ffd",
    "size": [
     400,
@@ -22711,7 +22970,7 @@
   "660cdf02efe4c6f4c493fd2ad620b0161e5e6c080574f859fec7d13742681eee": {
    "art": "f19dd96dda680913179a6d3806bb122ea75a88707d0dbcadb8eab28698dae6fa",
    "maps": [],
-   "provenance": "30eb12e34ce2125a1634ba7f8fed3bb44fb20a24895fcd4bbd79009cbf39de66",
+   "provenance": "a609dab487167d0fd1c543ab247765224a5ca5a312738b8f665a545e34bcdf79",
    "size": [
     640,
     316
@@ -22769,7 +23028,9 @@
   },
   "669bdb2927c174fe79ec85dca0a7ba42b34adc7902c7d717d471429e34a75c54": {
    "art": "e50691b5a3436c95da10e772b5b35a7fc7aec45029a72b662bae017518f3aa5d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "9b5284054b719fc04cc2362837c75c92345f6d40c985b64428d7229cd5d9f2eb",
    "size": [
     640,
@@ -22831,7 +23092,9 @@
   },
   "66ea257af56177c191591cf3e9e25c6d0a166c71cb03ed7c5f0e6ff189fac49b": {
    "art": "4457a8807199e7d6f611f0a43a0918643ce766d955453d0ae7cba6eddaaf46d6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "525ecbba331684a01ed3af3332e61bdc5063844e6225152f0e62edbe6c90a28d",
    "size": [
     640,
@@ -22873,7 +23136,9 @@
   },
   "672a7ec369eed543b36fcbc2e16d7890ebb0d9c9441c49c79152a69600cebf43": {
    "art": "f97c142d08a88769a24c75818fd64a1ac8342c031048a609e5eb4af0e88e472b",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "525ecbba331684a01ed3af3332e61bdc5063844e6225152f0e62edbe6c90a28d",
    "size": [
     376,
@@ -23155,7 +23420,9 @@
   },
   "68adbcd24cde85c42658d14463846ca094b1e03054ccf1704d634c72616df390": {
    "art": "5a90de8ece7e538cabbe52593e3bf30fe146c31a6b69ce0458804232dec0ddb6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "afa2d3a9557ff73d0b89616094dba0385116c72b9df9935f36e139bb4f177995",
    "size": [
     640,
@@ -23338,7 +23605,9 @@
   },
   "6985b8d0866c4d0e8d662b06651b27f7629e395689f34f7200129d7339e5a395": {
    "art": "56604b8ee52fc5a4342531012acbc6112f6e4d20521172acad4426e0b34425e4",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5f35eb0d5c04c0c894c88072453c362ec33030017516676f467c9c201d5b45f9",
    "size": [
     104,
@@ -23576,7 +23845,9 @@
   },
   "6a966eeea513a222a667f440370be695a46afd7e281a6c862d5b09e19c34b5ef": {
    "art": "cfc7b1a73275643f385ca129524e350bc240e6bb8a969b97b7fa95c148085ec4",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "eca46ae201518796a0077cd6e57bb28e2021595d43629b7e167d67d338d854f9",
    "size": [
     324,
@@ -23622,7 +23893,9 @@
   },
   "6ac994761b2a41616c52fc4018ca814cd560f8ccd7c40423af7510e67676f4a4": {
    "art": "24ccc1ba0d6ffb5b372046e9a5ecc30bda409400c4cd5811504df03743b05e8c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "eca46ae201518796a0077cd6e57bb28e2021595d43629b7e167d67d338d854f9",
    "size": [
     640,
@@ -23669,7 +23942,9 @@
   },
   "6af5408aab4e6c47fa6d3311d44c1c184e5c55bf919ff2d4e80b8467951dfafc": {
    "art": "fe23d52bdbdf3e8e96b24f08f45393997efe1bca3ef5a971cd9fa7097cec54bc",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3a4a69f6c2600a28dd36a51484b92a591094360671c13e9ade98968b15dca909",
    "size": [
     640,
@@ -23678,7 +23953,9 @@
   },
   "6af8f1542ea606176c464c3b7358ba6fa90d889caf3c8f00cc9a08a62dae42d4": {
    "art": "add1ccc10babfe7dfa0b5ec9eaed1a6ad8253b070658e696b04946b523e21762",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "7499dfe789b74b5084248cec243c33cc755c543939a911d553ff5f216088425b",
    "size": [
     268,
@@ -23928,7 +24205,9 @@
   },
   "6c357fb6791d8d0cfabf39ba28ddf3b62f7b5b436e97b315e6e21068c72b1aaf": {
    "art": "3b5a580c002d3f01b79536ff5a1d95e5b690eaae245dbf93625e88554ad21dca",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "fc60d5e139147700d1c4d5e8c2f6ca053e5d51c3906ee331d36dd0a4110cbf74",
    "size": [
     640,
@@ -23958,7 +24237,9 @@
   },
   "6c5e026f1b3052b5ec00ad36449592d51d6dbeec4bafab7e37d9d9862ff340c4": {
    "art": "6d58ac7b6864c634faa61aeddb635c8eafe1e670d744d551e8b90985f203d294",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "427c3d7105a50ccbf496970bef7b8ddfaa2cb0038104b7230ca8a5f2c186fbe7",
    "size": [
     380,
@@ -24126,7 +24407,9 @@
   },
   "6d1b2e849ce9cc6be7e23c3d227708a90d31cf053e889ae74238d99f1fc900a0": {
    "art": "47860ed3ac966208f3d4fa6a8d92dd31526b81fc394bdd29bbd4c2b5c4221265",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "104cf1182cc541f188f0b7fdf243974f2f6454a32fc8d5f6251ea4cc67fccfd4",
    "size": [
     320,
@@ -24471,7 +24754,9 @@
   },
   "6e8b6d868058a3d512b46cfbae2a9ffb36d77921d99bb2f4e779d2249b7bbaa8": {
    "art": "52c168498bd3bee5448f6857541fd0f499641fcb32461220f9b7621dd1a5d72a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "afa2d3a9557ff73d0b89616094dba0385116c72b9df9935f36e139bb4f177995",
    "size": [
     640,
@@ -24904,7 +25189,9 @@
   },
   "705bdb9bd15131b1fb112d92d8c2ce69ac1a6b8c5d5bd6a931efd578b672a96d": {
    "art": "98441cecc164144cf05de42dd70c62fc2fd8fceb057822c205a42407d23ad8a0",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "4e38e11af0bf20cfe061004991197a5dff32a7cd4f41d17900b7af5eab405113",
    "size": [
     640,
@@ -25155,7 +25442,9 @@
   },
   "7181640df2843a9464e0fe89eb0ad8e54b7bf4ad81dc8d4af7e3dea42cf4f388": {
    "art": "1aaf1cc903dcc6214e67709736446f1b0c94191b25ebd65949d597bdd463b950",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "8f0df8f98289d06ac0ce824de6d06ee5c2111b541a3d974ea0cf14e30924c0ab",
    "size": [
     360,
@@ -25575,7 +25864,9 @@
   },
   "73176f43d288d7d86daa28d19b6e2beae3d1ed4b6b283b3e90d82321841b1506": {
    "art": "a13707a1f8468f50077a0f43306a4025090cf4882c834f645da3739e61c49cdd",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "478690008dde968b99ef9f9c8a215ee9b8ed20541facc5320eea08ef47b6d26b",
    "size": [
     640,
@@ -25894,7 +26185,7 @@
   "74d9afff1be3950870c0fa8a17184bbc089b5d96a57c5d35e3c230ef23f26005": {
    "art": "e3821169b068c27a3bdd287a8be22d415b01ab83e1fdd6b44e5e04cf510d2b7b",
    "maps": [],
-   "provenance": "30eb12e34ce2125a1634ba7f8fed3bb44fb20a24895fcd4bbd79009cbf39de66",
+   "provenance": "a609dab487167d0fd1c543ab247765224a5ca5a312738b8f665a545e34bcdf79",
    "size": [
     640,
     316
@@ -26249,7 +26540,9 @@
   },
   "768a9659bb1a994484871153d256d99eae48cbda43ca9c68a2ad132d6828c650": {
    "art": "872260a8dcf7dc3bd4a59636ba06f0582fd0828be7bf05f9cbd5aeb390fc2f8c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cd1419e9026684de6c067bc023ce3d085f9a63cba5183592d4653d2fef3d99f5",
    "size": [
     640,
@@ -26334,7 +26627,9 @@
   },
   "76e95426d67af82488329578e94bb2ec5293937aa5cb2569eae6301deef0fe29": {
    "art": "35b86f48facb2a5ba21defc3df8e36deee7dc035337bbd0ebdf555128fae6e4f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "1d1e885cb7426360c1f1aaa6841098b4cf304144a05118c7e30c34fa6bd4ff32",
    "size": [
     640,
@@ -26357,7 +26652,9 @@
   },
   "76fbfd1e039cebb115ec18bbce36683e01705505d8e44277424ddfa0839af6c3": {
    "art": "f5064cdabe3a9513ec9a9dcca3844dbab5435775ec922f7a013a9efc504be50e",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "d9bb22fee1f4169fd7ecb923d5a4728c768ba92e4684714448a6898337114461",
    "size": [
     428,
@@ -26507,7 +26804,9 @@
   },
   "77a230fe1293500fb7524653dda9b2cfb7dc36bc569d8420ee8a058afcd66c8c": {
    "art": "a8b233719b3ccbdfdded09103600b7bcb11fb17b62806e4d9596e97c507cbfee",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5f35eb0d5c04c0c894c88072453c362ec33030017516676f467c9c201d5b45f9",
    "size": [
     640,
@@ -26554,7 +26853,9 @@
   },
   "77da4e1fd1194533af90f4841050c476e5de6111557e2890986b8fa13af10dbe": {
    "art": "570b1be73b81c96f685c91fce78a72c1afa135a685679cc2cf5775f23e4d57d8",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "36e9527443694bc4e571b52805d57af2a2009092d6de29c694848d313be86088",
    "size": [
     332,
@@ -26667,7 +26968,9 @@
   },
   "78246c65ed3d0613dd0d5113da2602cd149d7f7d126d7a17377ef66a011e1cde": {
    "art": "9b3e8ef56f2219f9aa44e3a1e7b6bfc4367e3671f288abe1421fb1f49e2795d9",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "ceb03fc102e9237ebc45b66f0b8b443152d318b9035079378dbce35b2d8bf41c",
    "size": [
     280,
@@ -27072,7 +27375,9 @@
   },
   "7a6ed39f5546d97bca4b4338ebd20a5a2232763b2818e6b312a9baf38368b0d0": {
    "art": "a177ef4af0a71e426c14525b5dd32e3a3cc7ce15d82579af86f14ada12290076",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "afa2d3a9557ff73d0b89616094dba0385116c72b9df9935f36e139bb4f177995",
    "size": [
     640,
@@ -27102,7 +27407,9 @@
   },
   "7a84b2e9f442eff8bd093dfeb1bc0496c574911e0c0a791510e39c4c7df290c6": {
    "art": "f9332c2dd21f76fdf0a4d84e1e55670cfb285dca1e87398aa5031ab825fb2791",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f1101d5ed10e4d89de945c6a49578174c678b6b9229059ccec31187434657b99",
    "size": [
     640,
@@ -27133,7 +27440,9 @@
   },
   "7aa8f1e62dfb91ac9d904375b24b0e357a6acdd57e23c5f9845af627c34d2a5d": {
    "art": "0c4e0fdf1e93bb222a07f36cd0f2c545bc68794682420340cce29b1c72671e75",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "240b03cc7cca940b77522324f8db407c4f7a1d73130b15580df5ad87090a5d6d",
    "size": [
     640,
@@ -27589,7 +27898,9 @@
   },
   "7ce106758bedff7118e88fa4823c7d0430be5020be638b895cd45588d64b3e63": {
    "art": "0d793d55b8778ea2fe4373b65aed8954808de961270813334495a5ab280f7cd0",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f02e37ec0f2831768338fc0931f894d9781a35182ec3d5061b570d0721c872b5",
    "size": [
     572,
@@ -28179,7 +28490,9 @@
   },
   "7fbaeb57791dcd17e7aaff5fb3d27eb588a59632f35dedf8ee5afb9c1680933d": {
    "art": "43c890e3b03dd36e1ce51c1a47a4685ae7bd7d9b30c7cb0171a5b005e7672a45",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "427c3d7105a50ccbf496970bef7b8ddfaa2cb0038104b7230ca8a5f2c186fbe7",
    "size": [
     392,
@@ -28354,7 +28667,9 @@
   },
   "8094c04438d9a2e2664a2db299ec33cda18c192f2a33bab88edbee320c855115": {
    "art": "bf40e187fb170b816e2a8abb25a901cb960b1cef9f77053b641f21b20303f983",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "1b703030e20f9f9d91b0ad1e93e74eb794534e57ad1e41ffcc2d2959a0f2a99e",
    "size": [
     640,
@@ -28550,7 +28865,9 @@
   },
   "816b75c7764f966ebbeb5407cf782003dabcfbf28aaa86fdb4068a1f6ed2495e": {
    "art": "0205e9aab57b37db0f0bc3547004ec85c77d54210a2269ca5fab8cbf9d376a61",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5e74896a585e65f72e67d6a01af8458ceb13213937ad8fe34f6c7ec7432d7418",
    "size": [
     388,
@@ -28844,7 +29161,9 @@
   },
   "830f31c8992259de89ac43f6c89c80c6bd9f62248b3c57394961a3e3d7879344": {
    "art": "b2c485ecf60e49b00ed5c83a3f21faf5eaa1e96820bffca2970acc5b1d484593",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "536fde8664fa2bb84c0f64f41c827dd0bd970b3abcdaff2b08840769ec839c5b",
    "size": [
     320,
@@ -28853,7 +29172,9 @@
   },
   "831822fc8d616a1ae30383d1caa24b41d06379922d4c31f1869fc7f3c057d1b4": {
    "art": "8909266031216c26d999a87dda90e8e5059e36739e0dac1ae58f37b4f73bbf52",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5e74896a585e65f72e67d6a01af8458ceb13213937ad8fe34f6c7ec7432d7418",
    "size": [
     640,
@@ -28925,7 +29246,9 @@
   },
   "8373cfed1b20fd64265eb02807f7063e26d86d1693c30186abcf37790053861a": {
    "art": "870d85aa477717dc91b8d2c733dbba35699050fe1c50dcccaa821ca03a463f86",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "7499dfe789b74b5084248cec243c33cc755c543939a911d553ff5f216088425b",
    "size": [
     156,
@@ -29308,7 +29631,9 @@
   },
   "857e3705b8cd3d1abc11da00593b518ad1fbe703bac637d4956e3da3bce342bb": {
    "art": "482b4083ac7fefd52ea7b940c9f5fa122a42b33c8d1dfbf2622afbfe2e35b770",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cd1419e9026684de6c067bc023ce3d085f9a63cba5183592d4653d2fef3d99f5",
    "size": [
     640,
@@ -29503,7 +29828,9 @@
   },
   "8661f42142369dbc15119024e609ebb92ae441beced6f63c05e212ae1131d1e2": {
    "art": "12c6dbd7bfb44d90a8c33fbd218bf0069ff96a9cb1800e10db3094b8fc229d83",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3cb94ade5e2cd045ac293d17150c9d9028a03f626f9802d3d83fa84d992076d6",
    "size": [
     640,
@@ -29588,7 +29915,9 @@
   },
   "869a4a2148d419c32f0d13a473876d3e63feac1e018c803e97865ccedb15936e": {
    "art": "86f18b86f5c70a2ac77f7addb40c8dbe7addefd595b7196a56d6e1b529311c3d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5855574eb78daaa9a02bfd2e0678cb290c5b55a2fc6453e5d1e64a9106a81456",
    "size": [
     384,
@@ -29743,7 +30072,9 @@
   },
   "877258dcdaf1d6dce81b22d785067274dc0cfa41166d1b7abd1b428565a16e51": {
    "art": "431561605ea74e344370ff40aad7f633d19fcebc801d2379bf6ae0d80926ec44",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "a9d125b32d9cb57b0b22e2d3863a704871fbccc8fec46e751510f2e1c20befd2",
    "size": [
     640,
@@ -29978,7 +30309,9 @@
   },
   "889a8488fb3df29718542d81f6b55cd08ca9d6db821e69cb8e855ba4ef26daa8": {
    "art": "3bfebb7f950331fc507973a9e015ba80debb28e9f2bf6b19663b0e71c678c78c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "104cf1182cc541f188f0b7fdf243974f2f6454a32fc8d5f6251ea4cc67fccfd4",
    "size": [
     320,
@@ -30206,7 +30539,9 @@
   },
   "895114a3c9f589c6a0ce3f0bbaed14ac71903e30cdf3fdf88ad715fb339d7cbc": {
    "art": "e53f814a907db17457f08d13bbc13f3879d5c3299d54cdd994b30d3b7b7aad1c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "536fde8664fa2bb84c0f64f41c827dd0bd970b3abcdaff2b08840769ec839c5b",
    "size": [
     344,
@@ -30645,7 +30980,9 @@
   },
   "8b40dc4b6fd956434eb4e33ed796b5c35692f8b1aa33e85a5530277f1c804ee8": {
    "art": "b355bd37ff04b8c6c1c83ef331bf532494aae925b4598236850f85b67703036f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "89a08e14279328858806e27b1f71ff4847eb9062d8783263ef931f80ca5ef676",
    "size": [
     636,
@@ -30837,6 +31174,7 @@
   "8bf213904e38027b71ffd1e6fe861d0a8f1267743900751643f98b40aa62f842": {
    "art": "fe4cba1de25f9983d20ea985261a08abf49b5b90fca0ecac2ece06de9c4fbdf3",
    "maps": [
+    "caldeum",
     "ruinedcistern",
     "ruinedcisternv2",
     "ruinedcisternv3"
@@ -31160,7 +31498,9 @@
   },
   "8d961e2038ce4331ca26594a3c158f6f1fbf8458ef3bede8864a9839c596cadf": {
    "art": "bb1d3e0ad9541d25b862b369fbf244108d0c431ea7ca9fdbdae895c7641b294f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "29539d5c0d855b0d1bb86d64bc7cf6c65ca892bf41aa1c9199450341ab69a855",
    "size": [
     320,
@@ -31273,7 +31613,9 @@
   },
   "8df8375a8c98db243fbf722c6a37076dea5103289dd7223e07ff73730c9fe4e3": {
    "art": "86c443037cf79d2ad277b5fcffd9a35eee1d549d1baee9d3be4663b5ccb8f200",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "427c3d7105a50ccbf496970bef7b8ddfaa2cb0038104b7230ca8a5f2c186fbe7",
    "size": [
     200,
@@ -31282,7 +31624,9 @@
   },
   "8e007589b9be39dff51207e3848f6ed9a6a787fce694d08797b1a7abdd0ada19": {
    "art": "01674c46c25900061254497fe5d41695130379a1dc21d2defe3bcb3cfe8019e7",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "fc60d5e139147700d1c4d5e8c2f6ca053e5d51c3906ee331d36dd0a4110cbf74",
    "size": [
     640,
@@ -31681,7 +32025,9 @@
   },
   "8f8ba5485e820af9a7d6afe544bcbcfd6e1b20c0830c6231849d19d87764098e": {
    "art": "7873553b391ac73119da6a59a1d8fdc038368fc5e67a151a10028e8dc9999794",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "4e38e11af0bf20cfe061004991197a5dff32a7cd4f41d17900b7af5eab405113",
    "size": [
     640,
@@ -31752,7 +32098,9 @@
   },
   "8fbd799a05671c2a8fb657574200ee5377e9d2c3d2f5b2b0d8692ff155c63180": {
    "art": "334c79d62871b73aa68df311b2a880149167ce402ac04d6d578a4190f39a8a75",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "1b703030e20f9f9d91b0ad1e93e74eb794534e57ad1e41ffcc2d2959a0f2a99e",
    "size": [
     640,
@@ -31928,7 +32276,9 @@
   },
   "904c5c4de453fe67a26ed9aaacea5283d03febd8bdb4062662ef07abb5bb024e": {
    "art": "cc3791c71af6b0828ad7e55716a4d79ae4152c4c2a6dee8044fbe0f32894eb18",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c6787671b042b70232e8979cc22a8fdd57f4f66ee0f52dc8a7da30c7a8593708",
    "size": [
     412,
@@ -32135,7 +32485,9 @@
   },
   "90e25ee248492c35223f10c2ad94ad6b2087dcf411edc608d0b52d441aeb4c6f": {
    "art": "f7effba373feda627f1df6caff6de0929e4c73116ba02c28e570681cf3250e3f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6a89beb151477032bfb94f47a0b304611036ac994cce50b0be74e0c365e8b716",
    "size": [
     640,
@@ -32218,7 +32570,9 @@
   },
   "9115346a6e95b413379d7e67d491fcaada1316f6d49293dfe08b84b9644d5298": {
    "art": "06fb0ded941089a32a1563abb45a8ebcf28ed561d2977b41480628adf8521779",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b8d30156f01a2162cc22eb0ca3b8589da373c93fc8f99e0cee5a2c64fe59addb",
    "size": [
     640,
@@ -32290,7 +32644,9 @@
   },
   "9148d2c54bceda13cbe6c3c1cc4ef948cac462ae8d86983184385f5835b63b81": {
    "art": "2fd1657eeae5f25ba818f88cfade275c9a7ba20ec5054f63c9d6ea1c9542670b",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6a89beb151477032bfb94f47a0b304611036ac994cce50b0be74e0c365e8b716",
    "size": [
     640,
@@ -32345,7 +32701,9 @@
   },
   "9189d3ca98e980a6870eda72677d417f0b609d9fa7b56b5bb82078249e3fcffb": {
    "art": "798e6b479aa51908cea330bb7650a5f357cd72725910cd2593e45193ed117ebd",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b8d30156f01a2162cc22eb0ca3b8589da373c93fc8f99e0cee5a2c64fe59addb",
    "size": [
     640,
@@ -32443,7 +32801,9 @@
   },
   "91f21d02b809566e34edc9bf35437576e30023655fec99cdab06ab6fff3f8cda": {
    "art": "97e90379e311166026c8999a430673ee11a528e39d5a1adcb54bbdb4fd551800",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "255bd081c7076d0a76d5a621ac8060e01e5138fb2712753557a7a08da55d80bd",
    "size": [
     360,
@@ -32452,7 +32812,9 @@
   },
   "91f50352577d6bbddce0ae872ca678d3dea072e7d44c9ef22f67b468bdde5e07": {
    "art": "159c12ec3966e208c11ff83a5c9815e2d7ea6a5a3912721e8b00b2d77582d356",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cd1419e9026684de6c067bc023ce3d085f9a63cba5183592d4653d2fef3d99f5",
    "size": [
     640,
@@ -32775,7 +33137,9 @@
   },
   "92f72fe379a938d1c55517158a59004898217cd7f7867aa6899d6e1080bbf9ee": {
    "art": "39a8bc3387cd9af2596a22a12e63fd02e19eb25a36a290a08a40830627efe5c2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b85b81c3589b29091bb4a63f0a0a7516cfc50ecf9c4406501ed90d90cfa7a664",
    "size": [
     640,
@@ -32840,7 +33204,9 @@
   },
   "931b2a3446f32e838e8d303a0f7c86fc5e6e48dc28be34f012323eef6625e301": {
    "art": "de6f5869412f6e6892cb8f886eead8ad08e257fbffe7dafc1f5a14b937b4af2f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6a89beb151477032bfb94f47a0b304611036ac994cce50b0be74e0c365e8b716",
    "size": [
     640,
@@ -32993,7 +33359,9 @@
   },
   "93ba1baec2da78b5ed865507158fed5eaf460a1241179ff8494f30a9d2d77ebc": {
    "art": "59ed282dc08484c13305b5b5cf9e9f8a1ca532ba4966dd6647f90cb4ed6440b2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "35e5ecf99cddf4fadff848d3853bc233fed9378aef151a60b80c2502b1ebbd01",
    "size": [
     640,
@@ -33229,7 +33597,9 @@
   },
   "9438434eca26a6191ebca54b76a1700a913a82425905c7c74c1a4cd46770bf5b": {
    "art": "0a568ac84cd044274c91a61afa2fa491b56afa2dc6b9903f241e583512394845",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cd1419e9026684de6c067bc023ce3d085f9a63cba5183592d4653d2fef3d99f5",
    "size": [
     640,
@@ -33298,7 +33668,9 @@
   },
   "946673a72c41843653d42daede9df32c657bd49b0258896b5d5b8ec4cfc8ca90": {
    "art": "52cc4449b5e0e4d94359fb697b5f5e0b5dac3ecdb1d8e668010504d1e6bfcf26",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6d62a04a03ede755daa6f74551ab25ddf3ae05007301f4c2cd5eafe62c013b9e",
    "size": [
     320,
@@ -33379,7 +33751,9 @@
   },
   "94d8c1c98dc4c53b753b49b1bb88be0ed59ceb8e6f50a70d8f139148b5fce7b7": {
    "art": "dfe2bbab19109c9ecc44d838df87d084a793af26b1b2cff8a668c471cec97226",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5e74896a585e65f72e67d6a01af8458ceb13213937ad8fe34f6c7ec7432d7418",
    "size": [
     376,
@@ -33388,7 +33762,9 @@
   },
   "94da09cd137770077cd8aa74c2895532b37ca17e8bcaf3edfe1178ce5cd31221": {
    "art": "742bc2acb5b2bc3218a11a6b2a880a2e781504176bab4c413bb6c1dd6e0c5dcf",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "01a339c8b0ba52ce3c017cbb97b47b6a1e1d1d817fb629b1e87912a1976ca462",
    "size": [
     640,
@@ -33748,7 +34124,9 @@
   },
   "96d9b1373b95e7a4944b47ea710846f24deda653c7df7b26223e3e036ac00e11": {
    "art": "77ba1127fe3112d212c86e22a5c27d8dbcb749f68d8cd408b3becec291a92877",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f65b464869edc494582116623af335ee2caefcf57ff3a9c88f4138f3ead49289",
    "size": [
     640,
@@ -33845,7 +34223,9 @@
   },
   "97395b61f795d82214e222700f03d63f00ff5fb2e787fbf23a49390b9fad6d8a": {
    "art": "272bf90b99ef232b8dae4427e41c2ceaf656d2b7dfad5eb73e6b96a0da37cc42",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "531a29e16cbe0f225ac86c3942d712e8c4e2e643daab2fe2e063c5cb355d6533",
    "size": [
     548,
@@ -33869,7 +34249,9 @@
   },
   "976af1e4671598d46668dd50aaa3697f0a5bd25e9c9cca6337c09470c66cc922": {
    "art": "ef952b608005d834bf04fe86dab4f5ea45b1ff6ce5588ac5198b93ffd61ac239",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "36e9527443694bc4e571b52805d57af2a2009092d6de29c694848d313be86088",
    "size": [
     320,
@@ -34064,7 +34446,9 @@
   },
   "984fb086237f2af04676cbe240fb700cd529bc1d47103044762cd3e9683162d8": {
    "art": "ce3adb1919860849207b77c2e1abf857b330ae29a465280d1c9524116af513a5",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "89a08e14279328858806e27b1f71ff4847eb9062d8783263ef931f80ca5ef676",
    "size": [
     640,
@@ -34180,7 +34564,9 @@
   },
   "98de4b045efc8aad4cf9b1e9636ce3f8b44194ba41a2574f4b06960b284a8bf0": {
    "art": "c95878a3440dd67ee6b6097cc4c76e5f81d9a7ece559da1c53b521770d354ebf",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cc69445074557a637ce6c1c2c87e21f1a2a92af9dea6014657e0fa43f36ec5b0",
    "size": [
     640,
@@ -34265,7 +34651,9 @@
   },
   "9937f79dd68ddba43a4db6642883445bff27e505065beae828ff27774809d5d5": {
    "art": "49086c50d977353984ef995cc6e60ee96ef18e5b3de1c46abe6bba840a183489",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "525ecbba331684a01ed3af3332e61bdc5063844e6225152f0e62edbe6c90a28d",
    "size": [
     640,
@@ -34308,7 +34696,9 @@
   },
   "99781aee7870bac88cda5023042f0c531f313e770b35bc0bba04ba7bee9f3fd5": {
    "art": "9ebe62e2d77e350a113d4f1f0990b513145d10204302c7dcde365d54b6d0d8f7",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "29539d5c0d855b0d1bb86d64bc7cf6c65ca892bf41aa1c9199450341ab69a855",
    "size": [
     324,
@@ -34361,7 +34751,9 @@
   },
   "99ee8e79daa5b29267cd7437d7a594af9f2846669833f5f9d847ea98ef292b7c": {
    "art": "0636a15b557fb58bcbb05fe524bbb5f4ababdb71f305cf1f252f200c7bb31724",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "afa2d3a9557ff73d0b89616094dba0385116c72b9df9935f36e139bb4f177995",
    "size": [
     640,
@@ -34602,7 +34994,9 @@
   },
   "9b172427146e159ebf8dc0fff6ac487942fea29b5a45a22639725eee8bea350c": {
    "art": "139d265fb0cc52fe06059c2df5de473b12be6486a0988f11201bedecf69e1210",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "8f0df8f98289d06ac0ce824de6d06ee5c2111b541a3d974ea0cf14e30924c0ab",
    "size": [
     352,
@@ -34691,7 +35085,9 @@
   },
   "9b6e280486744e148168b0277f96dd3287dc1483fcaf0795a81cfc8a4a93f713": {
    "art": "b13619144dab186b49ba055d3542d74b8266701e9ecb9542aa37484013398b7c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b85b81c3589b29091bb4a63f0a0a7516cfc50ecf9c4406501ed90d90cfa7a664",
    "size": [
     640,
@@ -34802,7 +35198,9 @@
   },
   "9bdc29a6c57caa57273918b788acdca28f959ecc3f83077f5fc5862e07702dea": {
    "art": "c90c2aef89d9c40a92fb6d61475984381ff0b375ab5fc754e2bf29724f5e549d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "8f0df8f98289d06ac0ce824de6d06ee5c2111b541a3d974ea0cf14e30924c0ab",
    "size": [
     360,
@@ -34837,7 +35235,9 @@
   },
   "9bf8bc3d8c96aba0541580dd13f7d85a4cda4ce15a216ce5f5a04214e06c6bc9": {
    "art": "3f33de6478a93cd8c92f32a119d31e67a7562c73f8cde86ac51a6b4de4736343",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "77e97404b5760ba0c4a79773aea32d3de0fde56c0af526e5e3451331fb1fdfb5",
    "size": [
     320,
@@ -34846,7 +35246,9 @@
   },
   "9c0fcbb624ed600b1ed2384ff5c08e93765bae344c67107c4ce4f17e1b4eb45c": {
    "art": "016e84e7ae922d70117f0341dfa755e637c32ac0a743e1dd4bc8c76efbf707e3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b56bd7f0cfcbaccc8becf1459a983ef5b884a7f8a66cf819728034f4ebdac8dc",
    "size": [
     640,
@@ -35003,7 +35405,9 @@
   },
   "9cef90d8216103d663722fe2e1632fc1e2fe69cad012c272710d7c61de6e60e9": {
    "art": "1c830dfa7219b872d549932e5f75aa7a27c9693c5a4e7efa7fcd5c3c7f0ce0d6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "29539d5c0d855b0d1bb86d64bc7cf6c65ca892bf41aa1c9199450341ab69a855",
    "size": [
     328,
@@ -35154,7 +35558,9 @@
   },
   "9d6728e71a45cae14e933bae9dab383d31406fe05d9ab347886a71f019ee9419": {
    "art": "b0e9996c6807f78c13069a6703968bca4094137e01923b073284a9aaec59fad2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "afa2d3a9557ff73d0b89616094dba0385116c72b9df9935f36e139bb4f177995",
    "size": [
     640,
@@ -35307,7 +35713,9 @@
   },
   "9e1b5fd1a032e4b526809809ed4a9bcbdd1388992bd1a8f738a83bd9cc71ca71": {
    "art": "ffb541dac8ad199e18a30b4a66c8f402350156a0dde75e1a147845838dc19466",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b8d30156f01a2162cc22eb0ca3b8589da373c93fc8f99e0cee5a2c64fe59addb",
    "size": [
     428,
@@ -35481,7 +35889,9 @@
   },
   "9effbe5d23f60ab6f793bba5630ab7f89144e6e9544e7bdceecc1e87d1224311": {
    "art": "e5280796c19541c2bbd567c1742ce14d4b994d427ecbae2d50d1056c28cb290c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "42995a52885290c17c081d7014d644388327e15d8c1a811ca4be6276fb81318a",
    "size": [
     640,
@@ -35919,7 +36329,9 @@
   },
   "a18553af963fc7d95cb36eefc663c8424bb625f4023465175858984b8f9ce73a": {
    "art": "041d03c235b420b880782e5ef40f20893bec298acb6571c0809e794ccec2da87",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "104cf1182cc541f188f0b7fdf243974f2f6454a32fc8d5f6251ea4cc67fccfd4",
    "size": [
     380,
@@ -36047,7 +36459,9 @@
   },
   "a207b01f8d6733060727ac0b16d5ed9962e0af3d666f32d91490b706f85d1cc5": {
    "art": "ae8825679c322b5ee58e4d371f6c1f9da8310c62a358ae6cb515e95f307f77de",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "4e38e11af0bf20cfe061004991197a5dff32a7cd4f41d17900b7af5eab405113",
    "size": [
     640,
@@ -36082,6 +36496,7 @@
   "a24777eb36522165a89ecf54e6c5820d97f9663c3605cd82d4725f2d10841cd3": {
    "art": "45b3172fc0b8c18231c3ef047db80606b781f01801dc098083b2c0466315f2a6",
    "maps": [
+    "caldeum",
     "tomb1",
     "tomb2",
     "tomb3",
@@ -36096,6 +36511,7 @@
   "a256f2f785b5adfbcfbf2f9927bbcbbf12f3d2335091260e867ec92d1154121e": {
    "art": "226c92df88ecdd7f278204d7c9bfcc268b8cac44f84e624153bf7f9244c7c688",
    "maps": [
+    "caldeum",
     "djinnsdomainboss"
    ],
    "provenance": "f65b464869edc494582116623af335ee2caefcf57ff3a9c88f4138f3ead49289",
@@ -36566,7 +36982,9 @@
   },
   "a47e78b33795d9d904adb55b942721f4d71e7cd7a4a9fbd9363ae3e4040017f5": {
    "art": "f232e8d1eacba5fd4cc9a0bdc43dc1b314372e057d0b335a584ed57a599ac20a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b56bd7f0cfcbaccc8becf1459a983ef5b884a7f8a66cf819728034f4ebdac8dc",
    "size": [
     640,
@@ -36682,7 +37100,9 @@
   },
   "a4fe3743011725384898963efdb0474def0c209098b6c0f5116ecc3722afa592": {
    "art": "2ce77c31e08184b15730be1e9eb52f8a989ca85a52b7312ce15087a3ad462b64",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "ceb03fc102e9237ebc45b66f0b8b443152d318b9035079378dbce35b2d8bf41c",
    "size": [
     640,
@@ -37415,7 +37835,9 @@
   },
   "a89d10dc11f7e4e382cb83302c61122100653bbf4f6f31e4776075a049101da4": {
    "art": "8ce2392a93b594d3f96ca7d2ba98885dc908867d18b1b0c293701b5548f9e8e6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "77e97404b5760ba0c4a79773aea32d3de0fde56c0af526e5e3451331fb1fdfb5",
    "size": [
     320,
@@ -37637,7 +38059,9 @@
   },
   "a94e96ca6f0af06e4dba6f0f633fbd7773017bc9d3688466540f130a61d30418": {
    "art": "90f096cfa8502ecbfc576b20d66b1deb508f38115f28d40a1528480829d68033",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "427c3d7105a50ccbf496970bef7b8ddfaa2cb0038104b7230ca8a5f2c186fbe7",
    "size": [
     272,
@@ -37775,7 +38199,9 @@
   },
   "aa1771b80032d8a9933df76c704a388ed824125da517e36b63e4d32a9b061e17": {
    "art": "ac869b72a5921b9ab475785ff4a8dc291f5f2e777b93f042290cef5cdaf9bf53",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f02e37ec0f2831768338fc0931f894d9781a35182ec3d5061b570d0721c872b5",
    "size": [
     640,
@@ -38651,7 +39077,9 @@
   },
   "adbcce7eda962c03a361c6fcb0732de58a902f288463ba3e04884c3117803c34": {
    "art": "f62f9cd57b0124d608704c5bc67f42485a84d98d2dd788aa54ec24f7c06656f3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3ba736b250d10a010a98a5f9d192b109a0acc04410ab51e67e541d174e1448c2",
    "size": [
     640,
@@ -38921,7 +39349,9 @@
   },
   "ae92ec081fba0fb208cc9f7dacd92dcbf552482e5a44dd1ee192e4d90adbc253": {
    "art": "e170beffb6a91e33dc319ffd1306d2c6760592c3d9ac39c0d0f7ba33e5fab765",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3b7c12c40953a818197fa61bc663b4d59aa6f3aaf5e81357758b0dec2f2b00d3",
    "size": [
     360,
@@ -38986,7 +39416,9 @@
   },
   "aeeea070604b74c09f00839293e16486143cdd2e889ab4cc097bbdf0b72fdcc2": {
    "art": "74752a2cf94a795ba25f58d026dc40cb4caab4cddb752483c13aca31bd3c3db6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c8141782e9b049fadad9ad42ff6d5c04d1689a2f11e70ba271f4473a98eb5028",
    "size": [
     400,
@@ -39026,7 +39458,9 @@
   },
   "af3c7bef928b987f8085bbf38ad58be73e5b577216c664e5a7c09ee9fc1b093d": {
    "art": "aa16178957bfa2639d463c8358183728f0830696d69daddb82cc0b8bdf331815",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "42995a52885290c17c081d7014d644388327e15d8c1a811ca4be6276fb81318a",
    "size": [
     640,
@@ -39300,7 +39734,9 @@
   },
   "b092fd554a298b76db5cefc5e3eed314fae73037af9565c306897931cc14fe06": {
    "art": "9596fdad44cc50d007f9f2123c4454a11d00efb98cd101ea53e826702d2a7731",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "9b5284054b719fc04cc2362837c75c92345f6d40c985b64428d7229cd5d9f2eb",
    "size": [
     368,
@@ -39490,6 +39926,7 @@
   "b1949c710273167f1cd6ef88c5130f7fb0dc606ae27dd41b91c0f6975b2e2467": {
    "art": "c3bc128c4bcd800dd95aa11977e78a15e140d91f31cb2c5d71625437da522096",
    "maps": [
+    "caldeum",
     "djinnsdomainboss"
    ],
    "provenance": "3b7c12c40953a818197fa61bc663b4d59aa6f3aaf5e81357758b0dec2f2b00d3",
@@ -39602,7 +40039,9 @@
   },
   "b1f56e14ec6fccda3c9f3e2ca86b86928592dd784ee9013ddbafc4940a0ecd94": {
    "art": "2a05b827fb34dea7e846c397c8b112221c517b73be595bf586e2748c2d2944fe",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5e74896a585e65f72e67d6a01af8458ceb13213937ad8fe34f6c7ec7432d7418",
    "size": [
     412,
@@ -39626,6 +40065,7 @@
   "b1fe3c1f6e354ebfcf4b1efe051080ab8330f8303eecdc3d1a86f251aad3f615": {
    "art": "46bdb61b56ecf90494169c639fbba94f7d956a3cf11f9f7aabb9e0777a5f67cf",
    "maps": [
+    "caldeum",
     "ruinedcistern",
     "ruinedcisternv2",
     "ruinedcisternv3"
@@ -40047,7 +40487,9 @@
   },
   "b3dd6ba4795be132f1ca4a8de113d0bc1005430f9e9a71f765ab6b4e81ea4ded": {
    "art": "fc026949487d7d4744cd58cb50231d4ba25c78d9a600de88988d8e8b7a90a750",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f65b464869edc494582116623af335ee2caefcf57ff3a9c88f4138f3ead49289",
    "size": [
     640,
@@ -40056,7 +40498,9 @@
   },
   "b3f21ce7146d35c5ab2078d0de6357174ce0276247075a6f440254ea3b12554b": {
    "art": "85d35ed061a1d8c75f93e63363fe0fa233553209cb11f3e74ed699eb91599106",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "074cf2230856985bbc66ca0fd1a4ecab103453fc34c88338feecd517ca503ffd",
    "size": [
     640,
@@ -40154,7 +40598,9 @@
   },
   "b46f6f3d9638a3a375c4c6736a5b9302b66e649deb11d94457f0d1f56701f1e7": {
    "art": "e422f73a509255bceb7fe26e70edf358640c0f646e4b93bedbbe45c2cf3d78d4",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f65b464869edc494582116623af335ee2caefcf57ff3a9c88f4138f3ead49289",
    "size": [
     640,
@@ -40949,7 +41395,9 @@
   },
   "b876b39cc49ee719a20d2debbf8472cda92cbef9d027bdcdb5d63f565cbba98c": {
    "art": "6b7c3c80b6cbc1e8b05d3c7563eec89ec10bd33d7f6832491ce592475ef87f3b",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "4e38e11af0bf20cfe061004991197a5dff32a7cd4f41d17900b7af5eab405113",
    "size": [
     640,
@@ -41148,7 +41596,9 @@
   },
   "b975187b37ec8abe34ed2d996ab22960070dba4f057bcb19ad8e1943140b612c": {
    "art": "62731dd7f6206ded2c1b6c16fffdae645460b56e39eef7a88886eff1dd1e800f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f323154bc7d3004fdf35b869efdc5a1297ac2ab065ae38736b97bd208bb26dfa",
    "size": [
     640,
@@ -41193,7 +41643,9 @@
   },
   "b99e5f29a76339a0883fad9506deda5789d34566f202c4731efa757152dff145": {
    "art": "9c775d38903fb6414fe692efd1b20554c4addcf2dd253dab943a2ce991e81b86",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3b7c12c40953a818197fa61bc663b4d59aa6f3aaf5e81357758b0dec2f2b00d3",
    "size": [
     320,
@@ -41345,7 +41797,9 @@
   },
   "ba2c80c32aa9becb8e339cfefc249b4a9b7205674d0693d5dd2cdd4aa60d72c9": {
    "art": "37ddff3c533d82432bbc1d5f763a3ce19e31829e8dddefd85fecd095df436811",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "d9bb22fee1f4169fd7ecb923d5a4728c768ba92e4684714448a6898337114461",
    "size": [
     640,
@@ -41562,7 +42016,9 @@
   },
   "bb366b77a00cc30c1bd25c27eb418dc7af55f9a356c7499e05acaf44faf5232a": {
    "art": "d81d92b8968d8497f307e51197922eec7ec48e70c2339daef73a10b92b9d6819",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b85b81c3589b29091bb4a63f0a0a7516cfc50ecf9c4406501ed90d90cfa7a664",
    "size": [
     640,
@@ -41665,7 +42121,9 @@
   },
   "bbe8b5e0b54751b41316327ec87023b7fe21dc60bcad8ae1948fd5cf6354f96e": {
    "art": "b08d7802cfd6dde9c98a6cc212103e499e331920bcd28a8f2fed3474d37b2c7f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "255bd081c7076d0a76d5a621ac8060e01e5138fb2712753557a7a08da55d80bd",
    "size": [
     356,
@@ -41776,7 +42234,9 @@
   },
   "bc5fe5760704cac610aa0b41688a410eecd689f8ce0c99e22535ca2953fd9cc8": {
    "art": "fc7e7471afaf31999a26ead23d0be36d5f9883925672faa4edcf574d46f1fe80",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "255bd081c7076d0a76d5a621ac8060e01e5138fb2712753557a7a08da55d80bd",
    "size": [
     352,
@@ -42022,7 +42482,9 @@
   },
   "bdc3a36667d9593ec86eede865ab086c5de5a29476db9970cd296c5ff67e9b54": {
    "art": "541965a204baf3df03f8a47db816ec0198ffc602769be3cbc66f69a1f1bc8ff3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f02e37ec0f2831768338fc0931f894d9781a35182ec3d5061b570d0721c872b5",
    "size": [
     640,
@@ -42042,7 +42504,9 @@
   },
   "bdcc6e07675fbcfb73506e6ba0a5b3e01acd12ace0073182bcc7a047170c49de": {
    "art": "59b87cfe6da3ff55aff0e70f6a4e1b518bf9fe49b9423c462dac60776466e96d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "4e38e11af0bf20cfe061004991197a5dff32a7cd4f41d17900b7af5eab405113",
    "size": [
     640,
@@ -42158,7 +42622,9 @@
   },
   "be4c283c13390d5a68be557fab41717beb99775aa0280abde5c892ec65bf2f08": {
    "art": "59db7e93afea5d325e01a8efe5ad48d4b99261c372b1440476ac6de7a418ba12",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c467eb0dbbd2618152599af7e572704af11c45ae6cdda7d89c2da9eca09a75d5",
    "size": [
     640,
@@ -43025,7 +43491,9 @@
   },
   "c1bc77c6129fca28d4656916945ae914dca888e27bea4f75485f963f97e0ea79": {
    "art": "e1454a3a51aae73f7f22df061a62b0314a67d9c832f009335801af651de5b939",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "240b03cc7cca940b77522324f8db407c4f7a1d73130b15580df5ad87090a5d6d",
    "size": [
     640,
@@ -43075,7 +43543,9 @@
   },
   "c1d4db18f92089f46a018088bac415c6e00bfe87364112aa462fdfe3f970c47d": {
    "art": "8aff9d50b538b2167831eb3d4ed587a48bd151e45ceb0c3adc15e82232bfc71c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "29539d5c0d855b0d1bb86d64bc7cf6c65ca892bf41aa1c9199450341ab69a855",
    "size": [
     408,
@@ -43123,7 +43593,9 @@
   },
   "c22f6f693bad7c030c0a5f1b26299ef28752c4f62b6160c2c9bb1f8211add7d3": {
    "art": "ecda94e71c9d42ec50043ee1400eff2f5e306ed8b3bf37fd7378685a73227844",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c6787671b042b70232e8979cc22a8fdd57f4f66ee0f52dc8a7da30c7a8593708",
    "size": [
     640,
@@ -43401,7 +43873,9 @@
   },
   "c332274881e907409a545c1add7962802428f8e750627dac24c3ad8d5a53f407": {
    "art": "baf42cead0108abb24bf91ca219d78785b66f30edf006e56d702f56e7792e408",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "01a339c8b0ba52ce3c017cbb97b47b6a1e1d1d817fb629b1e87912a1976ca462",
    "size": [
     640,
@@ -43480,7 +43954,9 @@
   },
   "c39d105ee89e52dd1a7a488fd5d90623b3c9b9f8e2e0d46304842353b9226942": {
    "art": "9b2e3a414abc8cab6e1017e60aabeab7ea45a45799f71c7dcd7cca5db458956f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "536fde8664fa2bb84c0f64f41c827dd0bd970b3abcdaff2b08840769ec839c5b",
    "size": [
     320,
@@ -43526,7 +44002,9 @@
   },
   "c3e6fdeb8bad8fe01b9c5818d8aa59cb7659120437b4c8ed014e89c5f56b454b": {
    "art": "6b0aec1d253ff6853d2ca3a7460f9472abc0b07ed84e14f000ba37c99b2dc906",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "478690008dde968b99ef9f9c8a215ee9b8ed20541facc5320eea08ef47b6d26b",
    "size": [
     640,
@@ -43767,7 +44245,9 @@
   },
   "c50f79a79583db8c3f14db4f579f0510c00244247362004010cccd197f5c39d1": {
    "art": "e71b66a0b1270b2b1d10b89bed58cdb7e7a40496b42735b434ec68f1e375110d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cc69445074557a637ce6c1c2c87e21f1a2a92af9dea6014657e0fa43f36ec5b0",
    "size": [
     640,
@@ -43965,7 +44445,9 @@
   },
   "c5a0bc46c3ff5619dab92a10187b05b8569a3f7b8e8e27e2ae9d47b014980ad3": {
    "art": "fd797935b8927111fd281712159ca320c0c326e25fd92af6dc96d3604211c864",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "afa2d3a9557ff73d0b89616094dba0385116c72b9df9935f36e139bb4f177995",
    "size": [
     640,
@@ -44379,7 +44861,9 @@
   },
   "c6e65ce13c1c7b75c75e76e79a0a0c51d276ca921d02b0add18462e8f6a2a102": {
    "art": "0ef546866affc587c84a94e8f5bd803cb95e25b521b8698eb6fc1ff20e53ca3d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "7499dfe789b74b5084248cec243c33cc755c543939a911d553ff5f216088425b",
    "size": [
     168,
@@ -44414,7 +44898,9 @@
   },
   "c6fe49b95bf492dd2c3b1d7b0f5af44804887206daeb841761960593caea73e6": {
    "art": "3ccf8824d8b96bd135759a6811996eb3b8f3ccce9a26baf0484387478448fd68",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "72b280edfc2b5a753e2de0685c71e992cf845896d9797ea7b91a2c23bc11b823",
    "size": [
     640,
@@ -44452,7 +44938,9 @@
   },
   "c73cf00ebfc7d0d005aeeefe8a43b2ca8efb94c32a1464fb2c690e5f28dd5ddd": {
    "art": "9a848239df61f4ef3f1d2112d85067b7deb405d869e5653dafecfe9330376726",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "a9d125b32d9cb57b0b22e2d3863a704871fbccc8fec46e751510f2e1c20befd2",
    "size": [
     640,
@@ -44749,7 +45237,9 @@
   },
   "c8bc4312266d467b11298b85332c4a170f5f20fcbb9bbf64615bb17624a6fd5d": {
    "art": "bd9df844492f711a8a3a454e7e03751b4d1e92eb926058cea5fec4bac1a29ebf",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6d62a04a03ede755daa6f74551ab25ddf3ae05007301f4c2cd5eafe62c013b9e",
    "size": [
     320,
@@ -44771,7 +45261,9 @@
   },
   "c8ca835e6f35fc59b2c630c0a5daf790fcc44ca68abb7d8ac59e07195dae4935": {
    "art": "66f6633b9eb869f6c209b3eda6f1773a87336e0ab74a72ed52a9f7d43c4d3e90",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5f35eb0d5c04c0c894c88072453c362ec33030017516676f467c9c201d5b45f9",
    "size": [
     640,
@@ -45062,7 +45554,9 @@
   },
   "c9d0cc66bbab6511fcec58c9519fb3c96cd7b63f6fe3ad1554fef029310b7000": {
    "art": "9ed893dca324a2b26936e34a3d11660ee510951b678e5aa01a41d4710514e234",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "89a08e14279328858806e27b1f71ff4847eb9062d8783263ef931f80ca5ef676",
    "size": [
     640,
@@ -45206,7 +45700,9 @@
   },
   "ca7a81467e9ae6a2b8ac48546992ad51b453d2e8d618f309c66f61043e4d27cf": {
    "art": "785e20b9bfecb781fdd78dfe4bbc66bc700e67b7ffe2df8809535b2a3f4b1095",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b8d30156f01a2162cc22eb0ca3b8589da373c93fc8f99e0cee5a2c64fe59addb",
    "size": [
     356,
@@ -45315,7 +45811,9 @@
   },
   "cb056ded6a27ea65350d2ebbdd707de0f6680a09dba322399c52ce2d8e542bb0": {
    "art": "5dce1926a09a356f6ae58da9b1f48f0305685bf61959c63bfa15b4aea251b3ca",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b85b81c3589b29091bb4a63f0a0a7516cfc50ecf9c4406501ed90d90cfa7a664",
    "size": [
     468,
@@ -45350,7 +45848,9 @@
   },
   "cb0bb06aa517319b51af394ec207d37efbfe9d997099f1b94588b5ca3f087609": {
    "art": "bd28a5b1b026ec93d5f6b1a8a115a7aaacebc5876e6b11f0ff7b1f06164d87ee",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cd1419e9026684de6c067bc023ce3d085f9a63cba5183592d4653d2fef3d99f5",
    "size": [
     640,
@@ -45368,7 +45868,9 @@
   },
   "cb321e2d815b0c039aa7e5c4404aa11241d947c40aeeb33217bb1e31414218bb": {
    "art": "ca2df64e2b388e2418b75d3b8b63673e976195594f4094aeb9654e40de50db2a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b85b81c3589b29091bb4a63f0a0a7516cfc50ecf9c4406501ed90d90cfa7a664",
    "size": [
     640,
@@ -45564,7 +46066,9 @@
   },
   "cc2272496b2d6f9bc12bb1d5bf3da9205d0e95a0d5bdcfa35ea351f3bf31f05f": {
    "art": "39448ec8ec99d024b272200c0bd6ded66a67a66b57b2c2d63138270926e60bc3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "77e97404b5760ba0c4a79773aea32d3de0fde56c0af526e5e3451331fb1fdfb5",
    "size": [
     320,
@@ -45683,7 +46187,9 @@
   },
   "ccddccdef8342d8d7098705c22a2acf50eaa78ddaea5c00f61556bba6047e961": {
    "art": "a7cc0ea72c398d4250500ae8080f3465576db3e0fa390b8b00e99aab3eff946a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "536fde8664fa2bb84c0f64f41c827dd0bd970b3abcdaff2b08840769ec839c5b",
    "size": [
     384,
@@ -45911,7 +46417,9 @@
   },
   "ce7b8713a0fe2956adfc8ddb23faaf43b6f93ed3b871243952ba23fdfcd25ebc": {
    "art": "6ee1277f39bd0d9d480fe11b77fa816ae6cf8769e8bbebcadd7879d8427587c7",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6d62a04a03ede755daa6f74551ab25ddf3ae05007301f4c2cd5eafe62c013b9e",
    "size": [
     468,
@@ -45993,7 +46501,9 @@
   },
   "cee78a057137eba28404e526b3b73b51656cac64be173db3da7e05a94e1d955f": {
    "art": "6d870598a817b808d2022f2833214e1cf532e636040a0eaaefd663e067e74c16",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6d62a04a03ede755daa6f74551ab25ddf3ae05007301f4c2cd5eafe62c013b9e",
    "size": [
     320,
@@ -46345,8 +46855,10 @@
   },
   "d0f42a2739e0de3d13fc3cf6941a3068b6082eb7ade080c742dd851c1b014eff": {
    "art": "b5974af692415854c4808910a71dbfb151a8f8cb021d1c4d4a1ad14e04bbf666",
-   "maps": [],
-   "provenance": "30eb12e34ce2125a1634ba7f8fed3bb44fb20a24895fcd4bbd79009cbf39de66",
+   "maps": [
+    "caldeum"
+   ],
+   "provenance": "a609dab487167d0fd1c543ab247765224a5ca5a312738b8f665a545e34bcdf79",
    "size": [
     640,
     316
@@ -46552,7 +47064,9 @@
   },
   "d22bf2b353f920feaa978ca93bea534c5de137cdca0d9e6b56d04332fed0408e": {
    "art": "31490e8022da4bdbeaa08042ad8b3162cd79f571ba8fba14ee67c99a5406b218",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "427c3d7105a50ccbf496970bef7b8ddfaa2cb0038104b7230ca8a5f2c186fbe7",
    "size": [
     252,
@@ -46725,7 +47239,9 @@
   },
   "d31fb808c7fa6d5c6b2ac11ade26e3bf6bb3f24901e72a1a263b5f9e8fe89ba0": {
    "art": "cd1126e772239292b2d69f0784317db0c6045909e55d3401563a0f3d8c29804b",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6d62a04a03ede755daa6f74551ab25ddf3ae05007301f4c2cd5eafe62c013b9e",
    "size": [
     328,
@@ -46843,7 +47359,9 @@
   },
   "d3b35dee46c6938e8e75fed47772159c11737b0644486e4fe526a1dc688446ec": {
    "art": "eca9da4876e4c438b965fb29e1a556fa27da8b927585bccacd867dcf0c064079",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f02e37ec0f2831768338fc0931f894d9781a35182ec3d5061b570d0721c872b5",
    "size": [
     448,
@@ -47212,7 +47730,9 @@
   },
   "d55993920e758399aedc023ff68ff53648c33da58ea679f3178d67196234c264": {
    "art": "90ada97d27014ce18096c20ba13729e7d831678af3fec3373170780faadcd20b",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cc69445074557a637ce6c1c2c87e21f1a2a92af9dea6014657e0fa43f36ec5b0",
    "size": [
     640,
@@ -47776,7 +48296,9 @@
   },
   "d745dc54b318779c0cc5c00e7b9389d36c15316ca3c721db2c1763592f9d9137": {
    "art": "563ed1ba3fbd316d17a5a0012e54bda7f0856b20e893de4acfcabf14c1c3fe1c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5f35eb0d5c04c0c894c88072453c362ec33030017516676f467c9c201d5b45f9",
    "size": [
     36,
@@ -47794,7 +48316,9 @@
   },
   "d7689873a75c0b5134f4ceb34c96b653a5bbef5ce0ba4ab19fd71ab988c2bea6": {
    "art": "5b97d240336a37de7d045a962a802376b7113a5f0591552ecf925a6fcefdba2c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c467eb0dbbd2618152599af7e572704af11c45ae6cdda7d89c2da9eca09a75d5",
    "size": [
     640,
@@ -47877,7 +48401,9 @@
   },
   "d7db8768a4e39bb6273fcf6ad0eb7626460b5ef8f563c471f7811ceb7fbd0768": {
    "art": "40867994a42d7fc76b532f9cb0540fb17c911d0cae3cff66f4c4686f9a7b8233",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "074cf2230856985bbc66ca0fd1a4ecab103453fc34c88338feecd517ca503ffd",
    "size": [
     436,
@@ -48132,7 +48658,9 @@
   },
   "d97719cf377e9724544a7b7e2c3f042e0d86275fa5c12061c0d32f537f257b1d": {
    "art": "bed73b4f96e9cf2207c5db9b6549a1f336e00f4b621c7921530f8ddc4ed8d317",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "427c3d7105a50ccbf496970bef7b8ddfaa2cb0038104b7230ca8a5f2c186fbe7",
    "size": [
     640,
@@ -48408,7 +48936,9 @@
   },
   "dad8b74fcec20c0d7d56466865dc01589bb6425029685972f74e64f1dd06aaaf": {
    "art": "9fa8bbe267bc84d732c38ee18aa75003208f5c6bf2ce17a938e022602660b856",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cd1419e9026684de6c067bc023ce3d085f9a63cba5183592d4653d2fef3d99f5",
    "size": [
     640,
@@ -49987,7 +50517,9 @@
   },
   "e0d445433dac48d0ed4869f1fbd9d36e71e1c63b7e05c70d7a7122942f44bb70": {
    "art": "9b24d5d971cee65e8cbeb59c1ca4b2d4366ace0bbc6ea064357aeb6607b661f7",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c467eb0dbbd2618152599af7e572704af11c45ae6cdda7d89c2da9eca09a75d5",
    "size": [
     640,
@@ -50026,7 +50558,9 @@
   },
   "e0ea47a6c577e8b1b154ef58173c8ec3a62f7cb9d90304653f30fb44622d6b91": {
    "art": "b73eab358e919dad0b9725f0206e5c28fccd5418f408361510c73f2ad9baa3aa",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "531a29e16cbe0f225ac86c3942d712e8c4e2e643daab2fe2e063c5cb355d6533",
    "size": [
     352,
@@ -50048,7 +50582,9 @@
   },
   "e0ebb0075ce908801aed6fd48b0fb13a075040bcc52d4901a3c6533ed50b76cd": {
    "art": "de98347c4a8c1eb4604c47bbb49a1f40cd78bfae173f2e0576897c5dc7b7d2ac",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c6787671b042b70232e8979cc22a8fdd57f4f66ee0f52dc8a7da30c7a8593708",
    "size": [
     376,
@@ -50267,7 +50803,9 @@
   },
   "e1c3a7ba175d902cd330bf984ee6af80cdccd46370e79cebb11a8e1c544f518e": {
    "art": "0994f11ac74a7af1284886149bfb1e819c612fd8d8f6e0eeccf221c90f6352a8",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "6a89beb151477032bfb94f47a0b304611036ac994cce50b0be74e0c365e8b716",
    "size": [
     640,
@@ -50442,7 +50980,9 @@
   },
   "e2978cdee7cf3192def07790571d89b4918565d9956752a5b322a66b3d38ff8b": {
    "art": "7c1f9cfac9a5d8799f5e0e35fddec0ab899fd28b50c7274fb7d31bbfa7e106e6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5e74896a585e65f72e67d6a01af8458ceb13213937ad8fe34f6c7ec7432d7418",
    "size": [
     640,
@@ -50477,7 +51017,9 @@
   },
   "e2dbd3a63b8d63ae2e23c1fdee45ac5eda2a1c4f94d2844c0332aae981963a40": {
    "art": "534108a08cdccbcea3d1e13aa8801c37c52e794049a57000f1e18dc13da15fa5",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "255bd081c7076d0a76d5a621ac8060e01e5138fb2712753557a7a08da55d80bd",
    "size": [
     348,
@@ -50598,7 +51140,9 @@
   },
   "e3488329dfc22da3383dc31d8f3ee505f06020f73914cd16dddb3cd67a55611e": {
    "art": "410a6974e84db4c0d18ae87d0e32b02cfc733cdd31799a92c5d42ad340d9ea02",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "074cf2230856985bbc66ca0fd1a4ecab103453fc34c88338feecd517ca503ffd",
    "size": [
     640,
@@ -51025,7 +51569,9 @@
   },
   "e4e6a0300096942c02f5108f8f98b21c683b9a80263f80918d7b0ffddf5fcfb5": {
    "art": "167f8d716fb4c1dd47affc424a330dbed5da5696ae8269df227c7184667f260a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "525ecbba331684a01ed3af3332e61bdc5063844e6225152f0e62edbe6c90a28d",
    "size": [
     640,
@@ -51098,7 +51644,9 @@
   },
   "e5307b692db064fc2eda41f802dd4d77f4c253eafb511fe625774abe8547a68f": {
    "art": "73dc014ea696e3047778119d4ea0aa1f1aa549b929767e2777f225124dccd0a6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c467eb0dbbd2618152599af7e572704af11c45ae6cdda7d89c2da9eca09a75d5",
    "size": [
     640,
@@ -51533,7 +52081,9 @@
   },
   "e727d1a330beab99c7df1a7b95622cd3b7abab9d65efb90f974045809c36bea1": {
    "art": "5c0224f9989fafce3e7e4d5ab2526ac3099d4aa85bfea34416adc9c035659be8",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3a4a69f6c2600a28dd36a51484b92a591094360671c13e9ade98968b15dca909",
    "size": [
     640,
@@ -52243,7 +52793,9 @@
   },
   "eac071b2253940ad568667b95994670294c1c8c85db1702f397f88b7c8612317": {
    "art": "c7e65a7672507414ce1ad09d5e2e419c07dbdee5525bfa9fc0854657a55ddc1d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b56bd7f0cfcbaccc8becf1459a983ef5b884a7f8a66cf819728034f4ebdac8dc",
    "size": [
     640,
@@ -52740,7 +53292,9 @@
   },
   "ecdbba42da977db89fdc728c52b3668c09436927670aa670923ed48ad0e435f0": {
    "art": "ca53716944576c2619ed36b254767ef8d5862fdc510eaab8b0b8d1dcf0ed704d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b56bd7f0cfcbaccc8becf1459a983ef5b884a7f8a66cf819728034f4ebdac8dc",
    "size": [
     636,
@@ -52782,7 +53336,9 @@
   },
   "ed18df01296c0c5a21e230397021d2fc88342620738e82706e9f68fea3a3f10f": {
    "art": "f1a5ee6f1ad74a2dba31372c20ca3ecf3e81ea7e99ee0b841c91933bfc1ba5f2",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cc69445074557a637ce6c1c2c87e21f1a2a92af9dea6014657e0fa43f36ec5b0",
    "size": [
     640,
@@ -52842,6 +53398,7 @@
   "ed3ee61b3849cc835beb18aab9260d389cdbff462d6cfd569404a7fdeb8b1297": {
    "art": "121ef800300e1daa17bd14ee81823926275421d0e081d90e3c3c6a60568f4352",
    "maps": [
+    "caldeum",
     "djinnsdomainboss"
    ],
    "provenance": "3cb94ade5e2cd045ac293d17150c9d9028a03f626f9802d3d83fa84d992076d6",
@@ -53015,7 +53572,9 @@
   },
   "ededfed53dd685f8d4b0e1fc75dd3b584a0f6df45be7dbb0cf0b9fe50679cfaf": {
    "art": "b383256a3af1861a1bf4e3c5ecb8516a3bab27aea1bd74cb35f80762a5eeda54",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "fc60d5e139147700d1c4d5e8c2f6ca053e5d51c3906ee331d36dd0a4110cbf74",
    "size": [
     640,
@@ -53171,7 +53730,9 @@
   },
   "ee846a8c3078f995995d610a6e9885a0941d301d0ad8c13cced234ec321f1ded": {
    "art": "3d979a09651614e0cc8109eac60d23b29894fb6df301f1f22f6698113e783819",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "12e73c23076b251f0fde1d847e52c39f842af62f1c3512b4a649eae97ff56322",
    "size": [
     640,
@@ -53248,7 +53809,9 @@
   },
   "ef335bcefe80a21fe9aeb5206c798b0973540e68ad8c1626f7656433538d8bdb": {
    "art": "c35884a4f36dd5551d2da8f8a85e2323f486f985d8f5213d00a348b48737f69f",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "f53a364db30f6363a39e7758e91c6b76dcd0e6d22af8cd1ac9c62f9e9f75ac2b",
    "size": [
     472,
@@ -53257,7 +53820,9 @@
   },
   "ef592bac420016556887f2bb5747d8a751ff4be69a07be59ce74882c437344a1": {
    "art": "802c08150338c84ec849839560d26bba33043945993f29f72d738c32775c9762",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b56bd7f0cfcbaccc8becf1459a983ef5b884a7f8a66cf819728034f4ebdac8dc",
    "size": [
     640,
@@ -53558,7 +54123,9 @@
   },
   "f0e958e16978de8ff261ec2a48a9235929905f94e5bc25f83a6545ec9a278a5b": {
    "art": "6221f51d359b26b8b9a2c927a285ae86e4e114c70d565093ebf4cb402f7a5a9a",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "12e73c23076b251f0fde1d847e52c39f842af62f1c3512b4a649eae97ff56322",
    "size": [
     640,
@@ -53630,7 +54197,9 @@
   },
   "f131ed31594e8cc0bb8e5bff87ac88a3586e1781f9f671bd4b98f8b6e925cf4e": {
    "art": "6c8f7e80fb6f561607a4a7f96f66c6b285d0cf600f4ff34fdd2968b26c3ff843",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "42995a52885290c17c081d7014d644388327e15d8c1a811ca4be6276fb81318a",
    "size": [
     640,
@@ -54003,7 +54572,9 @@
   },
   "f2eed3eb9cb20867ecd67c1c58788d5d1161c429e8b9320984fb41702ca5dbd9": {
    "art": "04e00444dabb7a4675de785bce9ca15a584db863d34d9e3a83e5e1c3c46df8de",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3ba736b250d10a010a98a5f9d192b109a0acc04410ab51e67e541d174e1448c2",
    "size": [
     640,
@@ -54238,7 +54809,9 @@
   },
   "f479f350b177217b7f3c4a58497b70814118d860e6c1318dec3a72131a2bed39": {
    "art": "9fc8982dc6674062046f3ca9c2304925c4d2e31c901b5829b09cd5e928236326",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5e74896a585e65f72e67d6a01af8458ceb13213937ad8fe34f6c7ec7432d7418",
    "size": [
     640,
@@ -54437,7 +55010,9 @@
   },
   "f51845210093ad9d45c4701393e624da5449f4b475b08a841608c5e408d59d0d": {
    "art": "5ccbeb9de1f5547a64b4dfa9b6a6b91f39325db0f504e5cca963e2e9eeb06d5c",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "5855574eb78daaa9a02bfd2e0678cb290c5b55a2fc6453e5d1e64a9106a81456",
    "size": [
     328,
@@ -54563,7 +55138,9 @@
   },
   "f5911884344722b4befc0a27f48f22eedeca84b5c4dd3d4aa3c48158d0a8d4e2": {
    "art": "1dd3b034555f09633461f36035e016dd65947c037dba0b3f636645c671b89d19",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "42995a52885290c17c081d7014d644388327e15d8c1a811ca4be6276fb81318a",
    "size": [
     640,
@@ -54647,7 +55224,9 @@
   },
   "f5f066be25e87c76e191a982bb7858ae9ca4ed231cceda5ce675b40de4bc0a57": {
    "art": "ad772b278ad325aa4555274c178406bdb5be3d089cc73085181a9eaf80cd04a4",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "1d1e885cb7426360c1f1aaa6841098b4cf304144a05118c7e30c34fa6bd4ff32",
    "size": [
     640,
@@ -54681,7 +55260,9 @@
   },
   "f5f871a6e37b48ac593306488c094cb0011d991ed918d7fdc824d432b45d9f5b": {
    "art": "3e8f8f5101e5b66f01172218deb7e483b4d2f748fc852ab4d42e98d6f7f70204",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "536fde8664fa2bb84c0f64f41c827dd0bd970b3abcdaff2b08840769ec839c5b",
    "size": [
     320,
@@ -55078,7 +55659,9 @@
   },
   "f82ebbef726ba65a3aa950d403f5abcfceb6c876b5724740b10f0538386fe3ab": {
    "art": "04bd5daac88f35162bb7537a5d66b692eef0cbf73f35c620db42d7062fc051c3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "12e73c23076b251f0fde1d847e52c39f842af62f1c3512b4a649eae97ff56322",
    "size": [
     640,
@@ -55212,7 +55795,9 @@
   },
   "f937a820fb0ffbed863bffb33b30aa94cc9cefd8a1a86bec5be568c82e5113ec": {
    "art": "71a4941809bcf818bd200282a69423dcb4a6ed07fe02358826a7be272afb1dee",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3b7c12c40953a818197fa61bc663b4d59aa6f3aaf5e81357758b0dec2f2b00d3",
    "size": [
     320,
@@ -55232,7 +55817,9 @@
   },
   "f955d2f93fabcffd11a0eb230b8f0d42b0982ae9f99495a4cc70fc06db0d14ee": {
    "art": "5f96403ac0e1dad068dd3504f979f854b2e76dea33ebd202505b1bb67616c9a3",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "c8141782e9b049fadad9ad42ff6d5c04d1689a2f11e70ba271f4473a98eb5028",
    "size": [
     408,
@@ -55587,7 +56174,9 @@
   },
   "fb572e57b22e6bbb5c6b2384b80e765123fd0d0e92e4d858d8d9e85e3f48bf72": {
    "art": "821c45a6781ad215b94f1d231109eed8dcafc9ba74d3a27a9167ca1a536bf122",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "b56bd7f0cfcbaccc8becf1459a983ef5b884a7f8a66cf819728034f4ebdac8dc",
    "size": [
     640,
@@ -55596,7 +56185,9 @@
   },
   "fb57e4ad956ad94065feef51ee505611b23ecdefed2d0c3d1423e2c640d56208": {
    "art": "f67ce35cd91d8295872562424882fde1ce6c68c3dbb194a7b865225998c8df4d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "cc69445074557a637ce6c1c2c87e21f1a2a92af9dea6014657e0fa43f36ec5b0",
    "size": [
     640,
@@ -55974,7 +56565,9 @@
   },
   "fcfc0461cc1a3c830eeecff9516face69280eef476e482ecb171415a3fae93c0": {
    "art": "5ce99e73da390bb02e786189f06c285f648f39b7cfc47fe186b02cd4460beee6",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "1b703030e20f9f9d91b0ad1e93e74eb794534e57ad1e41ffcc2d2959a0f2a99e",
    "size": [
     640,
@@ -56175,7 +56768,9 @@
   },
   "fde04d0e8f0d3c691ed63dfb400199813a73c340f2ba42ee84c86c2723367d67": {
    "art": "3ea840f6c8e5ab50327fd95b5da00648cce1d4177c499cba8679b5d8d098b55d",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3b7c12c40953a818197fa61bc663b4d59aa6f3aaf5e81357758b0dec2f2b00d3",
    "size": [
     324,
@@ -56306,7 +56901,9 @@
   },
   "fe3946275281a35363ba2823c45bdf0ecdb8bfd37ac0ba4b0c4f58e7b4d2efd7": {
    "art": "94ae3475765a9cb59e29b0e9fc8a5c6e1b126e6978c6589c076bf777a3350bef",
-   "maps": [],
+   "maps": [
+    "caldeum"
+   ],
    "provenance": "3ba736b250d10a010a98a5f9d192b109a0acc04410ab51e67e541d174e1448c2",
    "size": [
     640,

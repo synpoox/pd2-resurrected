@@ -108,5 +108,10 @@
   "gate": "moved",
   "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-19, +2 px, 19 px off)",
   "tile": "act2-outdoors-village-a2/wall_1_48_26"
+ },
+ "316b88b73bd139f58de84400f104d3c78a74044068aa048162a8c2db18f40db8": {
+  "gate": "seam",
+  "reason": "owner rule 2026-12-06: best Codex attempt ships after one retry; first attempt (step ratio 2.32) beats act2-retry (3.24)",
+  "tile": "market2_floor/(0, 8, 24, 0)"
  }
 }
