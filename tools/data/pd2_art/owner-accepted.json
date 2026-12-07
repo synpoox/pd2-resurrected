@@ -338,5 +338,15 @@
   "gate": "moved",
   "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
   "tile": "pd2assets-descend-cliff2-a5/lower_18_3_11"
+ },
+ "5319293e1f4854ddf1d3e2af4bbb9b67d29a7b4a832c58276378ef8c417e44d9": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-a5_huts-a1/wall_1_26_2"
+ },
+ "89989c242513c205c7d911f3a69037830b4ec760d3845b1dee6ff090f7cd7664": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-a5_rogue_encampment_objects-a1/prop_12_45_0"
  }
 }

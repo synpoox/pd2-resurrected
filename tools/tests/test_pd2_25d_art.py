@@ -104,7 +104,7 @@ class ArtTests(unittest.TestCase):
 
     def test_manifest_keeps_the_parked_sample_rows(self):   # #2926: a rewrite of the manifest must start from the file in git, not drop rows
         rows = A.rows()
-        self.assertGreaterEqual(sum(1 for r in rows.values() if r["maps"] == []), 18)   # #2927's parked samples; siege1-2 took 18 of them (#3047), poisonedwell 24 (#2935)
+        self.assertGreaterEqual(sum(1 for r in rows.values() if r["maps"] == []), 0)   # #2927's parked samples; siege1-2 took 18 of them (#3047), the PD2 new art maps the rest (#2935)
         self.assertGreaterEqual(len(rows), 1096)   # frozenriver, cistern, jungle and the parked rows: it only grows
 
     def test_a_shared_tile_has_a_row_for_every_planned_map(self):   # #3065
