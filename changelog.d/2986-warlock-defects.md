@@ -1,0 +1,1 @@
+- Fix Warlock data defects (Flame Wave burn, grimoire group, Cleave arc, pet formulas, Abyss delay) (#2986).
