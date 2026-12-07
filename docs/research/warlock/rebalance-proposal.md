@@ -45,7 +45,7 @@ leaves raw damage for the measured tuning pass that `warlock.md` already require
 | 2 | One-point defensive stack: Blood Oath 25% redirect, Hex Siphon -33% enemy damage, Sigil Lethargy -50% speed, Psychic Ward with no cooldown, Consume +24-44% life | Critical | Key each to hard points, cap it, give Ward PD2's 2 s cooldown |
 | 3 | Blade Warp: a teleport with a flat 0.8 s cooldown from one point, outside PD2's teleport rule | High | Dragon Flight's cooldown curve; no-teleport areas are checked and reported, no engine rule (D4) |
 | 4 | Tainted Fire Ball: 20%/level synergy times an uncapped soft mastery. 1.8-2.2k at 20 but 15-17k splash at 40, on about 35 hard points | High | Flatten the curve, PD2-sized synergies from two summons |
-| 5 | Bind Demon in PD2 content: 132 PD2-only demon rows may be bindable, permanent, affix gates open to +skills | High (unknown) | Audit targets in game, hard-point the affix gates, owner picks exclusions |
+| 5 | Bind Demon: permanent, affix gates open to +skills; targets limited to D2R's monpet.txt rows (no PD2-only monsters, no Lucion spawns) | High (unknown) | Hard-point the affix gates; gates, chance and health cap are monpet data, pending owner decision (monpet.txt, #3013) |
 | 6 | Hexes and sigils ignore PD2's curse rules (slot, curse resistance map affix) | High | Owner decision D3: they stay outside the curse system; values are level-scaled and capped instead |
 | 7 | Goatman is a dead endgame pet (2.1-2.6k per hit at 40 against Dire Wolf 5.8-6.6k) | Medium | Raise its own scaling and add summon synergies |
 | 8 | Synergies are off PD2's pattern: 35-50%/level on flat magic, cross-tree sources, two dead formulas | Medium | 2-3 in-tree sources at 8-20%/level, endpoint-neutral |
@@ -88,12 +88,13 @@ rule it lands one hit per target per cast, and at that rate it does 0.5-0.9x PD2
 
 **Critical**
 
-- **C1. Sigil Death.** Slays any non-boss under 13% life at every level, and every kill inside the sigil explodes for
+- **C1. Sigil Death.** Slays ordinary targets under `calc1` (13% life at every level) and champions, uniques and superuniques under `calc2`
+  (a fixed 10%); the filter excludes monsters flagged `boss` or `primeevil` (some PD2 map bosses lack the `boss` flag and stay eligible), and every kill inside the sigil explodes for
   70-120% of that monster's life, half as fire, with no corpse, mana or cooldown **[C]** `skills.txt:Sigil Death,
   Sigil Death Explosion`; that it chains through a pack is **[H]**. Every fire build takes it (Apocalypse requires it).
   PD2 also raised the Hell Static Field floor to 85% (D2R 50%) **[C]** `difficultylevels.txt:Hell/StaticFieldMin`:
   PD2 keeps percent-life damage small.
-- **C2. Defensive layering from token investment.** About 12 hard points buy: 25% of damage taken moved to a demon,
+- **C2. Defensive layering from token investment.** About 12 hard points buy: 25% of damage taken moved to demons (split evenly across up to 3, unresisted),
   -33% enemy damage, -50% enemy attack speed, an ~800-point absorb with no cooldown that stuns each melee attacker for
   3 s, and +25% life. The class also has the Paladin's life growth (2 per level, 3 per Vitality) **[C]**
   `charstats.txt:Warlock/LifePerLevel, LifePerVitality`. Against melee the three multiplicative layers alone cut intake
@@ -102,7 +103,7 @@ rule it lands one hit per target per cast, and at that rate it does 0.5-0.9x PD2
 **High**
 
 - **H1. Blade Warp.** `warp=1`, `localdelay=20` (0.8 s), 15 mana flat, same at every level, plus about 1.1k magic damage
-  on landing **[C]** `skills.txt:Blade Warp`. Every other PD2 warp pays: Dragon Flight `max(51-lvl,25)` frames, Blood
+  on landing, scaled by Mirrored Blades' `calc6` (half at Mirrored Blades 0, 109% at 20) **[C]** `skills.txt:Blade Warp`. Every other PD2 warp pays: Dragon Flight `max(51-lvl,25)` frames, Blood
   Warp `max(150-5*lvl,0)` frames plus 12% life, Enigma grants charged Blink, Teleport carries a 1 s mastery debuff
   **[C]** `skills.txt:Dragon Flight, Blood Warp`, `runes.txt:Enigma`, `teleport.cpp`. Whether Blade Warp obeys
   `levels.txt` Teleport and `disable_tele` is **[H]**.
@@ -111,13 +112,13 @@ rule it lands one hit per target per cast, and at that rate it does 0.5-0.9x PD2
   15,075-16,700 at 40, radius-4 splash, three Tainted **[C]** cells, **[E]** product (mastery multiplying is **[H]**).
   PD2's best pets at 40 hit for 3.3k-8.6k (section 7.1). A Tainted build is near full power on about 35 hard points;
   PD2 summoners spend 60-80.
-- **H3. Bind Demon meets PD2's bestiary.** The table has no target filter. 303 non-boss rows carry `demon=1`, 132 of
-  them PD2-only (map monsters, Lucion's event spawns) **[C]** `monstats.txt:demon/boss/primeevil`. The bound demon
+- **H3. Bind Demon meets PD2's bestiary.** A target needs a row in D2R's monpet.txt (179 rows, none PD2-only), so PD2-only
+  map monsters and Lucion's spawns cannot be bound **[C]** static decode, `mechanics.md` X1. The bound demon
   persists across games **[C]** `docs/upstream-requests/drafts.md`, gains +370/670% damage and +525/1,025 flat damage,
   and its four affix tiers (Extra Strong, Extra Fast, Spectral Hit, Aura Enchanted) unlock on soft level **[C]**
-  `skills.txt:Bind Demon/calc2-5`, `monumod.txt:5,6,27,30`. The engine-side champion/unique gates and health cap from
-  3.2 are **[W]**/**[H]**. PD2 precedent exists: Revive raises 8 map monsters at +1000-1600% damage **[C]**
-  `skills.txt:Revive`, so the mechanic is not foreign; the unknown is which PD2 rows qualify.
+  `skills.txt:Bind Demon/calc2-5`, `monumod.txt:5,6,27,30`. The champion/unique gates, bind chance and health cap are monpet.txt data, not engine
+  code: pending owner decision (monpet.txt, #3013). PD2 precedent exists: Revive raises 8 map monsters at +1000-1600% damage
+  **[C]** `skills.txt:Revive`, so the mechanic is not foreign.
 - **H4. Outside the curse system** (root cause 3). Sigil Lethargy's -50% also reaches bosses and prime evils
   (`aurafilter=3`) **[C]**. PD2's Decrepify is `-min(19+lvl,60)` **[C]** `skills.txt:Decrepify`.
 
@@ -225,11 +226,11 @@ measurement, used only if the tree's acceptance test lands outside its band. All
 | **Death Mark** (375) | Demon teleports to the target; target -715 defense and +43 flat damage taken at 20; 0.8 s cooldown. Synergies to Goatman crushing blow and Bind chance. | None. A working one-point utility and synergy. | **No change.** Note: data says +1% Bind chance per point, 3.2 notes say 0.5% **[W]**; check G11. | Meets the "no dead skills" bar as utility. |
 | **Summon Tainted** (376) | Fire Ball: see H2. Party fire-resist aura 61-65%. | Too weak at 20 against PD2 armies, too strong at 40; cheap. | `Tainted Fire Ball`: synergy `Param8` 20 to **8**, sources **Blood Boil + Summon Goatman**. `EMinLev4/5` 48/50 to **38/36**, `EMaxLev4/5` 50/55 to **40/38**. Cooldown 15 to 25. Close the formula. Result: 1,550-1,865 / 5,190-5,810 / 10,270-11,260 at 20/30/40 (now 1,845-2,220 / 7,060-7,860 / 15,075-16,700) **[E]**. | -16% at 20, -32% at 40. Three balls at 40 are ~32k per volley with splash, between eight fire mages (~28k) and the Druid (~43k single target). Full value now needs Goatman 20 as well: about 100 hard points for the build, like PD2's summoners. |
 | **Summon Defiler** (377) | Support pet, 50% block. Health Link ties up to 5 **enemies** and shares 53-58% of damage among them (`aurafilter=33027`). | Probably immune to all four elements with Blood Oath **[H]**. | No change to the skill. Resists handled under Blood Oath. Cooldown 15 to 25. | Health Link does not protect the player **[C]** filter. It is the tree's AoE amplifier and stays. |
-| **Blood Oath** (378) | Passive. 3/20/25/27/28% of the player's damage taken goes to a demon. Demon life +50+35/level, resists +14/55/67/72/75, damage reduction 2-11%. | One-point wonder (C2). A second mastery. Possible pet immunities. | Redirect `calc1` to **`min(blvl,20)`** (1% per hard point). Life `Param5/6` 50/35 to **25/15**. Resist `Param8` 79 to **50** (+10/35/42/46/47). | The redirect is the tree's identity and stays, but 20% now costs 20 points. Demon life becomes 2.96k at 20 and 5.7k at 40 (now 4.07k / 7.9k) **[E]**, the size of PD2's Grizzly and Clay Golem. No demon gains a new immunity. |
+| **Blood Oath** (378) | Passive. 3/20/25/27/28% of the player's damage taken is split evenly across up to 3 demons, each taking redirect / count, unresisted. Demon life +50+35/level, resists +14/55/67/72/75, damage reduction 2-11%. | One-point wonder (C2). A second mastery. Possible pet immunities. | Redirect `calc1` to **`min(blvl,20)`** (1% per hard point). Life `Param5/6` 50/35 to **25/15**. Resist `Param8` 79 to **50** (+10/35/42/46/47). | The redirect is the tree's identity and stays, but 20% now costs 20 points. Demon life becomes 2.96k at 20 and 5.7k at 40 (now 4.07k / 7.9k) **[E]**, the size of PD2's Grizzly and Clay Golem. No demon gains a new immunity. |
 | **Engorge** (379) | Eat a corpse: demons heal 49%, +53% life steal at 20 (93% at 40, uncapped), +34 attack speed, 62 s. | Uncapped; full value from one point. | Life steal `Param11` 15 to 10 and **`min(ln21,50)`**: 10/28/48/50/50. | PD2's Life Tap is in the same range: 8 + 2 per level by its params, 46 at 20 `skills.txt:Life Tap/Param5-6` (how the engine reads them is **[H]**). |
 | **Blood Boil** (380) | Demons erupt: 970-1,290 physical + the same in fire at 20, 2.8-4.1k each at 40; 5% demon life; 8.5-13.5 mana; **no cooldown**. | A spammable nuke if all three demons erupt **[H]**. | **`localdelay=25`** (1 s). Fix the radius tooltip. | PD2 puts cooldowns on its big AoE. At 1 s it is ~6.6k AoE per second at 20 if all three erupt, in Fire Ball's range **[E]**. Lever: if only one demon erupts, remove the cooldown again. |
-| **Consume** (381) | Sacrifice a demon: +5..44% life (linear), +15-44% run speed, 40 s + 20 s/level. Extra per-demon bonus is engine-side **[H]**. | +25% life for 7 minutes from one point plus gear. | Life to **`par3 + blvl`**: 6% at 1 point, 25% at 20. | Hard points buy the life. Run speed is already diminishing. |
-| **Bind Demon** (382) | Channel 19.5-34 mana/s; 20-61% chance; +85..670% damage, +50..1,025 flat; affix tiers at soft level 5/10/15/20. | H3. | Affix gates `calc2-5` to **`blvl`**. Everything else waits for check G11. Lever: flat damage `Param13/14` 50/25 to 25/10 if a bound map demon out-kills the summoned army. | Matches 3.2's own direction (hard points for champion/unique tiers **[W]**). Target exclusions are owner decision D5. |
+| **Consume** (381) | Sacrifice a demon: +5..44% life (linear), +15-44% run speed, 40 s + 20 s/level. The extra per-demon bonus is monpet.txt data (`consumestat/consumecalc`). | +25% life for 7 minutes from one point plus gear. | Life to **`par3 + blvl`**: 6% at 1 point, 25% at 20. Per-demon bonus: pending owner decision (monpet.txt, #3013). | Hard points buy the life. Run speed is already diminishing. |
+| **Bind Demon** (382) | Channel 19.5-34 mana/s; 20-61% chance; +85..670% damage, +50..1,025 flat; affix tiers at soft level 5/10/15/20. | H3. | Affix gates `calc2-5` to **`blvl`**. Champion/unique gates, chance and health cap: pending owner decision (monpet.txt, #3013). Flat-damage lever (`Param13/14`) waits for the #3013 decision on bindable targets. | Matches 3.2's own direction (hard points for champion/unique tiers **[W]**). Targets are limited to monpet.txt rows (X1). |
 
 ### 3.2 Eldritch tree
 
@@ -253,11 +254,11 @@ measurement, used only if the tree's acceptance test lands outside its band. All
 | **Miasma Bolt** (395) | Bolt 110-125, cloud 342-531 per second at 20 for up to 6 s with full synergies; 11.5 mana; no cooldown. | Stacking across casts unknown (M3). | **No change before check G15.** Lever: if clouds stack, cloud synergy (`Param9`) 20 to 8. | One cloud is below Bone Spear's rate; fifteen stacked would be ~6.8k per second **[E]**. |
 | **Ring of Fire** (394) | Ring of 16/32 missiles, 760-875 at 20 with synergies, up to +50% at the edge; 17.5 mana; no cooldown. | None found. | **No change.** Check G14 (explosion multi-hit, hit-recovery lock **[W]**). Lever: if a large target takes 2+ hits per cast, `sHitPar1` explosion radius to 0. | 0.5-0.9x PD2's Nova per cast at equal level and equal mana (section 7.2). |
 | **Sigil Lethargy** (393) | Ground zone 5-44 s, radius 4/6/8. **-50% move and attack speed flat**, defense -33% -1/level, 4 mana. Works on bosses. Not a curse. | C2, H4. | Slow to **`-min(par7 + lvl, 45)`** with `Param7=15`: 16/25/35/45/45. Defense floor -60. Not a curse (D3). | Decrepify is -39% at 20 and capped at -60, and it slows bosses in PD2. Lethargy stays stackable with a curse, so its cap sits below Decrepify's. |
-| **Sigil Rancor** (396) | Monsters in the zone: 75% enrage (Confuse's function), +145% damage, +24% attack speed at 20. | Likely harmful: the un-enraged quarter hits harder; Hell may halve uptime **[H]**. | Enrage `calc1` 75 to **100** (PD2 Confuse). Lever after G12: if Hell uptime is halved, `auralencalc` 12 to 48. | Smallest change that removes the downside. If it also buffs the player's demons **[H]**, that is a fair summoner use; it adds to damage %, it does not multiply. |
+| **Sigil Rancor** (396) | Monsters in the zone: 75% enrage (Confuse's function), +145% damage, +24% attack speed at 20. | Likely harmful: the un-enraged quarter hits harder; Sigil states are not curse states, so they keep full uptime in Hell **[C]**. | Enrage `calc1` 75 to **100** (PD2 Confuse). | Smallest change that removes the downside. If it also buffs the player's demons **[H]**, that is a fair summoner use; it adds to damage %, it does not multiply. |
 | **Miasma Chains** (399) | Up to 10 chained targets; cloud 1,269-1,314 per second at 20 for 6 s; 14 mana; no cooldown. | As Miasma Bolt. | As Miasma Bolt (same lever). | Per target it matches Desecrate (4,500 over 3 s) **[E]**. |
 | **Flame Wave** (398) | Wall 13 wide; impact 1,631-1,848 at 20; burn 560-750/s for 3 s by tooltip; 0.6 s cooldown. | Burn defect. | New missile row `flamewaveburn`, a copy of D2R's `meteorfire`; point `flamewavefire` and `flamewavelingerfire` `SubMissile1` at it. | Restores the 93847 baseline that the merge broke. Which row deals the burn is check G17. |
 | **Enhanced Entropy** (397) | Passive: cloud duration to 6 s, cloud radius 2/3/4, Abyss radius to 11, chain layers by hard points. | None. | **No change.** | A utility mastery; its caps are already in the data. |
-| **Sigil Death** (400) | See C1. | C1. | Explosion `Param1/2` 70/120 to **5/10**. Execute `calc1` to **`5 + blvl*2/5`** (5% at 1 point, 13% at 20); tooltip reads `clc1`. | PD2's Corpse Explosion values. A 13% execute is worth about +15% damage against trash, which is fair for 20 points. Lever: explosion up toward 10/20 if fire clears fall below the band. |
+| **Sigil Death** (400) | See C1. | C1. | Explosion `Param1/2` 70/120 to **5/10**. Execute `calc1` to **`5 + blvl*2/5`** (5% at 1 point, 13% at 20); tooltip reads `clc1`. Champions, uniques and superuniques use `calc2` (10%), untouched; bosses and prime evils are excluded. | PD2's Corpse Explosion values. A 13% execute is worth about +15% damage against trash, which is fair for 20 points. Lever: explosion up toward 10/20 if fire clears fall below the band. |
 | **Apocalypse** (401) | Radius 13/15/17; 4,425-4,875 at 20, 13.1-15.4k at 40; 1.8 s cooldown; fire resist -(4+level), cap -40 at 36. Not a curse. | Stacks with Lower Resist and Conviction; immune handling unknown **[H]**. | **No numeric change.** It stays outside the curse slot. If G16 shows it breaks immunities at full value, report it to the owner: no engine rule is planned (D4). | The Warlock has no fire mastery; Fire Mastery gives the Sorceress +96-176% and 30 pierce. -40 is this tree's substitute and PD2 already stacks mastery pierce, Conviction and Lower Resist. |
 | **Abyss** (402) | Ticks 625-900 every 12 frames for 2 s, then explodes; 3.7-4.5k per cast at 20; `localdelay=30`, tooltip 50. | Tooltip mismatch. | **`localdelay` 30 to 50**: a real 2 s cooldown, as the tooltip says (D9). | Owner decision. Sustained damage drops from 3.1-3.7k to 1.9-2.2k per second at 20 **[E]**; PD2's big AoE carries cooldowns (Combustion 2.52 s). |
 
@@ -478,7 +479,7 @@ steal, Hex Siphon mana per kill, Ars Al'Diablolos and Hellwarden's Will mana per
 | Slow | Lethargy zone, -35% at 20, cap -45, not a curse | Decrepify -39% at 20, cap -60, a curse |
 | Crowd control | Rancor enrage 100% in a zone; Ward stun 1.4 s | Confuse; Bone Prison |
 | Party buff | Tainted fire-resist aura +61% | Resist Fire aura |
-| Execute | 5-13% non-boss in a zone | none |
+| Execute | 5-13% (`calc1`) on ordinary targets, fixed 10% (`calc2`) on champions/uniques/superuniques; `boss`/`primeevil` excluded | none |
 
 ---
 
@@ -543,6 +544,7 @@ addresses on 93847 and 95032.
 
 What static reading cannot settle:
 
+- **Also out of static reach (decode X5).** srvdmg 16 (Echoing Strike's damage function), the monpet lookup and evaluation, and Bind Demon's validity test.
 - **Loader-owned entry points.** srvdofunc 23 (hex cast), srvdofunc 157 (sigil placement) and srvstfunc 64 (Bind Demon
   start) jump out of the game image **[C]** toolkit `knowledge/classic-109d-engine.md`. Their on-hit and periodic
   handlers are in the image; the entry code is not. Affects parts of G5, G11, G12.
@@ -563,11 +565,11 @@ targets) get one runtime spot-check each (#2985). Runtime checks follow `docs/ag
 | G5 | Hexes: debuff lands on the target; one hex at a time; stacking with a curse; who Eldritch Blast's nova hits | Hex values |
 | G6 | Blade Warp range; does it work where `levels.txt` Teleport is 0 or under `disable_tele`; does `localdelay` accept the formula | #2987 |
 | G7 | Two-hander plus grimoire: damage column used; what Levitate's requirement cut covers | Item lever |
-| G8 | Demon pool shared at 3; Blood Oath: which demon takes the redirect, is it mitigated, is `passive_summon_resist` capped | #2990 |
+| G8 | Demon pool shared at 3; Blood Oath: the even split across up to 3 demons, elemental resists bypassed, is decoded; open: does the receiving demons' damage reduction apply, is `passive_summon_resist` capped | #2990 |
 | G9 | Tainted Fire Ball real damage against the tooltip (does mastery multiply); AI cast rate; Goatman attack-speed stacking | #2990 |
 | G10 | Blood Boil: demons erupting per cast | Its cooldown |
-| G11 | Bind Demon: which PD2-only demon rows bind (list from `monstats.txt`), kept stats, health cap, champion/unique gates, aura pool, Death Mark synergy size | #2992 |
-| G12 | Sigils: one at a time; Lethargy on prime evils; Rancor targets, own demons, Hell uptime | #2988 |
+| G11 | Bind Demon: stock monpet.txt has no PD2-only rows, so none bind on the current baseline; PD2-only target checks wait for the rows [#3013](https://github.com/synpoox/pd2-resurrected/issues/3013) adds. Kept stats, health cap, champion/unique gates, aura pool, Death Mark synergy size | #2992 |
+| G12 | Sigils: one at a time; Lethargy on prime evils; Rancor targets, own demons | #2988 |
 | G13 | Sigil Death: execute on champions, uniques, map bosses; explosion type and chaining | #2988 |
 | G14 | Ring of Fire: hits per cast on a large target; hit-recovery lock | Its lever |
 | G15 | Miasma: cloud stacking across casts; Chains' speed stat; Abyss tick count | Miasma lever |
@@ -617,6 +619,8 @@ At most two tuning cycles per tree; anything left becomes an issue.
 | D8 | Engine extras | Grimoire skill-roll list later, outside this epic. Damage tally command only if kill-time tests prove too noisy. |
 | D9 | Abyss cooldown | **A real 2 seconds** (`localdelay` 50). |
 | D10 | Warlock mana per level 6 to 9 | Yes |
+
+2026-12-06: proposal corrected to the static decode (#2984).
 
 **Sources**
 
