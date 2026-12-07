@@ -60,10 +60,10 @@ class WarlockBalance(unittest.TestCase):
         # shortcut: guards the proposal 3.1/7.1 cells, not the evaluated tooltip numbers (no calc evaluator); upgrade with one
         by = {r["skill"]: r for r in self.war}
         g, t, b = by["Summon Goatman"], by["Summon Tainted"], by["Blood Oath"]
-        self.assertEqual((g["Param5"], g["Param6"], g["Param13"]), ("15", "15", "12"))
+        self.assertEqual((g["Param5"], g["Param6"]), ("15", "15"))
         for src in ("Summon Tainted", "Summon Defiler"):
             self.assertIn(f"skill('{src}'.blvl)", g["passivecalc3"])
-        self.assertIn("par13", g["passivecalc3"])
+        self.assertIn("12*(", g["passivecalc3"])
         self.assertEqual(g["passivestat7"], "")
         self.assertEqual((g["localdelay"], t["localdelay"]), ("25", "25"))
         f = next(r for r in self.skills if r["skill"] == "Tainted Fire Ball")
