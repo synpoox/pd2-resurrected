@@ -1012,7 +1012,8 @@ class ExactScaleTests(unittest.TestCase):
         return pts, max(1.0, max(abs(c) for p in pts for c in p))   # the scale MXL's sprite_model takes
 
     def test_a_chunk_decodes_as_written_and_its_border_never_short(self):
-        v = lambda x, z: ((x, 0.04, z), (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), (0.0, 0.0))
+        def v(x, z):
+            return ((x, 0.04, z), (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), (0.0, 0.0))
         verts = [v(0, 0), v(160, 0), v(160, 160), v(0, 160), v(70, 90)]   # a 16-cell chunk's corners
         w = round(self.math.log2(160) / 13 * 32767)
         self.assertLess(2 ** (w * 13 / 32767), 160)                        # MXL's w: the game's chunk is 0.009 short
