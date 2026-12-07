@@ -68,5 +68,15 @@
   "gate": "moved",
   "reason": "owner rule 2026-12-06: best Codex attempt ships; act1-retry lands closer than the first attempt, art kept where it landed (-29 px)",
   "tile": "act1-outdoors-treegroups-a1/tree_14_0_12"
+ },
+ "c2d515a5858014d52f8969df24362fc9cb96ff68d8af470ad058fff829531036": {
+  "gate": "moved",
+  "reason": "owner rule 2026-12-06: Act 1 retry2 still shifted; best Codex attempt (retry2) ships",
+  "tile": "act1-monastry-facade-a1/wall_2_6_28"
+ },
+ "c617062fa99e813945171a456d63c2f415fadb04dc08e2d200780b72b7648741": {
+  "gate": "moved",
+  "reason": "owner rule 2026-12-06: Act 1 retry2 still shifted; best Codex attempt (retry2) ships",
+  "tile": "act1-monastry-facade-a1/wall_2_6_7"
  }
 }
