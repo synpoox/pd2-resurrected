@@ -958,31 +958,39 @@ class OverlappedSkirtTests(unittest.TestCase):
 
 
 class EdgeStripTests(unittest.TestCase):
-    """#3019: an upright picture cut on a tile column (a north corner's halves, tiles meeting across a cell corner) is
-    drawn EDGE_OVERLAP px past its cut, from its own edge column, so two pieces' edges never meet on one line."""
+    """#3019: an upright picture cut on a tile column (a north corner's halves, tiles meeting across a cell corner) gets a
+    strip EDGE_OVERLAP px either side of the cut, from its own edge column, a hair behind along the view line, so no
+    two pieces' edges (nor the piece's and its strip's) meet on one screen line."""
     import types
-    SS = types.SimpleNamespace(ws=types.SimpleNamespace(KINK=80), LOWER_ORIENTATIONS=frozenset(range(16, 20)))
+    S15 = 1.5 ** 0.5
+    SS = types.SimpleNamespace(ws=types.SimpleNamespace(KINK=80), LOWER_ORIENTATIONS=frozenset(range(16, 20)), VIEW_XZ_PER_Y=S15)
     UV = (0.25, 0.5, 0.5, 0.75)
+    P = (1.0, 2.0, 3.0)
 
     def meshes(self, key, rect):
         calls = []
 
-        def mesh_of(v, r, uv, light, skirt):   # one vertex naming its call, one triangle
+        def mesh_of(v, r, uv, light, skirt):   # one vertex at P carrying its call, one triangle
             calls.append((r, uv, light, skirt))
-            return [r], [(0, 0, 0)]
+            return [(self.P, r, uv, None)], [(0, 0, 0)]
         verts, tris = S.edge_strips(self.SS, mesh_of)(self.types.SimpleNamespace(key=key), rect, self.UV, "up", True)
         self.assertEqual(tris, [(i, i, i) for i in range(len(verts))])   # each strip's triangles index its own vertices
+        e = S.EDGE_DEPTH
+        back = (1.0 - e * self.S15, 2.0 - e, 3.0 - e * self.S15)        # along the view line: the same screen point, deeper
+        for i, (p, *_rest) in enumerate(verts):
+            for got, want in zip(p, self.P if i == 0 else back):
+                self.assertAlmostEqual(got, want)
         return calls
 
-    def test_a_north_corners_halves_reach_past_the_kink_from_their_edge_column(self):
+    def test_a_north_corners_halves_straddle_the_kink_from_their_edge_column(self):
+        o, half = S.EDGE_OVERLAP, (0.5 - 0.25) / 80 / 2
         left = self.meshes((4, 1, 3), (0, -128, 80, -24))     # 207's wall_4_1_3: columns 0-79
-        half = (0.5 - 0.25) / 80 / 2
-        self.assertEqual([c[0] for c in left], [(0, -128, 80, -24), (-S.EDGE_OVERLAP, -128, 0, -24), (80, -128, 80 + S.EDGE_OVERLAP, -24)])
+        self.assertEqual([c[0] for c in left], [(0, -128, 80, -24), (-o, -128, o, -24), (80 - o, -128, 80 + o, -24)])
         self.assertEqual(left[1][1], (0.25 + half, 0.5, 0.25 + half, 0.75))   # constant u: the edge column, every row
         self.assertEqual(left[2][1], (0.5 - half, 0.5, 0.5 - half, 0.75))
         self.assertTrue(all(c[2:] == ("up", True) for c in left))           # the same light and skirt as the piece
         right = self.meshes((3, 1, 3), (80, -141, 160, -30))  # wall_3_1_3: columns 80-159
-        self.assertEqual([c[0][:3:2] for c in right], [(80, 160), (80 - S.EDGE_OVERLAP, 80), (160, 160 + S.EDGE_OVERLAP)])
+        self.assertEqual([c[0][:3:2] for c in right], [(80, 160), (80 - o, 80 + o), (160 - o, 160 + o)])
 
     def test_only_cuts_on_a_tile_column_and_only_upright_tiles(self):
         self.assertEqual(len(self.meshes((1, 50, 4), (53, -123, 120, -43))), 1)   # its own silhouette: no strip

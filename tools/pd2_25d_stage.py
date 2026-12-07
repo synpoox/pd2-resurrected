@@ -307,15 +307,18 @@ def overlapped_skirt(ss):
     return skirt_mesh
 
 
-EDGE_OVERLAP = 1.0   # classic px an upright picture cut on a tile column reaches past its cut (#3019)
+EDGE_OVERLAP = 1.0   # classic px an upright picture cut on a tile column is drawn again on each side of its cut (#3019)
+EDGE_DEPTH = 0.01    # world units that strip lies behind the piece along the view line: under SKIRT_LIFT - FLOOR_LIFT
 
 
 def edge_strips(ss, mesh_of):
     """MXL mesh_of, and for an upright tile whose picture is cut on a tile column (its rect starts at column 0 or the kink,
     or ends at the kink or 160: the two halves of a north corner (orientations 3 and 4, two models), tiles that meet
-    across a cell corner) the same mesh again over EDGE_OVERLAP px past that cut, sampling the picture's edge column
-    (#3019). Two pieces' edges on one screen line leave pixels neither draws, as the skirt's cut did (a vertical dark line
-    at a corner's kink); now they overlap, as #2841's padding does for floors. Floors, roofs and lower walls keep theirs."""
+    across a cell corner) a strip EDGE_OVERLAP px either side of that cut, sampling the picture's edge column, EDGE_DEPTH
+    behind along the view line (the same screen pixels, so the piece and the next one cover it where they draw) (#3019).
+    Two pieces' edges on one screen line leave pixels neither draws, as the skirt's cut did (a vertical dark line at a
+    corner's kink); the strip spans the line, so no edge of it lies there. As #2841's padding does for floors. Floors,
+    roofs and lower walls keep their mesh."""
     def wrapped(v, rect, uv_rect, light="up", skirt=False):
         verts, tris = mesh_of(v, rect, uv_rect, light, skirt)
         k, o = ss.ws.KINK, EDGE_OVERLAP
@@ -324,14 +327,16 @@ def edge_strips(ss, mesh_of):
         x0, y0, x1, y1 = rect
         u0, v0, u1, v1 = uv_rect
         half = (u1 - u0) / (x1 - x0) / 2   # half a classic px of u: the middle of the edge column
-        strips = ([(x0 - o, x0, u0 + half)] if x0 in (0, k) else []) + ([(x1, x1 + o, u1 - half)] if x1 in (k, 2 * k) else [])
+        strips = ([(x0, u0 + half)] if x0 in (0, k) else []) + ([(x1, u1 - half)] if x1 in (k, 2 * k) else [])
         if not strips:
             return verts, tris
+        e = EDGE_DEPTH
+        back = (-e * ss.VIEW_XZ_PER_Y, -e, -e * ss.VIEW_XZ_PER_Y)
         verts, tris = list(verts), list(tris)
-        for a, b, u in strips:
-            sv, st = mesh_of(v, (a, y0, b, y1), (u, v0, u, v1), light, skirt)
+        for c, u in strips:
+            sv, st = mesh_of(v, (c - o, y0, c + o, y1), (u, v0, u, v1), light, skirt)
             tris += [(p + len(verts), q + len(verts), r + len(verts)) for p, q, r in st]
-            verts += list(sv)
+            verts += [(tuple(a + d for a, d in zip(pos, back)),) + tuple(rest) for pos, *rest in sv]
         return verts, tris
     return wrapped
 
