@@ -117,20 +117,43 @@ def live_keys(trees: list, game: Path, toolkit: Path | None, cache: Path) -> tup
     return keys, failed
 
 
-def art_keep(cache: Path) -> set:
-    """Names of the maps/ entries pd2_art_gen reads: for each map the export export_of() picks, and the finished upscale
-    entries (not an art step's copy) whose atlases were made from that export's pictures (Pixels.up). An art run's ledger
-    names batches, whose maps are these same exports, so no ledger read is needed."""
-    store, keep, atlases = cache / "maps", set(), set()
-    names = {p.name[:-len("_floor_atlas.json")] for p in store.glob("*/out/export/*_floor_atlas.json")}
+LEDGER_DAYS = 7   # an art run's ledger rows keep their exports this long (#3017)
+
+
+def ledger_exports(store: Path, now: float, days: float = LEDGER_DAYS) -> set:
+    """maps/ entry names the art ledger's rows of the last DAYS days name in `exports` (pd2_art_gen call rows)."""
+    out = set()
+    try:
+        lines = (store / "ledger.jsonl").read_text("utf-8").splitlines()
+    except OSError:
+        return out
+    for ln in lines:
+        try:
+            row = json.loads(ln)
+            if now - float(row["t"]) <= days * 86400:
+                out.update(str(x) for x in row.get("exports", ()))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return out
+
+
+def art_keep(cache: Path, now: float = None, store: Path = None) -> set:
+    """Names of the maps/ entries pd2_art_gen reads: for each map the export export_of() picks, the exports the art ledger
+    named in the last 7 days (a newer install may have superseded them under a running art run), and the finished upscale
+    entries (not an art step's copy) whose atlases were made from those exports' pictures (Pixels.up)."""
+    import pd2_25d_art
+    store = store or pd2_25d_art.store_root()
+    maps, keep, atlases = cache / "maps", set(), set()
+    names = {p.name[:-len("_floor_atlas.json")] for p in maps.glob("*/out/export/*_floor_atlas.json")}
     for m in names:
         try:
-            export = G.export_of(cache, m)
+            keep.add(G.export_of(cache, m).parents[1].name)
         except SystemExit:   # no finished export of m
             continue
-        keep.add(export.parents[1].name)
-        atlases.update(hashlib.sha256(f.read_bytes()).hexdigest() for f in export.glob("*_atlas.png"))
-    for uj in store.glob("*/out/upscale.json"):
+    keep |= {n for n in ledger_exports(store, time.time() if now is None else now) if (maps / n / ".done").exists()}
+    for n in keep:
+        atlases.update(hashlib.sha256(f.read_bytes()).hexdigest() for f in (maps / n / "out/export").glob("*_atlas.png"))
+    for uj in maps.glob("*/out/upscale.json"):
         if (uj.parents[1] / ".done").exists() and not (uj.parent / "art.json").exists():
             try:
                 made = {a.get("in_png") for a in json.loads(uj.read_text("utf-8")).get("atlases", {}).values()}

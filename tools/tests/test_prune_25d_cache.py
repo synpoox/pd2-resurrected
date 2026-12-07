@@ -180,8 +180,15 @@ class ArtKeepTests(unittest.TestCase):
                                      ("upother", b"zzz", {})):
                 rec = json.dumps({"atlases": {"a": {"in_png": sha(png)}}}).encode()
                 entry(c / "maps" / name, {".done": b"x", "out/upscale.json": rec, **extra})
-            self.assertEqual(P.art_keep(c), {"newexp", "upnew"})
-            self.assertEqual(P.art_keep(c / "none"), set())
+            art = c / "art"   # no ledger yet
+            self.assertEqual(P.art_keep(c, store=art), {"newexp", "upnew"})
+            self.assertEqual(P.art_keep(c / "none", store=art), set())
+            # a ledger row of the last 7 days names the superseded export: it and its upscale stay; an old row's does not
+            art.mkdir()
+            rows = [{"t": 1000.0, "exports": ["oldexp"], "event": "call"}, {"t": 1000.0 + 8 * 86400, "event": "call"}]
+            (art / "ledger.jsonl").write_text("\n".join([*map(json.dumps, rows), "not json"]) + "\n", encoding="utf-8")
+            self.assertEqual(P.art_keep(c, now=1000.0 + 6 * 86400, store=art), {"newexp", "upnew", "oldexp", "upold"})
+            self.assertEqual(P.art_keep(c, now=1000.0 + 8 * 86400 + 1, store=art), {"newexp", "upnew"})
 
 
 if __name__ == "__main__":

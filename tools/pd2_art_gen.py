@@ -141,8 +141,9 @@ class Pixels:
     """4x pixels of tiles found by sha in the maps' exports: the upscale entry that names the export png's sha."""
 
     def __init__(self, cache: Path, maps):
-        self.where = {}
+        self.where, self.exports = {}, []   # exports: the maps/ entry names the tiles were read from (the ledger's, #3017)
         for m in maps:
+            self.exports.append(export_of(cache, m).parents[1].name)
             for sha, kind, w, h, _name, png, xy in tiles_of(export_of(cache, m)):
                 self.where.setdefault(sha, (png, xy, w, h))
         self.up = {}
@@ -271,8 +272,12 @@ def call(store: Path, request: Path, session: str) -> None:
     req = json.loads((request / "request.json").read_text("utf-8"))
     if (request / "result.json").exists():
         raise SystemExit(f"pd2_art_gen: {req['sheet']} already has a result; do not call the image tool for it")
+    try:   # the export entries the batch's last guide read: prune_25d_cache keeps them (#3017); absent before that guide
+        exports = json.loads((store / "plans" / req["plan"] / req["batch"] / "status.json").read_text("utf-8")).get("exports", [])
+    except (OSError, ValueError):
+        exports = []
     log(store, event="call", plan=req["plan"], batch=req["batch"], sheet=req["sheet"], request=req["key"],
-        session=session, t=time.time())
+        session=session, t=time.time(), **({"exports": exports} if exports else {}))
 
 
 def guide(plan_path: Path, batch: str, store: Path, cache: Path, first: int | None, most: int,
@@ -297,7 +302,8 @@ def guide(plan_path: Path, batch: str, store: Path, cache: Path, first: int | No
     out = store / "plans" / p["plan"] / batch / "status.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"plan": p["plan"], "batch": batch, "sheets": len(b["sheets"]), "considered": len(sheets),
-                               "done": sum(v["done"] for v in status.values()), "status": status}, indent=1, sort_keys=True)
+                               "done": sum(v["done"] for v in status.values()), "status": status,
+                               "exports": sorted(set(px.exports))}, indent=1, sort_keys=True)
                    + "\n", encoding="utf-8")
     print(f"{batch}: {len(sheets)} of {len(b['sheets'])} sheets, {len(sheets) - len(pending)} done, {len(pending)} pending,"
           f" listing {min(len(pending), most)}", file=sys.stderr)

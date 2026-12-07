@@ -125,6 +125,12 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual((status["done"], status["sheets"]), (1, 3))
         ledger = [json.loads(x) for x in (self.store / "ledger.jsonl").read_text().splitlines()]
         self.assertEqual([(x["event"], x["sheet"], x["raw"]) for x in ledger], [("import", "b1-floor-001", res["raw"])])
+        # #3017: guide records the export entries it read; a call row carries them for prune_25d_cache
+        exports = json.loads((self.store / "plans/p/b1/status.json").read_text())["exports"]
+        self.assertTrue(exports)
+        G.call(self.store, Path(self.run_guide(plan)[0]["request"]), "s1")
+        row = [json.loads(x) for x in (self.store / "ledger.jsonl").read_text().splitlines()][-1]
+        self.assertEqual((row["event"], row["exports"]), ("call", exports))
 
         other = Path(self.run_guide(plan)[0]["request"])
         with self.assertRaisesRegex(SystemExit, "already the result"):
