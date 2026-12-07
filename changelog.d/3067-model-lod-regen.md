@@ -1,1 +1,3 @@
-Regenerated the 2.5D model LOD table to match the grid-line fix, so map builds pass again.
+#### Fixes
+
+- 2.5D map builds pass again: the model LOD table now matches the grid-line fix (#3067).
