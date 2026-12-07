@@ -32,6 +32,8 @@ ACT4_MAPS = {"uberdiablolvl", "realmoftorment1", "realmoftorment2", "realmoftorm
              "necropolis_3", "mesa1", "mesa2", "mesa3", "mesa4", "mesa5", "mesa6", "lava1", "lava3", "lava5", "blackabyss",
              "pandemonium", "pandemonium2", "pandemonium3", "sanctuaryofsin", "sanctuaryofsinv2", "sanctuaryofsinv3"}
 ACT5_ICE_MAPS = {"zharice", "tombsofkanemith", "throne1", "throne2", "throne3", "fallengardens"}
+ACT5_SIEGE_MAPS = {"fortress1", "fortress2", "fortress3", "shadowsofwestmarchv1", "shadowsofwestmarchv3",
+                   "frozenforestv1", "frozenforestv2", "frozenforestv3"}   # Act 5 siege, fortress, Westmarch, barricade (#2933)
 
 WALL, OTHER = (4, 4, 40, 60), (52, 4, 20, 30)   # x, y, w, h
 
@@ -113,13 +115,13 @@ class ArtTests(unittest.TestCase):
             self.assertRegex(tile + row["art"] + row["provenance"], "^[0-9a-f]{192}$")
             self.assertEqual(len(row["size"]), 2)
             # only qualified maps take art: any other map's art step, and so its stage 4x and light keys, stay as they were
-            if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); Act 3 (#2931); Act 4 (#2932); Act 5 ice (#2934); tiles shared across the sets
+            if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); Act 3 (#2931); Act 4 (#2932); Act 5 ice (#2934); Act 5 siege (#2933); tiles shared across the sets
                 continue
-            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS], (["frozenriver1"],   # Act 2, 3, 4 and 5 ice maps join shared rows (#2930, #2931, #2932, #2934)
+            self.assertIn([m for m in row["maps"] if m not in ACT2_MAPS | ACT3_MAPS | ACT4_MAPS | ACT5_ICE_MAPS | ACT5_SIEGE_MAPS], (["frozenriver1"],   # Act 2, 3, 4 and 5 maps join shared rows (#2930, #2931, #2932, #2934, #2933)
                                         ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
                                         ["ruinedcisternv2", "ruinedcisternv3"], [], ["jungle1", "jungle2", "jungle3"], ["jungle1", "jungle2"],
                                         ["jungle1", "jungle3"], ["jungle2", "jungle3"], ["jungle1"], ["jungle2"], ["jungle3"]), tile)   # the qualified fixtures (#2924, #2925, #2926); [] = parked sample (#2927)
-        for stem in ("poisonedwell", "fortress1", "ashenplains1", "siege1", "siege2"):   # sample-only art: no partial Codex maps
+        for stem in ("poisonedwell", "ashenplains1", "siege1", "siege2"):   # sample-only art: no partial Codex maps; siege1-2 stay stock (wall_7_18_0, #3047)
             self.assertEqual(A.rows(map_name=stem), {}, stem)
 
     def test_a_row_for_another_map_moves_no_key_of_this_one(self):

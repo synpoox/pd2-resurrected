@@ -183,5 +183,35 @@
   "gate": "moved",
   "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (+26 px, retry +26 px): kept where it landed",
   "tile": "act4-mesa-inv_wall-a4/lower_18_12_0"
+ },
+ "b1f8b1369396c45b90be13a33990e6bf7f63c1a32ae61692749ebd303ffada57": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first +1, +23 px; retry +1, +22 px): kept where it landed",
+  "tile": "expansion-siege-battle-a5/wall_1_11_10"
+ },
+ "b70eaf500917de6722671fbdb7df242b221003771e5554b6c4a6f9860471fe4e": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first -56, +0 px; retry -55, +0 px): kept where it landed",
+  "tile": "expansion-siege-camp-a5/wall_2_18_13"
+ },
+ "da02cadb2b8ba2a68074d705f3b005fc91d984768f86a86c11e0b83db8701bab": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first -21, +16 px; retry -19, +15 px): kept where it landed",
+  "tile": "expansion-siege-rocks-a5/wall_2_30_6"
+ },
+ "b46139f1f9975f1c07e25ef7c0eab56d8bee325d5b257a066c712489acee3be2": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first -29, +0 px; retry -25, +0 px): kept where it landed",
+  "tile": "expansion-siege-trees-a5/tree_14_1_6"
+ },
+ "a268284989907cc9e3d8d1906546fd97adf224f2cd9fe42f04c28c2d6714b2ba": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first +0, +23 px; retry +1, +17 px): kept where it landed",
+  "tile": "expansion-town-tent-a5/wall_1_14_37"
+ },
+ "fd44e2f9f7fa6e9c9c2becb9c6b97f28e44d2028935ea464e94fc59936b13356": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; first attempt (first -4, +16 px; retry +0, +50 px): kept where it landed",
+  "tile": "siege1_floor/(0, 32, 8, 0)"
  }
 }
