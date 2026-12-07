@@ -46,7 +46,7 @@ Warlock reaches:
 - srvdo 166 `0x522e70` (shared by Echoing Strike, Blade Warp, Mirrored Blades): count = `calc5`, share = `calc6`. With a
   `srvmissilea` it calls the spawner `0x523370`: one missile per count, spread alternately left and right; each gets
   missile field 4 = `calc1` (`0x3bad90(m,4,calc1)`) and field 10 = its index, and stat **360
-  `skill_missile_damage_scale` = `calc6`** (`0x2f7d10(m,0x168,calc6)` at `0x52360a`) unless `calc6` is 100. When
+  `skill_missile_damage_scale` = `calc6`** (stat id loaded at `0x52360a`, setter `0x2f7d10(m,0x168,calc6)` called at `0x523612`) unless `calc6` is 100. When
   **Param11** (`+0x1e0`) is set, the first missile is exempt. Echoing Strike: Param11 0, so every echo is scaled;
   `calc5 = 1 + MirroredBlades.blvl/5` (1 at 0 hard points, 5 at 20), `calc6 = (100/calc5)/2` (50% at 1 echo, 10% each at
   5). Param12 = 1 makes the missiles take a separate cast id (`0x3e2b64c(game)` instead of `0x34b6c0(unit)`).
@@ -80,6 +80,9 @@ Warlock reaches:
   it gets PD2 splash only if an item-splash path fires on any melee hit: needs-runtime.
 - Echoes are missiles: their damage comes from the missile build plus srvdmg 16 (out of image). Crushing blow, open
   wounds and procs on echoes: needs-runtime.
+- Left open, all on #2985: crushing blow on Cleave targets (Cleave's callback `0x51ea00` registers no
+  `ApplyMirroredBladesCrushingBlow` handler, so it would be the normal melee roll), PD2 splash on Cleave, on Mirrored
+  Blades' extra blades and on echoes, and every on-hit effect on echoes.
 
 ### G3 Mirrored Blades: share or bonus; melee or missile
 
@@ -141,9 +144,15 @@ Warlock reaches:
 
 **Verdict: needs-runtime.**
 
-- The charstats columns `TwoHandedOffHandRestrictItemType` / `TwoHandedDamageAsOneHanded` have no name string in the
-  image, and no reader of Levitate's `passive_mastery_item_req_percent` (stat 203) was found by immediate search. Which
-  damage column a two-hander uses with a grimoire, and which requirements the cut covers, need a runtime check.
+- Inspected: `.rdata`/`.data` (`0x1cb0000`-`0x3bff000`) for `twohanded` in ASCII and UTF-16, case-insensitive. The
+  only hit is `canNotUseTwoHandedItems` at `0x1d06598` (a separate flag name followed by the `MissA1`... mode names);
+  `TwoHandedOffHandRestrictItemType` and `TwoHandedDamageAsOneHanded` have no string, so the charstats field-descriptor
+  entries for them (and their record offsets) could not be found, and the reader of either column was not reached.
+- Inspected: `.text` below `0x800000` for stat 203 (`passive_mastery_item_req_percent`) as an immediate (`mov edx,
+  0xcb`, `mov r8d, 0xcb`, `lea reg, [r + 0xcb]`): no stat-getter call follows any match, so its reader (likely through
+  a table-driven requirement loop) was not found. The evidence stops there.
+- Which damage column a two-hander uses with a grimoire, and which requirements Levitate's cut covers, need a runtime
+  check.
 
 ### G8 Demon pool; Blood Oath redirect; `passive_summon_resist` cap
 
@@ -156,8 +165,9 @@ Warlock reaches:
   **post-resist** damage (field `+0x134`), removes it from the player, and **splits it evenly across all current
   demons** (count by pettype, capped at `calc2` = 3; per-demon share = redirect / count). Each demon gets a hit
   (`0x520720` -> `0x44ce80`) with the share written straight into the post-resist total field, hit flag `0x1000`: no
-  element field is set, so the demon's own resists do not reduce it. Whether the demon's damage reduction applies to that
-  field is a detail of the generic hit: needs-runtime if it matters.
+  element field is set, so the demon's own resists do not reduce it. Whether the demon's damage reduction (Blood
+  Oath's own `damageresist` and Death Mark's) applies to that field happens inside the generic hit `0x44ce80`, not read
+  here: **needs-runtime** (on #2985).
 - `passive_summon_resist` (stat 349): read only by `0x55ec60`, called from the summon setup paths `0x55b040` (srvdo
   56) and `0x55e440`. It adds the owner's value to the pet's fire, lightning and cold resist (each skipped if the pet
   already has that element's absorb, stats 142/144/148) and always to poison. **No cap**: a demon whose base resist plus
@@ -165,8 +175,18 @@ Warlock reaches:
 
 ### G9 Tainted Fire Ball damage vs tooltip; AI cast rate; Goatman attack-speed stacking
 
-**Verdict: needs-runtime.** Pet missile damage with the pet's fire mastery, AI cast rate and attack-speed stacking are
-monster-side runtime behaviour; nothing in the Warlock functions settles them.
+**Verdict: needs-runtime.**
+
+- Mastery source: Summon Tainted's `passivestat2` `passive_fire_mastery` (stat 329) = `ln91 + Demonic Mastery ln21`,
+  on the demon (row read).
+- Inspected: immediate loads of stat 329 (`mov edx, 0x149`) in `.text`: readers at `0x283ff2`, `0x28c570` (client),
+  `0x337f61`, `0x44c41e`/`0x44c5ee` (hit build `0x44c0a9`: reads the attacker's fire min/max, stats 48/49, with 329 and
+  passes them to `0x4501e0`), `0x4994b4`, `0x49be97`, `0x54125b`, `0x543b71`, `0x56581f`, `0x570165`, `0x592440`,
+  `0x5ed220`. The missile damage build `0x465420` reads none of them. Whether Tainted Fire Ball's damage goes through a
+  path that applies stat 329 depends on the monster skill's missile damage function, not traced: the evidence stops
+  there.
+- AI cast rate: decided by the demon's monai think function (AI table `0x2396e90`), and attack-speed stacking by stat
+  addition at runtime; neither is in the Warlock functions. Not inspected further.
 
 ### G10 Blood Boil: demons erupting per cast
 
@@ -199,14 +219,18 @@ monster-side runtime behaviour; nothing in the Warlock functions settles them.
 
 ### G12 Sigils: one at a time; Lethargy on prime evils; Rancor targets, own demons, Hell uptime
 
-**Verdict: confirmed (zone tick, filters, Hell uptime); needs-runtime (one at a time, Rancor on own demons).**
+**Verdict: confirmed (zone tick, filters, Hell uptime: not halved); needs-runtime (one at a time, Rancor on own demons).**
 
 - Each sigil missile runs missile do 14 `0x4592a0`: every `Param1` (6) frames it calls srvdofunc `Param2` with the
   missile's skill and level (`0x435490`): 30 for Lethargy and Death, 61 for Rancor.
 - srvdo 30 `0x55c840` (the vanilla curse function) applies `auratargetstate` within `aurarangecalc`, filtered by
-  `aurafilter`, for `auralencalc` frames **divided by `difficultylevels.txt` `AiCurseDivisor`** (record `+0x18`: 1 / 2
-  / 4). Lethargy and Rancor have `auralencalc` 12: Normal 12 frames, Nightmare 6, **Hell 3 frames on a 6-frame
-  re-apply: about 50% uptime in Hell**. The proposal's lever (`auralencalc` 48) gives 12 frames in Hell, full uptime.
+  `aurafilter`, for `auralencalc` frames. It divides that length by `difficultylevels.txt` `AiCurseDivisor` (record
+  `+0x18`: 1 / 2 / 4) **only when `auratargetstate` is 0x17 (Dim Vision) or 0x38 (Terror)**: `0x55c9ce`-`0x55c9db` set
+  the flag, `0x55ca27`/`0x55ca29` skip the divide when it is clear. Lethargy (192) and Death (194) are neither.
+- srvdo 61 `0x55d6b0` (Rancor) divides only when `StateIsCurse` `0x335a40` is true for its target state
+  (`0x55d873`-`0x55d87a`, divide at `0x55d8a0`-`0x55d8ac`); `sigilrancor` (193) has a blank `curse` column.
+- So all three sigils keep `auralencalc` 12 frames in every difficulty, against a 6-frame re-apply: **full uptime in
+  Hell**. This refutes the proposal's Hell-uptime hypothesis (contradiction X7).
 - Area filter bits, read in `0x439c10`: `0x4000` skips monstats `boss` (`0x3aeff0`, flags byte bit 6), `0x40000`
   skips `primeevil` (`0x3b0250`, bit 7). Lethargy (`aurafilter` 3) and Rancor (2) have neither: **Lethargy reaches
   prime evils and bosses**.
@@ -231,13 +255,18 @@ monster-side runtime behaviour; nothing in the Warlock functions settles them.
 
 ### G14 Ring of Fire: hits per cast on a large target; hit-recovery lock
 
-**Verdict: partly confirmed; needs-runtime (count, hit recovery).**
+**Verdict: confirmed (direct hits gated, one per target per cast); needs-runtime (explosion splash, hit recovery).**
 
 - srvdo 154 `0x523db0`: `calc2` missiles (16, 32 from level 10) in a ring (`0x435ae0`). Each `ringoffire` missile
-  pierces and explodes on hit (srvhit 1, radius `sHitPar1` 3); srvdmg 17 `0x4549f0` scales the damage by
-  `DmgCalc1`/100 = 100 + 5 per frame flown (up to +50% at the edge). Each missile is separate, so a large target touched
-  by several missiles or explosions takes several hits; the count per cast and any hit-recovery lock need a runtime
-  check.
+  pierces and explodes on hit (srvhit 1 `0x45bc40`, radius `sHitPar1` 3); srvdmg 17 `0x4549f0` scales the damage by
+  `DmgCalc1`/100 = 100 + 5 per frame flown (up to +50% at the edge).
+- Hit gate: the missile collision `0x4639a0` checks the per-game hit table (`0x324a50` on game `+0x1aa80`, key = cast
+  id from `0x34b6c0`, target type, target id, expiry frame) at `0x463a7d`-`0x463a96` before it calls the hit function.
+  `ringoffire` has `NextHit` 1, `NextDelay` 11 and `Range` 11: the gate outlives the missile, so a target takes **at
+  most one direct collision per cast**, matching the proposal §0 assumption (one hit per target per cast).
+- The explosion's splash (srvhit 1) reads the row's gate fields (missile record `+0x1b0`/`+0x1b1`) and hands the cast
+  id to the `.maho` thunk `0x3e2b652` (`0x45bf4f`-`0x45bf65`), so whether splash from other ring missiles can add hits
+  on a large target is not readable: needs-runtime. Hit-recovery lock: needs-runtime.
 
 ### G15 Miasma: cloud stacking; Chains' speed stat; Abyss tick count
 
@@ -246,18 +275,23 @@ monster-side runtime behaviour; nothing in the Warlock functions settles them.
 - Cloud do 41 `0x455690` deals damage itself each tick through the generic area helpers `0x466530` / `0x466ea0`
   (each builds its own damage, `0x465420`); neither looks for another cloud, so clouds from separate casts stack in
   image code. A `.maho` call (`0x3e2b652`) sits in the per-target path, so confirm at runtime.
+- Both cloud rows carry `NextHit` 1 / `NextDelay` 25; the gate key includes the cast id, and each cast is its own
+  cast id, so the gate would not stop two casts' clouds either (if the thunk applies it).
 - Abyss by table: `abysscenter` ticks every `Param1` 12 frames over `Range` 50 frames (about 4 ticks), then
-  `abyssexplode`. Chains' speed stat: not decoded.
+  `abyssexplode`; the tick loop (missile do 39) was not read. Chains' speed stat was not decoded. Both are on #2985.
 
 ### G16 Apocalypse: debuff length; stacking with Lower Resist and Conviction; value on immunes
 
-**Verdict: confirmed (immune path); needs-runtime (length).**
+**Verdict: needs-runtime (immune value, length); confirmed (it uses the curse adjuster).**
 
 - srvdo 123 `0x577420` creates the `apocalypse` missile; its srvhit 23 `0x4533c0` runs srvdofunc `sHitPar1` = 163
   (`0x520a00`): damage (ElementalDamage) and, per unit in `aurarangecalc` (callback `0x51e4b0`), the `apocalypse` state
   whose fire-resist value goes through **`CurseStatValue` `0x55bfb0`**, the same per-target adjuster the curse function
-  (`0x55a7e0`, Lower Resist's path) and the aura stat code call. On an immune it therefore gets the curse rule (the
-  toolkit reads a fifth of the cut on an immune), **not full value**.
+  (`0x55a7e0`, Lower Resist's path) and the aura stat code call (`0x51e5b6`, `0x51e66f`, `0x55a86b`, `0x55aae5`,
+  `0x55ae15`, `0x561b5b`). So Apocalypse gets whatever rule curses get on an immune.
+- What that rule returns cannot be read in this dump: `0x55bfb0` starts with `E9 5E 4E A9 FF`, a patched jump to VA
+  `0x13fff0e13`, below the image base. The toolkit's 93847 read (a fifth of a resist cut on an immune) is for the
+  unpatched function and is not proof for this build. The immune value is **needs-runtime** (on #2985).
 - It is a separate state from Lower Resist's curse and Conviction's aura, so the three stack (each through the same
   adjuster).
 - Apocalypse has no `auralencalc`; the length passed to the state list could not be read with certainty:
@@ -268,8 +302,10 @@ monster-side runtime behaviour; nothing in the Warlock functions settles them.
 **Verdict: confirmed.**
 
 - `flamewavefire` and `flamewavelingerfire` have no hit or damage function; their do 6 `0x458360` spawns `SubMissile1`
-  (`0x3a`) = `meteorfire` (do 5, srvdmg 3). The burn is dealt by `meteorfire`, so PD2's merged `meteorfire` row decides
-  it (proposal's defect stands).
+  (record `+0x3a`), and that sub-missile deals the burn through its own do 5 `0x458160` and srvdmg 3 `0x453a20`.
+- Before #3008 both rows pointed `SubMissile1` at `meteorfire`, which the merge had replaced with PD2's Meteor row
+  (the proposal's defect). With the current target tables (#3008, `45d37aa8`) both point at **`flamewaveburn`** (do 5,
+  srvdmg 3, EType fire): `flamewaveburn` deals the burn.
 
 ### G18 Consume: bonus per demon type
 
@@ -292,14 +328,17 @@ monster-side runtime behaviour; nothing in the Warlock functions settles them.
 | X4 | 3.1 Consume | "Extra per-demon bonus is engine-side" | It is data: monpet.txt `consumestat/consumecalc` (G18). Tuning it means shipping a monpet.txt override |
 | X5 | 9.2 | Out of static reach: srvdo 23, 157, srvst 64 | Also srvdmg 16 (Echoing Strike's damage function), the monpet lookup/evaluation and Bind Demon's validity test |
 | X6 | 1.2 H1; 3.2 Blade Warp | Landing damage "about 1.1k magic" | Blade Warp's missile is scaled by Mirrored Blades' `calc6` (stat 360): half at Mirrored Blades 0, 109% at 20 (G6) |
+| X7 | 3.3 Sigil Rancor (lever after G12) | "Hell may halve uptime"; lever `auralencalc` 12 to 48 | Sigil states are not curse states, so `AiCurseDivisor` never applies: full uptime in Hell; the lever is not needed (G12) |
 
 Close to, but not against, the proposal: Mirrored Blades is a share (reading A) but blade 1 is at 100%, 5.36x rather
-than 5.45x (G3); Hell halves the sigils' uptime as suspected (G12); all three demons erupt (G10); Psychic Ward absorbs
-physical damage only, so C2's layering holds against physical attackers only (G4); Eldritch Blast's nova hits only
-hexed units (G5).
+than 5.45x (G3); Ring of Fire's direct hits are one per target per cast, as §0 assumes (G14); all three demons erupt
+(G10); Psychic Ward absorbs physical damage only, so C2's layering holds against physical attackers only (G4);
+Eldritch Blast's nova hits only hexed units (G5).
 
 ## Left for the runtime checks (#2985)
 
-G1 (srvdmg 16; speed), G2 (echo on-hit effects; Cleave splash), G4 (boss stun outcome), G5 (hex recast order), G7,
-G9, G11 (kept affixes, aura pool, validity test), G12 (one sigil at a time; Rancor on own demons), G13 (chain depth),
-G14, G15, G16 (debuff length). The list with what to observe is on #2985.
+G1 (srvdmg 16; speed), G2 (echo on-hit effects; Cleave crushing blow; PD2 splash on Cleave, mirrors and echoes), G4
+(boss stun outcome), G5 (hex recast order), G7, G8 (damage reduction on the redirected hit), G9, G11 (kept affixes,
+aura pool, validity test), G12 (one sigil at a time; Rancor on own demons), G13 (chain depth), G14 (explosion splash,
+hit recovery), G15 (cloud stacking, Chains' speed stat, Abyss ticks), G16 (immune value, debuff length). The list with
+what to observe is on #2985.
