@@ -263,5 +263,45 @@
   "gate": "not painted",
   "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
   "tile": "pd2assets-torturehalls-file1-a5/prop_12_2_6"
+ },
+ "887efdbd662456a1c18b03d314a81a5dab2e1d97801281bd3664254c14c57ca0": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-final_treegroups-a5/tree_14_0_10"
+ },
+ "e7bc90678a64e77914b9fd793bd7a989ed277adf9a40d97f490be97fd3afdaad": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-final_treegroups-a5/tree_14_0_12"
+ },
+ "6bdd104371641751798f1658d13e4499d89c927f7ed2f48c1e8c206bb654c96e": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-final_objects-a5/prop_12_11_11"
+ },
+ "ed64dbe97eb56b85e5f4833c33757ec7f29c13d57cb739c6438df70b97bbe953": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-a5_chain_walls-a5/wall_2_14_6"
+ },
+ "ca3ae25d8d2b8616a012b3021b1fbd8478b699b829e02ad3ab36223d27fa6572": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "hellcaves_floor/(0, 48, 39, 0)"
+ },
+ "696b93fb57cc3a49a9e87a29a6aa4a10a1a2781c2c2a950d8569db4b9a8ef9f7": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "hellcaves_floor/(0, 48, 48, 0)"
+ },
+ "d2b7a4e683253ce93b41067ca617d5b9b97a734e0665cc45bffd8a63b0fbfd12": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-hellcaves_base-a4/wall_2_49_3"
+ },
+ "a9d06f22b6c16f611a148a595d24e26e98679f83cd3e87e34f9c581ac76b5342": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-s13-boxes-a5/wall_1_9_3"
  }
 }
