@@ -5,7 +5,7 @@ from collections import Counter
 import data_tables as dt
 
 
-# D2R's 22 stock superunique rows are keyed by superunique name, not a monstats Id; no other key may be.
+# D2R's 22 stock superunique rows are keyed by superunique name, not a monstats Id. #2992 drops them all (bosses).
 SUPERUNIQUES = (
     "Bishibosh",
     "Coldcrow",
@@ -32,6 +32,43 @@ SUPERUNIQUES = (
 )
 
 
+# #2992: owner-approved bind exclusions. 17 boss rows, 3 boss-fight summons, 12 event spawns.
+EXCLUDED = SUPERUNIQUES + (
+    "ArcaneBoss",
+    "IceBoss",
+    "SewerBoss",
+    "MarketBoss",
+    "fallenMarketBoss",
+    "spiderboss",
+    "siegebeastMapBoss",
+    "siegebeastMapBossFallen",
+    "ZharMiniBossBigHead",
+    "GuardianOfFate",
+    "WarlordMiniBossShaman",
+    "WarlordMiniBossDefiler",
+    "ImperialPalaceMiniBoss",
+    "ImperialPalaceBossMinion",
+    "ImperialPalaceBoss",
+    "DjinnDarkBoss",
+    "DescentBoss",
+    "painworm1DemonRoadBoss",
+    "fallen5ImperialMiniBoss",
+    "GuardianOfFateClone",
+    "treasurefallenMap",
+    "voidBeast",
+    "voidBeastUniqueMap",
+    "baalminionmap",
+    "baalminion3Ice",
+    "baalminionTomb",
+    "baalminion3Imperial",
+    "baalminion3MapMod",
+    "corruptrogue2BitterDepths",
+    "cr_lancer2BitterDepths",
+    "cr_archer2BitterDepths",
+    "overseer2BitterDepths",
+)
+
+
 class Monpet(unittest.TestCase):
     def setUp(self):
         dt.need(self)
@@ -43,9 +80,10 @@ class Monpet(unittest.TestCase):
         self.assertEqual([k for k, n in Counter(keys).items() if n > 1], [])
         self.assertEqual([k for k in keys if k not in ids and k not in supers], [])
 
-    def test_superunique_rows_present(self):
+    def test_excluded_rows_not_bindable(self):
+        # No monpet row, no bind (mechanics.md G11): bosses, boss-fight summons, event spawns (#2992).
         keys = {r["monster"] for r in dt.rows("monpet")}
-        self.assertEqual([k for k in SUPERUNIQUES if k not in keys], [])
+        self.assertEqual(sorted(k for k in EXCLUDED if k in keys), [])
 
     def test_ships_pd2_demons(self):
         self.assertIn("goatmanmap", {r["monster"] for r in dt.rows("monpet")})
