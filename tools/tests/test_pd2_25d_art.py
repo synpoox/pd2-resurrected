@@ -22,6 +22,9 @@ from pd2_art_register import tile_sha  # noqa: E402
 
 ACT1_MAPS = {"tristmap", "tristmapv2", "tristmapv3", "skovosstrongholdv1", "skovosstrongholdv2", "library", "library_v2", "library_v3",
              "royalcrypts", "royalcryptsv2", "royalcryptsv3", "monastery"}
+ACT2_MAPS = {"market2", "caldeum", "caldeum2", "caldeum3", "arcanemap", "arcanemap2", "djinnsdomain", "djinnsdomainred", "djinnsdomainboss",
+             "palace1", "palace2", "palace3", "palace4", "palace5", "palace6", "zharlibrary", "imperial_palace", "tomb1", "tomb2", "tomb3",
+             "tomb4", "imperialpalacebossroom", "bitterdepths"}
 
 WALL, OTHER = (4, 4, 40, 60), (52, 4, 20, 30)   # x, y, w, h
 
@@ -103,7 +106,7 @@ class ArtTests(unittest.TestCase):
             self.assertRegex(tile + row["art"] + row["provenance"], "^[0-9a-f]{192}$")
             self.assertEqual(len(row["size"]), 2)
             # only qualified maps take art: any other map's art step, and so its stage 4x and light keys, stay as they were
-            if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); tiles shared across the sets
+            if set(row["maps"]) and set(row["maps"]) <= ACT1_MAPS | ACT2_MAPS:   # Act 1: graveyard, skovos, library, crypts, monastery (#2929); Act 2 (#2930); tiles shared across the sets
                 continue
             self.assertIn(row["maps"], (["frozenriver1"], ["ruinedcistern", "ruinedcisternv2", "ruinedcisternv3"],
                                         ["ruinedcisternv2", "ruinedcisternv3"], [], ["jungle1", "jungle2", "jungle3"], ["jungle1", "jungle2"],
