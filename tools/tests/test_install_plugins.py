@@ -56,8 +56,11 @@ elif head.endswith("pd2_25d_install.py"):
         for root in (Path(a[a.index("--unlink") + 1]), Path(a[a.index("--data") + 1]) / "files" / "data"):
             shutil.rmtree(root / "hd" / "env" / "model" / "pd2r25d", ignore_errors=True)
     with open(os.environ["FAKE_LOG"], "a") as f:
-        print("2.5D", "--link" if "--link" in a else "--unlink", file=f)
-    sys.exit(1 if fail == "maps" and "--link" in a else 0)
+        print("2.5D --unlink", file=f)
+elif head.endswith("link_maps.py"):
+    with open(os.environ["FAKE_LOG"], "a") as f:
+        print("2.5D --link", file=f)
+    sys.exit(1 if fail == "maps" else 0)
 """
 
 
