@@ -29,7 +29,7 @@ PD2's petmax: `((lvl>0)?1:0) + (skill('Golem Mastery'.blvl) / 5) + stat('extra_g
 `(lvl>0)?1:0`. So Golem Mastery adds a golem every 5 base levels, an Iron Golem takes one of the places, and a
 different elemental golem replaces the oldest one instead of all of them.
 
-Merged ids: pet type golem = **3** (D2R's own row, takes PD2's values), irongolem = **22** (appended). D2R's srvstfunc
+Merged ids: pet type irongolem = **3** (as PD2; D2R's save writer keeps only type 3, #3050), golem = **22**. D2R's srvstfunc
 table has 91 slots, 74 is empty. The golem rows' srvstfunc is a stand-in (blank) until this lands.
 
 D2R: summon is `0x4350e0` (enforces petmax per pet type); golem do (srvdo 56) is `0x55c080`.
