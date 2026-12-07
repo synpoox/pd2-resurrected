@@ -208,6 +208,31 @@ class RegisterTest(unittest.TestCase):
         self.assertTrue((px[:, R.RIM + 2:w - R.RIM - 2] == before[:, R.RIM + 2:w - R.RIM - 2]).all())   # the interior is untouched
         self.assertTrue((px[..., 3] == 255).all())                                                      # alpha never changes
 
+    def test_keep_rim_takes_out_a_rim_that_varies_by_row(self):   # #3045: one shift per depth left the bright rows
+        h, w = 240, 120
+        B = np.zeros((h, w, 4), np.uint8)
+        B[..., :3], B[:, 10:, 3] = 60, 255
+        B[::3, 9, 3] = 60                                        # a soft 1 px fringe on a third of the rows
+        px = B.copy()
+        lift = np.clip(40 * np.sin(np.arange(h) / 12), 0, None)   # bright in some rows, none in others
+        px[:, 9:13, :3] = (60 + lift[:, None, None]).astype(np.uint8)
+        R.keep_rim(px, B)
+        edge = R.U._lum(px)[:, 10] - R.U._lum(B)[:, 10]
+        self.assertLess(np.percentile(edge, 90), 6, "the bright rows lose their rim")
+        self.assertLess(np.mean(np.abs(edge) > 8), 0.1)
+        self.assertTrue((px[:, R.RIM + 12:w - R.RIM - 2] == B[:, R.RIM + 12:w - R.RIM - 2]).all())
+        self.assertTrue((px[..., 3] == B[..., 3]).all())
+
+    def test_keep_rim_leaves_a_piece_without_a_rim_byte_for_byte(self):   # #3045: only sides that read as a line change
+        rng = np.random.default_rng(3)
+        B = np.zeros((200, 100, 4), np.uint8)
+        B[..., :3], B[:, 5:95, 3] = 70, 255
+        px = B.copy()
+        px[..., :3] = np.clip(70 + rng.integers(-6, 7, (200, 100, 3)), 0, 255)
+        before = px.copy()
+        R.keep_rim_rows(px, B)
+        self.assertTrue((px == before).all())
+
     def test_sheet_keeps_the_rim_of_every_piece_but_no_floor(self):   # #3018: opt-in left Act 1 joins with lines
         s = blank()
         entries = [self.entry("f", draw(s, self.cells["f"], (30, 140))), self.entry("w", draw(s, self.cells["w"], (1024 + 180, 60)))]

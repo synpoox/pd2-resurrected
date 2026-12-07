@@ -29,7 +29,8 @@ pd2_25d_upscale.py `atlas` output built from it (the current 4x art, the referen
 
 keep_rim (#2927) runs after the lock on every tile that is not a floor: each piece's edge columns, RIM px deep, take the
 4x cell's mean luma, row by row from the piece's own left and right edge, so a painted rim brighter or darker than its
-cell does not read as a line where the piece meets its neighbour. The halo gate averages the whole edge band and the seam
+cell does not read as a line where the piece meets its neighbour; a side that still shows a line then takes the rest
+row by row (keep_rim_rows, #3045). The halo gate averages the whole edge band and the seam
 gate reads floors only, so neither catches such a line; it was opt-in until #3003's Act 1 tents showed them (#3018).
 
 A tile that passes is written to the store as a PNG (RGBA, the 4x cell's size), keyed for lookup by tile_sha: sha256
@@ -267,12 +268,17 @@ def keep_coarse(px: np.ndarray, B: np.ndarray, k: float) -> None:
 
 
 RIM = 16   # painted px: how far in from a piece's left and right edge the luma is matched to the 4x cell's
+VISIBLE = 128                      # alpha from which a 4x px is drawn solid: a row's visible edge (the fringe below is soft)
+EDGE_STEP, EDGE_LEN = 8, 24       # a side reads as a line: its first visible column, blurred along y, more than EDGE_STEP
+                                   # luma off the cell's on at least EDGE_LEN rows (6 classic px; a rim is often local, #3045)
+ROW_SIGMA = 6.0                    # 4x px: the per-row rim shift is blurred along y only
 
 
 def keep_rim(px: np.ndarray, B: np.ndarray) -> None:
     """Column by column inward from each row's first and last opaque pixel, RIM px deep, the art takes the 4x cell's mean
     luma: a painted rim brighter or darker than its cell's reads as a line along a piece's edge and fails the halo gate
-    (#2927). The shifts are smoothed across columns and fade out at RIM; in place."""
+    (#2927). The shifts are smoothed across columns and fade out at RIM. A side whose first visible column still reads as
+    a line after that takes the rest row by row (keep_rim_rows, #3045); in place."""
     h, w = px.shape[:2]
     bop = px[..., 3] > 0
     rows = bop.any(1)
@@ -289,6 +295,42 @@ def keep_rim(px: np.ndarray, B: np.ndarray) -> None:
         s = np.convolve(np.pad(s, 1, mode="edge"), np.ones(3) / 3, mode="valid") * fade
         shift[near] = s[d[near]]
     px[..., :3] = np.clip(np.rint(px[..., :3] + shift[..., None]), 0, 255).astype(np.uint8)
+    keep_rim_rows(px, B)
+
+
+def keep_rim_rows(px: np.ndarray, B: np.ndarray) -> None:
+    """#3045: one shift per depth cannot take out a rim whose error varies row by row, and depth from the first alpha > 0
+    px mixes a soft fringe into the visible edge. On a side whose first visible column still reads as a line (EDGE_STEP, EDGE_LEN),
+    depth counts from each row's first and last px of alpha >= VISIBLE, the leftover luma difference per row and depth is
+    blurred along y (ROW_SIGMA) and taken out with the same RIM fade; fringe px outside the visible edge take depth 0's
+    shift. A side without such a line is left as it is, byte for byte; in place."""
+    h, w = px.shape[:2]
+    bop, vop = px[..., 3] > 0, B[..., 3] >= VISIBLE
+    rows = vop.any(1)
+    if rows.sum() < 8:
+        return
+    first, last = vop.argmax(1), w - 1 - vop[:, ::-1].argmax(1)
+    x = np.arange(w)[None, :]
+    dl, dr = x - first[:, None], last[:, None] - x
+    diff = U._lum(B) - U._lum(px)
+    fade = np.clip((RIM - np.arange(RIM)) / 4, 0, 1)
+    i = np.arange(h, dtype=np.float32)
+    g = np.exp(-0.5 * ((i[:, None] - i[None, :]) / ROW_SIGMA) ** 2)
+    ys = np.arange(h)[:, None]
+    half = rows[:, None] & (2 * np.arange(RIM)[None, :] <= (last - first)[:, None])   # depth on this side of the middle
+    shift = np.zeros((h, w), np.float32)
+    for d, other, cols in ((dl, dr, first[:, None] + np.arange(RIM)), (dr, dl, last[:, None] - np.arange(RIM))):
+        cols = np.clip(cols, 0, w - 1)
+        wt = (vop[ys, cols] & half).astype(np.float32)
+        s = (g @ (diff[ys, cols] * wt)) / np.clip(g @ wt, 1e-3, None) * (g @ wt > 1e-3)   # rows x depth
+        if (np.abs(s[wt[:, 0] > 0, 0]) > EDGE_STEP).sum() < EDGE_LEN:   # no line on this side: left byte for byte
+            continue
+        near = bop & rows[:, None] & (d < RIM) & (d <= other)
+        r = np.clip(d, 0, RIM - 1)
+        yy = np.broadcast_to(ys, (h, w))
+        shift[near] = s[yy[near], r[near]] * fade[r[near]]
+    if shift.any():
+        px[..., :3] = np.clip(np.rint(px[..., :3] + shift[..., None]), 0, 255).astype(np.uint8)
 
 
 def correct(px: np.ndarray, S: np.ndarray, rect: list, floor: bool) -> None:

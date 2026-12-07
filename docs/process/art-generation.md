@@ -99,5 +99,8 @@ in registration, not by another generation: `pd2_art_register.keep_rim` matches 
 cell's luma. It is on for every tile that is not a floor (#3018): #2973 (#2927) found that tall pieces come back from
 the image tool with such rims, and the halo gate averages the whole edge band, so a thin line passes it. While the step
 was opt-in, it left the Act 1 and Jungle joins with lines. Floors have `pad_floor_edges` and the seam gate instead.
+One shift per depth left rims that vary row by row (Sanctuary arch 194, Throne 182, #3045), so a side whose first
+visible column still reads as a line (blurred along y, more than 8 luma off on 24+ rows) then takes the rest row by
+row, with depth counted from alpha 128 so the soft fringe does not dilute it. Sides without such a line keep their bytes.
 `tools/tests/test_pd2_25d_art.py` fails on any piece row registered without it. Rows registered before #3018 keep their old art
 until their sheet is registered again from its stored raw (provenance `keep_rim` false); that needs no generation.
