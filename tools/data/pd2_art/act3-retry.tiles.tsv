@@ -1,0 +1,10 @@
+tile	kind	w	h	name	maps
+11b051129819d71122a4e7d4c3a66666d5c5b53be85f6a3d3bc5f214e1e3edd8	wall	103	228	act3-travincal-gate-a3/wall_2_32_0	lucionvault
+1964cf17c672bad4c86564c993ea05906ed4e0f4c1620cea50707055a0080fe7	wall	120	232	act3-travincal-walls-a3/wall_1_48_7	riverofblood,riverofblood2,riverofblood3,riverofblood4
+29cc6bdd12a75066c4636607d6410bb1957cc5c78834194d44f56e005347fb9d	wall	108	258	act3-kurast-walls-a3/wall_2_20_6	kurastopenwide,kurastopenwide2,kurastopenwide3
+515d7452c0b97aff5d3e2ee447f4ca8d5e91da4ecce865fdbbf8170c2ad13e4e	floor	160	79	necropolis_2_floor/(0, 50, 0, 0)	necropolis_2
+5f4bbe698482f2c6886373febd84e50401b8f50e6900637f94b3c1d581befc03	wall	110	224	act3-kurast-walls-a3/wall_2_20_3	kurastopenwide,kurastopenwide2,kurastopenwide3
+86c7515e4f3626897bfc7a6f98ac6aaae58103834004f7efed75ec7fd5799296	wall	104	150	act3-kurast-huts-a3/wall_2_27_0	kurastopenwide,kurastopenwide2,kurastopenwide3
+95a5eb1f7d93a12dcf7cf5de047ffffdf3b90377d40386bcd8fb7d7dd69f5d10	prop	70	180	pd2assets-nemyrmonastery-a3/prop_12_5_4	nemyrmonastery
+ccbdd8ffd38511682b7566b99d6113a8f5200043bb400af909c4f63ffd68b196	floor	160	79	zharkurast_floor/(0, 5, 56, 0)	zharkurast
+d17e5bdccbbb51cb80aa6c3497442170462c345fe0f4da6ca65a0bfb9408c320	wall	109	258	act3-travincal-gate-a3/wall_2_32_3	lucionvault

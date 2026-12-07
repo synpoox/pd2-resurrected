@@ -1,0 +1,127 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "riverofblood",
+    "riverofblood2",
+    "riverofblood3",
+    "riverofblood4",
+    "lucionvault"
+   ],
+   "name": "act3-retry-travincal",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a stone temple compound and its river terraces. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone paving with dull moss green, dim brown earth and murky dark water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone block grain, carved edges, worn paving and wet rock. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep paving, terrace edges, water edges and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, hairline cracks and worn edges inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a stone temple compound and its river terraces. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone paving with dull moss green, dim brown earth and murky dark water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone block grain, carved edges, worn paving and wet rock. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered thatch, planks or tiles and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a stone temple compound and its river terraces. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone paving with dull moss green, dim brown earth and murky dark water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone block grain, carved edges, worn paving and wet rock. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a stone temple compound and its river terraces. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone paving with dull moss green, dim brown earth and murky dark water, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone block grain, carved edges, worn paving and wet rock. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, terrace, gate, pillar or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define carved relief, chipped stone blocks and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act3-retry-travincal-wall-001",
+     "tiles": [
+      "11b051129819d71122a4e7d4c3a66666d5c5b53be85f6a3d3bc5f214e1e3edd8",
+      "d17e5bdccbbb51cb80aa6c3497442170462c345fe0f4da6ca65a0bfb9408c320",
+      "1964cf17c672bad4c86564c993ea05906ed4e0f4c1620cea50707055a0080fe7"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "kurastopenwide",
+    "kurastopenwide2",
+    "kurastopenwide3"
+   ],
+   "name": "act3-retry-kurast",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, weathered grey stone, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep paving, dock planks, mud, grass and water edges precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, leaf litter, mud and plank grain inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, weathered grey stone, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered thatch, planks and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, weathered grey stone, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, weathered grey stone, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate hut wall, dock, pier, tree trunk, ruin or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define wood grain, flaking plaster, moss and chipped stone at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act3-retry-kurast-wall-001",
+     "tiles": [
+      "86c7515e4f3626897bfc7a6f98ac6aaae58103834004f7efed75ec7fd5799296",
+      "5f4bbe698482f2c6886373febd84e50401b8f50e6900637f94b3c1d581befc03",
+      "29cc6bdd12a75066c4636607d6410bb1957cc5c78834194d44f56e005347fb9d"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "zharkurast"
+   ],
+   "name": "act3-retry-zhar-kurast",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey stone paving with moss, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep paving, dock planks, mud, grass and water edges precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, leaf litter, mud and plank grain inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey stone paving with moss, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered thatch, planks and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey stone paving with moss, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a jungle trade city of timber huts and stone docks. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey stone paving with moss, brown timber and dusty tan thatch, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: wood grain, weathered plaster, moss, thatch and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate hut wall, dock, pier, tree trunk, ruin or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define wood grain, flaking plaster, moss and chipped stone at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act3-retry-zhar-kurast-floor-001",
+     "tiles": [
+      "ccbdd8ffd38511682b7566b99d6113a8f5200043bb400af909c4f63ffd68b196"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "necropolis_1",
+    "necropolis_2",
+    "urehcity",
+    "nemyrmonastery"
+   ],
+   "name": "act3-retry-jungle-ruins",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of overgrown jungle ruins and swamp. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey ruin stone with moss and dull tan plaster, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep grass, mud, roots, swamp edges and ruin paving precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine leaf litter, wet mud, grass blades and stone grain inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of overgrown jungle ruins and swamp. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey ruin stone with moss and dull tan plaster, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered thatch, planks or tiles and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of overgrown jungle ruins and swamp. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey ruin stone with moss and dull tan plaster, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and vines at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of overgrown jungle ruins and swamp. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark olive-green grass, dim brown mud, dark grey ruin stone with moss and dull tan plaster, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: leaf litter, roots, wet mud, moss and stone grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate ruin wall, tree, root, statue or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define moss, roots, carved stone and wet rock at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act3-retry-jungle-ruins-floor-001",
+     "tiles": [
+      "515d7452c0b97aff5d3e2ee447f4ca8d5e91da4ecce865fdbbf8170c2ad13e4e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act3-retry-jungle-ruins-wall-001",
+     "tiles": [
+      "95a5eb1f7d93a12dcf7cf5de047ffffdf3b90377d40386bcd8fb7d7dd69f5d10"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "act3-retry",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}
