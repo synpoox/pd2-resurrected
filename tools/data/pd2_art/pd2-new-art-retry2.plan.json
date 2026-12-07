@@ -1,0 +1,45 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "nakrulabyss1",
+    "nakrulabyss2"
+   ],
+   "name": "pd2art-retry2-nakrul-abyss",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a dark abyss of stone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, fractures and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Every slot that shows a piece in the guide must come back with that piece painted in full; never leave such a slot empty or grey. Keep every diamond's four corners fixed. Keep stone plates, cracks and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a dark abyss of stone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, fractures and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Every slot that shows a piece in the guide must come back with that piece painted in full; never leave such a slot empty or grey. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a dark abyss of stone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, fractures and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Every slot that shows a piece in the guide must come back with that piece painted in full; never leave such a slot empty or grey. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a dark abyss of stone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, fractures and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Every slot that shows a piece in the guide must come back with that piece painted in full; never leave such a slot empty or grey. Retouch each separate wall, rock or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "pd2art-retry2-nakrul-abyss-wall-001",
+     "tiles": [
+      "a78dba7b53cc6fa2da7f70c37ef753f694d345b60436381aa6a1fc8a4d13bc7f"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "pd2-new-art-retry2",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}
