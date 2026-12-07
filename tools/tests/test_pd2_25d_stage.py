@@ -709,6 +709,7 @@ class TextureLimitTests(unittest.TestCase):
             ws = walls_hd
             def write_floor(*a): pass
             def write_groups(*a): pass
+            def mesh_of(*a): pass
             class MapHandle:
                 def __init__(self, *a): pass
                 def walls(self, *a): pass
@@ -729,7 +730,8 @@ class TextureLimitTests(unittest.TestCase):
             def main(argv):
                 return build([H("pd2r25d/jungle1.ds1")], None, argv)
             ''')
-        walls_hd = "MAX_PLACED, MAX_BYTES = 4423, 4_651_080\nMAP_LIMITS = {%r: (8620, 7_999_943)}\n" % S.BUDGET_MAP
+        walls_hd = ("MAX_PLACED, MAX_BYTES = 4423, 4_651_080\nMAP_LIMITS = {%r: (8620, 7_999_943)}\n"
+                    "def sprite_model(*a): pass\n" % S.BUDGET_MAP)
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "tools").mkdir()
             (Path(tmp) / "tools/sprite_scene.py").write_text(fake, "utf-8")
@@ -953,6 +955,70 @@ class OverlappedSkirtTests(unittest.TestCase):
         self.assertEqual(S.overlapped_skirt(self.SS)((0, -150, 160, -80), self.UV), ([], []))   # ends on the top corner's row
         verts, _ = S.overlapped_skirt(self.SS)((0, -150, 160, -60), self.UV)   # ends 20 rows below it: the middle 80 columns
         self.assertTrue(all(39 <= self.screen(p)[0] <= 121 for p, *_ in verts))
+
+
+class EdgeStripTests(unittest.TestCase):
+    """#3019: an upright picture cut on a tile column (a north corner's halves, tiles meeting across a cell corner) is
+    drawn EDGE_OVERLAP px past its cut, from its own edge column, so two pieces' edges never meet on one line."""
+    import types
+    SS = types.SimpleNamespace(ws=types.SimpleNamespace(KINK=80), LOWER_ORIENTATIONS=frozenset(range(16, 20)))
+    UV = (0.25, 0.5, 0.5, 0.75)
+
+    def meshes(self, key, rect):
+        calls = []
+
+        def mesh_of(v, r, uv, light, skirt):   # one vertex naming its call, one triangle
+            calls.append((r, uv, light, skirt))
+            return [r], [(0, 0, 0)]
+        verts, tris = S.edge_strips(self.SS, mesh_of)(self.types.SimpleNamespace(key=key), rect, self.UV, "up", True)
+        self.assertEqual(tris, [(i, i, i) for i in range(len(verts))])   # each strip's triangles index its own vertices
+        return calls
+
+    def test_a_north_corners_halves_reach_past_the_kink_from_their_edge_column(self):
+        left = self.meshes((4, 1, 3), (0, -128, 80, -24))     # 207's wall_4_1_3: columns 0-79
+        half = (0.5 - 0.25) / 80 / 2
+        self.assertEqual([c[0] for c in left], [(0, -128, 80, -24), (-S.EDGE_OVERLAP, -128, 0, -24), (80, -128, 80 + S.EDGE_OVERLAP, -24)])
+        self.assertEqual(left[1][1], (0.25 + half, 0.5, 0.25 + half, 0.75))   # constant u: the edge column, every row
+        self.assertEqual(left[2][1], (0.5 - half, 0.5, 0.5 - half, 0.75))
+        self.assertTrue(all(c[2:] == ("up", True) for c in left))           # the same light and skirt as the piece
+        right = self.meshes((3, 1, 3), (80, -141, 160, -30))  # wall_3_1_3: columns 80-159
+        self.assertEqual([c[0][:3:2] for c in right], [(80, 160), (80 - S.EDGE_OVERLAP, 80), (160, 160 + S.EDGE_OVERLAP)])
+
+    def test_only_cuts_on_a_tile_column_and_only_upright_tiles(self):
+        self.assertEqual(len(self.meshes((1, 50, 4), (53, -123, 120, -43))), 1)   # its own silhouette: no strip
+        for key in ((0, 1, 5), (15, 0, 0), (17, 2, 0)):                              # floor, roof, lower wall
+            self.assertEqual(len(self.meshes(key, (0, 0, 160, 79))), 1)
+
+
+class ExactScaleTests(unittest.TestCase):
+    """#3019: D2R's vertex shader scales a model by exp2(13 w), not VertexScale (vs_models_v.bin), so the written scale
+    must be a w step, and a floor chunk's far border must not decode short of the next chunk's first cell."""
+    import math
+    import types
+
+    def write(self, verts):
+        got = []
+        ws = self.types.SimpleNamespace(TILE=10.0, sprite_model=lambda d, v, t, x, pad=True: got.append(v) or (b"", 0, 0))
+        S.exact_scale(ws)(b"donor", verts, [(0, 1, 2)], {}, False)
+        pts = [p for p, *_ in got[0]]
+        return pts, max(1.0, max(abs(c) for p in pts for c in p))   # the scale MXL's sprite_model takes
+
+    def test_a_chunk_decodes_as_written_and_its_border_never_short(self):
+        v = lambda x, z: ((x, 0.04, z), (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), (0.0, 0.0))
+        verts = [v(0, 0), v(160, 0), v(160, 160), v(0, 160), v(70, 90)]   # a 16-cell chunk's corners
+        w = round(self.math.log2(160) / 13 * 32767)
+        self.assertLess(2 ** (w * 13 / 32767), 160)                        # MXL's w: the game's chunk is 0.009 short
+        pts, scale = self.write(verts)
+        self.assertEqual(pts[:5], [p for p, *_ in verts])                  # the mesh's own vertices are untouched
+        w = round(self.math.log2(scale) / 13 * 32767)
+        self.assertAlmostEqual(2 ** (w * 13 / 32767), scale, places=9)     # exp2(13 w) gives the scale back
+        self.assertGreaterEqual(scale, 160)
+        self.assertGreaterEqual(round(160 / scale * 32767) * scale / 32767, 160 - 1e-9)   # the border meets or overlaps
+
+    def test_a_scale_already_on_a_step_adds_nothing(self):
+        v = ((1.0, 0.5, 0.25), (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), (0.0, 0.0))
+        pts, scale = self.write([v, v, v])
+        self.assertEqual((len(pts), scale), (3, 1.0))                      # 1.0 = exp2(0): w 0
 
 
 class LevelColumnsTests(unittest.TestCase):

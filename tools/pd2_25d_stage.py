@@ -307,6 +307,68 @@ def overlapped_skirt(ss):
     return skirt_mesh
 
 
+EDGE_OVERLAP = 1.0   # classic px an upright picture cut on a tile column reaches past its cut (#3019)
+
+
+def edge_strips(ss, mesh_of):
+    """MXL mesh_of, and for an upright tile whose picture is cut on a tile column (its rect starts at column 0 or the kink,
+    or ends at the kink or 160: the two halves of a north corner (orientations 3 and 4, two models), tiles that meet
+    across a cell corner) the same mesh again over EDGE_OVERLAP px past that cut, sampling the picture's edge column
+    (#3019). Two pieces' edges on one screen line leave pixels neither draws, as the skirt's cut did (a vertical dark line
+    at a corner's kink); now they overlap, as #2841's padding does for floors. Floors, roofs and lower walls keep theirs."""
+    def wrapped(v, rect, uv_rect, light="up", skirt=False):
+        verts, tris = mesh_of(v, rect, uv_rect, light, skirt)
+        k, o = ss.ws.KINK, EDGE_OVERLAP
+        if v.key[0] in (0, 15) or v.key[0] in ss.LOWER_ORIENTATIONS:
+            return verts, tris
+        x0, y0, x1, y1 = rect
+        u0, v0, u1, v1 = uv_rect
+        half = (u1 - u0) / (x1 - x0) / 2   # half a classic px of u: the middle of the edge column
+        strips = ([(x0 - o, x0, u0 + half)] if x0 in (0, k) else []) + ([(x1, x1 + o, u1 - half)] if x1 in (k, 2 * k) else [])
+        if not strips:
+            return verts, tris
+        verts, tris = list(verts), list(tris)
+        for a, b, u in strips:
+            sv, st = mesh_of(v, (a, y0, b, y1), (u, v0, u, v1), light, skirt)
+            tris += [(p + len(verts), q + len(verts), r + len(verts)) for p, q, r in st]
+            verts += list(sv)
+        return verts, tris
+    return wrapped
+
+
+def exact_scale(ws):
+    """MXL walls_sprite.sprite_model with a vertex scale the game decodes exactly (#3019). D2R's model vertex shader
+    (vs_models_v.bin: `mul r0.x, v0.w, l(13.0)`, `exp r0.x, r0.x`, `mul r0.xyz, r0.xxxx, v0.xyz`) scales the snorm16
+    position by exp2(13 w) and never reads VertexScale. MXL rounds w to the nearest step, so a model came out up to
+    1.4e-4 too small or large about its origin: a 16-cell floor chunk (160 units) 0.009 units short of the next, a dark
+    line along every chunk border (HDKit decodes VertexScale, so it never showed). Here the scale is a w step, the first
+    at or over the model's largest coordinate at which its largest grid coordinate (a multiple of TILE: a chunk's far
+    border) does not decode short, so chunks meet or overlap by a hair. MXL takes the largest coordinate as the scale, so
+    one unused vertex (a copy of the farthest one, that coordinate moved out to the scale) sets it."""
+    import math
+    write = ws.sprite_model
+
+    def sprite_model(donor, verts, tris, textures, pad=True):
+        if not verts:
+            return write(donor, verts, tris, textures, pad)
+        far, axis = max(((v, i) for v in verts for i in range(3)), key=lambda vi: abs(vi[0][0][vi[1]]))
+        big = max(1.0, abs(far[0][axis]))
+        grid = max((abs(c) for v in verts for c in v[0] if abs(c) > 1e-6 and abs(c / ws.TILE - round(c / ws.TILE)) < 1e-6),
+                   default=0.0)
+        w = math.ceil(math.log2(big) / 13 * 32767 - 1e-9)
+        while True:
+            scale = 2 ** (w * 13 / 32767)
+            if scale >= big and round(grid / scale * 32767) * scale / 32767 >= grid - 1e-9:
+                break
+            w += 1
+        if scale != big:
+            p = list(far[0])
+            p[axis] = math.copysign(scale, p[axis] or 1.0)
+            verts = list(verts) + [(tuple(p),) + tuple(far[1:])]
+        return write(donor, verts, tris, textures, pad)
+    return sprite_model
+
+
 def stack_flat(scene: Path) -> int:
     """Separate the flat pieces of one class that sit at one place (two DS1 wall layers holding lower walls in one cell, as
     Zhar's library does), as classic draws its layers in order; their coplanar pictures z-fight otherwise. A later roof or
@@ -787,7 +849,7 @@ def budget_checked(ss, build):
     return checked
 
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, overlapped_skirt for its skirt_mesh, scene_budget for its limits and budget_checked around its build (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, overlapped_skirt for its skirt_mesh, edge_strips around its mesh_of, exact_scale around its sprite_model, scene_budget for its limits and budget_checked around its build (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
@@ -798,6 +860,8 @@ def sprite_scene(mxl: str, argv: list) -> int:
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
     ss.lower_mesh = tilted_lower(ss)
     ss.skirt_mesh = overlapped_skirt(ss)   # mesh_of looks it up at each call
+    ss.mesh_of = edge_strips(ss, ss.mesh_of)   # write_groups looks it up at each call
+    ss.ws.sprite_model = exact_scale(ss.ws)   # Models.write looks it up at each call
     ss.limits = scene_budget()
     ss.build = budget_checked(ss, ss.build)
     write_index = ss.Models.write_index
