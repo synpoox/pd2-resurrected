@@ -904,7 +904,9 @@ class TextureLimitTests(unittest.TestCase):
             write_texture=write_texture, chunk_mesh=lambda quads, r, uvs: (quads, uvs),
             chunk_entity=lambda path, cx, cy, i: {"components": [{}, {}]})
         models = types.SimpleNamespace(write=lambda path, quads, uvs, tex: meshes.append((quads, uvs, tex)))
-        tile = lambda k: types.SimpleNamespace(key=(k,), n=0, pixels=None)
+
+        def tile(k):
+            return types.SimpleNamespace(key=(k,), n=0, pixels=None)
         # cell (0, 0): layer 0 in band 1, layer 1 in band 0; cell (1, 0): both in band 0; layer-major, as MapHandle.floors
         floors = [(0, 0, 0, tile(90)), (1, 0, 0, tile(1)), (0, 0, 1, tile(2)), (1, 0, 1, tile(3))]
         with tempfile.TemporaryDirectory() as tmp:
