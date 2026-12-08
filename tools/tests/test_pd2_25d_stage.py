@@ -1118,30 +1118,58 @@ class FogWashTests(unittest.TestCase):
         np.testing.assert_allclose(floor + a * (255 - floor), np.minimum(255, floor + fog), atol=1e-4)
         self.assertTrue(((a >= 0) & (a <= 1)).all())
 
+    def test_the_sprite_is_soft_to_its_grown_box(self):
+        import numpy as np
+        pal = np.zeros((256, 3)); pal[7] = 40
+        frames = (-10, -5, 20, 10, [(-10, -5, 20, 10, bytes([7]) * 200)])   # one frame, a hard 20 x 10 box of 40
+        dx0, dy0, spr = S.fog_sprite(frames, pal)
+        r = 3 * S.FOG_BLUR
+        self.assertEqual((dx0, dy0, spr.shape), (-10 - r, -5 - r, (10 + 2 * r, 20 + 2 * r)))
+        self.assertAlmostEqual(float(spr.sum()), 40 * 200, delta=1)    # the same light, spread
+        self.assertLess(float(max(spr[0].max(), spr[:, 0].max())), 0.5)
+        self.assertLess(float(np.abs(np.diff(spr, axis=1)).max()), 10)   # was a step of 40
+
+    def test_the_floor_level_is_the_median_without_the_white_void(self):
+        import numpy as np
+        hist = np.zeros(256)
+        hist[100], hist[180], hist[200], hist[255] = 10, 30, 10, 500   # void tiles (white) outnumber the floor
+        self.assertEqual(S.fog_floor(hist), 180)
+        self.assertEqual(S.fog_floor(np.eye(256)[255] * 9), 0)          # only white: as over black
+
     def test_a_chunk_without_fog_over_it_gets_no_layer(self):
         import numpy as np
         sprite = (-10, -5, np.full((10, 20), 50.0, np.float32))
-        self.assertIsNone(S.fog_chunk(0, 0, 2, [], sprite, {}, texels=8))
-        self.assertIsNone(S.fog_chunk(5, 5, 2, [(5, 5)], sprite, {}, texels=8))   # cell (1, 1): chunk (0, 0) only
+        self.assertIsNone(S.fog_chunk(0, 0, 2, [], sprite, 0, texels=8))
+        self.assertIsNone(S.fog_chunk(5, 5, 2, [(5, 5)], sprite, 0, texels=8))   # cell (1, 1): chunk (0, 0) only
 
     def test_the_layer_sits_under_its_object_and_fades_from_it(self):
         import numpy as np
         sprite = (-40, -20, np.full((40, 80), 60.0, np.float32))
-        black = np.zeros((79, 160), np.float32)
-        tiles = {(x, y): [black] for x in range(2) for y in range(2)}
-        a = S.fog_chunk(0, 0, 2, [(5, 5)], sprite, tiles, texels=8)   # sub-tile (5, 5): the corner of cells (0, 0)-(1, 1)
+        a = S.fog_chunk(0, 0, 2, [(5, 5)], sprite, 0, texels=9)   # sub-tile (5, 5): the corner of cells (0, 0)-(1, 1)
         self.assertIsNotNone(a)
-        self.assertEqual(a.shape, (8, 8))
-        self.assertEqual(int(a[4, 4]), round(60 / 255 * 255))    # the texel at that corner, over a black floor
-        self.assertEqual(int(a[0, 7]), 0)                        # the far corner of the chunk: no sprite reaches it
+        self.assertEqual(a.shape, (9, 9))
+        self.assertEqual(int(a[4, 4]), 60)                       # the texel at that corner, as over a black floor
+        self.assertEqual(int(a[0, 8]), 0)                        # the far corner of the chunk: no sprite reaches it
+        self.assertEqual(int(S.fog_chunk(0, 0, 2, [(5, 5)], sprite, 195, texels=9)[4, 4]), 255)   # 60 over 195: white
+
+    def test_neighbour_chunks_meet_with_no_edge(self):
+        import numpy as np
+        yy, xx = np.mgrid[0:81, 0:161]
+        spr = np.maximum(0, 40 - np.hypot((xx - 80) / 2, yy - 40)).astype(np.float32)   # soft, like the Fog sprite
+        objs = [(10, 3), (9, 6), (11, 9)]                       # on the edge X = 2 between chunks (0, 0) and (1, 0)
+        a, b = (S.fog_chunk(c, 0, 2, objs, (-80, -40, spr), 150, texels=33) for c in (0, 1))
+        self.assertGreater(int(a[:, -1].max()), 50)
+        np.testing.assert_array_equal(a[:, -1], b[:, 0])         # the shared edge, texel for texel
+        self.assertLess(int(np.abs(np.diff(a.astype(int), axis=1)).max()), 40)   # no step inside either
 
     def test_the_quad_covers_the_chunk_over_the_floor_art(self):
         ws = argparse.Namespace(TILE=10.0, wound=lambda verts, n, base, faces: faces)
-        verts, tris = S.fog_mesh(ws, 16)
+        verts, tris = S.fog_mesh(ws, 16, texels=4)
         self.assertEqual(sorted((v[0][0], v[0][2]) for v in verts), [(0, 0), (0, 160), (160, 0), (160, 160)])
-        self.assertTrue(all(v[0][1] == S.FOG_LIFT and v[3] == (v[0][0] / 160, v[0][2] / 160) for v in verts))
+        uv = {(v[0][0], v[0][2]): v[3] for v in verts}
+        self.assertEqual((uv[(0, 0)], uv[(160, 160)]), ((0.125, 0.125), (0.875, 0.875)))   # the edge texels' centres
+        self.assertTrue(all(v[0][1] == S.FOG_LIFT for v in verts))
         self.assertEqual(len(tris), 2)
-
 
 if __name__ == "__main__":
     unittest.main()
