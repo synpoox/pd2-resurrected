@@ -47,7 +47,7 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 
 ## Roadmap
 
-![2026–2027 roadmap. Core Gameplay, Play with Friends (TCP/IP co-op), Core Endgame and Original PD2 Maps are marked done in 2026. HD Remaster of PD2 Maps, Warlock Rework and Core Improvements are also listed under 2026. The 2027 roadmap includes TCP/IP Co-op Improvements, Hosted Multiplayer exploration, Guilds and Leagues.](docs/roadmap-art/development-roadmap-guilds.png)
+![2026–2027 roadmap. Core Gameplay, Play with Friends (TCP/IP co-op), Core Endgame and HD Remastered PD2 Maps are marked done in 2026. Warlock Rework and Core Improvements are also listed under 2026. The 2027 roadmap includes TCP/IP Co-op Improvements, Hosted Multiplayer exploration, Guilds and Leagues.](docs/roadmap-art/development-roadmap-guilds.png)
 
 <details>
 <summary>Ongoing polish and known differences</summary>
