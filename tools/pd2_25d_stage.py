@@ -53,7 +53,8 @@ FOG_CLASS = "fog"          # objpreset.txt ObjectClass of the Fog object in ever
 FOG_TEXELS = 512           # per floor chunk side: 32 a cell, 5 classic px a texel (the wash is soft)
 FOG_LIFT = 0.055           # world units up: over both floor layers (FLOOR_LIFT 0.04 + 0.01), under the skirts (SKIRT_LIFT 0.06): at 0.1 it washed pillar feet
 FOG_MIN = 2                # alpha (0-255) under which a chunk gets no fog model
-FOG_BLUR = 6               # classic px: sigma of the Fog sprite's blur (fog_sprite)
+FOG_BLUR = 2               # classic px: sigma of each Fog frame's blur (fog_sprite), under a texel (5 px)
+FOG_INTENSITY = 1.0        # the donor GrungeMaterial's AlphaIntensity (0.8): opacity = it x texture alpha (game check)
 SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES",
              "MXL2012_SPRITE_ALBEDO", "MXL_ESRGAN", "MXL_TMP")
 ATLAS_TEX = "hd/env/texture/pd2r25d/wallsprite/%s/%s_alb.texture"   # MXL sprite_scene ATLAS (t/) and FLOOR_ATLAS (m/)
@@ -924,23 +925,27 @@ def fog_ids(objpreset: str, act: int) -> set:
 
 
 def fog_sprite(frames, palette):
-    """(dx0, dy0, mean intensity h x w float32) of the Fog DCC's direction 0 (MXL dcc.decode): the brightest channel of
-    each frame, averaged over its frames, so the static wash is the loop's mean (classic adds a frame at a time), blurred
-    by FOG_BLUR (a Gaussian, the box grown to hold it): each frame's outline is a hard palette step, which a static mean
-    keeps and stacked objects (up to 29 a cell) turn into visible lines; classic's moving frames hide them."""
+    """(dx0, dy0, frames x h x w float32) of the Fog DCC's direction 0 (MXL dcc.decode): each frame's brightest channel
+    in the direction's box, blurred by FOG_BLUR (a Gaussian, the box grown to hold it) so its hard palette-step outline
+    does not alias on the texels. Each Fog object gets one whole frame (fog_frame), as classic shows one at a time: a
+    mean of the frames was a smooth uniform band that stopped short of classic's cloud shapes."""
     import numpy as np
     dx0, dy0, dw, dh, fr = frames
-    acc = np.zeros((dh, dw), np.float32)
     lum = np.asarray(palette, np.float32)[:, :3].max(1)
-    for bx, by, bw, bh, pix in fr:
-        acc[by - dy0:by - dy0 + bh, bx - dx0:bx - dx0 + bw] += lum[np.frombuffer(pix, np.uint8).reshape(bh, bw)]
     r = 3 * FOG_BLUR
     k = np.exp(-0.5 * (np.arange(-r, r + 1) / FOG_BLUR) ** 2)
     k /= k.sum()
-    acc = np.pad(acc / max(len(fr), 1), r)
-    acc = np.apply_along_axis(np.convolve, 0, acc, k, "same")
-    acc = np.apply_along_axis(np.convolve, 1, acc, k, "same")
-    return dx0 - r, dy0 - r, acc.astype(np.float32)
+    out = np.zeros((max(len(fr), 1), dh + 2 * r, dw + 2 * r), np.float32)
+    for i, (bx, by, bw, bh, pix) in enumerate(fr):
+        a = out[i, r:r + dh, r:r + dw]
+        a[by - dy0:by - dy0 + bh, bx - dx0:bx - dx0 + bw] = lum[np.frombuffer(pix, np.uint8).reshape(bh, bw)]
+        out[i] = np.apply_along_axis(np.convolve, 1, np.apply_along_axis(np.convolve, 0, out[i], k, "same"), k, "same")
+    return dx0 - r, dy0 - r, out
+
+
+def fog_frame(u, v, n):
+    """The frame (of n) Fog object (u, v) shows: a fixed phase from its place, so neighbours differ, as classic's do."""
+    return ((u * 92837111) ^ (v * 689287499)) % n
 
 
 def fog_alpha(fog, floor):
@@ -968,7 +973,7 @@ def fog_chunk(cx, cy, chunk, objects, sprite, floor, texels=FOG_TEXELS):
     ((u - v) 16, (u + v) 8), world (X, Z) cells at ((X - Z) 80, (X + Z) 40)."""
     import numpy as np
     dx0, dy0, spr = sprite
-    sh, sw = spr.shape
+    sh, sw = spr.shape[1:]
     x0, y0 = (cx - cy - 1) * chunk * 80, (cx + cy) * chunk * 40          # the chunk's screen box
     W, H = 2 * chunk * 80 + 1, 2 * chunk * 40 + 1
     fog = np.zeros((H, W), np.float32)
@@ -977,7 +982,7 @@ def fog_chunk(cx, cy, chunk, objects, sprite, floor, texels=FOG_TEXELS):
         a, b = max(sx, 0), max(sy, 0)
         c, d = min(sx + sw, W), min(sy + sh, H)
         if a < c and b < d:
-            fog[b:d, a:c] += spr[b - sy:d - sy, a - sx:c - sx]
+            fog[b:d, a:c] += spr[fog_frame(u, v, len(spr)), b - sy:d - sy, a - sx:c - sx]
     s = np.linspace(0, chunk, texels)                                    # edge to edge: a neighbour's edge texels match
     X, Z = s[None, :] + cx * chunk, s[:, None] + cy * chunk
     px = np.clip(np.rint((X - Z) * 80 - x0).astype(int), 0, W - 1)
@@ -992,6 +997,31 @@ def fog_mesh(ws, chunk, texels=FOG_TEXELS):
     n, t, e, h = (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), chunk * ws.TILE, 0.5 / texels
     verts = [((x * e, FOG_LIFT, z * e), n, t, (h + x * (1 - 2 * h), h + z * (1 - 2 * h))) for x, z in ((0, 0), (1, 0), (1, 1), (0, 1))]
     return verts, ws.wound(verts, n, 0, [(0, 1, 2), (0, 2, 3)])
+
+
+def fog_donor(blob: bytes, intensity: float = FOG_INTENSITY) -> bytes:
+    """FOG_DONOR's .model with its GrungeMaterial's AlphaIntensity set to `intensity` (MXL d2r_model): at the stock 0.8 the
+    wash's full alpha drew only ~0.8 of the white, which left the haze thin and a line where it met the lit white void."""
+    import d2r_model as dm   # MXL's, on the path once sprite_scene runs
+    gr2 = dm.Gr2File.read(blob)
+    tree = dm.parse_tree(gr2)
+    todo, seen, n = list(tree["Materials"]), set(), 0
+    while todo:
+        o = todo.pop()
+        if id(o) in seen:
+            continue
+        seen.add(id(o))
+        if isinstance(o, dm.Variant):
+            todo.append(o.obj)
+        elif isinstance(o, dm.Obj):
+            if "AlphaIntensity" in o.f:
+                o.f["AlphaIntensity"], n = intensity, n + 1
+            todo += o.f.values()
+        elif isinstance(o, list):
+            todo += o
+    if n != 1:
+        raise StageError(f"{FOG_DONOR}: {n} AlphaIntensity values, not its one GrungeMaterial's")
+    return dm.Writer(gr2).build(tree).write()
 
 
 def fog_wash(ss, write_floor):
@@ -1016,7 +1046,7 @@ def fog_wash(ss, write_floor):
                 seen[k] = np.bincount([lum[c] for _px, _py, c in v.pixels if c], minlength=256)
             hist += seen[k]
         floor = fog_floor(hist)
-        donors = [walls_hd.d2r_bytes(FOG_DONOR + "_lod%d.model" % n) for n in range(models.lods)]
+        donors = [fog_donor(walls_hd.d2r_bytes(FOG_DONOR + "_lod%d.model" % n)) for n in range(models.lods)]
         near = {((u // 5 + i) // ss.CHUNK, (v // 5 + j) // ss.CHUNK) for u, v in objects for i in (-1, 0, 1) for j in (-1, 0, 1)}
         for cx, cy in sorted({(x // ss.CHUNK, y // ss.CHUNK) for x, y, _n, _v in floors} | near):   # a sprite reaches < 1 cell
             if cx < 0 or cy < 0:

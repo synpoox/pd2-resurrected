@@ -1124,10 +1124,39 @@ class FogWashTests(unittest.TestCase):
         frames = (-10, -5, 20, 10, [(-10, -5, 20, 10, bytes([7]) * 200)])   # one frame, a hard 20 x 10 box of 40
         dx0, dy0, spr = S.fog_sprite(frames, pal)
         r = 3 * S.FOG_BLUR
-        self.assertEqual((dx0, dy0, spr.shape), (-10 - r, -5 - r, (10 + 2 * r, 20 + 2 * r)))
+        self.assertEqual((dx0, dy0, spr.shape), (-10 - r, -5 - r, (1, 10 + 2 * r, 20 + 2 * r)))   # one frame
         self.assertAlmostEqual(float(spr.sum()), 40 * 200, delta=1)    # the same light, spread
-        self.assertLess(float(max(spr[0].max(), spr[:, 0].max())), 0.5)
-        self.assertLess(float(np.abs(np.diff(spr, axis=1)).max()), 10)   # was a step of 40
+        self.assertLess(float(max(spr[0, 0].max(), spr[0, :, 0].max())), 0.5)
+        self.assertLess(float(np.abs(np.diff(spr[0], axis=1)).max()), 20)   # was a step of 40
+
+    def test_each_object_shows_one_whole_frame_neighbours_differ(self):
+        phases = {S.fog_frame(u, v, 39) for u in range(5) for v in range(5)}
+        self.assertGreater(len(phases), 15)   # 25 places in 39 frames: ~18 expected
+        self.assertTrue(all(0 <= f < 39 for f in phases))
+
+    @unittest.skipUnless(os.environ.get("PD2R_MXL") and os.environ.get("PD2R_D2R_EXTRACT"),
+                         "trusted-tier: set PD2R_MXL and PD2R_D2R_EXTRACT")
+    def test_the_wash_donor_draws_its_full_alpha(self):
+        sys.path.insert(0, str(Path(os.environ["PD2R_MXL"]) / "tools"))
+        import d2r_model as dm
+        blob = (Path(os.environ["PD2R_D2R_EXTRACT"]) / (S.FOG_DONOR + "_lod0.model")).read_bytes()
+        def values(b):
+            out, todo, seen = [], list(dm.parse_tree(dm.Gr2File.read(b))["Materials"]), set()
+            while todo:
+                o = todo.pop()
+                if id(o) in seen:
+                    continue
+                seen.add(id(o))
+                if isinstance(o, dm.Variant):
+                    todo.append(o.obj)
+                elif isinstance(o, dm.Obj):
+                    out += [o.f["AlphaIntensity"]] if "AlphaIntensity" in o.f else []
+                    todo += o.f.values()
+                elif isinstance(o, list):
+                    todo += o
+            return out
+        self.assertAlmostEqual(values(blob)[0], 0.8, places=5)          # D2R's stock decal strength
+        self.assertEqual(values(S.fog_donor(blob)), [S.FOG_INTENSITY])
 
     def test_the_floor_level_is_the_median_without_the_white_void(self):
         import numpy as np
@@ -1138,13 +1167,13 @@ class FogWashTests(unittest.TestCase):
 
     def test_a_chunk_without_fog_over_it_gets_no_layer(self):
         import numpy as np
-        sprite = (-10, -5, np.full((10, 20), 50.0, np.float32))
+        sprite = (-10, -5, np.full((1, 10, 20), 50.0, np.float32))
         self.assertIsNone(S.fog_chunk(0, 0, 2, [], sprite, 0, texels=8))
         self.assertIsNone(S.fog_chunk(5, 5, 2, [(5, 5)], sprite, 0, texels=8))   # cell (1, 1): chunk (0, 0) only
 
     def test_the_layer_sits_under_its_object_and_fades_from_it(self):
         import numpy as np
-        sprite = (-40, -20, np.full((40, 80), 60.0, np.float32))
+        sprite = (-40, -20, np.full((1, 40, 80), 60.0, np.float32))
         a = S.fog_chunk(0, 0, 2, [(5, 5)], sprite, 0, texels=9)   # sub-tile (5, 5): the corner of cells (0, 0)-(1, 1)
         self.assertIsNotNone(a)
         self.assertEqual(a.shape, (9, 9))
@@ -1157,7 +1186,7 @@ class FogWashTests(unittest.TestCase):
         yy, xx = np.mgrid[0:81, 0:161]
         spr = np.maximum(0, 40 - np.hypot((xx - 80) / 2, yy - 40)).astype(np.float32)   # soft, like the Fog sprite
         objs = [(10, 3), (9, 6), (11, 9)]                       # on the edge X = 2 between chunks (0, 0) and (1, 0)
-        a, b = (S.fog_chunk(c, 0, 2, objs, (-80, -40, spr), 150, texels=33) for c in (0, 1))
+        a, b = (S.fog_chunk(c, 0, 2, objs, (-80, -40, spr[None]), 150, texels=33) for c in (0, 1))
         self.assertGreater(int(a[:, -1].max()), 50)
         np.testing.assert_array_equal(a[:, -1], b[:, 0])         # the shared edge, texel for texel
         self.assertLess(int(np.abs(np.diff(a.astype(int), axis=1)).max()), 40)   # no step inside either
