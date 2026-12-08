@@ -9,7 +9,7 @@ feet at z 0, crest top 9.66 (donor `megademon1` units).
 |-|-|-|
 | Refs | owner images in `ref/` | front, side (its left side), back, 3/4, head (roar), hand/foot; flat grey background |
 | Silhouettes | `mask_*.npy` | front sheet's cast-pose inset removed by hand (manual step) |
-| Body image-to-3D | `tools/run_triposg.py` on `front_rgba.png` | TripoSG, seed 42, 50 steps, cfg 7, octree depth 9, no flash decoder |
+| Body image-to-3D | `run_triposg.py` on `front_rgba.png` | TripoSG, seed 42, 50 steps, cfg 7, octree depth 9, no flash decoder |
 | Align | `ai_to_npz.py` | glTF (x, y up, faces +z) -> (x, -z, y); height to 9.66; x centred; chest slice centred on the rig's spine y |
 | Head image-to-3D | `crop_rgba.py` + `run_triposg.py` | crop of the side ref only; full model resolution for the head |
 | Head fit | `headfit.py` | crop silhouette box -> side-ref world box; width from the front ref at eye height; neck taper |
