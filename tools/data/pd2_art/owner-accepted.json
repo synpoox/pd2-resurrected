@@ -348,5 +348,10 @@
   "gate": "moved",
   "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
   "tile": "pd2assets-a5_rogue_encampment_objects-a1/prop_12_45_0"
+ },
+ "900ddd9b2df2642ceaea50426215792756a0fafa2bfad28bfcd58db4b09a96cf": {
+  "gate": "moved",
+  "reason": "owner rule 2026-12-07 (via orchestrator): best Codex attempt ships, never stock 4x; retry sits -77 px",
+  "tile": "pd2assets-psnwell-used-psndetail-a5/tree_14_62_138"
  }
 }

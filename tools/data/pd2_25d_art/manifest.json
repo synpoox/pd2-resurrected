@@ -1,6 +1,19 @@
 {
  "schema": "pd2r.25d-art-manifest/1",
  "tiles": {
+  "000172255e5af7e9093f2dc7748f44ee9737b2bf1fc853aaa7654f6ee31f921e": {
+   "art": "49efd7288e54779ce08d12d012ed5257f564e9696c16b5c19967a300d1c3b185",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fee24fdfd3977a19433cd17d5433186b9b1c34d476e452c5b585d70af2a16c4e",
+   "size": [
+    640,
+    316
+   ]
+  },
   "0007fe8807ac0f52811888e50e74680a8729f157d73723452a2aefd9c5d12d0e": {
    "art": "bfb0f6587d7ce2ed28c16efffb87c38e363a06d5e937605e5f1aaaf6dffe2171",
    "maps": [
@@ -132,6 +145,19 @@
    "size": [
     336,
     552
+   ]
+  },
+  "002333293ef68f5929c4bcd2ece2ec73bcc7abbc5f353f88772268203a7c0dc5": {
+   "art": "5f6b99498a0b86a26579d87310dca85f82b9262a2ef7867c45e42a5cfef05c22",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4eb272dd05eb1259bc1d178bd0c335b2700f803b1b07b2186afce46bbde29fe3",
+   "size": [
+    620,
+    308
    ]
   },
   "0027373bb4f4733ea9d242198b75d9538d58141e2df54dd426b6005bba1fc50f": {
@@ -766,6 +792,18 @@
     720
    ]
   },
+  "012966a74e4da2fa3a3d3ca7f1a7bdd176ba0e7c1b4c3670f1b230c804f0c90e": {
+   "art": "18b760d7bae005dc8bcf2244f08a6e048833f0e910514cfda0b37b061091f036",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "8b55fda8ca7abcc8847c506c904554024c42cfe77c05c70733b9a08dcdfe00bb",
+   "size": [
+    480,
+    244
+   ]
+  },
   "012ccabc8e27b7c398843bdb59a20b345fc6571bb438980e0ffd03b7ecef6ad5": {
    "art": "588cb27c99fc30f4f5384ad27bed10c4cf640883076fc3dbb2879dddf3993c24",
    "maps": [
@@ -887,6 +925,19 @@
     316
    ]
   },
+  "015607069ca300c112c0107f745deb44022dc50bed42543d80f94aa625ee9d91": {
+   "art": "a5c00215a7c4612872fa524296a5a9ecc884ea1bbe512b2ea772c0f4d2e4c764",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "f6245bebc3e39186f87a51167f45f026fb597343560fb9b9a301e25e4fdc2eeb",
+   "size": [
+    640,
+    304
+   ]
+  },
   "0157d660de9bdbb9c1b00d224d679b539eccf7930f576aeec7fe2621140cf27a": {
    "art": "53f6685784c255c518cb6e3d9285af88c64acf5342c846c5da0db85c7454431e",
    "maps": [
@@ -964,6 +1015,19 @@
     "necropolis_2"
    ],
    "provenance": "7ddc2e42607cb4a678650811bb9ff5353bb980ea9b6aee493c72e0c5948a4908",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "01668f41d2963ff24f940b7bfded5a2eec1a2715b147798a218cb7a2e34e8d0f": {
+   "art": "6290846d714cd72dda575ff641d8b6774350e9b3ecc467c3f129fe9830af0912",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "3f091670839730ff9f55f54e0efd3aefd12c3670ec2d9aa07f56fcadce8faf6b",
    "size": [
     640,
     316
@@ -1303,6 +1367,19 @@
     928
    ]
   },
+  "01e1d341103155dab3da05d8c30728e7ab24eab03bb3509566c88d018afbbb3b": {
+   "art": "06c22354b01a4288046d9ae4c1414226ea511b9bd56d9d2e562891112546c493",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "22bd738a03fa16fd330fa1f5cf1fad00adb953e59627af9667089139081039d9",
+   "size": [
+    560,
+    308
+   ]
+  },
   "01e304f4f38041b4ceb3182894e3bf9c883fe219f7c3823954a4418456e4245d": {
    "art": "ecedc61f04cbea869ea659aa83a2d0da4de80eb17823aae00716a510bdfff638",
    "maps": [
@@ -1514,6 +1591,19 @@
     768
    ]
   },
+  "024e8b65fa6d07890a172a4ef5f7c6f52a151114fa3c983f0c30b6d62ba36c61": {
+   "art": "3d617f34133beffc22f3359a5c584817796798b8deee1a511e77ce58b887b7af",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "dde6be025447881d69ef9fd41b93c31a183433c99ca6122021a249000fafeefd",
+   "size": [
+    580,
+    276
+   ]
+  },
   "0251a4ce972ada1246c683b8d2e5582cbb9b834a39c54558750882d2154e160d": {
    "art": "b24022c201eba5c892044e5d7404237718e481528168f0bba08e7d209fbc2985",
    "maps": [
@@ -1703,6 +1793,18 @@
     316
    ]
   },
+  "02721ecb7f556f9b566ce0f3bc50da4e830e4cb92cc74e57e0c54fc86aca0943": {
+   "art": "cfd1fabcefefef79084df98f3362ebcdabce52fce0656fe802370f56cc99a4d4",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv3"
+   ],
+   "provenance": "8ecd923afaa512888445b3005b98c4dc09838b5d36f79ca7682061555b714c71",
+   "size": [
+    640,
+    316
+   ]
+  },
   "0277dfb1a8802c5dc8eb984848ff78e90be20f126fa09ee24a7755d26b95825a": {
    "art": "f3bb33d7a19cd23fdd689c1f0dd59c1efe3c75ae2feccae48d7c160e596dd938",
    "maps": [
@@ -1776,6 +1878,19 @@
    "size": [
     532,
     264
+   ]
+  },
+  "0294dc7e54b8cb122a133a9c2283612a82a8cb7a5307d642ff2e5aeaa73b278d": {
+   "art": "d75efd98ccb731e6133a8e9f8eb2b4b6a8d125fc02587c9dbdc2d4dcb05c0470",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5df065a5db51d2f9b246f8e6617beb94fda5d5699cff6289240c113a66dc3a5c",
+   "size": [
+    640,
+    316
    ]
   },
   "0296b137bc184ae816d001eb04c2b611cff027e40778f0255226ce34d5916a2f": {
@@ -1893,6 +2008,19 @@
     "tristmapv3"
    ],
    "provenance": "9525fff5dfb059acdeeed280e812c7ac80cb1927599bf796a0d39b55fa0b1538",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "02c6fadcf8ebf538777246a7def78f72110697baf90371716a64fc0b9c6db5ff": {
+   "art": "cb95264dfa790993449364cb5b13dd4471ba54b9e012493670b748263ef36839",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e5daf15e07fa5e216409c4852ae06f11cfd9d26e588530468a3d43f28bfb0fc9",
    "size": [
     640,
     316
@@ -2032,6 +2160,19 @@
    "provenance": "d74d184b7736d5676ede7375d52c59123eb9ba462ebb7a260759adbf0121c42f",
    "size": [
     640,
+    316
+   ]
+  },
+  "03059509359ab513996afcf98f8ab8be624feabf96e0716420c36cff968e6ec5": {
+   "art": "34be282e1e13edfe5cd971fcfc94a309700d07e494d0897351babe972a311cc7",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5f8fb87d2a1cfac9f803385951a8422632bc47fa6414213b6ee86798ac787a87",
+   "size": [
+    440,
     316
    ]
   },
@@ -3035,6 +3176,19 @@
     316
    ]
   },
+  "0456321979451d9d536b837edaf49690f30e3942ca22635f85dfdf81329600f1": {
+   "art": "2ec1ee274e4ec2b4d83d597e507022714604b8a3e0e9120017267379918671df",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1c5f06e3e998823e087f51e7435abeec70172b3e96b3c5504f07f722b7049d9d",
+   "size": [
+    640,
+    304
+   ]
+  },
   "04567e6bc76abbf00b493a91504e435399dc2f4dc5dd59d0ae0eb75ded9279ed": {
    "art": "eb1ab73f4a0b1220d0e22c35b44d35255802a19763327a4fc425f20588ae5e75",
    "maps": [
@@ -3128,6 +3282,19 @@
    "size": [
     428,
     220
+   ]
+  },
+  "047881c680619a799717b6ef18594d1dcda75b648978e1c106c15f76040cc685": {
+   "art": "ff939a774b2f7515470832a5745996f2831b8b4a975659207c8ef2ac248bb7bf",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "33701f99eca87df0a2d9f05cf0e2e42ef69776660404626ec7d2800b0d100b48",
+   "size": [
+    640,
+    316
    ]
   },
   "047a98571a430890b4d8ffb83218299a0ce5a77e1553dab364553b4b8f385fa3": {
@@ -3700,6 +3867,19 @@
     444
    ]
   },
+  "052c2cb9bb995e542f76a29207a0061448442d76ba82f4f57442aaf2eb93c380": {
+   "art": "9c913d1bec5e90ca181b9c33cd0b548b68234e3f518706d649bfed0e928bba4a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d6781a2dfd877ed7d5801e7af4170699a7787803d0df759f9c1a7d5dde75c20e",
+   "size": [
+    640,
+    316
+   ]
+  },
   "052e09948c2fc5f6149318772369cb6a85271c4949a529a694b0cd8edcef520b": {
    "art": "a65ea78e80915b3331e902e293cc97fae44d964fa7c79dd8a1760b8764a9c198",
    "maps": [
@@ -4179,6 +4359,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "05da6c604e479fe92920142220ad0b9fe52ed5b69a97cba5c6f37777c41c7571": {
+   "art": "01923b8fd27d33c5a06b0767fd6074b2aa4b5763b70585fa289ea61599de2106",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0534dbb1569cdc411c538099487298efd114e9b0df58e0917846ec866b68f8e1",
+   "size": [
+    448,
+    260
    ]
   },
   "05dc2190b2fd54fd0d842c33c384074db3d7e5cc256a24a406ab8340fdac08a3": {
@@ -4823,6 +5016,19 @@
     316
    ]
   },
+  "069bb1d1b5cbc6f8621a783c849cb4411fcc93a305f818bb8342631505a262a2": {
+   "art": "8ab3cb72f5e5a049b1dd4abdaddd420ee782be2ef38f08e062920e622dd6c758",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a85c39f5cce86691d425570faab81806b18dcf2c41fc93642a4ca04913046dea",
+   "size": [
+    328,
+    196
+   ]
+  },
   "06a8bbd8828d40757ac497c1c4aec55d75a9841cbff60ca055a3a09a26f0620e": {
    "art": "c26a65679d6dee1c0813cbf5c0e0bd1a590900447d6199c9d4e487d1f8cb70fd",
    "maps": [
@@ -4862,6 +5068,19 @@
    "size": [
     256,
     252
+   ]
+  },
+  "06b7f9cb0e657f6a6a244c213d8dbb37d19371833608f9f70b67b17d33b66cec": {
+   "art": "ff4af7db82603242460cdbeadce59a3d700dbdc49d952e84308c458627508285",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1ddf0e7589234c0930fbd202ac245381e5578aebfa5153fa7f41a43140450cd6",
+   "size": [
+    640,
+    316
    ]
   },
   "06bc0dfbbecb3cd6aaf6eea51179cbbf3e8ff1e7cc37d98a21357e2d43419404": {
@@ -5290,6 +5509,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "07521e16e39f4195d4b65bc71c8b3a7671458801c1c9f116b813b135f9b1f2d8": {
+   "art": "51dc1933a48b4503eb160dd828d3ca4cc353789999b83a8548c25a521d94386f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "49366793d6e285dbdfec43d814e6daaada4ddb3642ac4ffe560b8e05997d5442",
+   "size": [
+    580,
+    252
    ]
   },
   "07526747917e417edab41d8f48b309c174c71d8f009fc52457ab2818f2fa1b45": {
@@ -5976,6 +6208,19 @@
     700
    ]
   },
+  "08399ad199e545bbdff6c337e7490f576820eeab6fa3fdbdce530e1f8d4cb2d6": {
+   "art": "44d565b03e56762f5757d26d7bfa50036982122ad1fe8e52e02d902991fb0162",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8bc1e5359794ab2ad27970dcec5f73e9f1418088475652fa174f824d5cd93934",
+   "size": [
+    640,
+    316
+   ]
+  },
   "0844735cb724cbba27c5dfa79c7926d2041a34246d1b3bc0389e156ee8853485": {
    "art": "55a352c4ed2b10365a586248cb1506090e37888d647ba9a80fbdfb11215e2f64",
    "maps": [
@@ -6311,6 +6556,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "08cc07e8ad060ea59e1df571dc04c8a36b0cc3965725e18d623500ed53981891": {
+   "art": "3b3dcfae5e825197f7b469e195eb08eaa12f6250d835a6111c88d27448b4d1a6",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "09c848d4b7b91711ebf579d94a849f33b8bde0253b83827c03b0dbcab92f7311",
+   "size": [
+    600,
+    308
    ]
   },
   "08d79ec876753de329925b3278a7fbe350ef98d0200ec5cf12e27010e424b947": {
@@ -9672,6 +9930,19 @@
     228
    ]
   },
+  "0d7a48fca571c01185d9180d483e5aa6903837aa64eb7fcca1eb70785375258c": {
+   "art": "2e5182ff9726561f8ee0951dd1c447ff55823f11031a1a372fb27c8d6de8141e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "83a9be00e53ea9a84e8e10cf95e1b69aad5eb5a50a96cce77adceaf09048bdaa",
+   "size": [
+    640,
+    316
+   ]
+  },
   "0d7b4d59060d9a557a8cf251ec118fc3fe2c5e5732a4072a45c17352792dcacc": {
    "art": "2fbbfed046287c477bf05607ae698da7ad8605f37f349a369918f05b245ee810",
    "maps": [
@@ -10585,6 +10856,19 @@
     316
    ]
   },
+  "0ea5ca4c374ab85d7292611f3271d43f68d0a55d92ee6b575d0d4b8fa4b57566": {
+   "art": "9a33cca839e4a259eeca35d00650e55d141bd4278e698f9dbac6e931f021842a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8bc1e5359794ab2ad27970dcec5f73e9f1418088475652fa174f824d5cd93934",
+   "size": [
+    640,
+    316
+   ]
+  },
   "0eb0b4a496fac03fd1f117672788ea608de22a48f21468cfaa55e1f1aa2d9d7d": {
    "art": "b1b54869e08e4bde9a5eafbab2ef726fc8147d08dbb187e4d56c1d98f2c56492",
    "maps": [
@@ -11195,6 +11479,19 @@
    "size": [
     492,
     504
+   ]
+  },
+  "0fa329c1df59bfc04055f7dfaa7b1667b7da9ccf3e9c8a432ad40f755caded31": {
+   "art": "8dccd4bafefee8753a44fe5132c39e7452e341ccd5511411f23041f57dddee53",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "945049af8b2c42382c34804cea241ca350898701d87f18071dc0aeee55f9cbd1",
+   "size": [
+    560,
+    300
    ]
   },
   "0fac0f13442a3cf52c213a857568ac195e006f44623eb37978f5be146ae4a8e7": {
@@ -11963,6 +12260,19 @@
     316
    ]
   },
+  "10bbd8545e4e03a363182e923cf68671029ce71b45f0a0db2da27c3dbca8c09f": {
+   "art": "dc6c58044499f5197f9833f863f006546863fe0b1309613f03f78a7d0342d3b4",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1ddf0e7589234c0930fbd202ac245381e5578aebfa5153fa7f41a43140450cd6",
+   "size": [
+    640,
+    316
+   ]
+  },
   "10c106ad4f9f382a205ce3a525664bc0acb89c19f537fe4e9fac38ae2b2f16f3": {
    "art": "1c152b7bf7ef63c96a9066028f5164c6dbcfd3f33c8ddd46c0b2aa75dfc3d816",
    "maps": [
@@ -12550,6 +12860,19 @@
    "size": [
     404,
     572
+   ]
+  },
+  "11c9ba180e5f0737b8d853859df7a75ab79a4c3c95ceae7b9f9ef420487830a1": {
+   "art": "d21aa28f3ffaff4a3bffc6b258497e679b12ef9a659e875f8363c39208d501f3",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1c5f06e3e998823e087f51e7435abeec70172b3e96b3c5504f07f722b7049d9d",
+   "size": [
+    444,
+    136
    ]
   },
   "11cb2dcf329f736dd363028fcb3ce8b221a82bdb74de547b83b3c0997cb8e645": {
@@ -13381,6 +13704,19 @@
     412
    ]
   },
+  "12f65e620a8179b85ba40bad24e5116d28096cc6de0c5dfa04adfd98cddd5188": {
+   "art": "3993e0cb7545a3e959bc4406d701892608da0a94a0c9fa74dfb8a6160ef8d84f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "474d0818b6524a4012bdd0a4912f8b86c1a37951014e12e67717f392719a2912",
+   "size": [
+    640,
+    1400
+   ]
+  },
   "1300c30b3ea6724cf5f80c7e8a2173b7d90759d93eba7a91cef06465dbbc52c3": {
    "art": "10bdbd96971b4df2bbc8867329d5089ff279d989131543888eff90546bf9f877",
    "maps": [
@@ -13413,6 +13749,19 @@
     "market2"
    ],
    "provenance": "0ae9e6aac89f3d5915c13aef61c3968d2e2d94c1c253137943e1c8f4cc017f95",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "131951e632b15ad38fb84b9d0e93c2f1c881583550812f70b38b884205cb48bc": {
+   "art": "21d2c648ef03542ac9b7be4f49f0bdd271cd614abbf38e40deb479e1caca3c91",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "07d4e06c001a94c30fb466fd5089fa49f9a5221293ca273d46f193e7fdd9e912",
    "size": [
     640,
     316
@@ -16141,6 +16490,19 @@
     316
    ]
   },
+  "16e50dfe2510c2a8a973e53b378b0116fe0aad712a292109b1de187ecceea6a0": {
+   "art": "94cc03f87caa0c2fd53f9aefd188df39351544a2e15fad01fdc9b6dc63e54820",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "017acb9a675cef5c117c16efd47145931fc0726e7a14370dfacdee5ceb0b3191",
+   "size": [
+    640,
+    316
+   ]
+  },
   "16e86cfe314b9a9e6905fd019505dbaf88296f98c274390c1f3ff8f00afade5f": {
    "art": "91ab4d7a6717fcf9a940b31d1a8b294dd1ddd6cce6d063e304b1a58a9834827d",
    "maps": [
@@ -16587,6 +16949,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "178efe46ad6f26e6c9d535b34991753ae64cf1a2882425fdaed1a72bca3acc9c": {
+   "art": "bed271dcabbcba64c6d2609b68f229773be8b39c84fb258fb41a39d00fbeda03",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9b1e604fd0eb8f42e948f862a994a76eeabe76afc6c8c16de7cf1c0362c5da59",
+   "size": [
+    360,
+    232
    ]
   },
   "179622d0556243d303c5823f8612e1d13d5814d6d022c4785e7a262fa10a9e25": {
@@ -17255,6 +17630,19 @@
    "provenance": "d969c7a3f9c8d4518201358e7dccc048071b40e0f7110b6e63bc03ae4339d118",
    "size": [
     640,
+    316
+   ]
+  },
+  "18b6107259b2b895c03df174c4304f9598ec52d9e38ce3acc2c0ce54db4bc5b1": {
+   "art": "64d97e12f6eace2389277bf99896c3fb7972a51d0d97e696f694afce8f488bf7",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5df065a5db51d2f9b246f8e6617beb94fda5d5699cff6289240c113a66dc3a5c",
+   "size": [
+    616,
     316
    ]
   },
@@ -18724,6 +19112,19 @@
     316
    ]
   },
+  "1b3b416bc389e29642a6970bdb6acd3c6b24ff4ba055941796cbdd4bef0b5783": {
+   "art": "d160025b56188ff0134ca3303b074e5c0420e5db58c7a658cb9ee1fea8314c77",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5df065a5db51d2f9b246f8e6617beb94fda5d5699cff6289240c113a66dc3a5c",
+   "size": [
+    624,
+    308
+   ]
+  },
   "1b3e1f75a600e953e9a3ce30ba23c53142c655c2ed93a0af65614997edb2fb14": {
    "art": "689656d76d9fd86bdfddf3a9dc4ec5917388ff7553d5cba58ab3eaf04a3ca89b",
    "maps": [
@@ -19028,6 +19429,19 @@
     316
    ]
   },
+  "1bb7d0708887658638b5353eaaf26123501cb9709801593896b6b72cd755f94a": {
+   "art": "04a8bee21bd1055025035459538bfe2cb23b57c8e775a932216c57e2850d3247",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "33701f99eca87df0a2d9f05cf0e2e42ef69776660404626ec7d2800b0d100b48",
+   "size": [
+    640,
+    316
+   ]
+  },
   "1bbe18a4f35def7912984f6788629b3fbdf76dc731b1733169370aa919934d93": {
    "art": "cbc0dac58b6600d99e351fe9791a05adb8cdd55179a974a6cbd8a5dc54483c87",
    "maps": [
@@ -19227,6 +19641,19 @@
     316
    ]
   },
+  "1bfdb1440c4d4784705805627f7c8e3816113e5277c4502950d6ddb475ff9723": {
+   "art": "fe917814de321a26f9ca7f25d7120c9aec26e67dca8a51e4fe7ced3577aa73a6",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "cd24b5bdbafef3dd084bd6c016a741d426e2697c76f459170698a7e934bab510",
+   "size": [
+    640,
+    316
+   ]
+  },
   "1c00a1e5f838e20d97539632ba668c676d3cd308587ee396108953e82e45e73b": {
    "art": "50d100f48cd2e80e8279400a26f39954b0a922b8399d72d4b11fcc39d16f7af9",
    "maps": [
@@ -19399,6 +19826,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "1c60fb49625c3a17bb309eaf196c356f25eef298cd8ef5726cbf1abd41390360": {
+   "art": "0906b7bae97d894d7d7bca28159847b13986a49894eba7727422d5c765fbc407",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "37a7869506183c7be6d7fb0e88e5a48da57ffa4566e0a08573d3e45f13c8fd89",
+   "size": [
+    432,
+    260
    ]
   },
   "1c6602c0156ffbedfbfe4ef259009d7354f4503d67852b2e0ece53d16e6abbda": {
@@ -19813,6 +20253,19 @@
    "size": [
     388,
     216
+   ]
+  },
+  "1d18ef70e4bba2402b3c617c72f09e31e20e49e618e04b93836220aaf99c35ab": {
+   "art": "3fba7c38a9aba2d4c861822bb26a4ad92092fe54fb8f8b4119e83cb66fdfd50e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9edf5bb8d2c6dfeda3b78b29ff1839380d581068ebeabbdd2e6e4502017e9713",
+   "size": [
+    560,
+    280
    ]
   },
   "1d1c285aa4b28e4f73a6b341b91398852c2c236692863038818f67aa35285fe7": {
@@ -20304,6 +20757,19 @@
     316
    ]
   },
+  "1db3d9737d3072c9e009a0ceb8f7f2651afe0304e3030cfe8e96531ad8933749": {
+   "art": "35de6309367cbd5dba790fc6423f872d90d69f94d8839253184fd2a0fab2dbe8",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "7b48315307a77b4e80400cf4757d705f3f0927562d7ff5e98373abac85238f22",
+   "size": [
+    352,
+    176
+   ]
+  },
   "1db53191ef05049c1d2c3ec527a90179b0842ae59aaaedf335c49f88f60557fc": {
    "art": "21c73a7edd07b18e9eef8a5b9c8b6a0da5913a25119ab5d3797c1a45284b302d",
    "maps": [
@@ -20331,6 +20797,19 @@
    "size": [
     176,
     96
+   ]
+  },
+  "1dbd0dbefa948f69e6660b3e3074eaa9a30f457cb89d9be19a23973882844c69": {
+   "art": "84afd4db1765eaf6144b81bea43410dd702354cc6f3a4a5d181d886b1600ce99",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "945049af8b2c42382c34804cea241ca350898701d87f18071dc0aeee55f9cbd1",
+   "size": [
+    340,
+    176
    ]
   },
   "1dbde1bd2e1bd099bf2fd0bd94ef36f61b7db616124655d6717b6caafdac06d0": {
@@ -20937,6 +21416,19 @@
     868
    ]
   },
+  "1ea2e89056dd026f5c1bd6b7ec19b84103239fcc4e0ff7f257bb2afaffaba65d": {
+   "art": "049abbc9fb1c2148ea8950204de29b10acb7d48352f7eb3fde82da8b128f0f73",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8f42f3f2919e0cdcd9a4e21e39ff308fa6df1597737c526d59f7384259c43ba1",
+   "size": [
+    372,
+    212
+   ]
+  },
   "1ea384f2cc81700af90d18193aa52d7a1d84040d1854810d8307d319495fd6e4": {
    "art": "fab785c0608db86b08ef09687d17c613ff641b579ee533d195c06871601646b6",
    "maps": [
@@ -20975,6 +21467,19 @@
    "size": [
     360,
     188
+   ]
+  },
+  "1ea926fde262cfcee7e24a8311d4da1684b907a21bf0d1b0f3f721c0935931c0": {
+   "art": "9209ddfe37035cae6f8af4e163c1038b4338082181e2a3e10321c177b726d77f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8f42f3f2919e0cdcd9a4e21e39ff308fa6df1597737c526d59f7384259c43ba1",
+   "size": [
+    608,
+    308
    ]
   },
   "1ea95e33c8d531a6f7f55031dfc8ec34d5e3a30677e85323070e3c812ebdccbe": {
@@ -21296,6 +21801,18 @@
     272
    ]
   },
+  "1f0fb91a4dd3d669e0994c316897c6c58a9cee364a3ccff6b28f30944a46cf68": {
+   "art": "e3c22591c221f55c37645499e855b6215c290c09a2ffb58e56a075d1a0fb4290",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "8b55fda8ca7abcc8847c506c904554024c42cfe77c05c70733b9a08dcdfe00bb",
+   "size": [
+    640,
+    304
+   ]
+  },
   "1f139d451361b7f52ee06743e3a636e376486e90c161cd74529695a80aea2bbb": {
    "art": "b6d98127116dedb090a6aeb0472b6f42ddfea9165f955b91d8dc18655d3a5ca6",
    "maps": [
@@ -21318,6 +21835,19 @@
     "necropolis_2"
    ],
    "provenance": "15778fedeb64f5be6b59c2b95c6791270f4289c62ddcaef57fc1c6e807aa600f",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "1f18851393fef4eec9ddaeac639493177baacd2034cbfebcf6284b9cbb68e712": {
+   "art": "38aa95e8a80f1a027de57e781316156ad6a4f26aa8eb48d14769c11012c73edf",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "06860089daf3dac6690fc46f4bc02883ea955888d2ba0e0b50b3369a9bac0f5a",
    "size": [
     640,
     316
@@ -22115,6 +22645,19 @@
     252
    ]
   },
+  "206565b4b175d62fa6129813c9c46338b5782953b20ceae8821787e21d8a582f": {
+   "art": "6f4a324cdd2334ce3248976107dd42857c5119dbbfd8ea8b5bb8ac8e5631678c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c468155bc3f9efa3408dd8f8f3b0475d35702ab876148f6c0d89159b5628432e",
+   "size": [
+    148,
+    108
+   ]
+  },
   "206897471443614e28af415dfdcb76ce704fb1d9ac3d6a2b3be6aa28e0785c4a": {
    "art": "1fe9b131aed712cc89212199dec540c98c2d24da01a905578c60e30d25f5fb4e",
    "maps": [
@@ -22127,6 +22670,19 @@
    "size": [
     360,
     212
+   ]
+  },
+  "20690e5a4cb3e41a2fd85779021436f1d06bce5a008dd0007d5ce765864ee8ec": {
+   "art": "07f88d7770045ad602630bea802734c72d4e2486e985c4fc5421a1b9a7dc79d3",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a85c39f5cce86691d425570faab81806b18dcf2c41fc93642a4ca04913046dea",
+   "size": [
+    640,
+    288
    ]
   },
   "206c1a4beffd1eff5e82f7e3d36e3dde837f3e12eecb08998bf462ae46fa2054": {
@@ -22750,6 +23306,19 @@
     604
    ]
   },
+  "214ba5bf27cab93855872fabaca810102505ca1ebc80a12b195e1179d08a4b34": {
+   "art": "193ff5bbb5d506d5ae0ac5b45f744c49182b7c4e720a37953951df1d3bd200c5",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d6781a2dfd877ed7d5801e7af4170699a7787803d0df759f9c1a7d5dde75c20e",
+   "size": [
+    640,
+    316
+   ]
+  },
   "2151430f913d47138fc82c28df1b44e6f1649c35766e9ca032787b38672c1a80": {
    "art": "f8e266ac5113986b3afa888ca8abd035c791a911eb3ddca49f01b4c9272d9ebe",
    "maps": [
@@ -23284,6 +23853,19 @@
     316
    ]
   },
+  "21f7942ace83755043db3ab2af76d9f2527a7e9cffe3b0c2487d7bc9924c5642": {
+   "art": "cd8d22910fd0d43d1bcec855190e57d8359168481ad6fe9e378ead5f780326b7",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1ddf0e7589234c0930fbd202ac245381e5578aebfa5153fa7f41a43140450cd6",
+   "size": [
+    640,
+    316
+   ]
+  },
   "21fee5febe1ac6698f4ab6cafafefdde339aab157a91324ee13916c4b092063e": {
    "art": "fb70f574f7f912081d3353db7efa3f38c3b9e7ee532ebae5a8171bdb92e8b52c",
    "maps": [
@@ -23380,6 +23962,18 @@
     240
    ]
   },
+  "2221938aec71d45f9aaf7203144c03a87024dcd428b29e5da456809564e83f72": {
+   "art": "870ee67c0cf064dce93536b7fcdf3c806b226adf509eddd83f686e3df092ceca",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "8bc1e5359794ab2ad27970dcec5f73e9f1418088475652fa174f824d5cd93934",
+   "size": [
+    640,
+    316
+   ]
+  },
   "22237a5d1d3e878f9e6582f2e72e0de109f282fa8911b8d4cd2857094fa7b7cc": {
    "art": "21508e6dd5760ff130715e1426a5f745235942c4fd131908dfe1f63cbe9d21bb",
    "maps": [
@@ -23435,6 +24029,19 @@
    "size": [
     152,
     68
+   ]
+  },
+  "2231cc123f66b44b0f814083e32dc2b6d48b90e969cc27db0ad454a16ca488a9": {
+   "art": "dedca580460b936ac8815d597d8960443d99156ac52441eab43fce3002ba0605",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9d0f2e48b27f07475bb1ca837157069d5c2eb9cecf8ab9930ad1748003bdee59",
+   "size": [
+    640,
+    316
    ]
   },
   "223de1f940af36b72eee94f235e5fb3393a1bf33f4cba83a1b53ca5cf3b56c49": {
@@ -25659,6 +26266,19 @@
     316
    ]
   },
+  "256577dd36f7a1ceaa7ae7d4c6a3534791d9b47dd6eb331f6636e278d23d395c": {
+   "art": "612405fda4e6b77d00fe24bf63c3ca2d10f7ca140f6b383076911b31c898691e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5c802493e6515331496b5f37a0b64a99ab6c4a2649d595fa68e48c3a1757f54b",
+   "size": [
+    640,
+    316
+   ]
+  },
   "256d1f7dfec3882d126e60822064aab066dc3eb01bff2589f7a755dc5af8459c": {
    "art": "df1b2f578a94c5c1e165ebec085e630418de7709b07c19275bca82c89ba4a7f1",
    "maps": [
@@ -26240,6 +26860,19 @@
     "market2"
    ],
    "provenance": "31e72d46aff196770af2542303d40813556d3ec423e4255ece550d21b98eecdb",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "26170b1ed9a8d661dae884d5bc687f3e8d30786c8af2039ae142a1e9653e8ee7": {
+   "art": "4f95ba88673db7bc87e33d35ab4c6569e3bcd5573f7b49171f985ebabba98a38",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "2f6ef0e2b7d36e606d4988c6ae68eba48ce962fed1899ceb3cc3280c4723d9cd",
    "size": [
     640,
     316
@@ -27530,6 +28163,19 @@
     276
    ]
   },
+  "280a10148c73be391685c56fabe826346b2e23d1ea62a66cc5aa0e60eabf6da6": {
+   "art": "834b3f045053ce3653680d84426fa6419e1181b24963c62de8cd2b5ad5850175",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d44ec4c75c895d218522a9446d156b83101d0f06c1dba1758313cb1b2570cad9",
+   "size": [
+    636,
+    316
+   ]
+  },
   "280c78a61044d02a9e1f77132890ce39999f8771ad1073a30c4804363a1bdd68": {
    "art": "355a49a7b65f15d7b20e75abd9521750985cc73b02ee8e54aa8555bb1e546954",
    "maps": [
@@ -27990,6 +28636,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "28c540690bbeaf8d407748d0a28179390e60f277555e86d7165ef9dc8f70aab8": {
+   "art": "430cebd3b021c6d529e237c696ed4fc3bb9c23da95cdb9ad78d17d0616dd11f5",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a74f4c3e6868578da4960c5e9c9466d55ed870df30f59b2c6167f1abf4abfb6f",
+   "size": [
+    388,
+    272
    ]
   },
   "28c7a60faa434fb663d6b19de872a81e6c8ea662948743fd4071e35c5a929874": {
@@ -29510,6 +30169,19 @@
     272
    ]
   },
+  "2b30f6c9e77be970c776bdf791a18641a17f2a2822a37a8d73cbbf16c9fdf6a0": {
+   "art": "e6322071b3ac5fbb16c50a510dcc25526a96212640fb53f5c3ec4f27192d42ab",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "10c2ac9799dd1038d615cdb1ed1f78ad02c13bfa1d845ea711a170cad18087ce",
+   "size": [
+    640,
+    316
+   ]
+  },
   "2b32a827096962c343e2038f385dedf5443b767df31d38f0ab61431b836dd3e3": {
    "art": "24534fbbf63526ce5c53674455cf7115faacd18d9d87fc872fc8eeaa3f9a1dd0",
    "maps": [
@@ -30032,6 +30704,19 @@
     252
    ]
   },
+  "2c5e6cf36dd3ef36beb60302b5633045daa3fbdf578218e5be7b899207159ccc": {
+   "art": "f58100bc93e76e5a1c2c79da1d081aba9058efab7600f2f20c0709d095f8ab0c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d8d9a73550eaf9520e1dcf3bb179f61b59d21917ecd90ecb26b2481b9d068468",
+   "size": [
+    640,
+    316
+   ]
+  },
   "2c61d4a5f735905fec51a499e36798179b898e817bb5cf7a62c2b414a4f89de2": {
    "art": "09f0584cfe9179ad88953ee4b3c538017a1d56a5b708f0f57a6a5de84260ac21",
    "maps": [
@@ -30068,6 +30753,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "2c6f93f0f9d779a54ef4396a1d7fdd428098616ef1d1f87a3dc8517dec160ba0": {
+   "art": "0c3f644d6d830754428fae4a0e50b4840159dfc68df20dcbb951b46ea58fd17d",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "37a7869506183c7be6d7fb0e88e5a48da57ffa4566e0a08573d3e45f13c8fd89",
+   "size": [
+    640,
+    304
    ]
   },
   "2c6ffbcd8402921062c890f7a148611058acc52339d3b80d5d702b2be1c22066": {
@@ -30394,6 +31092,19 @@
     "tomb4"
    ],
    "provenance": "92fd5244de309fcc64c9dafe5dd3bafbb0dea8a5d75a821e377fac72cadadd17",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2ce8c0e2b5ee82373b5838cff7a7f625aae0e047291b5b7316ad2f0f33ecea76": {
+   "art": "0dae7a55e1fc7c305a09824bb1aaaa6d6df5a94c784e87accd301a33f2dce832",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0d429fd4506831e287b7aedc51a23569536dfcddc505908ca88689338156469c",
    "size": [
     640,
     316
@@ -31132,6 +31843,19 @@
     1840
    ]
   },
+  "2dfac94e04562c667194f6b9d4cd7ea06a6418b7b4bdf226d911d9780b86acf4": {
+   "art": "a81ffa267222d083d4fba4cf43c08ed9b6ee9ef302b62953087eb50cb7d57c72",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "37a7869506183c7be6d7fb0e88e5a48da57ffa4566e0a08573d3e45f13c8fd89",
+   "size": [
+    608,
+    308
+   ]
+  },
   "2dfc2fce358b6235df148359cffc403199a15482b828205f71d1f7f5f50c53b0": {
    "art": "07bd400f1f179fb9f3a6079bc2f22fbe5d39ebbd77e534e36feb11b937056a81",
    "maps": [
@@ -31419,6 +32143,19 @@
     "shadowsofwestmarchv3"
    ],
    "provenance": "7240db053c5294753e2fc9d2ceb2457c82bcd11d4af93259946903f02834cb70",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2e7e976e9f090c783f3c46ab9cf5461f01529cd1af60c2f2234e7cf36defe864": {
+   "art": "b401a69390a056bff269d96cafeb254962f70ff44a821c63818aaee369e37894",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5df065a5db51d2f9b246f8e6617beb94fda5d5699cff6289240c113a66dc3a5c",
    "size": [
     640,
     316
@@ -31915,6 +32652,19 @@
     "tomb4"
    ],
    "provenance": "74e4ae94397b1b2c24df569882d58c4f2eeb1d3e54449f347048acd279cbf10a",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "2f29d545c52e1e6fa7068c471e196211708b2c6be8c189a0eb857206340ce322": {
+   "art": "72a9f2eda9ea4b6a9d0e333f5046dd6113ea728a65a3bbf3916b1e395c4d8379",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "67b8f696b60a0969ca076d22cb4d757c2b787f83286348b10f5265c08578725b",
    "size": [
     640,
     316
@@ -32738,6 +33488,19 @@
    "size": [
     416,
     668
+   ]
+  },
+  "301915daac1379ad3f8b8d3f8168607b816fcb7a65b4bda991bc06dba2a0d933": {
+   "art": "dda5acbee1f525db94d7e3ce04067091fb91dee6a49a7eb16dfcd459f1ceb7aa",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "dde6be025447881d69ef9fd41b93c31a183433c99ca6122021a249000fafeefd",
+   "size": [
+    584,
+    276
    ]
   },
   "301f0c0677a222d82209aafefdcd1d2c6181e4524c6df1351342a9510cc424b8": {
@@ -35107,6 +35870,19 @@
     316
    ]
   },
+  "33ac8aceb889b2bdf871431e65c5b07c1119340e50c3194ca8ec8f032dcfe4db": {
+   "art": "5e91ede2b3652d0afa52bca218ecf02b68aa06d283a246b4d58dd9f9cdd85df4",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fac910be765f882df2fd6f023a2ec995d4af28250bdeb662114f9ec04e1fcb5a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "33b90df515a65a344f65792a2d09b352d43e4deebcc253d9c6258a1dd9b1aa9c": {
    "art": "04cf2fdf49c5a2e90bf007692f2246ff10b3b91ce8960c4c4c39c5c4033719a7",
    "maps": [
@@ -35190,6 +35966,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "33dfaa41a087d20e1e8ab5c7d7abb8c0138ba00a6f900c02ce67c51679c88cc7": {
+   "art": "a7eadc8f0ddded8a464130d62684624f8a0308599bc5bcb919f4b1e10464b718",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a74f4c3e6868578da4960c5e9c9466d55ed870df30f59b2c6167f1abf4abfb6f",
+   "size": [
+    48,
+    24
    ]
   },
   "33e61ee3c722bca503e82fbe2752d6d7f28683ad1616f9db6d7abf602c504bc7": {
@@ -35791,6 +36580,19 @@
     316
    ]
   },
+  "34a26f7f155e7395585004e6a5426751f20f8cd8d000eb11c09e52ffd0b8d922": {
+   "art": "0871f6a5fd87fe0fee2d0d7800ee902becd3a3c6eb9efb60bdb73c94b923b074",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "de147f2d7b272242b66e409ff269db12e95e86f493efa70807e71bebe1d83a5f",
+   "size": [
+    512,
+    252
+   ]
+  },
   "34a5036d118e08e07ea2957914c3c5936122ffab168fe64042a1e442f96394ab": {
    "art": "f53ff7e3bfb0f4ba8a1f5bd94dc25e32763c3d44c46125cc10cbbaa604b9b1e4",
    "maps": [
@@ -36284,6 +37086,19 @@
    "size": [
     408,
     1868
+   ]
+  },
+  "357df790616bbeb6aad71635e3b81a14397c12f0a98d1a74d274a572938adcc9": {
+   "art": "a00d46fa995af290eafe778f25e29cd379a11e62af7d8c288578895efcd7b1ea",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4eb272dd05eb1259bc1d178bd0c335b2700f803b1b07b2186afce46bbde29fe3",
+   "size": [
+    620,
+    308
    ]
   },
   "35896ea37a166ddccb3f861f69cc97770fa795bb88fe2a01c3ee93ce509a97e7": {
@@ -37136,6 +37951,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "36cd9001b834aea2292f13f2624db9840f828ef0fd785d94fdcd791d9efe6ece": {
+   "art": "ed1fc863b8d357d897d95204d0ab71247e05764391b29e0f91e8c98afd0b1c89",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "22bd738a03fa16fd330fa1f5cf1fad00adb953e59627af9667089139081039d9",
+   "size": [
+    560,
+    280
    ]
   },
   "36d42d94ecb7eac39074eb4f31f78f2558115b224adb74ab6eb53ce8ddb1c545": {
@@ -38326,6 +39154,19 @@
     440
    ]
   },
+  "38e7433bd976ab06c40cea317eaeb2165109a2258d8672de9e28dfa535ef9d69": {
+   "art": "7eee542678714cf86e31d781b7e05b455aff97d0cd05f816f3bf521d1b7def53",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9b1e604fd0eb8f42e948f862a994a76eeabe76afc6c8c16de7cf1c0362c5da59",
+   "size": [
+    388,
+    192
+   ]
+  },
   "38e9e6477df1b42218d402f1b94f81a95d11375e468206e6cecd38bebaee257f": {
    "art": "23a1da603b27a452d1ab0341a42f867c497a28f04cb5ddbccfbda53a0ac3d3ae",
    "maps": [
@@ -39253,6 +40094,19 @@
     272
    ]
   },
+  "3a37328acdbb0815e1e7739d39451ab5afb58decadfc8d43c3a78274c841d8ab": {
+   "art": "93560a9dc8f0d0fda985cdac98fbaccdf0f6ab69bdee2b1e5e8ac9da331742aa",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4925df9d226348c25c59919ec0def779985f44803954dc20f8151e2340b3ba1",
+   "size": [
+    640,
+    316
+   ]
+  },
   "3a373b304e1d14ca24dc4fe2015f85c61178a98002613978b74c7ce8953b992c": {
    "art": "b614cc70065874c3d3c4a28d8da0ad0f97c6a950b38e6247ec51d67953557dd6",
    "maps": [
@@ -39389,6 +40243,19 @@
     792
    ]
   },
+  "3a8709cb2df3615972f735c2a45d9f4e1ee23c79834e5c541042702bbc2e3848": {
+   "art": "30e07e5e05ee5a5e3c3e6b1d857e159400a5e635043bb5c5f6311220412a1805",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "474d0818b6524a4012bdd0a4912f8b86c1a37951014e12e67717f392719a2912",
+   "size": [
+    640,
+    1576
+   ]
+  },
   "3a91a57cc25048dc7bac21ae1022ad855d5b24ad6701920183a29b3ff3e45841": {
    "art": "f9cc01efebd1231e7f6c66fb3347f434d28b22bf6786b501596e6cdea8a8271d",
    "maps": [
@@ -39398,6 +40265,19 @@
    "size": [
     120,
     456
+   ]
+  },
+  "3a9206b47bb9a566b68ae1cb5a762b0d6d38394f1a4b9d1b367f323f8d0fe75f": {
+   "art": "f7dbc67caa000c5b38e2aba0f4de1fb12ae2ea07e02a914da0ce328ce8e22c12",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8ecd923afaa512888445b3005b98c4dc09838b5d36f79ca7682061555b714c71",
+   "size": [
+    640,
+    316
    ]
   },
   "3a99920619bf062fd9190e6b2877a5b9a8cbad91725f4cf2b1a3abf55bd56ae0": {
@@ -39830,6 +40710,19 @@
     "poisonedwellv3"
    ],
    "provenance": "584d786cc6de42ae9f135c539308d7652a23d3391481ae993370ba82933a0695",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "3afa33a78c79c887fddc389532fb274ffc3fdc1272b7d3b2454e75b9fa65656f": {
+   "art": "daa2a98d661f78bda2f4bbce8abb41f8d3b124c247301107582668219e760f0b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fac910be765f882df2fd6f023a2ec995d4af28250bdeb662114f9ec04e1fcb5a",
    "size": [
     640,
     316
@@ -41237,6 +42130,19 @@
     316
    ]
   },
+  "3cc9a22def9ab1aac488edd6d2c572b97c2f8ec0ee17a523d06842d1356f2c48": {
+   "art": "41e136d661b3b8b9197eb69df9e4b818a2d5a3429bfee0dcb655c1064ce999c6",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a85c39f5cce86691d425570faab81806b18dcf2c41fc93642a4ca04913046dea",
+   "size": [
+    284,
+    204
+   ]
+  },
   "3cc9e42c00725a91ef629c40a8ac0521b4c998bda10c65934c64f40438997a54": {
    "art": "6a401f24883b6510db33e150ad40ab85b3c84d7d1b84d3a010e5d516664bb85e",
    "maps": [
@@ -41599,6 +42505,19 @@
     316
    ]
   },
+  "3d78081302084558d053b228bb35979b6a8d4af0523ec70c382d1df2b1f13570": {
+   "art": "04e11505d09aff7f82a6abf0f1867b601b2e2ed3a5fc235430a941354f4d09a1",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4925df9d226348c25c59919ec0def779985f44803954dc20f8151e2340b3ba1",
+   "size": [
+    640,
+    316
+   ]
+  },
   "3d7c93b76a20bd9283d9f93c5b2a28d21458161b92dbee679bd8889703ccdb56": {
    "art": "5be3e3e38b39ee4b86ab4186c7b83db93aaefe6f774086d51694855de67df0de",
    "maps": [
@@ -41939,6 +42858,19 @@
    "size": [
     320,
     1608
+   ]
+  },
+  "3dedc567c20ab06418ff7b96d1afd5040da0c0fd2a695428d674b259912539ba": {
+   "art": "ec0e520eb72bc91441d16b97fa81508a5b37c6083258dfa054cb7d0780ad017c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d6781a2dfd877ed7d5801e7af4170699a7787803d0df759f9c1a7d5dde75c20e",
+   "size": [
+    640,
+    316
    ]
   },
   "3deee74be851f98342d4b3861d7f25c878c812c1894affee38c5576fc5a91d4b": {
@@ -42310,6 +43242,19 @@
    "size": [
     596,
     552
+   ]
+  },
+  "3e9f17f967fd542cc9c6a1062a74899e9e3022f8f64358b14d1716d095af9f00": {
+   "art": "595f2070d04e4bd866c6e3c530e9a24d4f91fb35b04d1b992b33e8e7076457f0",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "10c2ac9799dd1038d615cdb1ed1f78ad02c13bfa1d845ea711a170cad18087ce",
+   "size": [
+    640,
+    316
    ]
   },
   "3ea530481e9546fcc9a63d51c84c2d00878545ceb3848c6117547164a2291432": {
@@ -42839,6 +43784,19 @@
     316
    ]
   },
+  "3f58e1e7043ed327425c91a028feedf4eac840dfd029f2df2ffaf8761a38f7b0": {
+   "art": "36d78f838cbce35c4db91f6f1aacfdef9207259b6edfa14e51801d97909c2a37",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fac910be765f882df2fd6f023a2ec995d4af28250bdeb662114f9ec04e1fcb5a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "3f5a61a9e3a5c1a640cd4053b4ef7500dd3ce1ab3a6233f200a5c1a5bdc99c06": {
    "art": "7c6c11996bfc1fe300e786459aeeaf07411945fc7aea971f8c7226e8d250750a",
    "maps": [
@@ -42926,6 +43884,19 @@
    "provenance": "9af44c32d6111c799ad04824db0d9473f2107fe53f5736989363fa7984dca483",
    "size": [
     636,
+    316
+   ]
+  },
+  "3f73710532e10596782eb063a1b696567250c44852a27c843e3abdac71eecd4f": {
+   "art": "0dec7245187e05379eeb21eecb7cbbe1c9a7f7c4ebcb34af616c4ce4875c7506",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d8d9a73550eaf9520e1dcf3bb179f61b59d21917ecd90ecb26b2481b9d068468",
+   "size": [
+    640,
     316
    ]
   },
@@ -43478,6 +44449,19 @@
     "necropolis_2"
    ],
    "provenance": "156fd9c2a19d5ba2b6addf5d815c8a8d477fb3037e8411e5527cee302c9b6bc0",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "402b34cfb2f0b9bb1b8d63cc49d222ab6a5b554718dd1c606366c2a5ecc9b448": {
+   "art": "e1c30b72ba0c53d482ec3c2952ca11444782a09197b842f651d5d411de476bbd",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e5daf15e07fa5e216409c4852ae06f11cfd9d26e588530468a3d43f28bfb0fc9",
    "size": [
     640,
     316
@@ -44545,6 +45529,19 @@
     728
    ]
   },
+  "41ae9ef758ea2ed949c1d9fee4dfe736267319ed97b88d7afac14a48dbcf6b9d": {
+   "art": "e5cd2a709ad006765b410bda2932ac34ba336d51e14e98216ff108cb6733cee9",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "67b8f696b60a0969ca076d22cb4d757c2b787f83286348b10f5265c08578725b",
+   "size": [
+    640,
+    316
+   ]
+  },
   "41b7ca276be5110006457beca243873f22933a6bea44d50d31c696e45ae0f716": {
    "art": "507ba63ff60fcb18fbfc9ef51f4b6ccb4580a29b445a240f97e0cb3cef635332",
    "maps": [
@@ -45010,6 +46007,19 @@
    "size": [
     612,
     428
+   ]
+  },
+  "4259a6c7811b88384d424041beb04501a3ec868624bb10b8980b5ee53c271a9f": {
+   "art": "04eaba8c3c5ff41d4d466dbc0781dda6a6756dcc1ef9cfaba6d40b3042af6e20",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "37a7869506183c7be6d7fb0e88e5a48da57ffa4566e0a08573d3e45f13c8fd89",
+   "size": [
+    640,
+    304
    ]
   },
   "42601b9877ea1c0f7f79c3b863867b33d56ba29e87020e9b68322a7f4a2dad9c": {
@@ -45642,6 +46652,19 @@
    "size": [
     320,
     912
+   ]
+  },
+  "434b72bc5e386b74d2b12fb019d6c4e49f25315578913727cb62dece46f18f6f": {
+   "art": "95fbd5a04a1055ce26ba3ed7e6274a16d769f3091d87aa790c6799376e6604cf",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "22bd738a03fa16fd330fa1f5cf1fad00adb953e59627af9667089139081039d9",
+   "size": [
+    580,
+    276
    ]
   },
   "434ea9ff9027c7a9fa8402d804e14469926436ca6e5bd677f96c6b9802a5f64b": {
@@ -46339,6 +47362,19 @@
     316
    ]
   },
+  "447d0ea4954bc639981e6425a72382c5990bd29bb0f9677cabd03806e23a06d0": {
+   "art": "3607f888003ce33d29032ee3ef40dd1d5dfa7d5b01c965e997287e644bceb341",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "7b48315307a77b4e80400cf4757d705f3f0927562d7ff5e98373abac85238f22",
+   "size": [
+    604,
+    192
+   ]
+  },
   "447fe3e30497f9f1f8a0176bf9d2e10f83acecb5159038b6785f5d8c1b4ab3b8": {
    "art": "88ec5e55dfbd87c3d8a11f090331f86c3e7f82dfbc2d0f0032339c517a7c155d",
    "maps": [
@@ -46429,6 +47465,19 @@
    "size": [
     296,
     524
+   ]
+  },
+  "44a19476b5a8fe70c4a189e0c8268d00867edb689e89275e0ebc52388d974745": {
+   "art": "a80c22a1b4f8c830e2f66856c5355ad72304ccf41caa549df3c40456a06481ab",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d6781a2dfd877ed7d5801e7af4170699a7787803d0df759f9c1a7d5dde75c20e",
+   "size": [
+    640,
+    316
    ]
   },
   "44ab8540ba6cebfdfdb05f4144f291dd67b8765f7c014003cfb8cda29469cb52": {
@@ -47035,6 +48084,19 @@
    "size": [
     488,
     344
+   ]
+  },
+  "455e4912a966869158711e336f76d928b5d33f759f4d033ae74a83156d499945": {
+   "art": "9426c8ae4fda30f161f93bd1608ab3b4f1ece02d93a871124a2b6e860e588283",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fac910be765f882df2fd6f023a2ec995d4af28250bdeb662114f9ec04e1fcb5a",
+   "size": [
+    640,
+    316
    ]
   },
   "455f5412c82a3b9728ef3c2b0544e19bd770c92ef2314a41ba1114ca25d3be90": {
@@ -47656,6 +48718,19 @@
     1428
    ]
   },
+  "460167e1e3ce2dbe8976d0aebca190f83b24bb1a443ecf581358bf84b5161d83": {
+   "art": "ada1204418ead23d5b1c218fc2640e4e9d4299d70048297283744f2aba25ff44",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "2f6ef0e2b7d36e606d4988c6ae68eba48ce962fed1899ceb3cc3280c4723d9cd",
+   "size": [
+    640,
+    316
+   ]
+  },
   "461697fc8e2b64ab69f58bd8e7a33a14dafd799fc8f1bd1ceabde2bc3728d2d3": {
    "art": "38d299d22d9f77772c61362e1999503f1869572b6366230b7e74809b46318950",
    "maps": [
@@ -47914,6 +48989,19 @@
    "size": [
     368,
     1720
+   ]
+  },
+  "4676a29ad1a8caa47f820283f55a924eac7077dca5427d73c2c5d2b2232b1e7c": {
+   "art": "a43f5769d667a687b32ebeacb26db778f2eb0714cb61db803134b57cdd738ef5",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fac910be765f882df2fd6f023a2ec995d4af28250bdeb662114f9ec04e1fcb5a",
+   "size": [
+    640,
+    316
    ]
   },
   "467abeee18081b896427aa6393c7055dffb4d62af876091ea45cc3e2622bc8b6": {
@@ -48190,6 +49278,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "46ed6f5915c94171516f15822fa6c8d9ebcd83caed6b116c7d83a8cde801051e": {
+   "art": "969e71a8012f154d03df4efc233bab2649c8ba134f76c1681f50aa96d06f8ae2",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "27c740a274f0f8e35cacea0e35e56b681404bf14f869db71b10c5d1678035060",
+   "size": [
+    556,
+    256
    ]
   },
   "46f685992ad637ca2434eb0d471515b376697851c35c81d39c13948df86cc978": {
@@ -48737,6 +49838,19 @@
    "provenance": "13e21ae16692991a676ad1fa74c30417fe4ffd986e6f79dc22025da1de3187d1",
    "size": [
     640,
+    316
+   ]
+  },
+  "47e93df600bb59427866a26cb96baf1a6153ded05219a7dd6b9f4c57402abd77": {
+   "art": "9b846bfe347eb824056f4e45a57e0ece44520e70785fed5186b0afa7a98eedb6",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0520f94e5296b3d4e1aad3badf398144d25fe65d55ae6a814fee14118de66638",
+   "size": [
+    488,
     316
    ]
   },
@@ -51058,6 +52172,19 @@
     252
    ]
   },
+  "4b1ae0b1d34f15f19ace1ce14d50d59275928773dbec0e6eb70f49a028a7e03e": {
+   "art": "f5df26187db3507e85127eec45348c4647b95b79c4b562c13420055698e31466",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "07d4e06c001a94c30fb466fd5089fa49f9a5221293ca273d46f193e7fdd9e912",
+   "size": [
+    640,
+    316
+   ]
+  },
   "4b2359971fa52826a82aead2dbe5c2a7c116b0303828fe8762e6798707972221": {
    "art": "c803d371a1fa58a87c35bb1b5e67292be19e982fbae541f418a22a2e621e3c30",
    "maps": [
@@ -51553,6 +52680,18 @@
     2748
    ]
   },
+  "4c06e21fb4cfcf57c0e54abe0b911d20edfa9905e415566a2dbfff68670ca141": {
+   "art": "8fbd28055da387d918c37fe33bb4d6a7a3f116203fba4c15062eb40fca6236cf",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv3"
+   ],
+   "provenance": "5787f89edce4fa963149e07fbf1797971aa7ef61b8cc831ffb6ada37b956b2dc",
+   "size": [
+    288,
+    188
+   ]
+  },
   "4c100341eb751a2b32ffe6189af8a938f6b774a7277361eaf14873c99b4555df": {
    "art": "a28cef4e23ac3bece37278a26e98f0657c54c469d38297b47123c880b1098192",
    "maps": [
@@ -51592,6 +52731,19 @@
    "size": [
     432,
     736
+   ]
+  },
+  "4c19186881f64e2c7f245f6e09987b3c6d286c9a25d3226cc512ec15ab464db8": {
+   "art": "a3e318dc2d5e3ec738bf16a4c1d1b3ac4f2e3cad63d1b517b98648079da74612",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "49366793d6e285dbdfec43d814e6daaada4ddb3642ac4ffe560b8e05997d5442",
+   "size": [
+    584,
+    276
    ]
   },
   "4c29b642020d162c21834bf3f30c16325b350b75609c7c0fb3d00dd6ca7cd2de": {
@@ -52124,6 +53276,19 @@
     316
    ]
   },
+  "4d06446f6d2c10146bfc23253058095be531023c76bbeecec1761fe53d9e6a3e": {
+   "art": "46a342a618bda560511f9dd208f9fa4cecf591734f05c34e1a17809d9952f3d9",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "de147f2d7b272242b66e409ff269db12e95e86f493efa70807e71bebe1d83a5f",
+   "size": [
+    588,
+    292
+   ]
+  },
   "4d08099d642f6fa3ddf941a951e2700e79d21809324cb81ccca4de1ec9d6422f": {
    "art": "94a09aa04fd1b6d3707dc72656d996fea3b9b2b173d35d55c25f6b4a6fd28bca",
    "maps": [
@@ -52535,6 +53700,19 @@
     316
    ]
   },
+  "4da464a0ffd0f2f8a5939cae11a7953a70cd136077a2d98fa6f0d02215374e6a": {
+   "art": "8f831f91e6c50dce54dfc96424ec06e7834e470329e04b87736215b6a8de515c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1ddf0e7589234c0930fbd202ac245381e5578aebfa5153fa7f41a43140450cd6",
+   "size": [
+    640,
+    316
+   ]
+  },
   "4db6eebe467455bd4e38ac23113a791685961d78abf0e85a2c90189bc1a96e97": {
    "art": "195316caedae1da08873e3411c2619a9e54bfdb9d6b0ff22e1461a5caade8c5c",
    "maps": [
@@ -52651,6 +53829,18 @@
    "size": [
     640,
     316
+   ]
+  },
+  "4df47558de2dd80a877feefbbe3914278b1ba5a45da4ed4c64963240897a5c33": {
+   "art": "5eaaf059c055b46b18c7bb1785b8a3471f12bb17e0657e13042e394a780bfa82",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "8f42f3f2919e0cdcd9a4e21e39ff308fa6df1597737c526d59f7384259c43ba1",
+   "size": [
+    428,
+    176
    ]
   },
   "4df5450b9114f41dc4df60d0e37b27ec34e7d9de61024cdbcdb5dbb7e16b5098": {
@@ -52879,6 +54069,19 @@
     "tristmapv3"
    ],
    "provenance": "914c60d62482929caf2e0b9a60b22633ec7b98666282cbc50ddfee4b1da04bd2",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "4e3ed01ec40efbc89e9ca7ddcf72713383c52a5a36c695c1578cec549460be1e": {
+   "art": "cbdc655a492047dc067311f41105b89b3ed8fe8a84230ecdcbb2fb9dfa472778",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "cd24b5bdbafef3dd084bd6c016a741d426e2697c76f459170698a7e934bab510",
    "size": [
     640,
     316
@@ -53561,6 +54764,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "4f41a7dae1906b4637203905538edd12e272255c261f9486cf2ad2887756f4a6": {
+   "art": "5c9815cb68c01d6584e4438e0b8313d684ade9fe1c86786926b8db27a26c8e70",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "49366793d6e285dbdfec43d814e6daaada4ddb3642ac4ffe560b8e05997d5442",
+   "size": [
+    528,
+    284
    ]
   },
   "4f49333d1ff4b694a13bca9cda1619ce506cec3a715404cba984779327f816f8": {
@@ -54317,6 +55533,45 @@
     316
    ]
   },
+  "504ac791198d152e4fb2443977ba146afd70c54f27a2205be5372489e027c732": {
+   "art": "dee62ea143a7a9f6b802355faa1451096dc37d6b9780675bbce6b795d1a180f9",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "27c740a274f0f8e35cacea0e35e56b681404bf14f869db71b10c5d1678035060",
+   "size": [
+    604,
+    304
+   ]
+  },
+  "504c7d9fd337260510d224be25803cd231a134a42f05ead0b70cb3e28c3f3576": {
+   "art": "2db49081dd0fccbfe8aaa3e3a10c4b6ac0dc8b7c716abb0e60b12dd2046be222",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c3e06c63f715b6ef515d9345e2e7be0546a93bea2e3abe8bbe8262c7887b72b1",
+   "size": [
+    608,
+    308
+   ]
+  },
+  "50535234aa182bfbcf2d657a844aefe003765524ff58ac151b98b02410471b75": {
+   "art": "bb2cbd31cdb2126ac33becaa0e539da88216ebe6cf3eb3ffd86563fe7eb9745b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0d429fd4506831e287b7aedc51a23569536dfcddc505908ca88689338156469c",
+   "size": [
+    640,
+    316
+   ]
+  },
   "5055711d6d219636bdf386a4ad0681eee212335ad7cd462cb63178310066f2f6": {
    "art": "779e53b7a8bf87bdb551dcc3cd9de779e45a05feb7cd5b3aa43763b93640b0be",
    "maps": [
@@ -54365,6 +55620,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "505f8176bdaa61ac259182dabc11892a2b3229dbb4665b3febf83d951b89ca68": {
+   "art": "1410a27e6051e6a57778d2fece83670f91c1709d69da217ce85d4173b6a615e9",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a74f4c3e6868578da4960c5e9c9466d55ed870df30f59b2c6167f1abf4abfb6f",
+   "size": [
+    392,
+    208
    ]
   },
   "506418d7251136db28c84bfcef77f0071fac208c6456883613e5247bb6c113a4": {
@@ -54586,6 +55854,32 @@
    "size": [
     308,
     1040
+   ]
+  },
+  "50befa5070d4a27ed91bdd3192d8c1058a027af6a1db9c65087ad282a547fc64": {
+   "art": "e9071f6a32940c6acf968b5d5ef66b0caa0c5f5c4403a31f419b3fd5db01a85e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8b55fda8ca7abcc8847c506c904554024c42cfe77c05c70733b9a08dcdfe00bb",
+   "size": [
+    336,
+    232
+   ]
+  },
+  "50c1702cbabac46855b3f8b56b666022f6547a72822a3057d7e5e0721f02b19a": {
+   "art": "f40849ed61777fe917d02536443f83d525360ca55d86ae3965e302e0968b1ddd",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0520f94e5296b3d4e1aad3badf398144d25fe65d55ae6a814fee14118de66638",
+   "size": [
+    640,
+    316
    ]
   },
   "50d6e072fb06d86a0341114ab0ebd453fdbc00338acac3a4af1e65f6ec3caeb6": {
@@ -55050,6 +56344,18 @@
     "royalcryptsv3"
    ],
    "provenance": "98b81075bcb3eacabbe0c745f777a0755135c70923fc6482f00ab13fd24028e8",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "518dc47eb005b4d766b1ec69d1a5b5a3ed14e36188107ee839f90a2014a47573": {
+   "art": "1c58fe806b4a00c0a172340895bc965fc845d660865e499f8271e6359a7abc6e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv3"
+   ],
+   "provenance": "8ecd923afaa512888445b3005b98c4dc09838b5d36f79ca7682061555b714c71",
    "size": [
     640,
     316
@@ -55785,6 +57091,19 @@
     316
    ]
   },
+  "52c108e7c1b047ca6b985a53f45e9897de74bedad3b3188f857c33db0ec95cf0": {
+   "art": "65c373012cfbf5d008100d34fc3a438ec6303c625e822c847227dd8cd6a8504e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "dde6be025447881d69ef9fd41b93c31a183433c99ca6122021a249000fafeefd",
+   "size": [
+    532,
+    288
+   ]
+  },
   "52c7496930ba60022fd2632ee9f784cde128e03024227db9c19ef4b3f25e30be": {
    "art": "f180dafc3282e8fbb029318d71d41831b1d5273ff62c061c0b4cc2f69ea64da7",
    "maps": [
@@ -55814,6 +57133,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "52d41fb09ed1ae4923c7806057eda6c0789b3f4635e3c74a605b402a61227f0c": {
+   "art": "3a0dd44dcf150b06db69f974bee1fd02316b52dcd7066d811571174c6bda2580",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a74f4c3e6868578da4960c5e9c9466d55ed870df30f59b2c6167f1abf4abfb6f",
+   "size": [
+    312,
+    172
    ]
   },
   "52d6d5ddfa0f96fa81f46b66e401bdcea794d01a01474f884fe104aea7b3f580": {
@@ -56098,6 +57430,19 @@
    "size": [
     460,
     832
+   ]
+  },
+  "5338b989c7d74599951afabd9704acdb99809595c7d150d160bd079fa31e1c99": {
+   "art": "00fafb2b4a0b8fa3da655247f77e79919331858e5807d7742231b7542e4ab2d1",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c468155bc3f9efa3408dd8f8f3b0475d35702ab876148f6c0d89159b5628432e",
+   "size": [
+    640,
+    252
    ]
   },
   "5341cad291a89d66f5ed1c3c25e41701d66265068a9db09e76cdb98f0b985da2": {
@@ -56649,6 +57994,19 @@
     292
    ]
   },
+  "54100be67fb1ee71dcea4cebed3b06ae30a0924032d67d2a5c174e8256a333ac": {
+   "art": "ed29dbb874e2aa1c8a9ee207007a79894b09f07df9ba37cc24a9b08ba68ef8f2",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4d4783d2bc94bfc284eb4942fb901d27cffa5f62bb019de75e61d43c7faf82c",
+   "size": [
+    640,
+    316
+   ]
+  },
   "5415f93986110559f285343df4dcc424ef7ff82cd1ab6231e891aec57c6e6391": {
    "art": "a1fb5978e4fb8bfd6317ff6036ff39359856538f49f032ac48d089556455940c",
    "maps": [
@@ -56675,6 +58033,19 @@
    "size": [
     380,
     776
+   ]
+  },
+  "54268f64b54f6d2fbbc6b04ac09cd0993e2699fbc9c8ea7020e9a49fd927bd58": {
+   "art": "b408676dd30c3e0730ccaee9816b78733582fa95b21577da149a5fc41b26c415",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "07d4e06c001a94c30fb466fd5089fa49f9a5221293ca273d46f193e7fdd9e912",
+   "size": [
+    640,
+    316
    ]
   },
   "54275cd9dc20ac8ca3c0fb9deda3534aa7dffe726d6ff78b1d6629be5639887b": {
@@ -58229,6 +59600,19 @@
     316
    ]
   },
+  "563cc22b8364be8d2e490bc04d7d2f414b403927cbc65311bb9e1a506b0534c2": {
+   "art": "a68b8226aafa409d15289bececf9db1531736cc352e73e446fafe864c1321fa9",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "76449c1049f68ec9385a7157649cb61342476e111c8f04ebe3dbd10b46ec4574",
+   "size": [
+    640,
+    316
+   ]
+  },
   "5643c7958de6883611d36bb8d0360dd513e7b7ed627fc50d4fa35d1e7b528aca": {
    "art": "ea4d75d713be0637fd06ce825e5d95a1d6a7c921ed2acd29b7040ed5c2583c2a",
    "maps": [
@@ -58580,6 +59964,19 @@
    "size": [
     320,
     704
+   ]
+  },
+  "56ec8e3ab0495c6cf9483f531a77311ddb73e2fb3bf334d2c5aba957776d0c81": {
+   "art": "7ab3642cee3b928f676cda284c3139c63510b083afc1f04bded9853823cd9f69",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "2f6ef0e2b7d36e606d4988c6ae68eba48ce962fed1899ceb3cc3280c4723d9cd",
+   "size": [
+    568,
+    316
    ]
   },
   "56f0e845deab868bf2f81d60466f42d598aa4c865e98753128c17216d4047e36": {
@@ -59198,6 +60595,19 @@
     428
    ]
   },
+  "57bb8ca95fceae4c533844a1502c4a1e0c4feff9cbf35941562df87ff893f03b": {
+   "art": "05dd6feedcf364dd2970c9abca4be1c538bd9260a8d9ce4651ff98f4eb045b78",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fee24fdfd3977a19433cd17d5433186b9b1c34d476e452c5b585d70af2a16c4e",
+   "size": [
+    640,
+    316
+   ]
+  },
   "57bd64746dc2251aab7618659775b0ad98cde8ad0355616a9086920f206787ae": {
    "art": "44ee4b07732f16c98014dd645c4f7037e45cb29e9b250285f0ef0d891c18d6d7",
    "maps": [
@@ -59463,6 +60873,19 @@
     "tristmapv3"
    ],
    "provenance": "24af552dc955b8a50a416c8a0d97fc738f3013c15bc53cc9a9fa37a108dd2b16",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "57f88870e8b1d0bf3b489ad1b7491a7a238f3a0cbe0a5364c310de07c859d991": {
+   "art": "28741ecdd28b838b5e473dc576d35bed84bb472e611927d72a551d27405defa3",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "76449c1049f68ec9385a7157649cb61342476e111c8f04ebe3dbd10b46ec4574",
    "size": [
     640,
     316
@@ -60169,6 +61592,19 @@
     316
    ]
   },
+  "58e7ee7386cc1d23a13d8ca2fdc324f1bb4a27baf14d6b2b56485869f19c5437": {
+   "art": "cccee015cd5b429d43af6c28905ebe364ffa806b8f95d9579c8a54a1e017e01d",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5f8fb87d2a1cfac9f803385951a8422632bc47fa6414213b6ee86798ac787a87",
+   "size": [
+    568,
+    316
+   ]
+  },
   "58e8d95a91803256b667d567b60256868903da70f6e70d91b9c5ceafab0e6e7e": {
    "art": "3ba83600057a4f8bf2346e23a7507a200c04c2cef25b2727249f2ac39c037ecc",
    "maps": [
@@ -60180,6 +61616,19 @@
    "size": [
     500,
     928
+   ]
+  },
+  "58ecb74d813dbad09f71cb503ed4aed2d588308455c328736494f4e6cd079be8": {
+   "art": "746469d02becb01f5fe957d552861f963495ea06edf7bad3cdeea53b77e10286",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "06860089daf3dac6690fc46f4bc02883ea955888d2ba0e0b50b3369a9bac0f5a",
+   "size": [
+    640,
+    316
    ]
   },
   "58ef0a2440a71c2054f5bfc65a29fb843b6fbd977cb676580d91dd1d8ad02579": {
@@ -60487,6 +61936,19 @@
     "library_v3"
    ],
    "provenance": "37c28d8cb4c7cd8f2a90b0f1c4bd059bf7051322e53a6d94b18e6ca956e5a4d5",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "596a6687be804cc57f51b307589d6a70f87413ddffd39a66d4ea737516dc2e5f": {
+   "art": "121159298aa4cdbc457a14bd5542feb6e2a47189c6d6b764b718a9a1567d0e92",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fee24fdfd3977a19433cd17d5433186b9b1c34d476e452c5b585d70af2a16c4e",
    "size": [
     640,
     316
@@ -60917,6 +62379,19 @@
    "size": [
     496,
     268
+   ]
+  },
+  "5a1182d003dfcc538f2c3f02ed84bcc2df0bb4ab57c0dc883721452e3383e9cc": {
+   "art": "d403692907cddadfe7839f9184dc7ce35ccad7f9be8b0869ec93aa789139c112",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d8d9a73550eaf9520e1dcf3bb179f61b59d21917ecd90ecb26b2481b9d068468",
+   "size": [
+    640,
+    316
    ]
   },
   "5a11e6a094cf69f7e2c45f0321bf84174b5305321ecb6fc1ed844e47a3f5dfee": {
@@ -61787,6 +63262,19 @@
     652
    ]
   },
+  "5b6fb7fe39497ba80629d19bb91a350f4568370c078300ca889a76e1d08046c5": {
+   "art": "b2c7174deec0c59860af8ec3d80e470b7bdf0814b8b1d2072bd9aa8f1f9df090",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9b1e604fd0eb8f42e948f862a994a76eeabe76afc6c8c16de7cf1c0362c5da59",
+   "size": [
+    340,
+    172
+   ]
+  },
   "5b755533689d735ba3f39c9148cf668112281a3a052d3e9f3085a7a5d4af33ea": {
    "art": "69d6624854eb117dddfc0ec8ac169227a351128e9aa5346b41ee073598f2ba57",
    "maps": [
@@ -62088,6 +63576,19 @@
     "market2"
    ],
    "provenance": "f1101d5ed10e4d89de945c6a49578174c678b6b9229059ccec31187434657b99",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "5be1e292a88b8542aca014e39bb27aeccc45dc52f92b16eed93cc15973cebfb4": {
+   "art": "d61c45768d47245a019fe3ed2293b904064aa8175a22e59a5009665c83d66074",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e5daf15e07fa5e216409c4852ae06f11cfd9d26e588530468a3d43f28bfb0fc9",
    "size": [
     640,
     316
@@ -63816,6 +65317,19 @@
     316
    ]
   },
+  "5ea1ef648dbc2eaf93c4f66f3409eba1ec2c5ef58e18110ac47c15943bbf0777": {
+   "art": "472312f30638aae8e60d79a4a5766026f807d3c2aeb03449dd6e7ecb39c47d83",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8f42f3f2919e0cdcd9a4e21e39ff308fa6df1597737c526d59f7384259c43ba1",
+   "size": [
+    600,
+    304
+   ]
+  },
   "5ea27f47c39012bd25a1875c96bf1c2a80f312dc578cbd32e7d239fa26e16761": {
    "art": "862b8b3586a4903d9c723c4a882ee37b6206fd3ecee81ee88019b0a22bf95d05",
    "maps": [
@@ -64756,6 +66270,19 @@
     440
    ]
   },
+  "5fe9c88552b26a2c2f5ce2f26279f105e0cdbc584a1c9a50734da3a542729b26": {
+   "art": "d0b0d7375320cc46d54622d8ca3b2ab01328e42028ce5c38d71da5f5b51ec09c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "49366793d6e285dbdfec43d814e6daaada4ddb3642ac4ffe560b8e05997d5442",
+   "size": [
+    560,
+    268
+   ]
+  },
   "5fef06ace71d20bcbeec005041ed0c0e5c6a8a16831f5ffff41b4905c477c9f2": {
    "art": "ec3254ef9b31fa5292aac4da7aa6b002b0678c76af0cbcf924ca264a903a8594",
    "maps": [
@@ -65001,6 +66528,19 @@
     316
    ]
   },
+  "607a1cf5ae8268510d6e972d7968f8dd72bff7a11b20d5fb13ad98ba720f944c": {
+   "art": "97477ccfeb68433179db7d0cf1926e9d14dfd8c1e2cade288298c51262f28728",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c523df8ba7fb7ec73693ab52cc1005afd24f604549699a344069479be445452a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "6082cb162d6cb010a7d2da11a4dbd8f3c2ac1227426f9306ca38ede3dec7a153": {
    "art": "675f058708a00c2eec96928d5e6333caead751e4098d4d2c827d581d42fdea9f",
    "maps": [
@@ -65162,6 +66702,19 @@
     316
    ]
   },
+  "60ac69c025dc97ba90d379f383932e23136504cf18c1047694378fff86c49c07": {
+   "art": "517ddfca7e1a4a7e0385738f8d9e82e5e8488e5214ad5f56f5641ee7b96a0403",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "017acb9a675cef5c117c16efd47145931fc0726e7a14370dfacdee5ceb0b3191",
+   "size": [
+    636,
+    316
+   ]
+  },
   "60ad19cf3d3b975ffd6ba1cc553afb814214f65ddeb9e38a1271f2ae69106a1a": {
    "art": "cf938c46f1f7df9315cc2b19316100bc3c716d93386af1a1bc0b8b0cb7ed0c23",
    "maps": [
@@ -65239,6 +66792,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "60cfa7db6dfbf1839a6917c554724e1cdd06e5e12288ccd294b662bc641d362a": {
+   "art": "4f44ff0ee9a3fbcf51d79379eae369e09dbaa737898f634b268cde6e61d3cfd7",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "945049af8b2c42382c34804cea241ca350898701d87f18071dc0aeee55f9cbd1",
+   "size": [
+    508,
+    268
    ]
   },
   "60d26eb0779588ee418de5b2fedf828faa5ced82daacbebc80c46e822a0c3ed8": {
@@ -65582,6 +67148,19 @@
    "size": [
     408,
     684
+   ]
+  },
+  "6169988e588ec68f3661e53d8b036c16a78a60ae26be7b38a609fb835f75869f": {
+   "art": "b3a7ea322e4ceeb7a6a5ff945a99eae92fe31d7439b4c685bf3843bd9b054be8",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4925df9d226348c25c59919ec0def779985f44803954dc20f8151e2340b3ba1",
+   "size": [
+    640,
+    316
    ]
   },
   "616b889af452832a2f40d0df10fd4a21d5da5f7b50efcba0d036f291b4815faf": {
@@ -68263,6 +69842,19 @@
     768
    ]
   },
+  "64c69f45c6f364d789935eebc507fc1d274afc96c065ed81847455a82a24d8d9": {
+   "art": "f580b507faaf8ed5efa71326a25cb35dde35fd5b00a76e6634b89c0129ca7fe7",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1af6aea26cd7d73c7d2d01aff18ff0a689d86aac713da814dbb73e1323e06128",
+   "size": [
+    380,
+    192
+   ]
+  },
   "64ca8410f4658d2648a1d143c69471a2205178b0c9ecc6d777728a03abd35210": {
    "art": "6d81e39779c9bd1ec970ebf8e11b74e7149a870de2159fd1d77642d45e24c725",
    "maps": [
@@ -68360,6 +69952,19 @@
    "size": [
     380,
     292
+   ]
+  },
+  "64e3e6719f1d3e79bc4a6b6b4bcb5752abb37c6508df5edaa292d41f761d22df": {
+   "art": "262cd891e1108d3446975040aae3e7651b3ab343be3ff63978f122aef201c3e9",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "dde6be025447881d69ef9fd41b93c31a183433c99ca6122021a249000fafeefd",
+   "size": [
+    516,
+    288
    ]
   },
   "64e4a8b376c49882913c9cffa51725cc92be708ecb2dac3e2453336098f214b8": {
@@ -68711,6 +70316,19 @@
     316
    ]
   },
+  "6563e29806ac3e8c3f5d6b4d46ee708bb1a1beda0da1266e5f72a8e08fcbd5b7": {
+   "art": "f94c6614bc09d26285fe667494aaf2ed1ce1804c953c4f8836ae67e8d16d3039",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a74f4c3e6868578da4960c5e9c9466d55ed870df30f59b2c6167f1abf4abfb6f",
+   "size": [
+    352,
+    192
+   ]
+  },
   "65666f435c1c6a3563310054ea41b592157607e091d1bce862ab60d12fba61fd": {
    "art": "9c512fc5f452cf2dc8958c3e1078c6f5ea62784ca71363dac890646254c3c232",
    "maps": [
@@ -68898,6 +70516,19 @@
     316
    ]
   },
+  "65b99fc384aa8eceaa4f58a8d8288c8640200015beb685775424e972b5ca00e2": {
+   "art": "656e5c359793fd614b8ce62c8bd4af2f0c52db8b4b1cd5e22a26e60c78cc3cea",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9d0f2e48b27f07475bb1ca837157069d5c2eb9cecf8ab9930ad1748003bdee59",
+   "size": [
+    640,
+    316
+   ]
+  },
   "65c6e77d39fa243da5ef8abe92eca7dd93e3c2bd220c6c20b9834c26c1d202bb": {
    "art": "1d95528c7f48114f033d4679dd9224a4f93fc9c1ec21d741744966fa1bd50bbf",
    "maps": [
@@ -69074,6 +70705,19 @@
    "size": [
     344,
     188
+   ]
+  },
+  "66259ce41899b6b25ece03edb352049f986e4cae9783cccc605b1e6800148257": {
+   "art": "651bbc442ef4fff099800401039ad2a63c6bbf4b99139c4a9e01060ca32c2f07",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4b3926ed8ba4ea1b19c9e239657941091aa9a929c103893441917fb83575a033",
+   "size": [
+    640,
+    316
    ]
   },
   "662d6d31b15c20569fa8e3cc7fcafd9480767d1afece435304d6c3b0e13a41c2": {
@@ -69484,6 +71128,19 @@
     316
    ]
   },
+  "66dfd43317a974ca231fa764cba5d7dcb8ee08e6588208320c444d0a3662dbab": {
+   "art": "f957a1ffdd338b719777eeb65385284ca2828cb8147fdfc0f0dd635419fe2271",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "f6245bebc3e39186f87a51167f45f026fb597343560fb9b9a301e25e4fdc2eeb",
+   "size": [
+    600,
+    304
+   ]
+  },
   "66e1a151b3aceb679f33164621a6c0a5964c15911f666d27b52ca36107f31e3e": {
    "art": "e10e75e52c54fc9cbc572dd281c29d9b620cda5c3947b7a671dab01fc16c8042",
    "maps": [
@@ -69887,6 +71544,19 @@
    "size": [
     352,
     1260
+   ]
+  },
+  "67709fa070d5277e71dc1c692a108f6370891ae187a14aab5dfa2928b11dc69b": {
+   "art": "1d51f7a51a22534e78ca738c596a06c5347319455e0898136e2754655e614411",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1af6aea26cd7d73c7d2d01aff18ff0a689d86aac713da814dbb73e1323e06128",
+   "size": [
+    504,
+    256
    ]
   },
   "6771ab5240842b0534911845575c3a45231c513206d131750e47b8fc61bec306": {
@@ -70396,6 +72066,19 @@
     148
    ]
   },
+  "683c59a1c18319e83b2dbb76455ac613f4fcfb1df142fefd8461ca3414c6202a": {
+   "art": "fea7e64b679371d82eab9b7f95436118d676d6e771e31068ef105f545bcbcaef",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "518a212453429003e22ec81d3ce8f8201d2d87c1fd68769952614939df213f31",
+   "size": [
+    640,
+    316
+   ]
+  },
   "683f4038b59c529e04dffd0116605eab30d9e7c466f3224cc7f4db47975a45fe": {
    "art": "e44d1ce2f5a27e0ff0f7e0ef99d65b344fa897db8f962722555cd28b233c0bda",
    "maps": [
@@ -70534,6 +72217,19 @@
     "shadowsofwestmarchv3"
    ],
    "provenance": "76bf11df7f5ab434c8ec8159cbf1b7d88a1a4e8a1382d99348aa297e500c00a9",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "686d0078a16afc7f06fdc1f6835d8eba32a97f5253f9be922dd2f505ed6c5699": {
+   "art": "5cd7b25019b4aa19a4b678d073b13460b0e134f115501b506950074cb31409dc",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fee24fdfd3977a19433cd17d5433186b9b1c34d476e452c5b585d70af2a16c4e",
    "size": [
     640,
     316
@@ -71865,6 +73561,19 @@
     1236
    ]
   },
+  "6a6dcff01786b807a34142238ef0b91535c2317293506fea582f6e711785f709": {
+   "art": "c0c52e263c4b4557815367b8b2402a127998496e9f0888dcbeaa31c2f52b4808",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5c802493e6515331496b5f37a0b64a99ab6c4a2649d595fa68e48c3a1757f54b",
+   "size": [
+    640,
+    316
+   ]
+  },
   "6a7eb8325c0cfaf0c204241fe520ed7b2b6af20d8bac135ecd67d39a386c8537": {
    "art": "1e2d071e175532d300d466dd6c330bdf699429bafd85b21d25e78e17756e8257",
    "maps": [
@@ -72180,6 +73889,18 @@
     "zharrivers"
    ],
    "provenance": "271dcca43e9ae3cf4921dd25b780bac5caf270af46de1a4e7e53d11a7e2f6554",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "6ae726776ca8f12e15b35a13ca957c71cf6e76964d0e5bd5c110321a19de2685": {
+   "art": "bdf86b83dc2c9036e272ee881d85a9da3b972dc0f140623307a7492afff69d1a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "518a212453429003e22ec81d3ce8f8201d2d87c1fd68769952614939df213f31",
    "size": [
     640,
     316
@@ -73714,6 +75435,19 @@
     316
    ]
   },
+  "6d45429ef27e8a20085ad06522170ea6d102ddfeb6b1a579ab85b32e03fbc67c": {
+   "art": "0508df68f5c8bb90e0a86eaf5a53e986e0ed25b5774e337a85e56d4016262295",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "474d0818b6524a4012bdd0a4912f8b86c1a37951014e12e67717f392719a2912",
+   "size": [
+    292,
+    888
+   ]
+  },
   "6d50f83f0978db7c958e033be2ffff9bcab7f925359bbe6744ba749d19f13c3a": {
    "art": "5418b84e07f374d9a66ab3ac93e4b33980b925d429b4bead1dce5a04d64c5c25",
    "maps": [
@@ -73786,6 +75520,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "6d643d16dffeb08a2ff3f3ac17f3fafaee2c53d1edb857525fb1f36dac394d51": {
+   "art": "d46f49b47fb9bc41c694aaffdbebb9bc0ad7fba1bcbd809eb5dcd8eda3cb7dd3",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "37a7869506183c7be6d7fb0e88e5a48da57ffa4566e0a08573d3e45f13c8fd89",
+   "size": [
+    608,
+    308
    ]
   },
   "6d6574adfa7a551a27bfcf2439ed146b1d4f4d246b7fd23876464a74a717b697": {
@@ -74080,6 +75827,19 @@
     316
    ]
   },
+  "6de0ec5325e22fdd74faa6cb092fc271258e1c3d6d5f8938cec5dc824b746c8e": {
+   "art": "858c8695461393ab043e1476b3bee3cadb05f41abe3bebedcfbe4b52c2a17465",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "518a212453429003e22ec81d3ce8f8201d2d87c1fd68769952614939df213f31",
+   "size": [
+    640,
+    316
+   ]
+  },
   "6deac9a0cbee5aa0db53fcf2c16380444ae11fbdeb339baa03102ca4fcf5ab3d": {
    "art": "8c93b482e55711dce27bacb4f0dfb46110d0a9ac2b25b115ccf32784f6ca0674",
    "maps": [
@@ -74272,6 +76032,19 @@
     312
    ]
   },
+  "6e285c404a4ef1da82ad9c5f088bcf639ad42e7177f2fbbcf11a2ae5a7123dc1": {
+   "art": "cf4cc8fd4317831f9869d5c5ee10e01cfa9a75285511cdea62e540f3a68f8013",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d44ec4c75c895d218522a9446d156b83101d0f06c1dba1758313cb1b2570cad9",
+   "size": [
+    640,
+    316
+   ]
+  },
   "6e2a9f152686472eaf148bdf2132873168ef4a9a2a1822694f930eb2fe4c10af": {
    "art": "d591fb43946f3f60bd1f2acd69f2b2b54acd14b2604ab692be67d41e16585c15",
    "maps": [
@@ -74409,6 +76182,19 @@
    "size": [
     320,
     1376
+   ]
+  },
+  "6e4bddd2f5f8959f638c2a4459a556fd173b59adca07fdc35c3bbae8bf4c6aa3": {
+   "art": "95729742ea2d553973c8ec04c30594d5dd3709e2ac71f6e251ae39dd1979f726",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c468155bc3f9efa3408dd8f8f3b0475d35702ab876148f6c0d89159b5628432e",
+   "size": [
+    580,
+    272
    ]
   },
   "6e4e3a08bb7f08954fc7fdbcbb45f67a726634d0c435ae853dc8d431fc8d46d4": {
@@ -74570,6 +76356,19 @@
     "monastery"
    ],
    "provenance": "c2281d3c894cea0693260566bcdaf8d7d573d71d210ddc1037edcdba854e8337",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "6e9efb81106cea336b3067f378bf7058705ae970271915e4ede975efecb4a19e": {
+   "art": "2ae64f13e8fb81dd943ff0f4fad03e64ebe52edc46455e5dc56b668eb665789a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5f8fb87d2a1cfac9f803385951a8422632bc47fa6414213b6ee86798ac787a87",
    "size": [
     640,
     316
@@ -75863,6 +77662,19 @@
     "skovosstrongholdv2"
    ],
    "provenance": "420c12519193389349c12c61d38e64a0c11d9dae6d6999be8cd0f9401eee0b5e",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "70b9f8cee2efe755e04fdc2791c83b5b3f99d6c181b86442750856e0eda17db3": {
+   "art": "f32817cb364eb74dcb2f2794e2ca5f8c58f08c4333a0d34d5bb137f97e0b096d",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "83a9be00e53ea9a84e8e10cf95e1b69aad5eb5a50a96cce77adceaf09048bdaa",
    "size": [
     640,
     316
@@ -77269,6 +79081,19 @@
     316
    ]
   },
+  "72e90cca5cc98f51b57bca8b9d2fc57f428f9069fab0171d2bc7ced33053d848": {
+   "art": "b1393cad75d7684ba2a52d432d0d79cfd24e0f42296827a2f07bf5e1d4f19445",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4925df9d226348c25c59919ec0def779985f44803954dc20f8151e2340b3ba1",
+   "size": [
+    640,
+    316
+   ]
+  },
   "72fe205d1772effe397f8acf9f0b818c4cc162f32a0c352608f168f54a25550b": {
    "art": "aff7ef83d32b7d3c031631268cef99ac6d52fa54bea4b3f1b3bc8f433990d84d",
    "maps": [
@@ -78397,6 +80222,19 @@
     316
    ]
   },
+  "74e39373c807a1f2543e1250eacaee31e8f906d86a2c088c522af9bcbac83f6a": {
+   "art": "736c716a491dc625ec47af023c1d419f3d5816bb98bf2d66bc7736f0c43f5f8b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c468155bc3f9efa3408dd8f8f3b0475d35702ab876148f6c0d89159b5628432e",
+   "size": [
+    640,
+    304
+   ]
+  },
   "74e8fcbcbc03ff5135c0230331f7a213599a0ce2efdc9430c8c8f6a6db25d7ed": {
    "art": "54d21b1f862e958bb1f138641ed91f86546546c1c6fbd3f09ecae6a90ca47f6a",
    "maps": [
@@ -78418,6 +80256,19 @@
    "size": [
     336,
     724
+   ]
+  },
+  "74eb10b6901e84d22865f5762913a884e7ec0c5f5c690a8d62d85b5a2931a535": {
+   "art": "3050c53f462b4280e6f2e24621b28ebeae3772d66d05a953cc3ae3aacafff7d2",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c523df8ba7fb7ec73693ab52cc1005afd24f604549699a344069479be445452a",
+   "size": [
+    640,
+    316
    ]
   },
   "74f02f1fa3028852fa7ad5f5ca93cea57448825d882b2b4e3bae45d8dfd3ab8e": {
@@ -78555,6 +80406,19 @@
    "size": [
     396,
     372
+   ]
+  },
+  "751b424735dcdcbb98f5eb2f1d600fa76e2d77748f1a1bdb31bee9476b5384aa": {
+   "art": "d6e14840a4305a0cd640549692251c0359f981509c4545b82532c53ac106f912",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d44ec4c75c895d218522a9446d156b83101d0f06c1dba1758313cb1b2570cad9",
+   "size": [
+    640,
+    316
    ]
   },
   "75304f4b7696cb608da1a1935289a79507715ea87f5bd8f28705706079bc20f3": {
@@ -79908,6 +81772,19 @@
     492
    ]
   },
+  "7710a26571a6bdc5574be13f6e23547159862afd30537b7031bca1c2ed0fc68a": {
+   "art": "4d1059ffa7ec15bdad414fd9364267c5e15d741671b7651fd49d439ff32fff0a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "27c740a274f0f8e35cacea0e35e56b681404bf14f869db71b10c5d1678035060",
+   "size": [
+    604,
+    296
+   ]
+  },
   "771c06e2773d035d027a01d07d631ebb5e96e5dc851aef0da21366ddf93dd95d": {
    "art": "fc89829c6929c1a2b07d31c3b8b3f87a7654b3dc6a3b10b2f89cd20934263320",
    "maps": [
@@ -80307,6 +82184,32 @@
     316
    ]
   },
+  "77a2bc7472701fcdfae760cf8c8fce72f9ab8b1a1e003166b5ae2ab7ed09fd74": {
+   "art": "bd1651445539d9205bcc869936062c318ff10aa38717cbfee8dfaba3df3170e1",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c3e06c63f715b6ef515d9345e2e7be0546a93bea2e3abe8bbe8262c7887b72b1",
+   "size": [
+    544,
+    292
+   ]
+  },
+  "77b660e1a95b1a5ca8c12f6f5a6665ff0224cb76f0de95004204fae7218f067d": {
+   "art": "fb0effb01de1a168547b9638ba1e85daa19db62ccfb36580b126c30da5a6504e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c523df8ba7fb7ec73693ab52cc1005afd24f604549699a344069479be445452a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "77b66f3d494b1837f374a7f6fb41c6e41745cc45a3beed7781c3309be9ad2aa1": {
    "art": "9049e079c803d7a1032fbf5e030cf640bd798f2c70e06b96d7b2a6b167f206be",
    "maps": [
@@ -80330,6 +82233,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "77be46d20707b5654db125399d961836014b6d19758738ac89edcbe61155066b": {
+   "art": "6d6f1dd284e31926a1abc56e59067647265492e196c098b6b361f5fd5f3ec1d0",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "de147f2d7b272242b66e409ff269db12e95e86f493efa70807e71bebe1d83a5f",
+   "size": [
+    588,
+    292
    ]
   },
   "77c21d8baf4e4bdaa6f30792f3ae37d1803f0884c0bc021aa94a40c0aae3cdb0": {
@@ -80612,6 +82528,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "78052a97b63febce147de556df17e5160395495aa2ef66dba68072df0144aeef": {
+   "art": "1426cf107f91b6f482ea4d6132b0523362a2596134d36bfe71121084b40dff40",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "017acb9a675cef5c117c16efd47145931fc0726e7a14370dfacdee5ceb0b3191",
+   "size": [
+    632,
+    312
    ]
   },
   "780c54d008142c4d827166229ef914e1e146128b794417f89c09b5f5a04781f5": {
@@ -81902,6 +83831,19 @@
     316
    ]
   },
+  "7a419fc0ead3d14eb746653d2efecba1da9ae94511c356a9b6d985eb61a60479": {
+   "art": "61e6a91a1fd105881925ff6b4059e3b5de267a568542f5665bd32cb5e46e6bed",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "7b48315307a77b4e80400cf4757d705f3f0927562d7ff5e98373abac85238f22",
+   "size": [
+    352,
+    192
+   ]
+  },
   "7a45073182e6464849dae8979164363b3184db5a62e944713f3f6debf4e37a4f": {
    "art": "e2084029f36e7e2cbd84393492c76fb027bd3e0a0611da7bdb1f7c6cbec519f0",
    "maps": [
@@ -82138,6 +84080,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "7ab4f47242cf58b1d496dbc643a280505c4ea3db07dabc365c791ae522f6c675": {
+   "art": "86cc2ae14f83f517173c978390cae077799109ec5d752a94044cebb045f4c79a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "2f6ef0e2b7d36e606d4988c6ae68eba48ce962fed1899ceb3cc3280c4723d9cd",
+   "size": [
+    584,
+    312
    ]
   },
   "7ab6a53756bf02ac09e315db85ce0d401b9d8a2c33c77ec1287fc19c7192e69e": {
@@ -82442,6 +84397,19 @@
    "size": [
     364,
     328
+   ]
+  },
+  "7b3b988a4020a7cfb529ea12e1294c1ba5a4005083dcd3963eb555f2c6acb944": {
+   "art": "c9ee5d3759467515f263d4a0a480d4d1678c63a92d1ee3b3a0a24f2ed15818f5",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4925df9d226348c25c59919ec0def779985f44803954dc20f8151e2340b3ba1",
+   "size": [
+    640,
+    316
    ]
   },
   "7b3f842f1ad2e1d12e2b4e3dd62c48ea97a73f1ce83b35bd1f52e690a0b78c55": {
@@ -83110,6 +85078,19 @@
     1484
    ]
   },
+  "7c314b6c762dfc6f31f5a3d77694efafd3831c345796d5e01f093fc499500809": {
+   "art": "56fd8755c545dafc07613d28a3b43eb350da8c7f921beb6f248c4459956a2362",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e5daf15e07fa5e216409c4852ae06f11cfd9d26e588530468a3d43f28bfb0fc9",
+   "size": [
+    636,
+    316
+   ]
+  },
   "7c34a16aea71f3ea1b7d1bf3d782520733da609511f01e0e85b50948035aa55d": {
    "art": "a5477756848eda190492ef576c1ff6f10165ca600b8536855b261e670632f7a9",
    "maps": [
@@ -83118,6 +85099,19 @@
     "lava5"
    ],
    "provenance": "9807c0ba9354187d365681dbcfcd424c32c2eecd50e9f29a2430cd1cc5d3da90",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "7c3733057e93e34e20cda20743c5ced0b4e2026657a32d920f4e2fbe8e91a45b": {
+   "art": "e002fa10c28b1208b2a3c7e3e95ec3342d8bedab0ac762038f0cf2e020c8cf54",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "83a9be00e53ea9a84e8e10cf95e1b69aad5eb5a50a96cce77adceaf09048bdaa",
    "size": [
     640,
     316
@@ -83853,6 +85847,19 @@
     316
    ]
   },
+  "7d2d0fa0719a183d090a19635c502b63383fb3ae02de08fee4de4af90118c0c9": {
+   "art": "90e4b3b702e6453684981f36d8879e31ac670040201e4553eab597e6f05963b5",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4eb272dd05eb1259bc1d178bd0c335b2700f803b1b07b2186afce46bbde29fe3",
+   "size": [
+    640,
+    308
+   ]
+  },
   "7d2f1c6fc3d5419f0b5405394714a99283b526fa2129c07fbeff10dea686d74e": {
    "art": "5f905e2a520518a3ac3d6d124e4d5107c15d02a4f4d809beb0497b3348168e6a",
    "maps": [
@@ -83958,6 +85965,19 @@
    "size": [
     580,
     288
+   ]
+  },
+  "7d439b5fec85426d9c3e7ca964148ca710850a48139bf6d041d0a75d440eb912": {
+   "art": "c5ff31df6b37762a02979312c8d46c7242962238dacf0eadada14460055ff508",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5f8fb87d2a1cfac9f803385951a8422632bc47fa6414213b6ee86798ac787a87",
+   "size": [
+    640,
+    316
    ]
   },
   "7d50e2e8fcf6a617982669afa9b6ae622e49b13d9982d88b310dc202107a5494": {
@@ -84435,6 +86455,19 @@
     748
    ]
   },
+  "7e071a2c2657469d76e3191d0633da9f2086ba52eb479f9b788e1e0c6014aac9": {
+   "art": "3fd1d3461f63b3368e4ce6c752f4a534e622ca46e411bfb9689fbaef49450916",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "f6245bebc3e39186f87a51167f45f026fb597343560fb9b9a301e25e4fdc2eeb",
+   "size": [
+    640,
+    304
+   ]
+  },
   "7e10a34768a4158f0a83ada0a4091ffb6c1ad7dd2949b882ce17023091528f24": {
    "art": "ad1c2a9d952732b0b66ee153e289d915eb35b8ce91051d3a40434a83bec5ad13",
    "maps": [
@@ -84526,6 +86559,19 @@
     "zharkurast"
    ],
    "provenance": "404c89f3ca972470bd458ff081f8c442faeaa8e177b70210c44c1ae78e726b60",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "7e2a5ca06a58bc646d2987d6a640477e59d4c57edb4cf70272f88854f4559142": {
+   "art": "921a2418eaf53f3f45c776ef9497c05744f75f26f5f8cc108ceb010331d597fd",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "10c2ac9799dd1038d615cdb1ed1f78ad02c13bfa1d845ea711a170cad18087ce",
    "size": [
     640,
     316
@@ -84726,6 +86772,19 @@
    "size": [
     540,
     316
+   ]
+  },
+  "7e60e0ec88804b8e1b0309f8496ef5dd57e8641e0ac69a2adc962293da938c7f": {
+   "art": "0e99412ddfc049ed6af562dd7d9e5e31e27fad1150e9f92f725bc35758b41e84",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "09c848d4b7b91711ebf579d94a849f33b8bde0253b83827c03b0dbcab92f7311",
+   "size": [
+    640,
+    304
    ]
   },
   "7e66d5ce5715216a759faf3a11cc0afd6608f712a0fe7ccf70c75414c6125126": {
@@ -85507,6 +87566,19 @@
     232
    ]
   },
+  "7f7de1dd73d0198522b08d7ba0f372f1559c126eba5707e92c77740fecb93009": {
+   "art": "497707ec41a410a2693fa5caac5674a2d13c518e39bb08834f1476238d106f3c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4d4783d2bc94bfc284eb4942fb901d27cffa5f62bb019de75e61d43c7faf82c",
+   "size": [
+    636,
+    316
+   ]
+  },
   "7f7fbbeae9e0138b6619de100111781aafb90b4a01fe5a7af0b2ec383efba8eb": {
    "art": "3b54298ba3299c62b1f3b4888e388ff740a266491146a04643911dc7fd187081",
    "maps": [
@@ -85651,6 +87723,19 @@
     316
    ]
   },
+  "7fb1ff9ac6926c368724c07dca43b078e9c043a865979e42375b6aeafb29d020": {
+   "art": "4a6cd7fc47c4280fe965a885a3ede8cebd918b8af39d57ef2d03329db6ab0b98",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "22bd738a03fa16fd330fa1f5cf1fad00adb953e59627af9667089139081039d9",
+   "size": [
+    392,
+    204
+   ]
+  },
   "7fbaeb57791dcd17e7aaff5fb3d27eb588a59632f35dedf8ee5afb9c1680933d": {
    "art": "43c890e3b03dd36e1ce51c1a47a4685ae7bd7d9b30c7cb0171a5b005e7672a45",
    "maps": [
@@ -85727,6 +87812,19 @@
     "urehcity"
    ],
    "provenance": "68a652a809e66b63204b0705a06320e8e3223ec04188d5c007765e14eb0c1add",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "7fc93c15d550dbda278a57468e6a09985ab7d17ea25de855a9c9ff79770ca9be": {
+   "art": "08c507b498117f0e0ab56d52cf7f3b7a938fbe962eff8dcab662a0b0fbd6428c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d6781a2dfd877ed7d5801e7af4170699a7787803d0df759f9c1a7d5dde75c20e",
    "size": [
     640,
     316
@@ -87033,6 +89131,19 @@
     316
    ]
   },
+  "81b9885bad9123cdf6be6fa2c61b002c397f5ce5a2107dc9ba0df7fffb90b945": {
+   "art": "924715da070797861bb1c57f3141fe5c626e10616a2333fd8ae12f8e02cb15b0",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "cd24b5bdbafef3dd084bd6c016a741d426e2697c76f459170698a7e934bab510",
+   "size": [
+    640,
+    316
+   ]
+  },
   "81bd15673c79049f223db4c5dba0849e934cf95d6efc9d42e1a4f71f1c418ff0": {
    "art": "298f47a45a82fe2f8e2daa20a77ed072adffe4b422e6c9ac52ad5cd92eaf5baa",
    "maps": [
@@ -87714,6 +89825,19 @@
     784
    ]
   },
+  "82aed6283cfd4ddf5e42d9db4acb7e88c5408aa835afb1c0069584b0743aee74": {
+   "art": "1f37a630506fb753addb4263b34a35ae6db855726d074684a9fea9e30e2d5e37",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "07d4e06c001a94c30fb466fd5089fa49f9a5221293ca273d46f193e7fdd9e912",
+   "size": [
+    640,
+    316
+   ]
+  },
   "82b69419177653721777718a65c38159fadca52891af329cdf0af3a7dd87a0bb": {
    "art": "08368ae6ba0e2b3ed7e21240b9aff0ef284b854a06e36561f6d1e5f9d10e1d4c",
    "maps": [
@@ -88053,6 +90177,19 @@
     316
    ]
   },
+  "83527c96370c771ec1de4b63aa86af087ef8ab619cbe6fe1cad492ea0e644b20": {
+   "art": "79e83512b74d06bdbf462ab5e34ede10c224683d8b1f8129dc705fcb725e8ea4",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5787f89edce4fa963149e07fbf1797971aa7ef61b8cc831ffb6ada37b956b2dc",
+   "size": [
+    504,
+    280
+   ]
+  },
   "835d392e5c5cac8d183715576177baa7806c46a73548abfd66c33a6b00d8b85a": {
    "art": "d2e7c801020d6783836bd78fdb6fff956cc654d7fe74f34b5e946e050ec2d042",
    "maps": [
@@ -88384,6 +90521,19 @@
     "siege2"
    ],
    "provenance": "7b60f9211027ce68e30884e4d1ee44c9138f212cde031bef4ec27a616dcc59ae",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "83b95321d881bf2b820c40697f6b38e78f860a61da4100b4ba5325d4783f69c3": {
+   "art": "7a162017417cb2c09a386f9d73672dff1c4538ef38ea19401a29e7afce541e06",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1ddf0e7589234c0930fbd202ac245381e5578aebfa5153fa7f41a43140450cd6",
    "size": [
     640,
     316
@@ -89383,6 +91533,19 @@
     432
    ]
   },
+  "855906ca9f46a62ac49c6713bd762a6cd164da03c0bc49e55b7bdea687ab7033": {
+   "art": "95e8d0c785da142af785d8291290982bcb93fe34d166f5a376a5d27b2ac70a67",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c3e06c63f715b6ef515d9345e2e7be0546a93bea2e3abe8bbe8262c7887b72b1",
+   "size": [
+    560,
+    308
+   ]
+  },
   "855c87ce5a87a70e404c0e07e7c58f8fd35871bf1fd81d82d95b8270f40843f4": {
    "art": "bd3413ce02fb698061c7d842090bd7ca4c4859b3fe264eee3d3932a1b61c40ff",
    "maps": [
@@ -89456,6 +91619,19 @@
    "size": [
     336,
     784
+   ]
+  },
+  "8578a168086957ab3c9fbb8bf6dcadc99a07da54db4d82fbf62538b6d3dadb16": {
+   "art": "d9c9856d3b26c3971f31258c9c7aa3a6d59bc124ffdd150a600280345c6f8fb7",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4b3926ed8ba4ea1b19c9e239657941091aa9a929c103893441917fb83575a033",
+   "size": [
+    600,
+    316
    ]
   },
   "857ba2239e877f2d3201681b9fdd16177d989d8db180766d3d854790bc1f741a": {
@@ -90261,6 +92437,19 @@
     468
    ]
   },
+  "8693a15da72de428fd44938c35248fc8123957d1763c5746ebde468e08d02791": {
+   "art": "8b2d15590e4d2a106eec36f4ca73722066231c3bea2c9405f2dc23ace5e9bd02",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1ddf0e7589234c0930fbd202ac245381e5578aebfa5153fa7f41a43140450cd6",
+   "size": [
+    640,
+    316
+   ]
+  },
   "86953648265bedd0d20033495fe5520a71f3a83b5068ec3ddd9c14b17471e992": {
    "art": "76101b0dd597e2de282d34c5ca8ad24349eb6ed1146e705936d5f3a0b7a9837b",
    "maps": [
@@ -90430,6 +92619,19 @@
     316
    ]
   },
+  "86d04cc250cdf8e0fa569a05dff4f22b3f8202c8f3707df420528a155c626364": {
+   "art": "83071fec99bf1130b32ad9bfc7958f2769e12d55df9582b7317d4eaa6ac81220",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "49366793d6e285dbdfec43d814e6daaada4ddb3642ac4ffe560b8e05997d5442",
+   "size": [
+    552,
+    280
+   ]
+  },
   "86d13141c64bafe2a22c4e36d7817969f804e8f780e677d4982780e591987e24": {
    "art": "caa7153aa86328e83ce3d3106774cee66e0bdcc422081af3fa316a2e9e6504f0",
    "maps": [
@@ -90592,6 +92794,19 @@
     1476
    ]
   },
+  "870a11569545235d08dc2f4f4cd9a41b54a0e73444b542f39685b01feb939265": {
+   "art": "dbd7c8f0867d9a3f4a5c677893ec6bf198eee464dfc824eff229fb1d37201ee4",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5f8fb87d2a1cfac9f803385951a8422632bc47fa6414213b6ee86798ac787a87",
+   "size": [
+    388,
+    316
+   ]
+  },
   "8713e6674beea5f9e31584d0f41b270bc90e01fddf77d43fe339e5348ce17840": {
    "art": "a58a2116ade2e18109adfa4ca8245a8396380962c9dafad0e24e5a72afd5cf2c",
    "maps": [
@@ -90604,6 +92819,19 @@
    "size": [
     468,
     852
+   ]
+  },
+  "871be6ab8d91c2420326492e3a62dd1995ac9867dc48456aac5cf87a3faabe95": {
+   "art": "47748612b6aec2336d3c6125b930ec76158c503d4e613ae5e8cc3e4dfbf3c001",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a85c39f5cce86691d425570faab81806b18dcf2c41fc93642a4ca04913046dea",
+   "size": [
+    564,
+    264
    ]
   },
   "871c50b2694017477bd74de6b8a5e9e25359ae6ff033c5ae4191d7bce3447277": {
@@ -91673,6 +93901,19 @@
     316
    ]
   },
+  "88f5ef4f9aba2fb61696d41a163e238414ed6d6db6e4641626320c4798b345a2": {
+   "art": "fe572acf02694b676cedc116848e85ec50a8e737cb06323fb274663a2ffe5854",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1af6aea26cd7d73c7d2d01aff18ff0a689d86aac713da814dbb73e1323e06128",
+   "size": [
+    388,
+    188
+   ]
+  },
   "89006f4adea4391e90b0d43e3ca804cba9486cf1862a8143344fd2ee0d08dba9": {
    "art": "335ceaabcb5b9e15b0998f1c7a9238e9126b742c2ff0cf83a99cc187e6f0cdb9",
    "maps": [
@@ -91832,6 +94073,18 @@
    "size": [
     236,
     436
+   ]
+  },
+  "89415dca05651c4336778ffaa6408f2cbfff4018e7faa1c8e57c94529d934d09": {
+   "art": "6be0aca7b4d486a020f41ba314b1be9d26c69cf48391d38c01f633fa806be233",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "27c740a274f0f8e35cacea0e35e56b681404bf14f869db71b10c5d1678035060",
+   "size": [
+    480,
+    228
    ]
   },
   "8946499c3d21efba4fced845912046d2e6d4854d0cbf8323c76f9362859fecc6": {
@@ -93122,6 +95375,19 @@
     316
    ]
   },
+  "8ae6cba0ffdd8c65cd9a52249bc5e37641e876e7b75c296cf59fda44dbae009e": {
+   "art": "117b7c32552b0710fda8eb884d16b502247f7006af4efcfbe6bc380597545a85",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "10c2ac9799dd1038d615cdb1ed1f78ad02c13bfa1d845ea711a170cad18087ce",
+   "size": [
+    640,
+    316
+   ]
+  },
   "8ae873eb30dd994ecf8e821f78d6f11409eb2fbd67ce161cb823a80f98d3ba7b": {
    "art": "12228485083b8074b233134c7f1eb20e6702a0c2d37017dc2ce53785b2ae79b9",
    "maps": [
@@ -93386,6 +95652,19 @@
     316
    ]
   },
+  "8b437e32abb700031743a217e2b34f16a088bb7434c352ae68fee4cb9b933475": {
+   "art": "d0b7612ec62e74491babcdf66a7a29c82baa2be15707a58bf3fc346487b70a82",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "3f091670839730ff9f55f54e0efd3aefd12c3670ec2d9aa07f56fcadce8faf6b",
+   "size": [
+    640,
+    316
+   ]
+  },
   "8b43c4e7ad0cb8f9be99ac37c6ef4afe3ba5ba4c0248e95446b9a5a43d0219c3": {
    "art": "615bda5326b02f47e5b9cda6ef663e4d3e6c2b6b76ab78d4d0fdba1af9a851ad",
    "maps": [
@@ -93424,6 +95703,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "8b65f224f57057886f2364862f70c903a65890052fb13b6034c2cc4e7906278c": {
+   "art": "2705c2d7951e18a95240822a3e042521027874c309dd420ac8f4d092c72a896e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9edf5bb8d2c6dfeda3b78b29ff1839380d581068ebeabbdd2e6e4502017e9713",
+   "size": [
+    544,
+    288
    ]
   },
   "8b6e8b07f7ad9b3b0fa14ded4069d65b4369c71417392f2d089f7c5a9af69359": {
@@ -93540,6 +95832,19 @@
     "necropolis_2"
    ],
    "provenance": "6b7efa60473a7b6799afae415730f9e5fe4a970a6418b10360c95fc5cf63ed52",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "8b9b85b42e87b384c7a7ed693bcd4070f1faae16034053babac067e8c3249298": {
+   "art": "7494dbd2f4710e1b441f07f6bd3ccbc5fcdb00c5023eb1da65044609148f95f3",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "67b8f696b60a0969ca076d22cb4d757c2b787f83286348b10f5265c08578725b",
    "size": [
     640,
     316
@@ -93856,6 +96161,19 @@
    "size": [
     580,
     1312
+   ]
+  },
+  "8c008530fb3ef8bdff971b44ac980bdd787df991bf3a925f688dba5d81488875": {
+   "art": "ca63b5ba67e50690a0f32f82663fe5849a68250f9b73dfd35959141703499a5d",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "76449c1049f68ec9385a7157649cb61342476e111c8f04ebe3dbd10b46ec4574",
+   "size": [
+    640,
+    316
    ]
   },
   "8c044b457227991e2c3e0ec8884c8d2853a180270e1a3ded314ae031aad42d3b": {
@@ -94252,6 +96570,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "8ca0e323d3ef7d756e8068b895dd19b8ee5de2f3feb93b73126bdcc778806d19": {
+   "art": "80272b6137da9ad671069226de9f33d8051a9202e095cdc3f7d671b639d57bb6",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "09c848d4b7b91711ebf579d94a849f33b8bde0253b83827c03b0dbcab92f7311",
+   "size": [
+    532,
+    272
    ]
   },
   "8ca1f3d26eb39b1accfeb8362193f287483485548c01275243f1c7a2a312d475": {
@@ -95583,6 +97914,19 @@
     316
    ]
   },
+  "8e5f8da4bfcaf62d8c38f1540de3407121ad5b38b4635d613bdb479deb665a96": {
+   "art": "7f6f984411d0352a0375f49d40686611a02374c530d79f545b597674cb2f9d5e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "7b48315307a77b4e80400cf4757d705f3f0927562d7ff5e98373abac85238f22",
+   "size": [
+    588,
+    248
+   ]
+  },
   "8e5f9d11daa4fb8e9a0549a5cfdbfa429d5fdcd9a67a010976575c135ea92613": {
    "art": "542cad7fcab072d5639bbc785ece0f90f5f3d44b232cf5d3d2fca0a1f90a00c9",
    "maps": [
@@ -95687,6 +98031,19 @@
    "size": [
     372,
     1140
+   ]
+  },
+  "8e86d6060561aeb34b85f375e1b3190773de369b99af8bbacaf8cecb79ce3c00": {
+   "art": "0a10b9a55b031f257aab202bb79674b10d1391ac79fdcb14625db9fec44d8412",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5c802493e6515331496b5f37a0b64a99ab6c4a2649d595fa68e48c3a1757f54b",
+   "size": [
+    640,
+    316
    ]
   },
   "8e8937b7796c93625c635afd3ecf35437366317672b47beb732061ae819e9f62": {
@@ -96519,6 +98876,19 @@
     204
    ]
   },
+  "8fa6319067421630c82d8094bf4065ff31382bec6af605945cb487e05be952c2": {
+   "art": "6bc492d47e86a29d13c38a3d060b8c45d3ec35ef00c47ec173cacadc126b6030",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "37a7869506183c7be6d7fb0e88e5a48da57ffa4566e0a08573d3e45f13c8fd89",
+   "size": [
+    612,
+    304
+   ]
+  },
   "8fa7e0bf6feca416006f1edb985d90e6e2d2319cf566875c3460a87bc2f20962": {
    "art": "abe06349b82e1f286323c7d68b44dfd4016fdb85b907c0469aec98e233b8160f",
    "maps": [
@@ -96800,6 +99170,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "900ddd9b2df2642ceaea50426215792756a0fafa2bfad28bfcd58db4b09a96cf": {
+   "art": "c5d5798a40e3720544b8f19457199cabd946bfbb31d76deccf8e4a6d54c3837e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "007aa30bbebae56cfa72eec46d2ac3f0fd0ec7b338b5747f9ffc87d5063d858c",
+   "size": [
+    292,
+    1028
    ]
   },
   "90138473f960c8bc68c0950a3de6601469be69ac3dc4b663b76ccf0e1d906090": {
@@ -97255,6 +99638,19 @@
     "zharice"
    ],
    "provenance": "ba14cc4057d404840262cd0a4bbf6fc3319e8504dc8bbf3c9cc776555ebc8bfc",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "9092573faabe725fba52696c4b6abc09bc7e0d06cbf4e67c3ff49b3ee1778a11": {
+   "art": "a949981ff22d7e91460fe3fb89d46c1597e5cc631eb4f4c0a5504cef5825142a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8ecd923afaa512888445b3005b98c4dc09838b5d36f79ca7682061555b714c71",
    "size": [
     640,
     316
@@ -97835,6 +100231,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "913ed1fc20d8bfbee959d3c51a30356530e33a43b9929702c2735d7e3e806d6b": {
+   "art": "3c0b21b72bfb1104ab4f9ecc30897cb41a6b3c16f3a5b7c15d7a2c987e336dcc",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1af6aea26cd7d73c7d2d01aff18ff0a689d86aac713da814dbb73e1323e06128",
+   "size": [
+    488,
+    260
    ]
   },
   "9148022bc8d09ea1433443170ed1b46b490119697a11b3753d86dae1456db12c": {
@@ -98916,6 +101325,19 @@
     248
    ]
   },
+  "92a51076688576fdafb1e2ca548379bab9f5d4918fad8382a8562a0882a738bc": {
+   "art": "727fd38cb1db9da6ae203af166a8dc16f9fe800c8a45148ec0d6bf6fe388dbc6",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5787f89edce4fa963149e07fbf1797971aa7ef61b8cc831ffb6ada37b956b2dc",
+   "size": [
+    488,
+    304
+   ]
+  },
   "92a7e5ae182cbbf6fcd9961f55ba4b1494b1e9dc81fc19b9e3e4c4ec763ba02d": {
    "art": "1276995dba49778843c00482b591e85c412b76110eff9ad57b13953e9a8f94ff",
    "maps": [
@@ -98952,6 +101374,19 @@
     "tomb4"
    ],
    "provenance": "912c7b481a4519af28c5f344ab4d4bd89f5858705abcf3e2a7b8d8fc4106a420",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "92b43724823309e12bf554203ff8a097714a1c1529929711f0837a8d978ada2b": {
+   "art": "74b70a1c55a4928abe708a09ceeae491c884de7039f6876dd42f86133a2de9a2",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4d4783d2bc94bfc284eb4942fb901d27cffa5f62bb019de75e61d43c7faf82c",
    "size": [
     640,
     316
@@ -99275,6 +101710,19 @@
     316
    ]
   },
+  "9314398c83972021d50776471d5e3b487594d2811806178527e156b17010d250": {
+   "art": "db16ecf47e1dee65108dbd6b09a54fe471d389955fb6ddbe41bdaecda5e1218c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5df065a5db51d2f9b246f8e6617beb94fda5d5699cff6289240c113a66dc3a5c",
+   "size": [
+    640,
+    316
+   ]
+  },
   "93199a53ca86172fb1de0c8303e77aa12e4f8ac15bf85a668eccb967664a7806": {
    "art": "d0d5624fe9d33f35c6488fdb3f67022618da1825fe0036f53b33807f85db953b",
    "maps": [
@@ -99491,6 +101939,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "936912d527802c22cec36286ab9142b389d6c45efc11a9a399e3cda1c6e09b1f": {
+   "art": "9fcec36513c81af565a9522751e111b432c3ebccf7f51d0cce2adf2efe423f1d",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "de147f2d7b272242b66e409ff269db12e95e86f493efa70807e71bebe1d83a5f",
+   "size": [
+    640,
+    300
    ]
   },
   "936bd94f341599c8d4430394fca529e9cf945c472d34e07662c03377fdb8b80c": {
@@ -99773,6 +102234,19 @@
    "size": [
     464,
     316
+   ]
+  },
+  "93a39b7374214dd0aae19a0e7b513852d64a99b288ff968ac71d1f8cd277b3a7": {
+   "art": "82fdc1db9e68cd3e9bae4976818708b5a65d409933ac99d803a4c5be06b6e031",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4cb7250539a238f46f1b3f49b9c85371103066d4d60ddc67e6a347292919546f",
+   "size": [
+    216,
+    656
    ]
   },
   "93ba1baec2da78b5ed865507158fed5eaf460a1241179ff8494f30a9d2d77ebc": {
@@ -100373,6 +102847,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "943d83bd270378f8ddd98f5e349b009b6ba17b36869252409bda915efb1403b5": {
+   "art": "d5faedd7cb899eeaa463d26b2a90531716c65246e87b5fa9ed4e394d6b425872",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "945049af8b2c42382c34804cea241ca350898701d87f18071dc0aeee55f9cbd1",
+   "size": [
+    640,
+    304
    ]
   },
   "943ec1771657a436d1e56a0761fef940b3571ddba78672495646b364589b7b1b": {
@@ -101009,6 +103496,19 @@
    "size": [
     172,
     112
+   ]
+  },
+  "9507dcdbbb16ac16375e944bd462573e345dd7e667205f76c465b5b19bd588f2": {
+   "art": "4d7fdee3c704530336e3acc2b6c65af49c8b10e7bb2060c820f6bff5bf26e6ac",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c468155bc3f9efa3408dd8f8f3b0475d35702ab876148f6c0d89159b5628432e",
+   "size": [
+    384,
+    188
    ]
   },
   "950fc5f80fc9397fa08325e6c499c71006e4667a1d3ea21b5587a93808e6289c": {
@@ -101824,6 +104324,19 @@
     "hellcavefortress"
    ],
    "provenance": "7efd5e4c02565a87ffd67cb000fd3fcd1307fe355da6501dd8610f1a75e04237",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "95fb0e2e4d488225118bbeaa56f6513bbe19a53dd301e3cd93a3cb72513d8d88": {
+   "art": "0425d4d79bc31b2b755628e7c27b2ac66f9af263aa9c246fc886c16269ebb46c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "017acb9a675cef5c117c16efd47145931fc0726e7a14370dfacdee5ceb0b3191",
    "size": [
     640,
     316
@@ -103383,6 +105896,19 @@
     316
    ]
   },
+  "982818db932a8924e8f011b0a35e68e8309aca186e6271d65dd5995eafa95f87": {
+   "art": "01a64ecac20e14eb7c9df23e00c80e3518635bb0af5356781c8acc318af1141f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4b3926ed8ba4ea1b19c9e239657941091aa9a929c103893441917fb83575a033",
+   "size": [
+    640,
+    316
+   ]
+  },
   "9832ab812dbba50d3c50f168ef743ee775ec41f44263a14db601823199b6cffc": {
    "art": "76a31a3aa16bd4e126830232283b6544d50e7099244342db7c9fe098d326a134",
    "maps": [
@@ -103611,6 +106137,18 @@
     316
    ]
   },
+  "985be9455a85d0a88f7ba771141d96dec32b6128007a3563186a134919928447": {
+   "art": "ce79b898f8415b92d9156030bfa50d59d8a9d7ea6630b14bee8b28bfa024ee3f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "8b55fda8ca7abcc8847c506c904554024c42cfe77c05c70733b9a08dcdfe00bb",
+   "size": [
+    456,
+    192
+   ]
+  },
   "985d04ebc4dac5ab9e404dfb58561f2efdbdd7d0ee20831c51d577821f58a2fc": {
    "art": "8502726c8b6d7f8ab3f749d968073f805933faad015c4e9be7c7b402e4c02053",
    "maps": [
@@ -103661,6 +106199,19 @@
    "size": [
     372,
     296
+   ]
+  },
+  "98665870cf62616a99941895e037eb725da07717f09f8bc55b4dbfc13c605dd4": {
+   "art": "769ce464df07ccabaabe2baccf1eeeb3d94bb71ad59901310765468c3706f064",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9edf5bb8d2c6dfeda3b78b29ff1839380d581068ebeabbdd2e6e4502017e9713",
+   "size": [
+    564,
+    304
    ]
   },
   "9868ad16b897f6a60b6f5670e883719c8a97869a71b129033735637bf9073376": {
@@ -104096,6 +106647,19 @@
    "size": [
     80,
     24
+   ]
+  },
+  "990c2be74a4944c2e23f277714cba1eee5bc60266783303172d0707e3cefb1c0": {
+   "art": "987aef504f82055f68a25f378b938e1df63e51becd082e04649c047fb71727bd",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4cb7250539a238f46f1b3f49b9c85371103066d4d60ddc67e6a347292919546f",
+   "size": [
+    440,
+    872
    ]
   },
   "990ee2ce25a53b8e19ef07743d297f43e4379698e580d7580d1774943bcf2c8e": {
@@ -104825,6 +107389,19 @@
     628
    ]
   },
+  "99fcbd48b7ed2e7ac605b0406088dac6e0e6ec3e34ddd07d7d9c8d80dd9dda24": {
+   "art": "00acf729aa8b035072a34048478e35d007e457fa46f6516230bfa2a8c14db9ce",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4d4783d2bc94bfc284eb4942fb901d27cffa5f62bb019de75e61d43c7faf82c",
+   "size": [
+    640,
+    316
+   ]
+  },
   "9a0221439c53e6624927a34ebf243f390e6cacc3e8e2258d0a43ca96bbadf5eb": {
    "art": "86af3eb527ddbec952fa8e1f04eebab90c06ebfb1713cbab744702b6d04cf349",
    "maps": [
@@ -105037,6 +107614,19 @@
    "provenance": "497283951372367c3ba13ee2ae3dd1272c02ebe46aaebce6366ee65be64b02d4",
    "size": [
     624,
+    316
+   ]
+  },
+  "9a59949fb467e8c646c6210c7b8a7b6be9822f41b32cf6a16057e215787d6bae": {
+   "art": "41c2f108598d51e8cfd3f4a1ce0a4c3d58678efd795b39d725d54b94bcf11aaa",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d6781a2dfd877ed7d5801e7af4170699a7787803d0df759f9c1a7d5dde75c20e",
+   "size": [
+    640,
     316
    ]
   },
@@ -106114,6 +108704,19 @@
     316
    ]
   },
+  "9baf9608becbbeacbdc548df161ff249c8f6f142b3be38b0f949d8a5a811f926": {
+   "art": "eb4f29055b4123843df917f894d636b5423d0eded5ff9c4a72e985e6f970a00b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9d0f2e48b27f07475bb1ca837157069d5c2eb9cecf8ab9930ad1748003bdee59",
+   "size": [
+    640,
+    316
+   ]
+  },
   "9bafb20167b7d25447975f681c9efc06af227ec8fadc1232ca4682a3c2247a1a": {
    "art": "c0dc10853d3f6641d7bceea713bfce03f20f13c9794e43a7208b23a2617680cc",
    "maps": [
@@ -106572,6 +109175,19 @@
    "size": [
     360,
     784
+   ]
+  },
+  "9c779fd250e18101b7bf3bdfb39b9e999c35f4b76fb4bca8cb3a9a5d4c8d4767": {
+   "art": "299b4cbe09adde01d3e847dd391f42ca865f82feb628d11bfd9d197dd7f33f32",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "67b8f696b60a0969ca076d22cb4d757c2b787f83286348b10f5265c08578725b",
+   "size": [
+    640,
+    316
    ]
   },
   "9c791229562550e2d40a823272eab2e31a47a2d38c406dbf6551c616d573fb76": {
@@ -109286,6 +111902,19 @@
     316
    ]
   },
+  "a09a88b2bedd3696a7b14cb3dafda56ce27fe55e3eb409cb87f4679df0c8df34": {
+   "art": "50cca459a66c91126e5dd5aa194b20ae40d02f4702399d53f81672b578c867aa",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8b55fda8ca7abcc8847c506c904554024c42cfe77c05c70733b9a08dcdfe00bb",
+   "size": [
+    396,
+    200
+   ]
+  },
   "a0a08d8295fb0887dcf6ed0b60ad3eaf29863845465e206d896d12fa425d4b12": {
    "art": "c83c33b4d4e16408883a5b7a2c6bdb59799faf223eda1fb9628e72ebae597981",
    "maps": [
@@ -109688,6 +112317,19 @@
     316
    ]
   },
+  "a1210a50938b0d4e0ed037adcf61cd8b972088076cc798ca040a0dd9cf4c7590": {
+   "art": "85d466bb8fe487b467c4b433943c1e22a14539994d40dcd833b7931fecb7f0eb",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c3e06c63f715b6ef515d9345e2e7be0546a93bea2e3abe8bbe8262c7887b72b1",
+   "size": [
+    560,
+    308
+   ]
+  },
   "a12b38f4593851829646352e9bbdd98589abc4335b30ec0fb5d575188edb686e": {
    "art": "4f1566200a53891547a179bed3ab75c9427f4e5e067bc1f2ee6563a386b5dda3",
    "maps": [
@@ -109845,6 +112487,19 @@
     496
    ]
   },
+  "a158af35f58e6618e9a554d2b11e304a118ffc3d30040d9cae8c249f48e02d69": {
+   "art": "95628c58ad4d12e624c6d9d1dbb097ae2d6977de3e75ebdbf947b73a80095f67",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "518a212453429003e22ec81d3ce8f8201d2d87c1fd68769952614939df213f31",
+   "size": [
+    640,
+    316
+   ]
+  },
   "a15cf6cbebc5865326b58feea1bb34316277a59fdaab5c5f7ffed31231c143d2": {
    "art": "4aa516f2b52a4a3193c466b1eef54f82e7b51581a066f3f5f44bbd77f0a42b4c",
    "maps": [
@@ -109866,6 +112521,19 @@
    "size": [
     80,
     76
+   ]
+  },
+  "a16effbe51d31ff29daae603589487487ceb1377f06fbfefa484a8eb69d644aa": {
+   "art": "d031763f546cd6493c67a33132e187d7bfd1e4b0bd68926ce5f0e635bf098eb6",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "017acb9a675cef5c117c16efd47145931fc0726e7a14370dfacdee5ceb0b3191",
+   "size": [
+    636,
+    316
    ]
   },
   "a171f48e4c536c62981bd0d8f9159296e243cd8b09ca8c13ac5386d92e25e85e": {
@@ -111109,6 +113777,19 @@
     200
    ]
   },
+  "a3480b57a54b21eb95fec6de1b99e3b24b9200e7e2917a896cef809b1f8db731": {
+   "art": "b1e341d422c3474ecd81f260bed10ee80b83fd1f516df3f5244e8913c7b29bbb",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a74f4c3e6868578da4960c5e9c9466d55ed870df30f59b2c6167f1abf4abfb6f",
+   "size": [
+    428,
+    200
+   ]
+  },
   "a3521b6ddee27c319e2fdad5db4e32d1e532626ff6cfe3c0672da939e1d70fa3": {
    "art": "af92c1306be842fa4fd51fa087ab6ca193a3f79a752a645d21b22ed123590a78",
    "maps": [
@@ -111466,6 +114147,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "a3dd2b82ae28fa89075d34b06fec5495308789cc11c5410a6bde9cd61d0c800c": {
+   "art": "20e10d401b8e6bd14afb1322d3dabb79622472e33731104641a1e4bc4b35a704",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1c5f06e3e998823e087f51e7435abeec70172b3e96b3c5504f07f722b7049d9d",
+   "size": [
+    384,
+    208
    ]
   },
   "a3f4bc5817ea822f56df3cd2d57f34b810e29aaca13c01bf58bfa9160f3cac17": {
@@ -112556,6 +115250,19 @@
     836
    ]
   },
+  "a55108eff1cb9aa57d00b5c65ec5bf1eaef25d32252076fc6d55846941cd930e": {
+   "art": "03d5546ffd6ff1b40cf99fd38061689c9f1faf19d51264d5afaa4d7c84868f59",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "06860089daf3dac6690fc46f4bc02883ea955888d2ba0e0b50b3369a9bac0f5a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "a563f9dfbe9020c0ae5b2683db51341f407c30983b09fa37022c60750a8499dd": {
    "art": "fe47aafb8302f75033fce53887e4684d6b54108be0e711ed7827b69d554bdda0",
    "maps": [
@@ -113168,6 +115875,19 @@
    "size": [
     640,
     312
+   ]
+  },
+  "a64912731406e6aa39f8eb28088614297489a0eba3bb93734adcf52fc8d5dfe0": {
+   "art": "a0fc20271a2762c454182f78c60034a2bd895a0ff0f9cd70869835d0def2ce33",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c3e06c63f715b6ef515d9345e2e7be0546a93bea2e3abe8bbe8262c7887b72b1",
+   "size": [
+    568,
+    272
    ]
   },
   "a64b172e4f41a8057ad1e3a6f5c3264d2a4cef9dc90eab4742d890e81544c472": {
@@ -113940,6 +116660,19 @@
     4
    ]
   },
+  "a78dffc03b342002d1d95535a5e9c80bf89e6de19811c29dbddb5065cffe31b3": {
+   "art": "24325506139773df94fef6611fd049b2eb50ede0b291f88606b96dfdd85ee4ed",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "f6245bebc3e39186f87a51167f45f026fb597343560fb9b9a301e25e4fdc2eeb",
+   "size": [
+    608,
+    288
+   ]
+  },
   "a78f01c986f1d196db68abe4f4f77d7f6a525306936ce70edc37ca6d349993ce": {
    "art": "f69ad12b9eaed9c085b7cedb0eb6018ce066db2c5a7b9ded12266fe3ebaacfe3",
    "maps": [
@@ -114175,6 +116908,19 @@
     "royalcryptsv3"
    ],
    "provenance": "2b3eaaffc479eac65947e3d85360a1b0957b4ba898f1fa4b3c0340c22d98047b",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "a7fe913056f2f6212629830164fac3d35bac42e7bf7a8a20068cd800a9e3ad17": {
+   "art": "947a979b8a19cc72044cc303af8036c190e8b87337347ea167551ff62e04cebd",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "cd24b5bdbafef3dd084bd6c016a741d426e2697c76f459170698a7e934bab510",
    "size": [
     640,
     316
@@ -114487,6 +117233,19 @@
    "size": [
     368,
     696
+   ]
+  },
+  "a8712ce1203f632f54b03e1172f342d01c2212a1ad87afd4c0e3fbb130252be6": {
+   "art": "44ac8e9d377c32339fa20c526ed61b21c9212e710641538393dcf3be89f80c9a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8f42f3f2919e0cdcd9a4e21e39ff308fa6df1597737c526d59f7384259c43ba1",
+   "size": [
+    480,
+    284
    ]
   },
   "a875c8f4f9d2fabf601f3c5f78a10f655687277aca3b98d784cc91c12392635a": {
@@ -115286,6 +118045,19 @@
     356
    ]
   },
+  "a9b5795121ae361961a74270ebe6fd59377514556cb907b023c6f8eda9504b1b": {
+   "art": "094b8f64ce4debef3537a6aa88636c4689ab2788d23638a12f290c0278db26a7",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0d429fd4506831e287b7aedc51a23569536dfcddc505908ca88689338156469c",
+   "size": [
+    640,
+    316
+   ]
+  },
   "a9b67b5d21da10d42f26f4094902795a7bb7c7778159235887d95e999cb01032": {
    "art": "eb56cdcfae19200dc85dc9f3528a8bf948945abac42c434b5d74b404f1ae9663",
    "maps": [
@@ -115523,6 +118295,19 @@
     "ruinedcisternv3"
    ],
    "provenance": "0ea8958da4a847f856e9296f1b47590778ffca1a640341ddceab63f2518b1840",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "aa05e8ae7838e9907334cc12a564e50368917f20e584635c5ac9f8954ed98b4f": {
+   "art": "db4265aecd5e98e4d110521803c9e08a37aeb1201ad99518443888f5faf344d5",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5c802493e6515331496b5f37a0b64a99ab6c4a2649d595fa68e48c3a1757f54b",
    "size": [
     640,
     316
@@ -116025,6 +118810,19 @@
     520
    ]
   },
+  "aad13bcaf55184867e6db1c40944a376574d67c0b71249795b7e43fe2487bcaa": {
+   "art": "a93384f0710851806894e7dd915458d67411871dfa50214ebe359b18bcf48ffa",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "22bd738a03fa16fd330fa1f5cf1fad00adb953e59627af9667089139081039d9",
+   "size": [
+    532,
+    288
+   ]
+  },
   "aad36eeea883762eb9e5e8d66afceb2af40d35e889b8e2d146c9dda59f5ac507": {
    "art": "1d6725979441bdbb8a37b4528151cd36fdbe2b1e3de3b69b0ca6e8485e253f61",
    "maps": [
@@ -116503,6 +119301,19 @@
    "size": [
     320,
     864
+   ]
+  },
+  "ab9a6f73636b324f9cd72f75fcf6e047ef287e7c4bbfb6bcd44fa83120b51600": {
+   "art": "803d804b487b8ab4dea3938f6d49db8e2bd2a0d7155c4654beba0c1fa232e28c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "83a9be00e53ea9a84e8e10cf95e1b69aad5eb5a50a96cce77adceaf09048bdaa",
+   "size": [
+    640,
+    316
    ]
   },
   "ab9e592f01c1192dd9124e2f06512c492cae6b37e103cbc93b886db699f6a335": {
@@ -118066,6 +120877,19 @@
     708
    ]
   },
+  "ae16740e454d941a651216150fac2a14772408b7c1559b8f23559a4e65c0ad21": {
+   "art": "f061a4b521399a61ee1e706f7e8e8f5cc0fc6489e8ee600a59a8793ff2e0118b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9edf5bb8d2c6dfeda3b78b29ff1839380d581068ebeabbdd2e6e4502017e9713",
+   "size": [
+    588,
+    292
+   ]
+  },
   "ae18068328dcca4272302d3c42f8181b0ffcf5529e3ffd20b7c6ef4c3e08a54f": {
    "art": "5281b49f7f966dea279ea3af4288a43174cf980bb42864ff9f750b5b4880f497",
    "maps": [
@@ -118136,6 +120960,19 @@
     "bitterdepths"
    ],
    "provenance": "2f381a05ca0c64889cad5aeaf49a1cb515b5a84072f33f72ec20ff249ec1ff6c",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "ae448abf966981ad5436902bd751a5ec8f0f99e7099da329722043297d51357b": {
+   "art": "47fcb660de001ef3e578121c93d1e9cfcdc0a847735c2f4eb285f386806de242",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0520f94e5296b3d4e1aad3badf398144d25fe65d55ae6a814fee14118de66638",
    "size": [
     640,
     316
@@ -118795,6 +121632,19 @@
     316
    ]
   },
+  "af4294ad3e8a674603ecaa4bc0ce3dca5c4f9d5675d2c23fc945cf168f596bfa": {
+   "art": "2932c2fd055203b2871ea8ddd876a9587c570f733063cf32cc95aa395746a450",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1c5f06e3e998823e087f51e7435abeec70172b3e96b3c5504f07f722b7049d9d",
+   "size": [
+    612,
+    304
+   ]
+  },
   "af47359b67671b6f8df8a897beed5aa2c0309289e3aa34fbd53cb4987c6179a9": {
    "art": "20c60116ef7c4d02db103ec7feafe99d06cf1a7c117dfc55d62eeff811b9deed",
    "maps": [
@@ -119369,6 +122219,19 @@
     1560
    ]
   },
+  "b04517a3526792fbba90dfbb9fc3a8193729a352314d22c16014a09d4be349e7": {
+   "art": "4fcf7c67a6d65d7ee1897a3eae18174172c02c917cb85d4f13d4934a1d056000",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "10c2ac9799dd1038d615cdb1ed1f78ad02c13bfa1d845ea711a170cad18087ce",
+   "size": [
+    560,
+    316
+   ]
+  },
   "b046894ccfccd0a5c310ee192029838a93694b88c2e4a62f80173d19299bf3aa": {
    "art": "d0b8d7e7a372fb152b0acad42a5515783662179fe2731f8675ae96c9115dcd0d",
    "maps": [
@@ -119835,6 +122698,19 @@
    "size": [
     384,
     248
+   ]
+  },
+  "b0bfe0a7920709a42c9f37c93dd32c5b1ec8b331bd283b4b8e6473175021ffbb": {
+   "art": "f612e74553159796abe608e7ea5d858bd92bcb3bf0936be91c81e2878968220c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1af6aea26cd7d73c7d2d01aff18ff0a689d86aac713da814dbb73e1323e06128",
+   "size": [
+    532,
+    244
    ]
   },
   "b0c0c1e0fb2f66df1c88299a769a36a148aadeacbfa5ed12be99a1e9327b9374": {
@@ -120336,6 +123212,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "b18beb2b54b386debb0f9770332d06354347072e604d2e96ef0fb7f502748c9c": {
+   "art": "e7a9a7afec7ac473f0aec2e8b0a0c378b316616e4cd30f97249a0057d28f7831",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "945049af8b2c42382c34804cea241ca350898701d87f18071dc0aeee55f9cbd1",
+   "size": [
+    424,
+    264
    ]
   },
   "b1949c710273167f1cd6ef88c5130f7fb0dc606ae27dd41b91c0f6975b2e2467": {
@@ -121495,6 +124384,18 @@
     316
    ]
   },
+  "b345e5beafa5a9fbd4264afc8f6980d8fb02ef10725f4c6a2975b97358362739": {
+   "art": "65181ebcd23a6e4a73cd2929494103c938575881314628ee950382c5aee3c9f4",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "27c740a274f0f8e35cacea0e35e56b681404bf14f869db71b10c5d1678035060",
+   "size": [
+    608,
+    304
+   ]
+  },
   "b352df5a4185df34037feb859b7e03b919f175b426dc9ba664546c2246e439cd": {
    "art": "024f2f69e166722f37b7c02e7c327cb0043cf0089855d4e9373a342054dec2c7",
    "maps": [
@@ -121847,6 +124748,19 @@
    "size": [
     484,
     772
+   ]
+  },
+  "b3eeedd13b9345249e6d29341e9652a6d6c9781f9554343caf86fda43be56bfd": {
+   "art": "0f5015714ec3947635b05843fd9745d89c8d3cc80396e3a66c1d7b010f21947d",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5c802493e6515331496b5f37a0b64a99ab6c4a2649d595fa68e48c3a1757f54b",
+   "size": [
+    640,
+    316
    ]
   },
   "b3f21ce7146d35c5ab2078d0de6357174ce0276247075a6f440254ea3b12554b": {
@@ -122344,6 +125258,19 @@
     316
    ]
   },
+  "b4d479825b682a95de3ec231dc95b66127ad17c0503fbacdc11522fb07ee983b": {
+   "art": "7a52f24abf92402f7c1213f8d76699c599267a05e2bbfde4e0abc3ad0971ca0f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "dde6be025447881d69ef9fd41b93c31a183433c99ca6122021a249000fafeefd",
+   "size": [
+    532,
+    268
+   ]
+  },
   "b4d79a443f4d7c4f7c854bc364f796af9551ff948bfbe0f478977ce6b36b6d01": {
    "art": "e9e2b2e95b5f4ef28879b5c013fe559169f1c46c580850ee6624d5bac8a36cca",
    "maps": [
@@ -122529,6 +125456,19 @@
    "provenance": "2599afe3f1148527b8d99be417b3c1e3134bcab919b52dfc8f82ddfa52378d10",
    "size": [
     600,
+    316
+   ]
+  },
+  "b50f2223b4f3483187cfbe0614a3c6d58fe890033ee2c2a68ecfe38e1c350a96": {
+   "art": "fe28ac228f9aa67b6b76fad22d47844ed301d60fc6280bfd9eb9bb6bc652b19f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d8d9a73550eaf9520e1dcf3bb179f61b59d21917ecd90ecb26b2481b9d068468",
+   "size": [
+    640,
     316
    ]
   },
@@ -123232,6 +126172,19 @@
     316
    ]
   },
+  "b667295ecb24e4532d0a84d343b2460bf96d54eb578bcf58bfcf99b33edcc444": {
+   "art": "352c5cc8285a75301a84b84356f79a15098fff07cbfdeae76d0c24d6c1f441bf",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "2f6ef0e2b7d36e606d4988c6ae68eba48ce962fed1899ceb3cc3280c4723d9cd",
+   "size": [
+    640,
+    316
+   ]
+  },
   "b669a0a53a2eb50a48ad9b2f46e39a9000d261c04a1ef613ca43a6b0fb08130e": {
    "art": "aa9b6932737bdd3780d7b7627467194e495b8803fd23e6eed11ee50e01fd9682",
    "maps": [
@@ -123255,6 +126208,19 @@
    "size": [
     340,
     288
+   ]
+  },
+  "b66bdaa404559a1800b6e8ca915e3d2cadee9235cf3842ac015327513a09b6c0": {
+   "art": "cb915668637078ae732b9f4f3a632957e50f854a12d315513c3602a4f0a68c34",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1c5f06e3e998823e087f51e7435abeec70172b3e96b3c5504f07f722b7049d9d",
+   "size": [
+    488,
+    304
    ]
   },
   "b6762b0b48d6342048b4fcb8d033b6b2140144655feee4a0efd79290b1d77da3": {
@@ -123702,6 +126668,19 @@
    "size": [
     320,
     644
+   ]
+  },
+  "b7125c692dec8279de594163b4291358df3a5d8687bc78dfd4518a622c4f94bf": {
+   "art": "fc2bcab49d2b12a44d86db4251855ed3c6f41892bbe10f2e627899d6f9224a59",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8bc1e5359794ab2ad27970dcec5f73e9f1418088475652fa174f824d5cd93934",
+   "size": [
+    640,
+    316
    ]
   },
   "b713e137be285ab148534860b38238c9b8a960b63094687cbbe0233ff3196221": {
@@ -124847,6 +127826,19 @@
     284
    ]
   },
+  "b8d6b12add39280d17b1308b980c201963fce24ac25e5dcaa6f44018bd61d0f2": {
+   "art": "b3e4f219dce8f480e15c17d2cd15e6b85fa0293c1c6fb652b3dcb3cf6985a244",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4b3926ed8ba4ea1b19c9e239657941091aa9a929c103893441917fb83575a033",
+   "size": [
+    640,
+    316
+   ]
+  },
   "b8d8d38e05685ced8b8ab35d594bcfda70f29814e262a41fa21ba366f364043f": {
    "art": "352bf130a309539412251c92f2c9b7b0f9ef52c3732841d01ba0e357c06c18ef",
    "maps": [
@@ -125429,6 +128421,19 @@
     316
    ]
   },
+  "b9c6052068cffc82ec5cbf239eab1ed2d25df0cb3cc983159cea939697de8d14": {
+   "art": "149b821114110d16473d5a3d6bdf1a06162c329cffe3781ac58efb976c583926",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c523df8ba7fb7ec73693ab52cc1005afd24f604549699a344069479be445452a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "b9cc0312c687b87652b9605b593ed5f9a715ee681dd385b1b39b8feb5d4e7592": {
    "art": "3d0d432ffd48fed495fc801fb9553e159b907c1419b5ca510da0bdb5fe1a124f",
    "maps": [
@@ -125626,6 +128631,19 @@
     112
    ]
   },
+  "ba0163963f06e96646a79cd43d8e6b1fbdf3c6b6b82c62d8a8d7a9cbed42932b": {
+   "art": "229acce9df9bc2bcf2b84ed9e764dea196445080213810b938a599cd66461228",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "07d4e06c001a94c30fb466fd5089fa49f9a5221293ca273d46f193e7fdd9e912",
+   "size": [
+    640,
+    316
+   ]
+  },
   "ba0fa3b64bcad9b4e224ddfa8ecb01038f4c171c3434b95347ccc33b41cb1c57": {
    "art": "7f2d728ca71eac94b720cf5d8ab32f1b765b36813f589e2b9972b5c583af8d28",
    "maps": [
@@ -125709,6 +128727,19 @@
    "provenance": "d9bb22fee1f4169fd7ecb923d5a4728c768ba92e4684714448a6898337114461",
    "size": [
     640,
+    316
+   ]
+  },
+  "ba378149373dc61f3b431ac15efda701e72f0233606df757d0ddac12091ef949": {
+   "art": "9c9f396ef85ba09c90b83f9dac9ec3466c0991ac8c24d4d8d711733ca3d3a271",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e5daf15e07fa5e216409c4852ae06f11cfd9d26e588530468a3d43f28bfb0fc9",
+   "size": [
+    636,
     316
    ]
   },
@@ -125814,6 +128845,32 @@
    "size": [
     640,
     316
+   ]
+  },
+  "ba60b6321d11120a580ef924ee6b96667092223f0847cee13e4c09ff66fd30f0": {
+   "art": "b7696068601e20d7450cbba145503d7b2f29d8bfff69898267ffe3bdbac9799a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "09c848d4b7b91711ebf579d94a849f33b8bde0253b83827c03b0dbcab92f7311",
+   "size": [
+    600,
+    284
+   ]
+  },
+  "ba61c277f77352651906123dc77abe1b7d36f0c408e3ec199594180ca199493d": {
+   "art": "5a9a8c0023c787227175972b0ff489f260630f27cbcc86966aab844aa40912e2",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "f6245bebc3e39186f87a51167f45f026fb597343560fb9b9a301e25e4fdc2eeb",
+   "size": [
+    356,
+    248
    ]
   },
   "ba71964f7d9e120a678605cab77678b9523a41041759c01b6b5a0584302b55f9": {
@@ -126135,6 +129192,19 @@
    "size": [
     320,
     520
+   ]
+  },
+  "bae41fe203914929f94c0f9d3cda3af49fb41390a8830ec3c6539b059242a9cd": {
+   "art": "62c53709c4653f174e09200cb616708b7398bb5a3bced424701f7cc26a30f872",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "67b8f696b60a0969ca076d22cb4d757c2b787f83286348b10f5265c08578725b",
+   "size": [
+    640,
+    316
    ]
   },
   "baec014a9ca9eef92d3d4eb26801db11b246ea62156a62771fb133067af856c7": {
@@ -127139,6 +130209,19 @@
     356
    ]
   },
+  "bc681804cef6e46ff140496381dccf5c064422af8cc7a7116823d01c9b448b4b": {
+   "art": "41789d4f077b18ca4973f54be477ffe7e32d9e83ede0fdf361ab19e55d200d5e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9edf5bb8d2c6dfeda3b78b29ff1839380d581068ebeabbdd2e6e4502017e9713",
+   "size": [
+    568,
+    272
+   ]
+  },
   "bc75010c550bd83e09de3659db2431910c5bee6a374fe33ad760a4dab26ded4f": {
    "art": "b6462aafa9c0b65a49870a402b5bc442994e448d613a898ce502c7cc0450277f",
    "maps": [
@@ -127646,6 +130729,19 @@
     316
    ]
   },
+  "bd1b3c5013a52d27c97aa11ed0a33433fbc709cb2258894accce0ab5b68c056e": {
+   "art": "56bec1a5f14005446b10d641b9b6c184f4369e5aa2ee1b84ea1fa0dd1403e2f7",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "06860089daf3dac6690fc46f4bc02883ea955888d2ba0e0b50b3369a9bac0f5a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "bd1f28f3a1c1650f3ced0dae62064db4756b67513821c5864fc8dd276d926ee6": {
    "art": "3c95484ddbacdf525009e9ddd04e992e81222f9716bd4341277f778671951682",
    "maps": [
@@ -127781,6 +130877,19 @@
    "size": [
     264,
     120
+   ]
+  },
+  "bd505eb76c6b5994c4144acbf726d1bdcddc92bd24a826b7d1ed422ba577f79e": {
+   "art": "31a1d105f654424c951d9985e2053cce210c47a060f8cb573c50cc3b5adb3c32",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "de147f2d7b272242b66e409ff269db12e95e86f493efa70807e71bebe1d83a5f",
+   "size": [
+    564,
+    304
    ]
   },
   "bd514061c8c65b891d478a943740f17773986860db28bcc4b1bc64464a684539": {
@@ -128550,6 +131659,18 @@
    "size": [
     404,
     568
+   ]
+  },
+  "beb8a4f98682928c0db4c476f9fd4e32afe974dd05a9ca2cb496432198536d6e": {
+   "art": "6476d86b825978d9f697c88c1a01f390fb1e31a258d629eaf353aed9cd60997e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "9d0f2e48b27f07475bb1ca837157069d5c2eb9cecf8ab9930ad1748003bdee59",
+   "size": [
+    640,
+    316
    ]
   },
   "bebfc2a9f40015b941a41c1c23287c84ce5c59441fd6459e206f3636df53f3a7": {
@@ -130318,6 +133439,19 @@
     128
    ]
   },
+  "c12cbc1fc74add6dd0dc021e6d5f4a69103ca5dddca0afa472c0f8bc9e2213af": {
+   "art": "ad251c72f446433051ec136bf53e6fa14ea0ea6b0d6f73ae8d13fe71a616496e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "474d0818b6524a4012bdd0a4912f8b86c1a37951014e12e67717f392719a2912",
+   "size": [
+    452,
+    1136
+   ]
+  },
   "c12f7c2a97c67ba53aa732cc7de27670171a5ea37c5ac7c7728d55833c47cca2": {
    "art": "66ddfaccfec2a7885a89e566f1b27aa16dd26e41e216e6cd93e3818744977778",
    "maps": [
@@ -130841,6 +133975,19 @@
    "size": [
     368,
     696
+   ]
+  },
+  "c1d3273ef75f6ddaf9082a8680ae78894231bb1af825f8143ba530461e9f0662": {
+   "art": "b3da7e1ab68d476b08097b1a170efe8edcc9dbdbc6a43ae7fb70e9580bf5ba47",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "3f091670839730ff9f55f54e0efd3aefd12c3670ec2d9aa07f56fcadce8faf6b",
+   "size": [
+    640,
+    316
    ]
   },
   "c1d4db18f92089f46a018088bac415c6e00bfe87364112aa462fdfe3f970c47d": {
@@ -132161,6 +135308,19 @@
     692
    ]
   },
+  "c3a74c2e51d6d8fb6d9c7be3e2a8061f9eb01befe93ecc2dddd48f585d493252": {
+   "art": "61357e4eb2cd4e2826ea758a366d8c9ac6d3ea8984687a78cd0f4303c3ce7ed1",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "83a9be00e53ea9a84e8e10cf95e1b69aad5eb5a50a96cce77adceaf09048bdaa",
+   "size": [
+    640,
+    316
+   ]
+  },
   "c3aef1c357b52513483b92a5ad22cd76f2558ffcaed6d375495fd749e9d9c8d6": {
    "art": "3181e7d1d62eb61a35fbaad132e4541ba97e43e5344fdff2c843735de55dd711",
    "maps": [
@@ -132613,6 +135773,19 @@
     700
    ]
   },
+  "c45d9cbf76d4b41b87d440e7ded4dd87592dc66308101e1d7e8299dabf31c405": {
+   "art": "1f7eb64ceac0e525bd613a806ca95f5c4f3b18b0bb92b4e690892511473224c2",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "33701f99eca87df0a2d9f05cf0e2e42ef69776660404626ec7d2800b0d100b48",
+   "size": [
+    640,
+    316
+   ]
+  },
   "c461c9c7ac5435faf5c9f956a9e10b97922488fe524ed7cddc0cb6a059289e92": {
    "art": "9f44f66cd3f67f99ac2ec29d014295b891afb3c18e91e357b3d637497a84b393",
    "maps": [
@@ -132637,6 +135810,19 @@
    "provenance": "ca8fcf350ffcff6ec69259c2359560d3f9440aba451e994c6c0b35b911ef8812",
    "size": [
     640,
+    316
+   ]
+  },
+  "c46b086d1a540cb893f83f1b5063d39832feaaf6bdf171edbac478da62f76ef7": {
+   "art": "a43b0cdd18a51ddd872c129117b791d0abd33b5a3cf1fdb0636ab24a62bdf5e3",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d44ec4c75c895d218522a9446d156b83101d0f06c1dba1758313cb1b2570cad9",
+   "size": [
+    632,
     316
    ]
   },
@@ -134541,6 +137727,19 @@
     592
    ]
   },
+  "c6ae2950a73de541afade6090b07594ebab80bf122520959cd0cbbad4eae785e": {
+   "art": "e02ee9e0eca7c8b218b3174d16ddaf5f01fafe666afbb7e02241ff572c82ca23",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "017acb9a675cef5c117c16efd47145931fc0726e7a14370dfacdee5ceb0b3191",
+   "size": [
+    632,
+    316
+   ]
+  },
   "c6aee076d5edcf9a4846827f7818ac2230e025b105b241576fe697c357ac6c4b": {
    "art": "bfb4068e242afe91d6a93a83ec97ae46907ecc467745fa5f64500b826ee7bcbc",
    "maps": [
@@ -134942,6 +138141,19 @@
    "size": [
     516,
     284
+   ]
+  },
+  "c7474c609dafae866ce453a9a092455fca2c84973cd1d88a0d04da2c9b5767d5": {
+   "art": "e15ad6329a39743db5314681e9662b4ecf12a3741e3a78ab9fb956c714480ac6",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "de147f2d7b272242b66e409ff269db12e95e86f493efa70807e71bebe1d83a5f",
+   "size": [
+    560,
+    304
    ]
   },
   "c74cf2ff62884b97181a84153d7a52dc9435b4ae7b73aff6dd3df1f37c0c6d0e": {
@@ -138121,6 +141333,19 @@
     316
    ]
   },
+  "cc2129588387dd9dfd0b2d84244125c52036ffca0fd81551b1a9a3d853e099db": {
+   "art": "11eb1d12220b5e3564be9c47460fd808384054b43cea4feba6f6cbe4939b020e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fee24fdfd3977a19433cd17d5433186b9b1c34d476e452c5b585d70af2a16c4e",
+   "size": [
+    488,
+    316
+   ]
+  },
   "cc2272496b2d6f9bc12bb1d5bf3da9205d0e95a0d5bdcfa35ea351f3bf31f05f": {
    "art": "f6468b207bd7656eec5888fe0507a42b6a9655380804b07c5365ca311d0ba074",
    "maps": [
@@ -138615,6 +141840,19 @@
     "throne3"
    ],
    "provenance": "a3f6ecfc7be6d5fcb8d5351ff7c28ebc1ee1cc81c17878dd5edcf7195dceeaf0",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "ccdc8c1148ace45736627c231eaaed00fdd9a078c049e0c6144e1cc02a5092a7": {
+   "art": "ee693218faa8c328558ec81e25e461db5e4cc059b794e7895db2b7b4829a79eb",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "2f6ef0e2b7d36e606d4988c6ae68eba48ce962fed1899ceb3cc3280c4723d9cd",
    "size": [
     640,
     316
@@ -139331,6 +142569,32 @@
     316
    ]
   },
+  "cdb28c58d371ff307f38efb6290619bd307105b72f17f5e5b35a99bfa21cd331": {
+   "art": "7dfc32075e032f30b10cf8a44c7ea2e378f7528ff4377be99246aa03bfb7e07b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "007aa30bbebae56cfa72eec46d2ac3f0fd0ec7b338b5747f9ffc87d5063d858c",
+   "size": [
+    364,
+    1324
+   ]
+  },
+  "cdb564527920be277e03be7f91723b9e3a366d70e3d59c815fbd3c1cdaf51ac1": {
+   "art": "43e7e1f9f51d792dc8af32149c8ce84db39c01e318a33084799cb849ebeb19f9",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "76449c1049f68ec9385a7157649cb61342476e111c8f04ebe3dbd10b46ec4574",
+   "size": [
+    640,
+    316
+   ]
+  },
   "cdbacd2560c26783f22caf74e580077468c2f20239fc86667fef8bdf7c69c154": {
    "art": "7f31c62cc1141beddb27a201e851a9e64d0dc351eb23af1b858f432c49000252",
    "maps": [
@@ -139923,6 +143187,19 @@
     904
    ]
   },
+  "ceb40f96bc156e0206d5a1047bcd6c12fc5cad42538fe039af807f1800971c28": {
+   "art": "3519094c9671a5f23266f8f4c6de76258a166835062e5d451983732fd8a6ee56",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "76449c1049f68ec9385a7157649cb61342476e111c8f04ebe3dbd10b46ec4574",
+   "size": [
+    640,
+    316
+   ]
+  },
   "cebe6a25df9208f5b431bf1f15aca2e8e23947ab2c12fa782095bf5e4dc9faf4": {
    "art": "40eedf348fe7351f73fbaa7defe5af2df7fe338dfabee3abd736cda45c752b49",
    "maps": [
@@ -140092,6 +143369,19 @@
    "size": [
     420,
     540
+   ]
+  },
+  "cf0cd2d3dae85d30f670eab1afe1bb202479c9a0eb1b079e96981d267a75dd97": {
+   "art": "20614e762ba02962416e9ff83a0c203d38dc4e9c130ff8e5ef6dd5ec7b17487c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5f8fb87d2a1cfac9f803385951a8422632bc47fa6414213b6ee86798ac787a87",
+   "size": [
+    636,
+    316
    ]
   },
   "cf1182cb702b41b3f33e7b05e2f513f06c52d98a14db25ef9e55f83922cff245": {
@@ -141740,6 +145030,19 @@
     720
    ]
   },
+  "d1e2db48e61ba0e7fe5dfe2592cf1f684e9612a6b39821922e2031366dee1d76": {
+   "art": "2c2b2e61bcfd1ccd62e73433dfb7c12369a6f7c768a3f49e6a53a0cda9ef77be",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "33701f99eca87df0a2d9f05cf0e2e42ef69776660404626ec7d2800b0d100b48",
+   "size": [
+    640,
+    316
+   ]
+  },
   "d1e545a8a220d021afdc3f0b4e061ae7671711734ec3ed0c351e3ba11f1f26da": {
    "art": "b4eaf9ae1b509df4c2b323594f100c658b49e9c5e553823621494adbf517f525",
    "maps": [
@@ -141786,6 +145089,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "d21e5c21e59bb28bee9aaa42a5e5d7278547b459ea5ddd0694df3d152f862ab2": {
+   "art": "e3eea15d28d02a90ebab0010176789f6d251db4b89641c26a01ddb9838a89e65",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9b1e604fd0eb8f42e948f862a994a76eeabe76afc6c8c16de7cf1c0362c5da59",
+   "size": [
+    448,
+    196
    ]
   },
   "d21fe7da1c1bfdc84582974d35da91fa9f0984acc5e224f21f2c290ae35101f2": {
@@ -142699,6 +146015,19 @@
     232
    ]
   },
+  "d358cebe628cf28bd0e757291d3e2299e9820426550190184446b839ddb0e3e4": {
+   "art": "784e11433df428cd6650b4a52cfa6d1e5f20aee1d34129679c2f7f2cb0f04e3c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4eb272dd05eb1259bc1d178bd0c335b2700f803b1b07b2186afce46bbde29fe3",
+   "size": [
+    600,
+    312
+   ]
+  },
   "d35d644e11cceedf585555c4ff6cf9c0e9b5fa03030366311c423f975b9e4408": {
    "art": "2fc9069cc98499af7f53597a0bfb2d0f17bbaa8ddeb7c0497bba15c098a18409",
    "maps": [
@@ -142827,6 +146156,19 @@
     316
    ]
   },
+  "d38709006a40de5cdee54370435fa7932a9ea5f8d41d2305ebac3f476a5261b2": {
+   "art": "dbb3a2a41e310bbfc3f44e8f4a6a3c845d42e6e7d854d42dab9d1ed7363ab5f0",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "f6245bebc3e39186f87a51167f45f026fb597343560fb9b9a301e25e4fdc2eeb",
+   "size": [
+    640,
+    304
+   ]
+  },
   "d3873f95c3b640b3d8e885a1f54a3766e1c7f2cfda957058e0f22fbeb288557b": {
    "art": "3df7c13905c6c30a6b40735e8224125280355a88fed354d6c89d55e93066af90",
    "maps": [
@@ -142882,6 +146224,19 @@
    "size": [
     396,
     1108
+   ]
+  },
+  "d39e73034c22d0cf8b35f79d8c9f4fcadfb1dbc46a04b3169ff80bee942a3213": {
+   "art": "dfd8332119aea4307a6c91f969606c364b8ce6b249a44ffbbb8c8f22ea2a3b2c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8f42f3f2919e0cdcd9a4e21e39ff308fa6df1597737c526d59f7384259c43ba1",
+   "size": [
+    616,
+    304
    ]
   },
   "d3b04215719d4227000437f76bd20fcbd45a7fcdc252adedda8983b1c9d2710e": {
@@ -144613,6 +147968,19 @@
     316
    ]
   },
+  "d5ca5e9cced4b87e11c0901ae912b1e0d91992bb083b47c0c6929c94227204b7": {
+   "art": "47169d31d1948994626c24d2a03466ad2113fdd645c5d1f589b3578310598692",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "33701f99eca87df0a2d9f05cf0e2e42ef69776660404626ec7d2800b0d100b48",
+   "size": [
+    640,
+    316
+   ]
+  },
   "d5cbe18dc92fa4b9791e0b491e1a5ce683e91641d20e5fe26e59920d77cb061e": {
    "art": "350f515c8a6af0c7776a65297fef19374164ac41a9e4b8f426a9a4f372ab6810",
    "maps": [
@@ -146187,6 +149555,19 @@
     192
    ]
   },
+  "d816ed6a3a4d800e8744208666ae8acff97766b39493d84d7e4cd054985e6c58": {
+   "art": "1e5487c119834b03cd17c6406abfb4304f916b379a7a0f8b835d29d57005955b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8bc1e5359794ab2ad27970dcec5f73e9f1418088475652fa174f824d5cd93934",
+   "size": [
+    640,
+    316
+   ]
+  },
   "d81e3814850fed94eccca6fcec33f324dda93206c50d39de39812cf0aa906719": {
    "art": "3d27edcaf64a81024916d5fc7971a67dcca146a4380972ecccb268ae61c24488",
    "maps": [
@@ -146872,6 +150253,18 @@
     588
    ]
   },
+  "d92f5dc61014c9e58927cd80c39ce06f74a4541c21283b8fd7dcaae7a753b52b": {
+   "art": "35742254e19f398d3bc19cfda7a3ab671ee753a872fdddd39f5b616042e0f5ca",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv3"
+   ],
+   "provenance": "5787f89edce4fa963149e07fbf1797971aa7ef61b8cc831ffb6ada37b956b2dc",
+   "size": [
+    564,
+    252
+   ]
+  },
   "d939df51ef13b41903bc53c46cce3c33535f2df6b87298cd4e91c7ccf46baabc": {
    "art": "bc47bb8b1e49ca35cacf56ccec15a8bb053cd0c7097a5357cc449a45f01b6931",
    "maps": [
@@ -146893,6 +150286,19 @@
    "size": [
     136,
     192
+   ]
+  },
+  "d94cbb36aa57cc20f9f7a1e09d0e1ad95e306f048769d1e111ec99605da46c85": {
+   "art": "033377ef102e04387b53fc0f45dfbebf2121594d6cdbd1d47cc8a4d570e5fe9b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0520f94e5296b3d4e1aad3badf398144d25fe65d55ae6a814fee14118de66638",
+   "size": [
+    640,
+    316
    ]
   },
   "d94d8909db0f08deace932f1ef8a30fa37c45ff3ce8bc43c7c30289d238f3434": {
@@ -147632,6 +151038,19 @@
     316
    ]
   },
+  "da521566606b4243f3f60e69fd4b704bb9c19580b300bdc91fd2771cf40d323e": {
+   "art": "55af801855c28a51ec1469f218d8cb6c6006ae003f5d55e7f2792f054988ef44",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5787f89edce4fa963149e07fbf1797971aa7ef61b8cc831ffb6ada37b956b2dc",
+   "size": [
+    616,
+    308
+   ]
+  },
   "da535db11d66c5f2c33bb792d53e62fdea3944067c80d941586aa779d696bf1b": {
    "art": "2055dc045b95add77b30d48932a790a618ddefddb07eae48d5d826b9d5f68693",
    "maps": [
@@ -147732,6 +151151,19 @@
    "provenance": "69730419156047ebb66ea9f22e1dbb39bec72bb5de46e4f80cfb1ec3372bbaec",
    "size": [
     640,
+    316
+   ]
+  },
+  "da8269c7ede0af38714812b53a5cddd882631623f7e96f2abb98ef0b8f79c35e": {
+   "art": "110e94a1e603101d2a0abb7b27c4968b698bf53f88ffc42ea5f7ffd07a990b48",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d44ec4c75c895d218522a9446d156b83101d0f06c1dba1758313cb1b2570cad9",
+   "size": [
+    636,
     316
    ]
   },
@@ -148181,6 +151613,19 @@
    "size": [
     464,
     1580
+   ]
+  },
+  "db3d859d7f6a309baf600eb05a09ee58ff80a2f4c962e889fdfa0bc6ea67fe2b": {
+   "art": "4c2c16597bb94f691aee2835548290db44f133bf7ac30f5195f7393826912f9f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0520f94e5296b3d4e1aad3badf398144d25fe65d55ae6a814fee14118de66638",
+   "size": [
+    640,
+    316
    ]
   },
   "db448b2b6f891f931964254f613c42acb22f90efa0dd7bd53f110a02792feac8": {
@@ -148974,6 +152419,19 @@
     384
    ]
   },
+  "dc3c1aeebac33c474916ff6362a2f7baf94bdde978a16aefffe168fe04b7a54d": {
+   "art": "4df71678a50d18635370deb1f9be7ad048fc83ceb72976b9db066219a9e3f48c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "dde6be025447881d69ef9fd41b93c31a183433c99ca6122021a249000fafeefd",
+   "size": [
+    520,
+    288
+   ]
+  },
   "dc41e8054df0c37b649a8c5e8bd3807c727a7fd16cda2891098fc4eaa9b2f4a9": {
    "art": "992bea6d23f9b5ae7dc81807bd024dfc4cde046c1273bb1a499f8aa10a9fd9fb",
    "maps": [
@@ -149148,6 +152606,19 @@
    "size": [
     356,
     288
+   ]
+  },
+  "dc7dd29c67c6d1f4364934c5f1a64bc7fc1640b339dd9dbfd1f1c77211775131": {
+   "art": "01b6d8e5264fba425ed96e7e33f8fdaed460101f18b46926a3e192b20e02d61a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8ecd923afaa512888445b3005b98c4dc09838b5d36f79ca7682061555b714c71",
+   "size": [
+    640,
+    316
    ]
   },
   "dc80fb23efb212533ab56e5ce95885df647abb5a21436c1007042dd01ae6b960": {
@@ -149385,6 +152856,19 @@
    "size": [
     488,
     604
+   ]
+  },
+  "dce8094968804cbce251bf2b39a652ffcaa35c04c58ba8bf6ce97c8b6e518e91": {
+   "art": "194df4b1ecec4b6cff878381a0d6da831dd987d4e0bfe566e0211ae45abb37e8",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "3f091670839730ff9f55f54e0efd3aefd12c3670ec2d9aa07f56fcadce8faf6b",
+   "size": [
+    640,
+    316
    ]
   },
   "dce96a66e8584eeca686b90c83e0ea6d747ff155815b35f497d1a2e560d76b36": {
@@ -150107,6 +153591,19 @@
     708
    ]
   },
+  "ddf8c330d86f336b5b62d819e98c87742ff24ae5929057143ddea71150fac8a5": {
+   "art": "fac4e55b18fbdfef0b1f032201a461775aeec970e592281e7948ce880959db21",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9d0f2e48b27f07475bb1ca837157069d5c2eb9cecf8ab9930ad1748003bdee59",
+   "size": [
+    640,
+    316
+   ]
+  },
   "ddf8f234e5023fe04cb89a9dcf3e973eb3bf3fac2188fde3b212154fc61f7bb0": {
    "art": "95ccf4cc94b5e056660c3b82381682adbdc3606e5aaa9f5313f38fa3d8d689c9",
    "maps": [
@@ -150751,6 +154248,19 @@
     660
    ]
   },
+  "def676e6e2e2f47295f92629a7a4c6d300ecae2e06d5dbf24220ac7581752fa5": {
+   "art": "339458c20c98112e71f23c97065a38bc696199b936fbc64f02e7845dcd28a678",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1af6aea26cd7d73c7d2d01aff18ff0a689d86aac713da814dbb73e1323e06128",
+   "size": [
+    300,
+    184
+   ]
+  },
   "def835f75bda55d4af94294e84da7c0340f2469509c573c47393f7bd1971e3b8": {
    "art": "7907cdec38814515f020dde65f07d0095e35dca9af88e32e05ec9f89715ccc07",
    "maps": [
@@ -150890,6 +154400,19 @@
     316
    ]
   },
+  "df19910f9c304d3edf3a6d21a622f619af804d79b34ad0b25d8a6989b711ac1a": {
+   "art": "49fc6c36dc73d27d089c56821825716dd63b24f8d66261f3a550b24e998c53fa",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0d429fd4506831e287b7aedc51a23569536dfcddc505908ca88689338156469c",
+   "size": [
+    640,
+    316
+   ]
+  },
   "df1f35673bb53734ac49d2b7e26ac61f170d157c9ca3594863b864dfd530f040": {
    "art": "f5a17c9c5e8f06f1256f6b6dd8cb6c85692bfd2a5e825e3d4ad7e182da5838bd",
    "maps": [
@@ -150901,6 +154424,19 @@
    "size": [
     128,
     84
+   ]
+  },
+  "df213e5e4f068f257c111ea40a16fadffae9fae8cfb71a559ef6894380076b1e": {
+   "art": "55d53948d89fad1d8fef44f8a7c5186484b6ab209d1e24b11c45024ff5b07251",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "945049af8b2c42382c34804cea241ca350898701d87f18071dc0aeee55f9cbd1",
+   "size": [
+    436,
+    220
    ]
   },
   "df23ffe999c4277428458e2b1c723b6b7fb8ac966d62b012aa10cc02c96883f6": {
@@ -151769,6 +155305,19 @@
    "size": [
     640,
     2964
+   ]
+  },
+  "e05859f127c6bda4d0aebed014419f28dbfcf6f4770990aa113e6d1339605e27": {
+   "art": "8e1e5d9cd4d6e5564b4d20fd2836a2f5943ffab9dc577c80427a2f9b83d4a782",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0534dbb1569cdc411c538099487298efd114e9b0df58e0917846ec866b68f8e1",
+   "size": [
+    640,
+    304
    ]
   },
   "e05c9a88459bad3aa2049dbc19f3742d1ffc3dd1f29622bf02354a6b5ab79736": {
@@ -152842,6 +156391,19 @@
     316
    ]
   },
+  "e1c32cc6bb7de8287063aa1b7dc9d35ddc79b7b1816733c2e8f6e192d968f221": {
+   "art": "017e25079b9caeacd7483b211cb8160be12897262fbbb914eaf730204602684f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0d429fd4506831e287b7aedc51a23569536dfcddc505908ca88689338156469c",
+   "size": [
+    640,
+    316
+   ]
+  },
   "e1c364269b1b203181bcf2cf10f55c138f5380f76620845c6f847bcfff279aac": {
    "art": "1a03f4381d7551e3007722ac921660abc42311661a3e940ae088b1f8f1423674",
    "maps": [
@@ -153034,6 +156596,19 @@
    "size": [
     412,
     1436
+   ]
+  },
+  "e21bcd9599d7077b898d90476c0583936076222491cb66cc48c2e281d7f12d4c": {
+   "art": "0f5d30152f32fe380a58741b3ab452cb021933a56f096005c963324d489adacc",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5df065a5db51d2f9b246f8e6617beb94fda5d5699cff6289240c113a66dc3a5c",
+   "size": [
+    640,
+    316
    ]
   },
   "e21dbdbf4592dcacd4e3a3b7a3fba020739031527aba6c4c3b552c0d1556148b": {
@@ -153767,6 +157342,19 @@
     "ashenplains3"
    ],
    "provenance": "d66dec9a5dd0b614945fefbd9c7da6f1d7dc18b76e4a3c941ae4c88c7177712b",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e327ac6a0561ca1dfa4ae27914da3de53d895e6014c255d53c9bb31df882fc43": {
+   "art": "5c4fcf5a5116b686c7bc8d39193b00ca1a5631e82268e5b78f957a6c304efcf8",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "76449c1049f68ec9385a7157649cb61342476e111c8f04ebe3dbd10b46ec4574",
    "size": [
     640,
     316
@@ -155714,6 +159302,32 @@
     316
    ]
   },
+  "e5e1ecdc0a2eafe871b98f465bdb97f6333d5fd28bc2df852e0ca45b6e2a9043": {
+   "art": "fedd283370f01cedc69cab6335fc4c4fde0f6c8d69cc5da8352bfc002f150a14",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "22bd738a03fa16fd330fa1f5cf1fad00adb953e59627af9667089139081039d9",
+   "size": [
+    464,
+    272
+   ]
+  },
+  "e5e5786ef84ebb4fdb6bc1fedd51d5542430059dd166b298ceefcc368a09f836": {
+   "art": "7cdf21b02acc6a0b7d4521e52ab4b30c68b49a1e060bbaeebe7db45df90c2d21",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "67b8f696b60a0969ca076d22cb4d757c2b787f83286348b10f5265c08578725b",
+   "size": [
+    640,
+    316
+   ]
+  },
   "e5e9a0de2174b8a0f67a302da57e2cc641bf731a63564f42bb61fbfd54b925f9": {
    "art": "e355f3a05a8f782ffde542c0a7d00652de5cdf3885ad18218ca14945dfa126d2",
    "maps": [
@@ -155859,6 +159473,19 @@
     316
    ]
   },
+  "e6148609d2d5833f6e3f27bd646ec73bb784f96d59ec7b83f89257f0a2349f84": {
+   "art": "78471de0f5fcd1809cf64e7636bcdece0decc1c356cf1696102649c0f5456f61",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "27c740a274f0f8e35cacea0e35e56b681404bf14f869db71b10c5d1678035060",
+   "size": [
+    600,
+    304
+   ]
+  },
   "e61a73b56ba21bc2d03d7127e7974408b6438b5bc7dda28e36edd8b9cd8271ab": {
    "art": "0c1c1d43cff749f386c477695506649fd60529ba2e5fb321fe24191bde401f9e",
    "maps": [
@@ -155953,12 +159580,51 @@
     316
    ]
   },
+  "e64114bee44f7eec749927b0462a7e1af4b2c266e06f9f60780ae3e09d8bfac0": {
+   "art": "71d8c998e0088cb117f78b8f647e064674c96aef825d2764e5266a972dd87021",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "06860089daf3dac6690fc46f4bc02883ea955888d2ba0e0b50b3369a9bac0f5a",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e643fa62c0581e112a3e3ad3f06412b1d6a66b40abb234ddc285925f85c7af1c": {
+   "art": "259001c6db5bcb093537595c6096907e79c722aa981c6998f9583334381b8ab4",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4b3926ed8ba4ea1b19c9e239657941091aa9a929c103893441917fb83575a033",
+   "size": [
+    640,
+    316
+   ]
+  },
   "e6448969813b1953cd0d72d30df918440ae3c82e9959c242acb8eade5748b87e": {
    "art": "7be6156d18fbdd40e29e4bed4f61e41d750c0cd2aa947d73d26d7ebb19ebc63b",
    "maps": [
     "kurastopenwide3"
    ],
    "provenance": "97326934f2e0f1b95511a2836f2cd39e0a9778031723b06d0ce795188f38fc08",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "e65399216c86d0b6e30c2dd758a2ce230f9fd5daa8289675fbe6165bbe1dc2dd": {
+   "art": "a53b3a7ee9632281deaf1ea81ca37c21ba4e2850c78a3777cf4e5ae5dbfec14c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4eb272dd05eb1259bc1d178bd0c335b2700f803b1b07b2186afce46bbde29fe3",
    "size": [
     640,
     316
@@ -156110,6 +159776,19 @@
    "size": [
     472,
     772
+   ]
+  },
+  "e6a222eb68bfba35cffb49bbd6625d563a34f87cefb3c5dec9e51680e9aad4eb": {
+   "art": "260da8a9ca01b7f1316e5447108acc86aac7cb53ee7ad6b16dac9ffeac78ba59",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a85c39f5cce86691d425570faab81806b18dcf2c41fc93642a4ca04913046dea",
+   "size": [
+    620,
+    192
    ]
   },
   "e6a76c26932a73df333d789053138d319e8d5776307088a58cc681a6fe074ec2": {
@@ -156699,6 +160378,19 @@
     608
    ]
   },
+  "e78bcae94d74ccd6238a099cb6d165c1efa58394de1b3332e3ab63970f2de2a9": {
+   "art": "cfdd942fd65e611f39fd3c6546795103b8e3b5709aeac8c8a324c804a04fb8fa",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "7b48315307a77b4e80400cf4757d705f3f0927562d7ff5e98373abac85238f22",
+   "size": [
+    576,
+    272
+   ]
+  },
   "e78c4ecab707f191cf7068e2f6faa7b00c825329efc16b3293010a4b36e5ab70": {
    "art": "5b7901e83e24bb2ce60c6bf35955b9cf7249297946c46f0b1163be0005e06d15",
    "maps": [
@@ -156767,6 +160459,19 @@
    "size": [
     544,
     268
+   ]
+  },
+  "e79aa0cc7587d9cc8b4a78e3b1d607d7489196664df99312f85ac7f2021de27f": {
+   "art": "ae737fc38f35177357eccf8f23a2c9dd53af4e39909e6c91fb7cf1b24e5a6d9a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "33701f99eca87df0a2d9f05cf0e2e42ef69776660404626ec7d2800b0d100b48",
+   "size": [
+    640,
+    316
    ]
   },
   "e79dd4699c6a1fb293eef313ed0b479c9ba731d81ee001795af45de154f1312c": {
@@ -156968,6 +160673,19 @@
    "size": [
     292,
     236
+   ]
+  },
+  "e801b882c33e94bff995cbaf5a072d697664d5927bc70f7594acb55964335b73": {
+   "art": "8b78dec805bbe509949eb1030b17278a7a3299653a9e4a28a6af52679a366b92",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "cd24b5bdbafef3dd084bd6c016a741d426e2697c76f459170698a7e934bab510",
+   "size": [
+    640,
+    316
    ]
   },
   "e81ad7a6ec3f5bc9c4aab9862bd0639c66e1579da952d8fa48f5bf172d8170b2": {
@@ -157404,6 +161122,19 @@
     848
    ]
   },
+  "e8c0d60c988cb426508ec82bb4092e13e5e4fee4e4b326883291f9a170618cb9": {
+   "art": "e57c29072a6203a0ba8fdacf63e335291a7b5e46c90b7ac4014060698013cb6c",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5c802493e6515331496b5f37a0b64a99ab6c4a2649d595fa68e48c3a1757f54b",
+   "size": [
+    640,
+    316
+   ]
+  },
   "e8c200165a1163cbe57b78eeb1e8e52dae0667823469d7957b1863e72bf64bde": {
    "art": "3bdac0adee742a1509cb8be774960cb0586ef68cefdd29b2dfa595f3b29a7a88",
    "maps": [
@@ -157549,6 +161280,19 @@
    "size": [
     400,
     680
+   ]
+  },
+  "e8ea70b057cc82f744f492efee257e6dedd36c249cdebd7a3e27c4b0af82dbfd": {
+   "art": "cf5b37dc57ff6576dcba0f693720c32450f6ef83c9c7e6bbcda19ad0a9f694ea",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "49366793d6e285dbdfec43d814e6daaada4ddb3642ac4ffe560b8e05997d5442",
+   "size": [
+    576,
+    268
    ]
   },
   "e8f837f66f63d373281bb17a9f0d104acadb2a8b6d7fd6c8eb0569e7cc5ca02b": {
@@ -158103,6 +161847,19 @@
     312
    ]
   },
+  "e9f0deee5badfba1d5efbe5c386776fd196b67d9ac9dea29c1befe82d67ee6a4": {
+   "art": "1391909d8b4644d8d77a942c541dd1935def2250bf0a8b894a212353f5efba2e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4b3926ed8ba4ea1b19c9e239657941091aa9a929c103893441917fb83575a033",
+   "size": [
+    640,
+    316
+   ]
+  },
   "e9fab867cff83764a9cecaba38f1f14d938ecbc148f6c3e9a00628503420b491": {
    "art": "12b896fb76403ad4157160d9f0ff8cf53d9f2a89b6e9b952f3f4ee52766bfcd1",
    "maps": [
@@ -158235,6 +161992,19 @@
    "size": [
     560,
     260
+   ]
+  },
+  "ea44a024a684b550dd3ef62b4a73ec26ae75631f2544b895d49a773735d13668": {
+   "art": "7edc9726be6f7787593f6c7b8abcff04062c4ed07330842d56b47081fcfff6ef",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9edf5bb8d2c6dfeda3b78b29ff1839380d581068ebeabbdd2e6e4502017e9713",
+   "size": [
+    600,
+    192
    ]
   },
   "ea46f6b307eb3ac7bf242d28ea8b5d7034b06dac8ddeb2fd2f98bcae400a3eaf": {
@@ -159353,6 +163123,19 @@
     220
    ]
   },
+  "ebd9c3cee7ea7e9f786dbe62e401cf42a948256eefb4d5bcdabcba41cc82039b": {
+   "art": "71b320d047e346aa8f93c3441d9e1b3e410c9e5e6710c9e3ceb1997c031f178b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "3f091670839730ff9f55f54e0efd3aefd12c3670ec2d9aa07f56fcadce8faf6b",
+   "size": [
+    636,
+    316
+   ]
+  },
   "ebdda4a6abefd55d300f556e387e6488d3fa82a75246d36c60f4248c63d9364e": {
    "art": "63837fe8559693be6de8b9d9735e4714c384ab3edbb9195ab31f030fedb4a741",
    "maps": [
@@ -160399,6 +164182,18 @@
     1512
    ]
   },
+  "ed4eede84b83305bcf1c828d2500e211a75d5fc996ccb923a97616dbfca11a4d": {
+   "art": "293a24600c2b726a53b25b4268d2332d6c3688e340aca116ff64af528505a63e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv3"
+   ],
+   "provenance": "09c848d4b7b91711ebf579d94a849f33b8bde0253b83827c03b0dbcab92f7311",
+   "size": [
+    612,
+    304
+   ]
+  },
   "ed54402a315b8413582bfcc62df0126685c9b957e1bb9ada30cf15ff886c95f6": {
    "art": "35fe681478cb3e793ec1f13d8926be28b815c75cee397824b04917b6c3323ad8",
    "maps": [
@@ -160907,6 +164702,19 @@
     316
    ]
   },
+  "ee05757b48075dd264bb99ecc4ade8c73c0add86ed7fcee104e4e141b2d0df95": {
+   "art": "ecfc3830853adfa28f65e4c484304334bd25d12140ad211eb930aaa485c8c8c7",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c523df8ba7fb7ec73693ab52cc1005afd24f604549699a344069479be445452a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "ee071a2d81b24faf7e1db9e42fa814a6c37b9ddc5ab0c33e8ea762ddf5c3203e": {
    "art": "16bb943bed8a644bfd23fde0accc362ced73d6901ffb6d41aa4730458c1e9902",
    "maps": [
@@ -161065,6 +164873,19 @@
     888
    ]
   },
+  "ee3c93269eb794ca70d3826ec73f7f5fe3f006a9a5805bf29851571f61ecf0bf": {
+   "art": "c46145361591f98132dfabf4d534336f724813474e146939131de2f4009f3f91",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0d429fd4506831e287b7aedc51a23569536dfcddc505908ca88689338156469c",
+   "size": [
+    636,
+    316
+   ]
+  },
   "ee3de23c5d0e929f31fc37f0f6938327d6a3ca91574b8161b2f5e0cb3ece6636": {
    "art": "230d8cd15a713b1c146fc8711fd3ecc7a439a5e20c246fbb9fca66bc95d9cbdd",
    "maps": [
@@ -161182,6 +165003,19 @@
     "imperial_palace"
    ],
    "provenance": "41276fd9f8240dbb8e44d502eb645b2c9b4d2afc86001c303cbae9e8e4addb15",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "ee6357fa1827e284da0db2de068f6f9fa316ef44544c898d8e8c1b95feb2aa07": {
+   "art": "3bb80f61725e506e27664f28cfce0fa063497e812e9dbe7a9fc634f3edfe266e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "cd24b5bdbafef3dd084bd6c016a741d426e2697c76f459170698a7e934bab510",
    "size": [
     640,
     316
@@ -161494,6 +165328,19 @@
    "size": [
     616,
     316
+   ]
+  },
+  "eec4c935f2b3337194e2568b9c9914792e9a3c8b7a14f14a85764bd82edd8a0f": {
+   "art": "80f52c08a12f9d4a06127ca40876e11fb6cfd2251bf591419b2faa5753b113a6",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d44ec4c75c895d218522a9446d156b83101d0f06c1dba1758313cb1b2570cad9",
+   "size": [
+    632,
+    312
    ]
   },
   "eed1e2135ebea1102b3d61706bbf8c6a1f2ac7837c15fd2b86f10d1dc452b9ce": {
@@ -161976,6 +165823,19 @@
     900
    ]
   },
+  "efb06ae91487f0baddbbf9428f0fd650e7c7b4e94a61b278493cafcae1250c43": {
+   "art": "205d4dcbb066a3669e99ac3e8ff19a7cdcc78f7dda2838d2b2fdb098eb883078",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fee24fdfd3977a19433cd17d5433186b9b1c34d476e452c5b585d70af2a16c4e",
+   "size": [
+    640,
+    316
+   ]
+  },
   "efb3c8a5bef697dc31622194630d8a7fb9cf31b7e019d73f94123b4aae98f3f5": {
    "art": "ea4f069be50124533f969f32c826a8c1c2b3d3281ac934ce8591bf111c8eb93e",
    "maps": [
@@ -162151,6 +166011,18 @@
     "sewermap3"
    ],
    "provenance": "99d83e166087ec3a07d77c3856fc0616b19c5b662f5229b865752db23db44fa1",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "efed16ca530fb3efb3e7952c14d7bf178a7c6041cedcffed1a71fcf8a5d712e7": {
+   "art": "2e40040b6d664850bf26062c1345cfce70abeb99c02629f49820987a49affe45",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv3"
+   ],
+   "provenance": "8ecd923afaa512888445b3005b98c4dc09838b5d36f79ca7682061555b714c71",
    "size": [
     640,
     316
@@ -163213,6 +167085,19 @@
     732
    ]
   },
+  "f186489e2caa6cb0370ea0916b82ea385ae104d76f78f75381c99090a3456b54": {
+   "art": "96f54c01cd9132b2bc24b68c3f1c325fce734448ca2d7b1d3db182f6d747decb",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0534dbb1569cdc411c538099487298efd114e9b0df58e0917846ec866b68f8e1",
+   "size": [
+    488,
+    304
+   ]
+  },
   "f19cf12f1fe086a5c80d9285dd613ee21bc12caa7f639a1aad62ed7221a2648c": {
    "art": "9ea7383092cc0a8435b0840d22ccd2f17e4a4c57d2e34d4c368dfb438510fcfa",
    "maps": [
@@ -163774,6 +167659,19 @@
     316
    ]
   },
+  "f25c2668721c2c2f99adcbc22e543a52c49918c68b1b4d67eafc34380c4ea948": {
+   "art": "39067cf5422bf29b1c8dd77b8ffc9931e898f02cdac76ed1bb37013aeae65baa",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "8b55fda8ca7abcc8847c506c904554024c42cfe77c05c70733b9a08dcdfe00bb",
+   "size": [
+    400,
+    192
+   ]
+  },
   "f25fd9318dda71f1bfce35cc40c9bb499e2923a6e1a824087195a0f9166c30d8": {
    "art": "4a94a426e3bf5731c5ed89e6be6f5eae7eae0c3b313e32e4aa18cd40383a59a1",
    "maps": [
@@ -163890,6 +167788,19 @@
    "size": [
     440,
     444
+   ]
+  },
+  "f26d6497c759d03cd410a8938ff003870ee9f1758c3197a930ad51851e2c1093": {
+   "art": "e5d031e248cf6ab2ece28f68eb45ed198b9b8c21ceeab5e09e08f034e3676185",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "10c2ac9799dd1038d615cdb1ed1f78ad02c13bfa1d845ea711a170cad18087ce",
+   "size": [
+    640,
+    316
    ]
   },
   "f26fb7ff9f70659af89bb0e8a78a966630e5b876690d9bbe9eb77e1a62de9c1a": {
@@ -165107,6 +169018,19 @@
     316
    ]
   },
+  "f47f215d3fe0bb6313502ee6752c674c9c9bf5d20c5bab6d2f970a932b4c4e8e": {
+   "art": "867dcf47ee8e78bfa57a8cbb5b058f17c1be2913c12fa3747fd3f40d673fa681",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c523df8ba7fb7ec73693ab52cc1005afd24f604549699a344069479be445452a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "f483170d473124359e1ad2d09040411edb01bfee27f4afd2a08591c976e8fec6": {
    "art": "30667c6540742b2268dcb4413c293c220fbf2f21f6f3f7a8e9df1f0643b5ef49",
    "maps": [
@@ -165995,6 +169919,19 @@
     316
    ]
   },
+  "f5c79204033e34c89f52aa120ef55f20792f2a9dd2fcb40010a25484459d27c5": {
+   "art": "085b56733391a3f947655873d92172cb3a18191e2184dec436688a802a43d1e9",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "7b48315307a77b4e80400cf4757d705f3f0927562d7ff5e98373abac85238f22",
+   "size": [
+    480,
+    296
+   ]
+  },
   "f5ce0e4c9d6fcc540f10e630c300e42ebfe10c2a2e66b15f50bcef3e2f99f2bb": {
    "art": "d8452ce6db20e6ebce2945f594530b2eae32b8f8faf464c9837ee8a9ea4f607c",
    "maps": [
@@ -166253,6 +170190,32 @@
     296
    ]
   },
+  "f6163f55b16c5f39fe7cb855679b1ade8245c583674ad627eb206eda3d410853": {
+   "art": "34328438788e54788069e9a5c3aa147d6eaa68adfebf8661bd32e34eca5773ce",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0520f94e5296b3d4e1aad3badf398144d25fe65d55ae6a814fee14118de66638",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "f61651a9a350014f7f9611ab2b2f63d81a72caf383ce5d68bf0993f8585b7b13": {
+   "art": "a79d47851c379b6c2cf40741e34cda5da0dacbdc47f0753546eebfe0d0ca371a",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9b1e604fd0eb8f42e948f862a994a76eeabe76afc6c8c16de7cf1c0362c5da59",
+   "size": [
+    640,
+    196
+   ]
+  },
   "f619c6506654267c8cb59d3e6df046bad9b9b218168661bd488bed30ea5a67cd": {
    "art": "14b6f30479f08de47f4e0b5f91cdf21ceede04550cfd8aa04a9b6d6f58011f52",
    "maps": [
@@ -166332,6 +170295,19 @@
    "size": [
     396,
     640
+   ]
+  },
+  "f629647a2cc6a4587cebe7f8caff3c3e388b24b1c3dd8cd4256d6bced35c1815": {
+   "art": "bcce6e071617f29d6edcd967e1183912eac46ba0534d456dc742669a169c1ddc",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0534dbb1569cdc411c538099487298efd114e9b0df58e0917846ec866b68f8e1",
+   "size": [
+    432,
+    176
    ]
   },
   "f62f6ee41b088fb51dcb954fa224ed2f3f671e1ec32de816c41637f0fdaee3b6": {
@@ -167173,6 +171149,19 @@
     316
    ]
   },
+  "f774ea22ae64735982b43500cd857bcfa3764d69cce9a7e628df159fc91c02ac": {
+   "art": "436f163b2095f34dd77863881c16d55d73ded799c588ee8f8259806997730956",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "9d0f2e48b27f07475bb1ca837157069d5c2eb9cecf8ab9930ad1748003bdee59",
+   "size": [
+    640,
+    316
+   ]
+  },
   "f7764a14b42f92a6c34f7943137e2af91726bc61dbf0eb3bea1eba5ec6a63131": {
    "art": "a5fb185a920e9f018130fc88008c2514272e1ebfdfab6e6dab22539e69fbc645",
    "maps": [
@@ -167267,6 +171256,19 @@
    "size": [
     640,
     316
+   ]
+  },
+  "f7a3fc3b2baf876da4709f2e3cb036824f97b2b3d0cdc41940b012818aab5341": {
+   "art": "a166631a8f1d41d34af3d48a941256c162978439ee9db646da77750fcb85c234",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "09c848d4b7b91711ebf579d94a849f33b8bde0253b83827c03b0dbcab92f7311",
+   "size": [
+    616,
+    308
    ]
   },
   "f7a5981e1c60992e5f4d9a6be524a1f3ca334f20973257199e9b57dee00d4274": {
@@ -167370,6 +171372,19 @@
     292
    ]
   },
+  "f7be77223c09b94fd4eeb5f6444ced69f329959cb21657dcde9d6df0a7d9d24c": {
+   "art": "8dc4202be6e9aca3b9f6de057b591e1781e863722385eba8f26954a6532a6541",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c468155bc3f9efa3408dd8f8f3b0475d35702ab876148f6c0d89159b5628432e",
+   "size": [
+    440,
+    216
+   ]
+  },
   "f7c3877353cef08cddd1b2b463f6c57afaaad2c17a11cb263d505e056de79b7e": {
    "art": "9a1b53ea5b04fe065fa461a3658883aa93238e75ac4c71f15bfb5e43a13e067f",
    "maps": [
@@ -167470,6 +171485,19 @@
    "size": [
     464,
     528
+   ]
+  },
+  "f7ea67ec3ac235d73036855f2dbf6ce2265abbfb5d9eab4f33284ca38ce1f251": {
+   "art": "79ddac8a0848ee0ed0abc6fe427f2106ec81653c576db86ee2cf2c172086b18e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "fac910be765f882df2fd6f023a2ec995d4af28250bdeb662114f9ec04e1fcb5a",
+   "size": [
+    640,
+    316
    ]
   },
   "f7ec5c78bac0b8894646957686382a5fe2ded051bd1a7ad1ea0aa7f33e35f1d6": {
@@ -167642,6 +171670,18 @@
     768
    ]
   },
+  "f81c20ad15e2f9e57cb8fc4b55b86188eb7e5f5efade9a3e65c3628bb6c37594": {
+   "art": "d4eb528b07fe92f65ab96dece1f2f5f13545691f32e04038177a6f0b4209bb13",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "8bc1e5359794ab2ad27970dcec5f73e9f1418088475652fa174f824d5cd93934",
+   "size": [
+    640,
+    316
+   ]
+  },
   "f81e9e3b63d84a27e57350d5b73ab7e76053c743423ae3d18f378de39afd697c": {
    "art": "f7b19bc7a05112ac22e0f545d8d6fd4fe79277e6846fc67b49168f682842377f",
    "maps": [
@@ -167721,6 +171761,32 @@
     "necropolis_2"
    ],
    "provenance": "19d8b4c78a5c2bd295bab5a6c1949c43120530083f5c5550acf00b9a5fa270cf",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "f8326c816abb913598a4a62bf9d3dfbc33c31137a94467fc29d4dd985a158f5a": {
+   "art": "d4f8691976f74c568bd1c93654bff4097d347208a74c90668de7cdc6b6da3e12",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4925df9d226348c25c59919ec0def779985f44803954dc20f8151e2340b3ba1",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "f83c5e2d8119769849446a0d98435f4c0d205c98e46aa13843d34d72bb115459": {
+   "art": "6acba86f6a10d3b02a7ebed00a9dd8bfd701864409ee07e51452b3e928a11982",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "83a9be00e53ea9a84e8e10cf95e1b69aad5eb5a50a96cce77adceaf09048bdaa",
    "size": [
     640,
     316
@@ -168064,6 +172130,19 @@
     316
    ]
   },
+  "f8da9367ccb27d8e607f4a3ad4c54487d65ec9b496e97213ce85760940f609ed": {
+   "art": "4473a720a8710dea1cde07bb49e7661f37f2fbf8311bc62471aa27b3fd4ffe52",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4d4783d2bc94bfc284eb4942fb901d27cffa5f62bb019de75e61d43c7faf82c",
+   "size": [
+    636,
+    316
+   ]
+  },
   "f8e9bbb25231acc9758fadee9bde4da2afe2b001fd98e78d36848a8f8bab974a": {
    "art": "c8e10cb4ebfa9ed091c158a222af57c526493647bbbecc39c3ecc6a6983c2b8f",
    "maps": [
@@ -168193,6 +172272,19 @@
     316
    ]
   },
+  "f91777dd964a730cd3cc53e607cda83b2601c61d87f000f1ad67a065c54a82a2": {
+   "art": "164ecc09fc4395bed87d6d79320dc2a93044e368e5d8d1766397dbd213c658b9",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "518a212453429003e22ec81d3ce8f8201d2d87c1fd68769952614939df213f31",
+   "size": [
+    640,
+    316
+   ]
+  },
   "f918a964054c104d9a12735d7acb0ea431615b26117455458e7d24e17f00cf6f": {
    "art": "fbdc7881e9cf9fc9d9123364e6e7904aa72b9fda82a52b7d9826eafb36009c1d",
    "maps": [
@@ -168287,6 +172379,19 @@
     660
    ]
   },
+  "f93df48852839e124aadc4db3ad73b5816dac481e28d2fdba4e5170169613b2d": {
+   "art": "6053f52fd893b4f4a72d240b432adcfe6931b407814b7e94c302adadf9092ff8",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "5787f89edce4fa963149e07fbf1797971aa7ef61b8cc831ffb6ada37b956b2dc",
+   "size": [
+    512,
+    296
+   ]
+  },
   "f93eec79c95a7027b0cfc3b8be4b7fb8760c1d3305fe87890e5eed92b5ab2b22": {
    "art": "855d575514bf51fcec8604bfe0307531fd1c47a1eee1e064534ed8d79621c373",
    "maps": [
@@ -168340,6 +172445,19 @@
     316
    ]
   },
+  "f953695fcb5b8dd27b80e313816bc31a03abe28ce64469d21b6645de2ea20823": {
+   "art": "7e96559a8aeb569432d25c8cfb6ca12702c08d4a0184ebb52319cc16a1986acd",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "c3e06c63f715b6ef515d9345e2e7be0546a93bea2e3abe8bbe8262c7887b72b1",
+   "size": [
+    544,
+    292
+   ]
+  },
   "f955d2f93fabcffd11a0eb230b8f0d42b0982ae9f99495a4cc70fc06db0d14ee": {
    "art": "5f96403ac0e1dad068dd3504f979f854b2e76dea33ebd202505b1bb67616c9a3",
    "maps": [
@@ -168355,6 +172473,32 @@
     216
    ]
   },
+  "f968ec1afbaa3f4393dafa20b12fd3aa880f8e6dc54c74ad27d88d564a2af949": {
+   "art": "55f012c236bf412df1b151a147702543060029eee3c744eb4f413ead68e79052",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e4d4783d2bc94bfc284eb4942fb901d27cffa5f62bb019de75e61d43c7faf82c",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "f9698eb30066886bdbb78488d0eebf67aa0b5ca732e5993c5887904b37944d92": {
+   "art": "05bda866f5964b08b5fbc84443561237fd80e9ef72d7343d969c225bfc69861f",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "06860089daf3dac6690fc46f4bc02883ea955888d2ba0e0b50b3369a9bac0f5a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "f96ee372bf36d754ee6da2872fc7ab4bc1fef5dd6022149abcc7cb8ff6aa218c": {
    "art": "ee41424da6206c5d28248c93f3e4c6df720216f97824d807e86482bde2db7bce",
    "maps": [
@@ -168365,6 +172509,18 @@
    "size": [
     584,
     288
+   ]
+  },
+  "f971865007c8cc73de8e3a453a57137ff244467854395346052cef55dc0e2bfd": {
+   "art": "c0180f77fd613b213a3dd7f71e424901bb3bab2e3cf0b1cfdc268d10fad429d0",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2"
+   ],
+   "provenance": "9b1e604fd0eb8f42e948f862a994a76eeabe76afc6c8c16de7cf1c0362c5da59",
+   "size": [
+    640,
+    252
    ]
   },
   "f974ea96b7984c1dd4a898b0f3e56c8a31dc5932253829261e8d78e5dfaa8091": {
@@ -169836,6 +173992,19 @@
     404
    ]
   },
+  "fbcd4b05e322c69ab86fe0a4e661de0712ff94c63cc8071b0fc3dc26e8f7db01": {
+   "art": "39b89028fc26b71337e6f35d29d639c18b55fb0cc766650246283c967e5eaf14",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "a85c39f5cce86691d425570faab81806b18dcf2c41fc93642a4ca04913046dea",
+   "size": [
+    364,
+    280
+   ]
+  },
   "fbd484091d4101de9a4efc1c6d0ee962368cd705ff273697e7ab096f8e636db2": {
    "art": "d8f07ebcbc56428fd3571645cd2447a7c401192043f28bbe9c92e674e5a8dea6",
    "maps": [
@@ -170011,6 +174180,19 @@
     292
    ]
   },
+  "fc1c948d81e6f459255b2c6b94ecf24d19274d4f454d73b0a92efd1dde5a9dfb": {
+   "art": "259787688ffad47c60f0ff30f3deb8c16ddfe2a9d8380f634c4cb35c3e8df63b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "1c5f06e3e998823e087f51e7435abeec70172b3e96b3c5504f07f722b7049d9d",
+   "size": [
+    592,
+    304
+   ]
+  },
   "fc22a5ee6af949f0ba1800c79ef108f940a7f688b2f4f892d747575f37e30648": {
    "art": "8d86671361f4b651107320fdb013ce2c2cf94fd8b5f3361d0505beb0e632ec24",
    "maps": [
@@ -170146,6 +174328,19 @@
    "size": [
     396,
     304
+   ]
+  },
+  "fc48887f240be403e0c0e80a686fbcf4ab0a72451d15823c5b439fd61f51abc5": {
+   "art": "5880a32099f0e29f2fe8d921b2e2eb4d7d3692cdfa49e770b953473a858b6852",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "e5daf15e07fa5e216409c4852ae06f11cfd9d26e588530468a3d43f28bfb0fc9",
+   "size": [
+    640,
+    316
    ]
   },
   "fc494df4a13fd78ebb21a0e05f647bcd8df4b275e9307bbf5f228c269f199a13": {
@@ -170304,6 +174499,19 @@
     884
    ]
   },
+  "fc7fd52c00a282567af8e6d3a41232767989935840bc7c15eaf4a9003185d8a0": {
+   "art": "f64e0a43449ab232f3de6fa05c9610fca5b2e9ef23855578732a705596d17a4e",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0534dbb1569cdc411c538099487298efd114e9b0df58e0917846ec866b68f8e1",
+   "size": [
+    312,
+    224
+   ]
+  },
   "fc89536caccebde0043c8a17062cae850c380c9a5d41d5287d68fe72f6835907": {
    "art": "e7b2469586417e6aa03a3fe986b7f9167237effd1b65ed4e7c1597c3bba873ce",
    "maps": [
@@ -170403,6 +174611,19 @@
    "size": [
     296,
     1024
+   ]
+  },
+  "fcb71e375a905b0cd4b971b5ae04b956577e14a72dc9c4b6270c5087ce409cc7": {
+   "art": "470ade9ac44083bb360db25da4d14ec57d4da2757c3e4f5b263d502de2c9ea0b",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "518a212453429003e22ec81d3ce8f8201d2d87c1fd68769952614939df213f31",
+   "size": [
+    640,
+    316
    ]
   },
   "fcb9466e3600a8f3d248fc59ee68295125e8acf9b45424268fbd2f14b08e57fe": {
@@ -170544,6 +174765,19 @@
     "uberdiablolvl"
    ],
    "provenance": "6f5ba5ca0b06a909e3ee47705f2e0379f74326c3230f0dce854a164a3160b338",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "fceb5dc8215cad884aae7a703735ba432cc3ec0705dfc7a7dd5f6f13d1aa48fb": {
+   "art": "052c8a8f5805e6b87e9ccb561ebdf93cead1145972ae8e7bc356f05e6f12d614",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d8d9a73550eaf9520e1dcf3bb179f61b59d21917ecd90ecb26b2481b9d068468",
    "size": [
     640,
     316
@@ -171185,6 +175419,32 @@
     316
    ]
   },
+  "fdacb9c70adb938f9288b1a319af1ae9581c19a6164707fba35ff669d0d8af74": {
+   "art": "db38d3fc82da0a99ed1f611fe65d2c3c96567ac24fcbd5613c272b77bc2c2afb",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "3f091670839730ff9f55f54e0efd3aefd12c3670ec2d9aa07f56fcadce8faf6b",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "fdb02365950bc918b3e1c6d7607d13639191b8fca2e0180e5d5f741b10da8c59": {
+   "art": "adb3714fb71fdff75a8e3142a7c77cbc811d38c72e436eb9701855c7352034ef",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "4eb272dd05eb1259bc1d178bd0c335b2700f803b1b07b2186afce46bbde29fe3",
+   "size": [
+    640,
+    316
+   ]
+  },
   "fdba5be8ca91de533be82e40c043a88076157956537e7f570f31c26592d81fb7": {
    "art": "223ff9b5700e94b5f7cd15669ea017632577e8a0130847ffc10a187fb559dd65",
    "maps": [
@@ -171196,6 +175456,19 @@
    "size": [
     368,
     780
+   ]
+  },
+  "fdbec11a24c9cbf574ef4896ca686ad2affb35397cac86001d5aa02dc0c5fdc6": {
+   "art": "2027e492613917f40b48422b35a59b5c95e3fda13f25bc3831bbf6ad4adfac47",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "0534dbb1569cdc411c538099487298efd114e9b0df58e0917846ec866b68f8e1",
+   "size": [
+    612,
+    308
    ]
   },
   "fdbfe0c2949977d539d648dea5f2ffeffffc6af39a597fadbb521bdd4ecb9c03": {
@@ -171654,6 +175927,19 @@
     "siege2"
    ],
    "provenance": "5f65208fc7b3cd59e8bfec554ade84395b64ff7bdcc83d6dfa7dbcdae067d429",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "fe3243bfafddd309acff4fbe5735b17d7025e15c67ca29327b12c72046bec412": {
+   "art": "99825959ec1f87b672f3769e883c4e39ae8e147bfed90b17d7bd0e3ce4c43d87",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "d8d9a73550eaf9520e1dcf3bb179f61b59d21917ecd90ecb26b2481b9d068468",
    "size": [
     640,
     316
@@ -172368,6 +176654,19 @@
    "provenance": "b0b328478b00d07dd40d37202f533bba327c3b88446bf6bf8d7de6ba69c2818c",
    "size": [
     488,
+    316
+   ]
+  },
+  "ff653c87127902eb8706ed91aeb0a8a500e0afb7b3456d6502a470a30a930bc4": {
+   "art": "76874cb7b3cfffc8296a6a2af2e64f0529f0705135e06a1e40f34f782ec990d1",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "provenance": "07d4e06c001a94c30fb466fd5089fa49f9a5221293ca273d46f193e7fdd9e912",
+   "size": [
+    640,
     316
    ]
   },
