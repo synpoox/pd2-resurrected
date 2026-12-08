@@ -30,9 +30,10 @@ Investigation of 2026-12-07/08, on loader 1.4.0 (game image stamp 0x69a774a9) an
 | Release-point tracking | Game run 1: copies without `TrackReleasePointDefinitionComponent` still drew nothing |
 | Zhar's cast mode has no HD clip | Game run 4: cast in S1, which has a clip (`skill1`), still drew nothing |
 | The HD name lookup | Reverse engineering: the name table is built at `0x663ea0` and read at `0x662fb0`; the missile case returns the row's entry with no condition |
-| Zhar as the owner | Live sweep: ZharBolts fired on the client by the **player** is invisible in HD too |
+| Zhar as the owner (**likely, not confirmed**) | Live sweep: both detector versions called ZharBolts fired by the **player** missing in HD. Nobody checked the frames by eye, and the sweep spawns through `ClientCreateMissile`, not the skill's own `cltdofunc` 17 |
 
-So the drop depends on the ZharBolts missiles.txt row itself. Its row is a clone of succubusmiss: firebolt model,
+So the drop most likely depends on the ZharBolts missiles.txt row itself. Before bisecting, confirm the player-owner
+result by eye in one frame pair. Its row is a clone of succubusmiss: firebolt model,
 `yoffset -15`, Range 120, Vel 10, `NextHit 1`, `NextDelay 4`. Teeth has the same skill functions and draws. Nova
 and Teeth both use `NextHit` and draw, so `NextHit` alone is not the cause.
 
