@@ -2,6 +2,95 @@
 
 Player-facing changes, newest first. Entries follow PD2 unless noted. Until multiplayer, a build may break characters (ADR 0003).
 
+### 0.5.0-alpha (2026-12-08)
+
+
+#### Changes
+
+- Add a layout check that stops new oversized docs, broken paths and unlisted tools (#2863).
+- Refresh agent rules, the docs index and stale doc paths (#2864).
+- Build plugin sources in sorted folder order, ready for folder-based CMake lists (#2865).
+- Build plugin sources from folder globs and native checks from one shared loop (#2866).
+- Split the core-rules and PD2 patch-table ledgers into one file per section (#2867).
+- Item rules register themselves in their own ordered list, with no change in game (#2868).
+- Pin d2rAI-toolkit to d181109e for the deviation folder reader and CI pin helper (#2869).
+- Split the deviation list into one file per section under docs/deviations/ (#2870).
+- Write release notes once, to release/notes/, and drop the duplicate docs copies (#2871).
+- Move single-skill declarations out of skill/common.h into their rule files (#2872).
+- Register the parts of core-rules, core-events and core-ui through one shared part registry (#2873).
+- Back up removed companion plugins during installation (#2875).
+- CI runs the pinned toolkit's pin helper; the local copy is gone (#2876).
+- The docs-only gate check uses the toolkit classifier; the local copy is gone (#2877).
+- Use the shared toolkit for release rehearsal, release validation and install target checks (#2878).
+- Fork PR approval and the runner guard use the toolkit helpers; the local copies are gone (#2879).
+- Add the HD remaster research docs and pilot archive record (#2918).
+- The 2.5D build uses stored per-tile repaint art where its manifest names a tile (#2920).
+- Add a tool that cuts repainted map sheets back to colour-locked, gated 4x tile art (#2921).
+- Add the map remaster guide planner and the Codex generation runbook (#2922).
+- Register the recovered Ancestral Trial pilot art for the 2.5D map remaster (#2924).
+- Register the Ruined Cistern repaint art for the 2.5D map remaster (#2925).
+- Register the Torajan Jungle repaint art for the 2.5D map remaster (#2926).
+- Qualify the map remaster on six odd tile classes and add `--keep-rim` for painted edge lines (#2927).
+- Register the Act 1 graveyard, Skovos and library repaint art for the 2.5D map remaster (#2929).
+- Register the Act 1 crypts and monastery repaint art for the 2.5D map remaster (#2929).
+- Art generation no longer files or stops on another batch's in-flight sheet (#2929).
+- Act 2 remaster plan: 6 batches, 312 guide-sheet slots planned, no generation yet (#2930).
+- Act 2 maps get the HD remaster art (#2930).
+- Register the Act 3 repaint art for the 2.5D map remaster (#2931).
+- Act 3 remaster plan: 6 batches, 247 sheets, ready for generation (#2931).
+- Act 4 art remaster plan and guide sheets prepared (#2932).
+- Register the Act 4 repaint art for the 2.5D map remaster (#2932).
+- Act 5 siege and town remaster plan: 4 batches, 221 guide-sheet slots planned, no generation yet (#2933).
+- Register the Act 5 siege, fortress, Westmarch and barricade remaster art (#2933).
+- Register the Act 5 ice repaint art for the 2.5D map remaster (#2934).
+- Act 5 ice and Baal remaster plan: 3 batches, 76 sheets, ready for generation (#2934).
+- Add the PD2 new art remaster plan: 12 batches, 642 sheets (#2935).
+- Add a read-only report of remaster coverage and metrics for every map layout (#2937).
+- 2.5D dungeon maps keep their ambient fill, so the floor past the player is no longer black (#2944).
+- The 2.5D install never starts Real-ESRGAN: an upscale-step miss or missing devices.json stops it with an error (#2970).
+- Stop the hosted portability check flagging the roadmap artwork (#2982).
+- The 2.5D cache prune keeps the newest map export and its upscale that the art tools read (#3015).
+- The art ledger records the map exports each call used, and the cache prune keeps them for 7 days (#3017).
+- Pin d2rAI-toolkit to 58682560 for the save writer and test-character tools (#3030).
+- Seven more Act 2 maps and one Act 3 map get remastered art (#3041).
+- 2.5D dev installs stop with an error when the mod's model_lod_desc.bin is older than the images (#3043).
+- Flat one-colour floors take remaster art; three more maps get it (#3049).
+- Slot and dev installs link the built 2.5D maps instead of rebuilding them (#3054).
+- Pin d2rAI-toolkit to bd7a05cc so HDKit map renders default to anti-aliasing off (#3060).
+- Give frozenriver2 and frozenriver3 the remastered Ancestral Trial art (#3065).
+- Build the 2.5D maps faster: a quicker art colour bleed and the biggest maps first (#3090).
+- Add a build route and source config for original Iskatu art in HD and Legacy (#3098).
+
+#### Fixes
+
+- 2.5D maps now draw every floor tile variant, not one picture per floor tile (#2919).
+- Add pd2_art_qa, which compares legacy, stock 4x and remastered map art and reports the remaster metrics (#2923).
+- HD Horazon's Memory and Djinn maps draw the arches under platform edges again (#2941).
+- HD Frozen Forest and other cliff maps no longer show pale slabs over stacked cliff faces (#2952).
+- HD maps draw partial floor tiles only where classic does (descend's pit and void) (#2953).
+- Remove the light lines where repainted wall and roof pieces meet on every remastered map (#3018).
+- 2.5D maps no longer show thin dark lines along the tile grid across walls and props (#3019).
+- Map art registration no longer rejects right-sized paintings of cells with a stray speck (#3037).
+- Remove pale vertical edges at remastered wall joins, such as the Sanctuary arch (#3045).
+- Siege 1 and Siege 2 (Act 5) now take their remaster art (#3047).
+- The Iron Golem and its item now carry over into the next game (#3050).
+- Every stacked golem now comes back in the next game (#3056).
+- 2.5D map builds pass again: the model LOD table now matches the grid-line fix (#3067).
+- Innocence and the other skill-on-equip items no longer crash loader 1.4; Blade Shield works (#3069).
+- The fog haze on PD2 maps fades out softly, with no blocky tile edges or washed pillar feet (#3079).
+- PD2 maps show their classic fog haze again, so Diamond Gate's floor fades into the clouds (#3079).
+- Urzael in Shadows of Westmarch fights again with PD2's skills instead of standing idle (#3080).
+- 2.5D roofs, tents and cliffs no longer show black stripes, and Phlegethon's floor has no seam lines (#3081).
+- Poisoned Well 2.5D floors draw PD2's real bridge and bank tiles instead of black diamond holes (#3082).
+- PD2 maps no longer show green diamond tiles in legacy graphics (#3083, #3087).
+- Poisoned Well no longer hangs when you switch to legacy graphics (#778).
+
+#### Maps
+
+- Repaint PD2's own maps (Ashen Plains, Hellcaves, Kyovoshad, Descent and more) in HD art (#2935).
+- Remaster the PD2 map artwork: sharper, repainted floors, walls and props (#2938)
+- Remastered 2.5D tiles: ice walls painted, lava cracks keep their glow, 128 squeezed tiles fixed.
+
 ### 0.4.1-alpha (2026-12-06)
 
 - Fixed the Cube hotkey and LB + RB + A sending stash stacks past 50 to the Cube, which lost units in a transmute (#2899).
