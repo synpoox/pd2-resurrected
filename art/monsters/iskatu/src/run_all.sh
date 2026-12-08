@@ -2,15 +2,15 @@
 # Rebuild Iskatu from the grafted body mesh to checked game files (see NOTES.md for the steps before: TripoSG body and
 # head, ai_to_npz.py, headfit.py, graft_bl.py, islands.py).
 #
-#   BL=<blender 4.5> PY=<python with numpy scipy opencv PIL> TK=<d2rAI-toolkit> HDKIT_CONFIG=<hdkit.toml> \
+#   BL=<blender 4.5> PY=<python with numpy scipy opencv PIL> TK=<d2rAI-toolkit> ASSETKIT_CONFIG=<assetkit.toml> \
 #   W=<work dir holding rig.blend and the body npz> sh run_all.sh body.npz
 #
 # Writes into W: joints.json, master.blend, tex/, proj.npz, look3_*.png, anim1/ and anim1.png (clip sheet), out/ (export,
 # stage, render, data). Then copy out/stage/overlay and out/data/global into files/data (docs/features/original-monsters.md).
 set -e
 S=$(cd "$(dirname "$0")" && pwd); M=$S/..
-: "${BL:?}" "${PY:?}" "${TK:?}" "${HDKIT_CONFIG:?}" "${W:?}"
-AB=$TK/hdkit/monster3d/blender/author_bl.py; O=$W/out
+: "${BL:?}" "${PY:?}" "${TK:?}" "${ASSETKIT_CONFIG:?}" "${W:?}"
+AB=$TK/assetkit/monster3d/blender/author_bl.py; O=$W/out
 cd "$W"
 "$PY" "$S/joints.py" joints.json
 "$BL" -b rig.blend -noaudio --python "$S/build_ai_bl.py" -- "$W/joints.json" "$W/$1" "$W/master.blend" 2>&1 | grep -E "BUILD|Error"
@@ -25,10 +25,10 @@ rm -rf anim1; "$BL" -b master.blend -noaudio --python "$S/animsheet_bl.py" -- "$
 "$PY" "$S/sheet.py" "$M/monster.json" anim1 anim1.png 110
 rm -rf "$O"; mkdir -p "$O"; cd "$TK"; export PYTHONPATH=.
 "$BL" -b "$W/master.blend" -noaudio --python "$AB" -- export "$O/export" 2>&1 | tail -1
-"$PY" -m hdkit.monster3d author hd --monster "$M/monster.json" "$O/export" "$O/stage" 2>&1 | tail -1
+"$PY" -m assetkit.monster3d author hd --monster "$M/monster.json" "$O/export" "$O/stage" 2>&1 | tail -1
 "$BL" -b "$W/master.blend" -noaudio --python "$AB" -- render "$M/monster.json" "$O/render" --ss 2 2>&1 | grep -cE "^render"
-"$PY" -m hdkit.monster3d author legacy --monster "$M/monster.json" "$O/render" "$O/data" 2>&1 | tail -2
-"$PY" -m hdkit.monster3d author check --monster "$M/monster.json" "$O/stage" "$O/data" 2>&1 | tail -8
-"$PY" -m hdkit.monster3d author sheet --monster "$M/monster.json" "$O/stage" "$O/data" "$O/sheet.png" --no-gate 2>&1 | tail -1
-"$PY" -m hdkit.monster3d author manifest --monster "$M/monster.json" "$W/master.blend" "$O/export" "$O/stage" "$O/data" "$O/manifest.json" 2>&1 | tail -1
+"$PY" -m assetkit.monster3d author legacy --monster "$M/monster.json" "$O/render" "$O/data" 2>&1 | tail -2
+"$PY" -m assetkit.monster3d author check --monster "$M/monster.json" "$O/stage" "$O/data" 2>&1 | tail -8
+"$PY" -m assetkit.monster3d author sheet --monster "$M/monster.json" "$O/stage" "$O/data" "$O/sheet.png" --no-gate 2>&1 | tail -1
+"$PY" -m assetkit.monster3d author manifest --monster "$M/monster.json" "$W/master.blend" "$O/export" "$O/stage" "$O/data" "$O/manifest.json" 2>&1 | tail -1
 echo RUN_ALL done

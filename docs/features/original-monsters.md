@@ -46,20 +46,20 @@ from the grafted body mesh: master, maps, clips and checked game files.
 
 ## Build
 
-From the toolkit root (`PYTHONPATH=.`, `HDKIT_CONFIG` naming a `hdkit.toml` whose `[monster3d]` points at your game
+From the toolkit root (`PYTHONPATH=.`, `ASSETKIT_CONFIG` naming a `assetkit.toml` whose `[monster3d]` points at your game
 data; Blender 4.5 LTS as `BL`), with the master `iskatu.blend` modelled from `rig.blend` (step 3 of the toolkit guide),
 `M=<mod>/art/monsters/iskatu` and `W` a work folder outside the repo:
 
 ```
-python -m hdkit.monster3d author rig --monster $M/monster.json $W/rig.json
-BL -b --factory-startup -noaudio --python hdkit/monster3d/blender/author_bl.py -- rig $W/rig.json $W/rig.blend
-BL -b $M/iskatu.blend -noaudio --python hdkit/monster3d/blender/author_bl.py -- export $W/export
-python -m hdkit.monster3d author hd --monster $M/monster.json $W/export $W/stage
-BL -b $M/iskatu.blend -noaudio --python hdkit/monster3d/blender/author_bl.py -- render $M/monster.json $W/render --ss 2
-python -m hdkit.monster3d author legacy --monster $M/monster.json $W/render $W/data
-python -m hdkit.monster3d author check --monster $M/monster.json $W/stage $W/data
-python -m hdkit.monster3d author sheet --monster $M/monster.json $W/stage $W/data $W/sheet.png
-python -m hdkit.monster3d author manifest --monster $M/monster.json $M/iskatu.blend $W/export $W/stage $W/data $W/manifest.json
+python -m assetkit.monster3d author rig --monster $M/monster.json $W/rig.json
+BL -b --factory-startup -noaudio --python assetkit/monster3d/blender/author_bl.py -- rig $W/rig.json $W/rig.blend
+BL -b $M/iskatu.blend -noaudio --python assetkit/monster3d/blender/author_bl.py -- export $W/export
+python -m assetkit.monster3d author hd --monster $M/monster.json $W/export $W/stage
+BL -b $M/iskatu.blend -noaudio --python assetkit/monster3d/blender/author_bl.py -- render $M/monster.json $W/render --ss 2
+python -m assetkit.monster3d author legacy --monster $M/monster.json $W/render $W/data
+python -m assetkit.monster3d author check --monster $M/monster.json $W/stage $W/data
+python -m assetkit.monster3d author sheet --monster $M/monster.json $W/stage $W/data $W/sheet.png
+python -m assetkit.monster3d author manifest --monster $M/monster.json $M/iskatu.blend $W/export $W/stage $W/data $W/manifest.json
 ```
 
 Then copy the contents of `$W/stage/overlay` into `files/data` and `$W/data/global` into `files/data/global`, add the model
