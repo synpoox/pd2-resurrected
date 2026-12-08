@@ -1,6 +1,7 @@
 """Esc > Loot Filter in every character mode (#3100). D2R's Loot Filter button is only in the RotW pause layouts
 (pauselayoutgarden*); the mod's Classic/Expansion pause layouts are D2RLoader 1.4's own with that native row added, so
-settings-host's PausePanelMessage:OpenLootFilter route opens Pyre's panel there too, and D2R's screen without Pyre."""
+settings-host's PausePanelMessage:OpenLootFilter route opens Pyre's panel there too. D2R opens its own screen for RotW
+characters only, so the host hides that button (settings_rows::PauseLootFilterWidgets) while Pyre's panel cannot open."""
 import json
 import re
 import unittest
@@ -64,6 +65,18 @@ class PauseLootFilter(unittest.TestCase):
         target, command = OPEN.split(":")
         self.assertIn(f'std::strcmp(event->target, "{target}") == 0 && std::strcmp(event->command, "{command}") == 0',
                       source)
+
+    def test_host_hides_the_classic_button_by_its_layout_names(self):
+        rows = (ROOT / "plugin/settings-host/rows.h").read_text("utf-8")
+        panel = re.search(r'PausePanel\[\] = "([^"]+)"', rows).group(1)
+        names = re.findall(r'"([^"]+)"', re.search(r"PauseLootFilterWidgets\[\] = \{([^}]*)\}", rows).group(1))
+        found = set()
+        for name in KEPT:
+            root = load(LAYOUTS / name)
+            self.assertEqual(root["name"], panel)
+            found |= {w["name"] for w in widgets(root)} & set(names)
+        self.assertEqual(found, set(names), "every widget the host hides is in a shipped pause layout")
+        self.assertIn("LootFilter", names)
 
 
 if __name__ == "__main__":
