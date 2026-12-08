@@ -66,6 +66,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `pd2_25d_stage.py`: stages one PD2 fixed preset as a 1x HD overlay (#2321).
 - `pd2_25d_light.py`: classic light and tile coverage for the stage (#2324).
 - `pd2_25d_upscale.py`: 4x tile atlases for a staged overlay (#2323).
+- `pd2_25d_assemble.py`: builds a map's 4x atlases from cached cells by tile sha, no GPU (#3082).
 - `pd2_25d_automap.py`: automap rows and checks for a staged preset (#2325).
 - `pd2_25d_install.py`: builds the 2.5D floor and wall images (#2418).
 - `link_maps.py`: links an install to 2.5D maps already built, no key and no build (#3054).
