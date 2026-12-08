@@ -66,7 +66,7 @@ No fixed release dates have been announced. Features can progress in parallel an
 
 The mod ships [Pyre Loot Filter](https://github.com/Pyre-Flies/D2R-Mods/blob/main/plugins/pyre-lootfilter/README.md) with seven profiles, from Starter (default) to Endgame.
 
-- Switch profiles or disable filtering in **Esc > Loot Filter**. Changes apply immediately and persist across updates.
+- Switch profiles or disable filtering in **Esc > Loot Filter**, for Classic, Expansion and RotW characters alike (HD graphics; D2R has no legacy loot filter screen). Changes apply immediately and persist across updates.
 - Create or edit a filter in the [PD2R loot filter builder](https://synpoox.github.io/pd2r-lootfilter/). Chrome and Edge can save directly to the game folder.
 - Save custom filters under a new name in `<D2R folder>\mods\PD2Resurrected\d2rloader\config\filter\`. Set `selected_filter` in `pyre-lootfilter.toml` to use your custom filter.
 - Updates replace shipped `pd2r-*.json` files, not custom filters. Native D2R `.fltr` filters are unavailable while Pyre is installed.
