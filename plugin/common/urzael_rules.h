@@ -1,5 +1,6 @@
-// core-events: Urzael's think decisions (#3080), ported from PD2's BaalMinion think, its branch for hcIdx 0x3e4 (westmarchMapBoss):
-// ProjectDiablo.dll 0x10358110 (pinned build e7eec256; 0x103580a0 in the legacy 2ff6c327 analysis, the same code).
+// core-events: Urzael's think decisions (#3080), ported from PD2's BaalMinion think, its branch for hcIdx 0x3e4
+// (westmarchMapBoss): ProjectDiablo.dll 0x10358110 (pinned build e7eec256; 0x103580a0 in the legacy 2ff6c327
+// analysis, the same code).
 // Pure so tests/urzael_rules_check.cpp can pin it; plugin/core-events/maps/megademon_ai.cpp acts on it.
 #pragma once
 
