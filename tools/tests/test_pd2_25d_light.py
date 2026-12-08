@@ -228,6 +228,36 @@ class GainOverrideTests(unittest.TestCase):
             self.assertEqual(after, before)
 
 
+class StockFillTests(unittest.TestCase):
+    """#2944: the stock sky fill and a key light that points down."""
+    BAAL = {"x": -0.0, "y": 0.9238795, "z": 0.382683426, "w": 0.0}   # expansion_baallair_throneroom_day: up
+
+    def vis(self, orientation):
+        return {"entities": [
+            {"name": "vis_data", "components": [{**DARK_VIS["entities"][0]["components"][0], "iblIntensity": 0.95}]},
+            {"name": L.KEY_LIGHT, "components": [{"type": "DirectionalLightDefinitionComponent", "power": 0.0},
+                                                 {"type": "TransformDefinitionComponent", "orientation": dict(orientation)}]}]}
+
+    def test_the_rule_keeps_the_stock_fill(self):
+        with mock.patch.dict(sys.modules, {"sprite_scene": FakeSpriteScene}):
+            self.assertEqual(L.stock_rule(self.vis(self.BAAL), (115, 230, 255, 200), None)["ibl"], 0.95)
+            self.assertEqual(L.stock_rule(DARK_VIS, (35, 230, 255, 230), None)["ibl"], 0.0)   # a file without one
+
+    def test_a_key_light_that_points_up_is_turned_down(self):
+        vis = self.vis(self.BAAL)
+        self.assertTrue(L.key_down(vis))
+        self.assertEqual(vis["entities"][1]["components"][1]["orientation"], L.REF_KEY_ORIENTATION)
+        x, y, z, w = (L.REF_KEY_ORIENTATION[k] for k in "xyzw")
+        self.assertAlmostEqual(2 * (y * z - w * x), -0.7071, places=3)   # REF_KEY's own: down at 45 degrees
+
+    def test_a_key_light_that_points_down_is_kept(self):
+        down = {"x": -0.378, "y": 0.313, "z": -0.138, "w": -0.86}   # act1_outdoors_day
+        vis = self.vis(down)
+        before = json.dumps(vis, sort_keys=True)
+        self.assertFalse(L.key_down(vis))
+        self.assertEqual(json.dumps(vis, sort_keys=True), before)
+
+
 @unittest.skipUnless(os.environ.get("PD2R_MXL"), "trusted-tier: set PD2R_MXL to an MXL2012-D2R checkout")
 class MxlLightTests(unittest.TestCase):
     def setUp(self):

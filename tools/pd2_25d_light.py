@@ -133,7 +133,8 @@ def check_key(level, power: float, ambient) -> None:
 def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
     """A CLASSIC_LIGHT entry (MXL's per-map override) that scales the light of D2R's own level on this biome: the key
     light's power is the stock day file's, times the level's linear ambient over the stock level's (MXL classic_light),
-    and the player's light is the stock one. A level whose classic ambient equals the stock level's gets the stock power;
+    and the player's light and the sky fill (image based light) are the stock ones. A level whose classic ambient
+    equals the stock level's gets the stock power;
     a stock day file without a key light, or a stock level on the day cycle (no fixed ambient), gives the level row_key of its own ambient.
     MXL's LIGHT_RULE (key 250 per linear unit, player 3500 at reach 4.5) was tuned on Median's dark maps: on
     UberDiabloLvl it gave 2.7 x stock's key and a screen-wide player pool, so no pool showed (#2336 r1 check)."""
@@ -147,7 +148,28 @@ def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
         gain = row_key(ambient) / ss.classic_light(ambient)["power"]
     rule = {"gain": round(gain, 6), "spec": 0.0}
     rule.update({mine: comp[theirs] for mine, theirs in PLAYER_KEYS})
+    # the stock fill: D2R's dungeon biomes light their floor by it alone (key 0); without it the floor past the player's
+    # pool is black (#2944: Lost Temple, Fallen Gardens). Unscaled: the key light already follows the level's ambient
+    rule["ibl"] = comp.get("iblIntensity", 0.0)
     return rule
+
+
+KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
+# D2R's act4_fort day key light (REF_KEY's): down at 45 degrees
+REF_KEY_ORIENTATION = {"x": -0.212607518, "y": 0.768177748, "z": -0.318189651, "w": -0.51328}
+
+
+def key_down(vis: dict) -> bool:
+    """Turn a key light that points up (expansion_baallair's, unused by stock at power 0) down to REF_KEY's direction,
+    in place: lit from below, the floor takes none of it (#2944). -> whether it was turned."""
+    turned = False
+    for e in vis.get("entities", ()):
+        for c in e.get("components", ()) if e.get("name") == KEY_LIGHT else ():
+            q = c.get("orientation") if c.get("type") == "TransformDefinitionComponent" else None
+            if q and 2 * (q["y"] * q["z"] - q["w"] * q["x"]) >= 0:   # y of the light's direction, q * (0, 0, 1)
+                c["orientation"] = dict(REF_KEY_ORIENTATION)
+                turned = True
+    return turned
 
 
 OVERRIDES = Path(__file__).resolve().parent / "data" / "pd2_25d_light_overrides.tsv"
@@ -230,11 +252,14 @@ def light(a) -> dict:
     if name != biome_name or not lit:
         raise LightError(f"write_classic_biome gave {name} / {lit}; expected {biome_name} with a light")
     check_key(a.level, lit["power"], ambient)
+    vis = data / (ss.VIS % name)[len("data/"):]
+    vis_json = json.loads(vis.read_text("utf-8"))
+    if key_down(vis_json):
+        vis.write_text(json.dumps(vis_json, separators=(",", ":")), encoding="utf-8")
     ds = ds1_remap.Ds1(Path(a.ds1).read_bytes())
     lamps = lamps_of(ds, Path(a.excel), d2r / "data/global/excel")
     ents = add_lamps(scene, lamps)
     scene_path.write_text(json.dumps(scene, separators=(",", ":")), encoding="utf-8")
-    vis = data / (ss.VIS % name)[len("data/"):]
     manifest = {
         "schema": "pd2r.25d-light/1", "name": sm["name"], "level": a.level, "stage_manifest": sha(stage / "manifest.json"),
         "inputs": {"levels": sha(a.levels), "ds1": sha(a.ds1), "biome": sha(d2r / base_biome["biomeFilename"]),
