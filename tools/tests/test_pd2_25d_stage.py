@@ -874,6 +874,60 @@ class TextureLimitTests(unittest.TestCase):
                 got = band[round(v0 * bh):round(v1 * bh), round(u0 * bw):round(u1 * bw)]
                 self.assertTrue(np.array_equal(got, px[y * scale:(y + 32) * scale, x * scale:(x + 4) * scale]))
 
+    def test_a_cell_over_two_bands_draws_from_one_model_lowest_layer_first(self):
+        """#3082: Poisoned Well's black diamonds: an overlay in another band's model hid the floor under it."""
+        import types
+        import numpy as np
+        from PIL import Image
+        scale, W, H, pad = 4, 16, 4096, 4
+        places = {(k, 0): (4, 4 + 40 * k) for k in range(H // 40 - 1)}
+        rects = {k: (0, 0, 4, 32) for k in places}
+        px = np.random.default_rng(1).integers(0, 255, (H * scale, W * scale, 4), dtype=np.uint8)
+        wrote, meshes = {}, []
+
+        def write_texture(dest, a, s):
+            wrote[dest.name] = a
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b"t")
+
+        def pack(sizes, width, p):   # one picture a shelf
+            spots, y = {}, 0
+            for k in sorted(sizes):
+                spots[k] = (p, y + p)
+                y += sizes[k][1] + 2 * p
+            return spots, y
+        ss = types.SimpleNamespace(
+            ws=types.SimpleNamespace(PAD=pad, FLAT_NRM="n", FLAT_ORM="o", pack=pack), CHUNK=16,
+            FLOOR_ATLAS="data/m/%s_floor_alb.texture", CHUNK_MODEL="data/m/%s/rock_%d_%d.model",
+            albedo_file=lambda albedo, name: Path(albedo), make_atlas=lambda pixels, pal: (px[::scale, ::scale], places, rects),
+            solid_edges=lambda rgba, steps: rgba, texture_pixels=lambda rgba, name, opts: (px, scale),
+            write_texture=write_texture, chunk_mesh=lambda quads, r, uvs: (quads, uvs),
+            chunk_entity=lambda path, cx, cy, i: {"components": [{}, {}]})
+        models = types.SimpleNamespace(write=lambda path, quads, uvs, tex: meshes.append((quads, uvs, tex)))
+        tile = lambda k: types.SimpleNamespace(key=(k,), n=0, pixels=None)
+        # cell (0, 0): layer 0 in band 1, layer 1 in band 0; cell (1, 0): both in band 0; layer-major, as MapHandle.floors
+        floors = [(0, 0, 0, tile(90)), (1, 0, 0, tile(1)), (0, 0, 1, tile(2)), (1, 0, 1, tile(3))]
+        with tempfile.TemporaryDirectory() as tmp:
+            art = Path(tmp) / "m_floor_atlas.png"
+            Image.new("RGBA", (W * scale, H * scale)).save(art)
+            opts = types.SimpleNamespace(albedo=str(art), export=None)
+            S.split_write_floor(ss)(Path(tmp), types.SimpleNamespace(stem="m", palette=None), floors, models, opts,
+                                    iter(range(10 ** 6)))
+        self.assertEqual(sorted(wrote), ["m_floor0_alb.texture", "m_floor1_alb.texture", "m_floor2_alb.texture"])
+        self.assertTrue(all(a.shape[:2] == (S.TEX_MAX_SIDE, W * scale) for a in wrote.values()))
+        cells = {}
+        for quads, uvs, tex in meshes:
+            band = wrote[tex["alb"].rsplit("/", 1)[-1]]
+            bh, bw = band.shape[:2]
+            for dx, dy, n, k in quads:
+                cells.setdefault((dx, dy), []).append((tex["alb"], n))
+                u0, v0, u1, v1 = uvs[k]
+                x, y = places[k]
+                got = band[round(v0 * bh):round(v1 * bh), round(u0 * bw):round(u1 * bw)]
+                self.assertTrue(np.array_equal(got, px[y * scale:(y + 32) * scale, x * scale:(x + 4) * scale]))
+        self.assertEqual(cells[(0, 0)], [("data/m/m_floor2_alb.texture", 0), ("data/m/m_floor2_alb.texture", 1)])
+        self.assertEqual(cells[(1, 0)], [("data/m/m_floor0_alb.texture", 0), ("data/m/m_floor0_alb.texture", 1)])
+
 
 class ClippedFloorMeshTests(unittest.TestCase):
     """#2953: a floor picture smaller than its cell is laid over its own rect only, never stretched over the diamond."""

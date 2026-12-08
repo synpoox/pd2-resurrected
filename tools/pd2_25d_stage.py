@@ -639,24 +639,48 @@ def split_write_floor(ss):
         band = TEX_MAX_SIDE // scale if split else H
         starts, of = floor_bands(places, rects, H, band, ws.PAD) if split else ([0], dict.fromkeys(places, 0))
         atlas_path = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") if split else ss.FLOOR_ATLAS
-        albs, size = [], 0
-        for i, y0 in enumerate(starts):
-            alb = atlas_path % ((h.stem, i) if split else h.stem)
-            dest = Path(out) / alb[len("data/"):]
-            ss.write_texture(dest, np.ascontiguousarray(px[y0 * scale:(y0 + band) * scale]), scale)
-            albs.append(alb)
-            size += dest.stat().st_size
+        texs = [px[y0 * scale:(y0 + band) * scale] for y0 in starts]
         uvs = {k: (places[k][0] / W, (places[k][1] - starts[of[k]]) / band, (places[k][0] + r[2] - r[0]) / W,
                    (places[k][1] - starts[of[k]] + r[3] - r[1]) / band) for k, r in rects.items()}
+        # #3082: a cell's floor layers draw from one model, lowest first. The game draws two bands' models in any order,
+        # and an upper layer's model drawn first hides the floor under its transparent texels (Poisoned Well's black
+        # diamonds: 870 cells). A cell whose layers lie in two bands draws from one more texture: copies of its pictures.
+        bands_of = {}
+        for x, y, _n, v in floors:
+            bands_of.setdefault((x, y), set()).add(of[(*v.key, v.n)])
+        mixed = {c for c, b in bands_of.items() if len(b) > 1}
+        mix = {(*v.key, v.n) for x, y, _n, v in floors if (x, y) in mixed}
+        uvs_of = [uvs] * len(starts)
+        if mix:
+            spots, used = ws.pack({k: (rects[k][2] - rects[k][0], rects[k][3] - rects[k][1]) for k in mix}, W, ws.PAD)
+            if used > band:
+                raise SystemExit(f"pd2_25d_stage: floor atlas {name}: the {len(mix)} pictures of cells over two bands "
+                                 f"need {used * scale} rows, over {TEX_MAX_SIDE}")
+            sheet, g, mix_uvs = np.zeros((band * scale,) + px.shape[1:], px.dtype), ws.PAD * scale, {}
+            for k, (mx, my) in spots.items():   # each picture with its own gutters, as the band crops hold it
+                (ax, ay), (w, hh) = places[k], (rects[k][2] - rects[k][0], rects[k][3] - rects[k][1])
+                sheet[my * scale - g:(my + hh) * scale + g, mx * scale - g:(mx + w) * scale + g] = \
+                    px[ay * scale - g:(ay + hh) * scale + g, ax * scale - g:(ax + w) * scale + g]
+                mix_uvs[k] = (mx / W, my / band, (mx + w) / W, (my + hh) / band)
+            texs.append(sheet)
+            uvs_of.append(mix_uvs)
+        albs, size = [], 0
+        for i, tex in enumerate(texs):
+            alb = atlas_path % ((h.stem, i) if split else h.stem)
+            dest = Path(out) / alb[len("data/"):]
+            ss.write_texture(dest, np.ascontiguousarray(tex), scale)
+            albs.append(alb)
+            size += dest.stat().st_size
         chunks = {}
-        for x, y, n, v in floors:
+        for x, y, n, v in floors:   # layer by layer (MapHandle.floors), so each model lays a cell's lower layer first
             k = (*v.key, v.n)
-            chunks.setdefault((x // ss.CHUNK, y // ss.CHUNK, of[k]), []).append((x % ss.CHUNK, y % ss.CHUNK, n, k))
+            i = len(starts) if (x, y) in mixed else of[k]
+            chunks.setdefault((x // ss.CHUNK, y // ss.CHUNK, i), []).append((x % ss.CHUNK, y % ss.CHUNK, n, k))
         ents = []
         for (cx, cy, i) in sorted(chunks):
             path = (ss.CHUNK_MODEL.replace("rock_%d_%d", "rock_%d_%d_%d") % (h.stem, cx, cy, i)
                     if split else ss.CHUNK_MODEL % (h.stem, cx, cy))
-            models.write(path, *ss.chunk_mesh(chunks[(cx, cy, i)], rects, uvs),
+            models.write(path, *ss.chunk_mesh(chunks[(cx, cy, i)], rects, uvs_of[i]),
                          {"alb": albs[i], "nrm": ws.FLAT_NRM, "orm": ws.FLAT_ORM})
             e = ss.chunk_entity(path, cx, cy, next(ids))
             if split:
