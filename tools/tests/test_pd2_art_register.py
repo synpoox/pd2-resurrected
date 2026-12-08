@@ -171,6 +171,17 @@ class RegisterTest(unittest.TestCase):
         self.assertAlmostEqual(k, 1.25, places=2)
         self.assertLessEqual(max(map(abs, move)), 2)
 
+    def test_a_speck_in_scale_range_does_not_squeeze_the_fit(self):   # #3076: hellcaves lava floors
+        B = np.zeros((200, 500, 4), np.uint8)
+        B[:, :300, :3] = (20 + (np.arange(300) // 10 % 2) * 40)[None, :, None]
+        B[:, :300, 3] = 255
+        B[100:120, 330:346] = (30, 30, 30, 255)   # full box 346 wide: the body alone reads 0.87 of the guide, in range
+        slot = np.full((R.SLOT, R.SLOT, 3), GREY, np.uint8)
+        slot[100:260, 20:260] = R.resize(np.ascontiguousarray(B[:, :300, :3]), (240, 160))
+        _cand, _box, k, move = R.register(slot, B, (0.8, 0.8))
+        self.assertAlmostEqual(k, 1.25, places=2)
+        self.assertLessEqual(max(map(abs, move)), 2)
+
     def test_lock_holds_a_brighter_painting(self):
         s = blank()
         rows, arts, _ = self.run_sheet(s, [self.entry("f", draw(s, self.cells["f"], (30, 140), lift=40)),

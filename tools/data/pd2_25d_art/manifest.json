@@ -1754,14 +1754,14 @@
    ]
   },
   "0283a47f2c42071d46444c57e501f22e26c5745679a50fb509cb5c97a61f0740": {
-   "art": "93b88ad4a5132056db91671a99c27fe9b55b1856f4d1545da3212efa33f3cbaf",
+   "art": "abc28f189d2d198ad79fd1793e38d02dada0182a87d72980507d0a2fcc2aa240",
    "maps": [
     "tomb1",
     "tomb2",
     "tomb3",
     "tomb4"
    ],
-   "provenance": "01f46d41c8d6f8c03110e403f47de495db1b50b3e2819a4cc79553edbafdb53b",
+   "provenance": "bdac5338418c545098d772ef9bf43b9cf2f27567bc93661c60e7ebddb8267499",
    "size": [
     520,
     220
@@ -2892,12 +2892,12 @@
    ]
   },
   "04352dfa73f42ba4634a42a898692850580768c81f60e1fce78494520cf583dd": {
-   "art": "a2f807dddc62ec5f481e80fdbbd660768741739943778969fd8d890f7b3454fa",
+   "art": "d5413a13b6bcb08d8bd69cfed8516850e138ca7531e968268f739a548fc274ef",
    "maps": [
     "nakrulabyss1",
     "nakrulabyss2"
    ],
-   "provenance": "14537d6ebb661d75ac7d23fa8b02b0a87cfdc904e26f0bb21d3fc3182d94c826",
+   "provenance": "444b2864e27a895fc5018fca6eb08ac7ffc9745fe90af8bc0800645a0d762357",
    "size": [
     316,
     700
@@ -3611,6 +3611,17 @@
     680
    ]
   },
+  "0503347edd572c5e48035117b9e2555fbc1015050c42fd356a28784fe3bc791f": {
+   "art": "5701fbb9489d802f43bf39d613426490a632b1beb29f9bbb3a51dcb261351792",
+   "maps": [
+    "frozenriver3"
+   ],
+   "provenance": "6d424f4ef23495be6302b31bad21c38af40a2c34a64f755f7b2e799f2b29c78d",
+   "size": [
+    360,
+    772
+   ]
+  },
   "05048f06196cea5ad8c90b540ff83a362fa88a63388fcd028637713f3c3501ef": {
    "art": "14712c6188e83825f6f4a039336646d7a8636c5f9e00c0adca09e8151d26a4bc",
    "maps": [
@@ -3816,14 +3827,14 @@
    ]
   },
   "054dc0f21f42597841bd7382510fcb0fc9c1df023f6711afe1dde0143b2e6007": {
-   "art": "0dd5735ff0455c3941cdf3dba6d7cb8f13b2eca51b345b6856270688660447b4",
+   "art": "c351bd059184422453a77bdaed729924f081da45803de76d080defe1b7804563",
    "maps": [
     "descend",
     "descend_2",
     "descend_3",
     "descend_4"
    ],
-   "provenance": "6025727c10ff18cddf34565025dc9f9d20b9b15f85a47131ad35adaf27154a32",
+   "provenance": "cf49d996e81f6f92ada38d5d1c3af7bad19102b46b6da704344e7e2298895fdb",
    "size": [
     320,
     644
@@ -6483,13 +6494,13 @@
    ]
   },
   "091781ce59f69cd07e692d8f12dba974b099af93fc8d7c59179f8ae646f2f58b": {
-   "art": "4404a6c2f5aa89cf6f2b1e61b9f94187a3211b88d246ff9b7065a2eb688959ed",
+   "art": "9173de71a6e92d47596091b95978ebab0f15805708863212c095cabc39eee162",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "0554315367f0884bdbebcc805f4c3450b3018c883920fca8c8775b6d683a75a4",
+   "provenance": "fbf657855b9df7752fb7f5e8a4363763c407f1ea7a5d0d49fa3bf2a99a99f9f6",
    "size": [
     624,
     296
@@ -7520,14 +7531,14 @@
    ]
   },
   "0a6c83a342deda06d91405c5740a680f01400092e9d1dc5583dc6ed06680e709": {
-   "art": "9fab1cbb26c5ff8e4cef0adc757ae738d189024f0e2658270a36bf3d55cf4651",
+   "art": "3758798202d4e2a38de1d8dc142b940df01250318e633240f6f5b59c734b6c13",
    "maps": [
     "descend",
     "descend_2",
     "descend_3",
     "descend_4"
    ],
-   "provenance": "6025727c10ff18cddf34565025dc9f9d20b9b15f85a47131ad35adaf27154a32",
+   "provenance": "cf49d996e81f6f92ada38d5d1c3af7bad19102b46b6da704344e7e2298895fdb",
    "size": [
     320,
     552
@@ -8356,13 +8367,13 @@
    ]
   },
   "0b9b1d473fe1dde2a9b335d6b70515fa73489243b591161d967d128e5cc4b994": {
-   "art": "cbd702c730dca83fffd997094f9f18ae28ee98e1b53a83bb1fca33bc74592749",
+   "art": "3cf48cffcb6298e830d1b32960d8899c51e8d153d81a37fcde23f9e597824fc8",
    "maps": [
     "spider_dungeon1",
     "spider_dungeon2",
     "spider_dungeon3"
    ],
-   "provenance": "89c7b6c9adafa626f13dbad8f773275e5aa65dc3f897ec1c4be8a03844aaaddc",
+   "provenance": "84c53426ecc320ca62817bb78404962e08f6c5e552a03a2e6415e57acfaba6bc",
    "size": [
     320,
     636
@@ -10515,14 +10526,14 @@
    ]
   },
   "0e97bc2ed4bf2a97ea67162243c52315b21116fbc0a9998e45eaef76a2b73b29": {
-   "art": "e51e8aee2f07d7966ca8f4117115a4192062aedaed4d60130e7543612347e3b0",
+   "art": "e77207bedc313e2b75eed7df0c2e74cce021b4cb2bf06e98f67ad27102ef9019",
    "maps": [
     "demonroad1",
     "demonroad2",
     "demonroad3",
     "demonroad4"
    ],
-   "provenance": "5a2c4e0648d0a1bf17b625e6955b7628786bce98f38656c3bc3971531b0dd292",
+   "provenance": "391ce6a532c1b671d220cac0072d05861a9ec86f96eebc4077dbaa51b605c1fb",
    "size": [
     600,
     316
@@ -11146,13 +11157,13 @@
    ]
   },
   "0f78924824dec500734bc3bb7c2c2486be305918960bc722df32615ccc9bf0d4": {
-   "art": "bd044023e0ad4cd36d9677e565212549f885ca60ed59c51848ec690403d5cecb",
+   "art": "39a0cefcb9d8e99c1a93ec4e989132364fd8ae4ddfbd744cdc85a0330b043945",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "57d2907dd70647ca8cbe7e915634f49cf0c33ce856865324c28edd9a0424a491",
+   "provenance": "c56c0dc3176b1f13be06b97b77ce5439104cccaf77b6d4a4dfccaeec01d41891",
    "size": [
     640,
     300
@@ -11584,14 +11595,14 @@
    ]
   },
   "104de7078bd85c7a0aa7fa930271e451662f9626c7473bef5eb0fe9b1d647041": {
-   "art": "51b50edebd38d76d2e5423736b68c8d4720d4124f44f64208f3c0b4ebe304369",
+   "art": "c86e15c1761d0653b732e028a576db49f0737befd34b72760ebefdd5dd9d75b5",
    "maps": [
     "descend",
     "descend_2",
     "descend_3",
     "descend_4"
    ],
-   "provenance": "3d1cd410295da2adc4754892df946d9171b777b17ec838767831a9b1451ad6fe",
+   "provenance": "240658079f49bded9b5e2d99390e0b1c3fb1863aa9453bb7209f85dcc32cc4ce",
    "size": [
     388,
     464
@@ -11953,13 +11964,13 @@
    ]
   },
   "10c106ad4f9f382a205ce3a525664bc0acb89c19f537fe4e9fac38ae2b2f16f3": {
-   "art": "904fe60b31b7f35e955c94d27be0ba755039724f7adb91019dcc7f82f50f5c81",
+   "art": "1c152b7bf7ef63c96a9066028f5164c6dbcfd3f33c8ddd46c0b2aa75dfc3d816",
    "maps": [
     "descend",
     "descend_3",
     "descend_4"
    ],
-   "provenance": "6025727c10ff18cddf34565025dc9f9d20b9b15f85a47131ad35adaf27154a32",
+   "provenance": "cf49d996e81f6f92ada38d5d1c3af7bad19102b46b6da704344e7e2298895fdb",
    "size": [
     320,
     1744
@@ -12112,14 +12123,14 @@
    ]
   },
   "11208532d20b4a6202d5a0babf350e33a703860d5beebf5ae3cb6b571ae549b4": {
-   "art": "9231eddf7905dc08a4bc9ea4220f0ec9eb65aa01dd448c7eb71fca808b5b81fe",
+   "art": "ab681c1efbe0488514e4251c3cf0400c354e0edf3a04760f616a5c21b24f3a18",
    "maps": [
     "monastery",
     "royalcrypts",
     "royalcryptsv2",
     "royalcryptsv3"
    ],
-   "provenance": "d500cad0dbec7dc689b71087c5cdc9095e0ac455377d34e5408f4ba3a58b3306",
+   "provenance": "4dcafd940e411db2e7eaf429cfb01dbf0c8db124812e1583edd758188f9b0103",
    "size": [
     216,
     68
@@ -12473,11 +12484,11 @@
    ]
   },
   "11b051129819d71122a4e7d4c3a66666d5c5b53be85f6a3d3bc5f214e1e3edd8": {
-   "art": "8cf4785c505842e582942112c4b61a058b02b46ae74aa1c45b2e74949c194f2f",
+   "art": "9c852e8eb90ac8ec892e12451bc34a2086a733128d6fe91fd1b0ac6e004cdf84",
    "maps": [
     "lucionvault"
    ],
-   "provenance": "4901ba3f100e22881c7df631cb5091996e81a982c957190803c8eb5969a5bcfc",
+   "provenance": "3cbec45f6e1b210468cc5ecdd264ae86a9271a005d6cac3977154e6d42ab1641",
    "size": [
     412,
     912
@@ -13129,11 +13140,11 @@
    ]
   },
   "12a6d406e04a18adcdfff702fef4a0b870048d608d21338755748912b80b1838": {
-   "art": "b45df1e60dcbdcf1474e6eea68e20561a7548de82332cbdf518cfa605d8e1ead",
+   "art": "07d84bcd6dede193490b998d7295e0c53c22853fa156117d53ebf56a99066bc7",
    "maps": [
     "zharice"
    ],
-   "provenance": "f87412ccebbde2a3c8b679f381bbe4b96055b5bffd6eea72c43e0379ac3ec340",
+   "provenance": "8579be3c20e6023f37aab7d787979aec62dfecbe64dbdcfede766fa0ebb80522",
    "size": [
     404,
     1940
@@ -14580,13 +14591,13 @@
    ]
   },
   "14cf719bdcf24f297b4af26cc56f0a893c2955d3443dbae88cb94342c575d933": {
-   "art": "22f9600d95970553ba77fa4c8ff39881f56def1b266f5320437c1e70a696839f",
+   "art": "3d34ca3a46bfd6028d1e37ad7cca9b6a3c55659a58d23dd38d5dd35753702e7a",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "11a06e26eb64dc32c58abad984f0807884be652f47dde5635c4f44733cac647e",
+   "provenance": "b4845e6cd42177ddae44f5a8e2636a999e0d902a404ffbaa0125dfb445da21bd",
    "size": [
     632,
     308
@@ -15079,11 +15090,11 @@
    ]
   },
   "1574bc80d88e604877bbf37ca585df1b2379fb81463f42ece857302acf1833f0": {
-   "art": "92ccf8b87a6255b611a59223e1d812270ce063099e7a7346a91e8e4b891e7bbc",
+   "art": "e58f947decf9012d207f9d73274a2e9e2b0b3c9d5462667a9f5c4ee8531a4f29",
    "maps": [
     "holeofterror"
    ],
-   "provenance": "6c35d4aef23dd90f28322a6ad136165ad2e02f8fb269443b8d71e7b468fc5b97",
+   "provenance": "08455ec577d48bce61f5ceebaf396f65bd53f0b9d04a24e90c2de0d97b0ab674",
    "size": [
     528,
     300
@@ -17673,14 +17684,14 @@
    ]
   },
   "1964cf17c672bad4c86564c993ea05906ed4e0f4c1620cea50707055a0080fe7": {
-   "art": "ba048e263e08b1a58795926ea39d84a23b6d185b9854a4b15d2b7723ccae6b1d",
+   "art": "cb5be28b0d93ef4f9085779dbdef87baee3ba493fc9639dd78a77966842bbf84",
    "maps": [
     "riverofblood",
     "riverofblood2",
     "riverofblood3",
     "riverofblood4"
    ],
-   "provenance": "cdd7f8d93d64776bd17debe8b2c0035c493f160bf7baa7ec0f5534bb474736e3",
+   "provenance": "06878c7ab3175e1e28da1796f20f9ac828edd0587414918c48d828e35ccc6879",
    "size": [
     480,
     928
@@ -23767,7 +23778,7 @@
    ]
   },
   "22b742267dab7edf67d9262e13aa27a2b8eee2a7b445a30d3453ae79a4ddbe1c": {
-   "art": "78215ee2f568790c01b09b352b37f4cf6932c593ac99023dcbf845dd0a19b4f0",
+   "art": "44a6676e67a9e89b7f2c22f013ae22961fb03fbd47e5d9d790e4992598681622",
    "maps": [
     "library",
     "library_v2",
@@ -23776,7 +23787,7 @@
     "royalcryptsv2",
     "royalcryptsv3"
    ],
-   "provenance": "d4710d59bb7306a854c0f36131a9db29e9b3e66bdd1ecdcb976302e57db70076",
+   "provenance": "b31fe9c5dcf1e1c233e47246a209e727f63143021fd0b1886f7982ffbbe89504",
    "size": [
     408,
     748
@@ -25205,13 +25216,13 @@
     ],
     "reason": "owner rule 2026-12-06: Act 1 retry pending (act1-retry); best Codex attempt ships, re-register if the retry lands"
    },
-   "art": "3b112f187a792b29f0424f38b43532135919cf4822583e2fd434e78f52e666f6",
+   "art": "db8903b539e05dd6bd46fceedd12e0371926adb5891a7aa1fff1ef667fc28f25",
    "maps": [
     "tristmap",
     "tristmapv2",
     "tristmapv3"
    ],
-   "provenance": "10c20cbf7c43f194005ecbf1f65639914adb8d36e46af4d4373014fb022b0e92",
+   "provenance": "0f371f5a591002cc9a4779389758b593f2a65f3786f1ce4da5d88f6b3e6fd0e8",
    "size": [
     416,
     520
@@ -26315,7 +26326,7 @@
    ]
   },
   "2636650b666b2671f542818c90b73be9c7fd8e1a189eb13e8df5742830cccadb": {
-   "art": "19873ce470ff1c4b32b655fdf07118c34fb42b7034046a1218932ff450986acf",
+   "art": "c12aee7a8f02f7cbef7c52b5164714dc8c3c01dc15cf1143b4a147d2575b35af",
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
@@ -26323,7 +26334,7 @@
     "necropolis_2",
     "urehcity"
    ],
-   "provenance": "13252aa5e21154559212e5915ce5af14cf8e1f996ce2dadee7f87b5b8e53bc13",
+   "provenance": "c0d762f97b168806e0667af4ecb9f3e9586e00a882ac4b2335a08c26a946af75",
    "size": [
     208,
     144
@@ -28224,13 +28235,13 @@
    ]
   },
   "291c5ac9ccd20eebe2e110f2cd453ce76ebe5d98a2960076fab6a3f1c114664e": {
-   "art": "983a2573aab7074da972bae04770175d5621bf29e1e6f2359c1b8d07100c989c",
+   "art": "18da8edf22f924e5a06ddf296b1689f5b1c080fdbb9d189538b25f7cef3d72fa",
    "maps": [
     "lava1",
     "lava3",
     "lava5"
    ],
-   "provenance": "51fff14851073df75dc8321239cf4844ddea278c67d39fbe081e5fd2bdcfcec6",
+   "provenance": "f6bc83f1b3fe80ba4aa59702f8a868434170f8a3426dbcdbce3828d2884a6cbf",
    "size": [
     600,
     316
@@ -28698,13 +28709,13 @@
    ]
   },
   "29cc6bdd12a75066c4636607d6410bb1957cc5c78834194d44f56e005347fb9d": {
-   "art": "53021db6b64395286c876a14c62da76245d39bc4db44a02c1af18e995d4a6023",
+   "art": "2009cbc055818ce30d36b7154e643332a4a851e90fa00c78051cb4fb27ca5a31",
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3"
    ],
-   "provenance": "4402f86a83231df169a434020934cf96b7ce97afa4165a1c926253f7fd98c303",
+   "provenance": "4d98d9f51ff669d21fad7e8d987a3a322abbb6b791cb539f9f0ee58417d010fb",
    "size": [
     432,
     1032
@@ -29200,13 +29211,13 @@
    ]
   },
   "2ab7dcfbcd1d341169da984ad2f127bd554626b25bbbaa3b7dbad3be79c50a97": {
-   "art": "3657ee179b513c247f129ebbb5cf59c87b7ba4e47168ff4f72637d6d2ee8fa0a",
+   "art": "ba486897a29fabd996cd70e0568e831124e27c785403f325ee15c48b54fe6edd",
    "maps": [
     "ruinedcistern",
     "ruinedcisternv2",
     "ruinedcisternv3"
    ],
-   "provenance": "0ace1a5d55f1228d14b59b6c232e743752d68a747a571aabb475e7f8be20785f",
+   "provenance": "04cc433532c9c54ac9d2a728f57c55f24895e35475618281c3de231dd0bee5ec",
    "size": [
     200,
     552
@@ -29368,7 +29379,7 @@
    ]
   },
   "2b0c45eda16c38591417b2f79941c9921288f32bf392769a781d82381a37b150": {
-   "art": "28c8d971e85779e09b344df51c95e822e09ff9213f77fa0a94f985d9fcce4bee",
+   "art": "3cf7cb0df30e7daf9df8bbc9af6e6d7c611639ef11e602abcb251dfc48660657",
    "maps": [
     "jungle1",
     "jungle2",
@@ -29379,7 +29390,7 @@
     "necropolis_1",
     "necropolis_2"
    ],
-   "provenance": "428ad340fb482353d81f2c1071492b27bce65e0b4e153dade0837a76641d1e69",
+   "provenance": "f4dc5c0976655d1fc947386d1cbeb014cee7da80951515a9fde62de731111532",
    "size": [
     524,
     1040
@@ -30256,13 +30267,13 @@
    ]
   },
   "2cbab67cda969d9bd358d91d6756c7ecc098375810c7ad265ad048cb78d3bac4": {
-   "art": "687840795b02f0cccccf7e45c13b35887b46ef6dfa7e35616a3fe321137ce1b5",
+   "art": "d94de8463eaf6d80e0d8d0dcda04a1b300a9edb92798731c3a687e58baf11408",
    "maps": [
     "library",
     "library_v2",
     "library_v3"
    ],
-   "provenance": "d4cd127cbf2213e2a9b684411254b220b0efda5c4df0b55a058bea554ac24125",
+   "provenance": "c7e3a3321f508de71abd56a290692e3cd53752608a3025329cf27523e5d3da22",
    "size": [
     320,
     488
@@ -31910,14 +31921,14 @@
    ]
   },
   "2f29e78100702327f4606906ed6fedee968353e893c52ee8d3fadf548d972d65": {
-   "art": "d20af9a534b8f24643ef59c422e20e44ff7754f1d971e6ab4aa4c7d9c8eb004b",
+   "art": "fc2c5370dc1b0ab17b1f9bf0b65cf68b6cd568ab10552deaa7e2934a7910bbc7",
    "maps": [
     "descend",
     "descend_2",
     "descend_3",
     "descend_4"
    ],
-   "provenance": "6025727c10ff18cddf34565025dc9f9d20b9b15f85a47131ad35adaf27154a32",
+   "provenance": "cf49d996e81f6f92ada38d5d1c3af7bad19102b46b6da704344e7e2298895fdb",
    "size": [
     208,
     1296
@@ -33239,7 +33250,7 @@
    ]
   },
   "30fff2612aa2c67943e5fe2041fc916697e631b5132de2b306b04bbc4142e27a": {
-   "art": "9e898ddcf530ee1a3604177e45c37db44bbc3a26b430f4e9a5d635625048cc61",
+   "art": "e2dc40169c0acf9c46e368ebdf4a6fe7481d32ebc8ff908b492f1730df413519",
    "maps": [
     "ashenplains1",
     "ashenplains2",
@@ -33247,7 +33258,7 @@
     "descend",
     "descend_4"
    ],
-   "provenance": "783cfbb923de5a59ecb816129289de07b341f3aaf48df0a247fddabfe03a24d7",
+   "provenance": "2baa3812b625ccd4d9016c48903ff14b8d9b6f70d1a6a53dd01e4024f805d772",
    "size": [
     440,
     724
@@ -34194,11 +34205,11 @@
    ]
   },
   "3272c582fc09a4ea69fe74a23427895269fee2b30d399c1373b280f9790d0e26": {
-   "art": "254d82dab180ba7d8d4b5a8375850f48755f1932c1da0f9a5903e277548ff601",
+   "art": "ce9b75df150be499199fabbbcc98ce79eb2e542bb8529f48a103748c7c782e87",
    "maps": [
     "zharrivers"
    ],
-   "provenance": "4e41f5399d966049ebd8bbe09c34f4c729c638f58bb8c9032a416d2ea75a093f",
+   "provenance": "8ca35b540bfa90dcce3a31eebd7b7cc03d0deccae476790f271a147b85bf3497",
    "size": [
     608,
     752
@@ -38396,13 +38407,13 @@
    ]
   },
   "38fe5eee1a83fca89b454d7696a5637e9f6fe5b3c4d63dc306cb0d21dd47b19a": {
-   "art": "3ce588362afa9e3dd5322d7af695cb818c089d3711371732fb7aa9ef77e380da",
+   "art": "d81f8ef2e45b9a1548ff3eaa2aae56b8822eac822eab41830069e3ada8d61b86",
    "maps": [
     "fortress1",
     "fortress2",
     "fortress3"
    ],
-   "provenance": "0748a1c414333aa499734d930bb6031564a10f148870ce8b55ed3217a4197b0f",
+   "provenance": "2037cbc984a492fa6d6065a335ee30facbd1e3b5545bceb7309ee9c373427286",
    "size": [
     404,
     356
@@ -39489,14 +39500,14 @@
    ]
   },
   "3aab286cc3b6790c5647d39fb950198088dff5390f268c561aaf823ffa269cd5": {
-   "art": "73984a49e0c93252f3e99761dda1cc3b7b2f547a8431e93f132b4b7d7ec51f97",
+   "art": "8fe13371e8bb3cae1ae3daec02ef2944f34651bf92157a54a913487c82ff21ca",
    "maps": [
     "descend",
     "descend_2",
     "descend_3",
     "descend_4"
    ],
-   "provenance": "743effc7b098c235746ba190122f60516d7e5bab38a0bb675e9944f8c6f2b4fb",
+   "provenance": "960a45754b82a274554526ed9543891699693921171775a57ce33e5139b2fb04",
    "size": [
     280,
     544
@@ -39850,11 +39861,11 @@
    ]
   },
   "3b00b286c1f23e80f8537eb81dde75efa4e52cb607f250a2f91134403224540e": {
-   "art": "0c063a91afca2bab8a696ddaa8145b080f6cce63eae9651cb2bfa69d9c87c299",
+   "art": "475c8df3962a5d4fa5c48145f19a86fe57f0322d0a1978f2b6347682e641efff",
    "maps": [
     "zharice"
    ],
-   "provenance": "f87412ccebbde2a3c8b679f381bbe4b96055b5bffd6eea72c43e0379ac3ec340",
+   "provenance": "8579be3c20e6023f37aab7d787979aec62dfecbe64dbdcfede766fa0ebb80522",
    "size": [
     392,
     1972
@@ -44776,24 +44787,24 @@
    ]
   },
   "42176d3d51bc8036409f69a88f100ffd02fadfa9743d546923a7db18845da185": {
-   "art": "05516370d54930a7b3c231cb52f33be1905bbd2361fc34e05b3ba05220a1427e",
+   "art": "31eb2f84eb7fa90b2541ec32bf76aa82fd67b5fcd50435b7cf7dfd718441b54e",
    "maps": [
     "library",
     "library_v2",
     "library_v3"
    ],
-   "provenance": "0c56d3277eda732cfffd96abb1be6a29f80721e782de35b79458af7ba607e9fd",
+   "provenance": "8d83cdc818feb0810423ae896ad9f0f9b1fd439b78e1980050fe1257f030ca32",
    "size": [
     408,
     748
    ]
   },
   "421bebb365054295c5fcbc0d65dce35b8ed08c6fa599221a7a0562a552dafc5b": {
-   "art": "f9344a4b8bd2bcf920c55e2a7fbf1eb2f7e529c7d2de69f5bf02c667b7770562",
+   "art": "b99ae2bc4c50c60a524d9a474d4f9fddc2c9cf072fba0d413f7ffb685d61c0f6",
    "maps": [
     "zharrivers"
    ],
-   "provenance": "c9c83bdde5f0ad41aa0402e9ce19ca339e2bdc4e0734f55c5798579e398b193c",
+   "provenance": "f55cf475994436d7c22b8b7a3522ed2b67d30b1dcf24f12a2b0c3c7593d14a79",
    "size": [
     248,
     884
@@ -47770,13 +47781,13 @@
    ]
   },
   "4641eb31951911fc8e3e42505f68fb62815eadd198c4612abfaadf9a7594a327": {
-   "art": "320b69dd38d8620a13b341aaa3ada0a78ee407b800cfc540549197179ac7c176",
+   "art": "10d560822f10937dda6dd8bae7790a453845f0fe2dfcb58881259ddd47a83cbd",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "57d2907dd70647ca8cbe7e915634f49cf0c33ce856865324c28edd9a0424a491",
+   "provenance": "c56c0dc3176b1f13be06b97b77ce5439104cccaf77b6d4a4dfccaeec01d41891",
    "size": [
     600,
     292
@@ -50283,7 +50294,7 @@
    ]
   },
   "4a1d5151c6dcfa130227a03ebefb8f427f4afffde128ee271f7eb6d74feb98b0": {
-   "art": "33992243718e95e9cd522432ce87bdda2607be158f73163792fccbb3c8f8eacc",
+   "art": "5e90d7b86019b986b62a5a9a897364ab77cbc3eb1d119571f6e97423a99ff63a",
    "maps": [
     "dakenshar",
     "fortress1",
@@ -50295,7 +50306,7 @@
     "siege1",
     "siege2"
    ],
-   "provenance": "eb85205c2e12e3c5695272d49ca9ff2388185f9fe6e6491de4cfbad4a401a664",
+   "provenance": "65519b49d5c13e67324f580134ae1090bde4e332e69a5b9871a933ebcc096add",
    "size": [
     332,
     1348
@@ -51554,7 +51565,7 @@
    ]
   },
   "4c147cd44f92c32c8ae6b8fa39e4fa421d46a36732fdafba047ad8a7ee879197": {
-   "art": "b1a5b8c25864dbab5d7c455289e15924e451dd85ab245c92d0ec5a1deee3e339",
+   "art": "1c6a7d73dad0afd5e3544966a524aebc0260a8f4b3d521a0989dc034fe9ca96c",
    "maps": [
     "library",
     "library_v2",
@@ -51563,7 +51574,7 @@
     "royalcryptsv2",
     "royalcryptsv3"
    ],
-   "provenance": "d4710d59bb7306a854c0f36131a9db29e9b3e66bdd1ecdcb976302e57db70076",
+   "provenance": "b31fe9c5dcf1e1c233e47246a209e727f63143021fd0b1886f7982ffbbe89504",
    "size": [
     408,
     748
@@ -53661,13 +53672,13 @@
    ]
   },
   "4f604bffa950935db0ad3d6258d34f8f1546aa369c743d61da43e70382c96bba": {
-   "art": "4c38dbbf869f41f50885fb8e54dcdb13e3292365d6c87df21111e5af9b32b4fd",
+   "art": "be328a83699abf4fac65bfd5b5719a1691fa06618690b15477d317daa87ec527",
    "maps": [
     "descend",
     "descend_3",
     "descend_4"
    ],
-   "provenance": "6025727c10ff18cddf34565025dc9f9d20b9b15f85a47131ad35adaf27154a32",
+   "provenance": "cf49d996e81f6f92ada38d5d1c3af7bad19102b46b6da704344e7e2298895fdb",
    "size": [
     320,
     1712
@@ -55957,11 +55968,11 @@
    ]
   },
   "5319293e1f4854ddf1d3e2af4bbb9b67d29a7b4a832c58276378ef8c417e44d9": {
-   "art": "2d3777ccfe3325d4a18f26b90cb66e568f76ac4bdabf5e0f3a11cfc51e738901",
+   "art": "a0958001ad437bbb966df3b38fdb0c7288e38b58a512edd74ca77c64e2d74a89",
    "maps": [
     "zharrivers"
    ],
-   "provenance": "c9c83bdde5f0ad41aa0402e9ce19ca339e2bdc4e0734f55c5798579e398b193c",
+   "provenance": "f55cf475994436d7c22b8b7a3522ed2b67d30b1dcf24f12a2b0c3c7593d14a79",
    "size": [
     228,
     644
@@ -56950,13 +56961,13 @@
    ]
   },
   "547c6c58a60e6c78acc311c940648229384040aa21126ec99f522d432c4c612f": {
-   "art": "2b8da410c340c9077ce5266ca13d98424d9fd2ddbbb81e8f1467af76208b80bf",
+   "art": "d058dd4905ca380ef58a20c3a405303ee510c750a51b597a57623853a4b997c4",
    "maps": [
     "tristmap",
     "tristmapv2",
     "tristmapv3"
    ],
-   "provenance": "658655d5f564e4d84520382fcd5c13e05f071f6dfca3e3bcd6221add764fc274",
+   "provenance": "b3a1f0c17cc5f588d82c0158349e0828e5c87314014ccc172934f749c42fbca7",
    "size": [
     624,
     696
@@ -57647,6 +57658,18 @@
     316
    ]
   },
+  "5576a60c552e0559c9c9d718390bd4dd49e3d4ed542dcf4cbb36efa2f5e30c81": {
+   "art": "05a470cd024efd854b911371ca7af7aac519ff18082169777f59bbd06c66b182",
+   "maps": [
+    "frozenriver2",
+    "frozenriver3"
+   ],
+   "provenance": "3352678d3b4fe5062fcf253417f0618f707f1077e7ac8872adf09f5fd07cd4f5",
+   "size": [
+    640,
+    316
+   ]
+  },
   "5577449c3cb2d111d6127b8e95a12740412069729ee9fe7373e3c8d6090905fb": {
    "art": "5248b86312de703bedfe0de5d6df3537421e272e28b07cfee56d4120dd83e9a8",
    "maps": [
@@ -57728,11 +57751,11 @@
    ]
   },
   "558c756d437f8d4f76455c0914e6dbf22a00528328c5ca853375e6009ba126a5": {
-   "art": "360da782fc6d84146d98dcf5441998f19931c3e3f5440a39b6868c4cb40e7e51",
+   "art": "22e98e5ab823f2b9f2177fcc17e59c99fa59c9abfc0c1d14fe358769feed3fbb",
    "maps": [
     "zharrivers"
    ],
-   "provenance": "4f16b634105d0a28d05ca3b437e5b2330c76c38dfe5ee44df4c50b7dd7d9c568",
+   "provenance": "e3aca3d619ee221e78a170183c2e9c9a0b14bbd920bfaa4fcd93523b6b657cd6",
    "size": [
     596,
     740
@@ -57851,12 +57874,12 @@
    ]
   },
   "55a9ac59ab6ea71cd05d47915d5df1d6569472931bfcbc9419494b934d561fac": {
-   "art": "d67acf18b8cfca5d51438f6622651210ae55f62de2cb1ca9b85eaafa70e22d75",
+   "art": "e78a8a9e6d2dcc7db5e69bdf25b0809b2627440623584493097155e7194b0076",
    "maps": [
     "descend",
     "descend_4"
    ],
-   "provenance": "f26790fcd4d008d9a56886485802d5253810d30b475594056060fa8aa9276934",
+   "provenance": "ae8134e19c9e7ef0cd5a904d148b5be74dbfedf46802f60226e19b6c47fa2578",
    "size": [
     544,
     1692
@@ -57917,7 +57940,7 @@
    ]
   },
   "55d4a4f7c08e05c032a300875f958b6b4a68d27ba63a1492cf0e99654d0c5026": {
-   "art": "7e1cef6a82720ccf1f8c6cb050135f984c79b8e4a43ac0687e4569a00240a496",
+   "art": "65536586800d4998a949e719a009188e2dc32817cb0dd491bb4339dc46aada37",
    "maps": [
     "jungle1",
     "jungle2",
@@ -57928,7 +57951,7 @@
     "necropolis_1",
     "necropolis_2"
    ],
-   "provenance": "e8fe618aac712fac4694140b30b5d6aca76bd108c33f2b48c893076c851b7afb",
+   "provenance": "7dad99dcc42b10a9d3aa1de1b53b23e68ef85e634426d5371e58e521722dded0",
    "size": [
     232,
     524
@@ -57974,13 +57997,13 @@
    ]
   },
   "55eabf839094174e83826d8f5d4e22d40d172b23727201a1786c309d7624fc48": {
-   "art": "697e8d783b5cb5b43b6e2c346b64ff781408336dd6e4cb6201f44f9ab86b3ae1",
+   "art": "0feb0eb6928a83c8b33829c691cc473330addab0e5b73fde556a97ea2127eb91",
    "maps": [
     "torturehalls",
     "torturehalls2",
     "torturehalls3"
    ],
-   "provenance": "52d297e7db0f41dbc037815db5d2d8631c96c662035cf9d146bf609035b476ed",
+   "provenance": "cb257ab09f74f1e8bb3d71b93a966bde5a64535dcca137b2004c096642b2b62a",
    "size": [
     424,
     728
@@ -59217,13 +59240,13 @@
    ]
   },
   "57c376187d9655c4d81b01eebded05c48906c888657a9fc02a991dd89287c675": {
-   "art": "43fd93d6fa24204e21c692f2b203be436d6870ab8bb5362e7b351901512d0be7",
+   "art": "1488010e3f164103f879a570a147b9dd14356fae308396510e85cfe4d607e55f",
    "maps": [
     "lava1",
     "lava3",
     "lava5"
    ],
-   "provenance": "29864fa894ab4084cfb0be3a8eb2d46252b1a43d2656077e06917c71d01f94d3",
+   "provenance": "35b07684a5e6d3a4484fdf66b46dd0e5d512973566000cbdaf46d4ffc437ec02",
    "size": [
     440,
     1380
@@ -60476,13 +60499,13 @@
     ],
     "reason": "owner rule 2026-12-06: Act 1 retry pending (act1-retry); best Codex attempt ships, re-register if the retry lands"
    },
-   "art": "3ece3507a22d42a7cb1bd8111fbe1b417eb57ec061e117c76026678effd79160",
+   "art": "e0109d8ae79d315cebb0f1488f822840b2fa93380ab5f5f540b232ca7dca7b6b",
    "maps": [
     "library",
     "library_v2",
     "library_v3"
    ],
-   "provenance": "7076e21f306a057e0fc4022ee34aa57b5d1c85de48e33f343eede50653a96650",
+   "provenance": "4382a3729e202a076aa104e93ce5389506c8bf040341b0c2f53633de19aab220",
    "size": [
     388,
     464
@@ -62045,12 +62068,12 @@
    ]
   },
   "5bca2319085e104176f9cb0c2797d5fd4a0dc1aa474d9dbfdbda51235d58b292": {
-   "art": "365162a20d4a044db3d75c9eb6a54dc5b30c3a719273a1a4ad88bd543e8c910b",
+   "art": "07326af8ef9cb3a5b615f361f3bb84997ceb1e28e4363a73eaa24c9da53555c4",
    "maps": [
     "shadowsofwestmarchv1",
     "shadowsofwestmarchv3"
    ],
-   "provenance": "708313e2de6d3129031a6dbf34377192a10d52a375521fe36a53ad15b035496e",
+   "provenance": "4072abccfb25d9cdba59c6ad275930c2160c73a99fc01e4a6179b2fbeca627ca",
    "size": [
     384,
     536
@@ -64247,13 +64270,13 @@
    ]
   },
   "5f4bbe698482f2c6886373febd84e50401b8f50e6900637f94b3c1d581befc03": {
-   "art": "37d317ac32796bb75043c4f845a4958001bc0e9a4f2a70a788776be257da12fa",
+   "art": "84e65f3d9c446bb867dfb3f96e363a7b54f84f24e937c9b5e80e4f7627c13f17",
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3"
    ],
-   "provenance": "4402f86a83231df169a434020934cf96b7ce97afa4165a1c926253f7fd98c303",
+   "provenance": "4d98d9f51ff669d21fad7e8d987a3a322abbb6b791cb539f9f0ee58417d010fb",
    "size": [
     440,
     896
@@ -66024,13 +66047,13 @@
    ]
   },
   "62086b634b9dfa49046d0863cfb4b795a243d1538879e92dcc5e2ea941b826c3": {
-   "art": "4a249caf2e22109f294c5f5dd062818ff6628ad113fdee6818802051a50d1f67",
+   "art": "a1bf3a9682b6eeb6ca8afe5072c2a21f7fddfc1760fe28f57d96d7cb6608c59a",
    "maps": [
     "lava1",
     "lava3",
     "lava5"
    ],
-   "provenance": "29864fa894ab4084cfb0be3a8eb2d46252b1a43d2656077e06917c71d01f94d3",
+   "provenance": "35b07684a5e6d3a4484fdf66b46dd0e5d512973566000cbdaf46d4ffc437ec02",
    "size": [
     280,
     856
@@ -67571,7 +67594,7 @@
    ]
   },
   "63fe1d63d39e5ed737059042c56773a9e0e07271abaa102f52e4793c6952df7f": {
-   "art": "73e72abdc2bac11ed752a8b639ca537316bad2c710756190600245114009615d",
+   "art": "cc486af1a14d64f78d81c843b9c82f605338d6773f2132ebbbacab7e21d7851e",
    "maps": [
     "jungle1",
     "jungle2",
@@ -67584,7 +67607,7 @@
     "urehcity",
     "zharkurast"
    ],
-   "provenance": "3f46448c01aba1124b1ebaa7b5ba0b38ac61838f81caf4c112e2f9e96d20b145",
+   "provenance": "0d94cb762edd588da2057385ee3810d721223b69af6ce4033fe3c5366daa24ee",
    "size": [
     388,
     376
@@ -67735,6 +67758,17 @@
    "size": [
     320,
     512
+   ]
+  },
+  "643e4e8161cde2f14a887b174a02140f5546bbe24792b0c4905d2e7ef4b099fd": {
+   "art": "96f98b22c9b1dc553c30576382ee1442274e936075abbbab9638b92b31132a7b",
+   "maps": [
+    "frozenriver2"
+   ],
+   "provenance": "650023e1f14158cc78a5dca59b39a4e141de46701d599282a968f388416e0dce",
+   "size": [
+    336,
+    684
    ]
   },
   "643fa0fb10fa45dbd858b20804ba666ddb4cb0234956567c0101550076cb0912": {
@@ -69856,13 +69890,13 @@
    ]
   },
   "6771ab5240842b0534911845575c3a45231c513206d131750e47b8fc61bec306": {
-   "art": "71b6c792730669525136002e2f57778eeddef4ce561377b62abbe29613bd7627",
+   "art": "a9f7471136c04745afa78bf656d75fe99055c9b6a4b5da75d5d98b7da62d7824",
    "maps": [
     "tristmap",
     "tristmapv2",
     "tristmapv3"
    ],
-   "provenance": "07d175124151d838fd51fc5d438d4be340fd695012d7e0de09fc65c20efa5f54",
+   "provenance": "7340c2717adc357d178ca0c274e5ee56dfd4414dfc7ce9f8782461935a19e525",
    "size": [
     440,
     724
@@ -71156,11 +71190,11 @@
    ]
   },
   "696b93fb57cc3a49a9e87a29a6aa4a10a1a2781c2c2a950d8569db4b9a8ef9f7": {
-   "art": "005bb26e38c0ef7cb2c3a67ee396e4e3f5cd61c20af1cf7a56080108f09c3758",
+   "art": "d96bc4467b7753dc6a2489c3644a8e3910260620d9984a4f2e8cb0fd28f1ef8f",
    "maps": [
     "hellcaves"
    ],
-   "provenance": "e52247f2cd19017b19048bf2a555d46db12256913cc149805e8eb223e4afa506",
+   "provenance": "0644c0fefe8951679358ee5248def046c9076c614ae0c915e0434fbbbec0c131",
    "size": [
     604,
     316
@@ -72762,7 +72796,7 @@
    ]
   },
   "6bdd104371641751798f1658d13e4499d89c927f7ed2f48c1e8c206bb654c96e": {
-   "art": "a56edcd49c77e3e9d2a5cbfeb36a7e0a0957a99385c68a7000efda48ffee359b",
+   "art": "99ac45be8dfc6ea70cc8b199a68a6e1ccb0a679423f96f99474f9e949bab262e",
    "maps": [
     "ashenplains1",
     "ashenplains2",
@@ -72772,7 +72806,7 @@
     "descend_3",
     "descend_4"
    ],
-   "provenance": "783cfbb923de5a59ecb816129289de07b341f3aaf48df0a247fddabfe03a24d7",
+   "provenance": "2baa3812b625ccd4d9016c48903ff14b8d9b6f70d1a6a53dd01e4024f805d772",
    "size": [
     344,
     256
@@ -74922,12 +74956,12 @@
    ]
   },
   "6f55e0e81f78b1c7181b839df379986d22bad0c27f8be6567b967c2e1ece5ab5": {
-   "art": "7c9a6ec94734c4d3b0346795e57e611e90acde6adc95232af489b1d9c14e4477",
+   "art": "f2a78a7b6061ae170239fc2b072cc490e5f5e0c89ed4d11848ced40c4655180a",
    "maps": [
     "siege1",
     "siege2"
    ],
-   "provenance": "89f56a0e2cd9647461510438f8e00f881021b9bdc7db586bea79eee58f625a63",
+   "provenance": "e74fef5b1aabb5037a322bffecc7f6c8dbf8c86f8bb7aa2ec40b5f1f0c2933d5",
    "size": [
     624,
     200
@@ -75463,14 +75497,14 @@
    ]
   },
   "7047b7264332d760f17758428545c852552a198ffdfbf22438893a7f8da80da6": {
-   "art": "cac21464609f48ed5ac7285ec19080f7e3a01eb75fd8bf0de3b4d7c590e419eb",
+   "art": "9bdc7826ff2db7011e9e3587a2bd5fb7a4380eeb1387c2fe5b422a187744ed6a",
    "maps": [
     "jungle1",
     "jungle2",
     "jungle3",
     "urehcity"
    ],
-   "provenance": "d5b64eb18774459544999748915aa51c171eed2a84980498f3f4b4b358960dda",
+   "provenance": "38f8d00575318d2dc80844bddc869826f35b4d6dfe2eb4aba5e13dc497f90b55",
    "size": [
     400,
     844
@@ -76648,7 +76682,7 @@
    ]
   },
   "71fc4244c919aa2379cdc49d6bae9580c0677b4f03bbf7baec5fedb952882cfd": {
-   "art": "560abf7d4a60051be0629f11dd31cf1e12e31500800f368398758de2cea8c42d",
+   "art": "bdf5ef43f80621abe36a5425e364d74ce7ce6751f8f7942c817f06e2ad959cde",
    "maps": [
     "fortress1",
     "fortress2",
@@ -76656,7 +76690,7 @@
     "siege1",
     "siege2"
    ],
-   "provenance": "8619f136e4079c46ec1b691d58a310a59a8ea078e914d398b9eb7c0c066decca",
+   "provenance": "708f5a2352720cc92dae6759227a0c303251d95de15098118a47a333627b9b31",
    "size": [
     404,
     356
@@ -76791,11 +76825,11 @@
    ]
   },
   "721abcc908b8d1e888b9c722352f09d02b03726d99522779c5ce4e33ff46ce7c": {
-   "art": "52613b5c7a91d859645eb39474bd0c3f3cd4dbc9e50244903c66eb3516c42b0a",
+   "art": "e221e3b10db813e37f3036005cf988b5d32189855fa561fc76c0401bea2f1f9c",
    "maps": [
     "fallengardens"
    ],
-   "provenance": "8ca434940d42d2fe2919314333683ed7e2c49cf4d0d90177fb0511f225e0a937",
+   "provenance": "beb8cb60370fcf26bd910b1e62fdf88705ea580b419a0871be6d2e3d1e503360",
    "size": [
     232,
     524
@@ -77248,7 +77282,7 @@
    ]
   },
   "73001d1b41da41ac45f571aa7b97c975aeed2a893c156f1e0894068039ff7ea6": {
-   "art": "219d04f898b93f02eb0b2ddc435366d12f72d7597ebb8bd07b37e53f6a25d53a",
+   "art": "7128d8651d3299d046c2b22e965478e4ac01510d8b14914072045b6feb7ea107",
    "maps": [
     "blackabyss",
     "lava1",
@@ -77258,7 +77292,7 @@
     "sanctuaryofsinv2",
     "sanctuaryofsinv3"
    ],
-   "provenance": "f361efc643276ebba4a69b63080372945c57ef805cab199245242295dbba2fd1",
+   "provenance": "0bd203bcd62c8c21fcb0dfdfcf41d98fd6ffbd77bf604b1e4f79f8c1b72d7ee7",
    "size": [
     460,
     388
@@ -77470,12 +77504,12 @@
    ]
   },
   "7358574ef8d71d2fd26897d4a92bdb76d5f95b72647e4179933ab9da8f91d050": {
-   "art": "ff8ff0328d45c4166eeee9c87ee697005716a21eb38b6466cbf3ffe59dc919d5",
+   "art": "86daa395b7a92e53331197627cb7046032639f37487151760f91d1ad54cf59a8",
    "maps": [
     "shadowsofwestmarchv1",
     "shadowsofwestmarchv3"
    ],
-   "provenance": "708313e2de6d3129031a6dbf34377192a10d52a375521fe36a53ad15b035496e",
+   "provenance": "4072abccfb25d9cdba59c6ad275930c2160c73a99fc01e4a6179b2fbeca627ca",
    "size": [
     388,
     424
@@ -79623,13 +79657,13 @@
    ]
   },
   "76d6c5e3fda321f5d985bdcc05b1011d94e22f7695017e5ea92ad3d2df490aaa": {
-   "art": "505546251a74f60f0cd9424be988916633ad678f50f3ce1c359ffd22ef11fd7a",
+   "art": "5142a415c3ceb985210d60081ad0e95f6db5ef54afad89e99f558a6477fe8e55",
    "maps": [
     "ashenplains1",
     "ashenplains2",
     "ashenplains3"
    ],
-   "provenance": "3776f4374965778a216d408e84918571b824f6c98f073eb68869d134902daf0f",
+   "provenance": "d30067370f88ece78a969f31400703655f451ef0d1ec9a8c209a1a6a22b23c9e",
    "size": [
     596,
     640
@@ -80192,6 +80226,18 @@
    "size": [
     640,
     316
+   ]
+  },
+  "7797693e5370fa179a5ef5ef11e64cb0d17ea8e8bf3de2d0c2a215d8a81b58e9": {
+   "art": "37d4981cc3d9892aa1377b9e4df5210c61fca8d04d26f59ca522ebc6437070e0",
+   "maps": [
+    "frozenriver2",
+    "frozenriver3"
+   ],
+   "provenance": "650023e1f14158cc78a5dca59b39a4e141de46701d599282a968f388416e0dce",
+   "size": [
+    320,
+    692
    ]
   },
   "779776f93427da72826f82d6c02918539324662b795f15ffe74106c52ed05c54": {
@@ -82110,13 +82156,13 @@
    ]
   },
   "7ab82cbe67d8a1e5160015932714e6e8e346d00d2db3036bf5e76f43f696eda9": {
-   "art": "d9e8c285b47369b22210314ae9bc040ca92603318938842053fb16e4481ac48f",
+   "art": "c71d893103988c82d99f5e7b388b0fa989f9878b2214e264e8b90d308a9df17f",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "0554315367f0884bdbebcc805f4c3450b3018c883920fca8c8775b6d683a75a4",
+   "provenance": "fbf657855b9df7752fb7f5e8a4363763c407f1ea7a5d0d49fa3bf2a99a99f9f6",
    "size": [
     616,
     304
@@ -83584,13 +83630,13 @@
    ]
   },
   "7ccd8c74010d76af2ef6c37e6d43167b5cae1de037970899ef66bff7f4b8930a": {
-   "art": "6df85332576ec872b1065a92534427390f9997b377f5efa5b4ed14785e30d1b9",
+   "art": "3c2a6a6e65b1edd8f3675adb4559b4cd0354c15586584ffb3fb32b6b0366b033",
    "maps": [
     "spider_dungeon1",
     "spider_dungeon2",
     "spider_dungeon3"
    ],
-   "provenance": "89c7b6c9adafa626f13dbad8f773275e5aa65dc3f897ec1c4be8a03844aaaddc",
+   "provenance": "84c53426ecc320ca62817bb78404962e08f6c5e552a03a2e6415e57acfaba6bc",
    "size": [
     400,
     784
@@ -84091,7 +84137,7 @@
    ]
   },
   "7d8ffcd09087ef85ef0359fdc5da9d8c9dc91ef4218f16eb4d8f8a82535fb29e": {
-   "art": "0b903e1475f1a2cbfa92ad07fd8c04515993810ba91e1ce0c8df70e0ace83d7f",
+   "art": "341c8692efd6eb4617ca11e818bc3160cec3b4b67fc0ce446ba88d76e9a58211",
    "maps": [
     "fortress1",
     "fortress2",
@@ -84099,7 +84145,7 @@
     "shadowsofwestmarchv1",
     "shadowsofwestmarchv3"
    ],
-   "provenance": "a460d69ce452458412fe85670f46f145e80e3ede47d114ea383d4dd730c2e64a",
+   "provenance": "f66f9fd9f60a24ffb578c7dddc0c2b1bed30a6d7cf8576e0bae413fe49591559",
    "size": [
     532,
     1864
@@ -88262,12 +88308,12 @@
    ]
   },
   "83a26319d1084ffca371d831f7d6ae74a822580f858ea6fa7cb7561e8668b705": {
-   "art": "7e082104538c9a63666554bf8332746518ac2936a38972b1e0b66486d03acef8",
+   "art": "14a9150f69d193e67c2da1d32b34b4ed388889eaeb5b8c6f272db160518576c3",
    "maps": [
     "shadowsofwestmarchv1",
     "shadowsofwestmarchv3"
    ],
-   "provenance": "cf8555a9933539a87e842674de660749a0553e984fa194c89a2131a35d2302bf",
+   "provenance": "2e4d2b554a4fca210e67ee322db8211e3199270e2de47d1f1000e99f151e3112",
    "size": [
     416,
     532
@@ -89443,7 +89489,7 @@
    ]
   },
   "85826942d37d2a674e33c2e52baba5a53c47c1d269074e5cc05c204a07401e05": {
-   "art": "ae43dcd7392c30bc96e2a09e6290ee5c4e1c386e6a48606de762331b5ec64461",
+   "art": "93208b3a82c8d59a46d36816a1acdd9fb16532a3b4c3461662f33e31f3bec61a",
    "maps": [
     "fortress1",
     "fortress2",
@@ -89452,7 +89498,7 @@
     "frozenforestv2",
     "frozenforestv3"
    ],
-   "provenance": "f2b3848ed3f5bea55dd532b961bce9e72354537e17d090e05645b8bba099c8f2",
+   "provenance": "fc81fee4e9ae391078d77549fb5900722b6bd05f16159341d9a0eee2170fca1e",
    "size": [
     576,
     572
@@ -89510,12 +89556,12 @@
    ]
   },
   "85b896358c9faa50498ca8a655cc19c7a0e2dec1d7717a27daca151173063716": {
-   "art": "887b07fb7f426ee86da37e06f4aa198e0b1686b7e646f94fa2570e7dd3a73ae4",
+   "art": "0790d9e791f957084a1bf220f2b2241b08d1e9a26b9186d8826b58bb0de60b88",
    "maps": [
     "skovosstrongholdv1",
     "skovosstrongholdv2"
    ],
-   "provenance": "b23402b47140c251e99463e988ef2df7b8bf32837a666742a4b7760e38881f80",
+   "provenance": "1f0c55077c19d4f05b8fc90285e2208a280cb07dbffa7db4f997148025793fa2",
    "size": [
     268,
     232
@@ -91104,7 +91150,7 @@
    ]
   },
   "88398ad0a246fe67b5def4bfcdcf2ef9461c4a171bc764676b16d414be74dcec": {
-   "art": "a17950f9f317c2f08639408d0eac6ee5c2523c4bfc15eb8b55aa497ae2ec2b7b",
+   "art": "91f06cea366f4c74ce71d97b56483ec253367169c01352ceaf85d6401020a62a",
    "maps": [
     "holeofterror",
     "mesa1",
@@ -91118,7 +91164,7 @@
     "realmoftorment2",
     "realmoftorment3"
    ],
-   "provenance": "4f196d081e42cc044881ae59eb3056883fbda99cf08c216646490df90cb0fbc4",
+   "provenance": "725f16474a307cc1bc8fa02e3b8c8706bbfb00656134671ed6d1c33124382dbc",
    "size": [
     376,
     608
@@ -91332,13 +91378,13 @@
    ]
   },
   "887efdbd662456a1c18b03d314a81a5dab2e1d97801281bd3664254c14c57ca0": {
-   "art": "476aac0447d8796c4a13a2caf1d69ef8f4db57a1b65975807389ac9d45680743",
+   "art": "9582c6464f3212059d641f71b3edcbb1109006b1b5dd1ea71a39eb29f2437dce",
    "maps": [
     "ashenplains1",
     "ashenplains2",
     "ashenplains3"
    ],
-   "provenance": "627ec4ffd1f05a6d259ff819ccc0b09d63b84d416949a7149100c5607b7fd4bb",
+   "provenance": "8aacbb7030c75f70530781001c8c227229d2292d3b3c65d3e866c42e99b98e4b",
    "size": [
     292,
     1028
@@ -92059,11 +92105,11 @@
    ]
   },
   "89989c242513c205c7d911f3a69037830b4ec760d3845b1dee6ff090f7cd7664": {
-   "art": "297f9d1dc78a086d4aa1e469708003dfb8f0f897ebbf8a6406698f05b390cfc3",
+   "art": "2da93f044fc0dc7e2e85d7338f53909560c3728970e84b98529c49c209c4329e",
    "maps": [
     "zharrivers"
    ],
-   "provenance": "14464e514dd248a42475c0cab2616ea5dd5abeff53d53dac32857ad1d27bba62",
+   "provenance": "188da846601e10f011c8dc6c831bf775194c9216bb24520307423a84d88c4ce1",
    "size": [
     344,
     256
@@ -92586,11 +92632,11 @@
    ]
   },
   "8a6576f97f7ffa1cbb0e12d133a0c7c5b1829a7501ff1912b2bd239c69c15b53": {
-   "art": "3eb328744b7dbdc28ceb740fe6c284cbf89705f8b825be256b0ced36982fbb60",
+   "art": "aa474a7f0d35895418b3165d774c36957d9964358cfd0ebdb27c2de520d5c974",
    "maps": [
     "zharrivers"
    ],
-   "provenance": "c92181375292bfc5b2aa18890b4e2bcd7c98cb026a712d93d3b9018d792118ba",
+   "provenance": "1332048772db7a2279e96a253f960a0a525d348a6c5307c6720008f3147ab2de",
    "size": [
     388,
     376
@@ -96578,11 +96624,11 @@
    ]
   },
   "8fc6bc8a7ff3d19359ceebdc6d9c8c112ae8d163f3b6d8b9433ccc2f68a62475": {
-   "art": "708a1c10816d2ec681fd66ceaad78baa335b071ae1603fe6112fddb9c65e7f6b",
+   "art": "02b2c780dc673fc63293e7cdfbe9e0814eb4e28815d56c032ad280dcd1b8abbe",
    "maps": [
     "market2"
    ],
-   "provenance": "167983a0e2ffc08aaaa13311ff06fd69acda9173760a57ba37648c4f7ef2137b",
+   "provenance": "efe61644d26ca262a66ef60d2185d12e3be31da3d4febd7ab9d66127a1941e4d",
    "size": [
     504,
     716
@@ -97540,13 +97586,13 @@
    ]
   },
   "90ed91548d187444b1ea4c8e7aa483038bf1d9d57d606f29916ae978646ac132": {
-   "art": "f6e589eace7062107674e35fc85def142f161c6fc0f92ef7ae1f9e420f6252ff",
+   "art": "b9167979cb58a25066328a7dc456ac2b172feaa9e917465ef5aa3b52c27da717",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "17f37d0e475d3e59b43b1f54a5a0a4af037b57f6bef0cb518778807549f6af56",
+   "provenance": "942dbe4e70701d594ba3565792344f50308f44fe243c16033b7a477f54b75a78",
    "size": [
     640,
     288
@@ -99182,13 +99228,13 @@
    ]
   },
   "92fd819d8d5e313e9686394fc32d463a601a4d19936f1dcbe4036ed448bc4187": {
-   "art": "486836dfab92527cc4d9e67573c906bd2ebab9a7381725f93206292378f9925b",
+   "art": "d838bbcda532ee9abd204c3c077e86a7e14f77f5128c561ccedc46c37c33be48",
    "maps": [
     "lava1",
     "lava3",
     "lava5"
    ],
-   "provenance": "c459a47857895de8db2bd596dc2c947c646aef3099cb13b1772ce4ab3eb9ec81",
+   "provenance": "25647e07c2bc781a0692d7a16c75d4651b41326f7eddbb0c015ba7ee45e73f4a",
    "size": [
     640,
     240
@@ -99604,13 +99650,13 @@
    ]
   },
   "9389211d72104c2cdc3b174ac2b75063db89ba193b101ed1149ab58c4fa41b2d": {
-   "art": "f4ce029fcb933d3e70a4a5caa15e2b9cc1d1b02f99f30a039925355c6b926588",
+   "art": "9e9097ba6988ce3ef6a1e9d99858583cf4c6649b0121414b73122a0458bdc6e4",
    "maps": [
     "tristmap",
     "tristmapv2",
     "tristmapv3"
    ],
-   "provenance": "47374bcabbf6a88be196d4b18913ade83aeda7165ed1a0fd71138004b6165f29",
+   "provenance": "b5b30bb1ca01a80c8dd3aede6031e39770c6f3a8838fb675b71b433adc5443da",
    "size": [
     320,
     552
@@ -101551,13 +101597,13 @@
    ]
   },
   "95ab89d36a8505dd817de218a77a47aba9ed3e1d09b3ecb0f815d986fd4ff57d": {
-   "art": "acc883c1589b080ae1ebed6b757cc6f518ab8782e2dd32f8ed57af2a4a531582",
+   "art": "9ad345a0cf1c3cb4f671b25d5106b3922c52fc4b64cf028fd203569b08f70601",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "af056536cba41fbb214b516704426ddc689ef4d80cab7da47ec58fe04dc6975a",
+   "provenance": "65709ed5881d20a6204c081a96b85df04924c455f8b44bd69ee588c5c6faaebd",
    "size": [
     280,
     544
@@ -102144,13 +102190,13 @@
    ]
   },
   "968de0c986cebafad64ef840131998f2d140417a8d253aca302518e0ceae653e": {
-   "art": "40f351c2802b712b661ee244f30e1faeb0c7e01b1936f4dcd5ac50abf3ef6099",
+   "art": "997b3fd2b337c89b4f89ae6498146eac21600a2ed1a38d1f677d48bdd4083a9c",
    "maps": [
     "ashenplains1",
     "ashenplains2",
     "ashenplains3"
    ],
-   "provenance": "301ab3c01c956c5a5b343d2bc82789d550260850244c1d9c6c86aa69b4203d67",
+   "provenance": "a8562bf4571b0c2fa4ca82ec5cdf21a2b85efcc7d4afee8a3ff9420372172fc4",
    "size": [
     432,
     788
@@ -103498,13 +103544,13 @@
    ]
   },
   "984f7cf9a43958144e40ead5633f114b6784f07b1f59a5f8be75e9d1994ad6f5": {
-   "art": "260186a8e98682cbd4658db5cc8f6c10d303bfbd07f452a23c94e3ea3354cf41",
+   "art": "7a68b7d80de7b464c1bfc89e83f111f33dd070cf590ba811dc2ac5ec9916e020",
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3"
    ],
-   "provenance": "d8800f41fd96d92a899fb6f0f3bd8f3dae96dd03abe284957876de654e513ca1",
+   "provenance": "06c32b3fb551e456f50e8d0a8ca206d13556c66bd1c96caeb4119ada940f0b0d",
    "size": [
     392,
     248
@@ -103875,13 +103921,13 @@
    ]
   },
   "98d67fa9aed62eb9798d55ab35a167787ff77487af93111fc6d4ee3e5c00ac51": {
-   "art": "28c94911a6a47aac8e105206cf1ef4ed7c60baf732d927b3a72736e64877226d",
+   "art": "5c4cb653edf1e8c32492666bf3514c830e39b49f4859204294da1281ce2337c5",
    "maps": [
     "lava1",
     "lava3",
     "lava5"
    ],
-   "provenance": "171d89d36fc0083ddf67fbbc0d5a520b5137b5c6e3a923474ab40270a8fc9f71",
+   "provenance": "c1f08dc2046a4f5e76cfabc63504e65d3a29c304776c705c4707b6c9fd9ad393",
    "size": [
     592,
     260
@@ -105639,12 +105685,12 @@
    ]
   },
   "9b4ad9a73265faf1b8a9b1c56f80286fc5d6df6e744bf4ad41f91a9cd74503e7": {
-   "art": "869aebf0f38383ecbb57f5c9d0bbbc4a95997064aee81e2a9354c31085f19308",
+   "art": "d16f8ef7619507379203f3a7c63cb03e06f634738969ecd5d7a383b59264e36f",
    "maps": [
     "necropolis_3",
     "voideventmap"
    ],
-   "provenance": "0e65a0975b578490b9a5a3c2aa0be24cb4be5203237caa0ca9a86ca8b4fae824",
+   "provenance": "fe28e50347c4841476fc79602f9e2287e474b84e01c401ae9a1df8afc9f4fcbf",
    "size": [
     464,
     216
@@ -106902,7 +106948,7 @@
    ]
   },
   "9cfad923ac1ecea2f479e03e43b3eee6441118574a10f074bd6509fa6ea776ad": {
-   "art": "63813084c444bd64abb38ed8693c8369412d7fb1dab1988997f77611c1feddc7",
+   "art": "b2efb84117c31f6adfcddf4673d579d67876f29e0b53876b2519c2cc64eb860b",
    "maps": [
     "library",
     "library_v2",
@@ -106911,7 +106957,7 @@
     "royalcryptsv2",
     "royalcryptsv3"
    ],
-   "provenance": "0c56d3277eda732cfffd96abb1be6a29f80721e782de35b79458af7ba607e9fd",
+   "provenance": "8d83cdc818feb0810423ae896ad9f0f9b1fd439b78e1980050fe1257f030ca32",
    "size": [
     408,
     748
@@ -107023,11 +107069,11 @@
    ]
   },
   "9d260941f3a8e3a52b5d2f8ffe780317547c41912eeec332e49de7d72dfd0032": {
-   "art": "f501de150fc2d9ccdefe687f85ceaceace48b5fb50b3f51ddc326401cfda7c6d",
+   "art": "e1daece4309f7535aec13df4a0f2ef1c7c93d3a9b06477c0a1914f7aaefb7c3a",
    "maps": [
     "hellcaves"
    ],
-   "provenance": "b5991d76a30341f66290896a5c426beffa4365fa597a7f817ea04834a108dcbe",
+   "provenance": "af3386f0d8f07732a29067616bd15bb56214fec221a07fd5093a7fd18b75deb8",
    "size": [
     560,
     848
@@ -109197,7 +109243,7 @@
    ]
   },
   "a07c554b6efb17a62d149b5d736795467e348cca869d5dd7be8d890a953f10df": {
-   "art": "d30497aedb8b419cc50c49830ca5e264edd1a225301bcc45cde1cd7ce5da33a0",
+   "art": "3b276e535e251a6e073ede472192ee0eb86875155afe307231d9c92ca2f15ccd",
    "maps": [
     "fortress1",
     "fortress2",
@@ -109205,7 +109251,7 @@
     "shadowsofwestmarchv1",
     "shadowsofwestmarchv3"
    ],
-   "provenance": "145347e67737cb17c572f576b93a4d5f138b33556ae78f731bd144184212a220",
+   "provenance": "b93b017f0d17a25ba33dfd2143db0acdacc9b168aa34b60c502cc2f94e1b3438",
    "size": [
     280,
     572
@@ -109582,14 +109628,14 @@
    ]
   },
   "a117fcfd4d47cab7b148350542b91789b1a9f5109dcb2a0ae0e77962f1b56ae6": {
-   "art": "56db374b31b40db502f59f085dbf2fb7d591437aee58c38a0a382f401036ede4",
+   "art": "1ae8284bdda639e4003bbb3c1d8fe4a8631d23c777ef85f54886839c3958169f",
    "maps": [
     "tomb1",
     "tomb2",
     "tomb3",
     "tomb4"
    ],
-   "provenance": "27388584bdfd950f561c0521200762b022b9882a9fcffe895fa3d4d0473cad87",
+   "provenance": "ddc159efbdda47a78f96b1fa75b6ecfd6a068d58928f9fe82434d5fb8a2e78a2",
    "size": [
     504,
     316
@@ -110492,13 +110538,13 @@
     ],
     "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first +0, +23 px; retry +1, +17 px): kept where it landed"
    },
-   "art": "fc7a02292066e082964e7a100a0c8e83463845af5ad1ec228097087123928afd",
+   "art": "4dc759b11ed8da15f7ed084e04899760ecc81d5da6eb7868e26e598564dc84ca",
    "maps": [
     "fortress1",
     "fortress2",
     "fortress3"
    ],
-   "provenance": "145347e67737cb17c572f576b93a4d5f138b33556ae78f731bd144184212a220",
+   "provenance": "b93b017f0d17a25ba33dfd2143db0acdacc9b168aa34b60c502cc2f94e1b3438",
    "size": [
     528,
     1020
@@ -113791,13 +113837,13 @@
    ]
   },
   "a76a04062a616c889efc61ff1727d3b93e492b40e4894f15c80858a240879e5d": {
-   "art": "b2d62bb9f1c5cf8e3268302bf58ff21c4fcee49e2ddb9877a735a23c9a54f15d",
+   "art": "1f1cffdc47498338f8cfd39fd33f827e8ae614c4b7b7d1eb8362c5449e7e75af",
    "maps": [
     "fortress1",
     "siege1",
     "siege2"
    ],
-   "provenance": "8619f136e4079c46ec1b691d58a310a59a8ea078e914d398b9eb7c0c066decca",
+   "provenance": "708f5a2352720cc92dae6759227a0c303251d95de15098118a47a333627b9b31",
    "size": [
     404,
     364
@@ -114576,13 +114622,13 @@
    ]
   },
   "a8bb59221393153009566f5fc59a01ba7ec7bf09ad9b80f55bf169de4c29c0fa": {
-   "art": "dd5e22884d170fcadcdb3e595027f45eb211acc8ffee16b7fd7285d5222993e1",
+   "art": "1c64500a0cc69bfe67179a61fc7dcf6a145087b81156ea63301ea77c5e8db81e",
    "maps": [
     "tristmap",
     "tristmapv2",
     "tristmapv3"
    ],
-   "provenance": "619aab8ab8eeaa82e2606c888e52972c6b85da5b7f443440a9cf2f72938cc638",
+   "provenance": "251320711a8b4bf10f57ebdb3e385f3b626149f83b75878a41aa2fa155c2c9f0",
    "size": [
     448,
     712
@@ -115318,11 +115364,11 @@
    ]
   },
   "a9d06f22b6c16f611a148a595d24e26e98679f83cd3e87e34f9c581ac76b5342": {
-   "art": "2b7f7fd0491e19f08044757bb3979b65fea188b59fc30d7a4861d433a166e6bc",
+   "art": "a28bc7f1b680aaf701ee1620223923671416ee8923350c9044b5da4524c167e8",
    "maps": [
     "kyovoshad1"
    ],
-   "provenance": "2511691e8d490b21b1ba34b221789aeaedf1ff41335a706cc0e5e26fa14d2ab6",
+   "provenance": "262a3f12885985077e77aced6ae6ba05023f709ed777415a48836cc13d681006",
    "size": [
     388,
     464
@@ -116172,7 +116218,7 @@
    ]
   },
   "ab1e7c063a730d8eb0c9ef1a50caba32c1f44eebfa96346b92d94288ac1ff063": {
-   "art": "df7c9e2b64594910a38f61d9c787416d1cc1b8b5463626826af6b8e963067a4d",
+   "art": "824cdd3cf494b409388cfd28cc713b502f39e725fce297e6f4c055164086c3ea",
    "maps": [
     "jungle1",
     "jungle2",
@@ -116183,7 +116229,7 @@
     "necropolis_1",
     "necropolis_2"
    ],
-   "provenance": "6b63b8c78d51eed2b8e812ba517662f769259f7ea1ff2fb65c62decdc57be46b",
+   "provenance": "bacdbc5a86a16de0bdb295f2eed35b09fde6aacc1ab04249b05ae6e51a0a787c",
    "size": [
     560,
     1864
@@ -117380,11 +117426,11 @@
    ]
   },
   "ad42298099fb95866aa61f208ad6241d3262698ac0e46bef460947011bf54280": {
-   "art": "96b9de47121726c000b2f5a9c9f11cfc1f9d5537cbfa38e1c983f4cd3b041cfe",
+   "art": "c953df57f8583396909ee340c2e825b150b9cdcc7dc84843bf2b4ea0d3dd80e3",
    "maps": [
     "bitterdepths"
    ],
-   "provenance": "a51a44b922c7f221ee7f24fba914353ffc91f8151bcf900dc5eafaa023ad7e1b",
+   "provenance": "cb90c321bc76da75c31b201b32d88e34c74351ba307a9e608b35d77ce11af52e",
    "size": [
     432,
     636
@@ -118034,12 +118080,12 @@
    ]
   },
   "ae18c2103490b67202860421b6c0ad1a30e6005dcda168770cba31166a6b44cd": {
-   "art": "4a59a6789aa67e74f24c978a72b3001108fdeee7700bc161f7a6bec246d3c8a4",
+   "art": "6cc375a1e6ca4a7f4d329bf89cfe09e9aeef37818aeb7aad7c4dc236f033ed8f",
    "maps": [
     "sanctuaryofsin",
     "sanctuaryofsinv2"
    ],
-   "provenance": "bd2e5d1ce5cd24c099227c91a55c9a20714b02798404cc9cd9c4ec35e5bbc310",
+   "provenance": "c7f11e4084ed2fc0d008a758cc415830f93e5b1877dc63df33e23c334b6a193c",
    "size": [
     472,
     284
@@ -119520,7 +119566,7 @@
    ]
   },
   "b06edadc418f38a0c9b051b277afb96a0ccd1a553e909f9595bf3e5eae771fc8": {
-   "art": "aa02b4030f00eb420918e340741df9cc83e5ab51f689e81feaa90491cd7f9042",
+   "art": "ee7aeed574d87c3bc0d5a756586fff07e81dc5b9208fa752d29c3e1eae4514be",
    "maps": [
     "fortress1",
     "fortress2",
@@ -119528,7 +119574,7 @@
     "shadowsofwestmarchv1",
     "shadowsofwestmarchv3"
    ],
-   "provenance": "db1d80c646eae8f018aadb2ec47a9110546983017ff28e15e2c10117f76f3869",
+   "provenance": "314611e27a09bd6a44d5678bec422f889da5792361bcd0a2ae9b6c1d02d4df40",
    "size": [
     568,
     192
@@ -119986,14 +120032,14 @@
    ]
   },
   "b120a7c8655296da0d0062ff2640a2ace3279a8546c5deef2f8b1813f65785d5": {
-   "art": "d252458e6197b1d182562fab267fccaea24a3865064c2bbe3aa992b35975b871",
+   "art": "571228e970361a9eabcbe5b2f7f56d748ecf3d6d07bc65937cacebd8670a5b04",
    "maps": [
     "descend",
     "descend_2",
     "descend_3",
     "descend_4"
    ],
-   "provenance": "aa23d7e9c8428b600d62e1c2e1073d5493b67e4803d815b9caf6797c4c12fdb8",
+   "provenance": "9c6bf74e017e75c8403f23b934bb3605004917afa4a28033f732b54770a66089",
    "size": [
     292,
     1028
@@ -120566,7 +120612,7 @@
     ],
     "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first +1, +23 px; retry +1, +22 px): kept where it landed"
    },
-   "art": "ff00ca543f02aac619a9534237362d44e55d1fbc9e3b3970360a5c44560bedc3",
+   "art": "0fe9520c5698b296ec5cffa7c3fc22f89564c1f72c461ff9bcc755ec9932d131",
    "maps": [
     "fortress1",
     "fortress2",
@@ -120575,7 +120621,7 @@
     "frozenforestv2",
     "frozenforestv3"
    ],
-   "provenance": "145347e67737cb17c572f576b93a4d5f138b33556ae78f731bd144184212a220",
+   "provenance": "8fa21e1469eceba79e31b6e892b3c2f814f730971e1aee0b7a137251d12b3aac",
    "size": [
     544,
     588
@@ -121253,11 +121299,11 @@
    ]
   },
   "b2f92a6b7ad0f0b899debfa49133b6ea7f9decffe69e50b7925d43afddbec530": {
-   "art": "c5ab996103e532a34459978bbf5757b22c28506cc7f509f1aa71aabce58ca8bb",
+   "art": "2295a585b06a8bf52b01023f714f0b0a0a47d0fa420472a8d4d3eead5e91d44e",
    "maps": [
     "monastery"
    ],
-   "provenance": "9031f017cf150961a030bffdcb534926764e80aaae695a0befc5f13a4daad7b8",
+   "provenance": "3927a9adf0437c8db4e118032ee10b2d83757dd9b61e31f325696c47ec155a54",
    "size": [
     328,
     280
@@ -122037,12 +122083,12 @@
     ],
     "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first -29, +0 px; retry -25, +0 px): kept where it landed"
    },
-   "art": "08e5a614aa6239d913f3dc42d0c0eedb628884da3e5ea018c15c5c0bf309725a",
+   "art": "953b0855ca153580445ce7949579ea93fd8ece4aa991b385c725b0e5b24b8305",
    "maps": [
     "siege1",
     "siege2"
    ],
-   "provenance": "2b9636d3158d6619f5291b54aafe7f8835974df03f690a148802da017e99e6df",
+   "provenance": "65282b2b7a5f99921fb6c45f066431fdd4d9c64d829f73a9ae7550a4960afce2",
    "size": [
     376,
     856
@@ -122773,6 +122819,18 @@
     316
    ]
   },
+  "b5996a1f033e2d8ad74d7eeb57ba8d6f774833eda36d222f46f4b4dc643f06e6": {
+   "art": "f14a6bd9e3d1085083516fd0dcdd0b9406912d464b7fe5b0f35b6cd5efbb5f85",
+   "maps": [
+    "frozenriver2",
+    "frozenriver3"
+   ],
+   "provenance": "650023e1f14158cc78a5dca59b39a4e141de46701d599282a968f388416e0dce",
+   "size": [
+    320,
+    640
+   ]
+  },
   "b59d8249a9c7c6cde7119c8e2303f65fb15c8655d69f258ff829d553791e3dce": {
    "art": "ecb7128525a35f8f878cba49348e486d3c9cca02e1348315330c7c449cd2c8e7",
    "maps": [
@@ -123147,7 +123205,7 @@
    ]
   },
   "b6666a75328e3318b0dfae30259a5b00f5aa1480d2b18713a37ddaa83dbc29d1": {
-   "art": "17b4fa65038ba0e44fc62caebecde2c0c6e9a9e13878b1e80d7f133b5b475a15",
+   "art": "42f24b8814bb2077bd2353fe859527411361377420a0136486be89c8cc80df04",
    "maps": [
     "fortress1",
     "fortress2",
@@ -123155,7 +123213,7 @@
     "siege1",
     "siege2"
    ],
-   "provenance": "85abd6df73e0032b4746cedb914367448bac40d37e39d84550e39c985cab9cd0",
+   "provenance": "aa48ebdc5b29f14723abcf8ff8fd515492fdb5483c6febbc6d55b13a56be9807",
    "size": [
     380,
     380
@@ -123200,7 +123258,7 @@
    ]
   },
   "b6762b0b48d6342048b4fcb8d033b6b2140144655feee4a0efd79290b1d77da3": {
-   "art": "fe239c3e10ed4cefc6e49775c3ded076ae2e3b16b2395cf4bfc4a233cf32a82a",
+   "art": "c3e4360c4368f2ea54ed3660b439ee22b7197da222c7f88b3fac4644a9d8116c",
    "maps": [
     "blackabyss",
     "hellcaves",
@@ -123208,7 +123266,7 @@
     "sanctuaryofsinv2",
     "sanctuaryofsinv3"
    ],
-   "provenance": "f190b86ea06ca00e3a7ada3326c3d39cdbf314f8a61c0aa710ca95bf18a7e10a",
+   "provenance": "13551f90daaab9c74da811f8ed6657a3dfe11c8fa83edf7dfe13aef975df0208",
    "size": [
     384,
     316
@@ -123635,12 +123693,12 @@
     ],
     "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first -56, +0 px; retry -55, +0 px): kept where it landed"
    },
-   "art": "5de15dd69a232efe08ca25586c669583f8b843d069bdf4fa968b69d6eeac9476",
+   "art": "f245049c80b0bc39f35cb1a60aa793ad8e651f524e1cef749b617de9f36870b2",
    "maps": [
     "siege1",
     "siege2"
    ],
-   "provenance": "6e46ddfc5d0a4ab202fc0e99083ae9b9fe0e399bddf9ae082ab2b388f32f3bf4",
+   "provenance": "226667c67bf96202e559bf644d02c7c6e2b9a7b9912df3dbaba134a9bc3ce30b",
    "size": [
     320,
     644
@@ -125210,7 +125268,7 @@
    ]
   },
   "b99715182b3cb568c3cd6758873362f8da0f958c5e10b0ffe5a1d46f29b71057": {
-   "art": "432578590ff57e255b812b08af03bd6dec0f681d9175a902abb66407d7b82e79",
+   "art": "1442a2edd539857d538558399149fa0896dca1d22c83db95bc266680e94605cc",
    "maps": [
     "ashenplains1",
     "ashenplains2",
@@ -125218,7 +125276,7 @@
     "descend",
     "descend_4"
    ],
-   "provenance": "2225d9342c775a02e14a9a8e16743ed8630f0cc5ee477db4c0a2e00f4c604789",
+   "provenance": "02e3c4d6225d26b84d2cdf6158c5e6fb16ed4a68e6a95b1f222c1290b6877d60",
    "size": [
     524,
     464
@@ -127239,13 +127297,13 @@
    ]
   },
   "bc9c3b7be4beaa28e23df3839a82163c388370f2640492274c79fd886151a992": {
-   "art": "1b57e8d51095b4d5fb9cbfdd91e3533e8f85945c0c7fa6975927b70ae8a8dc0b",
+   "art": "bf2300d251564e00e3e188b5729e1e3c2482019f34c6b6302f5b02c6ba8e4c2c",
    "maps": [
     "descend",
     "descend_2",
     "descend_3"
    ],
-   "provenance": "6025727c10ff18cddf34565025dc9f9d20b9b15f85a47131ad35adaf27154a32",
+   "provenance": "cf49d996e81f6f92ada38d5d1c3af7bad19102b46b6da704344e7e2298895fdb",
    "size": [
     320,
     488
@@ -128666,13 +128724,13 @@
    ]
   },
   "bf0cf1ebbdcc1d08facee74f574fb5ab7e72b0772c5ea38d2d480353c076fb2d": {
-   "art": "2ed0a70788af420dddc3fe3454f5b17edb8d67416a0889a682e6c1d60570eb8e",
+   "art": "b10db7ec3b063f5f46108a54ee2bb108a8ebd8f2b3d757180c16bb388fbfb87a",
    "maps": [
     "spider_dungeon1",
     "spider_dungeon2",
     "spider_dungeon3"
    ],
-   "provenance": "89c7b6c9adafa626f13dbad8f773275e5aa65dc3f897ec1c4be8a03844aaaddc",
+   "provenance": "84c53426ecc320ca62817bb78404962e08f6c5e552a03a2e6415e57acfaba6bc",
    "size": [
     400,
     784
@@ -129580,13 +129638,13 @@
    ]
   },
   "c03c8322520a93c040461625db3f2e430d4225df7084d127d0e4c55a5b9262a9": {
-   "art": "d1d0156cc9b027ba70a785b1594d0d639b05f3ab6fd3329897fdab1c64055373",
+   "art": "7aa1d13fb3c2091b4b0e07b7da121a6ae31665659152c2c77eadd880a3319e11",
    "maps": [
     "torturehalls",
     "torturehalls2",
     "torturehalls3"
    ],
-   "provenance": "bea4a1518d5498b36280a3c4227a0d85d2b9a2344cd348d10380000292e4b383",
+   "provenance": "4d8dc3d78db0d3ed0b7bcc8f74e27c05e78fc61e341f113a1b3f83c8b25b242a",
    "size": [
     320,
     488
@@ -132248,13 +132306,13 @@
    ]
   },
   "c3f031781c6b17af38fc0b83c926e674503d1c9bc05ef6756c50194eec13c89f": {
-   "art": "72182b86498b26d0b8894c23c562e1b6c6890c862e4e121b8202ca975b0f771d",
+   "art": "ccd0df7def06bc7fb500fb78babfc39b75157a00b08753db26ed1529a2bb21c7",
    "maps": [
     "tristmap",
     "tristmapv2",
     "tristmapv3"
    ],
-   "provenance": "4d557ea0d690a586e522814c96abe498f478b23bc35384a56c828265653d8c95",
+   "provenance": "21d33f93c0d97c61c1d08beb7e9c1c50398efb8290f5608fdab89aadb44c00b6",
    "size": [
     556,
     288
@@ -132713,13 +132771,13 @@
    ]
   },
   "c4907193fff8aff03c3bbb08489f107d612059429e1e12c5fc252194d89888a3": {
-   "art": "4495cb7e5facc73985802d729e819d7cfbd2bfafe83af1c518407ad49cc7c5bf",
+   "art": "f782b2dda74e0098f567b6bd4a248cc5a2e5db3a486b3df48dc2c6b2d395c60e",
    "maps": [
     "tristmap",
     "tristmapv2",
     "tristmapv3"
    ],
-   "provenance": "658655d5f564e4d84520382fcd5c13e05f071f6dfca3e3bcd6221add764fc274",
+   "provenance": "b3a1f0c17cc5f588d82c0158349e0828e5c87314014ccc172934f749c42fbca7",
    "size": [
     524,
     464
@@ -133927,14 +133985,14 @@
     ],
     "reason": "owner rule 2026-12-06: Act 1 retry2 still shifted; best Codex attempt (retry2) ships"
    },
-   "art": "25cd2415954b5a67120b448e0283d7cee061b8434869136bf1e8d7f5f2fd3627",
+   "art": "bf39a4bc0a388a8b85601347c192dfab963a562ae83486a9e8e000d05803ed65",
    "maps": [
     "monastery",
     "royalcrypts",
     "royalcryptsv2",
     "royalcryptsv3"
    ],
-   "provenance": "a5db7b3f3269f04cdf6600c80856338c93dca0db137163743d21def72eaec8ff",
+   "provenance": "bd321eb0574c3b9e09cd7c6f6b8ae0dd4c80af7ecaba48f173cb934992ba11a3",
    "size": [
     400,
     1384
@@ -134473,11 +134531,11 @@
    ]
   },
   "c6ade18ccec841de754963e165cc7e9b19a12b329c096f3b209978a71e0a06e2": {
-   "art": "4bd739c6f60c4ed91243fe2d97c69465d7a8ceefe97343a066f6f8d605c71e41",
+   "art": "9eb4456389c0f82ee9d99bd96b01665bebe04f433d01db21ee1df778d160ecc3",
    "maps": [
     "bitterdepths"
    ],
-   "provenance": "12f1f3f3b50022252dd97e5170b0c25538eb50a77c3b3fbbf1c749ab9c3fd47e",
+   "provenance": "486d98f55d026bfcc5588e142bb3d50af93f12e41ecf08f8b6cba9dc50bbec34",
    "size": [
     532,
     592
@@ -135017,11 +135075,11 @@
    ]
   },
   "c7ad149f35c35cf90cb71f86a33bbdb7f769945cd374ae9e12c628f56c68dfb0": {
-   "art": "86d3c03492f0be0dca7e7b644c949c337db558918b38f819f1108703f39df2a7",
+   "art": "c54b8de82d335856885179a8ea0f242331052c287768d30e412895f6d7bffd4e",
    "maps": [
     "zharice"
    ],
-   "provenance": "f87412ccebbde2a3c8b679f381bbe4b96055b5bffd6eea72c43e0379ac3ec340",
+   "provenance": "8579be3c20e6023f37aab7d787979aec62dfecbe64dbdcfede766fa0ebb80522",
    "size": [
     436,
     1612
@@ -135053,13 +135111,13 @@
    ]
   },
   "c7b6c7bc73b35330a420eca8ad2e8e6f7fc350ec757386c1d9a1ea8763df1333": {
-   "art": "806d1a644ba79855ec7d0436039a804ee5ad228437e97d74898dbb0017057f6b",
+   "art": "af93a6bc029b2a813579803d59bcfd035d09ebc0e2ccf606a81b33897abe4346",
    "maps": [
     "descend",
     "descend_3",
     "descend_4"
    ],
-   "provenance": "d4e4a19b22c83afd565b7054acfb600a892a4774740a3b1b33e442d58cdfe5a5",
+   "provenance": "f61ca25300bc61ca955bc4d31b9d91d9c51548576ccbbd83b5c36bfe3b11f73c",
    "size": [
     640,
     316
@@ -136876,12 +136934,12 @@
    ]
   },
   "ca3ae25d8d2b8616a012b3021b1fbd8478b699b829e02ad3ab36223d27fa6572": {
-   "art": "1f03a8b4a38634719b0249a94f2555d0c22ea37c316eb745df2f7577e50660cc",
+   "art": "1cc48c64818d9fd84fd0a013ea1cab3615f814fc82eed448ac958ff4d6dffcb2",
    "maps": [
     "hellcavefortress",
     "hellcaves"
    ],
-   "provenance": "e52247f2cd19017b19048bf2a555d46db12256913cc149805e8eb223e4afa506",
+   "provenance": "0644c0fefe8951679358ee5248def046c9076c614ae0c915e0434fbbbec0c131",
    "size": [
     536,
     176
@@ -138399,6 +138457,18 @@
    "size": [
     640,
     316
+   ]
+  },
+  "cc99d37f7affdb7183864c4d6dc4c8d38725d7c909e0460d1f4d699fe3b23665": {
+   "art": "ae21a59dc4750f92eaffda8f6625d30708a82271c8128994e0b9cbc7aeba44f9",
+   "maps": [
+    "frozenriver2",
+    "frozenriver3"
+   ],
+   "provenance": "650023e1f14158cc78a5dca59b39a4e141de46701d599282a968f388416e0dce",
+   "size": [
+    372,
+    728
    ]
   },
   "cc9e3ae5487dc12eac1eb2b8eec833ac0c1532310c5fdfea433b251afceb5713": {
@@ -140575,12 +140645,12 @@
    ]
   },
   "d069d92ad7b5ffc03fa56b00dec0357d272f68d6926a3a27c2fb5b769bf18374": {
-   "art": "8b4ef882ba6f44007905bf9a7233eb03cb31b69f21451afa6dca0b1ae3686720",
+   "art": "298feea72bf6e7b0056e286a95d8a22ff822cd25ebcd255a94449ba4ed451143",
    "maps": [
     "nakrulabyss1",
     "nakrulabyss2"
    ],
-   "provenance": "0b01a1b14d4fcc0d3aa3f12c315d4422439f9bf3ae1e9022c6d8ba48e14d69c7",
+   "provenance": "21cc0dc1ac62ccdcc2d55cb040af6738855c6d70e1f79862bc4b49eb00e26547",
    "size": [
     640,
     812
@@ -141357,11 +141427,11 @@
    ]
   },
   "d17e5bdccbbb51cb80aa6c3497442170462c345fe0f4da6ca65a0bfb9408c320": {
-   "art": "2a7d29f816c03a7881550aeee2442280ae8ba0442ef892a6895b8318614a3613",
+   "art": "c91c815f16a1b26c83e2875d17b7423dfd2029fd190b948c0ef7786a9a9a75ef",
    "maps": [
     "lucionvault"
    ],
-   "provenance": "27b59e0c8169650c327c39059d234f457caf0d97716dfef4703ac02255d4352e",
+   "provenance": "3de437543917414553f1625a970182fa3c3c68d56594c127575adf5d7dd1b310",
    "size": [
     436,
     1032
@@ -142112,13 +142182,13 @@
    ]
   },
   "d2ae9e91f3dea3a9ce161d80941d3ba63f5f4c2570e0e32d658ed457064ceaa4": {
-   "art": "2d82f8f7cb9303423f2124063d01c820a59dad92b16a3f4aa93cbc1f79735185",
+   "art": "8271225f3a29bb70de95359f6c7a445eb4131a880fe5081f0bb97fb6ac90d741",
    "maps": [
     "lava1",
     "lava3",
     "lava5"
    ],
-   "provenance": "e2f016912c91a6b9346175e0e86637beeb4e1bb0cb709eb23bbc60aa0a87687d",
+   "provenance": "986386dcc604d9a481a287af67ef7f8346a831e42bf65b868d1646afc7f53ea5",
    "size": [
     640,
     316
@@ -142160,11 +142230,11 @@
    ]
   },
   "d2b7a4e683253ce93b41067ca617d5b9b97a734e0665cc45bffd8a63b0fbfd12": {
-   "art": "942819238b3ebf2bb7a12a880e303e21e6d83d6bc4b6cd710f3d1a5fcd9fd584",
+   "art": "6c5c62d551b2119008d23ebf7ffead621ff9198a07d58d3c5bd512d4c96a2e6c",
    "maps": [
     "hellcaves"
    ],
-   "provenance": "bb255ff7f1247ae3f3301567ee584fedc5b3470803cdce55b1f39b38aed4b5db",
+   "provenance": "9db80833d43cd42891a0fb4bedd25367a4e4dbf2cf977ebb049fa43e4e0e1c5a",
    "size": [
     560,
     848
@@ -143284,13 +143354,13 @@
    ]
   },
   "d44962590d317ffdfa9f7d0d0ffe790eed65fd016a7ac2b1ea5bf2a5149ee858": {
-   "art": "1e749c708cbb248eceebbd0dfdc6fd94a63bd27244ca0fbf25028bcf67536383",
+   "art": "acc5ca2905ddd25806305fd9bbfb0f498a68fcb5788b8353f8ab50d009d65380",
    "maps": [
     "monastery",
     "skovosstrongholdv1",
     "skovosstrongholdv2"
    ],
-   "provenance": "3e2060b9a6510cbbbc62d2c8cfd156ef765941bdc7685cac16bb093b0fb08657",
+   "provenance": "888d8d0855bdd6608c2606f7065a5dd729a7c39b2a86764b690441aa728c382e",
    "size": [
     416,
     596
@@ -144409,7 +144479,7 @@
    ]
   },
   "d5ac691161856653aadca925df9a7e906e6e0b156a520ce342de3fea742592fc": {
-   "art": "b1dce548223f8f7b2a4de5bce79768551d3a7b0ab42dce1753bddad0d89fb057",
+   "art": "7017dd97da693c1b39034811e35a23b1a4265e6d60e4b49c8729742b20067126",
    "maps": [
     "holeofterror",
     "pandemonium",
@@ -144419,7 +144489,7 @@
     "realmoftorment2",
     "realmoftorment3"
    ],
-   "provenance": "0b3846af8a17ebc156b0bc90d18643b4b004e9d36f3018e701a9721ce0c2a1d0",
+   "provenance": "983ab79d8e62d7daddc46606a128179d3fbd0f26bcb3fdcce4378267b31b44cc",
    "size": [
     488,
     296
@@ -147282,12 +147352,12 @@
     ],
     "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first -21, +16 px; retry -19, +15 px): kept where it landed"
    },
-   "art": "369d17fa60172b08eadf1c1c4cf980d72c2d3e3cc3a329a94208e301b36eeaae",
+   "art": "f7e8334a8920f15cf89bdb713c62510c047fa5d4a1de250dca18f26d88feb7f0",
    "maps": [
     "siege1",
     "siege2"
    ],
-   "provenance": "6e46ddfc5d0a4ab202fc0e99083ae9b9fe0e399bddf9ae082ab2b388f32f3bf4",
+   "provenance": "226667c67bf96202e559bf644d02c7c6e2b9a7b9912df3dbaba134a9bc3ce30b",
    "size": [
     456,
     300
@@ -147307,13 +147377,13 @@
    ]
   },
   "da0428db435a5f525831709aaa2fa2705c35e3646d579619a0d122206e6b57a8": {
-   "art": "851c13982bf19840093170c8ec8a74021c27453efc3330cf76ffeaa306f13353",
+   "art": "b4118652c41811c3f675c59deb22ea9894c5bcd674ce3671deb5dd47fb8cbb96",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "ec5d1979e6a172f4b10edfc6ce30a6136c3215fe3fa04ad5ec91df24fda3682b",
+   "provenance": "1ba551af1f1da8a57605450572f9fe1606649f64dbcecd70404b4b4ae5a64d68",
    "size": [
     248,
     884
@@ -147742,12 +147812,12 @@
    ]
   },
   "da9e4ec6100383e61379e7670a2af8872be12203ebcb2ab84c15f558c2f12490": {
-   "art": "d88ded0ae66ddde44750796b76a9ebbefc67d8429f954fcbe12fdc96b7031ec3",
+   "art": "93bfbb2dd2432b66c0781b2e3dd01b08bd8f75379a1f2e30d44a4159203fe1ef",
    "maps": [
     "siege1",
     "siege2"
    ],
-   "provenance": "ab86a257cf4be21da79e9e95aa20960f29eebe4af776b3607257cf1c18df4754",
+   "provenance": "5b0d1315eb985ccf9876661b792a11f2def7613e74bdcc569c0734b7945f1f1f",
    "size": [
     420,
     460
@@ -148865,13 +148935,13 @@
    ]
   },
   "dc335c50c065dc9aa0e75f40c59d8484e286055d7a36b1fe0c326eb989741b64": {
-   "art": "feca4b53d9ec6f8d428352c7d438c5e078bbf58e9d38a9a752b62b8be09073a8",
+   "art": "719375fb96e78f20d5e549182b21a8c812e0d90ada7e9265fc1104a46ace3045",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "374f37702c494bfc2d53ba3fc5da07f34b8bfc849ef03a71e0311b4e32baf4aa",
+   "provenance": "358e49faa00f43be3e8b8b051113ffa1b29e668452ad2ade078574b651169470",
    "size": [
     228,
     644
@@ -149014,14 +149084,14 @@
    ]
   },
   "dc6e19ac4e96d0e8307327eb04a99122fcc438935928c861a6c76f1986756fde": {
-   "art": "aaca78acd26966d0ad53ad23527fb52f9ceb0cd8288163792aceccd140e762d5",
+   "art": "912cab287994398058e9a9ddfc98d344572f492b2b0d53721defc00649f3bc02",
    "maps": [
     "jungle1",
     "jungle2",
     "jungle3",
     "urehcity"
    ],
-   "provenance": "4ca1803c1b18abecb29130ede27bfb4162170234d0a50153860e881d14e30d53",
+   "provenance": "969bcf3cb167b68278d7ebd9c4d176e65c9d4acaf8de98dd71fe3d6cde1dba91",
    "size": [
     360,
     124
@@ -150870,11 +150940,11 @@
    ]
   },
   "df2ff6974e3abee75d036097d9cac18795dafd88cbe3155cad64ca8f5fede9ae": {
-   "art": "38c139b6bc4cbcfc01c247a3be3fa8726317f9270cb81fcaf303d9169e922c70",
+   "art": "c099d6fae812a2a3cc942d01c1968431cf128ed0d266c9acfff81175cceecdda",
    "maps": [
     "market2"
    ],
-   "provenance": "02ae233719063c630f210bd83c8e34d84a8ffb5ada8cd7f57b69b0bc859c870e",
+   "provenance": "64f0fa78c6841d3b8b9dd6e938bfea61c79e540729b3da9ff49342703ac8b0a5",
    "size": [
     440,
     180
@@ -157273,13 +157343,13 @@
    ]
   },
   "e8b1b00bf066e88b0523d7593dbfb74b55d82dd5d270041e59a9c958c8741054": {
-   "art": "e9c9e0d79b81ad0f67afd744465309ab1e4fddbb6b44cc8771d8e9d796f0d75c",
+   "art": "8cd5275c6f4290459a790f957dd3072d1c64faf65421aefe820140ad3646eb11",
    "maps": [
     "jungle1",
     "jungle2",
     "jungle3"
    ],
-   "provenance": "b348d2a333a19280e8fd6c0d3719d35f473d8972599666406af6c9cc3b78eb27",
+   "provenance": "4962177c8c16e0f73f0fb7dfbf4af191015d8d13560dd33838734a8ef0c07085",
    "size": [
     224,
     212
@@ -160262,13 +160332,13 @@
    ]
   },
   "ed3eb0634ca6b0240b96669ddbfbc062391821ab53b5acc05403d213dca4d329": {
-   "art": "8dc816053b2058b07b35db94596afa20a9c7758df5ee968b0403b8f8da4d233f",
+   "art": "e0d92e461088097129992d096759608acfe92cb6400f4368672973822b142eff",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "32af5a0dd077f033a28ec1fd758f7026e9ea38446daf7f7aa0af43f9de512526",
+   "provenance": "c4b855cdc2fccb602d0ef815eaca38b13bad55cc8ef4822996065621ce6d9a12",
    "size": [
     640,
     292
@@ -160380,13 +160450,13 @@
    ]
   },
   "ed5f7097e9f0c08fe928fb01ccb3b6b1fd918027280a7a6f36ce8611dfff6e7e": {
-   "art": "0421854d8cd22dcce54e3c0850aaf1906a8df657ef69b7397d402cb4b0ac00ea",
+   "art": "f1cb0e16ac4dd99adc1038880eca6d5e61ac9e5f2e99b27b6a2eb13794bb4317",
    "maps": [
     "kurastopenwide",
     "kurastopenwide2",
     "kurastopenwide3"
    ],
-   "provenance": "d8800f41fd96d92a899fb6f0f3bd8f3dae96dd03abe284957876de654e513ca1",
+   "provenance": "06c32b3fb551e456f50e8d0a8ca206d13556c66bd1c96caeb4119ada940f0b0d",
    "size": [
     392,
     248
@@ -160417,14 +160487,14 @@
    ]
   },
   "ed64dbe97eb56b85e5f4833c33757ec7f29c13d57cb739c6438df70b97bbe953": {
-   "art": "5551053ed74f982c0e4c3971b738021a86e6725802214ea12a5b932a6baa9331",
+   "art": "9e8195c7719ef0117bcf210ac465a31335db6a935ad5de916813cefb780a71f0",
    "maps": [
     "demonroad1",
     "demonroad2",
     "demonroad3",
     "demonroad4"
    ],
-   "provenance": "d6ad7cd09a191f1ba1e07fe5bcd88d56d3ab55e6bfd83056625bcb84c3c48ca9",
+   "provenance": "68c0d9b82fff782d5a2f006ee5c60d052322e60529414da20455b75583ea36f1",
    "size": [
     376,
     608
@@ -163130,14 +163200,14 @@
    ]
   },
   "f17866650709ee4c43ec6485709f6f6f373aeb93c067f78df378732a5604a894": {
-   "art": "3895b2ad8ca7d6d35ef64d99d50bf506cebac63e7e711360e3a543d8c0c51beb",
+   "art": "d970bda29372fad89b4538213a3bc72c15eccf76d9cda642da6be977170be7c7",
    "maps": [
     "monastery",
     "tristmap",
     "tristmapv2",
     "tristmapv3"
    ],
-   "provenance": "fca95ae89b1dc357fe9e98b35f576f83e171d6f1f2f57edc44a44aeb6dd1ac3c",
+   "provenance": "e04133e30976420e06cf83d5faa6e5249bb2bd51f7671facebe5490d500c1199",
    "size": [
     464,
     732
@@ -163680,13 +163750,13 @@
    ]
   },
   "f25945e773796eb7c739d3c2477e85bb617febfcaecbe6371cbb54e6e0199304": {
-   "art": "b3ff29451551c25f9b37026aeba290221fdbc45e282d366eddf9f996a125bbd9",
+   "art": "71bf59960ec1fc0fba2e34aa1390a501c391f042459a276f70c8ddbfe5b54e9c",
    "maps": [
     "poisonedwell",
     "poisonedwellv2",
     "poisonedwellv3"
    ],
-   "provenance": "caba326a2193752c87c1d00ca767908c6e238c61915cc33fd369da1dfa2e2ae3",
+   "provenance": "18feeace3de9927e191ec0a3341a55b842c78a71dfec78c9d96ed534b4d902a1",
    "size": [
     200,
     552
@@ -163937,11 +164007,11 @@
    ]
   },
   "f2a5f8fe945fce947c3da09c0a48e3292f7868d5a2f92025ec178191648aa531": {
-   "art": "a1621d0f77d1172c64ade414bfafd4b35b4b12287f1b34abc53b011639678a18",
+   "art": "cf64887e3ac147d6f167168be25ee2bd1084ec08d572a4c9481b2d1dc1cf3b9e",
    "maps": [
     "market2"
    ],
-   "provenance": "11b411846ca66cab80ad24de028fe15ac115dc2712dfb885797401dce04648b2",
+   "provenance": "f5f051d4cda5814daee9912e8968191b77359055e67d8c52a959f659ed7453f8",
    "size": [
     196,
     252
@@ -168910,12 +168980,12 @@
    ]
   },
   "fa6afc5efbdd142455713aef04628a1617bf2b197310cb00a824435ba534f9b3": {
-   "art": "b363388d25d94a5fb10895f95e016bcd5f9d5224bace0b48e07d82a831bd65a3",
+   "art": "55042a0feba97938f851ec5c589bf0e16811bdedbbfc7e255af539c2e671dabf",
    "maps": [
     "siege1",
     "siege2"
    ],
-   "provenance": "a7d3c00318f1e5d5e1ac949668360e2f7f62a4e1bbed77802a3eb6c7dcbb11cf",
+   "provenance": "51cfe870a065d55ee759fe4bcf804b485cd4f4c4b8024298cee4ec3f5da51e92",
    "size": [
     640,
     256
@@ -169035,7 +169105,7 @@
    ]
   },
   "fabb6d06e0305107291c4df73b8d4a529f0317c347b07e0052535817bb1a5c37": {
-   "art": "d47c9f58371bc1675a5b914ed42a91bc85af41401670cac125fb37ac7bad600a",
+   "art": "c5e633b6c32f282e8d1ec43a401a315c03f8808c02f5ecec81d19264dad6d6f1",
    "maps": [
     "dakenshar",
     "fortress1",
@@ -169046,7 +169116,7 @@
     "siege1",
     "siege2"
    ],
-   "provenance": "ce9eae1ad628f660050dad33c294111b3d2b9529ab96c02a04dcf598c34079fe",
+   "provenance": "7e1e85a5f3dd3939761030a4c49d276fbf09e3ae6c669f1707cfd6bb93467c5d",
    "size": [
     600,
     1212
@@ -170755,13 +170825,13 @@
     ],
     "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; first attempt (first -4, +16 px; retry +0, +50 px): kept where it landed"
    },
-   "art": "fb14ff257e55fc9029e9b0939f9d17bd9be3561b343c96b56cfeee49056ca50e",
+   "art": "cce2557372b0d6a57c273833c0332c62bba561a78f56a97077663035d07b56f0",
    "maps": [
     "dakenshar",
     "siege1",
     "siege2"
    ],
-   "provenance": "a4eb23ae1670ab28fa3b5d5b1c809737a4338d91c1d20bd107666c376503fcc3",
+   "provenance": "217908c647773b41b2fcc4dd7f057fd0dfccb708de6ca07d7c73297e6bdcb127",
    "size": [
     532,
     316
@@ -171909,14 +171979,14 @@
    ]
   },
   "fec84805bdad4226a1fa1872aab838427a54c1f503e8af201ebba693f7ed8d58": {
-   "art": "40b79b39c304e17c590f5ffd3be112de0fd3b1dbb4bf066ca13db49f23a3f695",
+   "art": "bf4d362d2cb43a751b498b409426f13e79e213a54735f1c3ca2a824d8e0082fe",
    "maps": [
     "demonroad1",
     "demonroad2",
     "demonroad3",
     "demonroad4"
    ],
-   "provenance": "a0b2991deab60f45f314dc0e726599fa312ec3245622066ffa6c978a8a9cbb07",
+   "provenance": "31f3e937aba048412bdd81c53247396bccfb59d4eedb52a354ee2199a0b057dd",
    "size": [
     600,
     316

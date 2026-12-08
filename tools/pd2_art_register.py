@@ -13,7 +13,7 @@ pd2_25d_upscale.py `atlas` output built from it (the current 4x art, the referen
   register  the piece is what differs from the slot's border grey by more than GREY_DIFF, closed, specks dropped; its
             box is fitted onto the 4x cell's alpha box (without parts under SPECK of its opaque px when the whole box
             misses SCALE_RANGE, #3037; then also without the parts piece() drops, #3047), then moved by the phase correlation of its edges with the cell's (at most
-            SHIFT_MAX px). A piece scaled out of SCALE_RANGE of the guide's, or whose detail sits further off, fails
+            SHIFT_MAX px; a box in range but over 5% off the guide's scale also drops piece()'s specks when that fits, #3076). A piece scaled out of SCALE_RANGE of the guide's, or whose detail sits further off, fails
             (moved or resized).
   lock      the pilot's maths (pd2r-2842 research doc 01 sections 2.4, 2.5): luma mean and spread matched to the 4x
             cell, 53% of its large-scale shading restored, chroma = the cell's plus 24% of the painted difference,
@@ -201,7 +201,16 @@ def register(slot: np.ndarray, B: np.ndarray, guide: tuple, keep_moved: bool = F
         tx, ty, tw, th = int(xs.min()), int(ys.min()), int(xs.max()) + 1 - int(xs.min()), int(ys.max()) + 1 - int(ys.min())
         sx, sy = (pr - pl) / tw, (pb - pt) / th
         return (tx, ty, tw, th, sx, sy), x0 < sx / guide[0] < x1 and y0 < sy / guide[1] < y1
-    (tx, ty, tw, th, sx, sy), ok = fit(opaque)
+    def off(f):
+        return max(abs(f[4] / guide[0] - 1), abs(f[5] / guide[1] - 1))
+    full, ok = fit(opaque)
+    if ok and off(full) > 0.05:   # a speck piece() drops can squeeze the fit and still be in range (#3076)
+        lab = components(opaque)
+        sizes = np.bincount(lab.ravel())
+        sizes[0] = 0
+        body = fit(kept(sizes)[lab])[0] if kept(sizes).any() else full
+        full = body if off(body) <= 0.05 else full
+    tx, ty, tw, th, sx, sy = full
     if not ok:   # the painting leaves out a cell's detached specks (one opaque dot at its far edge doubles the box, #3037)
         lab = components(opaque)
         sizes = np.bincount(lab.ravel())
