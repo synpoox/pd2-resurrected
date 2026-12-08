@@ -14369,6 +14369,17 @@
     316
    ]
   },
+  "13df7b07d08ae88ca66ec66a18bca825d07469a732ff52e9ada47445c2f45f82": {
+   "art": "bd4291a1597782e893fea3a58ddc1739947c86526f13ab4ec600550bf7735799",
+   "maps": [
+    "fallengardens"
+   ],
+   "provenance": "3120738875f5ef0fb2af4973d58714064e7a65e2d505523d9113236524ded29a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "13e5b27a736fd6b362dbb19ee3c616ef5b2dca963f58ed19c0b336fa04607e98": {
    "art": "58c6422790c31773ff5744740a9cd100a54ad0d3e8f2343fee28d52cc43de552",
    "maps": [
@@ -16264,6 +16275,17 @@
     "kyovoshad2"
    ],
    "provenance": "7cc080c57d287e07236d1ae0f09106e743f0f400de0b421fa5be9c3665976249",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "1692b6a78e26d18a0bd9a241a7029a08b17d3535f2361eebf89fee3fe4d70cd6": {
+   "art": "7e9a6562dd4b807a6df4a6cb5ddfe1e1e8aed56d4129f8bd2dfb7ec3c702ed5a",
+   "maps": [
+    "fallengardens"
+   ],
+   "provenance": "3120738875f5ef0fb2af4973d58714064e7a65e2d505523d9113236524ded29a",
    "size": [
     640,
     316
@@ -54651,6 +54673,17 @@
     316
    ]
   },
+  "4f1c34800705f7ae5d39117568b648584c326dad5abafae022a8fedf79c66e42": {
+   "art": "56c2c56cfc19b2ba62d881797761954970b87b7c3324e3f23040ac025759f5b1",
+   "maps": [
+    "fallengardens"
+   ],
+   "provenance": "d447c635da1b70806f712bc15ef6c66c6fcc09ebf32f796125433d2e695c26d8",
+   "size": [
+    640,
+    316
+   ]
+  },
   "4f1e0a75da5a26243eb78c2e2793a5bec47c8a381cc9fcb34940f696f6689dd3": {
    "art": "8df0840e3fae11c0a54fb8690f3f2ee132025ecab99f364a1bc198bf44abbf11",
    "maps": [
@@ -56197,6 +56230,17 @@
     "library_v3"
    ],
    "provenance": "ab5ae58c9791c791966d08dd1f8b2562f2f4bd5e67721832c2fb8c0d5b3951d6",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "514aaf459ba6c1bd4fc1ebe09b54b30cb4a5b6fd56941e266017d550540fac14": {
+   "art": "e5812ec7403aeb562eb6cbb528edae3ecbf6501c786f620b412294a76ae18eea",
+   "maps": [
+    "fallengardens"
+   ],
+   "provenance": "3120738875f5ef0fb2af4973d58714064e7a65e2d505523d9113236524ded29a",
    "size": [
     640,
     316
@@ -59671,6 +59715,17 @@
     316
    ]
   },
+  "5666805bc51f7dd48445374407e8d17ec14653eb8ec7e497548b379a1d8a0810": {
+   "art": "b579990338a4f4c5f4799b66754b9f167289e19175b0f297f69f1ee47e3d8901",
+   "maps": [
+    "fallengardens"
+   ],
+   "provenance": "d447c635da1b70806f712bc15ef6c66c6fcc09ebf32f796125433d2e695c26d8",
+   "size": [
+    640,
+    316
+   ]
+  },
   "566bfbfc8a4296e1306b5ed0d06b902f5b09d08d05854195277d356072d68c82": {
    "art": "69d4a31a027a2cd8ac3d0fe51731f4051ad5b8446865062ecbc0d3aa6f32493b",
    "maps": [
@@ -60310,6 +60365,17 @@
     "monastery"
    ],
    "provenance": "501703a3bd215838fcaea3ce21c24a2b0d1b1b9d24d8afc7a1f1ead43d40fe8a",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "575f8f05d8d9066c7d0bd2d8fea5d6c52f510f92ada092dd3c2ccf42e7e97321": {
+   "art": "a840cc18128f0281bbcc96ea3859c25f4195341f93e561cf8090fffd54931892",
+   "maps": [
+    "tombsofkanemith"
+   ],
+   "provenance": "d584f1002fdc4c9b126d2adb0ee85d7f12511410605bc15aea0e2e0152c356e2",
    "size": [
     640,
     316
@@ -102419,6 +102485,17 @@
     128
    ]
   },
+  "93e3b6fb403b0e94becdcc7371cefa13b8c57b6fe023a806ad87befc7dace125": {
+   "art": "033973683432969250a4933aed1429420e8289342e15574e3e405298db9333ad",
+   "maps": [
+    "fallengardens"
+   ],
+   "provenance": "3120738875f5ef0fb2af4973d58714064e7a65e2d505523d9113236524ded29a",
+   "size": [
+    640,
+    316
+   ]
+  },
   "93e70890b7763f19364d8333b1f1f0a00217750a5a223077855497ce5496f4f0": {
    "art": "064633d765a3939c329be2bb752bf0b103feeec895ef36d0e2440b9fc2e27fff",
    "maps": [
@@ -133104,6 +133181,17 @@
     316
    ]
   },
+  "c0a92c64727d613673a2bddb30d5391cc45f5d29cc8fab3a06dfa9f82944afa3": {
+   "art": "37efc48eb27fa2376a7bdf13300b2207a2eab8af7f1f4b82ae4b755e472caa19",
+   "maps": [
+    "fallengardens"
+   ],
+   "provenance": "d447c635da1b70806f712bc15ef6c66c6fcc09ebf32f796125433d2e695c26d8",
+   "size": [
+    640,
+    316
+   ]
+  },
   "c0a9f67c0f8f5fcfd5fc6f72c1945270aff5c60b1339d2f196c7eb3a6cd7d970": {
    "art": "9de85614aa3cd5f6d8bc21566501bf2e9bfd7220c42d145b3da040aafae3af7f",
    "maps": [
@@ -143771,6 +143859,17 @@
     312
    ]
   },
+  "d0090fae5fa6dd251ec6cdc9b141ff36550b30972cf008ce51b78090d4c3115c": {
+   "art": "593f2549a4750cc2e1bcf57c7fd27c9401cf7bf3c8432343e1883997b33c2d0f",
+   "maps": [
+    "market2"
+   ],
+   "provenance": "aee320898a55a90b29c3da34329ccc73ba779203634604ec808ff0ba1b8f0fa4",
+   "size": [
+    640,
+    316
+   ]
+  },
   "d00a6352f5adc3a185203daaabf93f56300efff790adeb64548e165ac015b0a2": {
    "art": "25772a95bc69a7265f870db18d682c50fb970d426b724284730f78f88bcc857e",
    "maps": [
@@ -152539,6 +152638,17 @@
    "size": [
     384,
     248
+   ]
+  },
+  "dc6b02ae00d6f8d90fdb6dba6184094dc440d0e7836a7a03c74b7ee88c0b5a67": {
+   "art": "8c8cf11ceeaceab6f2cf4053c3593b8d4907915a99d703cc4e0affc2a8820ceb",
+   "maps": [
+    "fallengardens"
+   ],
+   "provenance": "3120738875f5ef0fb2af4973d58714064e7a65e2d505523d9113236524ded29a",
+   "size": [
+    640,
+    316
    ]
   },
   "dc6e19ac4e96d0e8307327eb04a99122fcc438935928c861a6c76f1986756fde": {
@@ -164366,6 +164476,17 @@
     "market2"
    ],
    "provenance": "2cbecaa33fbd19a125464cf1a8a7167b2c2ce8721735be043857f7dd73c96ce1",
+   "size": [
+    640,
+    316
+   ]
+  },
+  "ed82cccc1680f67a097e112690b23f7bf48f396b3429ad3888dc493ce62cd7f3": {
+   "art": "7c2fb4849381a33d652aa4b374b4a71f5dfda5bd27b39853f7abe8f3f0b7e526",
+   "maps": [
+    "fallengardens"
+   ],
+   "provenance": "3120738875f5ef0fb2af4973d58714064e7a65e2d505523d9113236524ded29a",
    "size": [
     640,
     316
