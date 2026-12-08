@@ -1,3 +1,3 @@
 #### Fixes
 
-- Canyon of Sescheron no longer shows green diamonds in legacy graphics (#3083).
+- PD2 maps no longer show green diamond tiles in legacy graphics (#3083, #3087).

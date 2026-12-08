@@ -39,13 +39,6 @@ class NoConverterTests(unittest.TestCase):
             (data / "global" / "tiles" / "PD2assets").mkdir()
             (data / "hd" / "env" / "preset" / "pd2r25d").mkdir(parents=True)
             self.assertEqual(pd2_merge.legacy_output(data), [])
-            town = data / "global" / "tiles" / "expansion" / "Town"
-            town.mkdir(parents=True)
-            (town / "waypt.dt1").touch()   # PD2's own stock-path override (#3083)
-            self.assertEqual(pd2_merge.legacy_output(data), [])
-            (town / "walls.dt1").touch()
-            self.assertEqual(pd2_merge.legacy_output(data), ["global/tiles"])
-            (town / "walls.dt1").unlink()
             (data / "global" / "tiles" / "act1").mkdir()
             (data / "hd" / "env" / "preset" / "act1.json").touch()
             self.assertEqual(pd2_merge.legacy_output(data), ["global/tiles", "hd/env/preset"])

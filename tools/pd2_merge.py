@@ -80,9 +80,6 @@ MIN_TABLES = 70
 # the NATIVE_MAP_DIRS folders under the same parents, which are not legacy.
 LEGACY_OUTPUT = ("global/tiles", "hd/env/preset")
 NATIVE_MAP_DIRS = ("pd2r25d", "pd2assets")
-# Stock-path files PD2's pd2assets.mpq itself overrides and the mod ships as they are: waypt.dt1 is stock plus the
-# blank tree tile (14, 40, 0) the Canyon of Sescheron DS1s place; without it legacy view draws green diamonds (#3083).
-STOCK_OVERRIDES = ("global/tiles/expansion/town/waypt.dt1",)
 
 
 MergeError = mg.MergeError
@@ -90,11 +87,8 @@ MergeError = mg.MergeError
 
 def legacy_output(data: Path) -> list[str]:
     """The retired converter's output folders data (generated/data or out/data) still holds, empty when it is clean."""
-    def legacy(e: Path) -> bool:
-        files = [e] if e.is_file() else [p for p in e.rglob("*") if p.is_file()] or [e]
-        return any(p.relative_to(data).as_posix().lower() not in STOCK_OVERRIDES for p in files)
     return [d for d in LEGACY_OUTPUT if (data / d).is_dir()
-            and any(e.name.lower() not in NATIVE_MAP_DIRS and legacy(e) for e in (data / d).iterdir())]
+            and any(e.name.lower() not in NATIVE_MAP_DIRS for e in (data / d).iterdir())]
 
 
 def merge(root: Path, d2r: Path = D2R_DATA, rule_cache: Path | None = None, slots_home: Path | None = None,
