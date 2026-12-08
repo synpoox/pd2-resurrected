@@ -676,6 +676,41 @@ def pad_floor_edges(px, classic, places, rects, scale, pad, is_diamond):
         target[extend, 3] = 255
 
 
+FLOOR_FIT = (TEX_MAX_SIDE // 4, TEX_MAX_SIDE // 2)   # 1x floor atlas: 4x bands cut rows only, and PIL opens ~179 Mpx
+
+
+def floor_atlases(ss, pixels: dict, palette) -> list:
+    """MXL make_atlas of the floor pictures -> [(rgba, places, rects)]; an atlas over FLOOR_FIT (Poisoned Well's 8-bit keys
+    draw twice MXL's 2048 x 4096, #3082) becomes shelf packs FLOOR_FIT[0] wide cut at shelves into atlases of at most
+    FLOOR_FIT[1] rows. A map that fits keeps MXL's one atlas as it is."""
+    import math
+    import numpy as np
+    one = ss.make_atlas(pixels, palette)
+    if one[0].shape[1] <= FLOOR_FIT[0] and one[0].shape[0] <= FLOOR_FIT[1]:
+        return [one]
+    ws, pad = ss.ws, ss.ws.PAD
+    rects = {k: ws.rect_of(px) for k, px in pixels.items()}
+    sizes = {k: (r[2] - r[0], r[3] - r[1]) for k, r in rects.items()}
+    places, _ = ws.pack(sizes, FLOOR_FIT[0], pad)
+    groups, base = [[]], 0
+    for k in sorted(places, key=lambda k: (places[k][1], places[k][0], k)):
+        if places[k][1] + sizes[k][1] + pad - base > FLOOR_FIT[1]:
+            base = places[k][1] - pad
+            groups.append([])
+        groups[-1].append(k)
+    out = []
+    for g in groups:
+        mine, used = ws.pack({k: sizes[k] for k in g}, FLOOR_FIT[0], pad)
+        height = 1 << max(int(math.log2(ss.MIN_SIDE)), math.ceil(math.log2(used)))
+        index = np.zeros((height, FLOOR_FIT[0]), np.uint8)
+        for k in g:
+            (ax, ay), (x0, y0, _x1, _y1) = mine[k], rects[k]
+            for x, y, c in pixels[k]:
+                index[ay + y - y0, ax + x - x0] = c
+        out.append((ws.bleed(palette[index]), mine, {k: rects[k] for k in g}))
+    return out
+
+
 def split_write_floor(ss):
     """MXL sprite_scene.write_floor, with a floor atlas picture over TEX_MAX_SIDE cut into floor_bands (#2438): one
     texture per band, one model per chunk and band, its UVs in its band. Every upscaled floor also gets sampling padding (#2840, #2841).
@@ -688,40 +723,46 @@ def split_write_floor(ss):
     def write_floor(out, h, floors, models, opts, ids):
         if not floors:
             return [], 0
-        art = ss.albedo_file(opts.albedo, h.stem + "_floor")
-        # shortcut: a 1x or --scale build is never cut or padded; upgrade if one goes over the limit
-        split = False
-        if art is not None:
-            with Image.open(art) as im:
-                split = max(im.size) > TEX_MAX_SIDE
-        rgba, places, rects = ss.make_atlas({(*v.key, v.n): v.pixels for _x, _y, _n, v in floors}, h.palette)
-        name = h.stem + "_floor"
-        if opts.export:
-            Path(opts.export).mkdir(parents=True, exist_ok=True)
-            (Path(opts.export) / (name + "_atlas.json")).write_text(json.dumps(
-                {"atlas": name, "size": [rgba.shape[1], rgba.shape[0]], "maps": [h.stem],
-                 "tiles": {str(k): {"atlas_xy": places[k], "sprite_rect": rects[k]} for k in sorted(places)}}, indent=0),
-                encoding="utf-8")
-        px, scale = ss.texture_pixels(ss.solid_edges(rgba, min(2, ws.PAD - 1)), name, opts)
-        # #2841: the upscaler's diamond alpha is inscribed in the 79-row sprite, short of the mesh's 80-row diamond.
-        # MXL's maps_upscale is imported only when a full-size tile needs the check.
-        if art is not None:
-            pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, lambda tile: __import__("maps_upscale").is_diamond(tile))
-        H, W = rgba.shape[:2]
-        if W * scale > TEX_MAX_SIDE:
-            raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
-        band = TEX_MAX_SIDE // scale if split else H
-        starts, of = floor_bands(places, rects, H, band, ws.PAD) if split else ([0], dict.fromkeys(places, 0))
-        atlas_path = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") if split else ss.FLOOR_ATLAS
-        albs, size = [], 0
-        for i, y0 in enumerate(starts):
-            alb = atlas_path % ((h.stem, i) if split else h.stem)
-            dest = Path(out) / alb[len("data/"):]
-            ss.write_texture(dest, np.ascontiguousarray(px[y0 * scale:(y0 + band) * scale]), scale)
-            albs.append(alb)
-            size += dest.stat().st_size
-        uvs = {k: (places[k][0] / W, (places[k][1] - starts[of[k]]) / band, (places[k][0] + r[2] - r[0]) / W,
-                   (places[k][1] - starts[of[k]] + r[3] - r[1]) / band) for k, r in rects.items()}
+        atlases = floor_atlases(ss, {(*v.key, v.n): v.pixels for _x, _y, _n, v in floors}, h.palette)
+        albs, size, of, uvs, rects, split = [], 0, {}, {}, {}, len(atlases) > 1
+        for j, (rgba, places, mine) in enumerate(atlases):
+            own = h.stem + ("_x%d" % j if j else "")   # the first keeps MXL's name (pd2_art_gen.export_of); "_floor" ends each
+            name = own + "_floor"
+            art = ss.albedo_file(opts.albedo, name)
+            # shortcut: a 1x or --scale build is never cut or padded; upgrade if one goes over the limit
+            cut = False
+            if art is not None:
+                with Image.open(art) as im:
+                    cut = max(im.size) > TEX_MAX_SIDE
+            split = split or cut
+            if opts.export:
+                Path(opts.export).mkdir(parents=True, exist_ok=True)
+                (Path(opts.export) / (name + "_atlas.json")).write_text(json.dumps(
+                    {"atlas": name, "size": [rgba.shape[1], rgba.shape[0]], "maps": [h.stem],
+                     "tiles": {str(k): {"atlas_xy": places[k], "sprite_rect": mine[k]} for k in sorted(places)}}, indent=0),
+                    encoding="utf-8")
+            px, scale = ss.texture_pixels(ss.solid_edges(rgba, min(2, ws.PAD - 1)), name, opts)
+            # #2841: the upscaler's diamond alpha is inscribed in the 79-row sprite, short of the mesh's 80-row diamond.
+            # MXL's maps_upscale is imported only when a full-size tile needs the check.
+            if art is not None:
+                pad_floor_edges(px, rgba, places, mine, scale, ws.PAD, lambda tile: __import__("maps_upscale").is_diamond(tile))
+            H, W = rgba.shape[:2]
+            if W * scale > TEX_MAX_SIDE:
+                raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
+            band = TEX_MAX_SIDE // scale if cut else H
+            starts, mine_of = floor_bands(places, mine, H, band, ws.PAD) if cut else ([0], dict.fromkeys(places, 0))
+            stem = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") if cut else ss.FLOOR_ATLAS
+            first = len(albs)   # bands of all atlases are numbered on: one model per chunk and band
+            for i, y0 in enumerate(starts):
+                alb = stem % ((own, i) if cut else own)
+                dest = Path(out) / alb[len("data/"):]
+                ss.write_texture(dest, np.ascontiguousarray(px[y0 * scale:(y0 + band) * scale]), scale)
+                albs.append(alb)
+                size += dest.stat().st_size
+            for k, r in mine.items():
+                of[k], rects[k] = first + mine_of[k], r
+                uvs[k] = (places[k][0] / W, (places[k][1] - starts[mine_of[k]]) / band, (places[k][0] + r[2] - r[0]) / W,
+                          (places[k][1] - starts[mine_of[k]] + r[3] - r[1]) / band)
         chunks = {}
         for x, y, n, v in floors:
             k = (*v.key, v.n)

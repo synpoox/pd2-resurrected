@@ -210,6 +210,45 @@ class HiddenTileTests(unittest.TestCase):
         self.assertTrue(S.hidden_floor(0x01e00001))
         self.assertFalse(S.hidden_floor(0x01e04101))   # the engine reads the whole byte: 0x41 is not 1
 
+    def test_a_floor_atlas_over_the_4x_limits_is_cut_into_atlases_that_fit(self):
+        # #3082: Poisoned Well's 8-bit keys make MXL pick 4096 x 4096 (16384 wide at 4x); a map that fits is untouched
+        import types
+        import numpy as np
+
+        def pack(sizes, width, pad):   # MXL walls_sprite.pack
+            x = y = shelf = 0
+            places = {}
+            for k in sorted(sizes, key=lambda k: (-sizes[k][1], -sizes[k][0], k)):
+                w, h = sizes[k][0] + 2 * pad, sizes[k][1] + 2 * pad
+                if x + w > width:
+                    x, y, shelf = 0, y + shelf, 0
+                places[k] = (x + pad, y + pad)
+                x, shelf = x + w, max(shelf, h)
+            return places, y + shelf
+
+        ws = types.SimpleNamespace(PAD=4, pack=pack, bleed=lambda a: a,
+                                   rect_of=lambda px: (min(p[0] for p in px), min(p[1] for p in px),
+                                                       max(p[0] for p in px) + 1, max(p[1] for p in px) + 1))
+        pal = np.zeros((256, 4), np.uint8)
+        pal[:, 0] = np.arange(256)
+        pixels = {(0, 1, i, 0): [(0, 0, 1 + i % 200), (159, 78, 1 + i % 200)] for i in range(700)}
+        fits = (np.zeros((4096, 2048, 4), np.uint8), {}, {})
+        ss = types.SimpleNamespace(ws=ws, MIN_SIDE=64, make_atlas=lambda px, p: fits)
+        self.assertIs(S.floor_atlases(ss, pixels, pal)[0], fits)
+        ss.make_atlas = lambda px, p: (np.zeros((4096, 4096, 4), np.uint8), {}, {})
+        atlases = S.floor_atlases(ss, pixels, pal)
+        self.assertEqual(len(atlases), 2)
+        seen = set()
+        for rgba, places, rects in atlases:
+            self.assertEqual(rgba.shape[1], S.FLOOR_FIT[0])
+            self.assertLessEqual(rgba.shape[0], S.FLOOR_FIT[1])
+            for k, (x, y) in places.items():
+                self.assertEqual(rgba[y, x, 0], pixels[k][0][2])   # each picture lands at its place
+                self.assertEqual(rgba[y + 78, x + 159, 0], pixels[k][1][2])
+            self.assertEqual(set(places), set(rects))
+            seen |= set(places)
+        self.assertEqual(seen, set(pixels))
+
     def test_cell_key_reads_the_whole_sequence_byte(self):
         # #3082: Poisoned Well's bridge 0/59/200 is not 0/59/8 (sequence & 63, a sparse plank-gap tile); bits 16-19 and
         # 26-31 are not part of the key
