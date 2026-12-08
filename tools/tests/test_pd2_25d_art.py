@@ -282,10 +282,12 @@ class BleedTests(unittest.TestCase):
         self.assertTrue(np.array_equal(bleed(rgba), mxl_bleed_reference(rgba)))   # the default steps
 
     @unittest.skipUnless(sys.version_info[:2] == (3, 13), "ast.dump differs between minor versions: pinned on 3.13")
-    def test_the_art_key_keeps_the_replaced_bleeds_hash(self):
-        new, old = I.SAME_CODE["pd2_25d_art.py:mxl_bleed"]
-        self.assertEqual(I._parse("pd2_25d_art.py")["mxl_bleed"][0], new, "mxl_bleed changed: prove it again, then re-pin")
-        self.assertEqual(I.code_used("pd2_25d_art.py")["pd2_25d_art.py:mxl_bleed"], old)
+    def test_every_pinned_definition_keeps_the_replaced_hash(self):   # the bleed, the no-GPU guards (#3090)
+        self.assertIn("pd2_25d_art.py:mxl_bleed", I.SAME_CODE)
+        for key, (new, old) in I.SAME_CODE.items():
+            tool, name = key.split(":")
+            self.assertEqual(I._parse(tool)[name][0], new, f"{key} changed: prove it again, then re-pin")
+            self.assertEqual(I.code_used(tool)[key], old, key)
 
 
 class KeepRimTests(unittest.TestCase):

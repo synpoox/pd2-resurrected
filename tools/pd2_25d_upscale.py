@@ -281,6 +281,9 @@ def check_pins(exe: Path) -> dict:
 def devices(exe: Path) -> list:
     """The Vulkan devices the exe lists (it picks one itself: TOOL['gpu']), from a run on a 4 x 4 picture."""
     from PIL import Image
+    if os.environ.get("PD2R_ESRGAN_OWNER_RUN") != "1":   # #3090: the probe is a Real-ESRGAN run on the GPU too
+        raise UpscaleError("the device probe runs Real-ESRGAN: GPU upscales are off (owner rule); pass --devices, or "
+                           "only the owner sets PD2R_ESRGAN_OWNER_RUN=1 for one run")
     with tempfile.TemporaryDirectory(prefix="l2323_dev_") as tmp:
         src, dst = Path(tmp) / "a.png", Path(tmp) / "b.png"
         Image.new("RGB", (4, 4)).save(src)
@@ -341,6 +344,9 @@ def tile_cache(cache: Path, env: dict, run):
                 return None
         out, todo = [read(p) for p in paths], []
         if any(o is None for o in out):
+            if os.environ.get("PD2R_ESRGAN_OWNER_RUN") != "1":   # #3090: no GPU upscale without the owner's own go
+                raise UpscaleError(f"{sum(o is None for o in out)} of {len(out)} tiles are not in {cache / 'tiles'}; GPU "
+                                   "upscales are off (owner rule): only the owner sets PD2R_ESRGAN_OWNER_RUN=1 for one run")
             with gpu_lock(cache):
                 out = [read(p) if o is None else o for p, o in zip(paths, out)]   # another lane may have drawn them
                 todo = [i for i, o in enumerate(out) if o is None]

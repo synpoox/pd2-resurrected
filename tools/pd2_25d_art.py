@@ -94,7 +94,7 @@ def blob(store: Path, sha: str):
 def mxl_bleed(mxl: Path):
     """MXL monster_upscale.bleed, bit for bit, ~4.6x faster (#3090): slices for its np.roll copies, and no `* known`
     (rgb is 0 wherever not known, so the sum is the same float32 sum in the same order). The art step's key keeps the
-    replaced definition's hash (pd2_25d_install.SAME_CODE); tests/test_pd2_25d_art.py checks it against MXL's code."""
+    replaced definition's hash (pd2_25d_install.SAME_CODE); tools/tests/test_pd2_25d_art.py checks it against MXL's code."""
     import numpy as np
     dirs = ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))   # MXL's order: the sum's order
 

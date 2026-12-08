@@ -98,6 +98,15 @@ class PruneTests(unittest.TestCase):
         self.assertEqual((self.outside / "keep/f").read_bytes(), b"outside")
         self.assertTrue((self.cache / "esrgan/tiles/00/x.png").is_file())
 
+    def test_an_upscale_entry_stays_whatever_its_key(self):   # #3090: GPU upscales are off, so it is never made again
+        entry(self.cache / "maps/up", {".done": b"up", "out/upscale.json": b"{}", "out/a_atlas.png": b"u"})
+        entry(self.cache / "maps/art", {".done": b"art", "out/upscale.json": b"{}", "out/art.json": b"{}"})
+        code, r, _ = self.run_main("--delete")
+        self.assertEqual(code, 0)
+        self.assertEqual(r["kept"]["maps upscale"], 1)
+        self.assertIn("maps/up", self.left())
+        self.assertNotIn("maps/art", self.left())   # an art entry is CPU work: an orphan as before
+
     def test_delete_waits_for_running_builds_and_for_every_checkouts_keys(self):
         before = self.left()
         self.assertEqual(self.run_main("--delete", busy=["py -3 tools/pd2_25d_install.py --game x"])[0], 1)

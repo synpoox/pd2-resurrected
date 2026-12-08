@@ -14,6 +14,8 @@ from outside the orphans frees nothing). Live, so never deleted:
   by .done, so it may belong to no checkout's key) and the upscale entries holding that export's atlases;
 - anything changed in the last --min-age hours, and a <key>.<pid>.tmp whose process runs. A separate clone (not a git
   worktree of this repository) and its keys are protected only by --min-age, unless named with --checkout.
+- every upscale step entry (out/upscale.json, no out/art.json), whatever its key (#3090): GPU upscales are off, so an
+  upscale entry is never made again.
 Never touched: the Real-ESRGAN tile cache (esrgan/objects, esrgan/tiles), the tool downloads and devices.json.
 --delete refuses while any 2.5D build runs (checked again every CHECK_EVERY removals), while the process list cannot be
 read, while any checkout's keys could not be computed, or while a checkout with maps has keys that match no entry
@@ -253,6 +255,8 @@ def is_live(kind: str, p: Path, keys: set, linked: set, now: float, min_age: flo
         return "newest"
     if kind != "esrgan tmp" and name in keys:
         return "key"
+    if kind == "maps" and (p / "out/upscale.json").is_file() and not (p / "out/art.json").is_file():
+        return "upscale"   # #3090: never made again (GPU upscales are off), so never removed
     if now - newest_mtime(p) < min_age * 3600:
         return "recent"
     return ""

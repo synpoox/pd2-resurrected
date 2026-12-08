@@ -172,7 +172,31 @@ class CacheTests(unittest.TestCase):
         self.assertEqual(self.run_once("c"), cold)
         self.assertEqual(self.calls, 2)
 
+    def test_a_tile_miss_raises_and_starts_no_esrgan(self):   # #3090: GPU upscales are off
+        from unittest import mock
+        sent = []
+
+        def exe(rgbs, _model, _esrgan):
+            sent.append(len(rgbs))
+            return [up4(r) for r in rgbs]
+        a, b = (np.full((5, 7, 3), v, np.uint8) for v in (10, 20))
+        with mock.patch.dict(os.environ, {"PD2R_ESRGAN_OWNER_RUN": "1"}):
+            U.tile_cache(self.root / "cache", {"pins": {}}, exe)([a], "m", None)   # the owner's run fills the cache
+        with mock.patch.dict(os.environ):
+            os.environ.pop("PD2R_ESRGAN_OWNER_RUN", None)
+            run = U.tile_cache(self.root / "cache", {"pins": {}}, exe)
+            self.assertEqual(len(run([a], "m", None)), 1)   # a full hit needs no go
+            with self.assertRaisesRegex(U.UpscaleError, "1 of 2 tiles are not in"):
+                run([a, b], "m", None)
+            with mock.patch.object(U.subprocess, "run", side_effect=AssertionError("Real-ESRGAN started")):
+                with self.assertRaisesRegex(U.UpscaleError, "GPU upscales are off"):
+                    U.devices(self.root / "x.exe")
+        self.assertEqual(sent, [1])
+
     def test_shared_tiles_make_no_new_esrgan_call(self):
+        from unittest import mock
+        mock.patch.dict(os.environ, {"PD2R_ESRGAN_OWNER_RUN": "1"}).start()
+        self.addCleanup(mock.patch.stopall)
         sent = []
 
         def exe(rgbs, _model, _esrgan):

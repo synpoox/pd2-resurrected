@@ -825,3 +825,30 @@ class DefaultCacheTests(unittest.TestCase):
                 for k in {"PD2R_25D_CACHE", "PD2R_CACHE"} - env.keys():
                     os.environ.pop(k, None)
                 self.assertEqual(I.default_cache(), want)
+
+
+class PreflightTests(unittest.TestCase):
+    """#3090: --preflight counts the maps whose upscale step is cached, missing, or not keyable yet (no stage 1x)."""
+    def test_counts_hits_misses_and_maps_with_no_stage1(self):
+        import contextlib
+        import io
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp) / "maps"
+            for k in ("s1a", "s1b"):
+                (store / k / "out/export").mkdir(parents=True)
+                (store / k / "out/export" / "a_atlas.png").write_bytes(k.encode())
+                (store / k / ".done").write_text(k)
+            maps_ = [{"name": n} for n in ("hit", "miss", "none")]
+            ka = I.upscale_key(store / "s1a" / "out", {})
+            (store / ka).mkdir()
+            (store / ka / ".done").write_text(ka)
+            out = io.StringIO()
+            with mock.patch.object(I, "map_env", return_value={}), mock.patch.object(I, "Devices"), \
+                    mock.patch.object(I, "map_key", side_effect=lambda m, *_: {"hit": "s1a", "miss": "s1b"}.get(m["name"], "gone")), \
+                    mock.patch.object(I, "build_map", side_effect=AssertionError("a build step ran")), \
+                    contextlib.redirect_stdout(out):
+                code = I.preflight(Path(tmp), Path(tmp), {}, Path(tmp), Path(tmp), maps_, stage1=False)
+            r = json.loads(out.getvalue())
+            self.assertEqual(code, 1)
+            self.assertEqual((r["upscale_hits"], r["misses"], r["no_stage1"]), (1, ["miss"], ["none"]))

@@ -41,6 +41,9 @@ def modkit():
 
 def esrgan(src: Path, dst: Path) -> None:
     """Every PNG in src upscaled into dst, under the same name."""
+    if os.environ.get("PD2R_ESRGAN_OWNER_RUN") != "1":   # #3090: art missing from merge/art is an error, not a GPU run
+        raise ArtError(f"art missing from merge/art ({len(list(Path(src).glob('*.png')))} frames): GPU upscales are off "
+                       "(owner rule); only the owner sets PD2R_ESRGAN_OWNER_RUN=1 for one run")
     if not UPSCALER.is_file():
         raise ArtError(f"art missing from merge/art and no Real-ESRGAN at {UPSCALER}: set REALESRGAN to "
                        "realesrgan-ncnn-vulkan.exe")
