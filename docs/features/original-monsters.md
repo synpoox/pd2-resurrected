@@ -28,7 +28,8 @@ and the hash of every input and output.
 ## Build
 
 From the toolkit root (`PYTHONPATH=.`, `HDKIT_CONFIG` naming a `hdkit.toml` whose `[monster3d]` points at your game
-data; Blender 4.5 LTS as `BL`), with `M=<mod>/art/monsters/iskatu` and `W` a work folder outside the repo:
+data; Blender 4.5 LTS as `BL`), with the master `iskatu.blend` modelled from `rig.blend` (step 3 of the toolkit guide),
+ `M=<mod>/art/monsters/iskatu` and `W` a work folder outside the repo:
 
 ```
 python -m hdkit.monster3d author rig --monster $M/monster.json $W/rig.json
@@ -42,7 +43,7 @@ python -m hdkit.monster3d author sheet --monster $M/monster.json $W/stage $W/dat
 python -m hdkit.monster3d author manifest --monster $M/monster.json $M/iskatu.blend $W/export $W/stage $W/data $W/manifest.json
 ```
 
-Then copy `$W/stage/overlay` into `files/data/hd`'s parent and `$W/data/global` into `files/data/global`, add the model
+Then copy the contents of `$W/stage/overlay` into `files/data` and `$W/data/global` into `files/data/global`, add the model
 index records (`author index ... files/data/hd/model_lod_desc.bin`), map the monster to the unit in
 `merge/monsters-hd.tsv` and `files/data/hd/character/monsters.json` (keys case-sensitive), and check every mode in
 game in both renderers.
