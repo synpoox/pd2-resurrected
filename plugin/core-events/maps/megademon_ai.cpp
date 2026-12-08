@@ -25,13 +25,22 @@
 //   Skill1 (SharptoothArmageddon) at the target. Else r < 30, or r < 60 past 15 subtiles: Skill2; r < 70: Skill3 (both
 //   SharptoothChainPoison); else a walk to a random spot 5 subtiles off (1.13c D2Game 0xf29b0).
 //
-// With no target each runs its row's D2R think, as PD2 runs 1.13c's. Iskatu (monai 53 Summoner) needs no port: PD2's
+// - westmarchMapBoss, Urzael (0x10358110's branch for hcIdx 0x3e4, monai 141 BaalMinion; #3080; urzael_rules.h): below
+//   76% life (D2Common 11027), stat 446 at 0: Skill3 (BruteVigor) at the target and 446 = 1; then for up to 9 thinks
+//   446 counts up and he walks at the target, or, in melee range, casts Skill4 (BruteShockWave), waits the Hell aidel
+//   and sets 446 = 10. Otherwise: past 34 subtiles a walk at the target; else r <= aip6(H) Skill1 (BruteFireSlam),
+//   r <= aip6(H) + aip7(H) Skill2 (BruteMoltenBoulder), else a walk at the target. Every walk is 0x103186b0 (D2Game
+//   0xf2540, mode 2, 1 step) with no delay. D2R's BaalMinion think (0x5c7750) rolls aip1/aip2, both blank on his row,
+//   so he idled. Every other BaalMinion (Belial, the blood golem, ...) keeps D2R's think.
+// With no target each runs its row's D2R think, as PD2 runs 1.13c's (Urzael aside: see ThinkUrzael). Iskatu (monai 53 Summoner) needs no port: PD2's
 // Summoner AI (0x10358510) has no branch for him and runs 1.13c's Summoner think (D2Game 0x85780), and D2R's
 // (0x5b4d50) is the same think: both cast Skill5 (IskatuBlizzard) on the aip1 and aip2 rolls.
 //
 // Native table writes through ai_registry: no SDK service runs monster AI (ai_hooks.cpp). D2R's thinks of rows 114
 // and 115 and its walk are found by signatures of their own.
 #include "megademon_ai.h"
+
+#include "urzael_rules.h"
 
 #include "ai_hooks.h"
 #include "log.h"
@@ -51,8 +60,9 @@ using d2r::Unit;
 constexpr int32_t MegademonBoss = 763;  // monstats `megademonboss` (PD2 746)
 constexpr int32_t MegademonRow = 89;    // monai.txt `Megademon`
 constexpr int32_t Cooldown1 = 499, Cooldown2 = 500;  // mon_cooldown1, mon_cooldown2 (PD2 446, 447)
-// aip7(H) and aip8(H) in D2R's record: the aip list is int16 (aip1, aip1(N), aip1(H), aip2, ...)
-constexpr int Aip7Hell = d2r::rva::MonAiParams + 2 * (3 * 6 + 2), Aip8Hell = d2r::rva::MonAiParams + 2 * (3 * 7 + 2);
+// aip6(H) to aip8(H) in D2R's record: the aip list is int16 (aip1, aip1(N), aip1(H), aip2, ...)
+constexpr int Aip6Hell = d2r::rva::MonAiParams + 2 * (3 * 5 + 2), Aip7Hell = d2r::rva::MonAiParams + 2 * (3 * 6 + 2),
+              Aip8Hell = d2r::rva::MonAiParams + 2 * (3 * 7 + 2);
 
 // 93847: 0x5c04f0, monai row 89's think, read from the AI table
 sigscan::Entry AiMegademon {"AiMegademon", "ai", sigscan::Kind::Code, 0, 0,
@@ -79,6 +89,15 @@ constexpr int32_t Hell = 2;
 sigscan::Entry AiWalkTo {"AiWalkTo", "ai", sigscan::Kind::Code, 0, 0,
                          "48 83 ec 48 33 c0 66 89 44 24 38 c6 44 24 30 01 44 89 4c 24 28 44 89 44 24 20 44 8d 48 02 45 33 "
                          "c0 e8 ?? ?? ?? ?? 48 83 c4 48 c3"};
+
+// Merged monstats westmarchMapBoss (PD2 996, hcIdx 0x3e4), Urzael, the Shadows of Westmarch boss
+constexpr int32_t Urzael = 1013;
+constexpr int32_t BaalMinionRow = 141;  // monai.txt
+// 93847 and 3.4: 0x5c7750, monai row 141's think, read from the AI table
+sigscan::Entry AiBaalMinion {"AiBaalMinion", "ai", sigscan::Kind::Code, 0, 0,
+                             "48 89 5c 24 08 48 89 6c 24 10 48 89 74 24 18 57 41 56 41 57 48 83 ec 40 45 8b 70 24 48 8b f1 "
+                             "49 8b 68 10 48 8b ca 45 0f b6 78 38 49 8b d8 48 8b fa e8 ?? ?? ?? ?? 48 8b 5b 28"};
+constexpr int32_t StatLife = 6, StatMaxLife = 7;
 
 std::atomic<uint32_t> g_thinks {0};
 std::atomic<uint32_t> g_summons {0};
@@ -235,6 +254,53 @@ void ThinkSharptooth(const Tick& t) noexcept {
 	Wander(t, 5);
 }
 
+// D2Common 11027 (PD2 0x1030dd70): life * 100 / max life, both in whole points
+auto LifePercent(Unit* unit) noexcept -> int32_t {
+	const int32_t max = Stat(unit, StatMaxLife) >> 8;
+	return max != 0 ? (Stat(unit, StatLife) >> 8) * 100 / max : 0;
+}
+
+// PD2 0x10358110's Urzael branch. PD2 casts and walks at the tick's target even when there is none; here, with no
+// target, Skill3 (BruteVigor, a buff on himself) goes at himself and the rest idle him for the Hell aidel instead of a
+// walk at (0, 0) or a cast at nothing.
+void ThinkUrzael(Game* game, Unit* unit, uint8_t* tick) noexcept {
+	using namespace d2r::rva;
+	const auto* rec = tick != nullptr ? At<const uint8_t*>(tick, AiTickMonStats) : nullptr;
+	if (rec == nullptr) {
+		++g_vanilla;
+		ai_registry::Vanilla(BaalMinionRow)(game, unit, tick);
+		return;
+	}
+	++g_thinks;
+	const Tick t {game, unit, rec, At<Unit*>(tick, AiTickTarget), At<int32_t>(tick, AiTickDistance),
+	              At<int32_t>(tick, AiTickInMelee) != 0};
+	const int32_t cd = Stat(unit, StatCooldown1);
+	using pd2::urzael::Act;
+	const pd2::urzael::Step s = pd2::urzael::Decide(LifePercent(unit), cd, t.target != nullptr, t.melee, t.distance,
+	                                                At<uint16_t>(rec, Aip6Hell), At<uint16_t>(rec, Aip7Hell), [&] { return Rand(unit, 100); });
+	if (s.cooldown != cd) {
+		SetStat(unit, StatCooldown1, s.cooldown);
+	}
+	if (s.act == Act::Skill3) {
+		Cast(t, 3, t.target != nullptr ? t.target : unit);
+		return;
+	}
+	if (t.target == nullptr) {
+		Delay(t, At<uint8_t>(rec, MonAiDel + Hell));
+		return;
+	}
+	switch (s.act) {
+	case Act::Skill1: return Cast(t, 1, t.target);
+	case Act::Skill2: return Cast(t, 2, t.target);
+	case Act::Skill4:
+		Cast(t, 4, t.target);
+		return Delay(t, At<uint8_t>(rec, MonAiDel + Hell));  // PD2 reads monstats +0x51
+	case Act::Skill3:
+	case Act::Approach: break;
+	}
+	d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t) noexcept>(d2r::sig::AiApproach)(game, unit, t.target, 0);
+}
+
 template <int32_t Row, void (*Port)(const Tick&) noexcept>
 void Think(Game* game, Unit* unit, uint8_t* tick) noexcept {
 	using namespace d2r::rva;
@@ -249,7 +315,7 @@ void Think(Game* game, Unit* unit, uint8_t* tick) noexcept {
 	Port(Tick {game, unit, rec, target, At<int32_t>(tick, AiTickDistance), At<int32_t>(tick, AiTickInMelee) != 0});
 }
 
-sigscan::Entry* const Own[] = {&AiMegademon, &AiReanimatedHorde, &AiSiegeBeast, &AiWalkTo};
+sigscan::Entry* const Own[] = {&AiMegademon, &AiReanimatedHorde, &AiSiegeBeast, &AiWalkTo, &AiBaalMinion};
 
 // What one think does with the two cooldowns: the skill slot to cast (2, 3, or 0 for none) and the new values
 struct Step {
@@ -302,15 +368,17 @@ auto InstallMapBossAi(const D2RL::PluginContext* context, char* report, size_t r
 	const bool sharptooth = AiWalkTo.state == sigscan::State::Ok && d2r::sig::AiOverseer.state == sigscan::State::Ok &&
 	                        ai_registry::RegisterAt(context, OverseerRow, d2r::sig::AiOverseer.address, Sharptooth,
 	                                                &Think<OverseerRow, ThinkSharptooth>);
-	std::snprintf(report, reportSize, "; Leoric (monai %d) %s, Siege Beast (%d) %s, Sharptooth (%d) %s", ReanimatedHordeRow,
-	              leoric ? "on" : "FAILED", SiegeBeastRow, siege ? "on" : "FAILED", OverseerRow, sharptooth ? "on" : "FAILED");
+	const bool urzael = on(AiBaalMinion, BaalMinionRow, Urzael, &ThinkUrzael);
+	std::snprintf(report, reportSize, "; Leoric (monai %d) %s, Siege Beast (%d) %s, Sharptooth (%d) %s, Urzael (%d) %s",
+	              ReanimatedHordeRow, leoric ? "on" : "FAILED", SiegeBeastRow, siege ? "on" : "FAILED", OverseerRow,
+	              sharptooth ? "on" : "FAILED", BaalMinionRow, urzael ? "on" : "FAILED");
 }
 
 }  // namespace
 
 auto InstallMegademonAi(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	sigscan::Resolve(Own, std::size(Own), context->exeBase, nullptr, 0);
-	char bosses[160] = "";
+	char bosses[200] = "";
 	InstallMapBossAi(context, bosses, sizeof(bosses));
 	if (AiMegademon.state != sigscan::State::Ok) {
 		std::snprintf(report, reportSize, "off: signature AiMegademon %s%s", sigscan::StateText(AiMegademon.state), bosses);
