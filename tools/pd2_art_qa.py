@@ -8,8 +8,8 @@ must score a perfect pass: that is the tool's own check on the stock build. One 
 one composite per spot (legacy | stock 4x | remaster, labelled) goes to DIR (default: the temp folder), never to git.
 The renders come from the toolkit's AssetKit map viewer (D2R_TOOLKIT, as the other tools find it).
 
-GPU gate: no render while a game check runs, i.e. while a lock file named by the toolkit's site config (assetkit.toml [locks]
-globs, or ASSETKIT_LOCK_GLOBS) exists. GPU and CPU load do not block. The tool exits 3 unless --wait SECONDS is given.
+GPU gate: no render while a game check runs, i.e. while a lock file that the toolkit's site config (assetkit.toml [locks]
+maps to the game folder) exists. GPU and CPU load do not block. The tool exits 3 unless --wait SECONDS is given.
 
 Measured here, from the renders and the built .texture files: silhouette, registration, colour, joins, detail, geometry
 (texture bytes). Not measured here, and listed as such in the JSON: check_atlas, geometry piece counts, reuse,
@@ -49,14 +49,17 @@ def toolkit() -> Path:
 
 
 def locks_only(globs=None):
-    """The gate's reading: a game check is running when a lock file named by ASSETKIT_LOCK_GLOBS (os.pathsep list, or the
-    `globs` argument) exists. GPU and CPU load do not block (owner rule: only a game check does). The toolkit's own
-    gpugate is gone (d2rAI-toolkit #470); its CASC reads wait on the slot lock themselves."""
+    """The gate's reading: a game check is running when a lock the site config maps to the game folder exists
+    (assetkit.site.locks_of; assetkit.toml [locks] maps a folder to its lock). `globs` overrides it with explicit lock globs.
+    GPU and CPU load do not block (owner rule: only a game check does)."""
     import glob
     from types import SimpleNamespace
     if globs is None:
-        globs = [g for g in (os.environ.get("ASSETKIT_LOCK_GLOBS") or "").split(os.pathsep) if g]
-    held = [h for g in globs for h in sorted(glob.glob(g))]
+        toolkit()
+        from assetkit import site
+        held = site.locks_of(site.casc_game_dir())
+    else:
+        held = [h for g in globs for h in sorted(glob.glob(g))]
     return SimpleNamespace(free=not held, why="lock held: " + ", ".join(os.path.basename(h) for h in held) if held else "free")
 
 
