@@ -53,7 +53,7 @@ Runs under Wine/Proton with the manual install: [docs/linux.md](docs/linux.md).
 <summary>Ongoing polish and known differences</summary>
 
 - Stability, save safety, skill and item accuracy, HD effects, animations, replacement artwork and controller usability remain ongoing priorities.
-- The HD remaster of the original PD2 maps is in progress. Terror Zones replace corrupted zones; D2R's Uber Ancients remain. Dedicated PvP content is not in scope.
+- The HD remaster of the original PD2 maps is done. Terror Zones replace corrupted zones; D2R's Uber Ancients remain. Dedicated PvP content is not in scope.
 - Hosted multiplayer, three new Warlock skills, guilds and cosmetics are not guaranteed commitments.
 
 </details>
