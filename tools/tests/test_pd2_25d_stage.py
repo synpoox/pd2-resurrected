@@ -1120,7 +1120,8 @@ class FogWashTests(unittest.TestCase):
 
     def test_the_sprite_is_soft_to_its_grown_box(self):
         import numpy as np
-        pal = np.zeros((256, 3)); pal[7] = 40
+        pal = np.zeros((256, 3))
+        pal[7] = 40
         frames = (-10, -5, 20, 10, [(-10, -5, 20, 10, bytes([7]) * 200)])   # one frame, a hard 20 x 10 box of 40
         dx0, dy0, spr = S.fog_sprite(frames, pal)
         r = 3 * S.FOG_BLUR
