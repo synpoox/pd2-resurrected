@@ -2,8 +2,8 @@
 // (`mov edx, 0xA00000` before the cache init, D2R 3.4 rva 0xe4ed0). Poisoned Well's rivbank.dt1 is 28.9 MB, so the
 // legacy toggle there fails `dwSize < ptCache->dwMaxAllocated` (LRUCache.cpp:109) and hangs. The cap only bounds what
 // the cache may hold (the init allocates no memory from it), so 64 MiB fits the level's nine DT1s (44.4 MB) at once.
-// No SDK service sizes D2CMP caches: the immediate is patched through MutationService. The init runs once at startup;
-// when it already ran before this install, the live cache's cap (a u32 at offset 0 that every alloc compares) is raised.
+// No SDK service sizes D2CMP caches: the immediate is patched through MutationService. The init runs once at startup,
+// after plugins install (Slot5 check: the live cap still read 0 at install).
 #include "part_registry.h"
 
 #include <D2RLPlugin/mutations.h>
@@ -14,17 +14,11 @@
 
 namespace {
 
-constexpr uint32_t StockCap = 0xA00000;
 constexpr uint32_t NewCap = 0x4000000;
 
 // test ebx, ebx; je; mov edx, 0xA00000 (the DT1 file cache); mov ecx, 0x600000 (the tile block cache); call init
 constexpr const char* CapPattern = "85 DB 74 0F BA 00 00 A0 00 B9 00 00 60 00 E8";
 constexpr int CapAt = 4;
-// The init's second cache: ... mov r9d, 0x60 ... mov edx, ebx ... lea rcx, [DT1 file cache]
-constexpr const char* CachePattern =
-    "89 1D ?? ?? ?? ?? 41 B9 60 00 00 00 0F 29 05 ?? ?? ?? ?? 4C 8D 05 ?? ?? ?? ?? 0F 29 05 ?? ?? ?? ?? 8B D3 0F 29 05 "
-    "?? ?? ?? ?? 48 8D 0D";
-constexpr int CacheLeaAt = 42;
 
 auto PatchCap(const D2RL::PluginContext* context, uint64_t rva) noexcept -> bool {
 	constexpr uint8_t Expected[] = {0xBA, 0x00, 0x00, 0xA0, 0x00};
@@ -57,23 +51,11 @@ auto PatchCap(const D2RL::PluginContext* context, uint64_t rva) noexcept -> bool
 }
 
 void InstallLegacyTileCache(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
-	uint64_t capRva = 0;
-	uint64_t leaRva = 0;
-	if (sigscan::ScanUnique(context->exeBase, CapPattern, CapAt, &capRva) != 1 ||
-	    sigscan::ScanUnique(context->exeBase, CachePattern, CacheLeaAt, &leaRva) != 1) {
-		std::snprintf(report, size, "legacy tile cache: off (no unique signature)");
-		return;
-	}
-	int32_t disp = 0;
-	std::memcpy(&disp, reinterpret_cast<const void*>(context->exeBase + leaRva + 3), sizeof(disp));
-	auto* cap = reinterpret_cast<volatile uint32_t*>(context->exeBase + leaRva + 7 + disp);
-	const uint32_t live = *cap;
-	const bool patched = PatchCap(context, capRva);
-	if (live == StockCap) {
-		*cap = NewCap;  // the init already ran: raise the live cap too
-	}
-	std::snprintf(report, size, "legacy tile cache: init %s, live cap 0x%X -> 0x%X", patched ? "patched" : "refused", live,
-	              *cap);
+	uint64_t rva = 0;
+	const char* state = sigscan::ScanUnique(context->exeBase, CapPattern, CapAt, &rva) != 1 ? "off (no unique signature)"
+	                    : PatchCap(context, rva)                                          ? "on, 10 MiB -> 64 MiB"
+	                                                                                      : "off (patch refused)";
+	std::snprintf(report, size, "legacy tile cache: %s", state);
 }
 
 PartReg r4(4, "tilecache", InstallLegacyTileCache);
