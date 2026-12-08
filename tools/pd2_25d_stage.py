@@ -140,6 +140,18 @@ def hidden_floor(c: int) -> bool:
     return (c >> 20) & 0x3F == 30 and (c >> 8) & 0xFF in (0, 1)
 
 
+def cell_key(c: int) -> tuple:
+    """(style, sequence) of a DS1 wall/floor dword: style bits 20-25, sequence the whole byte 8-15 as D2Common reads it
+    (hidden_floor). MXL ds1_remap.cell_key keeps 6 bits, so PD2 tiles of sequence 64-255 drew sequence & 63 (#3082)."""
+    return (c >> 20) & 0x3F, (c >> 8) & 0xFF
+
+
+# The maps drawn with cell_key (#3082). The others keep MXL's 6-bit key, so their output stays as built (owner rule).
+# shortcut: Descend, Djinn's Domain red, Monastery, Zhar rivers and Dark Temple also have sequence-64+ cells whose
+# 6-bit key names another tile; add them here once the owner approves their change.
+SEQUENCE_BYTE_MAPS = {"pd2r25d/poisonedwell.ds1", "pd2r25d/poisonedwellv2.ds1", "pd2r25d/poisonedwellv3.ds1"}
+
+
 def drawn_only(data: bytes, ds1) -> tuple:
     """(bytes, cells blanked): the DS1 sprite_scene draws from, every hidden floor and wall dword (hidden_floor too) set to 0.
     MXL sprite_scene ignores the hidden bit, so it would paint tiles classic never draws (UberDiabloLvl's void, 0/18/7).
@@ -1041,7 +1053,10 @@ def sprite_scene(mxl: str, argv: list) -> int:
     """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, view_layered_chunk for its chunk_mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, overlapped_skirt for its skirt_mesh, corner_back around its mesh_of, exact_scale around its sprite_model, scene_budget for its limits and budget_checked around its build (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
+    import ds1_remap
     import sprite_scene as ss
+    if "--name" in argv and argv[argv.index("--name") + 1] in SEQUENCE_BYTE_MAPS:
+        ds1_remap.cell_key = cell_key   # every MXL tile lookup calls it through the module
     ss.write_floor = fog_wash(ss, split_write_floor(ss))
     ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss, ss.MapHandle.walls)
