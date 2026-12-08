@@ -589,11 +589,11 @@ class SharedTests(unittest.TestCase):
             self.assertEqual([p.name for p in shared.parent.iterdir()], ["k"])
             os.chmod(f, 0o666)
 
-    def run_main(self, tmp: Path, built: dict, maps=()):
-        """main in copy mode on a mocked build of BUILT (rel: bytes) -> the build mock."""
+    def run_main(self, tmp: Path, built: dict, maps=(), link=()):
+        """main in copy mode (LINK: ["--link", MOD_DATA]) on a mocked build of BUILT (rel: bytes) -> the build mock."""
         from unittest import mock
         put(tmp / "game", {".build.info": b"v1"})
-        args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache")]
+        args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache"), *link]
         def build(*a):
             out = tmp / "built"
             if out.exists():
@@ -620,6 +620,21 @@ class SharedTests(unittest.TestCase):
                 I.check_against_git(tmp / "built", data, tmp / "keep")
             self.assertEqual((data / img).read_bytes(), b"m")   # what was laid stays
             writable_tree(tmp / "cache")
+
+    def test_link_onto_mod_data_with_a_stale_bin_stops_before_anything_is_built(self):
+        import struct
+        old, cur = struct.pack("<2i", 0, 4), struct.pack("<2iI28x3I", 1, 4, 0x1234, 0, 0, 1)   # #3043: an entry short
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            put(tmp / "proj/files/data", {I.S.LOD_DESC: cur})
+            put(tmp / "mod", {I.S.LOD_DESC: old})
+            with self.assertRaises(SystemExit) as e:
+                self.run_main(tmp, {}, link=["--link", str(tmp / "mod")])
+            self.assertNotEqual(e.exception.code, 0)
+            self.assertIn(str(tmp / "mod" / I.S.LOD_DESC), str(e.exception))
+            self.assertFalse((tmp / "cache").exists())   # nothing built, published or linked
+            put(tmp / "mod", {I.S.LOD_DESC: cur + b"pad"})   # same entries: passes
+            I.check_mod_bin(tmp / "proj/files/data", tmp / "mod")
 
     def test_an_empty_or_partial_tree_is_built_again_and_replaced(self):
         with tempfile.TemporaryDirectory() as tmp:

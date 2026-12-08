@@ -34,8 +34,9 @@ def fnv1a(path: str) -> int:
     return h
 
 
-def records(data: Path) -> list:
-    """The records of every model below DATA/hd that the bin has an entry for, sorted by path."""
+def records(data: Path, linked=()) -> list:
+    """The records of every model below DATA/hd that the bin has an entry for, sorted by path. A model below one of the
+    LINKED folders (below DATA, e.g. hd/env/model/pd2r25d) with no entry is an error: the bin is older than it (#3043)."""
     entries = lod_entries((data / LOD_DESC).read_bytes())
     bases = set()
     for root, _dirs, files in os.walk(data / "hd", followlinks=True):   # the 2.5D image folders may be junctions
@@ -43,10 +44,13 @@ def records(data: Path) -> list:
             m = MODEL.fullmatch(f)
             if m:
                 bases.add("data/" + Path(os.path.relpath(os.path.join(root, m.group(1)), data)).as_posix() + ".model")
-    out = []
+    prefixes = tuple(f"data/{d.strip('/')}/".lower() for d in linked)
+    out, missing = [], []
     for path in sorted(bases):
         e = entries.get(fnv1a(path))
         if e is None:
+            if path.lower().startswith(prefixes):
+                missing.append(path)
             continue   # not in the bin: the loader prepares it itself
         mask, (_bounds, count, mtype, lods) = e[0][24], e
         ks = [k for k in range(5) if mask >> (k + 1) & 1]
@@ -58,6 +62,9 @@ def records(data: Path) -> list:
             recs.append({"lod": k, "file_size": len(b), "file_crc": zlib.crc32(b[104:]), "mesh_flipbook": bool(flip),
                          "meshes": [m.hex() for m in meshes]})
         out.append({"path": path, "model_type": mtype, "lods": recs})
+    if missing:
+        raise ValueError(f"{data / LOD_DESC} has no entry for {len(missing)} of the linked models ({missing[0]} ...): "
+                         "it is older than they are; install the mod data that came with them (#3043)")
     return out
 
 
@@ -65,12 +72,13 @@ def text(recs: list) -> str:
     return '{"models": [\n' + ",\n".join(json.dumps(r, separators=(",", ":")) for r in recs) + "\n]}\n"
 
 
-def write(data: Path, out: Path = None) -> int:
-    """Write DATA's records to OUT (default DATA/RECORDS) unless it already holds them; -> the record count."""
+def write(data: Path, out: Path = None, linked=()) -> int:
+    """Write DATA's records to OUT (default DATA/RECORDS) unless it already holds them; -> the record count. Fails,
+    writing nothing, when a model below LINKED has no record (records)."""
     out = out or data / RECORDS
     if not (data / LOD_DESC).is_file():
         return 0   # no mod models table (a test tree): nothing to record
-    recs = records(data)
+    recs = records(data, linked)
     body = text(recs)
     if not out.is_file() or out.read_text(encoding="utf-8") != body:
         tmp = out.with_name(out.name + ".tmp")

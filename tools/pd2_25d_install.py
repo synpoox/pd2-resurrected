@@ -812,6 +812,14 @@ def git_digests(data: Path, rels) -> dict:
     return out
 
 
+def check_mod_bin(data: Path, mod: Path):
+    """--link pairs MOD's own tables with images built for files/data's: MOD's model_lod_desc.bin must resolve every
+    entry as files/data's does, else the loader prepares the gap at startup and asserts (#3043)."""
+    if git_digests(mod, [S.LOD_DESC]) != git_digests(data, [S.LOD_DESC]):
+        raise InstallError(f"{mod / S.LOD_DESC} differs from {data / S.LOD_DESC}: the mod data is older than the "
+                           "2.5D images; install the full mod data first (tools/install.ps1 -Data .)")
+
+
 def inventory(tree: Path) -> dict:
     """{rel: size} of the files below TREE's IMAGES."""
     return {f.relative_to(tree).as_posix(): f.stat().st_size
@@ -1036,6 +1044,8 @@ def main(argv=None) -> int:
         return 0
     if not a.game:
         ap.error("--game is required")
+    if a.link:
+        check_mod_bin(data, Path(a.link))   # before any build or junction
     cache, game = Path(a.cache), Path(a.game)
     cache.mkdir(parents=True, exist_ok=True)
     todo = maps(data)
@@ -1065,11 +1075,11 @@ def main(argv=None) -> int:
     if a.link:
         made = point(shared, Path(a.link))
         print(f"2.5D images: {f'{made} junctions made' if made else 'junctions current'} -> {shared}")
-        print(f"model records: {R.write(Path(a.link))} -> {Path(a.link) / R.RECORDS}")   # #2732
+        print(f"model records: {R.write(Path(a.link), linked=IMAGES[:1])} -> {Path(a.link) / R.RECORDS}")   # #2732
         return 0
     copied, kept, removed = lay(shared, data)
     print(f"2.5D images: {copied} copied, {kept} unchanged, {removed} removed -> {data}")
-    print(f"model records: {R.write(data)} -> {data / R.RECORDS}")   # #2732: modkit build ships it in the mod
+    print(f"model records: {R.write(data, linked=IMAGES[:1])} -> {data / R.RECORDS}")   # #2732: modkit build ships it in the mod
     return 0
 
 
