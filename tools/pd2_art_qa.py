@@ -57,7 +57,12 @@ def locks_only(globs=None):
     if globs is None:
         toolkit()
         from assetkit import site
-        held = site.locks_of(site.casc_game_dir())
+        game = os.environ.get("ASSETKIT_CASC_GAME") or os.environ.get("MODKIT_GAME")   # as open_source() resolves it
+        try:
+            game = game or site.casc_game_dir()
+        except RuntimeError:
+            game = None                                    # no game folder at all: nothing to lock
+        held = site.locks_of(game) if game else []
     else:
         held = [h for g in globs for h in sorted(glob.glob(g))]
     return SimpleNamespace(free=not held, why="lock held: " + ", ".join(os.path.basename(h) for h in held) if held else "free")
