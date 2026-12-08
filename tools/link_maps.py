@@ -28,12 +28,13 @@ def pick(installed: Path, mod_data: Path) -> Path | None:
 
 def main(argv=None) -> int:
     mod_data = Path((argv or sys.argv[1:])[0])
+    I.check_mod_bin(I.ROOT / "files" / "data", mod_data)   # #3043: a stale bin fails here, not as a startup assert
     tree = pick(Path(I.default_cache()) / "installed", mod_data)
     if tree is None:
         print("no built 2.5D maps yet", file=sys.stderr)
         return 2   # install.ps1 then builds them once with pd2_25d_install.py
     print(f"2.5D maps: {tree} ({I.point(tree, mod_data)} links made)")
-    print(f"model records: {I.R.write(mod_data)} -> {mod_data / I.R.RECORDS}")   # #2732
+    print(f"model records: {I.R.write(mod_data, linked=I.IMAGES[:1])} -> {mod_data / I.R.RECORDS}")   # #2732
     return 0
 
 

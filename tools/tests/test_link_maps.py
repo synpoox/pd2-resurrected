@@ -41,5 +41,22 @@ class Pick(unittest.TestCase):
             self.assertEqual(Path(os.path.realpath(L.pick(inst, mod))), Path(os.path.realpath(old)))
 
 
+class StaleBin(unittest.TestCase):
+    def test_a_stale_mod_bin_fails_before_any_link(self):
+        import struct
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for root, n in ((tmp / "proj/files/data", 1), (tmp / "mod", 0)):   # #3043: the mod's is an entry short
+                (root / L.I.S.LOD_DESC).parent.mkdir(parents=True)
+                (root / L.I.S.LOD_DESC).write_bytes(struct.pack("<2i", n, 4) + struct.pack("<I28x3I", 7, 0, 0, 1) * n)
+            with mock.patch.object(L.I, "ROOT", tmp / "proj"), mock.patch.object(L.I, "point") as point:
+                with self.assertRaises(SystemExit) as e:
+                    L.main([str(tmp / "mod")])
+            self.assertNotEqual(e.exception.code, 0)
+            self.assertIn(str(tmp / "mod" / L.I.S.LOD_DESC), str(e.exception))
+            point.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
