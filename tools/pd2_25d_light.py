@@ -150,6 +150,37 @@ def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
     return rule
 
 
+OVERRIDES = Path(__file__).resolve().parent / "data" / "pd2_25d_light_overrides.tsv"
+
+
+def read_overrides(path=OVERRIDES) -> dict:
+    """The per-map key-light gain table (#2944): {map (the DS1 name without .ds1): gain}; # and blank lines are skipped."""
+    rows = [(n, s) for n, s in enumerate(Path(path).read_text("utf-8").splitlines(), 1) if s.strip() and not s.startswith("#")]
+    if not rows or rows[0][1].split("\t") != ["map", "gain"]:
+        raise LightError(f"{path}: the first row must be the header map<TAB>gain")
+    out = {}
+    for n, s in rows[1:]:
+        try:
+            name, gain = s.split("\t")
+            gain = float(gain)
+        except ValueError:
+            raise LightError(f"{path}:{n}: want map<TAB>gain, got {s!r}") from None
+        if not name or name != name.strip() or name.endswith(".ds1"):
+            raise LightError(f"{path}:{n}: bad map name {name!r} (the DS1 name without .ds1)")
+        if not (math.isfinite(gain) and gain > 0):
+            raise LightError(f"{path}:{n}: gain {gain} for {name} must be a number above 0")
+        if name in out:
+            raise LightError(f"{path}:{n}: {name} has a second row")
+        out[name] = gain
+    return out
+
+
+def with_override(rule: dict, stem: str, path=OVERRIDES) -> dict:
+    """RULE with map STEM's gain from the override table (#2944); a map without a row keeps RULE as it is."""
+    gain = read_overrides(path).get(stem)
+    return rule if gain is None else {**rule, "gain": gain}
+
+
 def add_lamps(scene: dict, lamps: list) -> list:
     """Append one MXL point light per lamp to `scene` (ids past the scene's own); -> the entities added."""
     import itertools
@@ -193,7 +224,7 @@ def light(a) -> dict:
     day = map_tint.day_vis(json.loads(read(base_biome["biomeFilename"])))
     stock_ambient = ss.level_ambient(maps_hd.read_table(d2r / "data/global/excel/levels.txt"), [a.stock_level])
     stem = key.rsplit("/", 1)[-1]
-    rule = stock_rule(json.loads(read(day)), ambient, stock_ambient)
+    rule = with_override(stock_rule(json.loads(read(day)), ambient, stock_ambient), stem)   # check_key's floor still applies
     ss.CLASSIC_LIGHT[stem] = rule       # MXL's own per-map override, read by write_classic_biome (this process only)
     name, lit = ss.write_classic_biome(data, None, base_biome, read, stem, ambient)
     if name != biome_name or not lit:

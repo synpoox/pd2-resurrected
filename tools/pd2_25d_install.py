@@ -58,6 +58,7 @@ sys.path.insert(0, str(TOOLS))
 import pd2_25d_stage as S  # noqa: E402
 import pd2_25d_upscale as U  # noqa: E402
 import pd2_25d_art as A  # noqa: E402
+import pd2_25d_light as L  # noqa: E402
 import model_lod_records as R  # noqa: E402
 
 MXL_REV = "71a840313da4530f2bc4bf92b6513706fcf2364d"
@@ -472,12 +473,15 @@ def art_key(name: str, export: Path, export_sha: str, up_sha: str, env: dict) ->
 
 def light_key(m: dict, data: Path, d2r: dict, stage_sha: str, env: dict) -> str:
     """The key of one map's light + verify step: the 4x stage's output, the map's levels.txt row, the lamp tables, the D2R
-    files it reads and pd2_25d_light.py (verify is the same file, so a cached light output is a verified one)."""
+    files it reads and pd2_25d_light.py (verify is the same file, so a cached light output is a verified one); the map's
+    gain override (#2944) only when it has one, so a map without a row keeps its key."""
     level = [r for r in read_table(data / "global/excel/levels.txt") if r["Id"] == str(m["level"])]
+    gain = L.read_overrides().get(Path(m["name"]).stem)
     return step_key(step="light", map=m, stage=stage_sha, level=level, ds1=sha_bytes((data / "global/tiles" / m["name"]).read_bytes()),
                     lamps={f.name: sha_bytes(f.read_bytes()) for f in sorted(LAMPS.glob("*.txt"))},
                     d2r={k: v for k, v in d2r.items() if k in set(d2r_files([m])) or k.startswith("data/global/excel/")},
-                    code=code_of("pd2_25d_light.py"), mxl=MXL_REV, esrgan=U.PINS, env=env)
+                    code=code_of("pd2_25d_light.py"), mxl=MXL_REV, esrgan=U.PINS, env=env,
+                    **({} if gain is None else {"gain": gain}))
 
 
 def link_or_copy(src, dst):

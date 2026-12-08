@@ -1,0 +1,4 @@
+# Per-map key-light gain for the 2.5D light step (tools/pd2_25d_light.py, #2944). One row per map: the DS1 name without
+# .ds1 (arcanemap), a tab, the gain (a number above 0). It replaces the computed gain (the light manifest's stock.rule.gain);
+# a map without a row keeps it. The owner picks each value from a side-by-side.
+map	gain
