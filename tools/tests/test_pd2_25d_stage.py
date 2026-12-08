@@ -265,15 +265,15 @@ class StackFlatTests(unittest.TestCase):
         lower = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/lower_%d_0_1.model"
         wall = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/wall_1_0_1.model"
         roof = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/roof_15_0_1.model"
-        doc = {"entities": [self.piece("mxt_17_9_0", lower % 17, 170.0, 90.0), self.piece("mxt_17_9_1", lower % 16, 170.0, 90.0),
+        doc = {"entities": [self.piece("mxt_17_8_0", lower % 17, 170.0, 80.0), self.piece("mxt_17_8_1", lower % 16, 170.0, 80.0),
                             self.piece("mxt_1_1_0", wall, 10.0, 10.0), self.piece("mxt_1_1_1", wall, 10.0, 10.0),
-                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0), self.piece("mxt_17_9_2", lower % 19, 170.0, 90.0),
+                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0), self.piece("mxt_17_8_2", lower % 19, 170.0, 80.0),
                             self.piece("mxt_3_3_0", roof, 30.0, 30.0), self.piece("mxt_3_3_1", roof, 30.0, 30.0)]}
         def classes(d):
             return {c["filename"].lower(): L.model_class(c["filename"].lower()) for e in d["entities"]
                     for c in e["components"] if c.get("filename")}
         self.assertEqual(L.zfight(doc["entities"], classes(doc)),
-                         [("mxt_17_9_0", "mxt_17_9_1"), ("mxt_17_9_0", "mxt_17_9_2"), ("mxt_3_3_0", "mxt_3_3_1")])
+                         [("mxt_17_8_0", "mxt_17_8_1"), ("mxt_17_8_0", "mxt_17_8_2"), ("mxt_3_3_0", "mxt_3_3_1")])
         with tempfile.TemporaryDirectory() as tmp:
             scene = Path(tmp) / "scene.json"
             scene.write_text(json.dumps(doc), encoding="utf-8")
@@ -283,11 +283,55 @@ class StackFlatTests(unittest.TestCase):
             ys = [e["components"][0]["position"]["y"] for e in got["entities"]]
             sunk = [round(-n * S.LOWER_BOTTOM / 3, 6) for n in (2, 1)]   # a stack of 3: earlier layers 2/3 and 1/3 down
             self.assertEqual(ys, sunk + [0.0, 0.0, 0.0, 0.0, 0.0, S.LAYER_GAP])
+            for e, before in zip(got["entities"], doc["entities"]):   # along the view line: x and z move sqrt(1.5) per y
+                a, b = e["components"][0]["position"], before["components"][0]["position"]
+                for axis in ("x", "z"):
+                    self.assertAlmostEqual(a[axis] - b[axis], S.VIEW_XZ_PER_Y * (a["y"] - b["y"]), places=5)
             self.assertGreater(S.LOWER_BOTTOM + min(ys), 0)   # still over the black ground
             clean = json.dumps({"entities": doc["entities"][2:5]})
             scene.write_text(clean, encoding="utf-8")
             self.assertEqual(S.stack_flat(scene), 0)
             self.assertEqual(scene.read_text("utf-8"), clean)   # untouched, byte for byte
+
+
+    def test_neighbouring_roofs_and_lower_walls_leave_one_plane(self):
+        """#3081: roofs of edge neighbours and lower walls side by side on a diagonal tied in depth (striped wedges)."""
+        roof = "data/hd/env/model/pd2r25d/wallsprite/t/x-a1/roof_15_0_1.model"
+        lower = "data/hd/env/model/pd2r25d/wallsprite/t/x-a1/lower_17_0_1.model"
+        cells = [(4, 4), (5, 4), (4, 5), (3, 5)]
+        doc = {"entities": [self.piece("mxt_%d_%d_0" % c, roof, 10.0 * c[0], 10.0 * c[1]) for c in cells]
+               + [self.piece("mxt_%d_%d_1" % c, lower, 10.0 * c[0], 10.0 * c[1]) for c in cells]}
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = Path(tmp) / "scene.json"
+            scene.write_text(json.dumps(doc), encoding="utf-8")
+            S.stack_flat(scene)
+            got = json.loads(scene.read_text("utf-8"))["entities"]
+        y = {e["name"]: e["components"][0]["position"]["y"] for e in got}
+        for a, b in (((4, 4), (5, 4)), ((4, 4), (4, 5))):   # roofs: edge neighbours
+            self.assertNotEqual(y["mxt_%d_%d_0" % a], y["mxt_%d_%d_0" % b])
+        self.assertNotEqual(y["mxt_4_4_1"], y["mxt_3_5_1"])   # lower walls: one diagonal, side by side
+        self.assertLess(S.LOWER_TIE, S.lower_lift(0) - S.lower_lift(40))   # a later row still covers an earlier one
+        for e in got:   # every piece keeps its screen point: 8 (x - z) across, 4 (x + z) - 9.8 y down
+            p = e["components"][0]["position"]
+            _, cx, cy, _n = e["name"].split("_")
+            self.assertAlmostEqual(8 * (p["x"] - p["z"]), 80 * (int(cx) - int(cy)), places=4)
+            self.assertAlmostEqual(4 * (p["x"] + p["z"]) - 8 * S.VIEW_XZ_PER_Y * p["y"], 40 * (int(cx) + int(cy)), places=4)
+
+
+class ViewLayeredChunkTests(unittest.TestCase):
+    """#3081: a layer-2 floor lies over layer 1 along the view line, on the same screen pixels (straight up it slid off)."""
+
+    def test_layer_two_keeps_its_screen_point_and_lies_nearer(self):
+        import types
+        quad = [((0.0, 0.04, 0.0), (0, 1, 0), (1, 0, 0, 1), (0.0, 0.0)), ((10.0, 0.04, 0.0), (0, 1, 0), (1, 0, 0, 1), (1.0, 0.0))]
+        ws = types.SimpleNamespace(TILE=10.0, floor_mesh=lambda rect, uv: (quad, [(0, 1, 1)]))
+        mesh = S.view_layered_chunk(types.SimpleNamespace(ws=ws))
+        verts, tris = mesh([(1, 2, 0, "a"), (1, 2, 1, "a")], {"a": None}, {"a": None})
+        self.assertEqual(tris, [(0, 1, 1), (2, 3, 3)])
+        for (p0, *_), (p1, *_) in zip(verts[:2], verts[2:]):
+            self.assertAlmostEqual(8 * (p1[0] - p1[2]), 8 * (p0[0] - p0[2]))
+            self.assertAlmostEqual(4 * (p1[0] + p1[2]) - 8 * S.VIEW_XZ_PER_Y * p1[1], 4 * (p0[0] + p0[2]) - 8 * S.VIEW_XZ_PER_Y * p0[1])
+            self.assertGreater(p1[1], p0[1])
 
 
 class ShipDt1Tests(unittest.TestCase):

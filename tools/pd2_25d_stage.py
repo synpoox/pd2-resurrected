@@ -354,7 +354,7 @@ def exact_scale(ws, least, floor_alb):
             if scale >= big and round(grid / scale * 32767) * scale / 32767 >= grid - 1e-9:
                 return scale
             w += 1
-    shared = step(least, least)
+    shared = step(least + 2 * FLOOR_LAYER_LIFT * VIEW_XZ_PER_Y, least)   # a layer-2 quad reaches that past the border (#3081)
 
     def sprite_model(donor, verts, tris, textures, pad=True):
         if not verts:
@@ -372,13 +372,63 @@ def exact_scale(ws, least, floor_alb):
     return sprite_model
 
 
+VIEW_XZ_PER_Y = 1.5 ** 0.5   # MXL sprite_scene.VIEW_XZ_PER_Y: x and z per unit of y along the camera's view line
+ROOF_TIE = 0.01      # world units every other cell's roof moves nearer the camera (#3081; 0.002 already cleared it in game)
+LOWER_TIE = 0.0006   # the same for a lower wall on an odd row: under lower_lift's 0.0012 a row, so classic's row order holds
+
+
+def view_move(p: dict, dy: float) -> None:
+    """Move an entity position `dy` along the camera's view line (x and z VIEW_XZ_PER_Y per unit of y): nearer the
+    camera or farther, on the same screen pixels. Straight up, a flat piece slid 9.8 classic px per unit up the screen
+    (#3081: a band model 0.03 up left a 1.4 px crack at 4K along its lower cell edges, Phlegethon's lines)."""
+    for axis, k in (("x", VIEW_XZ_PER_Y), ("y", 1.0), ("z", VIEW_XZ_PER_Y)):
+        p[axis] = round(p.get(axis, 0) + k * dy, 6)
+
+
+def cell_tie(cls: str, name: str) -> float:
+    """The depth tie-break of a roof or lower wall of cell (x, y) (entity mxt_<x>_<y>_<n>) against its neighbours' (#3081).
+    Every roof of one height lies in one plane, and lower_lift gives two lower walls on one diagonal (x + y) the same plane;
+    where their pictures' rectangles overlap (transparent corners included) the game drew them row by row in turn: black
+    striped wedges on tents, roofs and under Zhar's arches. Roofs: every other cell (x + y odd), so no two edge neighbours
+    share a plane (a roof picture stays in its 160 x 80 frame). Lower walls: odd rows, so two cells side by side on a
+    diagonal differ; LOWER_TIE stays under one row's slope, so a later row still covers an earlier one."""
+    m = re.fullmatch(r"mxt_(\d+)_(\d+)_\d+", name or "")
+    if not m or cls not in ("roof", "lower"):
+        return 0.0
+    x, y = int(m.group(1)), int(m.group(2))
+    return ROOF_TIE * ((x + y) % 2) if cls == "roof" else LOWER_TIE * (y % 2)
+
+
+FLOOR_LAYER_LIFT = 0.01   # MXL chunk_mesh: world units a floor layer lies over the one below
+
+
+def view_layered_chunk(ss):
+    """MXL chunk_mesh (one chunk's floor art: each quad a ws.floor_mesh at its cell), with a floor layer's lift over the
+    layer below along the camera's view line instead of straight up (#3081): straight up, a layer-2 floor (Phlegethon's
+    ground over its lava) slid 0.1 classic px up the screen off the cells under it."""
+    ws = ss.ws
+
+    def chunk_mesh(quads, rects: dict, uvs: dict):
+        verts, tris = [], []
+        for dx, dy, layer, k in quads:
+            v, f = ws.floor_mesh(rects[k], uvs[k])
+            base, g = len(verts), layer * FLOOR_LAYER_LIFT
+            d = g * VIEW_XZ_PER_Y
+            verts += [((p[0] + dx * ws.TILE + d, p[1] + g, p[2] + dy * ws.TILE + d), n, t, uv) for p, n, t, uv in v]
+            tris += [(a + base, b + base, c + base) for a, b, c in f]
+        return verts, tris
+    return chunk_mesh
+
+
 def stack_flat(scene: Path) -> int:
     """Separate the flat pieces of one class that sit at one place (two DS1 wall layers holding lower walls in one cell, as
     Zhar's library does), as classic draws its layers in order; their coplanar pictures z-fight otherwise. A later roof or
     rock is lifted LAYER_GAP per piece under it. Lower walls instead sink each earlier layer under the cell's last one by a
     share of LOWER_BOTTOM: classic draws lower walls cell by cell before any floor, so a lifted one would cover the cliffs
     of the cells after it and the floor art over it (#2952: a pale slab on frozenforestv1's cliff). The earliest stays
-    over the black ground. The scene is rewritten only when a piece moved. -> the pieces moved."""
+    over the black ground. Roofs and lower walls of neighbouring cells also get cell_tie (#3081). Every move is along the
+    view line (view_move), so no piece leaves its screen pixels. The scene is rewritten only when a piece moved. -> the
+    pieces moved."""
     from pd2_25d_light import model_class
     doc = json.loads(scene.read_text("utf-8-sig"))
     stacks = {}
@@ -392,13 +442,14 @@ def stack_flat(scene: Path) -> int:
         if p is None:
             continue
         k = (cls, round(p.get("x", 0), 3), round(p.get("y", 0), 3), round(p.get("z", 0), 3))
-        stacks.setdefault(k, []).append(p)
+        stacks.setdefault(k, []).append((e.get("name"), p))
     lifted = 0
     for k, ps in stacks.items():
-        for i, p in enumerate(ps):
+        for i, (name, p) in enumerate(ps):
             dy = -(len(ps) - 1 - i) * LOWER_BOTTOM / len(ps) if k[0] == "lower" else LAYER_GAP * i
+            dy += cell_tie(k[0], name)
             if dy:
-                p["y"] = round(p.get("y", 0) + dy, 6)
+                view_move(p, dy)
                 lifted += 1
     if lifted:
         scene.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
@@ -852,7 +903,7 @@ def budget_checked(ss, build):
     return checked
 
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, overlapped_skirt for its skirt_mesh, corner_back around its mesh_of, exact_scale around its sprite_model, scene_budget for its limits and budget_checked around its build (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, view_layered_chunk for its chunk_mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, overlapped_skirt for its skirt_mesh, corner_back around its mesh_of, exact_scale around its sprite_model, scene_budget for its limits and budget_checked around its build (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
@@ -860,6 +911,7 @@ def sprite_scene(mxl: str, argv: list) -> int:
     ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss, ss.MapHandle.walls)
     ss.ws.floor_mesh = clipped_floor_mesh(ss.ws)   # chunk_mesh and mesh_of look it up at each call
+    ss.chunk_mesh = view_layered_chunk(ss)   # split_write_floor looks it up at each call
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
     ss.lower_mesh = tilted_lower(ss)
     ss.skirt_mesh = overlapped_skirt(ss)   # mesh_of looks it up at each call
