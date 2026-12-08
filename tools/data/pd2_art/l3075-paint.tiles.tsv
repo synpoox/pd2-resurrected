@@ -1,0 +1,9 @@
+tile	kind	w	h	name	maps
+0503347edd572c5e48035117b9e2555fbc1015050c42fd356a28784fe3bc791f	wall	90	193	expansion-icecave-interior-a5/wall_2_0_8	frozenriver3
+5576a60c552e0559c9c9d718390bd4dd49e3d4ed542dcf4cbb36efa2f5e30c81	floor	160	79	frozenriver2_floor/(0, 2, 7, 1)	frozenriver2,frozenriver3
+643e4e8161cde2f14a887b174a02140f5546bbe24792b0c4905d2e7ef4b099fd	wall	84	171	expansion-icecave-interior-a5/wall_2_0_9	frozenriver2
+696b93fb57cc3a49a9e87a29a6aa4a10a1a2781c2c2a950d8569db4b9a8ef9f7	floor	151	79	hellcaves_floor/(0, 48, 48, 0)	hellcaves
+7797693e5370fa179a5ef5ef11e64cb0d17ea8e8bf3de2d0c2a215d8a81b58e9	wall	80	173	expansion-icecave-interior-a5/wall_4_1_1	frozenriver2,frozenriver3
+b5996a1f033e2d8ad74d7eeb57ba8d6f774833eda36d222f46f4b4dc643f06e6	wall	80	160	expansion-icecave-interior-a5/wall_3_1_1	frozenriver2,frozenriver3
+ca3ae25d8d2b8616a012b3021b1fbd8478b699b829e02ad3ab36223d27fa6572	floor	134	44	hellcavefortress_floor/(0, 48, 39, 0)	hellcavefortress,hellcaves
+cc99d37f7affdb7183864c4d6dc4c8d38725d7c909e0460d1f4d699fe3b23665	wall	93	182	expansion-icecave-interior-a5/wall_1_0_24	frozenriver2,frozenriver3
