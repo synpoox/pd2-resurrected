@@ -1,8 +1,8 @@
 # Original monster art
 
 PD2R gives some monsters new art of its own: one Blender master per monster builds both the native HD model and the
-classic (Legacy) sprites, so the two renderers show the same design. The route and its commands are the toolkit's
-`docs/monster-authoring.md`; this page is how PD2R uses it. Epic: [#3096](https://github.com/synpoox/pd2-resurrected/issues/3096).
+classic (Legacy) sprites, so the two renderers show the same design. The route and its commands
+are the toolkit's `docs/monster-authoring.md`; this page is how PD2R uses it. Epic: [#3096](https://github.com/synpoox/pd2-resurrected/issues/3096).
 
 ## Rules
 
@@ -29,7 +29,7 @@ and the hash of every input and output.
 
 From the toolkit root (`PYTHONPATH=.`, `HDKIT_CONFIG` naming a `hdkit.toml` whose `[monster3d]` points at your game
 data; Blender 4.5 LTS as `BL`), with the master `iskatu.blend` modelled from `rig.blend` (step 3 of the toolkit guide),
- `M=<mod>/art/monsters/iskatu` and `W` a work folder outside the repo:
+`M=<mod>/art/monsters/iskatu` and `W` a work folder outside the repo:
 
 ```
 python -m hdkit.monster3d author rig --monster $M/monster.json $W/rig.json
