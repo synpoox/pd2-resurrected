@@ -23,7 +23,26 @@ and the hash of every input and output.
 
 | Monster | Token | Donor | Status |
 |-|-|-|-|
-| Iskatu | `!8` | `megademon1` | pipeline proven with a test model ([#3097](https://github.com/synpoox/pd2-resurrected/issues/3097)); art direction waits for the owner ([#3099](https://github.com/synpoox/pd2-resurrected/issues/3099)) |
+| Iskatu | `!8` | `megademon1` | original art in HD and Legacy ([#3099](https://github.com/synpoox/pd2-resurrected/issues/3099)): "deep shaman" design, every mode on PD2's timings |
+
+### Iskatu's source
+
+`art/monsters/iskatu/` holds the owner's concept sheets (`ref/`), the master `iskatu.blend` (rig, LOD0 mesh and weights,
+packed maps, one action per clip) and `src/`, the scripts that made it. `src/NOTES.md` lists every step, its inputs, what
+failed and why. In short:
+
+1. TripoSG (MIT, run locally) turns the front sheet into a body mesh and a crop of the side sheet into a head mesh.
+2. The head is fitted to the side sheet's scale and grafted onto the body: its neck is morphed onto the body's neck and
+   the two are fused by a voxel remesh.
+3. The donor's bones are moved onto the mesh (`joints.py`). LOD0 is decimated to 40k triangles and weighted by bone
+   heat to the moved bones only.
+4. The albedo projects the concept sheets onto the mesh (depth-tested per view). Red scars are painted out and carved
+   symbols are drawn on the chest and arms only. A procedural pass supplies the ivory claws and fangs, the glowing
+   spines and eyes, and any texel no sheet sees.
+5. The clips are keyed by `anim_bl.py` on PD2's frame counts and events.
+
+The master in the repo leaves out the 3.2M-triangle bake source (too big for Git). `src/run_all.sh` rebuilds everything
+from the grafted body mesh: master, maps, clips and checked game files.
 
 ## Build
 
