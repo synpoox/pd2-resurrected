@@ -108,7 +108,7 @@ class InputTests(unittest.TestCase):
                  "d2r/filelist.txt", "d2r/data/hd/model_lod_desc.bin", "d2r/data/global/excel/objpreset.txt",
                  *[f"excel/{t}" for t in ("Levels.txt", "LvlPrest.txt", "LvlTypes.txt", "MonStats.txt", "MonPreset.txt",
                                           "objects.txt", "LvlMaze.txt")],
-                 *[f"d2r/{S.DONOR}_lod{n}.model" for n in range(5)]]
+                 *[f"d2r/{d}_lod{n}.model" for d in (S.DONOR, S.FOG_DONOR) for n in range(5)], f"d2r/{S.FOG_DCC}"]
         for f in files:
             (root / f).parent.mkdir(parents=True, exist_ok=True)
             (root / f).write_bytes(b"x")
@@ -1056,6 +1056,47 @@ class LevelColumnsTests(unittest.TestCase):
         self.assertEqual(S.level_columns(imperial, ["Pal", "DrawEdges"]), {"Pal": "4", "DrawEdges": "0"})
         desert = {"Id": "194", "Act": "1", "DrawEdges": "1"}   # acts 1-3 have an edge tile: kept
         self.assertEqual(S.level_columns(desert, ["DrawEdges"]), {"DrawEdges": "1"})
+
+
+class FogWashTests(unittest.TestCase):
+    """#3079: classic's additive Fog objects as a white blended layer over the floor art."""
+
+    def test_the_fog_presets_of_the_map_act_only(self):
+        text = "Index\tAct\tObjectClass\n23\t4\tFog\n23\t3\tTorch\n107\t3\tfog\n5\t5\tFog\n"
+        self.assertEqual(S.fog_ids(text, 4), {23})
+        self.assertEqual(S.fog_ids(text, 3), {107})
+
+    def test_the_layer_gives_classic_additive_light_over_any_floor(self):
+        import numpy as np
+        floor = np.array([0.0, 100.0, 200.0, 250.0, 255.0])
+        fog = np.array([30.0, 30.0, 30.0, 30.0, 30.0])
+        a = S.fog_alpha(fog, floor)
+        np.testing.assert_allclose(floor + a * (255 - floor), np.minimum(255, floor + fog), atol=1e-4)
+        self.assertTrue(((a >= 0) & (a <= 1)).all())
+
+    def test_a_chunk_without_fog_over_it_gets_no_layer(self):
+        import numpy as np
+        sprite = (-10, -5, np.full((10, 20), 50.0, np.float32))
+        self.assertIsNone(S.fog_chunk(0, 0, 2, [], sprite, {}, texels=8))
+        self.assertIsNone(S.fog_chunk(5, 5, 2, [(5, 5)], sprite, {}, texels=8))   # cell (1, 1): chunk (0, 0) only
+
+    def test_the_layer_sits_under_its_object_and_fades_from_it(self):
+        import numpy as np
+        sprite = (-40, -20, np.full((40, 80), 60.0, np.float32))
+        black = np.zeros((79, 160), np.float32)
+        tiles = {(x, y): [black] for x in range(2) for y in range(2)}
+        a = S.fog_chunk(0, 0, 2, [(5, 5)], sprite, tiles, texels=8)   # sub-tile (5, 5): the corner of cells (0, 0)-(1, 1)
+        self.assertIsNotNone(a)
+        self.assertEqual(a.shape, (8, 8))
+        self.assertEqual(int(a[4, 4]), round(60 / 255 * 255))    # the texel at that corner, over a black floor
+        self.assertEqual(int(a[0, 7]), 0)                        # the far corner of the chunk: no sprite reaches it
+
+    def test_the_quad_covers_the_chunk_over_the_floor_art(self):
+        ws = argparse.Namespace(TILE=10.0, wound=lambda verts, n, base, faces: faces)
+        verts, tris = S.fog_mesh(ws, 16)
+        self.assertEqual(sorted((v[0][0], v[0][2]) for v in verts), [(0, 0), (0, 160), (160, 0), (160, 160)])
+        self.assertTrue(all(v[0][1] == S.FOG_LIFT and v[3] == (v[0][0] / 160, v[0][2] / 160) for v in verts))
+        self.assertEqual(len(tris), 2)
 
 
 if __name__ == "__main__":

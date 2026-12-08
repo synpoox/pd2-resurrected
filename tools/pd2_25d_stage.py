@@ -44,6 +44,15 @@ EXCEL_READ = ("itemtypes.txt", "levels.txt", "lvlmaze.txt", "lvlprest.txt", "lvl
 REV_FILE = ".rev"   # in pd2_25d_install's renamed MXL copy: the commit it was copied from (#2623)
 LOD_ADD = "lod_add.json"   # OUT/: this map's model_lod_desc.add() arguments (#2463)
 DONOR = "data/hd/env/model/global/prop/objects/wood/wood_burning06"   # MXL walls_sprite.DONOR, 5 LODs
+# #3079: the classic Fog object's wash. D2R draws objects.txt class Fog as its own HD particle (hd/objects/vfx_only/fog), so
+# the additive white haze PD2 stacks over a level's edges (Diamond Gate: 1,897 of them) is drawn here instead, as an
+# alpha-blended white decal over the floor art. FOG_DONOR: one quad with one GrungeMaterial (D2R's blended ground decal).
+FOG_DONOR = "data/hd/env/model/act2/outdoors/act2_outdoors_dunes/dune_grunge01"   # 5 LODs
+FOG_DCC = "data/global/objects/ud/tr/udtrlitnuhth.dcc"   # objects.txt Fog: token ud, mode NU, HTH; its COF: one TR layer, draw effect 3 (additive)
+FOG_CLASS = "fog"          # objpreset.txt ObjectClass of the Fog object in every act
+FOG_TEXELS = 512           # per floor chunk side: 32 a cell, 5 classic px a texel (the wash is soft)
+FOG_LIFT = 0.1             # world units over the HD floor: over every floor layer's art (FLOOR_LIFT + 0.01 a layer)
+FOG_MIN = 2                # alpha (0-255) under which a chunk gets no fog model
 SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES",
              "MXL2012_SPRITE_ALBEDO", "MXL_ESRGAN", "MXL_TMP")
 ATLAS_TEX = "hd/env/texture/pd2r25d/wallsprite/%s/%s_alb.texture"   # MXL sprite_scene ATLAS (t/) and FLOOR_ATLAS (m/)
@@ -85,8 +94,8 @@ def check_inputs(a) -> dict:
     if not a.dt1:
         raise StageError("--dt1 is missing: name the level type's tile files in Dt1Mask order (REL=FILE)")
     d2r = Path(a.d2r)
-    for rel in ("filelist.txt", "data/" + LOD_DESC, "data/global/excel/objpreset.txt",
-                *(f"{DONOR}_lod{n}.model" for n in range(5))):
+    for rel in ("filelist.txt", "data/" + LOD_DESC, "data/global/excel/objpreset.txt", FOG_DCC,
+                *(f"{d}_lod{n}.model" for d in (DONOR, FOG_DONOR) for n in range(5))):
         need(d2r / rel, f"--d2r {rel} (MXL casc_extract.py; filelist.txt: this tool's `filelist`)")
     pal = need(a.palette, "--palette")
     want = d2r / "data/global/palette" / f"act{a.act}" / "pal.dat"
@@ -110,6 +119,8 @@ def check_inputs(a) -> dict:
         roles["dt1:" + rel.lower()] = sha(need(f, f"--dt1 {rel}"))
     for n in range(5):
         roles[f"donor_lod{n}"] = sha(d2r / f"{DONOR}_lod{n}.model")
+        roles[f"fog_donor_lod{n}"] = sha(d2r / f"{FOG_DONOR}_lod{n}.model")
+    roles["fog_dcc"] = sha(d2r / FOG_DCC)
     for f in sorted(Path(a.excel).iterdir()):   # the tables build stages for MXL (#2623)
         if f.name.lower() in EXCEL_READ:
             roles["excel:" + f.name.lower()] = sha(f)
@@ -851,12 +862,136 @@ def budget_checked(ss, build):
         return stats
     return checked
 
+def fog_ids(objpreset: str, act: int) -> set:
+    """The objpreset Index values of class FOG_CLASS in `act` (1-based) of D2R's objpreset.txt text."""
+    rows = [r.split("\t") for r in objpreset.splitlines()]
+    h = [c.strip().lower() for c in rows[0]]
+    ia, ii, ic = h.index("act"), h.index("index"), h.index("objectclass")
+    return {int(r[ii]) for r in rows[1:] if len(r) > max(ia, ii, ic) and r[ia].strip() == str(act)
+            and r[ic].strip().lower() == FOG_CLASS and r[ii].strip().isdigit()}
+
+
+def fog_sprite(frames, palette):
+    """(dx0, dy0, mean intensity h x w float32) of the Fog DCC's direction 0 (MXL dcc.decode): the brightest channel of
+    each frame, averaged over its frames, so the static wash is the loop's mean (classic adds a frame at a time)."""
+    import numpy as np
+    dx0, dy0, dw, dh, fr = frames
+    acc = np.zeros((dh, dw), np.float32)
+    lum = np.asarray(palette, np.float32)[:, :3].max(1)
+    for bx, by, bw, bh, pix in fr:
+        acc[by - dy0:by - dy0 + bh, bx - dx0:bx - dx0 + bw] += lum[np.frombuffer(pix, np.uint8).reshape(bh, bw)]
+    return dx0, dy0, acc / max(len(fr), 1)
+
+
+def fog_alpha(fog, floor):
+    """Alpha (0-1) of a white layer blended over `floor` (its brightest channel, 0-255) that gives classic's additive
+    min(255, floor + fog): floor + a (255 - floor) = floor + fog."""
+    import numpy as np
+    return np.clip(fog / np.maximum(255.0 - floor, 1.0), 0.0, 1.0)
+
+
+def fog_chunk(cx, cy, chunk, objects, sprite, tiles, texels=FOG_TEXELS):
+    """The fog layer of floor chunk (cx, cy) (`chunk` cells a side): -> alpha (texels x texels uint8, row = Z, column = X
+    across the chunk), or None without fog. objects: [(sub-tile x, sub-tile y)] of the Fog objects; sprite: fog_sprite;
+    tiles: {(cell x, cell y): [floor brightness 79 x 160 float, layer 0 first, NaN where transparent]}. Classic screen:
+    sub-tile (u, v) at ((u - v) 16, (u + v) 8), a cell's floor box at ((x - y) 80 - 80, (x + y) 40)."""
+    import numpy as np
+    dx0, dy0, spr = sprite
+    sh, sw = spr.shape
+    x0, y0 = (cx - cy - 1) * chunk * 80, (cx + cy) * chunk * 40          # the chunk's screen box, one cell of margin
+    W, H = (2 * chunk + 2) * 80, (2 * chunk + 1) * 40 + 80
+    fog = np.zeros((H, W), np.float32)
+    for u, v in objects:
+        sx, sy = (u - v) * 16 + dx0 - x0, (u + v) * 8 + dy0 - y0
+        a, b = max(sx, 0), max(sy, 0)
+        c, d = min(sx + sw, W), min(sy + sh, H)
+        if a < c and b < d:
+            fog[b:d, a:c] += spr[b - sy:d - sy, a - sx:c - sx]
+    if fog.max() < FOG_MIN:
+        return None
+    floor = np.zeros((H, W), np.float32)
+    for (x, y), layers in tiles.items():
+        sx, sy = (x - y) * 80 - 80 - x0, (x + y) * 40 - y0
+        if not (-160 < sx < W and -79 < sy < H):
+            continue
+        a, b, c, d = max(sx, 0), max(sy, 0), min(sx + 160, W), min(sy + 79, H)
+        for t in layers:
+            part, dst = t[b - sy:d - sy, a - sx:c - sx], floor[b:d, a:c]
+            np.copyto(dst, part, where=~np.isnan(part))
+    alpha = fog_alpha(fog, floor)
+    s = (np.arange(texels) + 0.5) / texels * chunk                       # texel centres, cells from the chunk's corner
+    X, Z = s[None, :] + cx * chunk, s[:, None] + cy * chunk
+    px = np.clip(((X - Z) * 80 - x0).astype(int), 0, W - 1)
+    py = np.clip(((X + Z) * 40 - y0).astype(int), 0, H - 1)
+    out = (alpha[py, px] * 255 + 0.5).astype(np.uint8)
+    return out if out.max() >= FOG_MIN else None
+
+
+def fog_mesh(ws, chunk):
+    """(vertices, triangles) of one quad over a whole floor chunk, FOG_LIFT up, UV (0, 0) at its first cell's corner."""
+    n, t, e = (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), chunk * ws.TILE
+    verts = [((x * e, FOG_LIFT, z * e), n, t, (x, z)) for x, z in ((0, 0), (1, 0), (1, 1), (0, 1))]
+    return verts, ws.wound(verts, n, 0, [(0, 1, 2), (0, 2, 3)])
+
+
+def fog_wash(ss, write_floor):
+    """write_floor, then a fog model per floor chunk the map's classic Fog objects wash (#3079): FOG_DONOR's blended
+    decal quad, its albedo white with fog_chunk's alpha. The DS1 and its objects stay as they are; D2R still spawns them."""
+    def wrapped(out, h, floors, models, opts, ids):
+        ents, size = write_floor(out, h, floors, models, opts, ids)
+        import numpy as np
+        import walls_hd   # MXL's, on the path once sprite_scene runs
+        import dcc
+        ds = h.ds
+        want = fog_ids(walls_hd.d2r_bytes("data/global/excel/objpreset.txt").decode("latin-1"), h.act)
+        objects = [(o[2], o[3]) for o in ds.objects if o[0] == 2 and o[1] in want]
+        if not objects or not floors:
+            return ents, size
+        pal = np.asarray(h.palette, np.float32)
+        sprite = fog_sprite(dcc.decode(walls_hd.d2r_bytes(FOG_DCC))[0], pal)
+        lum, tiles = {}, {}
+        for x, y, n, v in sorted(floors, key=lambda f: f[2]):
+            k = (*v.key, v.n)
+            if k not in lum:
+                t = np.full((79, 160), np.nan, np.float32)
+                for px, py, c in v.pixels:
+                    if 0 <= px < 160 and 0 <= py < 79 and c:
+                        t[py, px] = pal[c, :3].max()
+                lum[k] = t
+            tiles.setdefault((x, y), []).append(lum[k])
+        donors = [walls_hd.d2r_bytes(FOG_DONOR + "_lod%d.model" % n) for n in range(models.lods)]
+        for cx, cy in sorted({(x // ss.CHUNK, y // ss.CHUNK) for x, y, _n, _v in floors}):
+            alpha = fog_chunk(cx, cy, ss.CHUNK, objects, sprite, tiles)
+            if alpha is None:
+                continue
+            px = np.empty(alpha.shape + (4,), np.uint8)
+            px[..., :3], px[..., 3] = 255, alpha
+            alb = ss.FLOOR_ATLAS.replace("_floor_alb", "_fog%d_%d" % (cx, cy)) % h.stem
+            dest = Path(out) / alb[len("data/"):]
+            ss.write_texture(dest, px, 1)
+            path = ss.CHUNK_MODEL.replace("rock_", "fog_") % (h.stem, cx, cy)
+            keep, models.donors = models.donors, donors
+            try:
+                models.write(path, *fog_mesh(ss.ws, ss.CHUNK), {"alb": alb, "nrm": ss.ws.FLAT_NRM, "orm": ss.ws.FLAT_ORM})
+            finally:
+                models.donors = keep
+            models.entries[-1] = (path, FOG_DONOR + ".model", models.entries[-1][2])   # its index entry from the decal's
+            e = ss.chunk_entity(path, cx, cy, next(ids))
+            e["name"] = "mxc_%d_%d_90" % (cx, cy)   # own (merge_scene), apart from the chunk's floor bands mxc_cx_cy[_i]
+            for c, part in zip(e["components"], ("_t", "_m")):
+                c["name"] = e["name"] + part
+            ents.append(e)
+            size += dest.stat().st_size
+        return ents, size
+    return wrapped
+
+
 def sprite_scene(mxl: str, argv: list) -> int:
     """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, overlapped_skirt for its skirt_mesh, corner_back around its mesh_of, exact_scale around its sprite_model, scene_budget for its limits and budget_checked around its build (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
     import sprite_scene as ss
-    ss.write_floor = split_write_floor(ss)
+    ss.write_floor = fog_wash(ss, split_write_floor(ss))
     ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss, ss.MapHandle.walls)
     ss.ws.floor_mesh = clipped_floor_mesh(ss.ws)   # chunk_mesh and mesh_of look it up at each call
