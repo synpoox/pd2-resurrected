@@ -238,6 +238,56 @@ class ArtTests(unittest.TestCase):
             self.assertEqual(A.unused(I.ART_USED), ["f" * 64])
 
 
+def mxl_bleed_reference(rgba, steps=12):
+    """MXL2012-D2R tools/monster_upscale.py bleed at the pinned MXL_REV, verbatim (MIT, see NOTICE.md)."""
+    rgb = rgba[..., :3].astype(np.float32)
+    known = rgba[..., 3] > 0
+    rgb[~known] = 0
+    for _ in range(steps):
+        if known.all():
+            break
+        total = np.zeros_like(rgb)
+        count = np.zeros(known.shape, np.float32)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            k = np.roll(known, (dy, dx), (0, 1))
+            c = np.roll(rgb, (dy, dx), (0, 1))
+            if dy == 1:
+                k[0], c[0] = False, 0
+            elif dy == -1:
+                k[-1], c[-1] = False, 0
+            if dx == 1:
+                k[:, 0], c[:, 0] = False, 0
+            elif dx == -1:
+                k[:, -1], c[:, -1] = False, 0
+            total += c * k[..., None]
+            count += k
+        new = (count > 0) & ~known
+        rgb[new] = total[new] / count[new][:, None]
+        known = known | new
+    return np.clip(rgb + 0.5, 0, 255).astype(np.uint8)
+
+
+class BleedTests(unittest.TestCase):
+    """#3090: the art step's bleed is MXL's, bit for bit, so its key keeps the old definition's hash (SAME_CODE)."""
+    def test_bleed_is_mxls_bit_for_bit(self):
+        rng, bleed = np.random.default_rng(3090), A.mxl_bleed(None)
+        for case in range(300):
+            h, w = (int(v) for v in rng.integers(1, 90, 2))
+            rgba = rng.integers(0, 256, (h, w, 4), dtype=np.uint8)
+            rgba[..., 3] *= rng.random((h, w)) < rng.random()   # from all clear to all opaque
+            steps = int(rng.integers(0, 14))
+            self.assertTrue(np.array_equal(bleed(rgba, steps), mxl_bleed_reference(rgba, steps)), (case, h, w, steps))
+        rgba = np.zeros((40, 40, 4), np.uint8)
+        rgba[20, 20] = (200, 100, 50, 255)
+        self.assertTrue(np.array_equal(bleed(rgba), mxl_bleed_reference(rgba)))   # the default steps
+
+    @unittest.skipUnless(sys.version_info[:2] == (3, 13), "ast.dump differs between minor versions: pinned on 3.13")
+    def test_the_art_key_keeps_the_replaced_bleeds_hash(self):
+        new, old = I.SAME_CODE["pd2_25d_art.py:mxl_bleed"]
+        self.assertEqual(I._parse("pd2_25d_art.py")["mxl_bleed"][0], new, "mxl_bleed changed: prove it again, then re-pin")
+        self.assertEqual(I.code_used("pd2_25d_art.py")["pd2_25d_art.py:mxl_bleed"], old)
+
+
 class KeepRimTests(unittest.TestCase):
     def test_every_piece_row_was_registered_with_keep_rim(self):   # #3018: rimless pieces show lines at their joins
         objects = A.store_root() / "objects" / "sha256"

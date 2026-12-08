@@ -409,6 +409,14 @@ def _refs(nodes: list, name: str, aliases: dict):
                 yield from ((_tool(n.module), "*" if a.name == "*" else a.name) for a in n.names)
 
 
+# A rewrite proven to give byte-identical output keeps the replaced definition's hash, so no cached step reruns for it:
+# {"file:name": (the new definition's hash, the old one's)}, each with its proof test. Only that exact new hash is mapped.
+SAME_CODE = {
+    "pd2_25d_art.py:mxl_bleed": ("f0d62141d0b7d86696a4675b97d680818d28e435d29a03fa405eece921800aeb",   # #3090: MXL's bleed,
+                                 "a0aa22246c567e504551557512414cd0bc545c3427cf786f9111c0c62bc2bb0f"),   # bit for bit (test_pd2_25d_art)
+}
+
+
 def code_used(name: str) -> dict:
     """#2505: the code a step can run, not whole files: from NAME's top level (its `if __name__` call of main), each
     top-level def, class or assignment of a tools/ module that reached code names, transitively, hashed as its AST, so
@@ -428,6 +436,8 @@ even when its right side has side effects (it runs on import, but only its name 
             if s not in g or key in out:
                 continue   # a builtin, a local or an import's name: nothing of its own to hash
             out[key], refs = g[s]
+            if SAME_CODE.get(key, ("",))[0] == out[key]:   # this exact definition only: a later edit moves the key
+                out[key] = SAME_CODE[key][1]
             todo += refs
     return {**out, "python": "%d.%d" % sys.version_info[:2]}
 
@@ -712,8 +722,11 @@ def build(data: Path, d2r: Path, mxl: Path, esrgan: Path, cache: Path, work: Pat
     store.mkdir(parents=True, exist_ok=True)
     dev = Devices(cache)
     env = map_env(mxl, dev) if MAPS else {}
+    # the biggest DS1 first (#3090), so no large map starts last and runs alone; the results stay in map order
+    order = sorted(range(len(MAPS)), key=lambda i: -(data / "global/tiles" / MAPS[i]["name"]).stat().st_size)
     with ThreadPoolExecutor(jobs()) as pool:   # each step is its own process: threads only wait on them
-        built = list(pool.map(lambda i: build_map(i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env), range(len(MAPS))))
+        runs = {i: pool.submit(build_map, i, MAPS[i], data, d2r, d2r_sha, mxl, esrgan, cache, work, env) for i in order}
+        built = [runs[i].result() for i in range(len(MAPS))]
     stale = A.unused(ART_USED)
     if stale:   # art for a tile no map lays now (repacked or dropped): drawn by nothing, so fix or drop the row
         print(f"art: {len(stale)} manifest rows match no tile of any map: {', '.join(t[:12] for t in stale[:20])}", flush=True)

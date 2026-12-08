@@ -25,7 +25,7 @@ import json
 import os
 import shutil
 import sys
-import tempfile
+import tempfile  # noqa: F401  (unused since #3090; kept: dropping it moves the art key)
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -92,10 +92,32 @@ def blob(store: Path, sha: str):
 
 
 def mxl_bleed(mxl: Path):
-    os.environ["MXL_TMP"] = tempfile.gettempdir()   # MXL projtemp would point temp files into the MXL checkout
-    sys.path.insert(0, str(Path(mxl) / "tools"))
-    import monster_upscale
-    return monster_upscale.bleed
+    """MXL monster_upscale.bleed, bit for bit, ~4.6x faster (#3090): slices for its np.roll copies, and no `* known`
+    (rgb is 0 wherever not known, so the sum is the same float32 sum in the same order). The art step's key keeps the
+    replaced definition's hash (pd2_25d_install.SAME_CODE); tests/test_pd2_25d_art.py checks it against MXL's code."""
+    import numpy as np
+    dirs = ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))   # MXL's order: the sum's order
+
+    def bleed(rgba, steps=12):
+        rgb = rgba[..., :3].astype(np.float32)
+        known = rgba[..., 3] > 0
+        rgb[~known] = 0
+        h, w = known.shape
+        for _ in range(steps):
+            if known.all():
+                break
+            total = np.zeros_like(rgb)
+            count = np.zeros(known.shape, np.float32)
+            for dy, dx in dirs:   # np.roll((dy, dx)) with the wrapped row/column dropped: a slice
+                to = (slice(max(dy, 0), h + min(dy, 0)), slice(max(dx, 0), w + min(dx, 0)))
+                fr = (slice(max(-dy, 0), h + min(-dy, 0)), slice(max(-dx, 0), w + min(-dx, 0)))
+                total[to] += rgb[fr]
+                count[to] += known[fr]
+            new = (count > 0) & ~known
+            rgb[new] = total[new] / count[new][:, None]
+            known = known | new
+        return np.clip(rgb + 0.5, 0, 255).astype(np.uint8)
+    return bleed
 
 
 def apply(a, bleed=None) -> dict:
