@@ -49,7 +49,8 @@ class Gate(unittest.TestCase):
             self.assertFalse(qa.locks_only([str(Path(d) / "game.lock.*")]).free)
 
     def test_modkit_game_alone_reaches_the_site_locks(self):
-        import os, types
+        import os
+        import types
         from unittest import mock
         seen = []
         site = types.SimpleNamespace(locks_of=lambda g: seen.append(g) or [], casc_game_dir=mock.Mock(side_effect=RuntimeError("none")))
