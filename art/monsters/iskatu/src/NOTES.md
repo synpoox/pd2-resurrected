@@ -71,3 +71,22 @@ feet at z 0, crest top 9.66 (donor `megademon1` units).
 - Choosing the head crop boxes and the TripoSG seed (from a 2 x 2 render sheet).
 - Head-graft constants (cut heights, neck cylinder) tuned by eye on renders.
 - Joint positions: hand-placed from references, then tail and eyes measured on the mesh.
+
+## Provenance notes
+
+- `manifest.json` hashes the full master (with the HIGH bake source) as `master.blend`; the committed `iskatu.blend` is
+  that file after `strip_bl.py`, so its hash differs by design.
+- `legacy_iskatu.json` in the manifest is the build report of `author legacy`, not a shipped file.
+- The state machine is the donor's: it lists attack2, block, cast and skill2-4 states with no clip. Iskatu's monstats2
+  has none of those modes, so they never play.
+
+## In-game check (2026-12-08, Slot 4, Hell, PR #3111 head 31c60471)
+
+- HD and Legacy: neutral, walk, attack, cast (fire and cold missiles leave on the event), death and corpse all play;
+  name, life bar and hover outline target it; no crash, no assert.
+- The Legacy hover highlight brightens the sprite to pale grey; without the cursor it is dark blue-grey as in HD.
+- Get-hit was not seen: a level-99 test character kills it in one hit, and `cheat mongod 1` (no damage) gives no
+  hit recovery. GH timing is checked offline (`author check`).
+- `blz-log`: one "Failed to find an animation state" line each for modes 12 and 8, the same one-off lookup stock
+  units (sandleaper1, swords) log; both modes play.
+- Without `god 1`, Iskatu's Hell spells kill a level-99 test character quickly; turn god on before spawning it.
