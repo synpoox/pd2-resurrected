@@ -58,3 +58,6 @@ the 8 rig faults; the result is `master.rig.blend`, from which the HD and Legacy
    `gripframes12.json`), `fidelity grip` (`grip12.json`), `stretchloc_bl.py` (worst excess A1 101.6, from 82x stretch
    in the first rig), `fidelity headcheck` 0.016 (limit 0.02), `fidelity lumcmp` vs skeleton1 x0.89, `author check` all
    modes agree. Every frame of every clip at facings 0/16/40 was reviewed at full size (`prev.sh`, `review.py`).
+
+The `rig2/` scripts read the run folder from `LEORIC_WORK` (it holds `master.remake.blend`, `anim/`, `rig2/`, `monster.json` and
+`assetkit.toml`), the toolkit checkout from `TK`, and Blender from `BLENDER` (default `blender` on the PATH).

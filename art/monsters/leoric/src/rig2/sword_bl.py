@@ -1,7 +1,8 @@
 import bpy, numpy as np
+import os
 from mathutils import Vector
 ob=bpy.data.objects["body"]; arm=bpy.data.objects["rig"]; B=arm.data.bones
-lab=np.load(r"C:/pd2r-cache/monster3d/leoric/rig2/islands.npy")
+lab=np.load(os.environ["LEORIC_WORK"] + "/rig2/islands.npy")
 CO=np.array([v.co[:] for v in ob.data.vertices]); S=CO[lab==2]; c0=S.mean(0)
 u=np.linalg.svd(S-c0)[2][0]; t=(S-c0)@u
 if abs(t.max())<abs(t.min()): u=-u; t=-t   # u toward the longer end (tip)
@@ -9,7 +10,7 @@ print("axis",u.round(3),"c0",c0.round(3),"t",t.min().round(2),t.max().round(2))
 for a in np.arange(t.min(),t.max(),0.1):
     m=(t>=a)&(t<a+0.1); 
     if m.sum(): d=S[m]-c0-np.outer(t[m],u); r=np.linalg.norm(d,axis=1); print("%.2f n=%3d rmax=%.3f"%(a,m.sum(),r.max()))
-th=np.load(r"C:/pd2r-cache/monster3d/leoric/anim/thumb_rest.npy"); print("TH",th.tolist())
+th=np.load(os.environ["LEORIC_WORK"] + "/anim/thumb_rest.npy"); print("TH",th.tolist())
 tv=th[1]-th[0]; print("thumb-vs-tip angle", np.degrees(np.arccos(tv@u/np.linalg.norm(tv))))
 wb=B["R_Wrist"]; print("wrist tail",wb.tail_local[:], "dist wrist tail to axis param", (np.array(wb.tail_local)-c0)@u)
 # fist verts = body verts dominated by R_Wrist

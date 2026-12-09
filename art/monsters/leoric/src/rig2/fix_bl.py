@@ -6,10 +6,11 @@
 3 weights: arm and clavicle weights moved off the head graft's collar and off cloth far from the arm, to the chest.
 4 left hand: fingers curled into a fist around a grip (a bend about the hand's lateral axis), rigid on L_Wrist."""
 import bpy, numpy as np, sys, json, math
+import os
 from mathutils import Vector, Matrix
 a = sys.argv[sys.argv.index("--") + 1:]
 OUT = a[0]; CURL = float(a[1]) if len(a) > 1 else 200.0; SK = float(a[2]) if len(a) > 2 else 0.38; CR = float(a[3]) if len(a) > 3 else 0.12
-R2 = r"C:/pd2r-cache/monster3d/leoric/rig2/"
+R2 = os.environ["LEORIC_WORK"] + "/rig2/"
 ob = bpy.data.objects["body"]; arm = bpy.data.objects["rig"]; Bn = arm.data.bones
 lab = np.load(R2 + "islands.npy"); CO = np.array([v.co[:] for v in ob.data.vertices]); N = len(CO)
 vg = [g.name for g in ob.vertex_groups]

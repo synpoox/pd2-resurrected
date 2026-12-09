@@ -4,8 +4,9 @@
 # (heel-to-toe roll, planted feet locked to the ground at gameplay speed) and a two-handed grip; one solver turns
 # the parameters into bone rotations (leg IK, arm IK onto one grip, cloth springs) and keys them.
 import bpy, math, sys
+import os
 from mathutils import Vector, Matrix, Quaternion, Euler
-D = r"C:/pd2r-cache/monster3d/leoric/anim"
+D = os.environ["LEORIC_WORK"] + "/anim"
 sys.path.insert(0, D)
 from common_arm import align, EXT
 import motion as MO
@@ -52,7 +53,7 @@ def untwist(fa, wr, k=float(__import__("os").environ.get("LEO_UNTWIST", "1.0")))
 # sword and hands (rig2): the sword's measured axis and grip point; the left hand's curled fist (fix_bl.py) closes on the
 # same grip below the right fist, its curl axis along the blade and its thumb toward the tip like the right thumb
 import json
-HJ = json.load(open(r"C:/pd2r-cache/monster3d/leoric/rig2/hands.json"))
+HJ = json.load(open(os.environ["LEORIC_WORK"] + "/rig2/hands.json"))
 D0 = V(*HJ["u"])
 wb = Bn["R_Wrist"]; H0 = (wb.tail_local - wb.head_local).normalized(); G0 = V(*HJ["G0"])
 lb = Bn["L_Wrist"]; HL = V(*HJ["HL"]); LT = -V(*HJ["lat"]); CL = V(*HJ["C"])          # LT: left thumb side
