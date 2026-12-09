@@ -129,8 +129,11 @@ void WatchBlaze(const D2RL::PluginContext*, void* user) noexcept {
 		g_blazeWatches[key] = At<int32_t>(game, d2r::rva::GameFrame);
 	}
 	if (g_threads->runOnGameThread(g_context, WatchBlaze, user) != D2RL::Threads::Result::Success) {
-		const std::lock_guard lock(g_blazeWatchLock);
-		g_blazeWatches.erase(key);  // the next cast queues it again
+		{
+			const std::lock_guard lock(g_blazeWatchLock);
+			g_blazeWatches.erase(key);  // the next cast queues it again
+		}
+		SetPhasing(unit, PhasingFromItem(unit));  // nothing would turn it off, as SrvDoPhasing's first enqueue
 	}
 }
 
