@@ -5,7 +5,18 @@
 
 #include <cstdint>
 
+namespace d2r {
+struct Game;
+struct Unit;
+}
+
 namespace pd2::phasing {
+
+// The engine half, defined in core-rules item/equip.cpp and used by skill/blaze_phasing.cpp (the host check links neither).
+auto SetPhasing(d2r::Unit* unit, bool on) noexcept -> bool;  // PD2's 0x10380c50; true when the mask changed
+auto PhasingFromItem(d2r::Unit* unit) noexcept -> bool;      // Phasing SelfAura worn (Spectral Plate)
+auto UnitKey(d2r::Game* game, d2r::Unit* unit) noexcept -> uintptr_t;  // game id, unit type and id
+auto KeyedUnit(uintptr_t key, d2r::Game** game) noexcept -> d2r::Unit*;  // the live unit a key names, or null
 
 inline constexpr int32_t StateBlaze = 13;  // states.txt blaze, Blaze's aurastate (PD2 13)
 inline constexpr int32_t StatePhasing = 290;  // states.txt phasing, Phasing SelfAura's aurastate (PD2 244)
