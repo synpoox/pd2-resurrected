@@ -47,10 +47,41 @@ The 1.4.1 retest changed the on-disk model copies while keeping the same path, b
 
 The fresh launch seeded 28,501 records. The update test changed one secondary LOD's saved size and CRC ahead of launch. Core-rules reported one replacement and the resulting cache entry matched the shipped record. Both reached the menu with no bulk preparation or Streamer assertions in the captured logs. Fall of Caldeum (185) and the Canyon of Sescheron (188) rendered their HD floors, scenery and lighting on Hell after the stale-cache launch. The 46 focused model-record and 2.5D installer tests passed.
 
-## Regression context and upstream work
+## 1.3.1-beta baseline
+
+The migration audit measured 10 seconds to the menu with plugins disabled. A saved test-slot run on D2R 3.4/95032 measured 10.34 seconds from the loader start line to `D2R startup complete`. That run rejected several current `next` plugins because they require a newer loader. Both numbers are loader controls with limited comparison to the full 1.4 build. [Migration runtime audit](lanes/r-runtime.md#smoke-differential)
+
+## Parallel prewarm
+
+Three separate file trees contained the same 28,498 ordinary 2.5D models. Each tree was installed in the same Slot5 path before its first launch. Textures, the loader and the saved records stayed the same. For the prewarm trials, 16 workers opened and read the first 48 bytes of each 2.5D model before starting D2RLoader. The elapsed times include enumerating and opening the files. The workload uses ordinary file reads and leaves D2RCore to perform its usual model validation.
+
+| 1.4.0-beta trial | Prewarm | Reconcile | Loader startup | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Newly copied files, control | 0 s | 109.02 s | 129.82 s | 129.82 s |
+| Newly copied files, prewarm A | 8.98 s | 8.43 s | 21.92 s | 30.90 s |
+| Newly copied files, prewarm B | 9.32 s | 8.41 s | 21.76 s | 31.08 s |
+| Warm restart, direct control | 0 s | 8.71 s | 23.10 s | 23.10 s |
+
+The loader removed and added 28,501 records in each trial. The checked-in tool also passed on a fourth set of newly copied models with the root records file absent. The tool read the model headers in 8.99 seconds. The loader seeded, validated and added all 28,501 shipped records and reached startup complete in a further 21.18 seconds without a Streamer assertion. Pass [the opt-in prewarm tool](../../../tools/prewarm_model_lod.py) the installed folder-style MPQ's `data` directory and launch the mod immediately afterward.
+
+```powershell
+py -3 tools/prewarm_model_lod.py 'D:/Games/Diablo II Resurrected/mods/PD2Resurrected/PD2Resurrected.mpq/data'
+```
+
+The launcher can use bounded prewarm once it knows the active mod and the install transaction is idle. Measure click-to-menu time and warm-launch overhead before making it a blanket default. A one-time installer pass only helps while the OS still has the relevant file state warm. The existing launcher already keeps live files when their installed hash matches the new release, so replacing fewer files is already part of its update path.
+
+## Model deduplication
+
+Full-file SHA-256 found 21,377 unique files among the 28,498 generated 2.5D models. The 7,121 duplicate paths are candidates for a generator change that rewrites scene references to the canonical model and regenerates both LOD data files. Deduplicating bytes on disk with hard links would still leave every model path for the loader to open. Canonical references need a map rebuild, reference checks and HD rendering tests to establish their startup benefit and asset parity.
+
+## Packed MPQ trial
+
+The loader supports packed mods. A 12.63 GB StormLib MPQ containing the same 32,167 files was recognized as packed by 1.4.0-beta. GameGraphics took 3.56 seconds on the second attempt, with neither of the usual model LOD reconciliation counts. The core-rules seed hook also failed to find shipped records because the plugin context identified the archive file as its mod directory. With the existing root cache still in place, both launches subsequently asserted in `Fog/Excel.cpp:180` on `data/global/excel/d2rloader/core-ui/automap.txt` and crashed before the menu. The tested packed layout did not meet the validation or startup criteria. [D2RLoader packaging documentation](https://d2rloader.net/docs.html#mod-author-tools)
+
+## Regression context and runtime work
 
 The earlier fixes covered the bulk model preparation hang on real files, stale-record refresh, and keeping the installed LOD table in sync with changed map geometry. The slow launches here reached startup complete with the shipped model records accepted and no bulk model preparation. [#2732](https://github.com/synpoox/pd2-resurrected/issues/2732) · [#2735](https://github.com/synpoox/pd2-resurrected/pull/2735) · [#2747](https://github.com/synpoox/pd2-resurrected/pull/2747) · [#3043](https://github.com/synpoox/pd2-resurrected/issues/3043) · [#3067](https://github.com/synpoox/pd2-resurrected/issues/3067)
 
-The change belongs in the D2RCore file-validation path. The public loader repository distributes binaries. A source build or a repaired upstream binary is needed for after-fix results. An upstream implementation should preserve the resolved overlay source and size/header validation, then measure which work can be batched or moved off the serial startup thread. It must still detect a replaced or missing file and handle the existing fallback path. [D2RLoader repository](https://github.com/D2RLoader/D2RLoader)
+Removing serial validation latency from the runtime itself requires D2RCore changes. The public loader repository distributes binaries. Parallel prewarm is a PD2R-side mitigation using the existing runtime. A runtime implementation should preserve the resolved overlay source and size/header validation, then measure which work can be batched or moved off the serial startup thread. It must still detect a replaced or missing file and handle the existing fallback path. [D2RLoader repository](https://github.com/D2RLoader/D2RLoader)
 
 To validate an upstream build, repeat the junction and ordinary-file runs with current records, no root cache, and an older install's records. Check the remove/add counts, verify an updated secondary LOD is detected, scan the loader and Blizzard logs for the historical Streamer asserts, and inspect Caldeum and Frozen Forest in HD on Hell.
