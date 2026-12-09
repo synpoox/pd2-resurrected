@@ -78,10 +78,63 @@ Full-file SHA-256 found 21,377 unique files among the 28,498 generated 2.5D mode
 
 The loader supports packed mods. A 12.63 GB StormLib MPQ containing the same 32,167 files was recognized as packed by 1.4.0-beta. GameGraphics took 3.56 seconds on the second attempt, with neither of the usual model LOD reconciliation counts. The core-rules seed hook also failed to find shipped records because the plugin context identified the archive file as its mod directory. With the existing root cache still in place, both launches subsequently asserted in `Fog/Excel.cpp:180` on `data/global/excel/d2rloader/core-ui/automap.txt` and crashed before the menu. The tested packed layout did not meet the validation or startup criteria. [D2RLoader packaging documentation](https://d2rloader.net/docs.html#mod-author-tools)
 
+## Independently verified 2.5D LOD table
+
+The folder-style mod can render from its existing `model_lod_desc.bin` for the 2.5D assets installed through a directory junction. The prototype checked every file path, size, Granny header checksum, model type, LOD slot, and mesh description against the shipped metadata before launch. The stronger repeat also calculated every model's payload CRC. A deliberately changed header failed validation before launch.
+
+After validation, the prototype removed only the already checked 2.5D paths from the two saved-record inputs. It kept the three other PD2R entries in the usual D2RCore path. The normal loader and plugin binaries started each trial. The fresh run also began without a game-root records file. Fall of Caldeum and the Canyon of Sescheron rendered in HD on Hell, and the captured runs showed no model preparation step or Streamer assertions.
+
+| D2RLoader 1.4.0-beta trial | Validation and staging | Loader startup | Total |
+| --- | ---: | ---: | ---: |
+| Existing 2.5D junction, header validation | 1.78 s | 15.07 s | 16.85 s |
+| Existing 2.5D junction, full payload CRC | 2.30 s | 11.93 s | 14.23 s |
+| Newly copied 2.5D models, full payload CRC and fresh cache | 8.93 s | 11.67 s | 20.60 s |
+
+A supported version needs an installer-managed junction, verification against the installed release manifest, and a transactional handoff to the active mod. A launcher could start validation during readiness and reuse it for Play only while the validated directory and metadata are unchanged. That requires a change-invalidation test and a fallback to the existing loader path. These experiments used the exact `next` LOD table for the installed build and restored the normal layout after testing.
+
+## Plugin signature scans
+
+An x64 SSE2 prefilter checks two fixed bytes at sixteen candidate offsets at a time and passes each match to the existing full-pattern check. On the 1.4 game image it produced the same match counts and first offsets as the original scanner for 317 PD2R pattern literals, including patterns with wildcards. Standalone scan time fell from 2.54–2.67 seconds to 0.31–0.32 seconds.
+
+The original-scanner rebuild matched the four installed PD2R DLLs byte for byte. The comparison used the same build inputs with the candidate scanner in those four DLLs. All 15 mod plugins loaded, and core-rules installed 142 of 142 skills in each run.
+
+| Scanner with full 2.5D verification before launch | GameServices | Loader startup | Total including validation and staging |
+| --- | ---: | ---: | ---: |
+| Original, matched rebuild | 8.37 s | 14.07 s | 16.74 s |
+| SSE2 prefilter | 6.87 s | 12.25 s | 14.84 s |
+| SSE2 prefilter, repeat | 6.25 s | 11.65 s | 14.09 s |
+
+The earlier unpaired warm run with stock plugins took 11.93 seconds in the loader and 14.23 seconds total. The same-build comparison shows a reduction in GameServices. Startup outside that phase varied between runs.
+
+## Validation during startup
+
+A Slot5 prototype combined the faster scanner with the independently verified 2.5D table. A worker began validation alongside the launcher. At the end of core-ui initialization, the plugin let the worker finish updating the game-root records before D2RCore read them. The shipped records and LOD table remained intact. The worker removed only the verified namespace and kept the other three records on D2RCore's regular validation path. The timings use the loader's startup-complete marker and include validation running during startup.
+
+| Trial | Worker finished validation | Records handoff | Startup |
+| --- | ---: | ---: | ---: |
+| Warm junction, full payload CRC | ~2.4 s | ~6.0 s | 11.48 s |
+| Newly copied model files and absent root cache, full payload CRC | 10.82 s | 11.75 s | 17.93 s |
+| Separate newly copied files and absent root cache, header and size checks | 9.34 s | 12.82 s | 18.64 s |
+| Warm junction, process priority control | 2.51 s | 6.11 s | 13.06 s |
+| Warm junction, temporary high process priority | 2.38 s | 5.81 s | 11.37 s |
+| Warm junction, temporary high process priority repeat | 2.58 s | 6.28 s | 12.21 s |
+
+The first overlap run encountered an older root inventory with 1,110 extra entries in the owned namespace. It fell back to standard validation and started in 26.11 seconds. The subsequent experiment matched all active 2.5D records against the shipped inventory and allowed obsolete entries in the same namespace to be discarded. The full validation warm and fresh runs reached startup complete without a Streamer assertion. The process priority change stayed within the normal warm-run variance on repeat. The earliest warm and fresh startup times remain above ten seconds.
+
+## Remaining startup cost
+
+In the 11.48-second warm run, GameServices took 6.42 seconds. The loader spent 6.13 seconds of that phase loading plugins and installing mutations. The startup-thread stacks repeatedly entered D2RCore at +0xa2125 and +0xa1b83 during this interval. On the matching image, the first path enables one inline hook at a time, and the second calls `CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD)`, `SuspendThread` and `GetThreadContext`. After applying the hook, the first routine resumes the threads. The warm core-rules log shows repeated 30–40 ms steps around individual hook installs.
+
+The supported MutationService transaction queues its inline hooks and applies them after one process-thread snapshot. Replacing four immediate loot-rule installs with one transaction, then retrieving the three original trampolines, preserved the nine loot rules and the 142 installed skills in both runs. The test sequence was control 12.07 s, batch 11.92 s, batch 11.70 s, control 11.87 s. The average difference was 0.16 s. This measures one group under the same warm overlap path. Additional groups need a dependency audit before they can be batched, especially where later installation checks depend on earlier hooks.
+
+GameGraphics took 2.64 seconds in the same warm run. After removing redundant model I/O, 12 of 18 captured samples before the LOD removal message were in NVIDIA's driver via `_nvngx.dll` and `D2RCore_InitializeNgxD3D12`. Early NVAPI and CUDA initialization returned success in about 15–16 ms but left the actual graphics phase at 2.56 seconds versus 2.75 on the paired control. End-to-end startup was 12.56 versus 12.31 seconds. Adding process-local lazy CUDA library loading took 12.00 seconds with 2.65 seconds in GameGraphics. Compiling all 193 Excel BINs in advance also failed to improve startup. That pair took 12.40 and 13.70 seconds. The test kept the player's graphics settings.
+
+A production validation handoff needs to bind the verified directory and metadata to the active install snapshot, detect edits and interrupted updates, and reliably fall back before D2RCore reads the cache. The test used a closed slot with exclusive access. The faster scanner was a local build override of the pinned toolkit. Shipping it requires a maintained source integration with the same guarded signature checks.
+
 ## Regression context and runtime work
 
 The earlier fixes covered the bulk model preparation hang on real files, stale-record refresh, and keeping the installed LOD table in sync with changed map geometry. The slow launches here reached startup complete with the shipped model records accepted and no bulk model preparation. [#2732](https://github.com/synpoox/pd2-resurrected/issues/2732) · [#2735](https://github.com/synpoox/pd2-resurrected/pull/2735) · [#2747](https://github.com/synpoox/pd2-resurrected/pull/2747) · [#3043](https://github.com/synpoox/pd2-resurrected/issues/3043) · [#3067](https://github.com/synpoox/pd2-resurrected/issues/3067)
 
-Removing serial validation latency from the runtime itself requires D2RCore changes. The public loader repository distributes binaries. Parallel prewarm is a PD2R-side mitigation using the existing runtime. A runtime implementation should preserve the resolved overlay source and size/header validation, then measure which work can be batched or moved off the serial startup thread. It must still detect a replaced or missing file and handle the existing fallback path. [D2RLoader repository](https://github.com/D2RLoader/D2RLoader)
+A change to D2RCore's reconciliation loop would need loader source. The public loader repository distributes binaries. PD2R can use the read-only prewarm tool today. The stronger prototype shows that PD2R can verify its own installed models in parallel and avoid redundant serial reads while retaining the validated shipped descriptions. The installer and launcher would need to own validation, cache invalidation and fallback before using that approach on player installations. [D2RLoader repository](https://github.com/D2RLoader/D2RLoader)
 
-To validate an upstream build, repeat the junction and ordinary-file runs with current records, no root cache, and an older install's records. Check the remove/add counts, verify an updated secondary LOD is detected, scan the loader and Blizzard logs for the historical Streamer asserts, and inspect Caldeum and Frozen Forest in HD on Hell.
+For each production candidate, repeat the junction and ordinary-file runs with current records, no root cache, and an older install's records. Check the removal and addition counts, verify that an updated secondary LOD is detected, scan the loader and Blizzard logs for the historical Streamer assertions, and inspect representative 2.5D maps in HD on Hell.
