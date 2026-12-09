@@ -24,6 +24,7 @@ and the hash of every input and output.
 | Monster | Token | Donor | Status |
 |-|-|-|-|
 | Iskatu | `!8` | `megademon1` | original art in HD and Legacy ([#3099](https://github.com/synpoox/pd2-resurrected/issues/3099)): "deep shaman" design, every mode on PD2's timings |
+| King Leoric | `!9` | `skeleton1` | original art in HD and Legacy ([#3117](https://github.com/synpoox/pd2-resurrected/issues/3117)), made with the toolkit's monster author plus hand steps (`art/monsters/leoric/src/NOTES.md`): a skeleton1 1hs baseline, a skeletal fist on the vanilla grip, a trailing blade in NU/WL, A1/A2 retimed with body weight, and the owner's palette |
 
 ### Iskatu's source
 

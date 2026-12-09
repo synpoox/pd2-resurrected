@@ -31,3 +31,5 @@ files/data/hd/global/ui/automap/default15/tiles.sprite :: \[email\]|@
 docs/roadmap-art/*.png :: screenshot
 art/monsters/iskatu/iskatu.blend :: \[email\]|@
 files/data/hd/character/enemy/pd2r_iskatu/torso_lod0.model :: \[email\]|@
+files/data/global/monsters/!9/tr/*.dcc :: \[email\]|@
+files/data/hd/character/enemy/pd2r_leoric/*.model :: \[email\]|@
