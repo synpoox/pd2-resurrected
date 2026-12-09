@@ -361,8 +361,6 @@ auto ChargeUpQueueHit(Game* game, Unit* unit, Unit* target, uint8_t* damage, uin
 namespace {
 
 // The prg functions' charge (PD2 reads it with 0x1037ddf0 and runs only at 1-3) and the missile it picks.
-
-// The prg functions' charge (PD2 reads it with 0x1037ddf0 and runs only at 1-3) and the missile it picks.
 struct ChargeMissile {
 	const uint8_t* skill = nullptr;  // null: don't run
 	int32_t charge = 0, missile = -1, count = 0;
