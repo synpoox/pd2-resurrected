@@ -10,11 +10,7 @@ work items are placed on [roadmap.md](../roadmap.md) by [#210](https://github.co
 
 ## The design now (#1303)
 
-[#942](https://github.com/synpoox/pd2-resurrected/issues/942) (merged in [#1058](https://github.com/synpoox/pd2-resurrected/pull/1058)) cut PD2's map items, map stats, tiers and the generated PD2-only map areas: maps are native Cartographer maps (`m01`-`m25`), and `core-events` keeps the map events and uber fights ([ADR 0006](../adr/0006-cartographer-and-core-events.md), the migration plan, in git history). The owner reversed part of that cut on 2026-11-17 ([#1303](https://github.com/synpoox/pd2-resurrected/issues/1303)): the Cartographer maps get PD2's map progression back, with table edits wherever tables can express it. The sections below `### Immunity lines ([#3122](https://github.com/synpoox/pd2-resurrected/issues/3122))
-
-Each map item's tooltip has its own `MapTier<code>` string: the tier line, then the highest base Hell resist of 100+ per damage type over its levels' pools and bosses. `tools/map_immunities.py` writes it (its docstring says what counts); run it after changing those monsters, levels or boss tables.
-
-## Scope` describe the older PD2-parity plan; read them for what PD2 does, not for what the port builds.
+[#942](https://github.com/synpoox/pd2-resurrected/issues/942) (merged in [#1058](https://github.com/synpoox/pd2-resurrected/pull/1058)) cut PD2's map items, map stats, tiers and the generated PD2-only map areas: maps are native Cartographer maps (`m01`-`m25`), and `core-events` keeps the map events and uber fights ([ADR 0006](../adr/0006-cartographer-and-core-events.md), the migration plan, in git history). The owner reversed part of that cut on 2026-11-17 ([#1303](https://github.com/synpoox/pd2-resurrected/issues/1303)): the Cartographer maps get PD2's map progression back, with table edits wherever tables can express it. The sections below `## Scope` describe the older PD2-parity plan; read them for what PD2 does, not for what the port builds.
 
 ### Tiers ([#1304](https://github.com/synpoox/pd2-resurrected/issues/1304))
 
@@ -88,6 +84,10 @@ Lieutenant of Sin (`megademonboss`, m06 Phlegethon's boss; [#1871](https://githu
 - **Map monsters** are the `*map` variants listed in `maps.txt` `Monsters` (section above, #1322); their TCs are the `Map ... t1/t3` classes. Not done (needs code): Anya's quest reward (a map instead of her scroll) is game code too.
 
 Map affixes are PD2's rows in `magicprefix.txt` and `magicsuffix.txt`, in PD2's tier bands ([#1305](https://github.com/synpoox/pd2-resurrected/issues/1305), [#1309-#1313](https://github.com/synpoox/pd2-resurrected/issues/1309); `docs/features/map-affixes.md`); only the Splashing rows stay neutral. The recipes are in `docs/features/map-recipes.md`.
+
+### Immunity lines ([#3122](https://github.com/synpoox/pd2-resurrected/issues/3122))
+
+Each map item's tooltip has its own `MapTier<code>` string: the tier line, then the highest base Hell resist of 100+ per damage type over its levels' pools and bosses. `tools/map_immunities.py` writes it (its docstring says what counts); run it after changing those monsters, levels or boss tables.
 
 ## Scope
 
