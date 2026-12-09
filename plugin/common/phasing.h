@@ -34,12 +34,13 @@ constexpr auto Wanted(bool blaze, bool phasingItem) noexcept -> bool {
 }
 
 // The watch that replaces PD2's expiry wrapper runs once per game update while the unit is in Blaze's state. A watch
-// that has not run for StaleFrames frames was dropped (the session's queued work goes with a game), so a new cast
-// queues a fresh one; a live watch is never queued twice.
+// that has not run for StaleFrames frames, or was queued in another game (a game id and unit id can come back in a new
+// game), was dropped (the session's queued work goes with a game), so a new cast queues a fresh one; a live watch is
+// never queued twice.
 inline constexpr int32_t StaleFrames = 25;
-constexpr auto WatchIsStale(int32_t lastFrame, int32_t now) noexcept -> bool {
+constexpr auto WatchIsStale(uintptr_t lastGame, int32_t lastFrame, uintptr_t game, int32_t now) noexcept -> bool {
 	const int32_t gap = now - lastFrame;
-	return gap > StaleFrames || gap < 0;
+	return lastGame != game || gap > StaleFrames || gap < 0;
 }
 
 }  // namespace pd2::phasing
