@@ -1,4 +1,4 @@
-// PD2 srvdo 170's charge-up hit rules without engine types, so a host check covers them (plugin/tests/charge_hit_check.cpp).
+// core-rules: PD2 srvdo 170's charge-up hit rules without engine types, so a host check covers them (plugin/tests/charge_hit_check.cpp).
 // Read from ProjectDiablo.dll 0x103b2cd0 (docs/research/skills/w29-assassin-finishers.md): the roll's result decides
 // whether charges are added, the applied hit's result whether they stay.
 #pragma once
