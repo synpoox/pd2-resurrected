@@ -9,6 +9,7 @@ Part of the [deviation list](README.md) index.
 
 | Deviation | Status | Why | Work item |
 |---|---|---|---|
+| King Leoric no longer summons skeletons | cut | the owner's order with his new art: he fights alone; the map-boss AI skips the empty skill slot | [#3117](https://github.com/synpoox/pd2-resurrected/issues/3117) |
 | Tooltip ranges beside the item's actual rolled values | cut | lost with the Item Roll Ranges companion: its pinned 1.3.1+rev.61 build does not load on 1.4.0-beta, so it is dropped; whether the loader's `item_stat_ranges` shows any of it is not yet game-checked on 1.4 | [#2687](https://github.com/synpoox/pd2-resurrected/issues/2687) |
 | Tooltip prefix and suffix names with their tiers | cut | lost with the Item Roll Ranges companion: its pinned 1.3.1+rev.61 build does not load on 1.4.0-beta, so it is dropped; whether the loader's `item_stat_ranges` shows any of it is not yet game-checked on 1.4 | [#2687](https://github.com/synpoox/pd2-resurrected/issues/2687) |
 | Tooltip roll sources (unique, set, runeword, craft, base, socket, corruption, enchantment, combined and charged-skill labels) | cut | lost with the Item Roll Ranges companion: its pinned 1.3.1+rev.61 build does not load on 1.4.0-beta, so it is dropped; whether the loader's `item_stat_ranges` shows any of it is not yet game-checked on 1.4 | [#2687](https://github.com/synpoox/pd2-resurrected/issues/2687) |
