@@ -65,7 +65,7 @@ def pools() -> dict[str, tuple[int, set[str]]]:
     area = (MAPS / "native_area.h").read_text("utf-8")
     imperial = re.search(r"ImperialBossRoom = (\d+);", area).group(1)
     bosses: dict[int, set[str]] = {}
-    for level, row in re.findall(r"\{(\d+|ImperialBossRoom), (?:Placeholder\w+|\d+), (\d+)\}", area):  # Drop rows: no number
+    for level, row in re.findall(r"\{(\d+|ImperialBossRoom), Placeholder\w+, (\d+)\}", area):  # not the Drop row
         bosses.setdefault(int(imperial if level == "ImperialBossRoom" else level), set()).add(monstats[int(row)])
     multi = {int(entry): [int(n) for n in more.split(",")]
              for entry, more in re.findall(r"\{(\d+), \{([\d, ]+)\}\}", area)}
