@@ -1,1 +1,0 @@
-- Assassin skills no longer crash the game: Fists of Fire's meteor, the Fists of Fire and Blades of Ice charge bursts, Claws of Thunder's charge-3 bolts, and hovering Shadow Master or Shadow Warrior's tooltip. (#3129)
