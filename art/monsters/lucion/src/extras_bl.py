@@ -2,9 +2,9 @@
 # rig/extra_parts.json's polylines, skins the vertices it labels to them (two nearest bones, inverse distance), and adds
 # the chains to rig/classification.json (roles wing / tail) so clips_bl.py animates them. Run after the rig phase:
 # blender -b rig/fit.blend -noaudio -P src/extras_bl.py
-import bpy, json, numpy as np
+import bpy, json, os, numpy as np
 from mathutils import Vector
-W = "C:/pd2r-cache/monster3d/lucion/"
+W = os.environ["LUCION_RUN"].rstrip("/") + "/"
 X = json.load(open(W + "rig/extra_parts.json"))
 PL, LB = X["polylines"], X["labels"]
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")

@@ -42,3 +42,5 @@ Start 2026-12-09 1:31 PM (setup); owner brief received ~1:40 PM.
 - review clips GH warning ("exported state machine plays skill5") reads as an error; it is the spare-slot host, by design
 - review stretch mis-skins diablo-rigged units (native diablo max 329): unusable for this donor
 - review look: Lucion lit luminance ~half of diablo (23-25 vs 40-46); diablo inflated by viewer blotches; offer albedo lift in report
+
+The scripts in `src/` read the run folder from `LUCION_RUN` (and the Hunyuan venv python from `HUNYUAN_PY`).

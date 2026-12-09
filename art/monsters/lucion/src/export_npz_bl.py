@@ -1,8 +1,8 @@
 # The game mesh in the runner's refine formats: refine/body.npz (verts, faces, uv per face corner), mesh.npz (verts, faces),
 # refine/body_high.npz (the grafted high-poly); body faces first, then head (texture set 1 starts at face TB).
 # Lucion only. blender -b build/stage1.blend -P export_npz_bl.py
-import bpy, numpy as np, json
-W = "C:/pd2r-cache/monster3d/lucion/"
+import bpy, numpy as np, json, os
+W = os.environ["LUCION_RUN"].rstrip("/") + "/"
 def arr(o, uv=False):
     me = o.data; M = o.matrix_world
     V = np.array([(M @ v.co)[:] for v in me.vertices], np.float32)

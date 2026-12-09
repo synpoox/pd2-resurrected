@@ -1,9 +1,9 @@
 # Lucion only: wing and side-tail polylines (x, z read off rig/grid_front.png; y taken from the mesh there), and the
 # vertex labels they claim (nearest polyline, body chains from refine.json competing). Writes rig/extra_parts.json and
 # rig/labels.png (front | side | back, colour per label). py extra_parts.py
-import json, numpy as np
+import json, os, numpy as np
 from PIL import Image, ImageDraw
-W = "C:/pd2r-cache/monster3d/lucion/"
+W = os.environ["LUCION_RUN"].rstrip("/") + "/"
 V = np.load(W + "mesh.npz")["verts"].astype(float)
 J = json.load(open(W + "refine.json"))["joints"]
 

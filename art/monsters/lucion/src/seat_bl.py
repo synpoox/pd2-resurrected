@@ -4,7 +4,7 @@ import bpy, sys, math, numpy as np, os
 from mathutils import Vector, Matrix
 A = sys.argv[sys.argv.index("--") + 1:]; out = os.path.abspath(A[0])
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-W = "C:/pd2r-cache/monster3d/lucion/image3d/"
+W = os.environ["LUCION_RUN"].rstrip("/") + "/" + "image3d/"
 def imp(f):
     before = set(sc.objects); bpy.ops.import_scene.gltf(filepath=W + f); return [o for o in set(sc.objects) - before if o.type == "MESH"]
 body = imp("body.tex.glb"); head = imp("head.tex.glb")

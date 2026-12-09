@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector
 
 A = sys.argv[sys.argv.index("--") + 1:]
 OUT = os.path.abspath(A[0])
-W = "C:/pd2r-cache/monster3d/lucion/"
+W = os.environ["LUCION_RUN"].rstrip("/") + "/"
 DZ = float(os.environ.get("DZ", "0.025"))
 TB, TH = 30000, 10000                      # body (wings, tails) and head (horn crown, gorget) triangle budgets
 VOX = {"lo_body": 0.0016, "lo_head": 0.0010}
@@ -110,7 +110,7 @@ for o, nm in ((lo, "body"), (lh, "head")):
     me = o.data
     V = np.array([v.co[:] for v in me.vertices], np.float32); F = np.array([p.vertices[:] for p in me.polygons], np.int64)
     np.savez(W + "build/%s_lo.npz" % nm, v=V, f=F)
-    r = subprocess.run(["C:/pd2r-cache/monster3d/tools/venv-hunyuan21/Scripts/python.exe", W + "src/xatlas_run.py",
+    r = subprocess.run([os.environ.get("HUNYUAN_PY", "python"), W + "src/xatlas_run.py",
                         W + "build/%s_lo.npz" % nm, W + "build/%s_uv.npz" % nm, "2048"], capture_output=True, text=True)
     print(r.stdout.strip(), r.stderr[-300:])
     UV = np.load(W + "build/%s_uv.npz" % nm)["uv"].reshape(-1, 2)
