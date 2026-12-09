@@ -79,8 +79,13 @@ running. The job's token permissions do not limit any of that. So the shared `pd
 only for a PR that changes no executable file at all: then every script that runs is the base branch's own bytes, and
 the PR supplies only data.
 
-1. Read the PR at head SHA `<sha>` (`gh pr view <n> --json headRefOid`). Approve the hosted run (layer 3) and let the
-   `hosted / *` and `hosted-portability` checks finish green.
+1. Bring the PR up to date first: step 2's diff is against `origin/<dev>`, so a PR behind it fails. When maintainers can
+   modify the PR, run `gh pr update-branch <n>` before the owner approves, so the approval covers the final SHA.
+   Read the PR at head SHA `<sha>` (`gh pr view <n> --json headRefOid`). Approve ONLY the `hosted` run (layer 3) and let
+   the `hosted / *` and `hosted-portability` checks finish green. Never approve the fork's `gate` or `tests` runs: on two
+   PRs (2026-12-09) approving them left failed `table-diff`/`unit` check runs tied to the PR, and GitHub's PR rollup
+   showed those instead of the trusted dispatch successes, so the merge stayed BLOCKED. The cause is probable, not
+   proven.
 2. Allowlist: dispatch only if every changed path is under `files/data/`, `docs/` or `changelog.d/`.
    `git fetch origin <dev> pull/<n>/head`, then
    `git diff --quiet --no-renames origin/<dev> <sha> -- . ':(exclude)files/data/' ':(exclude)docs/' ':(exclude)changelog.d/'`
@@ -112,6 +117,11 @@ dispatched ref's head commit, not to the PR head, so they could never satisfy th
 onto the PR head would need a `statuses: write` or `checks: write` token, more permission on the trusted run, and the
 result would carry the same name and app id a faked check can. Step 2 makes the workflow definitions and pre-test
 scripts at `<sha>` the base's own bytes, and the same holds for every other executable file, so only reviewed data differs.
+
+Fallback when the rollup stays blocked (worked on two data PRs): push the exact reviewed `<sha>` to a same-repository
+branch and open an import PR. For an allowlist-clean data PR this is safe, because every executable byte is the base's.
+Merge the import PR, then close the fork PR with a link. The squash commit is authored by the merging account, so give
+the contributor credit with a `Co-authored-by:` trailer in the squash body.
 
 A new push makes a new head SHA. Its only `table-diff` and `unit` runs are the fork's refused ones, so the PR is
 blocked again until steps 1-6 run for the new SHA. Closing and reopening at the same SHA adds a newer refused run,
