@@ -1,0 +1,1 @@
+- Assassin charge-ups build charges as in PD2: an avoided hit no longer gives a charge, a hit whose damage makes it miss takes its charges back, the stored charges' bonuses also apply to the charge-up hit itself, and the new charge's effect fires before the hit lands. (#104)
