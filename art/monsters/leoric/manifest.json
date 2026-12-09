@@ -4,13 +4,13 @@
  "token": "!9",
  "donor": "skeleton1",
  "toolkit": {
-  "commit": "9bdd1e6d9dfb3fdd149a43f9632d98f727e10200",
+  "commit": "dd1f4f315a72603853b6eba456dc0df2992f2154",
   "dirty": false
  },
  "blender": "4.5.17 LTS",
  "inputs": {
   "monster.json": "189d359af1de9ae2022724dcc38ac61c7e0e652631cc9e658322f7c85336b9d7",
-  "master.blend": "ea00a7025e81b85f50ac689eea2c17715e9e09ad2a3b34d70065061642fe8413",
+  "master.blend": "4a022eafe131831c97450b1bfff1cf4e893ff1b6a84c8d03da7ce3228b0bc04f",
   "export.json": "9f636c67bd7217c892ac4434e9b432b67cff2aa2b7e5c4a0116a88cbdbe9755b"
  },
  "outputs": [
@@ -229,12 +229,6 @@
    "root": "data",
    "bytes": 170611,
    "sha256": "e5af0a6c144817766b0080eec75cce24cbe0ef2e77b6866956f719cade49eeda"
-  },
-  {
-   "path": "legacy_leoricMapBoss.json",
-   "root": "data",
-   "bytes": 1029,
-   "sha256": "852325f6703df3de043714f1e7d50ffe20cf9ac4cd3a9b6fdc1b2e62dc3715e0"
   }
  ]
 }
