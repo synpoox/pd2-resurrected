@@ -22,4 +22,3 @@ def bake(blend, names, size):
         bpy.ops.object.bake(type="AO")
         im.filepath_raw = R0 + "bake/%s_ao.png" % key; im.file_format = "PNG"; im.save(); print("AO", key)
 bake(R0 + "stage1.blend", [("lo_body", "body"), ("lo_head", "head")], 2048)
-bake(R0 + "sword/sword_baked.blend", [("sword_lo", "sword")], 1024)

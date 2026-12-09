@@ -4,9 +4,9 @@
 # remake/final/), TK (toolkit checkout) and BLENDER.
 set -e
 H=$(cd "$(dirname "$0")" && pwd); B="${BLENDER:-blender}"; W="${LEORIC_WORK:?}"; R="$W/remake"
-"$B" -b "$W/master.polish.blend" -P "$H/build2_bl.py" -- "$R/stage1.blend" "$R/sword2/sword_baked.blend" "$W/master.remake.blend" "$R/final" 2>&1 | grep -E "MASTER|REPOSED"
-"$B" -b "$W/master.remake.blend" -P "$H/islands_bl.py" -- 200 "$W/master.remake.blend" 2>&1 | grep -E "ISL (total|below|saved)"
+"$B" -b "$W/master.polish.blend" --python-exit-code 1 -P "$H/build2_bl.py" -- "$R/stage1.blend" "$R/sword2/sword_baked.blend" "$W/master.remake.blend" "$R/final" > "$R/build2.log" 2>&1
+"$B" -b "$W/master.remake.blend" --python-exit-code 1 -P "$H/islands_bl.py" -- 200 "$W/master.remake.blend" > "$R/islands.log" 2>&1
 cd "${TK:?}"; export ASSETKIT_CONFIG="$W/assetkit.toml" PYTHONPATH="$TK"
 rm -rf "$R/export" "$R/stage"
-"$B" -b "$W/master.remake.blend" -noaudio --python-exit-code 1 --python assetkit/monster3d/blender/author_bl.py -- export "$R/export" 2>&1 | grep -E "^lod"
-py -3 -m assetkit.monster3d author hd "$R/export" "$R/stage" --monster "$W/monster.json" 2>&1 | tail -1
+"$B" -b "$W/master.remake.blend" -noaudio --python-exit-code 1 --python assetkit/monster3d/blender/author_bl.py -- export "$R/export" > "$R/export.log" 2>&1
+py -3 -m assetkit.monster3d author hd "$R/export" "$R/stage" --monster "$W/monster.json" > "$R/hd.log" 2>&1

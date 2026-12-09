@@ -124,7 +124,7 @@ for o, nm in ((lo, "body"), (head, "head")):
     import subprocess
     me = o.data; V = np.array([v.co[:] for v in me.vertices]); F = np.array([p.vertices[:] for p in me.polygons])
     np.savez(R0 + "bake/%s_lo.npz" % nm, v=V, f=F)
-    r = subprocess.run([os.environ["M3D_TOOLS"] + "/venv-hunyuan21/Scripts/python.exe", R0 + "xatlas_run.py",
+    r = subprocess.run([os.environ.get("XATLAS_PYTHON", "python"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "xatlas_run.py"),
                         R0 + "bake/%s_lo.npz" % nm, R0 + "bake/%s_uv.npz" % nm, str(S)], capture_output=True, text=True)
     print(r.stdout, r.stderr[-500:])
     UV = np.load(R0 + "bake/%s_uv.npz" % nm)["uv"].reshape(-1, 2)

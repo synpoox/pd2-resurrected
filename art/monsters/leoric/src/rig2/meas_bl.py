@@ -23,5 +23,4 @@ for i in range(k):
 for n in ("R_UpperArm","R_ForeArm","R_Wrist","R_weapon_attach","L_Wrist","chest"):
     b=B[n]; print("BONE",n,np.round(b.head_local[:],3),np.round(b.tail_local[:],3))
 ab=B["R_weapon_attach"]; print("d2r_offset" in ab, list(ab.keys()))
-th=np.load(os.environ["LEORIC_WORK"] + "/anim/thumb_rest.npy"); print("THUMB",th)
 np.save(os.environ["LEORIC_WORK"] + "/rig2/islands.npy", lab)

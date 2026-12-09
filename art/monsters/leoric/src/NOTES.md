@@ -21,7 +21,7 @@ shipped: leave it out of `files/data`.
 `remake/provenance.md` is the full record. The chain needs the generator outputs (about 1.5 GB of meshes and
 textures) and the first model's animated master (`master.polish.blend`), which stay in the run folder. Scripts read the
 run folder from `LEORIC_WORK`, the generator install from `M3D_TOOLS` (TRELLIS.2 repo, weights and its venv) and
-the toolkit from `TK`. The bakes use Cycles on an NVIDIA GPU (OptiX). Each script's docstring gives its arguments;
+the toolkit from `TK`. The bakes use Cycles on an NVIDIA GPU (OptiX); `xatlas_run.py` runs in `XATLAS_PYTHON`, a Python with xatlas. Each script's docstring gives its arguments;
 the bake and calibration scripts (step 4) were run one by one in that order.
 
 1. Generator: TRELLIS.2-4B (MIT), 1536 cascade, with its own PBR. `prep.py` crops the concept front (sword masked
@@ -35,10 +35,17 @@ the bake and calibration scripts (step 4) were run one by one in that order.
 3. Sword: `sword2_bl.py` frames the TRELLIS.2 sword; `swordmask_bl.py`, `sword2/recolour.py` and
    `sword2/swordapply_bl.py` shift only the guard and pommel toward the concept's bronze-gold; `swordlo_bl.py` makes
    the 1,500-tri game sword and bakes it from the raw mesh.
-4. Bake: `colbake_bl.py` bakes albedo through emission (Cycles' diffuse pass darkens metal), `rmbake_bl.py` roughness
-   and metal, `aobake_bl.py` AO on the game mesh. `calib_orm.py` pulls ORM into D2R's ranges (skeleton1, mummy1,
-   megademon1); `cranium.py` tones the cranium inside the crown; `lift.py` is the owner-approved 25% albedo lift.
-   Do not lift again.
+4. Bake and look, in this order (file handoffs by hand, as on the run):
+   - `colbake_bl.py` bakes albedo through emission (Cycles' diffuse pass darkens metal) to `bake/<set>_col.png`
+     (the sword's to `sword2/bake/`); `rmbake_bl.py` bakes roughness and metal to `bake/<set>_rough.png`, `_metal.png`;
+     `aobake_bl.py` (run by `stage1.sh`) bakes AO.
+   - Copy `bake/body_col.png` and the sword's `_col.png` to `final/<set>_albedo.base.png`, `bake/head_col.png` to
+     `final/head_albedo.gen.png`, and each `bake/<set>_nrm.png` to `final/<set>_normal.png`.
+   - `cranium.py` tones the cranium inside the crown: `final/head_albedo.gen.png` to `final/head_albedo.base.png`.
+   - `calib_orm.py` pulls ORM into D2R's ranges (skeleton1, mummy1, megademon1) from the AO, rough and metal bakes,
+     gating metal by the base albedo: `final/<set>_orm.png`.
+   - `lift.py`, the owner-approved 25% albedo lift: `final/<set>_albedo.base.png` to `final/<set>_albedo.png`. Do not
+     lift again.
 5. Skin: `chain2.sh` runs `build2_bl.py` (the new mesh into the approved rig by inverse skinning, the sword rigid on
    `R_Wrist`) and `islands_bl.py` (islands under 200 faces removed), giving `master.remake.blend`.
 

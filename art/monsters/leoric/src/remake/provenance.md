@@ -5,7 +5,7 @@
   The hand-painted palette (remake/paint.py, stage 6) is not used.
 - Hunyuan3D-2.1 (Tencent licence, excludes EU/UK/KR) was installed for comparison only; nothing from it is in the model.
 - Graft: the body's own skull, jaw, neck top and hair curtain are removed (build1_bl.py body_cut: geometry plus the
-  generator's colours); the head close-up's collar and medallions are removed (head_cut). One skull, one neck.
+  generator's colours); the head close-up's collar and medallions are removed (head_cut). One skull, one neck. (The collar and medallions part is superseded by "Graft (revised)" below: they are kept.)
 - The hand-built sword (remake/sword/) is replaced by the TRELLIS.2 sword (remake/sword2/sword_t2.blend), rigid on R_Wrist.
 - Sword guard and pommel: the generator texture is kept; only those regions (masked by position in the sword frame) are
   shifted toward the concept's bronze-gold (sword2/recolour.py: hue by the median difference + 7 deg, saturation and

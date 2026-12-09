@@ -21,7 +21,7 @@ bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.mesh.set_sharpness_b
 bpy.ops.object.mode_set(mode="OBJECT")
 me = lo.data; V = np.array([v.co[:] for v in me.vertices]); F = np.array([p.vertices[:] for p in me.polygons])
 np.savez(D + "bake/sword_lo.npz", v=V, f=F)
-r = subprocess.run([os.environ["M3D_TOOLS"] + "/venv-hunyuan21/Scripts/python.exe", R0 + "xatlas_run.py",
+r = subprocess.run([os.environ.get("XATLAS_PYTHON", "python"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "xatlas_run.py"),
                     D + "bake/sword_lo.npz", D + "bake/sword_uv.npz", str(S)], capture_output=True, text=True); print(r.stdout)
 if not me.uv_layers: me.uv_layers.new()
 me.uv_layers.active.data.foreach_set("uv", np.load(D + "bake/sword_uv.npz")["uv"].reshape(-1, 2).ravel())
