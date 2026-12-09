@@ -8,19 +8,21 @@ removed (Git history before #3137 has them). `approval.log` and `brief.md` are f
 
 ## Re-export (from Git)
 
-`final.sh <out>` with `TK` (toolkit at the pinned `toolkit.version`), `BLENDER` (4.5) and `ASSETKIT_CONFIG` (an
+`sh final.sh <out>` (Windows, `py` launcher) with `TK` (toolkit at the pinned `toolkit.version`), `BLENDER` (4.5) and `ASSETKIT_CONFIG` (an
 `assetkit.toml` whose `[monster3d] d2r_data` holds the donor `skeleton1`'s files): HD export, `author hd`, Legacy render
 (`--ss 2`), `author legacy`, `author check`. Copy `<out>/stage/overlay` and `<out>/data` into `files/data`.
 `../manifest.json` lists every output with its hash (its `master.blend` input is `leoric.blend`; the key is the
-toolkit's name for the master). A re-export from `leoric.blend` at toolkit `dd1f4f3` gave the same bytes for all 35
-shipped files (checked in #3137). `author legacy` also writes `data/legacy_<monster>.json`, a build note that is not
+toolkit's name for the master). A re-export from `leoric.blend` at toolkit `dd1f4f3` gave the same bytes for all 36
+shipped files (21 HD, 15 Legacy) (checked in #3137). `author legacy` also writes `data/legacy_<monster>.json`, a build note that is not
 shipped: leave it out of `files/data`.
 
 ## Remake (`remake/`, from the run folder; not replayable from Git alone)
 
 `remake/provenance.md` is the full record. The chain needs the generator outputs (about 1.5 GB of meshes and
 textures) and the first model's animated master (`master.polish.blend`), which stay in the run folder. Scripts read the
-run folder from `LEORIC_WORK`, the generator install from `M3D_TOOLS` and the toolkit from `TK`.
+run folder from `LEORIC_WORK`, the generator install from `M3D_TOOLS` (TRELLIS.2 repo, weights and its venv) and
+the toolkit from `TK`. The bakes use Cycles on an NVIDIA GPU (OptiX). Each script's docstring gives its arguments;
+the bake and calibration scripts (step 4) were run one by one in that order.
 
 1. Generator: TRELLIS.2-4B (MIT), 1536 cascade, with its own PBR. `prep.py` crops the concept front (sword masked
    out) and the head close-up; `trellis_run.py` makes body, head and sword. `icp.py` and `icp_head.py` align body and
@@ -28,7 +30,8 @@ run folder from `LEORIC_WORK`, the generator install from `M3D_TOOLS` and the to
    `th_xf.v1.npz`). `posefit.py` fits the right-arm pose of the old rig to the concept pose (`pose_p.npy`).
 2. Parts and graft: `build1_bl.py` (run by `stage1.sh`) cuts the body's own skull, jaw, neck top and hair, and the
    head close-up's pauldron bits, decimates to game meshes (body 28,000, head 10,500 tris), unwraps with
-   `xatlas_run.py` and bakes normal and AO. One skull, one neck.
+   `xatlas_run.py` and bakes normal and AO; `posbake_bl.py` bakes object-space position (`bake/<set>_pos.npy`, read by
+   `cranium.py`). One skull, one neck.
 3. Sword: `sword2_bl.py` frames the TRELLIS.2 sword; `swordmask_bl.py`, `sword2/recolour.py` and
    `sword2/swordapply_bl.py` shift only the guard and pommel toward the concept's bronze-gold; `swordlo_bl.py` makes
    the 1,500-tri game sword and bakes it from the raw mesh.
@@ -42,7 +45,8 @@ run folder from `LEORIC_WORK`, the generator install from `M3D_TOOLS` and the to
 ## Rig pass 2 (`rig2/`)
 
 `rig2/rig.sh` turns `master.remake.blend` into the shipped master. The look is unchanged; the rig and clips were
-remade to fix 8 rig faults.
+remade to fix 8 rig faults. `meas_bl.py` first labels the mesh islands (`islands.npy`: 0 body, 1 head, 2 sword),
+which `fix_bl.py` reads.
 
 1. `fix_bl.py` (`LEO_SMOOTH=30`): weights and the sword seat. The sword's grip axis is seated through the right fist's
    finger curl. The robe is taken off `L_Clavicle`; the sleeves, both forearms and the fists are rigid envelopes on

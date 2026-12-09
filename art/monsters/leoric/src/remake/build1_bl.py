@@ -1,5 +1,6 @@
 """Stage 1: high poly (TRELLIS.2 1536 body, aligned to the approved rig's frame) -> game mesh (decimated), texture sets
 (body, head+crown), UVs and bakes (normal, AO, concept colour) at 2048. argv: out.blend tris_body tris_head"""
+import os
 import bpy, bmesh, sys, math, numpy as np
 from mathutils import Matrix, Vector
 A = sys.argv[sys.argv.index("--") + 1:]
