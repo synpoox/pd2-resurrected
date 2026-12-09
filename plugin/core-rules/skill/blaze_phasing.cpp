@@ -69,7 +69,7 @@ void WatchBlaze(const D2RL::PluginContext*, void* user) noexcept {
 			const std::lock_guard lock(g_blazeWatchLock);
 			g_blazeWatches.erase(key);  // the next cast queues it again
 		}
-		ph::SetPhasing(unit, ph::PhasingFromItem(unit));  // nothing would turn it off
+		ph::SetPhasing(unit, ph::AfterQueueFailure(ph::PhasingFromItem(unit)));  // nothing would turn it off
 	}
 }
 
@@ -98,7 +98,7 @@ auto SrvDoPhasing(Game* game, Unit* unit, int32_t skillId, int32_t level) noexce
 			const std::lock_guard lock(g_blazeWatchLock);
 			g_blazeWatches.erase(key);
 		}
-		ph::SetPhasing(unit, ph::PhasingFromItem(unit));  // nothing would turn it off
+		ph::SetPhasing(unit, ph::AfterQueueFailure(ph::PhasingFromItem(unit)));  // nothing would turn it off
 	}
 	return result;
 }

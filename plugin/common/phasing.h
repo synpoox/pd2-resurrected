@@ -43,4 +43,9 @@ constexpr auto WatchIsStale(uintptr_t lastGame, int32_t lastFrame, uintptr_t gam
 	return lastGame != game || gap > StaleFrames || gap < 0;
 }
 
+// When the watch cannot be queued (the first time or again), nothing would turn Blaze's phasing off: only an item keeps it.
+constexpr auto AfterQueueFailure(bool phasingItem) noexcept -> bool {
+	return Wanted(false, phasingItem);
+}
+
 }  // namespace pd2::phasing

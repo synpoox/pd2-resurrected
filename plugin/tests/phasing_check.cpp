@@ -30,6 +30,9 @@ int main() {
 	CHECK("a watch from a later frame (an older game) is stale", ph::WatchIsStale(1, 500, 1, 10));
 	CHECK("a watch from another game is stale, even at a near frame", ph::WatchIsStale(1, 100, 2, 101));
 
+	CHECK("watch not queued, no item: phasing goes back", !ph::AfterQueueFailure(false));
+	CHECK("watch not queued, Spectral Plate worn: stays on", ph::AfterQueueFailure(true));
+
 	std::printf("%d passed, %d failed\n", g_pass, g_fail);
 	return g_fail == 0 ? 0 : 1;
 }
