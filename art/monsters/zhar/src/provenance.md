@@ -460,3 +460,22 @@ Review: `review/5/review.md` + `look.json` (fresh reviewer, REVISE, head 3, colo
 ### Reviewer notes (round 6)
 
 Waiting for the next review.
+
+## Integrate + game check, Phase 4 (2026-12-10, session pd2-resurrected-349)
+
+- Branch `feat/3188-zhar-hd-legacy-art` from origin/next `efbe20f8`; commits `8bc29c38` (art) and `69798dad` (Legacy colour).
+- Legacy: `author_bl.py render` (ss 2) from round-6 `master.blend`. The default 256x200 canvas cut the fallen staff's crystal
+  in DT/DD at d2/d6; `monster.json` legacy canvas is now 256x240 (anchor 128,170 kept). Every mode read by eye in 8 dirs.
+- Legacy colour: the act palette has four violets, all far more saturated than the robe, so the plain quantise drew it
+  blue-grey in game (Slot2). `src/legacy_violet.py` boosts saturation x2.5 on violet hues (lightness kept) into
+  `render_violet/` before `author legacy`; re-checked in game (Slot3). `author check`: all modes agree (timing unchanged).
+- HD: `stage/overlay` copied as is; `author index` writes only `torso.model`, so `src/index_glow.py` adds the three
+  `glow_s*.model` LOD records (toolkit finding 15). `monsters.json` and `merge/monsters-hd.tsv`: `ZharTheMad` -> `zhar`.
+- Mod: old PD2 `$4/s1`, `$4/s3` removed; monstats2 `zhar` S1/S1v off (Lucion precedent, TotalPieces kept); deviation rows.
+  Old PD2 `$4` GH/WL COFs and TR DCCs kept: monstats2 has mGH/mWL off, so they never draw.
+- Game check: Slot2 (loader 1.3.1; the mod's 1.4 plugins did not load there) for HD NU/A1/S1/S2; Slot3 (loader 1.4, all
+  plugins) for Legacy NU/combat/DD and HD DT/DD via `core-events kill 1075`. Evidence `game/` + `game/check.json`.
+  Assert `nSkillCastId` (Skills.cpp:2009) when Zhar casts is pre-existing (#1446, ZharArmageddon srvmissilea).
+- Toolkit findings: 15 `author index` skips extra models (glow layers); 16 `author_bl.py render` with a relative out dir
+  writes under the drive root (`\render`), pass an absolute path; 17 `author legacy` nearest-colour quantise loses
+  low-saturation hues the palette lacks (violet), a hue-aware option would remove `legacy_violet.py`.
