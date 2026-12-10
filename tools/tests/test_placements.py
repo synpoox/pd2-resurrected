@@ -110,7 +110,7 @@ class PlacementsTests(unittest.TestCase):
                    ("uber_entry.cpp", "133, 134, 135, 136, 137, 176"),
                    ("lucion_ai.cpp", "StateInvis = 146"), ("map_events.cpp", "GheedMonster = 147"), ("gheed_store.cpp", "GheedClass = 147"),
                    ("uber_entry.cpp", "14,  151, 158"), ("uber_entry.cpp", "no level 170 DS1 installed"), ("uber_scaling.cpp", "AllSkills = 127"),
-                   ("megademon_ai.cpp", "StateArmageddon = 145"), ("native_unique.cpp", "BossesC, std::size(BossesC), 150"),
+                   ("megademon_ai.cpp", "StateArmageddon = 145"), ("native_unique.cpp", "MaterialBossesC, std::size(MaterialBossesC), 150"),
                    ("map_open.cpp", "{LucionChest, 133, 80}"),
                    ("native_unique.cpp", "{212, 834, 241}")}
         bad = []
