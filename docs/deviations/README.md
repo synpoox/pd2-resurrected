@@ -5,7 +5,8 @@ deviation. PD2's own bugs that we fixed are listed in [pd2-origin-bugs.md](../pd
 
 Each row has a status:
 
-- **cut**: left out on purpose, including PD2 behaviour the owner chose not to follow (a deliberate keep of D2R's).
+- **cut**: left out on purpose, including a PD2 behaviour or value the owner chose not to follow (a deliberate keep). A row
+  that is mostly ported stays approximated even if part of it was the owner's call.
 - **not yet**: still to build; **Work item** links the open issue that builds or decides it.
 - **approximated**: in the port, but it works or looks different from PD2.
 
