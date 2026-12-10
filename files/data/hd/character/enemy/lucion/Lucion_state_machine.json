@@ -259,7 +259,7 @@
    "stepIndex": 0,
    "animationBindings": {
     "hth": [
-     "skill5"
+     "runattack1"
     ]
    },
    "enterEvents": [],
@@ -489,15 +489,20 @@
   {
    "type": "AnimationState",
    "name": "AnimationState",
-   "_name": "DiabloCold_Skill2",
+   "_name": "Skill_PrimeBolt",
    "audioId": "",
    "loopCount": 1,
    "stateId": 15,
    "enableVfxAttributes": false,
    "modeId": 14,
-   "skillIndex": 194,
+   "skillIndex": 186,
    "stepIndex": 0,
-   "animationBindings": {},
+   "animationBindings": {
+    "hth": [
+     "cast",
+     "attack2"
+    ]
+   },
    "enterEvents": [],
    "exitEvents": [],
    "exitBlendType": 0
@@ -505,17 +510,17 @@
   {
    "type": "AnimationState",
    "name": "AnimationState001",
-   "_name": "DiabloFire_Skill1",
+   "_name": "Skill_PrimePoisonNova",
    "audioId": "",
    "loopCount": 1,
    "stateId": 16,
    "enableVfxAttributes": false,
    "modeId": 14,
-   "skillIndex": 195,
+   "skillIndex": 192,
    "stepIndex": 0,
    "animationBindings": {
     "hth": [
-     "skill1"
+     "cast"
     ]
    },
    "enterEvents": [],
@@ -561,15 +566,19 @@
   {
    "type": "AnimationState",
    "name": "AnimationState005",
-   "_name": "DiabloPrison_Skill3",
+   "_name": "Skill_LucionDash",
    "audioId": "",
-   "loopCount": 1,
+   "loopCount": 0,
    "stateId": 20,
    "enableVfxAttributes": false,
    "modeId": 14,
-   "skillIndex": 199,
+   "skillIndex": 644,
    "stepIndex": 0,
-   "animationBindings": {},
+   "animationBindings": {
+    "hth": [
+     "skill5"
+    ]
+   },
    "enterEvents": [],
    "exitEvents": [],
    "exitBlendType": 0
