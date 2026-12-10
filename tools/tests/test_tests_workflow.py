@@ -34,7 +34,7 @@ class TestsWorkflow(unittest.TestCase):
                     (cache / "keep.txt").write_text("checkout data", encoding="utf-8")
                 elif "junction" in kind:
                     link = subprocess.run([SHELL, "-NoProfile", "-Command",
-                                           "New-Item -ItemType Junction -Path pd2-data -Target 'shared cache' | Out-Null"],
+                                           "New-Item -ItemType Junction -Path pd2-data -Target (Join-Path (Get-Location) 'shared cache') | Out-Null"],
                                           cwd=root, capture_output=True, text=True, timeout=30)
                     self.assertEqual(link.returncode, 0, link.stdout + link.stderr)
                     if kind == "broken-junction":
