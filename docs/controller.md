@@ -76,7 +76,7 @@ One line per PD2 pad bind, with its status.
 - Per-skill auto-aim: covered by QoL (R3 in the skill tree).
 - Inventory LT/RT as Shift/Ctrl: replaced by QoL's LB modifier.
 - Identify, transfer, drop, Cube transfer and sell: covered by QoL LB chords and D2R prompts.
-- Multi-buy: gap (#1514). Chosen chord LB + Y on a shop item, not built: the SDK emits no shop event and has no buy call. QoL's LB+R3 fills potions and tomes only.
+- Multi-buy: additional PD2-style functionality cut by owner decision (#3180, 2026-12-10). Retain native D2R bulk-buy for supported items; no custom LB + Y shop chord or expansion. QoL's LB+R3 fills potions and tomes only.
 - Stack-tab "transfer 5": built as RB + A on a stack-tab cell (#1515), see the table.
 - Stack-tab stack to the Cube: built as LB + RB + A (#1472), up to 50 (#2899), see the table.
 - Gamble Refresh and Repair All: unverified.
@@ -96,7 +96,7 @@ orb names (#2249). Other item-name contexts keep their original formatting. No b
 - #1466: Holy Sword parry is missing (PD2's class-5 parry roll).
 - #1468: the Item Roll Ranges companion is dropped on loader 1.4 ([#2687](https://github.com/synpoox/pd2-resurrected/issues/2687)); the loader's own item stat ranges are not yet game-checked on 1.4 with a pad.
 - #1469: Potion Counter shows no counts under the controller HUD.
-- #1513, #1514, #1515: PD2 pad bind gaps (belt potion to mercenary, multi-buy, stack-tab transfer); #1516: owner pad check of the Cube chord.
+- #1513, #1515: PD2 pad bind gaps (belt potion to mercenary, stack-tab transfer); #1514: historical multi-buy research, cut in #3180; #1516: owner pad check of the Cube chord.
 - #1448: aim assist. Owner test of D2R's aim behaviour; Controller QoL's snap is untested.
 
 ## Rule
