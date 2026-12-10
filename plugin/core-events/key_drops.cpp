@@ -1,8 +1,8 @@
 // PD2's key drop rule (ProjectDiablo.dll 0x103799d0; docs/pd2/uber-bosses-dll.md, section 7). On every
 // monster death PD2 rolls odds-only TCs: a TC's Unique x max(Set, 1) is a 1-in-N chance (2-in-N on a fortified
 // monster, stat 493 `map_glob_skirmish_mode`), Unique scaled down by the player count, and a hit drops the TC's item by
-// the monster. PD2's corrupted-zone rolls (the Talisman and the
-// Worldstone Shard) roll in an active Terror Zone instead (docs/deviations.md).
+// the monster. PD2's corrupted-zone rolls (the Talisman and the Worldstone Shard) roll in an active Terror Zone instead
+// (docs/deviations.md).
 //
 // The trigger is the SDK's monster-death listener, which runs on the server thread after D2R's own drop. It hands over
 // ids only, so the game, the monster, the Terror Zone test, the TC rows and the drop are engine calls. No SDK service
