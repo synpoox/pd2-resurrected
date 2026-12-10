@@ -30,7 +30,8 @@ the `core-maps` rows and log lines below are historical. The DLL was renamed, bu
 Loader (#3119): `release.toml` declares `catalog.loader_versions = ["1.4.0-beta"]`, so the launcher accepts that build
 only. `--game` must hold the official 1.4.0-beta `D2RLoader.exe`: with `stage.loader_from_game = true` the stager pins
 its size and SHA-256 under `[d2rloader] version` without reading its version, so check it first (the workflow does). To
-support another loader build, test it, then change `[d2rloader] version` and `catalog.loader_versions` together. The
+support another loader build, complete the [loader-bump pause-layout checklist](maintainer-release.md#updating-d2rloader),
+test it, then change `[d2rloader] version` and `catalog.loader_versions` together. The
 plugins' own gate (`plugin/common/image_gate.h`) still accepts any 1.4.x.
 
 ## Cartographer

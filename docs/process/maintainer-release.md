@@ -6,6 +6,27 @@ Moved out of `CONTRIBUTING.md` (#2526; the pin note is condensed): these steps n
 
 Bump the pin on purpose, in a commit named `chore: pin d2rAI-toolkit to <sha>`. `D2R_TOOLKIT_STRICT=1` makes a toolkit HEAD that differs from the pin an error (otherwise a warning).
 
+## Updating D2RLoader
+
+Before accepting any loader bump (including a patch within the supported series), compare the pause layouts PD2R
+ships with the new loader's copies. The mod overrides these entire files, so upstream changes would otherwise be
+masked (#3114).
+
+1. Extract `data/global/ui/layouts/pauselayouthd.json` and
+   `data/global/ui/layouts/controller/pauselayouthd.json` from the **new** loader's `d2rloader.mpq` into a scratch
+   folder outside the repository. Keep the prior loader's extracted copies for an upstream-to-upstream diff.
+2. Diff both new copies against the prior loader's copies and against the matching files under
+   `files/data/global/ui/layouts/`. Review all loader-owned fields and widgets, including Recreate Game, background
+   art, positions and controller navigation. If the prior copies are unavailable, review the full new-loader-to-mod diff.
+3. If either upstream layout changed, re-derive that mod layout from the new loader's copy, then reapply only the
+   Loot Filter integration from #3100: the `LootFilter` button with `PausePanelMessage:OpenLootFilter`, its placement
+   and controller focus links. Preserve the new loader's other rows, artwork and behavior. Keep extracted loader
+   assets out of Git; commit only the resulting mod layouts.
+4. Run `python -m unittest discover -s tools/tests -p test_pause_loot_filter.py -v`. These focused checks cover the
+   Loot Filter row, retained loader rows and controller focus; they do not compare against the new MPQ.
+5. Record the loader version, MPQ SHA-256 and the comparison result for **each** layout in the bump PR, including
+   unchanged results and any re-derived changes. Do not accept the bump until both comparisons are reviewed.
+
 ## Importing a new PD2 version
 
 Only when PD2 releases a version; the PD2 install in `pd2-baseline.json` is needed. A PD2 frame with no HD art in
