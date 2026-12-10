@@ -60,12 +60,14 @@ py -3 <toolkit>/release/companions.py install --game DIR
 
 `<toolkit>` is the toolkit checkout. Run `modkit` and the last command with it on `PYTHONPATH`. `companions.py fetch` downloads the pinned companion plugins in `companions/manifest.json` (SHA-256 checked, never committed); `install` is `modkit install` plus the companions, plugin settings (`companions/config/`) and the vanilla tables the loot filter needs. The data is already committed, so no extract or merge runs per build. Only maintainers bump the toolkit pin.
 
-Run the tool tests before you push (no PD2 data needed). The first line installs their dependencies at the CI pins (`.github/workflows/hosted.yml`):
+Before you push, run the tool tests that cover your change (no PD2 data needed); docs-only changes need none unless a test reads the changed file. The first line installs their dependencies at the CI pins (`.github/workflows/hosted.yml`):
 
 ```bash
 py -3 -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3
-py -3 -m unittest discover -s tools/tests
+py -3 -m unittest discover -s tools/tests -p "test_<area>*.py"
 ```
+
+The full suite (drop `-p`) is optional and never required to open a PR; CI runs it on the PR.
 
 ## Docs
 
@@ -73,7 +75,7 @@ Edit the Markdown and open a PR. Docs-only PRs (`*.md`, `docs/`, `changelog.d/`,
 
 ## Data tables
 
-Edit the table or JSON in `files/data/`; never add a JSON patch. D2R JSON keys are case-sensitive (see [AGENTS.md](AGENTS.md), "Mod data"). Anything that deliberately differs from PD2 gets a row in its section of [docs/deviations/](docs/deviations/README.md), which is the table-diff gate's input. Check your change with the tool tests and, for a work item's scope, paste the output into the PR:
+Edit the table or JSON in `files/data/`; never add a JSON patch. D2R JSON keys are case-sensitive (see [AGENTS.md](AGENTS.md), "Mod data"). Anything that deliberately differs from PD2 gets a row in its section of [docs/deviations/](docs/deviations/README.md), which is the table-diff gate's input. Check your change with the tool tests that cover it and, for a work item's scope, paste the output of this diff into the PR:
 
 ```bash
 py -3 tools/pd2_diff.py --scope P2
@@ -111,7 +113,7 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 - Open an issue first (or name an existing one). The PR body opens with `Closes #<issue>` (or `Part of #<issue>`).
 - Add `changelog.d/<issue>-<slug>.md` (the issue number, not the PR number), one plain sentence under ~100 characters with no @mentions, for anything a player would notice. Never edit `CHANGELOG.md`.
 - Findings from one game check go in one PR.
-- Validation has two tiers ([docs/agents/ci-tiers.md](docs/agents/ci-tiers.md) says what each proves). Anyone can run the tool tests locally.
+- Validation has two tiers ([docs/agents/ci-tiers.md](docs/agents/ci-tiers.md) says what each proves). Anyone can run the tool tests locally. Open the PR as soon as your targeted checks pass; CI and review run at the same time.
 - Data-only changes (tables and JSON in `files/data/`) merge on review plus the gate; no game check. Any other code change gets a brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you; say in the PR what you tested.
 
 ### Pull requests from forks

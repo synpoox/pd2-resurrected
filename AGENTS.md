@@ -16,6 +16,16 @@ Stable rules only; details live in the linked files. Toolkit paths are relative 
 - Fork PRs: no import, `trusted/pr-<n>` push or dispatch until the pinned toolkit's approval check exits 0 (Git Bash, repo root): `pin=$(grep -xE '[0-9a-f]{40}' toolkit.version) && f=$(mktemp) && git -C "${D2R_TOOLKIT:?}" show "$pin:./tools/fork_approval.py" > "$f" && py -3 -I "$f" <n> --sha <sha> --repo synpoox/pd2-resurrected --owner synpoox`
   (`docs/agents/fork-validation.md`). Agents never add, remove or re-add `owner-approved`.
 
+## Tests
+
+- Run the local tests that cover your change: `py -3 -m unittest discover -s tools/tests -p "test_<area>*.py"`, plus the
+  build it touches (`plugin\build.ps1` for plugin code). Some tests run only locally (`docs/agents/ci-tiers.md`): run those
+  when your change reaches them.
+- The full local suite is optional and never a condition for opening a PR. Docs-only changes need no unit tests, unless a
+  test reads the changed file (the deviation list, issue forms).
+- Push and open the PR as soon as the targeted checks pass. CI and review run at the same time; don't wait for one to start
+  the other. Don't rerun a check that already passed on the same head.
+
 ## Merge gate
 
 - Every PR: CI `table-diff` and `unit` green on the final head, and MERGEABLE (docs-only PRs pass `table-diff` in seconds).
