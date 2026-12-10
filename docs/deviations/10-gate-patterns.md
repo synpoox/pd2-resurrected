@@ -18,7 +18,6 @@ is thousands of cells), so the cell count shows breadth, not work left.
 
 | Deviation | Gate |
 |---|---|
-| King Leoric no longer summons skeletons | `monstats.leoricMapBoss.Skill1` `monstats.leoricMapBoss.Sk1mode` `monstats.leoricMapBoss.Sk1lvl` |
 | Act 3 and Act 5 mercenaries take PD2's weapon types | `itemtypes.mwa5.*` `itemtypes.mwsm.*` `itemtypes.mwsh.*` `itemtypes.mwpl.*` `itemtypes.axe.Equiv2` `itemtypes.hamm.Equiv2` `itemtypes.swor.Equiv2` `itemtypes.mace.Equiv2` `itemtypes.wand.Equiv2` `itemtypes.scep.Equiv2` `itemtypes.orb.Equiv1` `itemtypes.shie.Equiv2` `itemtypes.ashd.Equiv2` |
 | Act 2 mercenary wields spears and polearms | `itemtypes.pas.Equiv1` |
 | Greiz no longer offers the Holy Freeze Act 2 mercenary | `hireling.100/10/*.Seller` `hireling.100/10/*.Act` |
