@@ -322,8 +322,9 @@ scale with player count, difficulty, Fortify, magic find, or NoDrop.
 
 The A–C initializers load their class IDs from archived constants at `0x10450740/60`, `0x10450750/0x10450860`,
 and `0x104506f0/0x104507d0`, with the remaining IDs set as immediates. The separate spawn-set initializers
-`0x101c3600`, `0x101c36e0`, and `0x101c37c0` load the same values. The port shares those lists for spawning
-and step eligibility and translates the IDs by row position in the raw PD2 `MonStats.txt`, skipping the
+`0x101c3600`, `0x101c36e0`, and `0x101c37c0` load the same values. The spawn draw
+(`0x1038c203` for A) indexes the sorted set with CRT `rand() % setSize`. The port stores those lists
+in the same order for spawning and step eligibility and translates the IDs by row position in the raw PD2 `MonStats.txt`, skipping the
 `Expansion` divider. In Live `monstats.bin` the first word of each 424-byte row stores its runtime ID.
 For example, IDs 1240–1243 select DarkTempleBoss, TombEventBoss, PoisonedWellBoss, and DescentBoss in
 that order. The text table's `hcIdx` column has gaps in this range.

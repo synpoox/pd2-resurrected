@@ -28,14 +28,13 @@ int main() {
 	constexpr EssenceCase cases[] = {{763, 11}, {1043, 25}, {900, 15}, {764, 20}};
 	bool essenceOdds = true;
 	for (const auto& test : cases) {
-		unsigned hits = 0;
 		for (uint32_t roll = 0; roll < test.odds; ++roll) {
-			hits += RollsEssence(201, test.monsterClass, [&](uint32_t odds) {
+			const bool hit = RollsEssence(201, test.monsterClass, [&](uint32_t odds) {
 				essenceOdds = essenceOdds && odds == test.odds;
 				return roll;
 			});
+			essenceOdds = essenceOdds && hit == (roll == 0);
 		}
-		essenceOdds = essenceOdds && hits == 1;
 	}
 	check("one Pure Demonic Essence hit in 11/25/15/20 by boss set", essenceOdds);
 	unsigned ineligibleRolls = 0;

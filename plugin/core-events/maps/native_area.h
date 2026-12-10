@@ -187,10 +187,11 @@ constexpr auto IsMapBoss(int32_t id) noexcept -> bool {
 	return id != LernaeanHydra1 && IsExtraBoss(id);
 }
 
-// PD2's flags at +0x20, +0x28, +0x30 and +0x38 in 0x103760a0. Outer Void spawns from the first three lists.
-inline constexpr int32_t MaterialBossesA[] = {878, 896, 887, 910, 763, 1013, 767, 932, 1259, 1014};
-inline constexpr int32_t MaterialBossesB[] = {1043, 817, 1042, 911, 901, 980, 899, 1166, 1257, 1260};
-inline constexpr int32_t MaterialBossesC[] = {843, 1015, 900, 826, 1138, 1139, 772, 981};
+// PD2's flags at +0x20, +0x28, +0x30 and +0x38 in 0x103760a0.
+// The first three lists also drive Outer Void spawns, in ascending PD2 class ID order.
+inline constexpr int32_t MaterialBossesA[] = {763, 767, 878, 887, 896, 910, 932, 1013, 1014, 1259};
+inline constexpr int32_t MaterialBossesB[] = {817, 899, 901, 911, 980, 1042, 1043, 1166, 1257, 1260};
+inline constexpr int32_t MaterialBossesC[] = {772, 826, 843, 900, 981, 1015, 1138, 1139};
 inline constexpr int32_t MaterialBossesD[] = {764, 1017, 1120};  // fingermageboss, siegebeastMapBoss, KanemithBoss
 
 // 0x10379400 takes the first matching set and rolls once from the dead monster's seed.

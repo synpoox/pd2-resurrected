@@ -93,12 +93,12 @@ class NativeMapBosses(unittest.TestCase):
     def test_essence_boss_sets_by_pd2_monstats_name(self):
         # ProjectDiablo.dll initializers 0x10199350, 0x10199430, 0x10199510, and 0x101995d0.
         expected = (
-            ("IceBoss", "torajanBoss", "TombBoss", "act2hireTraitorBoss", "megademonboss",
-             "westmarchMapBoss", "unravelerboss", "spiderboss", "PoisonedWellBoss", "doomknight3LibraryBoss"),
-            ("lernaeanhydra2", "ArcaneBoss", "AshenBoss", "archerBoss", "SewerBoss", "CanyonBoss",
-             "ThroneBoss", "TortureHallsBoss", "DarkTempleBoss", "DescentBoss"),
-            ("CowBoss", "leoricMapBoss", "SiegeBoss", "BastionBoss", "DemonRoadBoss", "SkovosBoss",
-             "baalminionboss", "MarketBoss"),
+            ("megademonboss", "unravelerboss", "IceBoss", "TombBoss", "torajanBoss",
+             "act2hireTraitorBoss", "spiderboss", "westmarchMapBoss", "doomknight3LibraryBoss", "PoisonedWellBoss"),
+            ("ArcaneBoss", "ThroneBoss", "SewerBoss", "archerBoss", "CanyonBoss", "AshenBoss",
+             "lernaeanhydra2", "TortureHallsBoss", "DarkTempleBoss", "DescentBoss"),
+            ("baalminionboss", "BastionBoss", "CowBoss", "SiegeBoss", "MarketBoss", "leoricMapBoss",
+             "DemonRoadBoss", "SkovosBoss"),
             ("fingermageboss", "siegebeastMapBoss", "KanemithBoss"),
         )
         for group, names in zip("ABCD", expected, strict=True):

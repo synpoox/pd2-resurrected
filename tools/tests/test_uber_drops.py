@@ -47,6 +47,17 @@ class UberDrops(unittest.TestCase):
 
 
 class OuterVoidRewards(unittest.TestCase):
+    def test_death_listener_preserves_the_dll_reward_order(self):
+        root = Path(__file__).resolve().parents[2]
+        listener = (root / "plugin/core-events/key_drops.cpp").read_text(encoding="utf-8")
+        calls = [listener.index(call) for call in (
+            "native_unique::UniqueMapDeath(game, monster)",
+            "native_area::MapBossEssenceDrop(death)",
+            "UberDeathLate(death)",
+            "native_area::MapDeathDrops(death)",
+        )]
+        self.assertEqual(calls, sorted(calls))
+
     def test_exact_crt_selection(self):
         root = Path(__file__).resolve().parents[2]
         unique = (root / "plugin/core-events/maps/native_unique.cpp").read_text(encoding="utf-8")
