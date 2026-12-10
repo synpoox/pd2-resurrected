@@ -95,7 +95,7 @@ the first PR in each class lane.
 **Engine changes for classes:** before porting a class rule, check what it changes in play. PD2 class engine code that
 changes only input or the skill bar, not what a skill does, comes from a third-party plugin instead: auras on the left
 button (cltst 54, cltdo 103) from the [Left Click Auras](https://github.com/synpoox/d2r-tools/tree/main/plugins/left-click-auras)
-companion, and Force Move. The merge keeps D2R's columns for those rows, and the deviation list names the plugin. Only
+companion. Force Move is covered by the existing Move Only skill (owner, #3173). The merge keeps D2R's columns for those rows, and the deviation list names the plugin. Only
 rules that change a skill's effect, damage, missiles or timing get core-rules code.
 
 **Alpha 0.1.0 exit bar:** every PD2 class is a complete class: each of its rows has a passing game check or an approximated row
