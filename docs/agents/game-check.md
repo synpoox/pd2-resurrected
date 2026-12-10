@@ -1,7 +1,7 @@
 # Game check (pd2-resurrected)
 
 The generic recipe (lock, install, start, cheats, warp, shoot, close out, report) is the toolkit's
-`d2r-in-game-testing` skill. Run it. This file holds only what differs here. Rules in `AGENTS.md` ("Game checks") apply.
+`d2r-in-game-testing` skill. Run it. This file holds only what differs here. Rules in [`maintainer.md`](maintainer.md) ("Game checks") apply.
 
 ## Setup for this repo
 
