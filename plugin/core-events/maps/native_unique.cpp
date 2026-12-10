@@ -286,7 +286,7 @@ auto EmpowerBoss(Game* game, Unit* monster, uint32_t lifePercent) noexcept -> vo
 // PD2 0x10379170: a death from the list of the level's step makes the next step. False when it does not.
 auto OuterVoidStep(Game* game, Unit* monster, int32_t monsterClass) noexcept -> bool {
 	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(monster);
-	if (room == nullptr || !native_map::IsNativeMapLevel(
+	if (room == nullptr || !native_area::IsMaterialDropLevel(
 		    d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(room))) {
 		return false;
 	}

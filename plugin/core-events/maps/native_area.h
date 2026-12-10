@@ -188,10 +188,10 @@ constexpr auto IsMapBoss(int32_t id) noexcept -> bool {
 }
 
 // PD2's flags at +0x20, +0x28, +0x30 and +0x38 in 0x103760a0. Outer Void spawns from the first three lists.
-inline constexpr int32_t MaterialBossesA[] = {1043, 817, 1042, 911, 940, 941, 943, 944, 1259, 1014};
-inline constexpr int32_t MaterialBossesB[] = {763, 1013, 767, 932, 1183, 1181, 1192, 1191, 1257, 1260};
-inline constexpr int32_t MaterialBossesC[] = {247, 248, 249, 841, 987, 988, 989, 990};
-inline constexpr int32_t MaterialBossesD[] = {760, 1121, 1122};  // willowispboss, RadamentBoss, SharpToothBoss
+inline constexpr int32_t MaterialBossesA[] = {878, 896, 887, 910, 763, 1013, 767, 932, 1259, 1014};
+inline constexpr int32_t MaterialBossesB[] = {1043, 817, 1042, 911, 901, 980, 899, 1166, 1257, 1260};
+inline constexpr int32_t MaterialBossesC[] = {843, 1015, 900, 826, 1138, 1139, 772, 981};
+inline constexpr int32_t MaterialBossesD[] = {764, 1017, 1120};  // fingermageboss, siegebeastMapBoss, KanemithBoss
 
 // 0x10379400 takes the first matching set and rolls once from the dead monster's seed.
 constexpr auto EssenceDropOdds(int32_t monsterClass) noexcept -> uint32_t {
@@ -207,8 +207,14 @@ constexpr auto EssenceDropOdds(int32_t monsterClass) noexcept -> uint32_t {
 	return 0;
 }
 
-constexpr auto RollsEssence(bool nativeMap, int32_t monsterClass, auto rollBelow) noexcept -> bool {
-	const uint32_t odds = nativeMap ? EssenceDropOdds(monsterClass) : 0;
+// PD2's map death classifier includes the bonus maps and Uber areas.
+// Its shipped levels translate by name to the contiguous block 170–231 in merge/ids-levels.tsv.
+constexpr auto IsMaterialDropLevel(int32_t level) noexcept -> bool {
+	return level >= 170 && level <= 231;
+}
+
+constexpr auto RollsEssence(int32_t level, int32_t monsterClass, auto rollBelow) noexcept -> bool {
+	const uint32_t odds = IsMaterialDropLevel(level) ? EssenceDropOdds(monsterClass) : 0;
 	return odds != 0 && rollBelow(odds) == 0;
 }
 

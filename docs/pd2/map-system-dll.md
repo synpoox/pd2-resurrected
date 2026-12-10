@@ -306,21 +306,30 @@ The pinned Live DLL (`e7eec256…e903b`) has the same paths at `0x10379470` and 
 Both builds were checked statically. The Live `pd2data.mpq` tables contain no `dcbl` entry in `TreasureClassEx.txt`.
 
 The death context builder `0x103760a0` gets the corpse's room level and checks `0x1037c510` before
-setting the class flags. The test accepts PD2 levels 137–210 except 202–206. The port uses its
-native map-level predicate and the corresponding monster row IDs. The dispatcher `0x1037a330` calls
+setting the class flags. The test accepts PD2 levels 137–210 except 202–206. The shipped areas
+map to port levels 170–231 by name in `merge/ids-levels.tsv`, including the Uber areas and the
+Mesa, Palace and Monastery maps. The dispatcher `0x1037a330` calls
 `0x10379400` after the class-specific death handler and Outer Void step. Its later generic loot filters
 do not gate this roll. The credited player is used for kill counters only. The base roll does not
 scale with player count, difficulty, Fortify, magic find, or NoDrop.
 
 | First matching class set | Death flag | Set and initializer | Pure Demonic Essence roll |
 | --- | --- | --- | --- |
-| Outer Void A, including lernaeanhydra2 and ArcaneBoss | `+0x20` | `0x105deb54`, `0x10199350` | `0x10379453`: 1 in 11 |
-| Outer Void B, including megademonboss and westmarchMapBoss | `+0x28` | `0x105dea4c`, `0x10199430` | `0x1037947f`: 1 in 25 |
-| Outer Void C, including frogdemon1–3 | `+0x30` | `0x105debcc`, `0x10199510` | `0x103794e9`: 1 in 15 |
-| willowispboss, RadamentBoss, SharpToothBoss (PD2 `MonStats.txt` IDs 743, 1104, 1105) | `+0x38` | `0x105debb4`, `0x10199630` | `0x10379596`: 1 in 20 |
+| Outer Void A (PD2 IDs 861, 879, 870, 893, 746, 996, 750, 915, 1242, 997) | `+0x20` | `0x105deb54`, `0x10199350` | `0x10379453`: 1 in 11 |
+| Outer Void B (1026, 800, 1025, 894, 884, 963, 882, 1149, 1240, 1243) | `+0x28` | `0x105dea4c`, `0x10199430` | `0x1037947f`: 1 in 25 |
+| Outer Void C (826, 998, 883, 809, 1121, 1122, 755, 964) | `+0x30` | `0x105debcc`, `0x10199510` | `0x103794e9`: 1 in 15 |
+| fingermageboss, siegebeastMapBoss, KanemithBoss (747, 1000, 1103) | `+0x38` | `0x105debdc`, `0x101995d0` | `0x10379596`: 1 in 20 |
+
+The A–C initializers load their class IDs from archived constants at `0x10450740/60`, `0x10450750/0x10450860`,
+and `0x104506f0/0x104507d0`, with the remaining IDs set as immediates. The separate spawn-set initializers
+`0x101c3600`, `0x101c36e0`, and `0x101c37c0` load the same values. The port shares those lists for spawning
+and step eligibility and translates the IDs by row position in the raw PD2 `MonStats.txt`, skipping the
+`Expansion` divider. In Live `monstats.bin` the first word of each 424-byte row stores its runtime ID.
+For example, IDs 1240–1243 select DarkTempleBoss, TombEventBoss, PoisonedWellBoss, and DescentBoss in
+that order. The text table's `hcIdx` column has gaps in this range.
 
 Each branch builds the four bytes `64 63 62 6c` and drops on residue zero from `0x1036f320(deadMonster) % N`.
-Other classes receive no base Essence roll. B, C and the dungeon set also independently roll `scrb` at
+Other classes receive no base Essence roll. B, C and D also independently roll `scrb` at
 1 in 15, 1 in 15 and 1 in 6. This change covers Essence and leaves the port's other material rules in place.
 The DLL requests quality 7 and item level 130 for the base drop. `Misc.txt` defines `dcbl` as a stackable
 Uber Blood with `unique=0`, and `ItemTypes.txt` makes `ubr` normal-only. The port drops a normal material

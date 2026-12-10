@@ -310,7 +310,7 @@ void MapBossEssenceDrop(const DeathContext& death) noexcept {
 	if (!g_on || death.game == nullptr || monster == nullptr || death.seed == nullptr) {
 		return;
 	}
-	if (!RollsEssence(native_map::IsNativeMapLevel(LevelOf(monster)), At<int32_t>(monster, UnitClassId),
+	if (!RollsEssence(LevelOf(monster), At<int32_t>(monster, UnitClassId),
 	                  [&](uint32_t odds) noexcept { return d2r::RandomBelow(death.seed, odds); })) {
 		return;
 	}
