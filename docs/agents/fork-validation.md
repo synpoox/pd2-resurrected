@@ -104,13 +104,18 @@ branch's own bytes, and the PR supplies only data. Code PRs take step 5 of the o
    opens with the fork PR's `Closes #<issue>`, then `Imported from #<n> (<author>, reviewed head <sha>, owner-approved)`.
 4. Wait for the import PR's own `table-diff` and `unit` (same-repository `pull_request` runs) to pass on `<sha>`.
 5. Merge only that SHA, crediting the contributor. GitHub makes the account that opened the PR the squash author, so
-   credit is a trailer: `gh pr merge <import pr> --squash --match-head-commit <sha> --body "Imported from #<n> ...`
-   followed by a blank line and `Co-authored-by: <login> <<id>+<login>@users.noreply.github.com>"` (`gh api users/<login> --jq .id`).
+   credit is a trailer (`<id>`: `gh api users/<login> --jq .id`):
+
+   ```
+   gh pr merge <import pr> --squash --match-head-commit <sha> --body "Imported from #<n> (<login>, reviewed head <sha>).
+
+   Co-authored-by: <login> <<id>+<login>@users.noreply.github.com>"
+   ```
+
 6. Close the fork PR with a link to the import PR and its squash commit, then delete `import/pr-<n>` on the remote.
 
 A new push to the fork PR makes a new head SHA: review, approve and import again. Qualification steps 6.2-6.3
-([contributor-qualification.md](../process/contributor-qualification.md)) tested the older dispatch path, which still
-works for checks on `trusted/pr-<n>` but cannot unblock a fork PR's merge.
+([contributor-qualification.md](../process/contributor-qualification.md)) check this path.
 
 Owner decisions that would shrink this risk:
 
