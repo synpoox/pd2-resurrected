@@ -329,44 +329,44 @@
   {
    "path": "global/monsters/$4/tr/$4trlita1hth.dcc",
    "root": "data",
-   "bytes": 146047,
-   "sha256": "8172a41133aa69eea964ebfea9c9102167c6f664dd64fc3733baf81aae4c1f04"
+   "bytes": 137360,
+   "sha256": "4d9333c9a752641a78fc16741b95e6fbd3751b93db0834af9bd93f5499c2ad93"
   },
   {
    "path": "global/monsters/$4/tr/$4trlitddhth.dcc",
    "root": "data",
-   "bytes": 10175,
-   "sha256": "c76a777c7d1167a73488f86750d8483a8887814219adc067562e141add9520d6"
+   "bytes": 9869,
+   "sha256": "ab599f5f944ee5d65d5631a2d9da0a978096b8ff6cdcb1a802216043c775c115"
   },
   {
    "path": "global/monsters/$4/tr/$4trlitdthth.dcc",
    "root": "data",
-   "bytes": 223319,
-   "sha256": "8cbca1d6e679e3a045ccd88d70e3657b4759768551c8f379dc7034653a1df717"
+   "bytes": 211662,
+   "sha256": "f69ab1f645045766dc98117e1531bdce02fa975b4a764da91f7ca5c307f2ffb6"
   },
   {
    "path": "global/monsters/$4/tr/$4trlitnuhth.dcc",
    "root": "data",
-   "bytes": 73420,
-   "sha256": "c3afb5e6d453d68fa47c3fbef0318c899bd4f13d7caa7d0276a065aa8f9c15a9"
+   "bytes": 64379,
+   "sha256": "b9561ada575e98f788bf8279d1dace68c63544fd0f9d90d33241785e55199131"
   },
   {
    "path": "global/monsters/$4/tr/$4trlits1hth.dcc",
    "root": "data",
-   "bytes": 102365,
-   "sha256": "7ce9741c29b333c7c1b19f600a76bf258c1e66c063d13ed19d8d1b53da92d44f"
+   "bytes": 96596,
+   "sha256": "3aaff5b2459c0e90ed1ca77e2d077ab5c73bcc482d6d18301c50f6cfc574c024"
   },
   {
    "path": "global/monsters/$4/tr/$4trlits2hth.dcc",
    "root": "data",
-   "bytes": 148319,
-   "sha256": "679350ebdb4cb72acafc289f11f28d258177ae4c18f86893bdd0e40a164fbcfe"
+   "bytes": 139522,
+   "sha256": "1a88a33f1f6d9cec4bc325fc9fedf899bd2f60b85cc4ea9b03006ea122a778f2"
   },
   {
    "path": "legacy_ZharTheMad.json",
    "root": "data",
-   "bytes": 880,
-   "sha256": "041345c327d3fb06d8e25ed2eae707007b4e20e76b653b2431f8ddd71bbfa9a3"
+   "bytes": 876,
+   "sha256": "a42ee0f9d17e8e38a7386971e28f035c2d5ed114e05ad0d06226ea6ac0db4213"
   }
  ]
 }
