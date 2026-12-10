@@ -117,7 +117,7 @@ the disk, GPU and time budget in Machine prerequisites. Never install into the D
 | 6.3 | New-SHA case **[after #2525]** | The tester pushes one more commit after 6.2: the earlier approval no longer counts and nothing is imported until a fresh review, approval and import |
 | 6.4 | Failure case **[after #2525]**, or in the tester's fork by dispatching `hosted` as in 4.b | A deliberately broken push (a failing tool test, or a planted personal path) turns the matching hosted check red (hosted checks are not required, so the maintainer holds the merge); revert it |
 | 6.5 | Skip case | A hosted log shows `trusted-tier:` skips, and the PR still waits on the trusted checks; no skipped or pending required check lets it merge |
-| 6.6 | Squash-merge into `<dev>` | The tester is the commit author; the fragment line keeps `thanks @<handle>` |
+| 6.6 | Squash-merge into `<dev>` | The tester is credited as co-author (`Co-authored-by:` trailer); the fragment line keeps `thanks @<handle>` |
 | 6.7 | No publishing **[after #2448, #2449]** | The merge triggers no release, GitHub Release or launcher-feed update; no `v*` tag is created; a `release` dispatch from `<dev>` cannot reach the `release` environment (cutover runbook step 7). Today `release.yml` guards on `default_branch`, which becomes `next` at cutover, so this check means nothing before #2448 |
 
 ## Pass and fail criteria
