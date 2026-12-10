@@ -8,8 +8,10 @@
 // port's monstats rows, unchanged since. PD2's ids are in the comments.
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 
 namespace native_area {
 
@@ -185,6 +187,31 @@ constexpr auto IsMapBoss(int32_t id) noexcept -> bool {
 	return id != LernaeanHydra1 && IsExtraBoss(id);
 }
 
+// PD2's flags at +0x20, +0x28, +0x30 and +0x38 in 0x103760a0. Outer Void spawns from the first three lists.
+inline constexpr int32_t MaterialBossesA[] = {1043, 817, 1042, 911, 940, 941, 943, 944, 1259, 1014};
+inline constexpr int32_t MaterialBossesB[] = {763, 1013, 767, 932, 1183, 1181, 1192, 1191, 1257, 1260};
+inline constexpr int32_t MaterialBossesC[] = {247, 248, 249, 841, 987, 988, 989, 990};
+inline constexpr int32_t MaterialBossesD[] = {760, 1121, 1122};  // willowispboss, RadamentBoss, SharpToothBoss
+
+// 0x10379400 takes the first matching set and rolls once from the dead monster's seed.
+constexpr auto EssenceDropOdds(int32_t monsterClass) noexcept -> uint32_t {
+	constexpr struct {
+		std::span<const int32_t> ids;
+		uint32_t odds;
+	} groups[] = {{MaterialBossesA, 11}, {MaterialBossesB, 25}, {MaterialBossesC, 15}, {MaterialBossesD, 20}};
+	for (const auto& group : groups) {
+		if (std::find(group.ids.begin(), group.ids.end(), monsterClass) != group.ids.end()) {
+			return group.odds;
+		}
+	}
+	return 0;
+}
+
+constexpr auto RollsEssence(bool nativeMap, int32_t monsterClass, auto rollBelow) noexcept -> bool {
+	const uint32_t odds = nativeMap ? EssenceDropOdds(monsterClass) : 0;
+	return odds != 0 && rollBelow(odds) == 0;
+}
+
 // PD2's level set 0x105dea8c and Djinn's Domain: each kill there drops once more. Its Uber Diablo, Necropolis and
 // Lucion levels are not native map levels (the death step runs only in 171-223): Zhar's Sanctum and Djinn's Domain.
 inline constexpr int16_t ExtraDropLevels[] = {197, 198, 199, 200, 215, 216, 217};
@@ -232,5 +259,7 @@ auto MapBossPreset(d2r::Game* game, void* room, uint8_t* preset, PresetSpawnFn s
 void ExtraBossPreset(d2r::Game* game, void* room, const uint8_t* preset, PresetSpawnFn spawn) noexcept;
 // key_drops.cpp's death listener: the map-area extra drops and the drop stats
 void MapDeathDrops(const DeathContext& death) noexcept;
+// The independent Pure Demonic Essence roll, after Outer Void progression.
+void MapBossEssenceDrop(const DeathContext& death) noexcept;
 
 }  // namespace native_area

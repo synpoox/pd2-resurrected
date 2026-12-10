@@ -109,6 +109,7 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	QuantityDrops(death);
 	native_area::MapDeathDrops(death);  // a native map's extra drops and drop stats (#2363)
 	native_unique::UniqueMapDeath(game, monster);  // a unique map boss's portal and drops (#2364)
+	native_area::MapBossEssenceDrop(death);  // PD2 rolls separately, including after an Outer Void step (#3178)
 	SpireShadowDied(game, monster, event->levelId, seed);
 	// PD2's mult: 2 on a fortified monster (stat 493, ported as 546), else 1 (#3176)
 	const uint32_t mult =

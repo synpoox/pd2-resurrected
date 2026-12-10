@@ -23,6 +23,27 @@ int main() {
 	check("the Imperial Boss Map's monhydra1", SwapOf(ImperialSwaps, ImperialBossRoom, PlaceholderMon) == 1181);
 	check("the Cistern's Hydra is an extra boss", IsExtraBoss(1043) && IsMapBoss(1043));
 	check("lernaeanhydra1 is an extra boss only", IsExtraBoss(LernaeanHydra1) && !IsMapBoss(LernaeanHydra1));
+	// #3178: exercise the drop decision against every residue in each verified PD2 roll.
+	struct EssenceCase { int32_t monsterClass; uint32_t odds; };
+	constexpr EssenceCase cases[] = {{1043, 11}, {763, 25}, {247, 15}, {760, 20}};
+	bool essenceOdds = true;
+	for (const auto& test : cases) {
+		unsigned hits = 0;
+		for (uint32_t roll = 0; roll < test.odds; ++roll) {
+			hits += RollsEssence(true, test.monsterClass, [&](uint32_t odds) {
+				essenceOdds = essenceOdds && odds == test.odds;
+				return roll;
+			});
+		}
+		essenceOdds = essenceOdds && hits == 1;
+	}
+	check("one Pure Demonic Essence hit in 11/25/15/20 by boss set", essenceOdds);
+	unsigned ineligibleRolls = 0;
+	const auto rollZero = [&](uint32_t) { ++ineligibleRolls; return 0u; };
+	check("essence needs both a map area and an eligible boss class",
+	      !RollsEssence(false, 247, rollZero) && !RollsEssence(true, 900, rollZero) &&
+	          !RollsEssence(true, 1017, rollZero) && !RollsEssence(true, LernaeanHydra1, rollZero) &&
+	          ineligibleRolls == 0);
 	check("Zhar's Sanctum has three more levels", OtherLevels(197) != nullptr && OtherLevels(197)[2] == 200);
 	check("a one-level map has none", OtherLevels(171) == nullptr);
 	check("density +50%", Scaled(1000, Plus(50)) == 1500);
