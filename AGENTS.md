@@ -1,7 +1,7 @@
 # pd2-resurrected: agent rules
 
 Stable rules only; details live in the linked files. Toolkit paths are relative to the toolkit checkout: `D2R_TOOLKIT`
-(the latest toolkit main; lane worktrees sit outside the repo tree), else the first `d2rAI-toolkit` folder up the tree.
+(lanes set it to the latest toolkit main; their worktrees sit outside the repo tree), else the first `d2rAI-toolkit` folder up the tree.
 `py -3 -c "import sys, pathlib; sys.path.insert(0, 'tools'); import pd2_table; print(pd2_table.toolkit(pathlib.Path.cwd()))"` prints it. The parity gate and the tests CI runs use a worktree at the
 `toolkit.version` pin, to match CI.
 
