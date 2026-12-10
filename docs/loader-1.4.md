@@ -5,7 +5,7 @@ PD2 Resurrected supports **D2RLoader 1.4.0-beta only** ([#3119](https://github.c
 refuses Play on any other loader build. The mod's own plugins still load on any 1.4.x, so a manual install on another
 build is not blocked, but it is unsupported.
 
-Releases up to 0.5.0-alpha were published as accepting any 1.4.x, and the launcher keeps that for them. Stay on
+Releases 0.4.0-alpha to 0.5.0-alpha were published as accepting any 1.4.x, and the launcher keeps that for them. Stay on
 1.4.0-beta with them too.
 
 ## Before you update the mod
@@ -13,7 +13,7 @@ Releases up to 0.5.0-alpha were published as accepting any 1.4.x, and the launch
 1. **Back up your characters**: `Saved Games\Diablo II Resurrected\mods\PD2Resurrected\`.
 2. **Spend personal-stash gold above 2,500,000.** The first load on 1.4 drops anything over that cap, and it does not
    come back.
-3. **Update D2RLoader yourself first**, (1.4.0-beta) from https://d2rloader.net/. Neither the launcher nor the mod installs or updates
+3. **Update D2RLoader to 1.4.0-beta yourself first**, from https://d2rloader.net/. Neither the launcher nor the mod installs or updates
    the loader. Then update PD2 Resurrected (launcher: `Update`; manual: see below).
 4. Use launcher 0.2.1 or later. Older launchers keep the previous PD2R release and offer no update until they update
    themselves.

@@ -43,7 +43,7 @@ product_id = "pd2r"
 feed_url = "https://github.com/synpoox/resurrected-launcher/releases/download/catalog/feed.json"
 feed_repo = "synpoox/resurrected-launcher"
 feed_tag = "catalog"
-min_launcher_version = "0.2.1"  # the first launcher that reads loader_series (launcher #313); 0.2.0 read schema 4 packs
+min_launcher_version = "0.2.1"  # 0.2.0 reads schema 4 packs; kept at 0.2.1, which pack releases since 0.4.0 require
 # Exactly the tested loader (#3119): the launcher refuses Play on any other, later 1.4 patches included.
 loader_versions = ["1.4.0-beta"]
 required_settings = [{file = "d2rloader/config/d2rloader.toml", key = "d2rcore.save_format.mode", value = "extended"}]
