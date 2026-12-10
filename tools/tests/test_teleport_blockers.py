@@ -2,7 +2,7 @@
 
 PD2's 3 refuses a teleport past a blocker_teleport_* object (teleport core 0x1036cd20). Those objects come only from Act 1
 object presets 137-139 (PD2's patched D2Common preset table, docs/pd2/patch-table/records-outside-range-3.md, record 29),
-and only the cut Monastery Map's DS1 places them. The native Teleport 3 levels keep D2R's Teleport 1, which plays the same.
+and of the Act 1 DS1s only the cut Monastery Map's places them. The native Teleport 3 levels keep D2R's Teleport 1, which plays the same.
 """
 import csv
 import os
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LEVELS = {189: "Realm of Terror", 194: "Sanctuary Of Sin Map", 212: "Imperial Boss Map"}
 # PD2's DS1s of those levels (lvlprest File1-6)
 DS1S = ("RealmOfTorment1", "RealmOfTorment2", "RealmOfTorment3", "SanctuaryOfSin", "SanctuaryOfSinV2",
-        "SanctuaryOfSinV3", "ImperialPalaceBossRoom", "imperial_palace")
+        "SanctuaryOfSinV3", "ImperialPalaceBossRoom")
 BLOCKER_PRESETS = {137, 138, 139}  # Act 1 slots of blocker_teleport_xy, _x, _y
 
 
