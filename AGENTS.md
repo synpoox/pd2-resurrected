@@ -19,12 +19,12 @@ Stable rules only; details live in the linked files. Toolkit paths are relative 
 ## Tests
 
 - Run the local tests that cover your change: `py -3 -m unittest discover -s tools/tests -p "test_<area>*.py"`, plus the
-  build it touches (`plugin\build.ps1` for plugin code). Some tests run only locally (`docs/agents/ci-tiers.md`): run those
+  build it touches (`plugin\build.ps1 -Tests` for plugin code). Some tests run only locally (`docs/agents/ci-tiers.md`): run those
   when your change reaches them.
 - The full local suite is optional and never a condition for opening a PR. Docs-only changes need no unit tests, unless a
-  test reads the changed file (the deviation list, issue forms).
+  test reads the changed file (`test_layout` reads every `.md`; also the deviation list, issue forms).
 - Push and open the PR as soon as the targeted checks pass. CI and review run at the same time; don't wait for one to start
-  the other. Don't rerun a check that already passed on the same head.
+  the other. Don't rerun a test or build that already passed on the same head.
 
 ## Merge gate
 
