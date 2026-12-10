@@ -5,7 +5,7 @@
 <h3 align="center">The Project Diablo II experience, rebuilt for Resurrected.</h3>
 
 <p align="center">
-  Classic PD2 gameplay, HD-remastered maps and endgame encounters,<br>
+  Accurate PD2 gameplay and mechanics, HD-remastered maps and endgame encounters,<br>
   with single-player and TCP/IP co-op.
 </p>
 
