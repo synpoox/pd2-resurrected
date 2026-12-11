@@ -6,7 +6,11 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 ## CI and gate
 
 - `check_plugin_repro.py`: fails when a built plugin DLL can differ between two builds of one commit (#2537).
-- `pd2_diff.py`: the `table-diff` gate: committed tables against the PD2 baseline. No test: it is the gate itself (`.github/workflows/gate.yml`).
+- `pd2_diff.py`: compares the committed tables to the PD2 baseline.
+- `pd2_diff_reference.py`: compares committed tables against the offline PD2 parity fixture.
+- `pd2_validate.py`: builds and validates the committed mod against the offline stock D2R fixture.
+- `reference_data.py`: verifies and reads the compressed upstream reference metadata.
+- `upstream_reference.py`: regenerates metadata from pinned source inputs or verifies it offline.
 
 ## Install
 
