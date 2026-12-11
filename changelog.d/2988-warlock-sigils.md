@@ -1,3 +1,1 @@
-#### Changes
-
-- Warlock sigils scale with level and Sigil Death's explosion drops to 5-10% of life (#2988).
+- Scale Lethargy and Death, set Rancor to 100%, and reduce Death's explosion (#2988).

@@ -53,5 +53,305 @@
   "gate": "not painted",
   "reason": "owner accepted 2026-12-06, ImageGen refuses the gore decal: ships as stock 4x",
   "tile": "jungle1_floor/(0, 16, 54, 0)"
+ },
+ "596c3553e8bd475819864de8faefbdc9b3c57c8ae774f3a0fdf9ac86d8a80785": {
+  "gate": "moved",
+  "reason": "owner rule 2026-12-06: best Codex attempt ships; act1-retry lands closer than the first attempt, art kept where it landed (+25 px)",
+  "tile": "act1-catacomb-basewalls-a1/wall_1_9_3"
+ },
+ "868b16f7467d5e814b18b09de52194b56703ae5531bf60195ccffd35a8d04c28": {
+  "gate": "moved",
+  "reason": "owner rule 2026-12-06: best Codex attempt ships; act1-retry lands closer than the first attempt, art kept where it landed (-54 px)",
+  "tile": "act1-outdoors-treegroups-a1/tree_14_0_10"
+ },
+ "3fd11495c7f8045c75cae981a021e982e8cfd7442839c3e856a590f89d69ceb1": {
+  "gate": "moved",
+  "reason": "owner rule 2026-12-06: best Codex attempt ships; act1-retry lands closer than the first attempt, art kept where it landed (-29 px)",
+  "tile": "act1-outdoors-treegroups-a1/tree_14_0_12"
+ },
+ "c2d515a5858014d52f8969df24362fc9cb96ff68d8af470ad058fff829531036": {
+  "gate": "moved",
+  "reason": "owner rule 2026-12-06: Act 1 retry2 still shifted; best Codex attempt (retry2) ships",
+  "tile": "act1-monastry-facade-a1/wall_2_6_28"
+ },
+ "c617062fa99e813945171a456d63c2f415fadb04dc08e2d200780b72b7648741": {
+  "gate": "moved",
+  "reason": "owner rule 2026-12-06: Act 1 retry2 still shifted; best Codex attempt (retry2) ships",
+  "tile": "act1-monastry-facade-a1/wall_2_6_7"
+ },
+ "25e155135cf7de2865c3e04767941ee69fe48f8d7950d11d356c0e8ff8d35dd8": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-18, +17 px, 25 px off)",
+  "tile": "act2-tomb-talrasha-a2/wall_7_16_0"
+ },
+ "8bdc872491cef8ea7797a6df4b2670782e125358e6239a6c2b552194bf397190": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-15, -31 px, 34 px off)",
+  "tile": "act2-tomb-talrasha-a2/wall_5_16_1"
+ },
+ "8fc6bc8a7ff3d19359ceebdc6d9c8c112ae8d163f3b6d8b9433ccc2f68a62475": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-42, +0 px, 42 px off)",
+  "tile": "act2-town-shop-a2/wall_2_2_6"
+ },
+ "ad42298099fb95866aa61f208ad6241d3262698ac0e46bef460947011bf54280": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-2, -16 px, 16 px off)",
+  "tile": "act2-maggot-den-a2/wall_2_0_7"
+ },
+ "da60c3735888b25c5fa9924b80435eab4438b123eeda6ce76e42f2b99da76cb2": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-18, +16 px, 24 px off)",
+  "tile": "pd2assets-palace_white-a2/roof_15_13_33"
+ },
+ "f2a5f8fe945fce947c3da09c0a48e3292f7868d5a2f92025ec178191648aa531": {
+  "gate": "moved",
+  "reason": "owner accepted 2026-12-06, first attempt, art kept where it landed (-19, +2 px, 19 px off)",
+  "tile": "act2-outdoors-village-a2/wall_1_48_26"
+ },
+ "316b88b73bd139f58de84400f104d3c78a74044068aa048162a8c2db18f40db8": {
+  "gate": "seam",
+  "reason": "owner rule 2026-12-06: best Codex attempt ships after one retry; first attempt (step ratio 2.32) beats act2-retry (3.24)",
+  "tile": "market2_floor/(0, 8, 24, 0)"
+ },
+ "11b051129819d71122a4e7d4c3a66666d5c5b53be85f6a3d3bc5f214e1e3edd8": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; retry (-48 px, first -49): kept where it landed",
+  "tile": "act3-travincal-gate-a3/wall_2_32_0"
+ },
+ "1964cf17c672bad4c86564c993ea05906ed4e0f4c1620cea50707055a0080fe7": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt (-21 px, retry -22): kept where it landed",
+  "tile": "act3-travincal-walls-a3/wall_1_48_7"
+ },
+ "29cc6bdd12a75066c4636607d6410bb1957cc5c78834194d44f56e005347fb9d": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt (-18 px, retry -18): kept where it landed",
+  "tile": "act3-kurast-walls-a3/wall_2_20_6"
+ },
+ "5f4bbe698482f2c6886373febd84e50401b8f50e6900637f94b3c1d581befc03": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt (-20 px, retry -32): kept where it landed",
+  "tile": "act3-kurast-walls-a3/wall_2_20_3"
+ },
+ "ccbdd8ffd38511682b7566b99d6113a8f5200043bb400af909c4f63ffd68b196": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt ships with its seam (step ratio 1.61, retry 2.69)",
+  "tile": "zharkurast_floor/(0, 5, 56, 0)"
+ },
+ "d17e5bdccbbb51cb80aa6c3497442170462c345fe0f4da6ca65a0bfb9408c320": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2931): still fails after one retry, the best Codex attempt ships; first attempt (-29 px, retry -31): kept where it landed",
+  "tile": "act3-travincal-gate-a3/wall_2_32_3"
+ },
+ "291c5ac9ccd20eebe2e110f2cd453ce76ebe5d98a2960076fab6a3f1c114664e": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (+26 px, retry +26 px): kept where it landed",
+  "tile": "lava1_floor/(0, 29, 14, 0)"
+ },
+ "d2ae9e91f3dea3a9ce161d80941d3ba63f5f4c2570e0e32d658ed457064ceaa4": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (+19 px, retry +21 px): kept where it landed",
+  "tile": "lava1_floor/(0, 32, 2, 0)"
+ },
+ "73001d1b41da41ac45f571aa7b97c975aeed2a893c156f1e0894068039ff7ea6": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (-20 px, retry -22 px): kept where it landed",
+  "tile": "act4-lava-rocks-a4/wall_2_23_1"
+ },
+ "57c376187d9655c4d81b01eebded05c48906c888657a9fc02a991dd89287c675": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; retry (-31 px, first -48 px): kept where it landed",
+  "tile": "act4-mesa-surf_wall-a4/wall_9_10_1"
+ },
+ "33606d9e8dccdb758216e17a921ca3ab8518945331aee5f204d0236bb8c971da": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (step ratio 1.97, retry step ratio 2.19)",
+  "tile": "voideventmap_floor/(0, 51, 23, 0)"
+ },
+ "7897702d143078a19bcf2699e6fbc1872c708140013faa84ea9aeb906bf3654e": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; retry (step ratio 1.99, first step ratio 2.09)",
+  "tile": "voideventmap_floor/(0, 51, 24, 0)"
+ },
+ "13cf70899bb5a1e7d82116a709c13005c664945c428adc4be41abd4f9313b3d9": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (+29 px, retry +44 px): kept where it landed",
+  "tile": "act4-mesa-inv_wall-a4/lower_17_12_2"
+ },
+ "2949b7130973bb24d00b899776888a2c35d8182d8cc7b97fbaaf19082abde6c1": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2932): still fails after one retry, the best Codex attempt ships; first attempt (+26 px, retry +26 px): kept where it landed",
+  "tile": "act4-mesa-inv_wall-a4/lower_18_12_0"
+ },
+ "b1f8b1369396c45b90be13a33990e6bf7f63c1a32ae61692749ebd303ffada57": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first +1, +23 px; retry +1, +22 px): kept where it landed",
+  "tile": "expansion-siege-battle-a5/wall_1_11_10"
+ },
+ "b70eaf500917de6722671fbdb7df242b221003771e5554b6c4a6f9860471fe4e": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first -56, +0 px; retry -55, +0 px): kept where it landed",
+  "tile": "expansion-siege-camp-a5/wall_2_18_13"
+ },
+ "da02cadb2b8ba2a68074d705f3b005fc91d984768f86a86c11e0b83db8701bab": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first -21, +16 px; retry -19, +15 px): kept where it landed",
+  "tile": "expansion-siege-rocks-a5/wall_2_30_6"
+ },
+ "b46139f1f9975f1c07e25ef7c0eab56d8bee325d5b257a066c712489acee3be2": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first -29, +0 px; retry -25, +0 px): kept where it landed",
+  "tile": "expansion-siege-trees-a5/tree_14_1_6"
+ },
+ "a268284989907cc9e3d8d1906546fd97adf224f2cd9fe42f04c28c2d6714b2ba": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; retry (first +0, +23 px; retry +1, +17 px): kept where it landed",
+  "tile": "expansion-town-tent-a5/wall_1_14_37"
+ },
+ "fd44e2f9f7fa6e9c9c2becb9c6b97f28e44d2028935ea464e94fc59936b13356": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2933): still fails after one retry, the best Codex attempt ships; first attempt (first -4, +16 px; retry +0, +50 px): kept where it landed",
+  "tile": "siege1_floor/(0, 32, 8, 0)"
+ },
+ "c523834e516012579865f9f1858ec290f84bb0399e3ed13545a57deac032ad4f": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2934): the act5-ice-retry attempt ships with its seam (step ratio 1.70)",
+  "tile": "zharice_floor/(0, 7, 1, 0)"
+ },
+ "515d7452c0b97aff5d3e2ee447f4ca8d5e91da4ecce865fdbbf8170c2ad13e4e": {
+  "gate": "flat",
+  "reason": "#3049 flat one-colour floor keeps 4x cell; orchestrator-approved under owner standing rule 2026-12-07",
+  "tile": "necropolis_2_floor/(0, 50, 0, 0)"
+ },
+ "28deeb70c53b49c5fbdf5ffdca98f41249d6eef1e19a4c66d0dc281ca9f46c29": {
+  "gate": "flat",
+  "reason": "#3049 flat one-colour floor keeps 4x cell; orchestrator-approved under owner standing rule 2026-12-07",
+  "tile": "zharice_floor/(0, 50, 1, 0)"
+ },
+ "7d37f7ed94a64f46f84b6e978e2da47853e77511f4eb2cc5a431c3097a2e21f5": {
+  "gate": "flat",
+  "reason": "#3049 flat one-colour floor keeps 4x cell; orchestrator-approved under owner standing rule 2026-12-07",
+  "tile": "zharice_floor/(0, 7, 0, 2)"
+ },
+ "25ae904bac2ca2dbc7bdeb7012754b017e46a4b7bc569da2eea1a1ca8b36aa96": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-descend-file2-a5/prop_12_9_18"
+ },
+ "5f2428fd75a4dab16996fdcf30a0bbd2baa314fca9c19f5df6a6d924a9a04c18": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-descend-file2-a5/prop_12_9_19"
+ },
+ "a4a6c90b3e68cf4f99d3e4e57e3c9878ae1d4dcfdaea63eac0e46dba2fad1fa8": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-torturehalls-file1-a5/prop_12_2_5"
+ },
+ "a6c8d57d4014cb4011dd03ac504ed223a500418acedaf429676d130b9b7674d5": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-torturehalls-file1-a5/prop_12_2_4"
+ },
+ "b73a63d6e6c30f57aa06fc1c8d27307b7591a9931b81a9dcda39ec932cf5cbc3": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-descend-file2-a5/prop_12_9_14"
+ },
+ "c09aca647ca6da950e239e4e5629b310c116aa27cedd121d62f7cd2968635c26": {
+  "gate": "not painted",
+  "reason": "owner rule 2026-12-07, ImageGen filter refused sheet pd2art-torture-halls-wall-001: ships as stock 4x",
+  "tile": "pd2assets-torturehalls-file1-a5/prop_12_2_6"
+ },
+ "887efdbd662456a1c18b03d314a81a5dab2e1d97801281bd3664254c14c57ca0": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-final_treegroups-a5/tree_14_0_10"
+ },
+ "e7bc90678a64e77914b9fd793bd7a989ed277adf9a40d97f490be97fd3afdaad": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-final_treegroups-a5/tree_14_0_12"
+ },
+ "6bdd104371641751798f1658d13e4499d89c927f7ed2f48c1e8c206bb654c96e": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-final_objects-a5/prop_12_11_11"
+ },
+ "ed64dbe97eb56b85e5f4833c33757ec7f29c13d57cb739c6438df70b97bbe953": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-a5_chain_walls-a5/wall_2_14_6"
+ },
+ "ca3ae25d8d2b8616a012b3021b1fbd8478b699b829e02ad3ab36223d27fa6572": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "hellcaves_floor/(0, 48, 39, 0)"
+ },
+ "696b93fb57cc3a49a9e87a29a6aa4a10a1a2781c2c2a950d8569db4b9a8ef9f7": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "hellcaves_floor/(0, 48, 48, 0)"
+ },
+ "d2b7a4e683253ce93b41067ca617d5b9b97a734e0665cc45bffd8a63b0fbfd12": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-hellcaves_base-a4/wall_2_49_3"
+ },
+ "a9d06f22b6c16f611a148a595d24e26e98679f83cd3e87e34f9c581ac76b5342": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-s13-boxes-a5/wall_1_9_3"
+ },
+ "aa603414d3518c26bc0253e35f5f717169d792305c6266e4ccebd2138d21d5c3": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (seam where it meets its neighbours (step ratio 1.60))",
+  "tile": "darktemple_floor/(0, 39, 48, 0)"
+ },
+ "42d8aa7aac44daf0835b99b6a6ec74ea951c477cb620faf60114e9269fc27fd4": {
+  "gate": "seam",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (seam where it meets its neighbours (step ratio 1.84))",
+  "tile": "darktemple_floor/(0, 39, 49, 0)"
+ },
+ "b120a7c8655296da0d0062ff2640a2ace3279a8546c5deef2f8b1813f65785d5": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-descend-treegroups-a5/tree_14_0_10"
+ },
+ "48b3c9b1b2c612b01d393c93ec3e639f5ce5b6b287d8732e90fd8bfe766340ab": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-descend-treegroups-a5/tree_14_0_6"
+ },
+ "054dc0f21f42597841bd7382510fcb0fc9c1df023f6711afe1dde0143b2e6007": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-descend-camp-a5/wall_2_18_13"
+ },
+ "10c106ad4f9f382a205ce3a525664bc0acb89c19f537fe4e9fac38ae2b2f16f3": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-descend-cliff2-a5/lower_18_3_1"
+ },
+ "4f604bffa950935db0ad3d6258d34f8f1546aa369c743d61da43e70382c96bba": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-descend-cliff2-a5/lower_18_3_11"
+ },
+ "5319293e1f4854ddf1d3e2af4bbb9b67d29a7b4a832c58276378ef8c417e44d9": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; first attempt (moved)",
+  "tile": "pd2assets-a5_huts-a1/wall_1_26_2"
+ },
+ "89989c242513c205c7d911f3a69037830b4ec760d3845b1dee6ff090f7cd7664": {
+  "gate": "moved",
+  "reason": "owner standing rule 2026-12-07 (#2935): still fails after one retry, the best Codex attempt ships; retry (moved)",
+  "tile": "pd2assets-a5_rogue_encampment_objects-a1/prop_12_45_0"
+ },
+ "900ddd9b2df2642ceaea50426215792756a0fafa2bfad28bfcd58db4b09a96cf": {
+  "gate": "moved",
+  "reason": "owner rule 2026-12-07 (via orchestrator): best Codex attempt ships, never stock 4x; retry sits -77 px",
+  "tile": "pd2assets-psnwell-used-psndetail-a5/tree_14_62_138"
  }
 }

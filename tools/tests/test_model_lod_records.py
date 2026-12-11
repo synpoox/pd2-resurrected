@@ -55,6 +55,22 @@ class ModelLodRecords(unittest.TestCase):
                 if meshes:
                     self.assertEqual(rec["meshes"], meshes)
 
+    def test_a_linked_model_missing_from_the_bin_fails_and_writes_nothing(self):
+        import struct
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            (data / M.LOD_DESC).parent.mkdir(parents=True)
+            (data / M.LOD_DESC).write_bytes(struct.pack("<2i", 0, 4))   # an empty, stale bin (#3043)
+            model = data / "hd/env/model/pd2r25d/x/a_lod0.model"
+            model.parent.mkdir(parents=True)
+            model.write_bytes(b"m")
+            self.assertEqual(M.write(data), 0)   # not linked: the loader prepares it
+            (data / M.RECORDS).unlink()
+            with self.assertRaises(ValueError) as e:
+                M.write(data, linked=["hd/env/model/pd2r25d"])
+            self.assertIn("model_lod_desc.bin", str(e.exception))
+            self.assertFalse((data / M.RECORDS).exists())
+
 
 if __name__ == "__main__":
     unittest.main()

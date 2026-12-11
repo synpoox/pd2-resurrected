@@ -181,7 +181,9 @@ auto SrvHitUberImmolation(Game* game, Unit* missile, Unit* hit) noexcept -> int3
 	if (radius < 1 && owner != nullptr) {
 		radius = d2r::EvalCalc(game, owner, skill, SkAuraRangeCalc, skillId, level);
 	}
-	if (owner != nullptr && radius >= 1) {  // D2R's area walk does nothing below 1, as 1.13c's does
+	// By signature: rva::SetUnitStateKey is a loader thunk whose place differs per loader build (#3069)
+	const auto setKey = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetUnitStateKey);
+	if (owner != nullptr && radius >= 1 && setKey != nullptr) {  // D2R's area walk does nothing below 1, as 1.13c's does
 		d2r::LeapKnockback damage;
 		damage.resultFlags = 0;
 		d2r::Engine<void (*)(Game*, Unit*, Unit*, d2r::LeapKnockback*) noexcept>(MissileDamageFill)(game, missile, hit,
@@ -190,7 +192,6 @@ auto SrvHitUberImmolation(Game* game, Unit* missile, Unit* hit) noexcept -> int3
 		damage.resultFlags |= At<uint16_t>(row, MsResultFlags);
 		// srvhit 9 lends the owner the missile's state key for the area hit, then puts the owner's back
 		const auto key = d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitStateKey);
-		const auto setKey = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(SetUnitStateKey);
 		const int32_t ownerKey = key(owner);
 		setKey(owner, key(missile));
 		uint8_t scratch[0x20] {};  // as srvhit 9 passes it: only its byte +0x18 (0) is read

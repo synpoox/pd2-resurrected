@@ -1,8 +1,10 @@
 """pd2_25d_light (#2324) on synthetic inputs: the survey's counts and verdicts, the mesh and z-fight checks, and (with
 PD2R_MXL) MXL's classic light and lamps as the light step uses them."""
+import json
 import os
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -178,6 +180,82 @@ class KeyLightFloorTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 L.check_key(171, power, a)
         L.check_key(171, L.row_key(a) * L.MIN_SHARE, a)
+
+
+class GainOverrideTests(unittest.TestCase):
+    """#2944: the per-map key-light gain table."""
+    def table(self, text):
+        import tempfile
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        p = Path(d.name) / "o.tsv"
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def rule(self):
+        with mock.patch.dict(sys.modules, {"sprite_scene": FakeSpriteScene}):
+            return L.stock_rule(DARK_VIS, (140, 255, 255, 255), (8, 255, 255, 255))
+
+    def test_the_committed_table_parses(self):
+        self.assertIsInstance(L.read_overrides(), dict)
+
+    def test_rows_comments_and_blank_lines(self):
+        p = self.table("# note\nmap\tgain\n\narcanemap\t1.5\n# arcanemap2\t9\nashenplains1\t0.25\n")
+        self.assertEqual(L.read_overrides(p), {"arcanemap": 1.5, "ashenplains1": 0.25})
+
+    def test_bad_rows_are_rejected_with_their_line(self):
+        bad = {"arcanemap\n": "header", "map\tgain\narcanemap\n": ":2: want map<TAB>gain",
+               "map\tgain\narcanemap\t1\textra\n": ":2: want", "map\tgain\narcanemap\tbright\n": ":2: want",
+               "map\tgain\narcanemap\t0\n": "above 0", "map\tgain\narcanemap\t-1\n": "above 0",
+               "map\tgain\narcanemap\tnan\n": "above 0", "map\tgain\narcanemap\tinf\n": "above 0",
+               "map\tgain\narcanemap.ds1\t1\n": "bad map name", "map\tgain\n arcanemap\t1\n": "bad map name",
+               "map\tgain\n\t1\n": "bad map name", "map\tgain\na\t1\na\t2\n": ":3: a has a second row", "": "header"}
+        for text, msg in bad.items():
+            with self.subTest(text=text), self.assertRaises(L.LightError) as e:
+                L.read_overrides(self.table(text))
+            self.assertIn(msg, str(e.exception.code))
+
+    def test_a_map_with_a_row_takes_its_gain(self):
+        rule = self.rule()
+        new = L.with_override(rule, "arcanemap", self.table("map\tgain\narcanemap\t1.75\n"))
+        self.assertEqual(new, {**rule, "gain": 1.75})
+        self.assertNotEqual(rule["gain"], 1.75)
+
+    def test_a_map_without_a_row_keeps_its_light_byte_for_byte(self):
+        before = json.dumps(self.rule(), sort_keys=True).encode()
+        for table in ("map\tgain\n", "map\tgain\narcanemap\t1.75\n"):
+            after = json.dumps(L.with_override(self.rule(), "ashenplains1", self.table(table)), sort_keys=True).encode()
+            self.assertEqual(after, before)
+
+
+class StockFillTests(unittest.TestCase):
+    """#2944: the stock sky fill and a key light that points down."""
+    BAAL = {"x": -0.0, "y": 0.9238795, "z": 0.382683426, "w": 0.0}   # expansion_baallair_throneroom_day: up
+
+    def vis(self, orientation):
+        return {"entities": [
+            {"name": "vis_data", "components": [{**DARK_VIS["entities"][0]["components"][0], "iblIntensity": 0.95}]},
+            {"name": L.KEY_LIGHT, "components": [{"type": "DirectionalLightDefinitionComponent", "power": 0.0},
+                                                 {"type": "TransformDefinitionComponent", "orientation": dict(orientation)}]}]}
+
+    def test_the_rule_keeps_the_stock_fill(self):
+        with mock.patch.dict(sys.modules, {"sprite_scene": FakeSpriteScene}):
+            self.assertEqual(L.stock_rule(self.vis(self.BAAL), (115, 230, 255, 200), None)["ibl"], 0.95)
+            self.assertEqual(L.stock_rule(DARK_VIS, (35, 230, 255, 230), None)["ibl"], 0.0)   # a file without one
+
+    def test_a_key_light_that_points_up_is_turned_down(self):
+        vis = self.vis(self.BAAL)
+        self.assertTrue(L.key_down(vis))
+        self.assertEqual(vis["entities"][1]["components"][1]["orientation"], L.REF_KEY_ORIENTATION)
+        x, y, z, w = (L.REF_KEY_ORIENTATION[k] for k in "xyzw")
+        self.assertAlmostEqual(2 * (y * z - w * x), -0.7071, places=3)   # REF_KEY's own: down at 45 degrees
+
+    def test_a_key_light_that_points_down_is_kept(self):
+        down = {"x": -0.378, "y": 0.313, "z": -0.138, "w": -0.86}   # act1_outdoors_day
+        vis = self.vis(down)
+        before = json.dumps(vis, sort_keys=True)
+        self.assertFalse(L.key_down(vis))
+        self.assertEqual(json.dumps(vis, sort_keys=True), before)
 
 
 @unittest.skipUnless(os.environ.get("PD2R_MXL"), "trusted-tier: set PD2R_MXL to an MXL2012-D2R checkout")

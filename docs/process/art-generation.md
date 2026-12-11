@@ -29,7 +29,7 @@ $batch = 'ancestral-trial'                        # the batch the orchestrator n
 $me    = '<your Codex session id>'             # exactly the name of your generated_images folder
 ```
 
-The batch's maps must have been installed once (`pd2_25d_install.py` or `install.ps1 -Data .`), so their exports
+The batch's maps must have been built once (`pd2_25d_install.py`), so their exports
 and upscales are in the cache. The lane never builds or installs.
 
 ## Session
@@ -67,7 +67,7 @@ instead: Torajan Jungle has 97, so the second session gets the remaining 37.
 |---|---|
 | Frozen plan (git) | `tools/data/pd2_art/<plan>.plan.json`, made from `<plan>.spec.json` (batches, maps, prompts) and `<plan>.tiles.tsv` |
 | Request | `$env:PD2R_ART_STORE\requests\<2 hex>\<key>\`: `guide.png`, `mask.png`, `prompt.txt`, `request.json` (sheet, slots with tile key and guide box), `result.json` after import |
-| Raw sheet | `$env:PD2R_ART_STORE\objects\sha256\<2 hex>\<sha>` (toolkit `hdkit.store`), untouched |
+| Raw sheet | `$env:PD2R_ART_STORE\objects\sha256\<2 hex>\<sha>` (toolkit `assetkit.store`), untouched |
 | Ledger | `$env:PD2R_ART_STORE\ledger.jsonl`: one line per import and per limit reading |
 | Batch status | `$env:PD2R_ART_STORE\plans\<plan>\<batch>\status.json`, rewritten by each `guide` run |
 
@@ -94,7 +94,13 @@ named gate is listed in `tools/data/pd2_art/owner-accepted.json` (tile sha, gate
 is recorded in the row's `accepted`. Never a global waiver. A retry plan (`cistern-retry.*`) is a new plan of the rejected
 tiles with a changed prompt, run as its own batch.
 
-A halo reject that is a painted rim (a brighter or darker line along a tall piece's left and right edges, not a bad
-painting) is fixed in registration, not by another generation: `pd2_art_register.py sheet ... --keep-rim` matches each
-piece's edge columns to the 4x cell's luma. Use it on a retry or odd-tile sheet only; it is off by default, so a re-run
-of any other sheet gives the same art as before (#2927).
+A painted rim (a brighter or darker line along a piece's left and right edges, where it meets its neighbour) is fixed
+in registration, not by another generation: `pd2_art_register.keep_rim` matches each piece's edge columns to the 4x
+cell's luma. It is on for every tile that is not a floor (#3018): #2973 (#2927) found that tall pieces come back from
+the image tool with such rims, and the halo gate averages the whole edge band, so a thin line passes it. While the step
+was opt-in, it left the Act 1 and Jungle joins with lines. Floors have `pad_floor_edges` and the seam gate instead.
+One shift per depth left rims that vary row by row (Sanctuary arch 194, Throne 182, #3045), so a side whose first
+visible column still reads as a line (blurred along y, more than 8 luma off on 24+ rows) then takes the rest row by
+row, with depth counted from alpha 128 so the soft fringe does not dilute it. Sides without such a line keep their bytes.
+`tools/tests/test_pd2_25d_art.py` fails on any piece row registered without it. Rows registered before #3018 keep their old art
+until their sheet is registered again from its stored raw (provenance `keep_rim` false); that needs no generation.

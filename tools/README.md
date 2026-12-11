@@ -32,6 +32,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `pd2_tables.py`: the tables with no id list, named in `merge/tables.json`. No test: runs inside `pd2_merge.py`.
 - `pd2_items.py`: item tables with no id list, by `merge/item-tables.txt`.
 - `pd2_levels.py`: the PD2-only areas' monster presets (#151).
+- `pd2_blank_tiles.py`: blank DT1 tiles and Dt1Mask bits for PD2 map DS1 tile keys no DT1 of the level type holds (#3083, #3087).
 - `pd2_skilldesc.py`: maps PD2's skilldesc line functions onto D2R's (#73). No test: runs inside `pd2_tables.py` during the merge.
 - `pd2_standins.py`: points unbuilt engine rules at the closest D2R function (`merge/standins.tsv`). No test: runs inside `pd2_merge.py`.
 - `pd2_strings.py`: PD2's strings: the `merge/strings.json` rule and new string IDs.
@@ -52,6 +53,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 
 - `pd2_art.py`: HD art from PD2's classic pictures, upscaled 4x with Real-ESRGAN (#205).
 - `pd2_art_qa.py`: compares a map's legacy, stock 4x and remastered art from one camera and reports the HD remaster metrics (#2923).
+- `pd2_art_coverage.py`: reads the 2.5D cache and reports, per layout, tiles remastered and on stock 4x and the remaster metrics (#2937).
 - `pd2_art_gen.py`: map remaster guide planner, request cache and import of Codex-painted sheets (#2922).
 - `pd2_art_register.py`: cuts a repainted guide sheet back to per-tile 4x map art, colour-locked and gated (#2921).
 - `pd2_art_mxl.py`: MXL2012-D2R's floor and sprite colour corrections, vendored for pd2_art_register (#2921).
@@ -64,10 +66,14 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `pd2_25d_stage.py`: stages one PD2 fixed preset as a 1x HD overlay (#2321).
 - `pd2_25d_light.py`: classic light and tile coverage for the stage (#2324).
 - `pd2_25d_upscale.py`: 4x tile atlases for a staged overlay (#2323).
+- `pd2_25d_assemble.py`: builds a map's 4x atlases from cached cells by tile sha, no GPU (#3082).
 - `pd2_25d_automap.py`: automap rows and checks for a staged preset (#2325).
-- `pd2_25d_install.py`: builds the 2.5D floor and wall images at install (#2418).
+- `pd2_25d_install.py`: builds the 2.5D floor and wall images (#2418).
+- `link_maps.py`: links an install to 2.5D maps already built, no key and no build (#3054).
+- `check_clean_rebuild.py`: a clean rebuild of the 2.5D maps equals the cached installed tree, by sha256 (#2938).
 - `pd2_25d_art.py`: puts stored per-tile repaint art on the 4x atlases between the upscale and the stage 4x (#2920).
-- `prune_25d_cache.py`: inventories the shared 2.5D cache and, with `--delete`, removes what nothing uses (#2506).
+- `prune_25d_cache.py`: inventories the shared 2.5D cache and, with `--delete`, removes what nothing uses (#2506); `install.ps1` runs it
+  in the background under 150 GB free. With the pinned toolkit as `--toolkit`, set `MODKIT_CASCLIB` (#3032).
 
 ## Art makers
 
@@ -75,6 +81,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `make_inventory_lock.py`: the inventory padlock buttons from PD2's padlock (#1578).
 - `make_legacy_stash.py`: the Legacy stash layout and its DC6 art. No test: run once; its output is committed.
 - `make_map_item_icons.py`: packs the owner-supplied map art into the map item paths (#2810). No test: run once; its output is committed.
+- `map_immunities.py`: writes each map item's immunity tooltip strings from the map monsters (#3122). Test: `test_map_immunities.py`.
 - `make_pad_stash_art.py`: the controller Maps and Bossing stash art (#1686). No test: run once; its output is committed.
 - `make_stash_glow.py`: the Maps tab's tier and base glow (#2116). No test: run once; its output is committed.
 

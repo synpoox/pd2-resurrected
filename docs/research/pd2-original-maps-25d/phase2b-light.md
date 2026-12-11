@@ -32,7 +32,8 @@ The light is scaled to D2R's own level on the same biome (`--stock-level`: act4_
 | Classic | D2R native | UberDiabloLvl (PD2 137: 140, 255/255/255; stock 103: 140, white) |
 |---|---|---|
 | ambient Intensity x RGB | `global_key_light` colour (linear, brightest = 1). Power = the stock day file's key x (linear ambient / the stock level's linear ambient) | key (1, 1, 1), power 25 (stock act4_fort_day: 25) |
-| no sky fill | `iblIntensity` 0, fog densities 0, LUT `env/lut/default.dds` | same (stock ibl is 0 too) |
+| ambient fill | the stock day file's `iblIntensity`, unscaled (D2R's dungeon biomes light the floor by it alone; at 0 the floor past the player's pool was black, #2944). Fog densities 0, LUT `env/lut/default.dds` | 0 (stock ibl is 0) |
+| key light direction | the biome's; one that points up (`expansion_baallair`'s unused key) is turned to act4_fort's, down at 45 degrees (#2944) | act4_fort's |
 | no specular light | `global_key_light` `specularContribution` 0. The player's lights keep theirs. This follows the #2342 rule (PR #2347): blacks stay black | 0 |
 | player light | the stock day file's `playerUnitLightPower`, `DistanceScaler`, `Attenuation` | 2125, 1.333, 5.5 |
 | lamp (objects.txt Lit0 / Lit1-2 with InitFn, or a light monster that never moves and cannot be killed) | `PointLightDefinitionComponent` in the stock form (D2R fortress.json fireplace): power 3500, attenuation 4, radius 2 x Light, height 6, colour linear | 22 lights: 18 red (255,100,100) Light 8/12, 3 warm (255,236,176) Light 19, 1 blue (100,100,255) Light 19 |

@@ -126,6 +126,62 @@ class RegisterTest(unittest.TestCase):
         self.assertTrue(any("moved or resized" in p for p in rows[0]["problems"]), rows[0])
         self.assertEqual(arts, {})
 
+    def test_a_detached_speck_does_not_set_the_scale(self):   # #3037: one dot at a cell's far edge doubled its box
+        from PIL import Image
+        wall = np.zeros((108, 88, 4), np.uint8)
+        wall[4:104, 4:44] = self.cells["w"][::4, ::4]   # the body, then a 2 px speck 36 px right of it
+        wall[50:52, 82:84] = (20, 20, 20, 255)
+        Image.fromarray(wall).save(self.ex / "speck_atlas.png")
+        (self.ex / "speck_atlas.json").write_text(json.dumps({"atlas": "speck", "size": [88, 108],
+                                                             "tiles": {"s": {"atlas_xy": [4, 4], "sprite_rect": [0, -100, 80, 0]}}}))
+        Image.fromarray(np.kron(wall, np.ones((4, 4, 1), np.uint8))).save(self.up / "speck_atlas.png")
+        s = blank()
+        boxes = []
+        for at, scale in (((100, 40), G), ((512 + 100, 40), G * 0.5)):   # the body painted right-sized, then resized
+            draw(s, self.cells["w"], at, scale)
+            boxes.append([at[0], at[1], at[0] + 320 * G, at[1] + 400 * G])
+        rows, arts, _ = self.run_sheet(s, [{"atlas": "speck", "tile": "s", "guide_box": b} for b in boxes])
+        self.assertEqual(rows[0]["problems"], [], rows[0])
+        self.assertIn(0, arts)
+        self.assertTrue(any("moved or resized" in p for p in rows[1]["problems"]), rows[1])
+        slot = np.full((R.SLOT, R.SLOT, 3), GREY, np.uint8)   # a cell in parts: each part under PIECE_MIN, all over it
+        for x in (40, 200, 360):
+            slot[100:140, x:x + 20] = 30
+        self.assertEqual(R.piece(slot)[1], (40, 100, 380, 140))
+        with self.assertRaises(R.RegisterError):
+            R.piece(np.where(np.arange(R.SLOT)[None, :, None] < 100, slot, GREY).astype(np.uint8))
+        noise = np.full((R.SLOT, R.SLOT, 3), GREY, np.uint8)   # 40 specks of 60 px: over PIECE_MIN in all, still no piece
+        for i in range(40):
+            noise[20 + i // 8 * 60:30 + i // 8 * 60, 20 + i % 8 * 50:26 + i % 8 * 50] = 30
+        with self.assertRaises(R.RegisterError):
+            R.piece(noise)
+
+    def test_a_kept_speck_under_the_pieces_cut_does_not_read_as_a_resize(self):   # #3047: siege wall_7_18_0
+        B = np.zeros((200, 500, 4), np.uint8)
+        B[:, :300, :3] = (20 + (np.arange(300) // 10 % 2) * 40)[None, :, None]   # striped body, 60000 px
+        B[:, :300, 3] = 255
+        B[100:120, 480:496] = (30, 30, 30, 255)   # 320 px: over SPECK of the cell, under piece()'s 0.8% of the body
+        self.assertTrue(R.SPECK * (60000 + 320) < 320 < 0.008 * 60000)
+        slot = np.full((R.SLOT, R.SLOT, 3), GREY, np.uint8)
+        slot[100:260, 20:260] = R.resize(np.ascontiguousarray(B[:, :300, :3]), (240, 160))   # painted at the guide's 0.8
+        slot[180:196, 404:417] = 30   # the painting keeps the speck (208 px), piece() drops it
+        self.assertEqual(R.piece(slot)[1], (20, 100, 260, 260))
+        cand, box, k, move = R.register(slot, B, (0.8, 0.8))
+        self.assertEqual(box, [20, 100, 260, 260])
+        self.assertAlmostEqual(k, 1.25, places=2)
+        self.assertLessEqual(max(map(abs, move)), 2)
+
+    def test_a_speck_in_scale_range_does_not_squeeze_the_fit(self):   # #3076: hellcaves lava floors
+        B = np.zeros((200, 500, 4), np.uint8)
+        B[:, :300, :3] = (20 + (np.arange(300) // 10 % 2) * 40)[None, :, None]
+        B[:, :300, 3] = 255
+        B[100:120, 330:346] = (30, 30, 30, 255)   # full box 346 wide: the body alone reads 0.87 of the guide, in range
+        slot = np.full((R.SLOT, R.SLOT, 3), GREY, np.uint8)
+        slot[100:260, 20:260] = R.resize(np.ascontiguousarray(B[:, :300, :3]), (240, 160))
+        _cand, _box, k, move = R.register(slot, B, (0.8, 0.8))
+        self.assertAlmostEqual(k, 1.25, places=2)
+        self.assertLessEqual(max(map(abs, move)), 2)
+
     def test_lock_holds_a_brighter_painting(self):
         s = blank()
         rows, arts, _ = self.run_sheet(s, [self.entry("f", draw(s, self.cells["f"], (30, 140), lift=40)),
@@ -177,6 +233,62 @@ class RegisterTest(unittest.TestCase):
             self.assertLess(abs(float(edge.mean()) - 60), 3)
         self.assertTrue((px[:, R.RIM + 2:w - R.RIM - 2] == before[:, R.RIM + 2:w - R.RIM - 2]).all())   # the interior is untouched
         self.assertTrue((px[..., 3] == 255).all())                                                      # alpha never changes
+
+    def test_keep_rim_takes_out_a_rim_that_varies_by_row(self):   # #3045: one shift per depth left the bright rows
+        h, w = 240, 120
+        B = np.zeros((h, w, 4), np.uint8)
+        B[..., :3], B[:, 10:, 3] = 60, 255
+        B[::3, 9, 3] = 60                                        # a soft 1 px fringe on a third of the rows
+        px = B.copy()
+        lift = np.clip(40 * np.sin(np.arange(h) / 12), 0, None)   # bright in some rows, none in others
+        px[:, 9:13, :3] = (60 + lift[:, None, None]).astype(np.uint8)
+        R.keep_rim(px, B)
+        edge = R.U._lum(px)[:, 10] - R.U._lum(B)[:, 10]
+        self.assertLess(np.percentile(edge, 90), 6, "the bright rows lose their rim")
+        self.assertLess(np.mean(np.abs(edge) > 8), 0.1)
+        self.assertTrue((px[:, R.RIM + 12:w - R.RIM - 2] == B[:, R.RIM + 12:w - R.RIM - 2]).all())
+        self.assertTrue((px[..., 3] == B[..., 3]).all())
+
+    def test_keep_rim_leaves_a_piece_without_a_rim_byte_for_byte(self):   # #3045: only sides that read as a line change
+        rng = np.random.default_rng(3)
+        B = np.zeros((200, 100, 4), np.uint8)
+        B[..., :3], B[:, 5:95, 3] = 70, 255
+        px = B.copy()
+        px[..., :3] = np.clip(70 + rng.integers(-6, 7, (200, 100, 3)), 0, 255)
+        before = px.copy()
+        R.keep_rim_rows(px, B)
+        self.assertTrue((px == before).all())
+
+    def test_sheet_keeps_the_rim_of_every_piece_but_no_floor(self):   # #3018: opt-in left Act 1 joins with lines
+        s = blank()
+        entries = [self.entry("f", draw(s, self.cells["f"], (30, 140))), self.entry("w", draw(s, self.cells["w"], (1024 + 180, 60)))]
+        seen, real = [], R.keep_rim
+        R.keep_rim = lambda px, B: seen.append(px.shape) or real(px, B)
+        try:
+            self.run_sheet(s, entries)
+        finally:
+            R.keep_rim = real
+        self.assertEqual(seen, [self.cells["w"].shape])
+
+    def test_a_flat_one_colour_floor_keeps_its_cell_when_owner_accepted(self):   # #3049: raised "no area to lock"
+        from PIL import Image
+        for d in (self.ex, self.up):   # the floor diamond in one flat dark colour, which the lock leaves to the cell
+            p = d / "t_floor_atlas.png"
+            px = np.asarray(Image.open(p)).copy()
+            px[..., :3] = 48
+            Image.fromarray(px).save(p)
+        cell = self.cells["f"].copy()
+        cell[..., :3] = 48
+        s = blank()
+        entry = self.entry("f", draw(s, cell, (30, 140), lift=6))
+        rows, arts, _ = self.run_sheet(s, [entry])
+        self.assertEqual(arts, {})
+        self.assertTrue(any("no area to lock" in p for p in rows[0]["problems"]), rows[0])
+        rows, arts, _ = R.sheet({"name": "t", "entries": [entry]}, s, self.ex, self.up,
+                                {rows[0]["tile_sha256"]: {"gate": "flat", "reason": "r"}})
+        self.assertEqual(rows[0]["problems"], [])
+        self.assertEqual(rows[0]["accepted"]["reason"], "r")
+        np.testing.assert_array_equal(arts[0], cell)   # the 4x cell, painting ignored
 
     def test_tile_sha_ignores_hidden_rgb(self):
         S = np.zeros((4, 4, 4), np.uint8)

@@ -2,13 +2,20 @@
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
 
+#include "phasing.h"
+
 namespace itemrules {
 
 // --- Skill while equipped and phasing (docs/research/items/ir7-equipped-items.md) -------------------------------------
 // PD2 copies D2's item aura for item_skillonequip (0x1036f640, 0x10345cc0): the skill runs as an item aura at the
 // stat's level. D2R's stat callback has no case for stat 375, so core-rules hands it item_aura's case, and the aura's
 // tick reads item_skillonequip where it reads item_aura.
+// PD2's 0x1036f640 also puts the skill on the wearer's list, as 1.13c's item_nonclassskill case does: #10708 (no
+// owner -1 entry) -> #10008 add, #10302 base level 0, the player's skill packet, #10056; at 0 #10302 removes it. D2R's
+// item_nonclassskill case (0x4701e2) is that sequence, so stat 375 goes there too. Blade Shield's srvdo 54 (0x56f610)
+// and Thunder Storm's srvdo 29 (0x554e3b) look the skill up on the list (0x33dd40) and do nothing without it (#3069).
 constexpr int32_t StatItemAura = 151;
+constexpr int32_t StatNonClassSkill = 97;  // item_nonclassskill
 constexpr int32_t StatSkillOnEquip = 375;  // item_skillonequip, merged id (PD2 191)
 constexpr int32_t SkillPhasing = 674;      // Phasing SelfAura, merged id (PD2 605): Spectral Plate
 constexpr int32_t SkillCharge = 107, SkillMonCharge = 486, SkillArmageddonSelfAura = 662;  // merged (PD2 107, 415, 593)
@@ -21,22 +28,25 @@ std::atomic<uint32_t> g_equipCallbacks {0};
 std::atomic<uint32_t> g_equipTicks {0};
 std::atomic<uint32_t> g_phasing {0};
 
-// PD2's 0x10380c50: while Phasing SelfAura is equipped, the unit's path leaves out the unit collision bits
-auto SetPhasing(Unit* unit, bool on) noexcept -> void {
+// PD2's 0x10380c50: while Phasing SelfAura is equipped or Blaze is active, the unit's path leaves out the unit
+// collision bits
+// True when the mask changed.
+auto SetPhasing(Unit* unit, bool on) noexcept -> bool {
 	using namespace d2r::rva;
 	uint8_t* path = At<uint8_t*>(unit, UnitPath);
 	const int32_t type = At<int32_t>(unit, UnitType);
 	if (path == nullptr || (type != UnitPlayer && type != UnitMonster)) {
-		return;
+		return false;
 	}
 	const uint32_t bits = type == UnitPlayer ? PhasingBitsPlayer : PhasingBitsMonster;
 	const uint32_t mask = At<uint32_t>(path, PathCollisionMask);
 	const uint32_t want = on ? mask & ~bits : mask | bits;
 	if (want == mask) {
-		return;
+		return false;
 	}
 	d2r::Engine<void (*)(uint8_t*, uint32_t) noexcept>(PathSetCollisionMask)(path, want);
 	++g_phasing;
+	return true;
 }
 
 // The key carries the game's id, not its pointer: a recount queued as a game ends can run after D2R freed it, and
@@ -47,20 +57,30 @@ auto RecountKey(Game* game, Unit* unit) noexcept -> uintptr_t {
 	       static_cast<uintptr_t>(At<uint16_t>(unit, UnitType)) << 32 | At<uint32_t>(unit, UnitIdField);
 }
 
-void RecountEthereal(const D2RL::PluginContext*, void* user) noexcept {
+// The live game and unit a RecountKey names, or null (the game or the unit is gone)
+auto KeyedUnit(uintptr_t key, Game** gameOut) noexcept -> Unit* {
 	using namespace d2r::rva;
-	const auto key = reinterpret_cast<uintptr_t>(user);
 	const auto id = static_cast<uint16_t>(key >> 48);
 	const uint64_t gameKey = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(id);
 	Game* game = gameKey != 0 ? d2r::Engine<Game* (*)(uint64_t) noexcept>(d2r::sig::GameById)(gameKey) : nullptr;
 	if (game == nullptr || At<uint16_t>(game, GameIdField) != id) {
-		return;  // the game is gone: its units with it
+		return nullptr;  // the game is gone: its units with it
 	}
-	Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(
+	*gameOut = game;
+	return d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(
 		game, static_cast<int32_t>(static_cast<uint16_t>(key >> 32)), static_cast<uint32_t>(key));
-	if (unit != nullptr) {
+}
+
+void RecountEthereal(const D2RL::PluginContext*, void* user) noexcept {
+	Game* game = nullptr;
+	if (Unit* unit = KeyedUnit(reinterpret_cast<uintptr_t>(user), &game); unit != nullptr) {
 		RefreshOpBase(unit, StatEquippedEth);
 	}
+}
+
+// Blaze's phasing (PD2 Season 14) lives in skill/blaze_phasing.cpp; it shares these through phasing.h
+auto HasState(Unit* unit, int32_t state) noexcept -> bool {
+	return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::UnitHasState)(unit, state) != 0;
 }
 
 // --- Zero-charge skills stay on the skill list (#1992) -------------------------------------------------------------
@@ -153,11 +173,14 @@ auto EquipStatCallback(Game* game, Unit* unit, Unit* item, uint64_t statLayer, i
 		return result;
 	}
 	const uint32_t layer = static_cast<uint32_t>(statLayer);
+	// The skill list first, then the aura, as PD2's order on equip
+	original(game, unit, item, (static_cast<uint64_t>(StatNonClassSkill) << 32) | layer, oldValue, newValue);
 	const uint64_t result = original(game, unit, item, (static_cast<uint64_t>(StatItemAura) << 32) | layer, oldValue,
 	                                 newValue);
 	if (unit != nullptr) {
 		if (layer == static_cast<uint32_t>(SkillPhasing)) {
-			SetPhasing(unit, newValue > 0);  // item_aura's case starts the aura at newValue (0x4705f6)
+			// item_aura's case starts the aura at newValue (0x4705f6); taking the item off leaves Blaze's phasing
+			SetPhasing(unit, pd2::phasing::Wanted(HasState(unit, pd2::phasing::StateBlaze), newValue > 0));
 		}
 		const uint32_t n = ++g_equipCallbacks;
 	}
@@ -221,12 +244,14 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 	    d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(unit) != 0) {
 		g_itemAuraTickOriginal(game, unit, key, skill, stateKey);  // finds no item_aura level: removes the event
 		if (skill == SkillPhasing) {
-			SetPhasing(unit, level > 0);
+			SetPhasing(unit, pd2::phasing::Wanted(HasState(unit, pd2::phasing::StateBlaze), level > 0));
 		}
 		return;
 	}
 	const auto stateKeyOf = d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitStateKey);
-	const auto setStateKey = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(SetUnitStateKey);
+	// By signature, never rva::SetUnitStateKey: that is a loader thunk in .maho, whose layout differs per loader build (the fixed
+	// 93847 RVA held data on loader 1.4.0 and faulted, #3069); the signature follows D2R's own call to it
+	const auto setStateKey = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetUnitStateKey);
 	const auto setFlag = d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(SetUnitFlag);
 	const int32_t savedKey = stateKeyOf(unit);
 	setStateKey(unit, stateKey);
@@ -270,8 +295,9 @@ auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t s
 static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
 	using namespace d2r::rva;
 	const bool zeroFound = FindZeroChargeSkills(context);  // before the init hook hands out a callback
-	// Both or neither: a callback without the tick would start item_skillonequip's aura and stop it at its first tick
-	const bool tick = context->InstallInlineHook(ItemAuraTick, ItemAuraTickEntry, sizeof(ItemAuraTickEntry),
+	// Both or neither: a callback without the tick would start item_skillonequip's aura and stop it at its first tick.
+	// The tick swaps the unit's state key, so it needs the setter (#3069)
+	const bool tick = d2r::sig::SetUnitStateKey.state == sigscan::State::Ok && context->InstallInlineHook(ItemAuraTick, ItemAuraTickEntry, sizeof(ItemAuraTickEntry),
 	                                             EquipAuraTick, &g_itemAuraTickOriginal);
 	const bool equip = tick && context->InstallInlineHook(StatCallbackInit, StatCallbackInitEntry,
 	                                                      sizeof(StatCallbackInitEntry), EquipStatCallbackInit,
@@ -282,3 +308,12 @@ static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemRepor
 	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback hook)");
 }
 PD2R_ITEM_RULE(InstallItemEquip, 80)
+
+namespace pd2::phasing {
+auto SetPhasing(d2r::Unit* unit, bool on) noexcept -> bool { return itemrules::SetPhasing(unit, on); }
+auto PhasingFromItem(d2r::Unit* unit) noexcept -> bool {
+	return itemrules::StatOf(unit, itemrules::StatSkillOnEquip, itemrules::SkillPhasing) > 0;
+}
+auto UnitKey(d2r::Game* game, d2r::Unit* unit) noexcept -> uintptr_t { return itemrules::RecountKey(game, unit); }
+auto KeyedUnit(uintptr_t key, d2r::Game** game) noexcept -> d2r::Unit* { return itemrules::KeyedUnit(key, game); }
+}  // namespace pd2::phasing

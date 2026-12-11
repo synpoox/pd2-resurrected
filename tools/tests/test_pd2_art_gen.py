@@ -27,7 +27,8 @@ class FixturePlan(unittest.TestCase):
         self.assertEqual(G.plan_bytes(G.plan(spec, tiles)), committed)
 
     def test_odd_tile_plans_are_reproducible(self):
-        for name in ("odd-tiles", "odd-halo-retry", "act4"):
+        for name in ("odd-tiles", "odd-halo-retry", "act2", "act2-retry", "act3", "act3-retry", "act4", "act4-retry", "act5-ice", "act5-ice-retry",
+                     "act5-siege", "act5-siege-retry"):
             spec = json.loads((DATA / f"{name}.spec.json").read_text("utf-8"))
             committed = (DATA / f"{name}.plan.json").read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(G.plan_bytes(G.plan(spec, G.read_tiles(DATA / f"{name}.tiles.tsv"))), committed, name)
@@ -125,6 +126,12 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual((status["done"], status["sheets"]), (1, 3))
         ledger = [json.loads(x) for x in (self.store / "ledger.jsonl").read_text().splitlines()]
         self.assertEqual([(x["event"], x["sheet"], x["raw"]) for x in ledger], [("import", "b1-floor-001", res["raw"])])
+        # #3017: guide records the export entries it read; a call row carries them for prune_25d_cache
+        exports = json.loads((self.store / "plans/p/b1/status.json").read_text())["exports"]
+        self.assertTrue(exports)
+        G.call(self.store, Path(self.run_guide(plan)[0]["request"]), "s1")
+        row = [json.loads(x) for x in (self.store / "ledger.jsonl").read_text().splitlines()][-1]
+        self.assertEqual((row["event"], row["exports"]), ("call", exports))
 
         other = Path(self.run_guide(plan)[0]["request"])
         with self.assertRaisesRegex(SystemExit, "already the result"):

@@ -1,0 +1,19 @@
+{
+ "name": "l3075-paint",
+ "batches": [
+  {
+   "name": "pd2art-l3075-paint",
+   "maps": [
+    "frozenriver2",
+    "frozenriver3",
+    "hellcaves",
+    "hellcavefortress"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and each tile's own original palette at the same hue, saturation and brightness. Each slot is a separate tile: never carry colors or materials from one slot into another. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief, grain and fracture lines. Preserve plain medium-grey sheet background and all empty slots. No recolor, no color shift, no added light effects or glow, no extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join.",
+    "floor": "Keep every diamond's four corners fixed and preserve tile joins. Keep flat dark areas flat. Where a tile shows a lava crack network, keep its original glowing orange, yellow and red crack colors exactly, with every crack in the same place, at the same width and brightness, running to the same points on the tile edges; the cracks are molten lava, never grey, pink, chains, metal or streaks, and the dark rock between them keeps its color with fine rock grain only. Where a tile shows ice, shale or wood, keep its dark blue-grey and teal colors and patterns in their own places, with fine translucent ice cracks inside the existing areas only.",
+    "wall": "Retouch each separate ice bank, sheer cliff face, stalagmite or rock overhang in its own slot, in its dark blue-grey and teal palette. Keep the exact silhouette, the horizontal rock top and vertical wall faces, and the holes and shadows as in the reference. Resolve overlapping thin ice facets and dark rock strata, preserving existing frost colors and any wood posts or frozen props."
+   }
+  }
+ ]
+}

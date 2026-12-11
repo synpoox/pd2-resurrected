@@ -2,7 +2,7 @@
 lock and gates, art and provenance written to the content-addressed art store.
 
     py -3 tools/pd2_art_register.py sheet --layout L.json --raw RAW.png --export DIR --up DIR [--store DIR]
-                                          [--meta META.json] [--out REPORT.json] [--keep-rim] [--dry-run]
+                                          [--meta META.json] [--out REPORT.json] [--dry-run]
 
 A sheet is a picture of up to COLS x ROWS slots of SLOT px on flat grey, one piece per slot, painted from a guide; its
 layout lists the tiles it shows: {"name", "entries": [{"atlas": "<name>", "tile": "<tile>", "guide_box": [x0, y0, x1,
@@ -11,13 +11,15 @@ tile's whole 4x cell, in sheet px, which gives its slot and the scale the painte
 pd2_25d_upscale.py `atlas` output built from it (the current 4x art, the reference). Per entry:
 
   register  the piece is what differs from the slot's border grey by more than GREY_DIFF, closed, specks dropped; its
-            box is fitted onto the 4x cell's alpha box, then moved by the phase correlation of its edges with the
-            cell's (at most SHIFT_MAX px). A piece scaled out of SCALE_RANGE of the guide's, or whose detail sits
-            further off, fails (moved or resized).
+            box is fitted onto the 4x cell's alpha box (without parts under SPECK of its opaque px when the whole box
+            misses SCALE_RANGE, #3037; then also without the parts piece() drops, #3047), then moved by the phase correlation of its edges with the cell's (at most
+            SHIFT_MAX px; a box in range but over 5% off the guide's scale also drops piece()'s specks when that fits, #3076). A piece scaled out of SCALE_RANGE of the guide's, or whose detail sits further off, fails
+            (moved or resized).
   lock      the pilot's maths (pd2r-2842 research doc 01 sections 2.4, 2.5): luma mean and spread matched to the 4x
             cell, 53% of its large-scale shading restored, chroma = the cell's plus 24% of the painted difference,
-            feathered back to the cell at the rim; flat dark floor areas keep the cell. Then MXL2012-D2R's corrections
-            (pd2_art_mxl.py): floors match_paving_tone and clear_void_floors, sprites lift_shadows.
+            feathered back to the cell at the rim; flat dark floor areas keep the cell. A cell with no area left to lock (a
+            flat one-colour floor, #3049) keeps its 4x cell and fails `flat` unless owner-accepted per tile sha. Then
+            MXL2012-D2R's corrections (pd2_art_mxl.py): floors match_paving_tone and clear_void_floors, sprites lift_shadows.
   alpha     always the 4x cell's: the painting never changes a silhouette.
   gates     alpha equal to the pipeline's; pd2_25d_upscale.check_cell (ALPHA_LOSS_MAX, HALO_MAX, SEAM_MAX) against
             the 1x cell; residual offset after the fit (edge phase correlation against the low-passed 4x cell) at
@@ -25,9 +27,11 @@ pd2_25d_upscale.py `atlas` output built from it (the current 4x art, the referen
             Only seam, halo and alpha fail a tile (owner, #2925); the offset, luma and dE00 readings stay in the row's
             report_only. A tile the owner accepted on a gate is listed with its reason in data/pd2_art/owner-accepted.json.
 
---keep-rim (a halo retry sheet, #2927) adds one step after the lock: each piece's edge columns, RIM px deep, take the 4x
-cell's mean luma, row by row from the piece's own left and right edge, so a painted rim brighter or darker than its cell
-does not read as a line along the piece. Off by default: no other registration runs it.
+keep_rim (#2927) runs after the lock on every tile that is not a floor: each piece's edge columns, RIM px deep, take the
+4x cell's mean luma, row by row from the piece's own left and right edge, so a painted rim brighter or darker than its
+cell does not read as a line where the piece meets its neighbour; a side that still shows a line then takes the rest
+row by row (keep_rim_rows, #3045). The halo gate averages the whole edge band and the seam
+gate reads floors only, so neither catches such a line; it was opt-in until #3003's Act 1 tents showed them (#3018).
 
 A tile that passes is written to the store as a PNG (RGBA, the 4x cell's size), keyed for lookup by tile_sha: sha256
 of the 1x cell's size, alpha and opaque RGB, so one painting serves every atlas and map that lays the tile. Then one
@@ -36,7 +40,7 @@ shas, date, reviewer, approver; every entry's gates and art sha) goes in too; --
 objects are immutable: an existing object whose bytes do not hash to its name stops the run (never rewritten).
 Exit 1 when any entry fails; the passing ones are still stored. No network, no model call.
 
-Store: --store, else PD2R_ART_STORE (one is required, also for --dry-run); layout of the toolkit's hdkit.store
+Store: --store, else PD2R_ART_STORE (one is required, also for --dry-run); layout of the toolkit's assetkit.store
 (objects/sha256/<2 hex>/<sha256>), published exclusively (put). --out must be a new file outside the store.
 """
 import argparse
@@ -62,8 +66,9 @@ ACCEPTED = HERE / "data" / "pd2_art" / "owner-accepted.json"
 SCALE = 4
 SLOT, COLS, ROWS = 512, 3, 2               # the pilot's sheet: 1536 x 1024, 6 slots
 GREY_DIFF = 13                             # a piece pixel differs from the slot's grey by more than this
-PIECE_MIN = 1800                           # px of the largest piece component in a slot
+PIECE_MIN = 1800                           # px of the largest piece component in a slot (else of all its kept parts, #3037)
 SCALE_RANGE = ((0.68, 1.42), (0.67, 1.44))  # x, y: painted box over the guide's box of the cell's alpha
+SPECK = 0.005                              # share of the cell's opaque px: a part this small is left out of its box (#3037)
 SHIFT_MAX = 16.0                           # px at 4x: the fit's move after the box fit (#2925: a whole-sprite shift of up to 16 is corrected)
 OFFSET_MAX = 2.0                           # px at 4x: residual offset after the fit
 LUMA_SHIFT_MAX = 1.0                       # levels: mean luma of the art against the 4x cell
@@ -77,6 +82,10 @@ LUMA = np.array([0.21, 0.72, 0.07], np.float32)   # the pilot's luma for the loc
 
 class RegisterError(ValueError):
     pass
+
+
+class NoLockArea(RegisterError):
+    """The lock area is empty: a flat one-colour or too thin cell, which the lock leaves to the 4x cell everywhere (#3049)."""
 
 
 # ---- small image helpers (numpy only) ----------------------------------------------------------------------------------
@@ -155,6 +164,11 @@ def resize(a: np.ndarray, size: tuple, nearest: bool = False) -> np.ndarray:
 
 
 # ---- register, lock ----------------------------------------------------------------------------------------------------
+def kept(sizes: np.ndarray) -> np.ndarray:
+    """Component sizes (0 = background) -> the parts a piece keeps: not a speck under 22 px or 0.8% of the largest."""
+    return sizes >= max(22, sizes.max() * 0.008)
+
+
 def piece(slot: np.ndarray) -> tuple:
     """(mask, box l t r b) of the painted piece in one slot (uint8 RGB)."""
     d = slot.astype(np.float32)
@@ -163,9 +177,11 @@ def piece(slot: np.ndarray) -> tuple:
     lab = components(shrink(U._grow(fg, 2), 2))
     sizes = np.bincount(lab.ravel())
     sizes[0] = 0
-    if sizes.max() <= PIECE_MIN:
-        raise RegisterError(f"no piece in the slot (largest {sizes.max()} px)")
-    found = (sizes >= max(22, sizes.max() * 0.008))[lab]
+    keep = kept(sizes)
+    # a cell in several parts is painted in parts (#3037); scattered noise specks are not a piece
+    if sizes.max() <= PIECE_MIN and (sizes[keep].sum() <= PIECE_MIN or sizes.max() <= PIECE_MIN // 4):
+        raise RegisterError(f"no piece in the slot (largest {sizes.max()} px, {sizes[keep].sum()} px in all)")
+    found = keep[lab]
     y, x = np.nonzero(found)
     return found, (int(x.min()), int(y.min()), int(x.max()) + 1, int(y.max()) + 1)
 
@@ -175,15 +191,37 @@ def register(slot: np.ndarray, B: np.ndarray, guide: tuple, keep_moved: bool = F
     `guide`: (x, y) scale the guide drew the 4x cell at. keep_moved: the owner accepted this tile on the `moved` gate
     (owner-accepted.json): a piece too far off is not moved back, it stays where the painting landed (#2926)."""
     found, (pl, pt, pr, pb) = piece(slot)
-    ys, xs = np.nonzero(B[..., 3] > 0.18 * 255)
-    if not len(ys):
+    opaque = B[..., 3] > 0.18 * 255
+    if not opaque.any():
         raise RegisterError("the 4x cell has no alpha")
-    tx, ty, tw, th = int(xs.min()), int(ys.min()), int(xs.max()) + 1 - int(xs.min()), int(ys.max()) + 1 - int(ys.min())
-    sx, sy = (pr - pl) / tw, (pb - pt) / th
     (x0, x1), (y0, y1) = SCALE_RANGE
-    if not (x0 < sx / guide[0] < x1 and y0 < sy / guide[1] < y1):
-        raise RegisterError(f"piece is {sx / guide[0]:.2f} x {sy / guide[1]:.2f} of the guide's (box {[pl, pt, pr, pb]}):"
-                            " moved or resized")
+
+    def fit(m):
+        ys, xs = np.nonzero(m)
+        tx, ty, tw, th = int(xs.min()), int(ys.min()), int(xs.max()) + 1 - int(xs.min()), int(ys.max()) + 1 - int(ys.min())
+        sx, sy = (pr - pl) / tw, (pb - pt) / th
+        return (tx, ty, tw, th, sx, sy), x0 < sx / guide[0] < x1 and y0 < sy / guide[1] < y1
+    def off(f):
+        return max(abs(f[4] / guide[0] - 1), abs(f[5] / guide[1] - 1))
+    full, ok = fit(opaque)
+    if ok and off(full) > 0.05:   # a speck piece() drops can squeeze the fit and still be in range (#3076)
+        lab = components(opaque)
+        sizes = np.bincount(lab.ravel())
+        sizes[0] = 0
+        body = fit(kept(sizes)[lab])[0] if kept(sizes).any() else full
+        full = body if off(body) <= 0.05 else full
+    tx, ty, tw, th, sx, sy = full
+    if not ok:   # the painting leaves out a cell's detached specks (one opaque dot at its far edge doubles the box, #3037)
+        lab = components(opaque)
+        sizes = np.bincount(lab.ravel())
+        sizes[0] = 0
+        body, ok = fit((sizes >= min(SPECK * sizes.sum(), sizes.max()))[lab])
+        if not ok:   # piece()'s own speck rule on the cell too: a speck the painting keeps but piece() drops (#3047)
+            body, ok = fit(kept(sizes)[lab])
+        if not ok:
+            raise RegisterError(f"piece is {sx / guide[0]:.2f} x {sy / guide[1]:.2f} of the guide's ({body[4] / guide[0]:.2f} x "
+                                f"{body[5] / guide[1]:.2f} without specks; box {[pl, pt, pr, pb]}): moved or resized")
+        tx, ty, tw, th, sx, sy = body
     art = resize(np.ascontiguousarray(slot[pt:pb, pl:pr]), (tw, th)).astype(np.float32)
     mask = resize(found[pt:pb, pl:pr].astype(np.uint8) * 255, (tw, th), nearest=True) > 0
 
@@ -209,7 +247,7 @@ def normalize(source: np.ndarray, cand: np.ndarray, a: np.ndarray, mask: np.ndar
     sy, gy = source @ LUMA, cand @ LUMA
     area = mask > 0.40
     if not area.any():
-        raise RegisterError("no area to lock (cell too thin)")
+        raise NoLockArea("no area to lock (flat one-colour or thin cell)")
     y = (gy - gy[area].mean()) * np.clip(sy[area].std() / max(1, gy[area].std()), 0.72, 1.24) + sy[area].mean()
     y = y + 0.53 * (masked_blur(sy, a, 22 * k) - masked_blur(y, a, 22 * k))
     sc, gc = source - sy[..., None], cand - gy[..., None]
@@ -246,12 +284,17 @@ def keep_coarse(px: np.ndarray, B: np.ndarray, k: float) -> None:
 
 
 RIM = 16   # painted px: how far in from a piece's left and right edge the luma is matched to the 4x cell's
+VISIBLE = 128                      # alpha from which a 4x px is drawn solid: a row's visible edge (the fringe below is soft)
+EDGE_STEP, EDGE_LEN = 8, 24       # a side reads as a line: its first visible column, blurred along y, more than EDGE_STEP
+                                   # luma off the cell's on at least EDGE_LEN rows (6 classic px; a rim is often local, #3045)
+ROW_SIGMA = 6.0                    # 4x px: the per-row rim shift is blurred along y only
 
 
 def keep_rim(px: np.ndarray, B: np.ndarray) -> None:
     """Column by column inward from each row's first and last opaque pixel, RIM px deep, the art takes the 4x cell's mean
     luma: a painted rim brighter or darker than its cell's reads as a line along a piece's edge and fails the halo gate
-    (#2927). The shifts are smoothed across columns and fade out at RIM; in place."""
+    (#2927). The shifts are smoothed across columns and fade out at RIM. A side whose first visible column still reads as
+    a line after that takes the rest row by row (keep_rim_rows, #3045); in place."""
     h, w = px.shape[:2]
     bop = px[..., 3] > 0
     rows = bop.any(1)
@@ -268,6 +311,42 @@ def keep_rim(px: np.ndarray, B: np.ndarray) -> None:
         s = np.convolve(np.pad(s, 1, mode="edge"), np.ones(3) / 3, mode="valid") * fade
         shift[near] = s[d[near]]
     px[..., :3] = np.clip(np.rint(px[..., :3] + shift[..., None]), 0, 255).astype(np.uint8)
+    keep_rim_rows(px, B)
+
+
+def keep_rim_rows(px: np.ndarray, B: np.ndarray) -> None:
+    """#3045: one shift per depth cannot take out a rim whose error varies row by row, and depth from the first alpha > 0
+    px mixes a soft fringe into the visible edge. On a side whose first visible column still reads as a line (EDGE_STEP, EDGE_LEN),
+    depth counts from each row's first and last px of alpha >= VISIBLE, the leftover luma difference per row and depth is
+    blurred along y (ROW_SIGMA) and taken out with the same RIM fade; fringe px outside the visible edge take depth 0's
+    shift. A side without such a line is left as it is, byte for byte; in place."""
+    h, w = px.shape[:2]
+    bop, vop = px[..., 3] > 0, B[..., 3] >= VISIBLE
+    rows = vop.any(1)
+    if rows.sum() < 8:
+        return
+    first, last = vop.argmax(1), w - 1 - vop[:, ::-1].argmax(1)
+    x = np.arange(w)[None, :]
+    dl, dr = x - first[:, None], last[:, None] - x
+    diff = U._lum(B) - U._lum(px)
+    fade = np.clip((RIM - np.arange(RIM)) / 4, 0, 1)
+    i = np.arange(h, dtype=np.float32)
+    g = np.exp(-0.5 * ((i[:, None] - i[None, :]) / ROW_SIGMA) ** 2)
+    ys = np.arange(h)[:, None]
+    half = rows[:, None] & (2 * np.arange(RIM)[None, :] <= (last - first)[:, None])   # depth on this side of the middle
+    shift = np.zeros((h, w), np.float32)
+    for d, other, cols in ((dl, dr, first[:, None] + np.arange(RIM)), (dr, dl, last[:, None] - np.arange(RIM))):
+        cols = np.clip(cols, 0, w - 1)
+        wt = (vop[ys, cols] & half).astype(np.float32)
+        s = (g @ (diff[ys, cols] * wt)) / np.clip(g @ wt, 1e-3, None) * (g @ wt > 1e-3)   # rows x depth
+        if (np.abs(s[wt[:, 0] > 0, 0]) > EDGE_STEP).sum() < EDGE_LEN:   # no line on this side: left byte for byte
+            continue
+        near = bop & rows[:, None] & (d < RIM) & (d <= other)
+        r = np.clip(d, 0, RIM - 1)
+        yy = np.broadcast_to(ys, (h, w))
+        shift[near] = s[yy[near], r[near]] * fade[r[near]]
+    if shift.any():
+        px[..., :3] = np.clip(np.rint(px[..., :3] + shift[..., None]), 0, 255).astype(np.uint8)
 
 
 def correct(px: np.ndarray, S: np.ndarray, rect: list, floor: bool) -> None:
@@ -387,7 +466,7 @@ def png(px: np.ndarray) -> bytes:
 
 
 def put(data: bytes, store: Path) -> str:
-    """Bytes into the store (hdkit.store layout) -> sha256. Published exclusively: written under tmp/, hash checked,
+    """Bytes into the store (assetkit.store layout) -> sha256. Published exclusively: written under tmp/, hash checked,
     then hard-linked to its name, which fails when the name exists (no check-then-replace race); an existing object is
     only read, never rewritten."""
     digest = hashlib.sha256(data).hexdigest()
@@ -426,7 +505,7 @@ def sha_file(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = None, rim: bool = False) -> tuple:
+def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = None) -> tuple:
     """-> (rows, art pixels by row index, input shas): every entry of one sheet registered, locked and gated."""
     from PIL import Image
     size = (COLS * SLOT, ROWS * SLOT)
@@ -463,15 +542,22 @@ def sheet(layout: dict, raw: np.ndarray, export: Path, up: Path, accept: dict = 
             cand, box, k, move = register(np.ascontiguousarray(raw[r * SLOT:(r + 1) * SLOT, col * SLOT:(col + 1) * SLOT, :3]),
                                           B, ((g[2] - g[0]) / (w * SCALE), (g[3] - g[1]) / (h * SCALE)),
                                           (accept or {}).get(row["tile_sha256"], {}).get("gate") == "moved")
-            px = np.dstack([np.clip(np.rint(lock(B, cand, floor, k)), 0, 255).astype(np.uint8), B[..., 3]])
+            try:
+                locked, flat = lock(B, cand, floor, k), []
+            except NoLockArea:   # #3049: nothing to lock, so the tile keeps its 4x cell; fails unless accepted on gate `flat`
+                locked, flat = B[..., :3], [f"{label}: no area to lock (flat one-colour or thin cell): keeps its 4x cell"]
+            px = np.dstack([np.clip(np.rint(locked), 0, 255).astype(np.uint8), B[..., 3]])
             correct(px, S, rect, floor)
             keep_coarse(px, B, k)
-            if rim:   # --keep-rim: a halo retry sheet only (#2927); no other registration runs it, so no stored art changes
+            if not floor:   # a piece's painted rim is a line at its joins (#2927, #3018); floors have pad_floor_edges and the seam gate
                 keep_rim(px, B)
             problems, metrics = gates(label, S, B, px, cand, U.FLOOR_GROWN if floor else 0)
+            if flat and (accept or {}).get(row["tile_sha256"], {}).get("gate") == "flat":   # exact gate, never a substring
+                row["accepted"], flat = {"problems": flat, "reason": accept[row["tile_sha256"]]["reason"]}, []
+            problems = flat + problems
             # a tile the owner accepted on a named gate (tools/data/pd2_art/owner-accepted.json): the miss stays in the row, the art is stored
             acc = (accept or {}).get(row["tile_sha256"])
-            ok = [p for p in problems if acc and acc["gate"] in p]
+            ok = [p for p in problems if acc and acc["gate"] != "flat" and acc["gate"] in p]
             if ok:
                 row["accepted"] = {"problems": ok, "reason": acc["reason"]}
                 problems = [p for p in problems if p not in ok]
@@ -496,14 +582,14 @@ def run(args) -> int:
     store = Path(store)
     out = out_path(args.out, store) if args.out else None
     layout =json.loads(Path(args.layout).read_text(encoding="utf-8"))
-    rows, arts, inputs = sheet(layout, U.load(args.raw)[..., :3], Path(args.export), Path(args.up), accept, args.keep_rim)
+    rows, arts, inputs = sheet(layout, U.load(args.raw)[..., :3], Path(args.export), Path(args.up), accept)
     for i, px in arts.items():
         data = png(px)
         rows[i]["art_sha256"] = hashlib.sha256(data).hexdigest() if args.dry_run else put(data, store)
         rows[i]["art_bytes"] = len(data)
     meta = json.loads(Path(args.meta).read_text(encoding="utf-8")) if args.meta else {}
     prov = {"tool": VERSION, "sheet": layout["name"], "layout": layout, "raw_sha256": sha_file(args.raw),
-            "inputs": inputs, "meta": meta, "keep_rim": bool(args.keep_rim), "gates": {"ALPHA_LOSS_MAX": U.ALPHA_LOSS_MAX, "HALO_MAX": U.HALO_MAX,
+            "inputs": inputs, "meta": meta, "keep_rim": "not floor", "gates": {"ALPHA_LOSS_MAX": U.ALPHA_LOSS_MAX, "HALO_MAX": U.HALO_MAX,
             "SEAM_MAX": U.SEAM_MAX, "OFFSET_MAX": OFFSET_MAX, "LUMA_SHIFT_MAX": LUMA_SHIFT_MAX, "DE00_MAX": DE00_MAX},
             "entries": rows}
     data = (json.dumps(prov, indent=1, sort_keys=True) + "\n").encode()
@@ -531,7 +617,6 @@ def main(argv=None) -> int:
     s.add_argument("--meta", help="JSON of request fields for the provenance (prompt, model, guide sha, ...)")
     s.add_argument("--out", help="write the provenance and its sha here (a new file outside the store)")
     s.add_argument("--accepted", help="owner-accepted list {tile sha: {gate, reason}} (default tools/data/pd2_art/owner-accepted.json)")
-    s.add_argument("--keep-rim", action="store_true", help="match each piece's edge columns to the 4x cell (a halo retry sheet, #2927)")
     s.add_argument("--dry-run", action="store_true", help="store nothing")
     args = ap.parse_args(argv)
     try:

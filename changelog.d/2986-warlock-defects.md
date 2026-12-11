@@ -1,1 +1,1 @@
-- Fix Warlock data defects (Flame Wave burn, grimoire group, Cleave arc, pet formulas, Abyss delay) (#2986).
+- Fix Flame Wave burn, grimoire affixes, Cleave, pet formulas, and Abyss cooldown (#2986).

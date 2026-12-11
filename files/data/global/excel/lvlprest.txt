@@ -1092,19 +1092,19 @@ Act 5 - Temple Entrance	1088	121	1	0	0	0	1	1	0	0	0	1	1	-4	1	Expansion/wildtemple
 Act 5 - Baal Entrance	1089	120	1	0	0	0	1	1	0	0	0	1	0	0	1	Expansion/mountaintop/MtnTop.ds1	0	0	0	0	0	29360148
 Act 5 - Pandemonium Finale	1090	136	1	0	1	0	0	1	0	0	0	1	0	0	1	Act1/Tristram/Tri_Town4.ds1	0	0	0	0	0	63
 Act 5 - Colossal Summit	1091	137	1	0	0	0	1	1	0	0	0	1	0	0	1	Garden/ColossalSummit/ColossalSummit.ds1	0	0	0	0	0	29360148
-Unused	1092	0	1	1	1	0	1	1	0	0	0	1	0	-4	1	Expansion/Map/hellcaves_palette.ds1	0	0	0	0	0	32767
+Unused	1092	0	1	1	1	0	1	1	0	0	0	0	0	-4	0	0	0	0	0	0	0	32767
 Cartographer Siege Border West	1093	0	1	0	1	0	1	1	16	16	0	0	0	0	3	Expansion/Siege/Brdr02c.ds1	Expansion/Siege/Brdr02c1.ds1	Expansion/Siege/Brdr02c2.ds1	0	0	0	64765
 Cartographer Siege Border East	1094	0	1	0	1	0	1	1	16	16	0	0	0	0	3	Expansion/Siege/Brdr04r.ds1	Expansion/Siege/Brdr04r1.ds1	Expansion/Siege/Brdr04r2.ds1	0	0	0	64765
 PD2R25D UberDiabloLvl	1095	170	1	1	1	0	1	1	0	0	0	1	1	-5	1	pd2r25d/uberdiablolvl.ds1	0	0	0	0	0	127
 PD2R25D RuinedCistern	1096	171	1	1	1	1	1	1	0	0	0	1	0	-4	3	pd2r25d/ruinedcistern.ds1	pd2r25d/ruinedcisternv2.ds1	pd2r25d/ruinedcisternv3.ds1	0	0	0	65159183
-Siege Map	1097	172	1	1	1	1	1	1	0	0	0	1	0	-4	2	pd2r25d/siege1.ds1	pd2r25d/siege2.ds1	0	0	0	0	2047
+Siege Map	1097	172	1	1	1	1	1	1	0	0	0	1	0	-4	2	pd2r25d/siege1.ds1	pd2r25d/siege2.ds1	0	0	0	0	536872959
 Sewers	1098	173	1	1	0	0	1	1	0	0	0	1	0	-4	3	pd2r25d/sewermap1.ds1	pd2r25d/sewermap2.ds1	pd2r25d/sewermap3.ds1	0	0	0	7
 Arcane	1099	174	1	0	0	0	1	1	0	0	0	1	0	-4	2	pd2r25d/arcanemap.ds1	pd2r25d/arcanemap2.ds1	0	0	0	0	3
 Kurast	1100	175	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/kurastopenwide.ds1	pd2r25d/kurastopenwide2.ds1	pd2r25d/kurastopenwide3.ds1	0	0	0	16383
 River Of Blood	1101	176	1	0	1	0	1	1	0	0	0	1	0	-4	4	pd2r25d/riverofblood.ds1	pd2r25d/riverofblood2.ds1	pd2r25d/riverofblood3.ds1	pd2r25d/riverofblood4.ds1	0	0	53256
 Lava	1102	177	1	1	1	1	1	1	0	0	0	1	0	-4	3	pd2r25d/lava1.ds1	pd2r25d/lava3.ds1	pd2r25d/lava5.ds1	0	0	0	2047
 Ice Map	1103	178	1	0	0	0	1	1	0	0	0	1	0	-4	3	pd2r25d/frozenriver1.ds1	pd2r25d/frozenriver2.ds1	pd2r25d/frozenriver3.ds1	0	0	0	1
-Desert Map	1104	179	1	0	1	0	1	1	0	0	0	1	3	5	1	pd2r25d/market2.ds1	0	0	0	0	0	4194288
+Desert Map	1104	179	1	0	1	0	1	1	0	0	0	1	3	5	1	pd2r25d/market2.ds1	0	0	0	0	0	8388592
 Jungle Map	1105	180	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/jungle1.ds1	pd2r25d/jungle2.ds1	pd2r25d/jungle3.ds1	0	0	0	15078
 Fortress Map	1106	181	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/fortress1.ds1	pd2r25d/fortress2.ds1	pd2r25d/fortress3.ds1	0	0	0	536860671
 Throne Map	1107	182	1	0	0	0	1	1	0	0	0	1	0	0	3	pd2r25d/throne1.ds1	pd2r25d/throne2.ds1	pd2r25d/throne3.ds1	0	0	0	95
@@ -1112,16 +1112,16 @@ Tomb Map	1108	183	1	0	0	0	1	1	0	0	0	1	0	0	4	pd2r25d/tomb1.ds1	pd2r25d/tomb2.ds1	
 Graveyard Map	1109	184	1	0	1	0	0	1	0	0	0	1	2	-4	3	pd2r25d/tristmap.ds1	pd2r25d/tristmapv2.ds1	pd2r25d/tristmapv3.ds1	0	0	0	268435199
 Caldeum Map	1110	185	1	1	1	0	0	1	0	0	0	1	2	-4	3	pd2r25d/caldeum.ds1	pd2r25d/caldeum2.ds1	pd2r25d/caldeum3.ds1	0	0	0	32767
 Pandemonium Map	1111	186	1	0	1	0	0	1	0	0	0	1	2	-4	3	pd2r25d/pandemonium.ds1	pd2r25d/pandemonium2.ds1	pd2r25d/pandemonium3.ds1	0	0	0	8191
-Spider Map	1112	187	1	1	1	1	1	1	0	0	0	1	0	-4	3	pd2r25d/spider_dungeon1.ds1	pd2r25d/spider_dungeon2.ds1	pd2r25d/spider_dungeon3.ds1	0	0	0	3
+Spider Map	1112	187	1	1	1	1	1	1	0	0	0	1	0	-4	3	pd2r25d/spider_dungeon1.ds1	pd2r25d/spider_dungeon2.ds1	pd2r25d/spider_dungeon3.ds1	0	0	0	262147
 Frozen Forest Map	1113	188	1	0	0	0	1	1	0	0	0	1	0	-4	3	pd2r25d/frozenforestv1.ds1	pd2r25d/frozenforestv2.ds1	pd2r25d/frozenforestv3.ds1	0	0	0	268435455
 Realm Of Torment	1114	189	1	0	0	0	1	1	0	0	0	1	0	-4	3	pd2r25d/realmoftorment1.ds1	pd2r25d/realmoftorment2.ds1	pd2r25d/realmoftorment3.ds1	0	0	0	24575
 Pit Of Despair	1115	190	1	0	0	0	1	1	0	0	0	1	0	-4	1	pd2r25d/holeofterror.ds1	0	0	0	0	0	24575
 Library Map	1116	191	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/library.ds1	pd2r25d/library_v2.ds1	pd2r25d/library_v3.ds1	0	0	0	262143
 Westmarch Map	1117	192	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/shadowsofwestmarchv1.ds1	pd2r25d/shadowsofwestmarchv3.ds1	pd2r25d/shadowsofwestmarchv3.ds1	0	0	0	2097151
 Crypts Map	1118	193	1	1	0	0	1	1	0	0	0	1	0	0	3	pd2r25d/royalcrypts.ds1	pd2r25d/royalcryptsv2.ds1	pd2r25d/royalcryptsv3.ds1	0	0	0	16383
-Sanctuary of Sin Map	1119	194	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/sanctuaryofsin.ds1	pd2r25d/sanctuaryofsinv2.ds1	pd2r25d/sanctuaryofsinv3.ds1	0	0	0	524287
+Sanctuary of Sin Map	1119	194	1	1	1	0	1	1	0	0	0	1	0	-4	3	pd2r25d/sanctuaryofsin.ds1	pd2r25d/sanctuaryofsinv2.ds1	pd2r25d/sanctuaryofsinv3.ds1	0	0	0	1048575
 Black Abyss Map	1120	195	1	1	1	0	1	1	0	0	0	1	0	-4	1	pd2r25d/blackabyss.ds1	0	0	0	0	0	524287
-Ashen Plains Map	1121	196	1	1	1	0	1	1	0	0	0	1	2	-4	3	pd2r25d/ashenplains1.ds1	pd2r25d/ashenplains2.ds1	pd2r25d/ashenplains3.ds1	0	0	0	8191
+Ashen Plains Map	1121	196	1	1	1	0	1	1	0	0	0	1	2	-4	3	pd2r25d/ashenplains1.ds1	pd2r25d/ashenplains2.ds1	pd2r25d/ashenplains3.ds1	0	0	0	16383
 Zhar Main	1122	197	1	1	0	0	0	1	0	0	0	1	0	-4	1	pd2r25d/zharlibrary.ds1	0	0	0	0	0	1027
 Zhar 1 - Rivers	1123	198	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/zharrivers.ds1	0	0	0	0	0	1048575
 Zhar 2 - Ice	1124	199	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/zharice.ds1	0	0	0	0	0	63
@@ -1129,31 +1129,31 @@ Zhar 3 - Kurast	1125	200	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/zharkurast.ds1	0	0	0
 Void Event Map	1126	201	1	1	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/voideventmap.ds1	0	0	0	0	0	16383
 Hellcaves	1127	202	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/hellcaves.ds1	0	0	0	0	0	32767
 HellcaveFortress	1128	203	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/hellcavefortress.ds1	0	0	0	0	0	32767
-FallenGardens	1129	204	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/fallengardens.ds1	0	0	0	0	0	32505859
+FallenGardens	1129	204	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/fallengardens.ds1	0	0	0	0	0	66322691
 DiamondGates	1130	205	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/diamondgates.ds1	0	0	0	0	0	54784
 Kanemith Outside	1131	206	1	0	0	0	1	1	0	0	0	1	1	-4	1	pd2r25d/dakenshar.ds1	0	0	0	0	0	1047423
-Kanemith Dungeon	1132	207	1	0	0	0	1	1	0	0	0	1	1	-4	1	pd2r25d/tombsofkanemith.ds1	0	0	0	0	0	1920
+Kanemith Dungeon	1132	207	1	0	0	0	1	1	0	0	0	1	1	-4	1	pd2r25d/tombsofkanemith.ds1	0	0	0	0	0	1924
 Skovos Stronghold Map	1133	208	1	1	1	0	1	1	0	0	0	1	0	0	2	pd2r25d/skovosstrongholdv1.ds1	pd2r25d/skovosstrongholdv2.ds1	0	0	0	0	864026623
-Demon Road Map	1134	209	1	1	0	1	1	1	0	0	0	1	2	-4	4	pd2r25d/demonroad1.ds1	pd2r25d/demonroad2.ds1	pd2r25d/demonroad3.ds1	pd2r25d/demonroad4.ds1	0	0	127
-Imperial Palace	1135	210	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/imperial_palace.ds1	0	0	0	0	0	444
+Demon Road Map	1134	209	1	1	0	1	1	1	0	0	0	1	2	-4	4	pd2r25d/demonroad1.ds1	pd2r25d/demonroad2.ds1	pd2r25d/demonroad3.ds1	pd2r25d/demonroad4.ds1	0	0	255
+Imperial Palace	1135	210	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/imperial_palace.ds1	0	0	0	0	0	956
 Halls of Torture Map	1136	211	1	0	0	0	0	1	0	0	0	1	0	0	3	pd2r25d/torturehalls.ds1	pd2r25d/torturehalls2.ds1	pd2r25d/torturehalls3.ds1	0	0	0	15
 Imperial Palace Boss Room	1137	212	1	1	0	0	0	1	0	0	0	1	1	1	1	pd2r25d/imperialpalacebossroom.ds1	0	0	0	0	0	639
 Ureh City Map	1138	213	1	1	1	0	1	1	0	0	0	1	2	-4	1	pd2r25d/urehcity.ds1	0	0	0	0	0	132124040
 Nemyr Monastery	1139	214	1	1	0	0	1	1	0	0	0	1	2	-4	1	pd2r25d/nemyrmonastery.ds1	0	0	0	0	0	134217818
 Djinns Domain Map	1140	215	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomain.ds1	0	0	0	0	0	8191
-Djinns Domain Red Map	1141	216	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomainred.ds1	0	0	0	0	0	8191
+Djinns Domain Red Map	1141	216	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomainred.ds1	0	0	0	0	0	16383
 Djinns Domain Boss Map	1142	217	1	0	0	0	1	1	0	0	0	1	0	0	1	pd2r25d/djinnsdomainboss.ds1	0	0	0	0	0	8191
 Na-Krul's Abyss Map	1143	218	1	0	0	1	0	1	0	0	0	1	0	0	2	pd2r25d/nakrulabyss1.ds1	pd2r25d/nakrulabyss2.ds1	0	0	0	0	7
-Kyovoshad Map	1144	219	1	1	1	0	1	1	0	0	0	1	2	-4	2	pd2r25d/kyovoshad1.ds1	pd2r25d/kyovoshad2.ds1	0	0	0	0	1023
+Kyovoshad Map	1144	219	1	1	1	0	1	1	0	0	0	1	2	-4	2	pd2r25d/kyovoshad1.ds1	pd2r25d/kyovoshad2.ds1	0	0	0	0	2047
 TombEventMap	1145	220	1	1	0	0	1	1	0	0	0	1	2	0	1	pd2r25d/bitterdepths.ds1	0	0	0	0	0	2047
-Poisoned Well Map	1146	221	1	1	0	1	0	1	0	0	0	1	0	0	3	pd2r25d/poisonedwell.ds1	pd2r25d/poisonedwellv2.ds1	pd2r25d/poisonedwellv3.ds1	0	0	0	511
+Poisoned Well Map	1146	221	1	1	0	1	0	1	0	0	0	1	0	0	3	pd2r25d/poisonedwell.ds1	pd2r25d/poisonedwellv2.ds1	pd2r25d/poisonedwellv3.ds1	0	0	0	1023
 Dark Temple Map	1147	222	1	0	0	1	0	1	0	0	0	1	1	-5	3	pd2r25d/darktemple.ds1	pd2r25d/darktemplev2.ds1	pd2r25d/darktemplev3.ds1	0	0	0	4194303
-Descent Map	1148	223	1	0	0	0	0	1	0	0	0	1	0	0	4	pd2r25d/descend.ds1	pd2r25d/descend_2.ds1	pd2r25d/descend_3.ds1	pd2r25d/descend_4.ds1	0	0	268435455
-Necropolis Jungle	1149	224	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_2.ds1	0	0	0	0	0	262140
-Necropolis Swamp	1150	225	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_1.ds1	0	0	0	0	0	262140
+Descent Map	1148	223	1	0	0	0	0	1	0	0	0	1	0	0	4	pd2r25d/descend.ds1	pd2r25d/descend_2.ds1	pd2r25d/descend_3.ds1	pd2r25d/descend_4.ds1	0	0	536870911
+Necropolis Jungle	1149	224	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_2.ds1	0	0	0	0	0	524284
+Necropolis Swamp	1150	225	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_1.ds1	0	0	0	0	0	524284
 Necropolis Void	1151	226	1	0	1	0	1	1	0	0	0	1	0	0	1	pd2r25d/necropolis_3.ds1	0	0	0	0	0	16383
 LucionArena	1152	227	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/lucionarena.ds1	0	0	0	0	0	32767
 LucionVault	1153	228	1	1	1	1	1	1	0	0	0	1	0	0	1	pd2r25d/lucionvault.ds1	0	0	0	0	0	806354943
 Mesa	1154	229	1	0	1	0	1	1	0	0	0	1	0	-4	6	pd2r25d/mesa1.ds1	pd2r25d/mesa2.ds1	pd2r25d/mesa3.ds1	pd2r25d/mesa4.ds1	pd2r25d/mesa5.ds1	pd2r25d/mesa6.ds1	511
-Palace	1155	230	1	0	0	0	1	1	0	0	0	1	0	-4	6	pd2r25d/palace1.ds1	pd2r25d/palace2.ds1	pd2r25d/palace3.ds1	pd2r25d/palace4.ds1	pd2r25d/palace5.ds1	pd2r25d/palace6.ds1	19
-Monastery Map	1156	231	1	1	0	0	0	1	0	0	0	1	0	-4	1	pd2r25d/monastery.ds1	0	0	0	0	0	2097151
+Palace	1155	230	1	0	0	0	1	1	0	0	0	1	0	-4	6	pd2r25d/palace1.ds1	pd2r25d/palace2.ds1	pd2r25d/palace3.ds1	pd2r25d/palace4.ds1	pd2r25d/palace5.ds1	pd2r25d/palace6.ds1	531
+Monastery Map	1156	231	1	1	0	0	0	1	0	0	0	1	0	-4	1	pd2r25d/monastery.ds1	0	0	0	0	0	4194303

@@ -1,0 +1,18 @@
+{
+ "name": "l3082-retry",
+ "batches": [
+  {
+   "name": "pd2art-l3082-retry",
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "prompt": {
+    "prefix": "UV-registered isometric video game texture sheet, strong HD repaint of a swamp-edged ruin. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: olive-khaki ground, brown stone and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, weathered stone, wood grain and moss. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid.",
+    "floor": "Keep every diamond's four corners fixed. Keep earth, mud, stones and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement. Where a tile shows a wooden plank bridge, keep every plank, gap, rail and post in its place at its own width and color.",
+    "tree": "Retouch each separate tree in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Every near-black shadowed leaf area is part of the tree: paint it as dark foliage at its own darkness and never turn it into grey background. Keep each straight vertical cut edge exactly where it is. Resolve finer bark and twigs at the original brightness, without adding foliage."
+   }
+  }
+ ]
+}

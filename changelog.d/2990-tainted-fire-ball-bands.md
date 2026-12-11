@@ -1,1 +1,1 @@
-- Warlock: Tainted Fire Ball's upper level brackets are lowered.
+- Lower the upper damage brackets for Tainted Fire Ball (#2990).

@@ -1,0 +1,102 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "tristmap",
+    "tristmapv2",
+    "tristmapv3"
+   ],
+   "name": "act1-retry-graveyard",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a ruined graveyard and cemetery wilderness. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark mossy green grass, muddy brown earth, weathered grey tombstone and cobble stone, and dark brown dead wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: moss, grass blades, cracked grey stone, worn cobbles and dead bark. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep cobbles, grass, dirt, paths and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine moss, grass blades, earth grain and cracked stone inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a ruined graveyard and cemetery wilderness. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark mossy green grass, muddy brown earth, weathered grey tombstone and cobble stone, and dark brown dead wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: moss, grass blades, cracked grey stone, worn cobbles and dead bark. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate and moss at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a ruined graveyard and cemetery wilderness. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark mossy green grass, muddy brown earth, weathered grey tombstone and cobble stone, and dark brown dead wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: moss, grass blades, cracked grey stone, worn cobbles and dead bark. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every leaf in place and the original dark greens and browns. Resolve finer leaves, bark and dead twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a ruined graveyard and cemetery wilderness. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark mossy green grass, muddy brown earth, weathered grey tombstone and cobble stone, and dark brown dead wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: moss, grass blades, cracked grey stone, worn cobbles and dead bark. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, tombstone, fence, rubble or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening, iron bar and shadow as in the reference. Define stone blocks, moss, chipped edges and weathered mortar at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act1-retry-graveyard-wall-001",
+     "tiles": [
+      "f59ab965ac917d53d49e636285723a9889d8e112e813e458864e64968780b0c1",
+      "24ded6239984fcc700907f270adbac346ec51ac42a80eb22454971e3c1322aa1",
+      "969dec767d5b38bdf7e41f820387845b6f4a7ef57c461ed8c8199ce5ad2c51b0"
+     ]
+    },
+    {
+     "group": "tree",
+     "id": "act1-retry-graveyard-tree-001",
+     "tiles": [
+      "868b16f7467d5e814b18b09de52194b56703ae5531bf60195ccffd35a8d04c28",
+      "3fd11495c7f8045c75cae981a021e982e8cfd7442839c3e856a590f89d69ceb1"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "skovosstrongholdv1",
+    "skovosstrongholdv2"
+   ],
+   "name": "act1-retry-skovos",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a ruined stone stronghold in a wilderness. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: mossy grey stone, dark green grass, brown earth and dusty grey rock, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: moss, grass, cracked rock and stone block grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep cobbles, grass, dirt and rubble precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine moss, grass blades, earth grain and stone grain inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a ruined stone stronghold in a wilderness. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: mossy grey stone, dark green grass, brown earth and dusty grey rock, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: moss, grass, cracked rock and stone block grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate and moss at the original contrast and color.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a ruined stone stronghold in a wilderness. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: mossy grey stone, dark green grass, brown earth and dusty grey rock, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: moss, grass, cracked rock and stone block grain. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate rock, wall, ruin or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening, iron bar and shadow as in the reference. Define rock fractures, stone blocks, moss and chipped edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act1-retry-skovos-wall-001",
+     "tiles": [
+      "7c6eefde870a41cb858f515eab2cc713cd6c58887f1187d9a38ab4bbabf08d09",
+      "cc237533cba85e81563d84a0dffcca23c2f0304ee57f149aed48f19657f199bc",
+      "b47e265531fb217ad93d32adf643dc1859fa19f591cb9db39c49069ec23efde6",
+      "4af2c18aa7129c33c112fd65196f469a6a998578e62f5afe74c733b1059adaaa"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "library",
+    "library_v2",
+    "library_v3"
+   ],
+   "name": "act1-retry-catacombs",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of dark underground catacomb halls. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown flagstone, dim brown masonry, black iron and dried dark blood stains, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone joints, worn flagstone grain, mortar and iron. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep flagstones, joints, blood stains and cracks precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, hairline cracks and worn edges inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of dark underground catacomb halls. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown flagstone, dim brown masonry, black iron and dried dark blood stains, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone joints, worn flagstone grain, mortar and iron. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, arch, iron gate or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening, iron bar and shadow as in the reference. Define brick courses, chipped masonry, rust on iron and weathered mortar at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act1-retry-catacombs-wall-001",
+     "tiles": [
+      "596c3553e8bd475819864de8faefbdc9b3c57c8ae774f3a0fdf9ac86d8a80785",
+      "ae7a9bd4b0840f2e462e596ec0ec745b5d49ced8031cabb79d88ac490d9416c9"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "act1-retry",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}

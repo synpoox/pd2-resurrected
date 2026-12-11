@@ -108,7 +108,7 @@ class InputTests(unittest.TestCase):
                  "d2r/filelist.txt", "d2r/data/hd/model_lod_desc.bin", "d2r/data/global/excel/objpreset.txt",
                  *[f"excel/{t}" for t in ("Levels.txt", "LvlPrest.txt", "LvlTypes.txt", "MonStats.txt", "MonPreset.txt",
                                           "objects.txt", "LvlMaze.txt")],
-                 *[f"d2r/{S.DONOR}_lod{n}.model" for n in range(5)]]
+                 *[f"d2r/{d}_lod{n}.model" for d in (S.DONOR, S.FOG_DONOR) for n in range(5)], f"d2r/{S.FOG_DCC}"]
         for f in files:
             (root / f).parent.mkdir(parents=True, exist_ok=True)
             (root / f).write_bytes(b"x")
@@ -210,6 +210,52 @@ class HiddenTileTests(unittest.TestCase):
         self.assertTrue(S.hidden_floor(0x01e00001))
         self.assertFalse(S.hidden_floor(0x01e04101))   # the engine reads the whole byte: 0x41 is not 1
 
+    def test_a_floor_atlas_over_the_4x_limits_is_cut_into_atlases_that_fit(self):
+        # #3082: Poisoned Well's 8-bit keys make MXL pick 4096 x 4096 (16384 wide at 4x); a map that fits is untouched
+        import types
+        import numpy as np
+
+        def pack(sizes, width, pad):   # MXL walls_sprite.pack
+            x = y = shelf = 0
+            places = {}
+            for k in sorted(sizes, key=lambda k: (-sizes[k][1], -sizes[k][0], k)):
+                w, h = sizes[k][0] + 2 * pad, sizes[k][1] + 2 * pad
+                if x + w > width:
+                    x, y, shelf = 0, y + shelf, 0
+                places[k] = (x + pad, y + pad)
+                x, shelf = x + w, max(shelf, h)
+            return places, y + shelf
+
+        ws = types.SimpleNamespace(PAD=4, pack=pack, bleed=lambda a: a,
+                                   rect_of=lambda px: (min(p[0] for p in px), min(p[1] for p in px),
+                                                       max(p[0] for p in px) + 1, max(p[1] for p in px) + 1))
+        pal = np.zeros((256, 4), np.uint8)
+        pal[:, 0] = np.arange(256)
+        pixels = {(0, 1, i, 0): [(0, 0, 1 + i % 200), (159, 78, 1 + i % 200)] for i in range(700)}
+        fits = (np.zeros((4096, 2048, 4), np.uint8), {}, {})
+        ss = types.SimpleNamespace(ws=ws, MIN_SIDE=64, make_atlas=lambda px, p: fits)
+        self.assertIs(S.floor_atlases(ss, pixels, pal)[0], fits)
+        ss.make_atlas = lambda px, p: (np.zeros((4096, 4096, 4), np.uint8), {}, {})
+        atlases = S.floor_atlases(ss, pixels, pal)
+        self.assertEqual(len(atlases), 2)
+        seen = set()
+        for rgba, places, rects in atlases:
+            self.assertEqual(rgba.shape[1], S.FLOOR_FIT[0])
+            self.assertLessEqual(rgba.shape[0], S.FLOOR_FIT[1])
+            for k, (x, y) in places.items():
+                self.assertEqual(rgba[y, x, 0], pixels[k][0][2])   # each picture lands at its place
+                self.assertEqual(rgba[y + 78, x + 159, 0], pixels[k][1][2])
+            self.assertEqual(set(places), set(rects))
+            seen |= set(places)
+        self.assertEqual(seen, set(pixels))
+
+    def test_cell_key_reads_the_whole_sequence_byte(self):
+        # #3082: Poisoned Well's bridge 0/59/200 is not 0/59/8 (sequence & 63, a sparse plank-gap tile); bits 16-19 and
+        # 26-31 are not part of the key
+        self.assertEqual(S.cell_key(0x03b0c801), (59, 200))
+        self.assertEqual(S.cell_key(0x83bfc801 | 0x7c000000), (59, 200))
+        self.assertEqual(S.cell_key(0x00a00305), (10, 3))
+
 
 class KeySpecularTests(unittest.TestCase):
     """#2342: the black ground and dark art reflected the stock key light (specularContribution 1.0) as a grey sheet."""
@@ -265,15 +311,15 @@ class StackFlatTests(unittest.TestCase):
         lower = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/lower_%d_0_1.model"
         wall = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/wall_1_0_1.model"
         roof = "data/hd/env/model/pd2r25d/wallsprite/t/x-a2/roof_15_0_1.model"
-        doc = {"entities": [self.piece("mxt_17_9_0", lower % 17, 170.0, 90.0), self.piece("mxt_17_9_1", lower % 16, 170.0, 90.0),
+        doc = {"entities": [self.piece("mxt_17_8_0", lower % 17, 170.0, 80.0), self.piece("mxt_17_8_1", lower % 16, 170.0, 80.0),
                             self.piece("mxt_1_1_0", wall, 10.0, 10.0), self.piece("mxt_1_1_1", wall, 10.0, 10.0),
-                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0), self.piece("mxt_17_9_2", lower % 19, 170.0, 90.0),
+                            self.piece("mxt_2_2_0", lower % 16, 20.0, 20.0), self.piece("mxt_17_8_2", lower % 19, 170.0, 80.0),
                             self.piece("mxt_3_3_0", roof, 30.0, 30.0), self.piece("mxt_3_3_1", roof, 30.0, 30.0)]}
         def classes(d):
             return {c["filename"].lower(): L.model_class(c["filename"].lower()) for e in d["entities"]
                     for c in e["components"] if c.get("filename")}
         self.assertEqual(L.zfight(doc["entities"], classes(doc)),
-                         [("mxt_17_9_0", "mxt_17_9_1"), ("mxt_17_9_0", "mxt_17_9_2"), ("mxt_3_3_0", "mxt_3_3_1")])
+                         [("mxt_17_8_0", "mxt_17_8_1"), ("mxt_17_8_0", "mxt_17_8_2"), ("mxt_3_3_0", "mxt_3_3_1")])
         with tempfile.TemporaryDirectory() as tmp:
             scene = Path(tmp) / "scene.json"
             scene.write_text(json.dumps(doc), encoding="utf-8")
@@ -283,11 +329,55 @@ class StackFlatTests(unittest.TestCase):
             ys = [e["components"][0]["position"]["y"] for e in got["entities"]]
             sunk = [round(-n * S.LOWER_BOTTOM / 3, 6) for n in (2, 1)]   # a stack of 3: earlier layers 2/3 and 1/3 down
             self.assertEqual(ys, sunk + [0.0, 0.0, 0.0, 0.0, 0.0, S.LAYER_GAP])
+            for e, before in zip(got["entities"], doc["entities"]):   # along the view line: x and z move sqrt(1.5) per y
+                a, b = e["components"][0]["position"], before["components"][0]["position"]
+                for axis in ("x", "z"):
+                    self.assertAlmostEqual(a[axis] - b[axis], S.VIEW_XZ_PER_Y * (a["y"] - b["y"]), places=5)
             self.assertGreater(S.LOWER_BOTTOM + min(ys), 0)   # still over the black ground
             clean = json.dumps({"entities": doc["entities"][2:5]})
             scene.write_text(clean, encoding="utf-8")
             self.assertEqual(S.stack_flat(scene), 0)
             self.assertEqual(scene.read_text("utf-8"), clean)   # untouched, byte for byte
+
+
+    def test_neighbouring_roofs_and_lower_walls_leave_one_plane(self):
+        """#3081: roofs of edge neighbours and lower walls side by side on a diagonal tied in depth (striped wedges)."""
+        roof = "data/hd/env/model/pd2r25d/wallsprite/t/x-a1/roof_15_0_1.model"
+        lower = "data/hd/env/model/pd2r25d/wallsprite/t/x-a1/lower_17_0_1.model"
+        cells = [(4, 4), (5, 4), (4, 5), (3, 5)]
+        doc = {"entities": [self.piece("mxt_%d_%d_0" % c, roof, 10.0 * c[0], 10.0 * c[1]) for c in cells]
+               + [self.piece("mxt_%d_%d_1" % c, lower, 10.0 * c[0], 10.0 * c[1]) for c in cells]}
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = Path(tmp) / "scene.json"
+            scene.write_text(json.dumps(doc), encoding="utf-8")
+            S.stack_flat(scene)
+            got = json.loads(scene.read_text("utf-8"))["entities"]
+        y = {e["name"]: e["components"][0]["position"]["y"] for e in got}
+        for a, b in (((4, 4), (5, 4)), ((4, 4), (4, 5))):   # roofs: edge neighbours
+            self.assertNotEqual(y["mxt_%d_%d_0" % a], y["mxt_%d_%d_0" % b])
+        self.assertNotEqual(y["mxt_4_4_1"], y["mxt_3_5_1"])   # lower walls: one diagonal, side by side
+        self.assertLess(S.LOWER_TIE, S.lower_lift(0) - S.lower_lift(40))   # a later row still covers an earlier one
+        for e in got:   # every piece keeps its screen point: 8 (x - z) across, 4 (x + z) - 9.8 y down
+            p = e["components"][0]["position"]
+            _, cx, cy, _n = e["name"].split("_")
+            self.assertAlmostEqual(8 * (p["x"] - p["z"]), 80 * (int(cx) - int(cy)), places=4)
+            self.assertAlmostEqual(4 * (p["x"] + p["z"]) - 8 * S.VIEW_XZ_PER_Y * p["y"], 40 * (int(cx) + int(cy)), places=4)
+
+
+class ViewLayeredChunkTests(unittest.TestCase):
+    """#3081: a layer-2 floor lies over layer 1 along the view line, on the same screen pixels (straight up it slid off)."""
+
+    def test_layer_two_keeps_its_screen_point_and_lies_nearer(self):
+        import types
+        quad = [((0.0, 0.04, 0.0), (0, 1, 0), (1, 0, 0, 1), (0.0, 0.0)), ((10.0, 0.04, 0.0), (0, 1, 0), (1, 0, 0, 1), (1.0, 0.0))]
+        ws = types.SimpleNamespace(TILE=10.0, floor_mesh=lambda rect, uv: (quad, [(0, 1, 1)]))
+        mesh = S.view_layered_chunk(types.SimpleNamespace(ws=ws))
+        verts, tris = mesh([(1, 2, 0, "a"), (1, 2, 1, "a")], {"a": None}, {"a": None})
+        self.assertEqual(tris, [(0, 1, 1), (2, 3, 3)])
+        for (p0, *_), (p1, *_) in zip(verts[:2], verts[2:]):
+            self.assertAlmostEqual(8 * (p1[0] - p1[2]), 8 * (p0[0] - p0[2]))
+            self.assertAlmostEqual(4 * (p1[0] + p1[2]) - 8 * S.VIEW_XZ_PER_Y * p1[1], 4 * (p0[0] + p0[2]) - 8 * S.VIEW_XZ_PER_Y * p0[1])
+            self.assertGreater(p1[1], p0[1])
 
 
 class ShipDt1Tests(unittest.TestCase):
@@ -709,6 +799,8 @@ class TextureLimitTests(unittest.TestCase):
             ws = walls_hd
             def write_floor(*a): pass
             def write_groups(*a): pass
+            def mesh_of(*a): pass
+            CHUNK = 16
             class MapHandle:
                 def __init__(self, *a): pass
                 def walls(self, *a): pass
@@ -727,23 +819,31 @@ class TextureLimitTests(unittest.TestCase):
                                      "scene_bytes": opts["bytes"] + 500 * kept}
                 return stats
             def main(argv):
+                if isinstance(argv, list):   # the key a cell of sequence byte 200 draws (#3082)
+                    import ds1_remap
+                    return ds1_remap.cell_key(0x03b0c801)
                 return build([H("pd2r25d/jungle1.ds1")], None, argv)
             ''')
-        walls_hd = "MAX_PLACED, MAX_BYTES = 4423, 4_651_080\nMAP_LIMITS = {%r: (8620, 7_999_943)}\n" % S.BUDGET_MAP
+        walls_hd = ("MAX_PLACED, MAX_BYTES = 4423, 4_651_080\nMAP_LIMITS = {%r: (8620, 7_999_943)}\n"
+                    "TILE = 10.0\ndef sprite_model(*a): pass\n" % S.BUDGET_MAP)
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "tools").mkdir()
             (Path(tmp) / "tools/sprite_scene.py").write_text(fake, "utf-8")
             (Path(tmp) / "tools/walls_hd.py").write_text(walls_hd + "KINK, PAD = 80, 4\nfloor_mesh = None\n", "utf-8")
+            (Path(tmp) / "tools/ds1_remap.py").write_text("def cell_key(c):\n    return (c >> 20) & 0x3F, (c >> 8) & 0x3F\n", "utf-8")
 
-            def run(**opts):
-                for m in ("sprite_scene", "walls_hd"):
+            def run(argv=None, **opts):
+                for m in ("sprite_scene", "walls_hd", "ds1_remap"):
                     sys.modules.pop(m, None)
                 try:
-                    return S.sprite_scene(tmp, opts)
+                    return S.sprite_scene(tmp, opts if argv is None else argv)
                 finally:
                     sys.path.remove(str(Path(tmp) / "tools"))
-                    for m in ("sprite_scene", "walls_hd"):
+                    for m in ("sprite_scene", "walls_hd", "ds1_remap"):
                         sys.modules.pop(m, None)
+            # #3082: Poisoned Well reads the whole sequence byte; every other map keeps MXL's 6-bit key
+            self.assertEqual(run(["build", "m.ds1", "--name", "pd2r25d/poisonedwellv2.ds1"]), (59, 200))
+            self.assertEqual(run(["build", "m.ds1", "--name", "pd2r25d/descend.ds1"]), (59, 8))
             stats = run(base=100, pieces=6000, bytes=1000)
             self.assertEqual(stats["pd2r25d/jungle1.ds1"]["capped"], 0)
             self.assertEqual(stats["pd2r25d/jungle1.ds1"]["entities"], 6100)
@@ -902,6 +1002,150 @@ class ClippedFloorMeshTests(unittest.TestCase):
         self.assertNotIn((0.0, 0.04, 0.0), [p for p, *_ in verts])              # the top corner (80, 0) is cut
 
 
+class OverlappedSkirtTests(unittest.TestCase):
+    """#3019: an upright tile's skirt reaches SKIRT_OVERLAP px above the floor line, where its curtain stops, so no
+    pixel on that line is left to neither (the dark diamond-grid lines in game), and it shows the picture's own pixels."""
+    import types
+    LIFT, VIEW = 0.06, 1.5 ** 0.5
+    WS = types.SimpleNamespace(KINK=80, PX_PER_UNIT=8.0, WALL_Y=80,
+                               wound=lambda verts, n, base, faces: [tuple(base + i for i in f) for f in faces])
+    SS = types.SimpleNamespace(ws=WS, SKIRT_LIFT=LIFT, VIEW_XZ_PER_Y=VIEW)
+    RECT, UV = (20, -100, 150, 10), (0.25, 0.5, 0.75, 0.625)   # 130 x 110 px, from 20 px above the cell's top corner to 90 below
+
+    def screen(self, p):   # the diamond-frame pixel the game camera shows a skirt point on (inverse of the vertex map)
+        x, _y, z = p
+        d = self.LIFT * self.VIEW
+        return 80 + 8 * (x - z), 4 * (x - d + z - d)
+
+    def covered(self, verts, tris, pt):
+        def side(a, b, c):
+            return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        for t in tris:
+            a, b, c = (self.screen(verts[i][0]) for i in t)
+            s = (side(a, b, pt), side(b, c, pt), side(c, a, pt))
+            if min(s) >= 0 or max(s) <= 0:
+                return True
+        return False
+
+    def test_the_skirt_covers_both_sides_of_the_floor_line(self):
+        verts, tris = S.overlapped_skirt(self.SS)(self.RECT, self.UV)
+        top, bottom = self.RECT[1] + 80, self.RECT[3] + 80
+        for x in range(self.RECT[0] + 1, self.RECT[2]):
+            foot = abs(x - 80) / 2
+            if not top < foot < bottom:
+                continue
+            for dy in (-S.SKIRT_OVERLAP + 0.05, -0.05, 0.0, 0.05, 1.0):   # the curtain draws rows above foot, the skirt now from foot - 1
+                if top < foot + dy < bottom:
+                    self.assertTrue(self.covered(verts, tris, (x, foot + dy)), (x, dy))
+            if foot - S.SKIRT_OVERLAP - 0.5 > top:
+                self.assertFalse(self.covered(verts, tris, (x, foot - S.SKIRT_OVERLAP - 0.5)))   # only the overlap: no more
+
+    def test_every_vertex_samples_the_picture_pixel_it_shows(self):
+        (x0, y0, x1, y1), (u0, v0, u1, v1) = self.RECT, self.UV
+        verts, _ = S.overlapped_skirt(self.SS)(self.RECT, self.UV)
+        for p, n, _t, (u, v) in verts:
+            sx, sy = self.screen(p)
+            self.assertEqual((p[1], n), (self.LIFT, (0.0, 1.0, 0.0)))
+            self.assertAlmostEqual(u, u0 + (u1 - u0) * (sx - x0) / (x1 - x0))
+            self.assertAlmostEqual(v, v0 + (v1 - v0) * (sy - (y0 + 80)) / (y1 - y0))
+
+    def test_no_skirt_where_the_curtain_reaches_the_pictures_bottom(self):
+        self.assertEqual(S.overlapped_skirt(self.SS)((0, -150, 160, -80), self.UV), ([], []))   # ends on the top corner's row
+        verts, _ = S.overlapped_skirt(self.SS)((0, -150, 160, -60), self.UV)   # ends 20 rows below it: the middle 80 columns
+        self.assertTrue(all(39 <= self.screen(p)[0] <= 121 for p, *_ in verts))
+
+
+class CornerBackTests(unittest.TestCase):
+    """#3019: an upright picture whose edge stands on a cell corner (column 0 or 160) leans its top back along the view line,
+    so the next cell's corner piece (drawn later in classic) wins the post over a later wall layer's edge; the screen
+    pixels, the foot on the floor line and the skirt stay where they were, and nothing is added."""
+    import types
+    S15 = 1.5 ** 0.5
+    SS = types.SimpleNamespace(ws=types.SimpleNamespace(KINK=80, PX_PER_UNIT=8.0), LOWER_ORIENTATIONS=frozenset(range(16, 20)),
+                               VIEW_XZ_PER_Y=S15)
+    N, T, UV = (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), (0.0, 0.0)
+
+    def vert(self, x_minus_z, y, x_plus_z=6.0):
+        return (((x_plus_z + x_minus_z) / 2, y, (x_plus_z - x_minus_z) / 2), self.N, self.T, self.UV)
+
+    def lean(self, key, rect, verts):
+        got = S.corner_back(self.SS, lambda *a: (verts, ["tris"]))(self.types.SimpleNamespace(key=key), rect, None, "up", True)
+        self.assertEqual(got[1], ["tris"])
+        self.assertEqual(len(got[0]), len(verts))   # nothing added: no strip, no stub at an open end
+        return [p for p, *_ in got[0]]
+
+    def test_a_cell_corner_edge_leans_back_from_its_top_and_keeps_its_foot(self):
+        verts = [self.vert(-10, 5.0), self.vert(-10, 0.0), self.vert(0, 4.0), self.vert(0, 0.0),   # column 0 and the kink
+                 self.vert(-10, 0.06)]                                                            # a skirt vertex
+        got = self.lean((4, 1, 3), (0, -128, 80, -24), verts)
+        e = S.CORNER_BACK
+        want = tuple(a - d for a, d in zip(verts[0][0], (e * self.S15, e, e * self.S15)))
+        for g, w in zip(got[0], want):
+            self.assertAlmostEqual(g, w)
+        self.assertAlmostEqual(got[0][0] - got[0][2], -10)   # still on column 0: the same screen x
+        self.assertEqual(got[1:], [p for p, *_ in verts[1:]])  # its foot, the kink and the skirt stay
+
+    def test_the_far_corner_edge_too_and_only_cell_corner_edges_of_upright_tiles(self):
+        verts = [self.vert(10, 5.0), self.vert(0, 5.0)]
+        got = self.lean((3, 1, 3), (80, -141, 160, -30), verts)   # wall_3_1_3: its edge on column 160 leans, the kink cut not
+        self.assertNotEqual(got[0], verts[0][0])
+        self.assertEqual(got[1], verts[1][0])
+        for key, rect in (((3, 1, 3), (80, -141, 150, -30)), ((0, 1, 5), (0, 0, 160, 79)), ((15, 0, 0), (0, 0, 160, 79)),
+                          ((17, 2, 0), (0, 0, 160, 79))):        # an edge off the corner; floor, roof, lower wall
+            self.assertEqual(self.lean(key, rect, verts), [p for p, *_ in verts])
+
+
+class ExactScaleTests(unittest.TestCase):
+    """#3019: D2R's vertex shader scales a model by exp2(13 w), not VertexScale (vs_models_v.bin), so the written scale
+    must be a w step, a floor chunk's far border must not decode short of the next chunk's first cell, and two models of
+    one chunk (its atlas bands) must decode a point they share to the same place."""
+    import math
+    import types
+
+    @staticmethod
+    def v(x, z):
+        return ((x, 0.04, z), (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), (0.0, 0.0))
+
+    def write(self, verts, least=160.0, alb="data/hd/env/texture/pd2r25d/x_floor0_alb"):
+        got = []
+        ws = self.types.SimpleNamespace(TILE=10.0, sprite_model=lambda d, v, t, x, pad=True: got.append(v) or (b"", 0, 0))
+        S.exact_scale(ws, least, "_floor")(b"donor", verts, [(0, 1, 2)], {"alb": alb}, False)
+        pts = [p for p, *_ in got[0]]
+        return pts, max(1.0, max(abs(c) for p in pts for c in p))   # the scale MXL's sprite_model takes
+
+    def decode(self, c, scale):   # as MXL writes (w, snorm16) and the game decodes: float32 exp2(13 w)
+        import numpy as np
+        w = round(self.math.log2(scale) / 13 * 32767)
+        return float(np.float32(round(c / scale * 32767)) / np.float32(32767) * np.exp2(np.float32(13 * w / 32767)))
+
+    def test_a_chunk_decodes_as_written_and_its_border_never_short(self):
+        v = self.v
+        verts = [v(0, 0), v(160, 0), v(160, 160), v(0, 160), v(70, 90)]   # a 16-cell chunk's corners
+        w = round(self.math.log2(160) / 13 * 32767)
+        self.assertLess(2 ** (w * 13 / 32767), 160)                        # MXL's w: the game's chunk is 0.009 short
+        pts, scale = self.write(verts)
+        self.assertEqual(pts[:5], [p for p, *_ in verts])                  # the mesh's own vertices are untouched
+        w = round(self.math.log2(scale) / 13 * 32767)
+        self.assertAlmostEqual(2 ** (w * 13 / 32767), scale, places=9)     # exp2(13 w) gives the scale back
+        self.assertGreaterEqual(scale, 160)
+        self.assertGreaterEqual(self.decode(160, scale), 160)              # the border meets or overlaps
+
+    def test_two_bands_of_one_chunk_decode_a_shared_border_alike(self):
+        v = self.v
+        _, a = self.write([v(0, 0), v(160, 160), v(70, 90)])               # one band reaches the chunk's far border
+        _, b = self.write([v(0, 0), v(130, 130), v(70, 90)])               # another stops at cell 13
+        _, c = self.write([v(0, 0), v(28.9, 7.2), v(5, 9)], alb="data/hd/env/texture/pd2r25d/wallsprite/t/x_alb")
+        self.assertEqual(a, b)
+        self.assertLess(c, 30)                                             # a wall keeps its own, finer step
+        for x in (70, 90, 130):
+            self.assertEqual(self.decode(x, a), self.decode(x, b))
+
+    def test_a_model_past_the_shared_scale_takes_its_own_step(self):
+        v = ((1.0, 0.5, 0.25), (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), (0.0, 0.0))
+        pts, scale = self.write([v, v, v], least=0.5)
+        self.assertEqual((len(pts), scale), (3, 1.0))                      # 1.0 = exp2(0): w 0, on a step: nothing added
+
+
 class LevelColumnsTests(unittest.TestCase):
     def test_an_act_v_test_row_draws_no_edges(self):
         """PD2 194 Imperial Boss Map (Act V, DrawEdges 1) crashed the warp at D2R+0x21D111 (#2350)."""
@@ -910,6 +1154,105 @@ class LevelColumnsTests(unittest.TestCase):
         desert = {"Id": "194", "Act": "1", "DrawEdges": "1"}   # acts 1-3 have an edge tile: kept
         self.assertEqual(S.level_columns(desert, ["DrawEdges"]), {"DrawEdges": "1"})
 
+
+class FogWashTests(unittest.TestCase):
+    """#3079: classic's additive Fog objects as a white blended layer over the floor art."""
+
+    def test_the_fog_presets_of_the_map_act_only(self):
+        text = "Index\tAct\tObjectClass\n23\t4\tFog\n23\t3\tTorch\n107\t3\tfog\n5\t5\tFog\n"
+        self.assertEqual(S.fog_ids(text, 4), {23})
+        self.assertEqual(S.fog_ids(text, 3), {107})
+
+    def test_the_layer_gives_classic_additive_light_over_any_floor(self):
+        import numpy as np
+        floor = np.array([0.0, 100.0, 200.0, 250.0, 255.0])
+        fog = np.array([30.0, 30.0, 30.0, 30.0, 30.0])
+        a = S.fog_alpha(fog, floor)
+        np.testing.assert_allclose(floor + a * (255 - floor), np.minimum(255, floor + fog), atol=1e-4)
+        self.assertTrue(((a >= 0) & (a <= 1)).all())
+
+    def test_the_sprite_is_soft_to_its_grown_box(self):
+        import numpy as np
+        pal = np.zeros((256, 3))
+        pal[7] = 40
+        frames = (-10, -5, 20, 10, [(-10, -5, 20, 10, bytes([7]) * 200)])   # one frame, a hard 20 x 10 box of 40
+        dx0, dy0, spr = S.fog_sprite(frames, pal)
+        r = 3 * S.FOG_BLUR
+        self.assertEqual((dx0, dy0, spr.shape), (-10 - r, -5 - r, (1, 10 + 2 * r, 20 + 2 * r)))   # one frame
+        self.assertAlmostEqual(float(spr.sum()), 40 * 200, delta=1)    # the same light, spread
+        self.assertLess(float(max(spr[0, 0].max(), spr[0, :, 0].max())), 0.5)
+        self.assertLess(float(np.abs(np.diff(spr[0], axis=1)).max()), 20)   # was a step of 40
+
+    def test_each_object_shows_one_whole_frame_neighbours_differ(self):
+        phases = {S.fog_frame(u, v, 39) for u in range(5) for v in range(5)}
+        self.assertGreater(len(phases), 15)   # 25 places in 39 frames: ~18 expected
+        self.assertTrue(all(0 <= f < 39 for f in phases))
+
+    @unittest.skipUnless(os.environ.get("PD2R_MXL") and os.environ.get("PD2R_D2R_EXTRACT"),
+                         "trusted-tier: set PD2R_MXL and PD2R_D2R_EXTRACT")
+    def test_the_wash_donor_draws_its_full_alpha(self):
+        sys.path.insert(0, str(Path(os.environ["PD2R_MXL"]) / "tools"))
+        import d2r_model as dm
+        blob = (Path(os.environ["PD2R_D2R_EXTRACT"]) / (S.FOG_DONOR + "_lod0.model")).read_bytes()
+        def values(b):
+            out, todo, seen = [], list(dm.parse_tree(dm.Gr2File.read(b))["Materials"]), set()
+            while todo:
+                o = todo.pop()
+                if id(o) in seen:
+                    continue
+                seen.add(id(o))
+                if isinstance(o, dm.Variant):
+                    todo.append(o.obj)
+                elif isinstance(o, dm.Obj):
+                    out += [o.f["AlphaIntensity"]] if "AlphaIntensity" in o.f else []
+                    todo += o.f.values()
+                elif isinstance(o, list):
+                    todo += o
+            return out
+        self.assertAlmostEqual(values(blob)[0], 0.8, places=5)          # D2R's stock decal strength
+        self.assertEqual(values(S.fog_donor(blob)), [S.FOG_INTENSITY])
+
+    def test_the_floor_level_is_the_median_without_the_white_void(self):
+        import numpy as np
+        hist = np.zeros(256)
+        hist[100], hist[180], hist[200], hist[255] = 10, 30, 10, 500   # void tiles (white) outnumber the floor
+        self.assertEqual(S.fog_floor(hist), 180)
+        self.assertEqual(S.fog_floor(np.eye(256)[255] * 9), 0)          # only white: as over black
+
+    def test_a_chunk_without_fog_over_it_gets_no_layer(self):
+        import numpy as np
+        sprite = (-10, -5, np.full((1, 10, 20), 50.0, np.float32))
+        self.assertIsNone(S.fog_chunk(0, 0, 2, [], sprite, 0, texels=8))
+        self.assertIsNone(S.fog_chunk(5, 5, 2, [(5, 5)], sprite, 0, texels=8))   # cell (1, 1): chunk (0, 0) only
+
+    def test_the_layer_sits_under_its_object_and_fades_from_it(self):
+        import numpy as np
+        sprite = (-40, -20, np.full((1, 40, 80), 60.0, np.float32))
+        a = S.fog_chunk(0, 0, 2, [(5, 5)], sprite, 0, texels=9)   # sub-tile (5, 5): the corner of cells (0, 0)-(1, 1)
+        self.assertIsNotNone(a)
+        self.assertEqual(a.shape, (9, 9))
+        self.assertEqual(int(a[4, 4]), 60)                       # the texel at that corner, as over a black floor
+        self.assertEqual(int(a[0, 8]), 0)                        # the far corner of the chunk: no sprite reaches it
+        self.assertEqual(int(S.fog_chunk(0, 0, 2, [(5, 5)], sprite, 195, texels=9)[4, 4]), 255)   # 60 over 195: white
+
+    def test_neighbour_chunks_meet_with_no_edge(self):
+        import numpy as np
+        yy, xx = np.mgrid[0:81, 0:161]
+        spr = np.maximum(0, 40 - np.hypot((xx - 80) / 2, yy - 40)).astype(np.float32)   # soft, like the Fog sprite
+        objs = [(10, 3), (9, 6), (11, 9)]                       # on the edge X = 2 between chunks (0, 0) and (1, 0)
+        a, b = (S.fog_chunk(c, 0, 2, objs, (-80, -40, spr[None]), 150, texels=33) for c in (0, 1))
+        self.assertGreater(int(a[:, -1].max()), 50)
+        np.testing.assert_array_equal(a[:, -1], b[:, 0])         # the shared edge, texel for texel
+        self.assertLess(int(np.abs(np.diff(a.astype(int), axis=1)).max()), 40)   # no step inside either
+
+    def test_the_quad_covers_the_chunk_over_the_floor_art(self):
+        ws = argparse.Namespace(TILE=10.0, wound=lambda verts, n, base, faces: faces)
+        verts, tris = S.fog_mesh(ws, 16, texels=4)
+        self.assertEqual(sorted((v[0][0], v[0][2]) for v in verts), [(0, 0), (0, 160), (160, 0), (160, 160)])
+        uv = {(v[0][0], v[0][2]): v[3] for v in verts}
+        self.assertEqual((uv[(0, 0)], uv[(160, 160)]), ((0.125, 0.125), (0.875, 0.875)))   # the edge texels' centres
+        self.assertTrue(all(v[0][1] == S.FOG_LIFT for v in verts))
+        self.assertEqual(len(tris), 2)
 
 if __name__ == "__main__":
     unittest.main()

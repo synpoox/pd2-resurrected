@@ -44,6 +44,17 @@ EXCEL_READ = ("itemtypes.txt", "levels.txt", "lvlmaze.txt", "lvlprest.txt", "lvl
 REV_FILE = ".rev"   # in pd2_25d_install's renamed MXL copy: the commit it was copied from (#2623)
 LOD_ADD = "lod_add.json"   # OUT/: this map's model_lod_desc.add() arguments (#2463)
 DONOR = "data/hd/env/model/global/prop/objects/wood/wood_burning06"   # MXL walls_sprite.DONOR, 5 LODs
+# #3079: the classic Fog object's wash. D2R draws objects.txt class Fog as its own HD particle (hd/objects/vfx_only/fog), so
+# the additive white haze PD2 stacks over a level's edges (Diamond Gate: 1,897 of them) is drawn here instead, as an
+# alpha-blended white decal over the floor art. FOG_DONOR: one quad with one GrungeMaterial (D2R's blended ground decal).
+FOG_DONOR = "data/hd/env/model/act2/outdoors/act2_outdoors_dunes/dune_grunge01"   # 5 LODs
+FOG_DCC = "data/global/objects/ud/tr/udtrlitnuhth.dcc"   # objects.txt Fog: token ud, mode NU, HTH; its COF: one TR layer, draw effect 3 (additive)
+FOG_CLASS = "fog"          # objpreset.txt ObjectClass of the Fog object in every act
+FOG_TEXELS = 512           # per floor chunk side: 32 a cell, 5 classic px a texel (the wash is soft)
+FOG_LIFT = 0.055           # world units up: over both floor layers (FLOOR_LIFT 0.04 + 0.01), under the skirts (SKIRT_LIFT 0.06): at 0.1 it washed pillar feet
+FOG_MIN = 2                # alpha (0-255) under which a chunk gets no fog model
+FOG_BLUR = 2               # classic px: sigma of each Fog frame's blur (fog_sprite), under a texel (5 px)
+FOG_INTENSITY = 1.0        # the donor GrungeMaterial's AlphaIntensity (0.8): opacity = it x texture alpha (game check)
 SCRUB_ENV = ("MXL_SLOT", "MXL_D2R_GAME", "MXL_EXTRACT", "MXL_D2R_BASE", "MXL2012_D2R_EXTRACT", "MXL_TABLES",
              "MXL2012_SPRITE_ALBEDO", "MXL_ESRGAN", "MXL_TMP")
 ATLAS_TEX = "hd/env/texture/pd2r25d/wallsprite/%s/%s_alb.texture"   # MXL sprite_scene ATLAS (t/) and FLOOR_ATLAS (m/)
@@ -85,8 +96,8 @@ def check_inputs(a) -> dict:
     if not a.dt1:
         raise StageError("--dt1 is missing: name the level type's tile files in Dt1Mask order (REL=FILE)")
     d2r = Path(a.d2r)
-    for rel in ("filelist.txt", "data/" + LOD_DESC, "data/global/excel/objpreset.txt",
-                *(f"{DONOR}_lod{n}.model" for n in range(5))):
+    for rel in ("filelist.txt", "data/" + LOD_DESC, "data/global/excel/objpreset.txt", FOG_DCC,
+                *(f"{d}_lod{n}.model" for d in (DONOR, FOG_DONOR) for n in range(5))):
         need(d2r / rel, f"--d2r {rel} (MXL casc_extract.py; filelist.txt: this tool's `filelist`)")
     pal = need(a.palette, "--palette")
     want = d2r / "data/global/palette" / f"act{a.act}" / "pal.dat"
@@ -110,6 +121,8 @@ def check_inputs(a) -> dict:
         roles["dt1:" + rel.lower()] = sha(need(f, f"--dt1 {rel}"))
     for n in range(5):
         roles[f"donor_lod{n}"] = sha(d2r / f"{DONOR}_lod{n}.model")
+        roles[f"fog_donor_lod{n}"] = sha(d2r / f"{FOG_DONOR}_lod{n}.model")
+    roles["fog_dcc"] = sha(d2r / FOG_DCC)
     for f in sorted(Path(a.excel).iterdir()):   # the tables build stages for MXL (#2623)
         if f.name.lower() in EXCEL_READ:
             roles["excel:" + f.name.lower()] = sha(f)
@@ -127,6 +140,18 @@ def hidden_floor(c: int) -> bool:
     """D2Common 1.13c FUN_6fdb9820 (rva 0x69820) also hides a floor of style 30 whose sequence byte is 0 or 1 (#2941):
     Horazon's Memory's void (0/30/1, one opaque near-black diamond) that would cover the arches under its platforms."""
     return (c >> 20) & 0x3F == 30 and (c >> 8) & 0xFF in (0, 1)
+
+
+def cell_key(c: int) -> tuple:
+    """(style, sequence) of a DS1 wall/floor dword: style bits 20-25, sequence the whole byte 8-15 as D2Common reads it
+    (hidden_floor). MXL ds1_remap.cell_key keeps 6 bits, so PD2 tiles of sequence 64-255 drew sequence & 63 (#3082)."""
+    return (c >> 20) & 0x3F, (c >> 8) & 0xFF
+
+
+# The maps drawn with cell_key (#3082). The others keep MXL's 6-bit key, so their output stays as built (owner rule).
+# shortcut: Descend, Djinn's Domain red, Monastery, Zhar rivers and Dark Temple also have sequence-64+ cells whose
+# 6-bit key names another tile; add them here once the owner approves their change.
+SEQUENCE_BYTE_MAPS = {"pd2r25d/poisonedwell.ds1", "pd2r25d/poisonedwellv2.ds1", "pd2r25d/poisonedwellv3.ds1"}
 
 
 def drawn_only(data: bytes, ds1) -> tuple:
@@ -261,13 +286,174 @@ def tilted_lower(ss):
     return lower_mesh
 
 
+SKIRT_OVERLAP = 1.0   # classic px a skirt reaches above its floor line, behind its curtain (#3019)
+
+
+def overlapped_skirt(ss):
+    """MXL skirt_mesh (an upright tile's picture under its floor line, flat on the floor, raised `lift` along the view
+    line), its top SKIRT_OVERLAP px above the floor line instead of on it (#3019). The curtain (walls_sprite.tile_mesh)
+    stops on that line: two edges of other vertices on one screen line leave pixels neither draws, a dark line along the
+    diamond grid in game (the void shows). Above the line the skirt lies on the floor behind its curtain, so the curtain
+    covers it, and where it shows it shows the same picture pixel (the same screen point). As #2841's floor padding,
+    pieces now overlap across the cut. MXL's floor_point is inlined (no MXL import, so the unit test runs without it)."""
+    ws = ss.ws
+
+    def skirt_mesh(rect, uv_rect, lift=None):
+        lift = ss.SKIRT_LIFT if lift is None else lift
+        x0, y0, x1, y1 = rect
+        top, bottom = y0 + ws.WALL_Y, y1 + ws.WALL_Y
+        u0, v0, u1, v1 = uv_rect
+        k, o = ws.KINK, SKIRT_OVERLAP
+        if bottom <= 0:
+            return [], []
+
+        def foot(x):
+            return abs(x - k) / 2
+        # the corners of clamp(foot - o, top, bottom), MXL's kink and its floor-line-crosses-bottom cuts (walls_sprite.columns)
+        cuts = {x0, x1} | {x for x in (k, k - 2 * bottom, k + 2 * bottom, k - 2 * (top + o), k + 2 * (top + o),
+                                         k - 2 * (bottom + o), k + 2 * (bottom + o)) if x0 < x < x1}
+        xs = sorted(cuts)
+        n, t = (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0)
+        d = lift * ss.VIEW_XZ_PER_Y
+
+        def vertex(x, y):   # MXL maps_flat.floor_point, raised along the view line
+            dx, s = (x - k) / ws.PX_PER_UNIT, y / (ws.PX_PER_UNIT / 2)
+            return (((s + dx) / 2 + d, lift, (s - dx) / 2 + d), n, t,
+                    (u0 + (u1 - u0) * (x - x0) / (x1 - x0), v0 + (v1 - v0) * (y - top) / (bottom - top)))
+        verts, tris = [], []
+        for a, b in zip(xs, xs[1:]):
+            if foot(a) >= bottom and foot(b) >= bottom:
+                continue            # the curtain draws this column down to the picture's bottom: no cut, no skirt
+            ya, yb = (min(bottom, max(top, foot(x) - o)) for x in (a, b))
+            i = len(verts)
+            verts += [vertex(a, ya), vertex(b, yb), vertex(b, bottom), vertex(a, bottom)]
+            tris += ws.wound(verts, (0.0, 1.0, 0.0), i, [(0, 1, 2), (0, 2, 3)])
+        return verts, tris
+    return skirt_mesh
+
+
+CORNER_BACK = 0.3   # world units an upright picture's top leans back along the view line at a cell-corner edge (#3019)
+
+
+def corner_back(ss, mesh_of):
+    """MXL mesh_of, with an upright tile's curtain leaning back along the view line at a cell-corner edge (its rect starts
+    at column 0 or ends at 160): the top vertices of that column CORNER_BACK behind, its foot on the floor line (#3019).
+    Such an edge stands on the post where the next cell's corner (its kink) stands too, so they meet in depth, and a later
+    wall layer (MXL sprite_entity: LAYER_GAP nearer the camera per layer) won the post on one pixel column: a dark line of
+    its own edge art through the next cell's picture. Classic draws that next cell later, over it. Leaning back the same
+    screen pixels, it loses the post above its foot rows; the foot stays put, so the floor behind never shows through.
+    Floors, roofs, lower walls and the skirt keep their mesh."""
+    def wrapped(v, rect, uv_rect, light="up", skirt=False):
+        verts, tris = mesh_of(v, rect, uv_rect, light, skirt)
+        if v.key[0] in (0, 15) or v.key[0] in ss.LOWER_ORIENTATIONS or not (rect[0] == 0 or rect[2] == 2 * ss.ws.KINK):
+            return verts, tris
+        edge, e = ss.ws.KINK / ss.ws.PX_PER_UNIT, CORNER_BACK
+        back = (-e * ss.VIEW_XZ_PER_Y, -e, -e * ss.VIEW_XZ_PER_Y)
+        sides = [x for x, cut in ((-edge, rect[0] == 0), (edge, rect[2] == 2 * ss.ws.KINK)) if cut]
+
+        def moved(pos):   # a curtain vertex over its foot on an edge column (the skirt lies flat at SKIRT_LIFT, under 0.5)
+            return pos[1] > 0.5 and any(abs(pos[0] - pos[2] - x) < 1e-6 for x in sides)
+        return [((tuple(a + d for a, d in zip(pos, back)),) + tuple(rest)) if moved(pos) else (pos, *rest)
+                for pos, *rest in verts], tris
+    return wrapped
+
+
+def exact_scale(ws, least, floor_alb):
+    """MXL walls_sprite.sprite_model with a vertex scale the game decodes exactly (#3019). D2R's model vertex shader
+    (vs_models_v.bin: `mul r0.x, v0.w, l(13.0)`, `exp r0.x, r0.x`, `mul r0.xyz, r0.xxxx, v0.xyz`) scales the snorm16
+    position by exp2(13 w) and never reads VertexScale. MXL rounds w to the nearest step, so a model came out up to
+    1.4e-4 too small or large about its origin: a 16-cell floor chunk (160 units) 0.009 units short of the next, a dark
+    line along every chunk border (AssetKit decodes VertexScale, so it never showed). Here the scale is a w step, the first
+    at or over the model's largest coordinate at which its largest grid coordinate (a multiple of TILE: a chunk's far
+    border) does not decode short, so chunks meet or overlap by a hair. Every floor model (albedo `floor_alb` in its
+    name) that fits in `least` (one chunk) takes that one step, so a cell border two atlas bands of one chunk share
+    decodes to the same place in both. Other models keep their own, finer step. MXL takes the largest coordinate as the scale, so one unused vertex (a copy
+    of the farthest one, that coordinate moved out to the scale) sets it."""
+    import math
+    write = ws.sprite_model
+
+    def step(big, grid):
+        w = math.ceil(math.log2(big) / 13 * 32767 - 1e-9)
+        while True:
+            scale = 2 ** (w * 13 / 32767)
+            if scale >= big and round(grid / scale * 32767) * scale / 32767 >= grid - 1e-9:
+                return scale
+            w += 1
+    shared = step(least + 2 * FLOOR_LAYER_LIFT * VIEW_XZ_PER_Y, least)   # a layer-2 quad reaches that past the border (#3081)
+
+    def sprite_model(donor, verts, tris, textures, pad=True):
+        if not verts:
+            return write(donor, verts, tris, textures, pad)
+        far, axis = max(((v, i) for v in verts for i in range(3)), key=lambda vi: abs(vi[0][0][vi[1]]))
+        big = max(1.0, abs(far[0][axis]))
+        grid = max((abs(c) for v in verts for c in v[0] if abs(c) > 1e-6 and abs(c / ws.TILE - round(c / ws.TILE)) < 1e-6),
+                   default=0.0)
+        scale = shared if big <= shared and floor_alb in textures.get("alb", "") else step(big, grid)
+        if scale != big:
+            p = list(far[0])
+            p[axis] = math.copysign(scale, p[axis] or 1.0)
+            verts = list(verts) + [(tuple(p),) + tuple(far[1:])]
+        return write(donor, verts, tris, textures, pad)
+    return sprite_model
+
+
+VIEW_XZ_PER_Y = 1.5 ** 0.5   # MXL sprite_scene.VIEW_XZ_PER_Y: x and z per unit of y along the camera's view line
+ROOF_TIE = 0.01      # world units every other cell's roof moves nearer the camera (#3081; 0.002 already cleared it in game)
+LOWER_TIE = 0.0006   # the same for a lower wall on an odd row: under lower_lift's 0.0012 a row, so classic's row order holds
+
+
+def view_move(p: dict, dy: float) -> None:
+    """Move an entity position `dy` along the camera's view line (x and z VIEW_XZ_PER_Y per unit of y): nearer the
+    camera or farther, on the same screen pixels. Straight up, a flat piece slid 9.8 classic px per unit up the screen
+    (#3081: a band model 0.03 up left a 1.4 px crack at 4K along its lower cell edges, Phlegethon's lines)."""
+    for axis, k in (("x", VIEW_XZ_PER_Y), ("y", 1.0), ("z", VIEW_XZ_PER_Y)):
+        p[axis] = round(p.get(axis, 0) + k * dy, 6)
+
+
+def cell_tie(cls: str, name: str) -> float:
+    """The depth tie-break of a roof or lower wall of cell (x, y) (entity mxt_<x>_<y>_<n>) against its neighbours' (#3081).
+    Every roof of one height lies in one plane, and lower_lift gives two lower walls on one diagonal (x + y) the same plane;
+    where their pictures' rectangles overlap (transparent corners included) the game drew them row by row in turn: black
+    striped wedges on tents, roofs and under Zhar's arches. Roofs: every other cell (x + y odd), so no two edge neighbours
+    share a plane (a roof picture stays in its 160 x 80 frame). Lower walls: odd rows, so two cells side by side on a
+    diagonal differ; LOWER_TIE stays under one row's slope, so a later row still covers an earlier one."""
+    m = re.fullmatch(r"mxt_(\d+)_(\d+)_\d+", name or "")
+    if not m or cls not in ("roof", "lower"):
+        return 0.0
+    x, y = int(m.group(1)), int(m.group(2))
+    return ROOF_TIE * ((x + y) % 2) if cls == "roof" else LOWER_TIE * (y % 2)
+
+
+FLOOR_LAYER_LIFT = 0.01   # MXL chunk_mesh: world units a floor layer lies over the one below
+
+
+def view_layered_chunk(ss):
+    """MXL chunk_mesh (one chunk's floor art: each quad a ws.floor_mesh at its cell), with a floor layer's lift over the
+    layer below along the camera's view line instead of straight up (#3081): straight up, a layer-2 floor (Phlegethon's
+    ground over its lava) slid 0.1 classic px up the screen off the cells under it."""
+    ws = ss.ws
+
+    def chunk_mesh(quads, rects: dict, uvs: dict):
+        verts, tris = [], []
+        for dx, dy, layer, k in quads:
+            v, f = ws.floor_mesh(rects[k], uvs[k])
+            base, g = len(verts), layer * FLOOR_LAYER_LIFT
+            d = g * VIEW_XZ_PER_Y
+            verts += [((p[0] + dx * ws.TILE + d, p[1] + g, p[2] + dy * ws.TILE + d), n, t, uv) for p, n, t, uv in v]
+            tris += [(a + base, b + base, c + base) for a, b, c in f]
+        return verts, tris
+    return chunk_mesh
+
+
 def stack_flat(scene: Path) -> int:
     """Separate the flat pieces of one class that sit at one place (two DS1 wall layers holding lower walls in one cell, as
     Zhar's library does), as classic draws its layers in order; their coplanar pictures z-fight otherwise. A later roof or
     rock is lifted LAYER_GAP per piece under it. Lower walls instead sink each earlier layer under the cell's last one by a
     share of LOWER_BOTTOM: classic draws lower walls cell by cell before any floor, so a lifted one would cover the cliffs
     of the cells after it and the floor art over it (#2952: a pale slab on frozenforestv1's cliff). The earliest stays
-    over the black ground. The scene is rewritten only when a piece moved. -> the pieces moved."""
+    over the black ground. Roofs and lower walls of neighbouring cells also get cell_tie (#3081). Every move is along the
+    view line (view_move), so no piece leaves its screen pixels. The scene is rewritten only when a piece moved. -> the
+    pieces moved."""
     from pd2_25d_light import model_class
     doc = json.loads(scene.read_text("utf-8-sig"))
     stacks = {}
@@ -281,13 +467,14 @@ def stack_flat(scene: Path) -> int:
         if p is None:
             continue
         k = (cls, round(p.get("x", 0), 3), round(p.get("y", 0), 3), round(p.get("z", 0), 3))
-        stacks.setdefault(k, []).append(p)
+        stacks.setdefault(k, []).append((e.get("name"), p))
     lifted = 0
     for k, ps in stacks.items():
-        for i, p in enumerate(ps):
+        for i, (name, p) in enumerate(ps):
             dy = -(len(ps) - 1 - i) * LOWER_BOTTOM / len(ps) if k[0] == "lower" else LAYER_GAP * i
+            dy += cell_tie(k[0], name)
             if dy:
-                p["y"] = round(p.get("y", 0) + dy, 6)
+                view_move(p, dy)
                 lifted += 1
     if lifted:
         scene.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
@@ -491,6 +678,41 @@ def pad_floor_edges(px, classic, places, rects, scale, pad, is_diamond):
         target[extend, 3] = 255
 
 
+FLOOR_FIT = (TEX_MAX_SIDE // 4, TEX_MAX_SIDE // 2)   # 1x floor atlas: 4x bands cut rows only, and PIL opens ~179 Mpx
+
+
+def floor_atlases(ss, pixels: dict, palette) -> list:
+    """MXL make_atlas of the floor pictures -> [(rgba, places, rects)]; an atlas over FLOOR_FIT (Poisoned Well's 8-bit keys
+    draw twice MXL's 2048 x 4096, #3082) becomes shelf packs FLOOR_FIT[0] wide cut at shelves into atlases of at most
+    FLOOR_FIT[1] rows. A map that fits keeps MXL's one atlas as it is."""
+    import math
+    import numpy as np
+    one = ss.make_atlas(pixels, palette)
+    if one[0].shape[1] <= FLOOR_FIT[0] and one[0].shape[0] <= FLOOR_FIT[1]:
+        return [one]
+    ws, pad = ss.ws, ss.ws.PAD
+    rects = {k: ws.rect_of(px) for k, px in pixels.items()}
+    sizes = {k: (r[2] - r[0], r[3] - r[1]) for k, r in rects.items()}
+    places, _ = ws.pack(sizes, FLOOR_FIT[0], pad)
+    groups, base = [[]], 0
+    for k in sorted(places, key=lambda k: (places[k][1], places[k][0], k)):
+        if places[k][1] + sizes[k][1] + pad - base > FLOOR_FIT[1]:
+            base = places[k][1] - pad
+            groups.append([])
+        groups[-1].append(k)
+    out = []
+    for g in groups:
+        mine, used = ws.pack({k: sizes[k] for k in g}, FLOOR_FIT[0], pad)
+        height = 1 << max(int(math.log2(ss.MIN_SIDE)), math.ceil(math.log2(used)))
+        index = np.zeros((height, FLOOR_FIT[0]), np.uint8)
+        for k in g:
+            (ax, ay), (x0, y0, _x1, _y1) = mine[k], rects[k]
+            for x, y, c in pixels[k]:
+                index[ay + y - y0, ax + x - x0] = c
+        out.append((ws.bleed(palette[index]), mine, {k: rects[k] for k in g}))
+    return out
+
+
 def split_write_floor(ss):
     """MXL sprite_scene.write_floor, with a floor atlas picture over TEX_MAX_SIDE cut into floor_bands (#2438): one
     texture per band, one model per chunk and band, its UVs in its band. Every upscaled floor also gets sampling padding (#2840, #2841).
@@ -503,40 +725,46 @@ def split_write_floor(ss):
     def write_floor(out, h, floors, models, opts, ids):
         if not floors:
             return [], 0
-        art = ss.albedo_file(opts.albedo, h.stem + "_floor")
-        # shortcut: a 1x or --scale build is never cut or padded; upgrade if one goes over the limit
-        split = False
-        if art is not None:
-            with Image.open(art) as im:
-                split = max(im.size) > TEX_MAX_SIDE
-        rgba, places, rects = ss.make_atlas({(*v.key, v.n): v.pixels for _x, _y, _n, v in floors}, h.palette)
-        name = h.stem + "_floor"
-        if opts.export:
-            Path(opts.export).mkdir(parents=True, exist_ok=True)
-            (Path(opts.export) / (name + "_atlas.json")).write_text(json.dumps(
-                {"atlas": name, "size": [rgba.shape[1], rgba.shape[0]], "maps": [h.stem],
-                 "tiles": {str(k): {"atlas_xy": places[k], "sprite_rect": rects[k]} for k in sorted(places)}}, indent=0),
-                encoding="utf-8")
-        px, scale = ss.texture_pixels(ss.solid_edges(rgba, min(2, ws.PAD - 1)), name, opts)
-        # #2841: the upscaler's diamond alpha is inscribed in the 79-row sprite, short of the mesh's 80-row diamond.
-        # MXL's maps_upscale is imported only when a full-size tile needs the check.
-        if art is not None:
-            pad_floor_edges(px, rgba, places, rects, scale, ws.PAD, lambda tile: __import__("maps_upscale").is_diamond(tile))
-        H, W = rgba.shape[:2]
-        if W * scale > TEX_MAX_SIDE:
-            raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
-        band = TEX_MAX_SIDE // scale if split else H
-        starts, of = floor_bands(places, rects, H, band, ws.PAD) if split else ([0], dict.fromkeys(places, 0))
-        atlas_path = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") if split else ss.FLOOR_ATLAS
-        albs, size = [], 0
-        for i, y0 in enumerate(starts):
-            alb = atlas_path % ((h.stem, i) if split else h.stem)
-            dest = Path(out) / alb[len("data/"):]
-            ss.write_texture(dest, np.ascontiguousarray(px[y0 * scale:(y0 + band) * scale]), scale)
-            albs.append(alb)
-            size += dest.stat().st_size
-        uvs = {k: (places[k][0] / W, (places[k][1] - starts[of[k]]) / band, (places[k][0] + r[2] - r[0]) / W,
-                   (places[k][1] - starts[of[k]] + r[3] - r[1]) / band) for k, r in rects.items()}
+        atlases = floor_atlases(ss, {(*v.key, v.n): v.pixels for _x, _y, _n, v in floors}, h.palette)
+        albs, size, of, uvs, rects, split = [], 0, {}, {}, {}, len(atlases) > 1
+        for j, (rgba, places, mine) in enumerate(atlases):
+            own = h.stem + ("_x%d" % j if j else "")   # the first keeps MXL's name (pd2_art_gen.export_of); "_floor" ends each
+            name = own + "_floor"
+            art = ss.albedo_file(opts.albedo, name)
+            # shortcut: a 1x or --scale build is never cut or padded; upgrade if one goes over the limit
+            cut = False
+            if art is not None:
+                with Image.open(art) as im:
+                    cut = max(im.size) > TEX_MAX_SIDE
+            split = split or cut
+            if opts.export:
+                Path(opts.export).mkdir(parents=True, exist_ok=True)
+                (Path(opts.export) / (name + "_atlas.json")).write_text(json.dumps(
+                    {"atlas": name, "size": [rgba.shape[1], rgba.shape[0]], "maps": [h.stem],
+                     "tiles": {str(k): {"atlas_xy": places[k], "sprite_rect": mine[k]} for k in sorted(places)}}, indent=0),
+                    encoding="utf-8")
+            px, scale = ss.texture_pixels(ss.solid_edges(rgba, min(2, ws.PAD - 1)), name, opts)
+            # #2841: the upscaler's diamond alpha is inscribed in the 79-row sprite, short of the mesh's 80-row diamond.
+            # MXL's maps_upscale is imported only when a full-size tile needs the check.
+            if art is not None:
+                pad_floor_edges(px, rgba, places, mine, scale, ws.PAD, lambda tile: __import__("maps_upscale").is_diamond(tile))
+            H, W = rgba.shape[:2]
+            if W * scale > TEX_MAX_SIDE:
+                raise SystemExit(f"pd2_25d_stage: floor atlas {name} is {W * scale} wide, over {TEX_MAX_SIDE} (bands cut rows only)")
+            band = TEX_MAX_SIDE // scale if cut else H
+            starts, mine_of = floor_bands(places, mine, H, band, ws.PAD) if cut else ([0], dict.fromkeys(places, 0))
+            stem = ss.FLOOR_ATLAS.replace("_floor_alb", "_floor%d_alb") if cut else ss.FLOOR_ATLAS
+            first = len(albs)   # bands of all atlases are numbered on: one model per chunk and band
+            for i, y0 in enumerate(starts):
+                alb = stem % ((own, i) if cut else own)
+                dest = Path(out) / alb[len("data/"):]
+                ss.write_texture(dest, np.ascontiguousarray(px[y0 * scale:(y0 + band) * scale]), scale)
+                albs.append(alb)
+                size += dest.stat().st_size
+            for k, r in mine.items():
+                of[k], rects[k] = first + mine_of[k], r
+                uvs[k] = (places[k][0] / W, (places[k][1] - starts[mine_of[k]]) / band, (places[k][0] + r[2] - r[0]) / W,
+                          (places[k][1] - starts[mine_of[k]] + r[3] - r[1]) / band)
         chunks = {}
         for x, y, n, v in floors:
             k = (*v.key, v.n)
@@ -740,17 +968,185 @@ def budget_checked(ss, build):
         return stats
     return checked
 
+def fog_ids(objpreset: str, act: int) -> set:
+    """The objpreset Index values of class FOG_CLASS in `act` (1-based) of D2R's objpreset.txt text."""
+    rows = [r.split("\t") for r in objpreset.splitlines()]
+    h = [c.strip().lower() for c in rows[0]]
+    ia, ii, ic = h.index("act"), h.index("index"), h.index("objectclass")
+    return {int(r[ii]) for r in rows[1:] if len(r) > max(ia, ii, ic) and r[ia].strip() == str(act)
+            and r[ic].strip().lower() == FOG_CLASS and r[ii].strip().isdigit()}
+
+
+def fog_sprite(frames, palette):
+    """(dx0, dy0, frames x h x w float32) of the Fog DCC's direction 0 (MXL dcc.decode): each frame's brightest channel
+    in the direction's box, blurred by FOG_BLUR (a Gaussian, the box grown to hold it) so its hard palette-step outline
+    does not alias on the texels. Each Fog object gets one whole frame (fog_frame), as classic shows one at a time: a
+    mean of the frames was a smooth uniform band that stopped short of classic's cloud shapes."""
+    import numpy as np
+    dx0, dy0, dw, dh, fr = frames
+    lum = np.asarray(palette, np.float32)[:, :3].max(1)
+    r = 3 * FOG_BLUR
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / FOG_BLUR) ** 2)
+    k /= k.sum()
+    out = np.zeros((max(len(fr), 1), dh + 2 * r, dw + 2 * r), np.float32)
+    for i, (bx, by, bw, bh, pix) in enumerate(fr):
+        a = out[i, r:r + dh, r:r + dw]
+        a[by - dy0:by - dy0 + bh, bx - dx0:bx - dx0 + bw] = lum[np.frombuffer(pix, np.uint8).reshape(bh, bw)]
+        out[i] = np.apply_along_axis(np.convolve, 1, np.apply_along_axis(np.convolve, 0, out[i], k, "same"), k, "same")
+    return dx0 - r, dy0 - r, out
+
+
+def fog_frame(u, v, n):
+    """The frame (of n) Fog object (u, v) shows: a fixed phase from its place, so neighbours differ, as classic's do."""
+    return ((u * 92837111) ^ (v * 689287499)) % n
+
+
+def fog_alpha(fog, floor):
+    """Alpha (0-1) of a white layer blended over `floor` (its brightest channel, 0-255) that gives classic's additive
+    min(255, floor + fog): floor + a (255 - floor) = floor + fog."""
+    import numpy as np
+    return np.clip(fog / np.maximum(255.0 - floor, 1.0), 0.0, 1.0)
+
+
+def fog_floor(hist):
+    """The floor brightness the wash is drawn over (#3079): the median of a histogram (256 bins) of the map's classic floor
+    pixels (brightest channel), white (255, the void tiles) left out, else 0. One value for the whole map: an alpha from
+    each pixel's own floor jumps at every tile edge (a white void tile takes any fog to full white) and gave the HD wash
+    stepped diamond edges; with one value the alpha is the summed sprites' own soft shape."""
+    import numpy as np
+    h = np.asarray(hist, np.float64).copy()
+    h[255:] = 0
+    return int(np.searchsorted(np.cumsum(h), h.sum() / 2)) if h.sum() else 0
+
+
+def fog_chunk(cx, cy, chunk, objects, sprite, floor, texels=FOG_TEXELS):
+    """The fog layer of floor chunk (cx, cy) (`chunk` cells a side): -> alpha (texels x texels uint8, row = Z, column = X
+    across the chunk, its first and last texels on the chunk's edges), or None without fog. objects: [(sub-tile x,
+    sub-tile y)] of the Fog objects; sprite: fog_sprite; floor: fog_floor. Classic screen: sub-tile (u, v) at
+    ((u - v) 16, (u + v) 8), world (X, Z) cells at ((X - Z) 80, (X + Z) 40)."""
+    import numpy as np
+    dx0, dy0, spr = sprite
+    sh, sw = spr.shape[1:]
+    x0, y0 = (cx - cy - 1) * chunk * 80, (cx + cy) * chunk * 40          # the chunk's screen box
+    W, H = 2 * chunk * 80 + 1, 2 * chunk * 40 + 1
+    fog = np.zeros((H, W), np.float32)
+    for u, v in objects:
+        sx, sy = (u - v) * 16 + dx0 - x0, (u + v) * 8 + dy0 - y0
+        a, b = max(sx, 0), max(sy, 0)
+        c, d = min(sx + sw, W), min(sy + sh, H)
+        if a < c and b < d:
+            fog[b:d, a:c] += spr[fog_frame(u, v, len(spr)), b - sy:d - sy, a - sx:c - sx]
+    s = np.linspace(0, chunk, texels)                                    # edge to edge: a neighbour's edge texels match
+    X, Z = s[None, :] + cx * chunk, s[:, None] + cy * chunk
+    px = np.clip(np.rint((X - Z) * 80 - x0).astype(int), 0, W - 1)
+    py = np.clip(np.rint((X + Z) * 40 - y0).astype(int), 0, H - 1)
+    out = (fog_alpha(fog[py, px], floor) * 255 + 0.5).astype(np.uint8)
+    return out if out.max() >= FOG_MIN else None
+
+
+def fog_mesh(ws, chunk, texels=FOG_TEXELS):
+    """(vertices, triangles) of one quad over a whole floor chunk, FOG_LIFT up, its UV corners on the edge texels'
+    centres (half a texel in), so no sampler wraps one edge's texels onto the other."""
+    n, t, e, h = (0.0, 1.0, 0.0), (0.7071, 0.0, -0.7071, -1.0), chunk * ws.TILE, 0.5 / texels
+    verts = [((x * e, FOG_LIFT, z * e), n, t, (h + x * (1 - 2 * h), h + z * (1 - 2 * h))) for x, z in ((0, 0), (1, 0), (1, 1), (0, 1))]
+    return verts, ws.wound(verts, n, 0, [(0, 1, 2), (0, 2, 3)])
+
+
+def fog_donor(blob: bytes, intensity: float = FOG_INTENSITY) -> bytes:
+    """FOG_DONOR's .model with its GrungeMaterial's AlphaIntensity set to `intensity` (MXL d2r_model): at the stock 0.8 the
+    wash's full alpha drew only ~0.8 of the white, which left the haze thin and a line where it met the lit white void."""
+    import d2r_model as dm   # MXL's, on the path once sprite_scene runs
+    gr2 = dm.Gr2File.read(blob)
+    tree = dm.parse_tree(gr2)
+    todo, seen, n = list(tree["Materials"]), set(), 0
+    while todo:
+        o = todo.pop()
+        if id(o) in seen:
+            continue
+        seen.add(id(o))
+        if isinstance(o, dm.Variant):
+            todo.append(o.obj)
+        elif isinstance(o, dm.Obj):
+            if "AlphaIntensity" in o.f:
+                o.f["AlphaIntensity"], n = intensity, n + 1
+            todo += o.f.values()
+        elif isinstance(o, list):
+            todo += o
+    if n != 1:
+        raise StageError(f"{FOG_DONOR}: {n} AlphaIntensity values, not its one GrungeMaterial's")
+    return dm.Writer(gr2).build(tree).write()
+
+
+def fog_wash(ss, write_floor):
+    """write_floor, then a fog model per floor chunk the map's classic Fog objects wash (#3079): FOG_DONOR's blended
+    decal quad, its albedo white with fog_chunk's alpha. The DS1 and its objects stay as they are; D2R still spawns them."""
+    def wrapped(out, h, floors, models, opts, ids):
+        ents, size = write_floor(out, h, floors, models, opts, ids)
+        import numpy as np
+        import walls_hd   # MXL's, on the path once sprite_scene runs
+        import dcc
+        ds = h.ds
+        want = fog_ids(walls_hd.d2r_bytes("data/global/excel/objpreset.txt").decode("latin-1"), h.act)
+        objects = [(o[2], o[3]) for o in ds.objects if o[0] == 2 and o[1] in want]
+        if not objects or not floors:
+            return ents, size
+        pal = np.asarray(h.palette, np.float32)
+        sprite = fog_sprite(dcc.decode(walls_hd.d2r_bytes(FOG_DCC))[0], pal)
+        lum, hist, seen = pal[:, :3].max(1).astype(int), np.zeros(256), {}
+        for _x, _y, _n, v in floors:
+            k = (*v.key, v.n)
+            if k not in seen:
+                seen[k] = np.bincount([lum[c] for _px, _py, c in v.pixels if c], minlength=256)
+            hist += seen[k]
+        floor = fog_floor(hist)
+        donors = [fog_donor(walls_hd.d2r_bytes(FOG_DONOR + "_lod%d.model" % n)) for n in range(models.lods)]
+        near = {((u // 5 + i) // ss.CHUNK, (v // 5 + j) // ss.CHUNK) for u, v in objects for i in (-1, 0, 1) for j in (-1, 0, 1)}
+        for cx, cy in sorted({(x // ss.CHUNK, y // ss.CHUNK) for x, y, _n, _v in floors} | near):   # a sprite reaches < 1 cell
+            if cx < 0 or cy < 0:
+                continue
+            alpha = fog_chunk(cx, cy, ss.CHUNK, objects, sprite, floor)
+            if alpha is None:
+                continue
+            px = np.empty(alpha.shape + (4,), np.uint8)
+            px[..., :3], px[..., 3] = 255, alpha
+            alb = ss.FLOOR_ATLAS.replace("_floor_alb", "_fog%d_%d" % (cx, cy)) % h.stem
+            dest = Path(out) / alb[len("data/"):]
+            ss.write_texture(dest, px, 1)
+            path = ss.CHUNK_MODEL.replace("rock_", "fog_") % (h.stem, cx, cy)
+            keep, models.donors = models.donors, donors
+            try:
+                models.write(path, *fog_mesh(ss.ws, ss.CHUNK), {"alb": alb, "nrm": ss.ws.FLAT_NRM, "orm": ss.ws.FLAT_ORM})
+            finally:
+                models.donors = keep
+            models.entries[-1] = (path, FOG_DONOR + ".model", models.entries[-1][2])   # its index entry from the decal's
+            e = ss.chunk_entity(path, cx, cy, next(ids))
+            e["name"] = "mxc_%d_%d_90" % (cx, cy)   # own (merge_scene), apart from the chunk's floor bands mxc_cx_cy[_i]
+            for c, part in zip(e["components"], ("_t", "_m")):
+                c["name"] = e["name"] + part
+            ents.append(e)
+            size += dest.stat().st_size
+        return ents, size
+    return wrapped
+
+
 def sprite_scene(mxl: str, argv: list) -> int:
-    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, scene_budget for its limits and budget_checked around its build (the
+    """MXL `sprite_scene.py` ARGV with split_write_floor and split_write_groups in place of its write_floor and write_groups, drawn_walls around its walls, clipped_floor_mesh for its floor mesh, view_layered_chunk for its chunk_mesh, pooled_variants around MapHandle.__init__, tilted_lower for its lower_mesh, overlapped_skirt for its skirt_mesh, corner_back around its mesh_of, exact_scale around its sprite_model, scene_budget for its limits and budget_checked around its build (the
     checkout is not touched)."""
     sys.path.insert(0, str(Path(mxl) / "tools"))
+    import ds1_remap
     import sprite_scene as ss
-    ss.write_floor = split_write_floor(ss)
+    if "--name" in argv and argv[argv.index("--name") + 1] in SEQUENCE_BYTE_MAPS:
+        ds1_remap.cell_key = cell_key   # every MXL tile lookup calls it through the module
+    ss.write_floor = fog_wash(ss, split_write_floor(ss))
     ss.write_groups = split_write_groups(ss, ss.write_groups)
     ss.MapHandle.walls = drawn_walls(ss, ss.MapHandle.walls)
     ss.ws.floor_mesh = clipped_floor_mesh(ss.ws)   # chunk_mesh and mesh_of look it up at each call
+    ss.chunk_mesh = view_layered_chunk(ss)   # split_write_floor looks it up at each call
     ss.MapHandle.__init__ = pooled_variants(ss, ss.MapHandle.__init__)
     ss.lower_mesh = tilted_lower(ss)
+    ss.skirt_mesh = overlapped_skirt(ss)   # mesh_of looks it up at each call
+    ss.mesh_of = corner_back(ss, ss.mesh_of)   # write_groups looks it up at each call
+    ss.ws.sprite_model = exact_scale(ss.ws, ss.CHUNK * ss.ws.TILE, "_floor")   # Models.write looks it up at each call
     ss.limits = scene_budget()
     ss.build = budget_checked(ss, ss.build)
     write_index = ss.Models.write_index

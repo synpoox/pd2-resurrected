@@ -1,0 +1,98 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "uberdiablolvl",
+    "realmoftorment1",
+    "realmoftorment2",
+    "realmoftorment3",
+    "holeofterror",
+    "voideventmap",
+    "necropolis_3",
+    "mesa1",
+    "mesa2",
+    "mesa3",
+    "mesa4",
+    "mesa5",
+    "mesa6"
+   ],
+   "name": "act4-retry-mesa",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a barren hellish mesa and ruined fortress terrain. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown-grey dirt and rubble, dark grey-brown masonry, black iron spikes and chains, pale bone, and dark dried blood red, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: dirt grain, pebbles, cracked stone blocks, rust on iron and bone. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep dirt, rubble, bones, skulls, cracks and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a barren hellish mesa and ruined fortress terrain. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown-grey dirt and rubble, dark grey-brown masonry, black iron spikes and chains, pale bone, and dark dried blood red, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: dirt grain, pebbles, cracked stone blocks, rust on iron and bone. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, pillar, gate, spike or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening, chain and shadow as in the reference. Define brick courses, chipped masonry, rusted iron links and spikes, and weathered mortar at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act4-retry-mesa-floor-001",
+     "tiles": [
+      "33606d9e8dccdb758216e17a921ca3ab8518945331aee5f204d0236bb8c971da",
+      "7897702d143078a19bcf2699e6fbc1872c708140013faa84ea9aeb906bf3654e"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act4-retry-mesa-wall-001",
+     "tiles": [
+      "88398ad0a246fe67b5def4bfcdcf2ef9461c4a171bc764676b16d414be74dcec",
+      "13cf70899bb5a1e7d82116a709c13005c664945c428adc4be41abd4f9313b3d9",
+      "2949b7130973bb24d00b899776888a2c35d8182d8cc7b97fbaaf19082abde6c1"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "lava1",
+    "lava3",
+    "lava5",
+    "blackabyss"
+   ],
+   "name": "act4-retry-lava",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a hellish lava cavern. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: black basalt with dark red veins, bright orange and yellow molten lava kept exactly as bright as the reference, and dark red rock, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: basalt fractures, rock grain, fine crust on the lava and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep lava flows, red veins, ash, cracks and dark rock plates precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a hellish lava cavern. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: black basalt with dark red veins, bright orange and yellow molten lava kept exactly as bright as the reference, and dark red rock, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: basalt fractures, rock grain, fine crust on the lava and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, pillar, gate, spike or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening, chain and shadow as in the reference. Define rock faces, jagged spikes, ribbed bone-like growths and red flesh-like rock at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "act4-retry-lava-floor-001",
+     "tiles": [
+      "291c5ac9ccd20eebe2e110f2cd453ce76ebe5d98a2960076fab6a3f1c114664e",
+      "db37a688103f2fbe4e8d5500297bfa9c2ad54f17268f2bab519c286b221a1ac6",
+      "d2ae9e91f3dea3a9ce161d80941d3ba63f5f4c2570e0e32d658ed457064ceaa4"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act4-retry-lava-wall-001",
+     "tiles": [
+      "73001d1b41da41ac45f571aa7b97c975aeed2a893c156f1e0894068039ff7ea6",
+      "62086b634b9dfa49046d0863cfb4b795a243d1538879e92dcc5e2ea941b826c3",
+      "ba9b8a078c8cfb0710d8930d5fd274dfc2588cf2ffeb75f5f35b22151b4af78f",
+      "57c376187d9655c4d81b01eebded05c48906c888657a9fc02a991dd89287c675"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "act4-retry",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}

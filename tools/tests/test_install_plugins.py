@@ -56,8 +56,11 @@ elif head.endswith("pd2_25d_install.py"):
         for root in (Path(a[a.index("--unlink") + 1]), Path(a[a.index("--data") + 1]) / "files" / "data"):
             shutil.rmtree(root / "hd" / "env" / "model" / "pd2r25d", ignore_errors=True)
     with open(os.environ["FAKE_LOG"], "a") as f:
-        print("2.5D", "--link" if "--link" in a else "--unlink", file=f)
-    sys.exit(1 if fail == "maps" and "--link" in a else 0)
+        print("2.5D --link" if "--link" in a else "2.5D --unlink", file=f)
+elif head.endswith("link_maps.py"):
+    with open(os.environ["FAKE_LOG"], "a") as f:
+        print("2.5D link_maps", file=f)
+    sys.exit(1 if fail == "maps" else 2 if fail == "nomaps" else 0)
 """
 
 
@@ -149,6 +152,11 @@ class ManualInstallSavepaths(InstallHarness):
 
     def test_map_link_failure(self):
         self.assertNotEqual(self.install("maps"), 0)
+
+    def test_first_install_builds_the_maps_once(self):  # #3054: link_maps finds no tree, pd2_25d_install builds it
+        self.assertEqual(self.install("nomaps"), 0)
+        self.assertEqual([c for c in self.calls() if c.startswith("2.5D") and c != "2.5D --unlink"],
+                         ["2.5D link_maps", "2.5D --link"])
 
     def test_validation_error_stops_the_install(self):  # #171: no install of data the validator rejects
         images = "hd/env/model/pd2r25d/m.model"

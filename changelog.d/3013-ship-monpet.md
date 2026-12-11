@@ -1,1 +1,1 @@
-- Ship monpet.txt so PD2-only demons (map monsters, Bastion and more) can be bound with Bind Demon (#3013).
+- Allow Bind Demon to bind eligible PD2-only demons, including map Goatmen (#3013).

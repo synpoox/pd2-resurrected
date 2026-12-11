@@ -4,7 +4,7 @@ Lane IDs (W36, IR3, MS4, UB2, ...) in file names are the research ticket codes; 
 
 ## Fixed top-level files
 
-- [loader-1.4.md](loader-1.4.md) — players: D2RLoader 1.4.x support, one-way saves, changed companions, multiplayer
+- [loader-1.4.md](loader-1.4.md) — players: D2RLoader 1.4.0-beta support, one-way saves, changed companions, multiplayer
 - [deviations.md](deviations.md) — every place the port differs from PD2 (CI gate input)
 - [deviations/README.md](deviations/README.md) — the deviation list by section (CI gate input): [01-features-cut](deviations/01-features-cut.md), [02-features-not-yet](deviations/02-features-not-yet.md), [03-features-approximated-1](deviations/03-features-approximated-1.md), [04-features-approximated-2](deviations/04-features-approximated-2.md), [05-engine-cut](deviations/05-engine-cut.md), [06-engine-not-yet](deviations/06-engine-not-yet.md), [07-engine-approximated-1](deviations/07-engine-approximated-1.md), [08-engine-approximated-2](deviations/08-engine-approximated-2.md), [09-data-rows](deviations/09-data-rows.md), [10-gate-patterns](deviations/10-gate-patterns.md)
 - [roadmap.md](roadmap.md) — alpha roadmap, one row per issue with its merged PR
@@ -35,6 +35,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [features/event-link.md](features/event-link.md) — Event link: the Catalyst marker contract (#944)
 - [features/item-rules.md](features/item-rules.md) — PD2's remaining item rules in the port
 - [features/map-system.md](features/map-system.md) — PD2's map system in the port
+- [features/original-monsters.md](features/original-monsters.md) — Original monster art: one Blender master for HD and Legacy (#3096)
 - [features/uber-bosses.md](features/uber-bosses.md) — PD2's uber bosses in the port
 - [features/warlock.md](features/warlock.md) — The Warlock in PD2's style
 - [features/inventory-hotkeys.md](features/inventory-hotkeys.md) — Inventory hotkeys

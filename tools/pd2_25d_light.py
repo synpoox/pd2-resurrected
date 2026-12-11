@@ -133,7 +133,8 @@ def check_key(level, power: float, ambient) -> None:
 def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
     """A CLASSIC_LIGHT entry (MXL's per-map override) that scales the light of D2R's own level on this biome: the key
     light's power is the stock day file's, times the level's linear ambient over the stock level's (MXL classic_light),
-    and the player's light is the stock one. A level whose classic ambient equals the stock level's gets the stock power;
+    and the player's light and the sky fill (image based light) are the stock ones. A level whose classic ambient
+    equals the stock level's gets the stock power;
     a stock day file without a key light, or a stock level on the day cycle (no fixed ambient), gives the level row_key of its own ambient.
     MXL's LIGHT_RULE (key 250 per linear unit, player 3500 at reach 4.5) was tuned on Median's dark maps: on
     UberDiabloLvl it gave 2.7 x stock's key and a screen-wide player pool, so no pool showed (#2336 r1 check)."""
@@ -147,7 +148,59 @@ def stock_rule(vis: dict, ambient, stock_ambient) -> dict:
         gain = row_key(ambient) / ss.classic_light(ambient)["power"]
     rule = {"gain": round(gain, 6), "spec": 0.0}
     rule.update({mine: comp[theirs] for mine, theirs in PLAYER_KEYS})
+    # the stock fill: D2R's dungeon biomes light their floor by it alone (key 0); without it the floor past the player's
+    # pool is black (#2944: Lost Temple, Fallen Gardens). Unscaled: the key light already follows the level's ambient
+    rule["ibl"] = comp.get("iblIntensity", 0.0)
     return rule
+
+
+KEY_LIGHT = "global_key_light"   # MXL sprite_scene.KEY_LIGHT
+# D2R's act4_fort day key light (REF_KEY's): down at 45 degrees
+REF_KEY_ORIENTATION = {"x": -0.212607518, "y": 0.768177748, "z": -0.318189651, "w": -0.51328}
+
+
+def key_down(vis: dict) -> bool:
+    """Turn a key light that points up (expansion_baallair's, unused by stock at power 0) down to REF_KEY's direction,
+    in place: lit from below, the floor takes none of it (#2944). -> whether it was turned."""
+    turned = False
+    for e in vis.get("entities", ()):
+        for c in e.get("components", ()) if e.get("name") == KEY_LIGHT else ():
+            q = c.get("orientation") if c.get("type") == "TransformDefinitionComponent" else None
+            if q and 2 * (q["y"] * q["z"] - q["w"] * q["x"]) >= 0:   # y of the light's direction, q * (0, 0, 1)
+                c["orientation"] = dict(REF_KEY_ORIENTATION)
+                turned = True
+    return turned
+
+
+OVERRIDES = Path(__file__).resolve().parent / "data" / "pd2_25d_light_overrides.tsv"
+
+
+def read_overrides(path=OVERRIDES) -> dict:
+    """The per-map key-light gain table (#2944): {map (the DS1 name without .ds1): gain}; # and blank lines are skipped."""
+    rows = [(n, s) for n, s in enumerate(Path(path).read_text("utf-8").splitlines(), 1) if s.strip() and not s.startswith("#")]
+    if not rows or rows[0][1].split("\t") != ["map", "gain"]:
+        raise LightError(f"{path}: the first row must be the header map<TAB>gain")
+    out = {}
+    for n, s in rows[1:]:
+        try:
+            name, gain = s.split("\t")
+            gain = float(gain)
+        except ValueError:
+            raise LightError(f"{path}:{n}: want map<TAB>gain, got {s!r}") from None
+        if not name or name != name.strip() or name.endswith(".ds1"):
+            raise LightError(f"{path}:{n}: bad map name {name!r} (the DS1 name without .ds1)")
+        if not (math.isfinite(gain) and gain > 0):
+            raise LightError(f"{path}:{n}: gain {gain} for {name} must be a number above 0")
+        if name in out:
+            raise LightError(f"{path}:{n}: {name} has a second row")
+        out[name] = gain
+    return out
+
+
+def with_override(rule: dict, stem: str, path=OVERRIDES) -> dict:
+    """RULE with map STEM's gain from the override table (#2944); a map without a row keeps RULE as it is."""
+    gain = read_overrides(path).get(stem)
+    return rule if gain is None else {**rule, "gain": gain}
 
 
 def add_lamps(scene: dict, lamps: list) -> list:
@@ -193,17 +246,20 @@ def light(a) -> dict:
     day = map_tint.day_vis(json.loads(read(base_biome["biomeFilename"])))
     stock_ambient = ss.level_ambient(maps_hd.read_table(d2r / "data/global/excel/levels.txt"), [a.stock_level])
     stem = key.rsplit("/", 1)[-1]
-    rule = stock_rule(json.loads(read(day)), ambient, stock_ambient)
+    rule = with_override(stock_rule(json.loads(read(day)), ambient, stock_ambient), stem)   # check_key's floor still applies
     ss.CLASSIC_LIGHT[stem] = rule       # MXL's own per-map override, read by write_classic_biome (this process only)
     name, lit = ss.write_classic_biome(data, None, base_biome, read, stem, ambient)
     if name != biome_name or not lit:
         raise LightError(f"write_classic_biome gave {name} / {lit}; expected {biome_name} with a light")
     check_key(a.level, lit["power"], ambient)
+    vis = data / (ss.VIS % name)[len("data/"):]
+    vis_json = json.loads(vis.read_text("utf-8"))
+    if key_down(vis_json):
+        vis.write_text(json.dumps(vis_json, separators=(",", ":")), encoding="utf-8")
     ds = ds1_remap.Ds1(Path(a.ds1).read_bytes())
     lamps = lamps_of(ds, Path(a.excel), d2r / "data/global/excel")
     ents = add_lamps(scene, lamps)
     scene_path.write_text(json.dumps(scene, separators=(",", ":")), encoding="utf-8")
-    vis = data / (ss.VIS % name)[len("data/"):]
     manifest = {
         "schema": "pd2r.25d-light/1", "name": sm["name"], "level": a.level, "stage_manifest": sha(stage / "manifest.json"),
         "inputs": {"levels": sha(a.levels), "ds1": sha(a.ds1), "biome": sha(d2r / base_biome["biomeFilename"]),

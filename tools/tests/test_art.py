@@ -1,5 +1,6 @@
 """pd2_art's cache and pd2_items' PD2 pictures, with a fake upscaler (nearest 4x; needs d2rAI-toolkit's modkit)."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -61,8 +62,14 @@ class UpscaleTests(unittest.TestCase):
             self.assertEqual(len(calls), 2)
 
     def test_missing_art_with_no_upscaler_names_the_setting(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(A, "UPSCALER", Path(tmp) / "none.exe"):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(A, "UPSCALER", Path(tmp) / "none.exe"),                 mock.patch.dict(os.environ, {"PD2R_ESRGAN_OWNER_RUN": "1"}):
             with self.assertRaisesRegex(A.ArtError, "REALESRGAN"):
+                A.upscale(Path(tmp), {"items/x": solid(1, 1, 10)})
+
+    def test_missing_art_is_an_error_not_a_gpu_run(self):   # #3090: GPU upscales are off
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {}, clear=False),                 mock.patch.object(A.subprocess, "run", side_effect=AssertionError("Real-ESRGAN started")):
+            os.environ.pop("PD2R_ESRGAN_OWNER_RUN", None)
+            with self.assertRaisesRegex(A.ArtError, "GPU upscales are off"):
                 A.upscale(Path(tmp), {"items/x": solid(1, 1, 10)})
 
 

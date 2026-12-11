@@ -16,7 +16,7 @@ A guide is the pilot's sheet (1536x1024, 3x2 slots of 512, each tile Lanczos-fit
 sha256 of the guide's and mask's pixels and the prompt, so a sheet already in the cache is never generated again and
 re-running the same command resumes. The store (PD2R_ART_STORE, else the `art` folder next to the 2.5D cache) holds
 requests/<2 hex>/<key>/ (guide.png, mask.png, prompt.txt, request.json, result.json once imported), raw sheets as
-objects/sha256/<2 hex>/<sha> (toolkit hdkit.store), ledger.jsonl and plans/<plan>/<batch>/status.json. No network.
+objects/sha256/<2 hex>/<sha> (toolkit assetkit.store), ledger.jsonl and plans/<plan>/<batch>/status.json. No network.
 """
 from __future__ import annotations
 
@@ -141,8 +141,9 @@ class Pixels:
     """4x pixels of tiles found by sha in the maps' exports: the upscale entry that names the export png's sha."""
 
     def __init__(self, cache: Path, maps):
-        self.where = {}
+        self.where, self.exports = {}, []   # exports: the maps/ entry names the tiles were read from (the ledger's, #3017)
         for m in maps:
+            self.exports.append(export_of(cache, m).parents[1].name)
             for sha, kind, w, h, _name, png, xy in tiles_of(export_of(cache, m)):
                 self.where.setdefault(sha, (png, xy, w, h))
         self.up = {}
@@ -271,8 +272,12 @@ def call(store: Path, request: Path, session: str) -> None:
     req = json.loads((request / "request.json").read_text("utf-8"))
     if (request / "result.json").exists():
         raise SystemExit(f"pd2_art_gen: {req['sheet']} already has a result; do not call the image tool for it")
+    try:   # the export entries the batch's last guide read: prune_25d_cache keeps them (#3017); absent before that guide
+        exports = json.loads((store / "plans" / req["plan"] / req["batch"] / "status.json").read_text("utf-8")).get("exports", [])
+    except (OSError, ValueError):
+        exports = []
     log(store, event="call", plan=req["plan"], batch=req["batch"], sheet=req["sheet"], request=req["key"],
-        session=session, t=time.time())
+        session=session, t=time.time(), **({"exports": exports} if exports else {}))
 
 
 def guide(plan_path: Path, batch: str, store: Path, cache: Path, first: int | None, most: int,
@@ -297,7 +302,8 @@ def guide(plan_path: Path, batch: str, store: Path, cache: Path, first: int | No
     out = store / "plans" / p["plan"] / batch / "status.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"plan": p["plan"], "batch": batch, "sheets": len(b["sheets"]), "considered": len(sheets),
-                               "done": sum(v["done"] for v in status.values()), "status": status}, indent=1, sort_keys=True)
+                               "done": sum(v["done"] for v in status.values()), "status": status,
+                               "exports": sorted(set(px.exports))}, indent=1, sort_keys=True)
                    + "\n", encoding="utf-8")
     print(f"{batch}: {len(sheets)} of {len(b['sheets'])} sheets, {len(sheets) - len(pending)} done, {len(pending)} pending,"
           f" listing {min(len(pending), most)}", file=sys.stderr)
@@ -327,7 +333,7 @@ def import_sheet(store: Path, request: Path, image: Path, session: str) -> dict:
         if r.get("event") == "import" and r.get("raw") == raw:
             raise SystemExit(f"pd2_art_gen: {image} is already the result of {r['sheet']} (wrong file?)")
     sys.path.insert(0, str(__import__("pd2_table").toolkit(ROOT)))
-    from hdkit import store as hstore
+    from assetkit import store as hstore
     obj = hstore.put(image, store, keep=True)
     out = {"raw": raw, "size": list(size), "object": str(Path(obj["object"]).relative_to(store)).replace("\\", "/"),
            "source": str(image), "imported": now(), "session": session}

@@ -1,0 +1,289 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "ashenplains1",
+    "ashenplains2",
+    "ashenplains3"
+   ],
+   "name": "pd2art-retry-ashen-plains",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a burnt ash wasteland. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark ash-grey cracked soil, charcoal grey rock and blackened brown dead wood, all very dark, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: ash grain, cracked earth, rock fractures and charred bark. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep ash, cracks, cinders and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a burnt ash wasteland. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark ash-grey cracked soil, charcoal grey rock and blackened brown dead wood, all very dark, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: ash grain, cracked earth, rock fractures and charred bark. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a burnt ash wasteland. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark ash-grey cracked soil, charcoal grey rock and blackened brown dead wood, all very dark, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: ash grain, cracked earth, rock fractures and charred bark. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a burnt ash wasteland. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark ash-grey cracked soil, charcoal grey rock and blackened brown dead wood, all very dark, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: ash grain, cracked earth, rock fractures and charred bark. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate rock, ruin, bone or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "pd2art-retry-ashen-plains-wall-001",
+     "tiles": [
+      "6bdd104371641751798f1658d13e4499d89c927f7ed2f48c1e8c206bb654c96e",
+      "30fff2612aa2c67943e5fe2041fc916697e631b5132de2b306b04bbc4142e27a"
+     ]
+    },
+    {
+     "group": "tree",
+     "id": "pd2art-retry-ashen-plains-tree-001",
+     "tiles": [
+      "55e135d0563fc57ca5f4e0165f7537a15f55223c7b1bcc6e9ff861a57b3afdf6",
+      "887efdbd662456a1c18b03d314a81a5dab2e1d97801281bd3664254c14c57ca0",
+      "e7bc90678a64e77914b9fd793bd7a989ed277adf9a40d97f490be97fd3afdaad",
+      "d45fda6f8a94933f9329e17658cf7d9cd1b41ef64396a52ee465967eb77e5351"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "hellcaves",
+    "hellcavefortress",
+    "lucionarena"
+   ],
+   "name": "pd2art-retry-hellcaves",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of dark volcanic hell caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark red-brown rock floor and near-black brown rock walls, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock grain, fine cracks and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep rock plates, cracks and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of dark volcanic hell caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark red-brown rock floor and near-black brown rock walls, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock grain, fine cracks and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of dark volcanic hell caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark red-brown rock floor and near-black brown rock walls, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock grain, fine cracks and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of dark volcanic hell caves. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: very dark red-brown rock floor and near-black brown rock walls, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock grain, fine cracks and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate rock, wall or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "pd2art-retry-hellcaves-floor-001",
+     "tiles": [
+      "ca3ae25d8d2b8616a012b3021b1fbd8478b699b829e02ad3ab36223d27fa6572",
+      "696b93fb57cc3a49a9e87a29a6aa4a10a1a2781c2c2a950d8569db4b9a8ef9f7"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "pd2art-retry-hellcaves-wall-001",
+     "tiles": [
+      "d2b7a4e683253ce93b41067ca617d5b9b97a734e0665cc45bffd8a63b0fbfd12"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "kyovoshad1",
+    "kyovoshad2"
+   ],
+   "name": "pd2art-retry-kyovoshad",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a dark ruined stone city. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown-grey stone and soil, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone blocks, mortar, rubble and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep paving, rubble, cracks and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a dark ruined stone city. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown-grey stone and soil, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone blocks, mortar, rubble and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a dark ruined stone city. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown-grey stone and soil, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone blocks, mortar, rubble and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a dark ruined stone city. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown-grey stone and soil, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone blocks, mortar, rubble and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, pillar, ruin or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "pd2art-retry-kyovoshad-wall-001",
+     "tiles": [
+      "a9d06f22b6c16f611a148a595d24e26e98679f83cd3e87e34f9c581ac76b5342"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "demonroad1",
+    "demonroad2",
+    "demonroad3",
+    "demonroad4"
+   ],
+   "name": "pd2art-retry-demon-road",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a hellish dirt road. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm dark brown dirt and tan-brown stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, rock fractures and chipped stone. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep dirt, stones, paths and cracks precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a hellish dirt road. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm dark brown dirt and tan-brown stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, rock fractures and chipped stone. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a hellish dirt road. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm dark brown dirt and tan-brown stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, rock fractures and chipped stone. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a hellish dirt road. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm dark brown dirt and tan-brown stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, rock fractures and chipped stone. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate rock, wall or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "pd2art-retry-demon-road-wall-001",
+     "tiles": [
+      "ed64dbe97eb56b85e5f4833c33757ec7f29c13d57cb739c6438df70b97bbe953"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "torturehalls",
+    "torturehalls2",
+    "torturehalls3"
+   ],
+   "name": "pd2art-retry-torture-halls",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of dark torture dungeon halls. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown stone floor, brown masonry walls and black iron, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone joints, masonry, rust on iron and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep flagstones, joints, stains and cracks precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of dark torture dungeon halls. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown stone floor, brown masonry walls and black iron, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone joints, masonry, rust on iron and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of dark torture dungeon halls. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown stone floor, brown masonry walls and black iron, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone joints, masonry, rust on iron and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of dark torture dungeon halls. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown stone floor, brown masonry walls and black iron, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone joints, masonry, rust on iron and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, cage, iron or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "pd2art-retry-torture-halls-wall-001",
+     "tiles": [
+      "73fa47fa62805a158f975316c022b78509151e6f1eb37d57d82911cf1c0f81cc"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "nakrulabyss1",
+    "nakrulabyss2"
+   ],
+   "name": "pd2art-retry-nakrul-abyss",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a dark abyss of stone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, fractures and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep stone plates, cracks and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a dark abyss of stone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, fractures and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a dark abyss of stone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, fractures and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a dark abyss of stone. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown stone, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, fractures and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, rock or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "pd2art-retry-nakrul-abyss-wall-001",
+     "tiles": [
+      "a78dba7b53cc6fa2da7f70c37ef753f694d345b60436381aa6a1fc8a4d13bc7f",
+      "04352dfa73f42ba4634a42a898692850580768c81f60e1fce78494520cf583dd"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "poisonedwell",
+    "poisonedwellv2",
+    "poisonedwellv3"
+   ],
+   "name": "pd2art-retry-poisoned-well",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a swamp-edged ruin. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: olive-khaki ground, brown stone and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, weathered stone, wood grain and moss. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep earth, mud, stones and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a swamp-edged ruin. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: olive-khaki ground, brown stone and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, weathered stone, wood grain and moss. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a swamp-edged ruin. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: olive-khaki ground, brown stone and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, weathered stone, wood grain and moss. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a swamp-edged ruin. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: olive-khaki ground, brown stone and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: earth grain, weathered stone, wood grain and moss. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, ruin, root or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "pd2art-retry-poisoned-well-floor-001",
+     "tiles": [
+      "ed3eb0634ca6b0240b96669ddbfbc062391821ab53b5acc05403d213dca4d329"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "darktemple",
+    "darktemplev2",
+    "darktemplev3"
+   ],
+   "name": "pd2art-retry-dark-temple",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a dark ruined temple. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: mid-dark grey stone floor, grey-blue walls and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone blocks, carved relief, mortar and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep flagstones, joints and cracks precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a dark ruined temple. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: mid-dark grey stone floor, grey-blue walls and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone blocks, carved relief, mortar and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a dark ruined temple. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: mid-dark grey stone floor, grey-blue walls and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone blocks, carved relief, mortar and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a dark ruined temple. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: mid-dark grey stone floor, grey-blue walls and dark brown wood, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone blocks, carved relief, mortar and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, pillar, statue or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "floor",
+     "id": "pd2art-retry-dark-temple-floor-001",
+     "tiles": [
+      "929439ce80bc7bc94a041e3bce087cee4227b952f117d43313738f429ee99510",
+      "aa603414d3518c26bc0253e35f5f717169d792305c6266e4ccebd2138d21d5c3",
+      "42d8aa7aac44daf0835b99b6a6ec74ea951c477cb620faf60114e9269fc27fd4"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "descend",
+    "descend_2",
+    "descend_3",
+    "descend_4"
+   ],
+   "name": "pd2art-retry-descent",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a dark descent through caves and ruins. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown rock and soil, brown stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock fractures, stone grain and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep rock, soil, cracks and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a dark descent through caves and ruins. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown rock and soil, brown stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock fractures, stone grain and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a dark descent through caves and ruins. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown rock and soil, brown stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock fractures, stone grain and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a dark descent through caves and ruins. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey-brown rock and soil, brown stone, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock fractures, stone grain and chipped edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate rock, wall or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "pd2art-retry-descent-wall-001",
+     "tiles": [
+      "054dc0f21f42597841bd7382510fcb0fc9c1df023f6711afe1dde0143b2e6007",
+      "10c106ad4f9f382a205ce3a525664bc0acb89c19f537fe4e9fac38ae2b2f16f3",
+      "4f604bffa950935db0ad3d6258d34f8f1546aa369c743d61da43e70382c96bba",
+      "2f29e78100702327f4606906ed6fedee968353e893c52ee8d3fadf548d972d65",
+      "bc9c3b7be4beaa28e23df3839a82163c388370f2640492274c79fd886151a992",
+      "0a6c83a342deda06d91405c5740a680f01400092e9d1dc5583dc6ed06680e709"
+     ]
+    },
+    {
+     "group": "tree",
+     "id": "pd2art-retry-descent-tree-001",
+     "tiles": [
+      "b120a7c8655296da0d0062ff2640a2ace3279a8546c5deef2f8b1813f65785d5",
+      "4ea1679484e46866e68e43748f4d16a11214a0194268d118fcf6ffc71502b722",
+      "8891937f76bb5aa741eeb85c3cadcbc1565be0d4f0a075b2e5031599cf72ffba",
+      "48b3c9b1b2c612b01d393c93ec3e639f5ce5b6b287d8732e90fd8bfe766340ab"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "zharrivers"
+   ],
+   "name": "pd2art-retry-zhar-rivers",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a dark river canyon. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown stone and soil, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock grain, fractures and wet-stone edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep stone, soil, cracks and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine grain and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "roof": "UV-registered isometric video game texture sheet, strong HD repaint of a dark river canyon. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown stone and soil, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock grain, fractures and wet-stone edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate roof piece in its own slot. Keep the exact silhouette, every ridge, edge and shadow as in the reference. Define weathered planks or slate at the original contrast and color.",
+    "tree": "UV-registered isometric video game texture sheet, strong HD repaint of a dark river canyon. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown stone and soil, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock grain, fractures and wet-stone edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate tree or plant in its own slot. Keep the exact footprint, trunk and every branch in place and the original colors. Resolve finer bark and twigs at the original brightness, without adding foliage.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a dark river canyon. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark brown stone and soil, never brighter, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: rock grain, fractures and wet-stone edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate rock, wall or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening and shadow as in the reference. Define chips, grain and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "pd2art-retry-zhar-rivers-wall-001",
+     "tiles": [
+      "5319293e1f4854ddf1d3e2af4bbb9b67d29a7b4a832c58276378ef8c417e44d9",
+      "89989c242513c205c7d911f3a69037830b4ec760d3845b1dee6ff090f7cd7664"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "pd2-new-art-retry",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}

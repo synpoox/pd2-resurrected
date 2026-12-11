@@ -1,6 +1,9 @@
 # Warlock rebalance proposal
 
-Status: **approved design, owner decisions recorded 2026-12-06 (section 10). Nothing here is implemented.** Epic
+Status: **historical design proposal.** The [Warlock feature log](../../features/warlock.md#changes-from-d2rs-warlock)
+records the accepted implementation and [omitted proposals](../../features/warlock.md#proposals-omitted-from-the-promotion).
+The owner accepted all three trees on 2026-12-10 after qualitative playtesting. The timed benchmarks in section 9.4
+were not run. Epic
 [#2983](https://github.com/synpoox/pd2-resurrected/issues/2983), extending [#1644](https://github.com/synpoox/pd2-resurrected/issues/1644);
 goals and earlier targets are in [docs/features/warlock.md](../../features/warlock.md) (#149, #195).
 Written 2026-12-06 against `next` at `5933d22b`.
@@ -281,7 +284,7 @@ measurement, used only if the tree's acceptance test lands outside its band. All
    are capped below the curse they resemble. Only one hex is active at a time (state groups 6 and 7 **[C]**).
 4. Cooldowns where PD2 has them: warp, absorb armor, strong pets, pet nuke.
 
-**Synergy map after the change** (arrows point from the source to the skill it boosts; all per hard point)
+**Originally proposed synergy map** (arrows point from the source to the skill it boosts; all per hard point)
 
 | Tree | Main skill | Sources | Was |
 |---|---|---|---|
@@ -299,8 +302,9 @@ measurement, used only if the tree's acceptance test lands outside its band. All
 | Chaos | Ring of Fire, Flame Wave, Apocalypse | each from the other two, 10-15% | same |
 | Chaos | Miasma Bolt, Chains, Abyss | each from the other two, 10-20% | same |
 
-Cross-tree synergies removed: Hex Bane from Consume, Hex Siphon from Engorge. Kept: Hex Purge chance from Sigil Death
-(1% per point, small). `warlock.md` asks for synergies "mostly from their own tree".
+The proposal would have removed Hex Bane's Consume synergy and Hex Siphon's Engorge synergy, and kept Hex Purge's
+Sigil Death chance (1% per point). The [owner's decision on #2989](https://github.com/synpoox/pd2-resurrected/issues/2989#issuecomment-7470656276)
+kept the existing Hex Bane, Eldritch Blast and Hex Siphon synergies.
 
 **Hard points to reach a build's listed power**
 
@@ -483,7 +487,7 @@ steal, Hex Siphon mana per kill, Ars Al'Diablolos and Hellwarden's Will mana per
 
 ---
 
-## 8. Implementation roadmap
+## 8. Original implementation roadmap
 
 Epic: [#2983](https://github.com/synpoox/pd2-resurrected/issues/2983). All work branches from and targets **`feature/warlock-rebalance`** (cut from `next`), not `next`; the
 owner promotes the feature branch at the end. Each work package is one issue and one PR, with a `changelog.d` fragment
@@ -498,12 +502,12 @@ rows PD2 has **[C]** toolkit `shared/classic_import/diff.py`. Dependencies are n
 | [#2987](https://github.com/synpoox/pd2-resurrected/issues/2987) | Hard-point gates, caps, cooldowns | Data | none | T5-T7 |
 | [#2988](https://github.com/synpoox/pd2-resurrected/issues/2988) | Sigil scaling and Sigil Death explosion | Data | none | T8 |
 | [#2991](https://github.com/synpoox/pd2-resurrected/issues/2991) | Mana per level and item fixes (I3-I8) | Data | none | T11 |
-| [#2989](https://github.com/synpoox/pd2-resurrected/issues/2989) | Synergy restructure: Hex Bane, Eldritch Blast | Data, strings | #2987 (same rows) | T9 |
+| [#2989](https://github.com/synpoox/pd2-resurrected/issues/2989) | Proposed Hex Bane, Eldritch Blast and Hex Siphon synergy changes | Omitted by owner decision | | T9 dropped |
 | [#2990](https://github.com/synpoox/pd2-resurrected/issues/2990) | Demon numbers: Goatman, Tainted, Blood Oath | Data, strings | #2984 | T10 |
 | [#2992](https://github.com/synpoox/pd2-resurrected/issues/2992) | Bind Demon exclusions (event, boss and boss-fight spawns by default) | Data if possible | #2984 | Posted list, owner decision |
-| [#2993](https://github.com/synpoox/pd2-resurrected/issues/2993) | Demon acceptance against the Druid summoner | Owner play session, game test | #2986, #2987, #2990, #2991, #2992 | Section 9.4 |
-| [#2994](https://github.com/synpoox/pd2-resurrected/issues/2994) | Eldritch acceptance against the Sacrifice Paladin | Owner play session, game test | #2984, #2985, #2986, #2987, #2989, #2991 | Section 9.4 |
-| [#2995](https://github.com/synpoox/pd2-resurrected/issues/2995) | Chaos acceptance against the Combustion Sorceress | Owner play session, game test | #2984, #2986, #2988, #2991 | Section 9.4 |
+| [#2993](https://github.com/synpoox/pd2-resurrected/issues/2993) | Demon acceptance against the Druid summoner | Owner play session, game test | #2986, #2987, #2990, #2991, #2992 | Owner playtest |
+| [#2994](https://github.com/synpoox/pd2-resurrected/issues/2994) | Eldritch acceptance against the Sacrifice Paladin | Owner play session, game test | #2984, #2985, #2986, #2987, #2991 | Owner playtest |
+| [#2995](https://github.com/synpoox/pd2-resurrected/issues/2995) | Chaos acceptance against the Combustion Sorceress | Owner play session, game test | #2984, #2986, #2988, #2991 | Owner playtest |
 | [#2996](https://github.com/synpoox/pd2-resurrected/issues/2996) | Close-out docs and feature-branch handover | Docs | #2993, #2994, #2995 | Review |
 
 First round: #2984, #2986, #2987, #2988 and #2991 have no blockers and touch different rows, so they run as parallel
@@ -512,7 +516,12 @@ grimoire skill-roll list and the damage tally command are deferred (D8).
 
 ---
 
-## 9. Validation plan
+## 9. Original validation plan
+
+Automated Warlock coverage comprises T1-T4, T10's committed-cell checks, T11 and `test_monpet.py`.
+T5-T8 below describe proposed checks. T9 was dropped with #2989. T10 does not evaluate tooltip damage.
+The [mechanics notes](mechanics.md#runtime-checks-2985) and [feature log](../../features/warlock.md#balance-targets)
+record the runtime evidence and owner sign-off.
 
 ### 9.1 Static verification (CI `unit`, new file `tools/tests/test_warlock_balance.py`, reads the committed tables)
 

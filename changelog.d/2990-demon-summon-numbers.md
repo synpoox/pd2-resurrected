@@ -1,1 +1,1 @@
-- Warlock: Goatman hits harder, Tainted Fire Ball is flatter, Blood Oath demons are less tanky.
+- Boost Goatman damage, rebalance Tainted Fire Ball, and trim Blood Oath pet bonuses (#2990).

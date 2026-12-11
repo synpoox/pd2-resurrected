@@ -46,7 +46,7 @@ PartReg r180(180, "treasurefallen", Counted<InstallTreasureFallen, 1>);
 PartReg r190(190, "invaders", Counted<InstallInvaders, 1>);
 PartReg r195(195, "invaderart", Counted<InstallInvaderArt, 1>);
 PartReg r260(260, "gheedstore", Counted<InstallGheedStore, 1>);  // The map event's Gheed (#1842): PD2's unique stock in his store, and he stands still
-PartReg r270(270, "megademonai", Counted<InstallMegademonAi, 1>);  // Lieutenant of Sin's cooldown casts (#1871)
+PartReg r270(270, "megademonai", Counted<InstallMegademonAi, 1>);  // Lieutenant of Sin's cooldown casts (#1871), map boss AIs (Urzael: #3080)
 PartReg r280(280, "ormusring", Counted<InstallOrmusRing, 1>, OrmusRingUses);  // Ormus' Gidbinn ring is corrupted (#1950)
 CountersReg c40(40, MapEventsCounters);
 CountersReg c120(120, EventPortalsCounters);

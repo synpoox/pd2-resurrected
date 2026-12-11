@@ -1,0 +1,13 @@
+tile	kind	w	h	name	maps
+13cf70899bb5a1e7d82116a709c13005c664945c428adc4be41abd4f9313b3d9	lower	110	287	act4-mesa-inv_wall-a4/lower_17_12_2	realmoftorment1,realmoftorment2,realmoftorment3,sanctuaryofsin,sanctuaryofsinv2,sanctuaryofsinv3
+291c5ac9ccd20eebe2e110f2cd453ce76ebe5d98a2960076fab6a3f1c114664e	floor	150	79	lava1_floor/(0, 29, 14, 0)	lava1,lava3,lava5
+2949b7130973bb24d00b899776888a2c35d8182d8cc7b97fbaaf19082abde6c1	lower	160	311	act4-mesa-inv_wall-a4/lower_18_12_0	realmoftorment1,realmoftorment2,realmoftorment3,sanctuaryofsin,sanctuaryofsinv2,sanctuaryofsinv3
+33606d9e8dccdb758216e17a921ca3ab8518945331aee5f204d0236bb8c971da	floor	160	79	necropolis_3_floor/(0, 51, 23, 0)	necropolis_3,voideventmap
+57c376187d9655c4d81b01eebded05c48906c888657a9fc02a991dd89287c675	wall	110	345	act4-mesa-surf_wall-a4/wall_9_10_1	lava1,lava3,lava5
+62086b634b9dfa49046d0863cfb4b795a243d1538879e92dcc5e2ea941b826c3	wall	70	214	act4-lava-walls-a4/wall_1_20_13	lava1,lava3,lava5
+73001d1b41da41ac45f571aa7b97c975aeed2a893c156f1e0894068039ff7ea6	wall	115	97	act4-lava-rocks-a4/wall_2_23_1	blackabyss,lava1,lava3,lava5,sanctuaryofsin,sanctuaryofsinv2,sanctuaryofsinv3
+7897702d143078a19bcf2699e6fbc1872c708140013faa84ea9aeb906bf3654e	floor	160	79	necropolis_3_floor/(0, 51, 24, 0)	necropolis_3,voideventmap
+88398ad0a246fe67b5def4bfcdcf2ef9461c4a171bc764676b16d414be74dcec	wall	94	152	act4-mesa-chain_walls-a4/wall_2_14_6	holeofterror,mesa1,mesa2,mesa3,mesa4,mesa5,mesa6,necropolis_3,realmoftorment1,realmoftorment2,realmoftorment3
+ba9b8a078c8cfb0710d8930d5fd274dfc2588cf2ffeb75f5f35b22151b4af78f	wall	72	203	act4-lava-walls-a4/wall_1_20_4	lava1,lava3,lava5
+d2ae9e91f3dea3a9ce161d80941d3ba63f5f4c2570e0e32d658ed457064ceaa4	floor	160	79	lava1_floor/(0, 32, 2, 0)	lava1,lava3,lava5
+db37a688103f2fbe4e8d5500297bfa9c2ad54f17268f2bab519c286b221a1ac6	floor	160	79	lava1_floor/(0, 29, 24, 0)	lava1,lava3,lava5

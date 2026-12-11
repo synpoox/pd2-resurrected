@@ -589,11 +589,11 @@ class SharedTests(unittest.TestCase):
             self.assertEqual([p.name for p in shared.parent.iterdir()], ["k"])
             os.chmod(f, 0o666)
 
-    def run_main(self, tmp: Path, built: dict, maps=()):
-        """main in copy mode on a mocked build of BUILT (rel: bytes) -> the build mock."""
+    def run_main(self, tmp: Path, built: dict, maps=(), link=()):
+        """main in copy mode (LINK: ["--link", MOD_DATA]) on a mocked build of BUILT (rel: bytes) -> the build mock."""
         from unittest import mock
         put(tmp / "game", {".build.info": b"v1"})
-        args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache")]
+        args = ["--game", str(tmp / "game"), "--data", str(tmp / "proj"), "--cache", str(tmp / "cache"), *link]
         def build(*a):
             out = tmp / "built"
             if out.exists():
@@ -620,6 +620,21 @@ class SharedTests(unittest.TestCase):
                 I.check_against_git(tmp / "built", data, tmp / "keep")
             self.assertEqual((data / img).read_bytes(), b"m")   # what was laid stays
             writable_tree(tmp / "cache")
+
+    def test_link_onto_mod_data_with_a_stale_bin_stops_before_anything_is_built(self):
+        import struct
+        old, cur = struct.pack("<2i", 0, 4), struct.pack("<2iI28x3I", 1, 4, 0x1234, 0, 0, 1)   # #3043: an entry short
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            put(tmp / "proj/files/data", {I.S.LOD_DESC: cur})
+            put(tmp / "mod", {I.S.LOD_DESC: old})
+            with self.assertRaises(SystemExit) as e:
+                self.run_main(tmp, {}, link=["--link", str(tmp / "mod")])
+            self.assertNotEqual(e.exception.code, 0)
+            self.assertIn(str(tmp / "mod" / I.S.LOD_DESC), str(e.exception))
+            self.assertFalse((tmp / "cache").exists())   # nothing built, published or linked
+            put(tmp / "mod", {I.S.LOD_DESC: cur + b"pad"})   # same entries: passes
+            I.check_mod_bin(tmp / "proj/files/data", tmp / "mod")
 
     def test_an_empty_or_partial_tree_is_built_again_and_replaced(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -810,3 +825,30 @@ class DefaultCacheTests(unittest.TestCase):
                 for k in {"PD2R_25D_CACHE", "PD2R_CACHE"} - env.keys():
                     os.environ.pop(k, None)
                 self.assertEqual(I.default_cache(), want)
+
+
+class PreflightTests(unittest.TestCase):
+    """#3090: --preflight counts the maps whose upscale step is cached, missing, or not keyable yet (no stage 1x)."""
+    def test_counts_hits_misses_and_maps_with_no_stage1(self):
+        import contextlib
+        import io
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp) / "maps"
+            for k in ("s1a", "s1b"):
+                (store / k / "out/export").mkdir(parents=True)
+                (store / k / "out/export" / "a_atlas.png").write_bytes(k.encode())
+                (store / k / ".done").write_text(k)
+            maps_ = [{"name": n} for n in ("hit", "miss", "none")]
+            ka = I.upscale_key(store / "s1a" / "out", {})
+            (store / ka).mkdir()
+            (store / ka / ".done").write_text(ka)
+            out = io.StringIO()
+            with mock.patch.object(I, "map_env", return_value={}), mock.patch.object(I, "Devices"), \
+                    mock.patch.object(I, "map_key", side_effect=lambda m, *_: {"hit": "s1a", "miss": "s1b"}.get(m["name"], "gone")), \
+                    mock.patch.object(I, "build_map", side_effect=AssertionError("a build step ran")), \
+                    contextlib.redirect_stdout(out):
+                code = I.preflight(Path(tmp), Path(tmp), {}, Path(tmp), Path(tmp), maps_, stage1=False)
+            r = json.loads(out.getvalue())
+            self.assertEqual(code, 1)
+            self.assertEqual((r["upscale_hits"], r["misses"], r["no_stage1"]), (1, ["miss"], ["none"]))

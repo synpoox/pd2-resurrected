@@ -1,0 +1,14 @@
+tile	kind	w	h	name	maps
+01580c70d84629fedcf2aefb7239a4b2ab3d92881f3d51b279b4e0d6192b199b	floor	160	79	tombsofkanemith_floor/(0, 7, 1, 1)	tombsofkanemith,zharice
+28deeb70c53b49c5fbdf5ffdca98f41249d6eef1e19a4c66d0dc281ca9f46c29	floor	160	79	tombsofkanemith_floor/(0, 7, 0, 0)	tombsofkanemith,zharice
+385b30a0f8dfa31dc5eaaec54ee9e6bf650e6144495473eee3e9a01c96a770f4	floor	160	79	tombsofkanemith_floor/(0, 1, 6, 1)	tombsofkanemith,zharice
+6909a3557f38fd25426c184d305036bb68a991f26ebab915f80ea8002c2dcb6d	floor	160	79	zharice_floor/(0, 2, 12, 0)	zharice
+7d37f7ed94a64f46f84b6e978e2da47853e77511f4eb2cc5a431c3097a2e21f5	floor	160	79	tombsofkanemith_floor/(0, 7, 0, 2)	tombsofkanemith,zharice
+9088d2fb3eda8e97f45cdec99fd1a9193a9618a8f7751cf8f0665e7520613ff9	roof	160	79	expansion-wildtemple-entrance-a5/roof_15_21_21	tombsofkanemith
+981c61391561bf6cc3618bf4ebe25305e5ded66941ecb3a57f8f73bf6d717999	floor	160	79	zharice_floor/(0, 2, 10, 0)	zharice
+9daccbd200bfadaa01938beb6c670592c7587b26ed02a5bca0ac36f97377568f	floor	160	79	zharice_floor/(0, 2, 13, 0)	zharice
+a3531c6727909b3c172b6c6fa1346062cf7ec2dcb512608b32a549757ebf8a9f	floor	160	79	zharice_floor/(0, 2, 11, 0)	zharice
+a9105774f50564c3709501d74202f5ca3684cda8e2a94a567cd2521801de3721	floor	160	79	tombsofkanemith_floor/(0, 5, 6, 0)	tombsofkanemith,zharice
+c523834e516012579865f9f1858ec290f84bb0399e3ed13545a57deac032ad4f	floor	160	79	tombsofkanemith_floor/(0, 7, 1, 0)	tombsofkanemith,zharice
+ccbe6a5f7c0abb63fed51baf175ea430b963d90f663008bcd7debe3a00b255bf	wall	93	179	expansion-icecave-interior-a5/wall_1_0_22	tombsofkanemith
+f20cf14c7c8b0546cf6ea5ccc4d8ee14bd34608557543bf827f442e4fa87c0b6	floor	160	79	tombsofkanemith_floor/(0, 7, 2, 1)	tombsofkanemith

@@ -80,7 +80,7 @@ When a player enters an uber level (137, 161-163 from Harrogath, or 188), by the
 - **Entries are counted** in `game+0x2628`.
 - **The boss heals 20% of its maximum life** on each entry (Dclone, Lucion, and both Rathma and Mendeln). This is the
   entry code's own heal; Dclone's AI has a second, separate one (section 5).
-- **Pets are removed** (`0x1037fb10` with flag 0). This covers every pet type except type 3 (`golem` in pettype.txt; the Iron Golem is type 22 and goes too), and the
+- **Pets are removed** (`0x1037fb10` with flag 0). This covers every pet type except type 3 (`irongolem` in pettype.txt, as in PD2's, #3050), and the
   hireling (type 7) is killed. This is the "mercenary killed" rule.
 - **37 states are stripped** (`0x1037f4a0` with flag 1): enchant, coldenchant, venomclaws, shout, battleorders,
   battlecommand, wolf, bear, fade, quickness, energyshield, shiverarmor, chillingarmor, bonearmor, cyclonearmor,

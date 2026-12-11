@@ -1,0 +1,75 @@
+{
+ "batches": [
+  {
+   "maps": [
+    "royalcrypts",
+    "royalcryptsv2",
+    "royalcryptsv3"
+   ],
+   "name": "act1-retry2-crypts",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of royal crypt chambers. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm brown-red paving with grey stone borders, dark grey flagstone, dried blood and bone, pale bone-white props, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, inlaid borders, worn edges and fine cracks. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep paving borders, inlay, bones and stains precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, worn edges and hairline cracks inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of royal crypt chambers. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: warm brown-red paving with grey stone borders, dark grey flagstone, dried blood and bone, pale bone-white props, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone grain, inlaid borders, worn edges and fine cracks. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate wall, crate, brazier, sarcophagus or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening, iron bar and shadow as in the reference. Define wood grain on crates, stone chips, bone and rusted metal at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act1-retry2-crypts-wall-001",
+     "tiles": [
+      "42ef957fef367d236fa2424fc4683bc7c05043f3186074f36d1ad7acd5c5d947",
+      "c2d515a5858014d52f8969df24362fc9cb96ff68d8af470ad058fff829531036",
+      "56048126ddd4db9edc47dfc46f603a4703ae06790e98c9e733658545427aefec",
+      "c617062fa99e813945171a456d63c2f415fadb04dc08e2d200780b72b7648741",
+      "f5f4dfa450655efb921ea85da16b4d4b9e5c7fb4b9b0386e2f87bf260a548303",
+      "3b977eae8224a97cb52cfabdc2724990527e1cc18dacc9d4f5b66bf0fe8c048f"
+     ]
+    },
+    {
+     "group": "wall",
+     "id": "act1-retry2-crypts-wall-002",
+     "tiles": [
+      "a2eb49d59e33db137139ca722354f5961d00d3360df012a7e5c9bcedfc7ae4f2"
+     ]
+    }
+   ]
+  },
+  {
+   "maps": [
+    "monastery"
+   ],
+   "name": "act1-retry2-monastery",
+   "prompts": {
+    "floor": "UV-registered isometric video game texture sheet, strong HD repaint of a dark monastery crypt. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone flagstone, brown carved wood and stone, dried blood stains, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone joints, carved relief, wood grain and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Keep every diamond's four corners fixed. Keep flagstones, joints, blood stains and cracks precisely in their own places and at their own contrast. Keep flat dark areas flat and preserve tile joins. Fine stone grain, hairline cracks and worn edges inside the existing areas only; no new grid, slabs or pavement.",
+    "wall": "UV-registered isometric video game texture sheet, strong HD repaint of a dark monastery crypt. Keep the exact original sprite slots, sizes, shapes, silhouettes, camera angle and the original palette: dark grey stone flagstone, brown carved wood and stone, dried blood stains, each at the same hue and brightness. Keep the original material boundaries and important geometry in the same places. Visibly replace blurry surface noise with authored fine relief: stone joints, carved relief, wood grain and worn edges. Preserve plain medium-grey sheet background and all empty slots. No recolor, no light effects, glow, saturation increase, extra objects or text. Same 1536x1024 canvas and 3-column by 2-row grid. Keep every piece exactly centred in its slot at the guide's size: no shift, no resize, no re-framing; and keep the outermost edge pixels of each tile as in the guide so neighbours join. Retouch each separate coffin, bench, pillar, wall or prop in its own slot. Keep the exact silhouette, the wall faces and tops, every opening, iron bar and shadow as in the reference. Define carved relief, wood grain, chipped stone and weathered edges at the original contrast and color."
+   },
+   "sheets": [
+    {
+     "group": "wall",
+     "id": "act1-retry2-monastery-wall-001",
+     "tiles": [
+      "983d76fefe3279f142ffe28f4fec2d4ca6bb5352e7c7a475051fdfe774ba1df7"
+     ]
+    }
+   ]
+  }
+ ],
+ "format": 1,
+ "plan": "act1-retry2",
+ "sheet": {
+  "background": [
+   104,
+   104,
+   104
+  ],
+  "fit": 448,
+  "grid": [
+   3,
+   2
+  ],
+  "size": [
+   1536,
+   1024
+  ],
+  "slot": 512
+ }
+}

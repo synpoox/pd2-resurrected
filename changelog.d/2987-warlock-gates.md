@@ -1,1 +1,1 @@
-- Warlock hard points now set Blood Oath, Engorge, Consume, Bind Demon, Hex Siphon and Mirrored Blades.
+- Scale Warlock defenses, Bind Demon tiers, and Mirrored Blades with hard points (#2987).
