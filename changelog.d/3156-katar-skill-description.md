@@ -1,3 +1,3 @@
 #### Fixes
 
-- Fix the missing skill description on old Katars with Imp Fireball. (#3156)
+- Fix skill description assertions when inspecting items with melee splash. (#3156)

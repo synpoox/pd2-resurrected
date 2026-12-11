@@ -15,18 +15,26 @@ class SkillDescRefs(unittest.TestCase):
         bad = [(r["skill"], r["skilldesc"]) for r in dt.rows("skills") if r["skilldesc"] and r["skilldesc"] not in rows]
         self.assertEqual(bad, [])
 
-    def test_legacy_assassin_staffmod_has_hidden_description(self):
+    def test_katar_item_modifiers_have_off_tree_descriptions(self):
         dt.need(self)
-        imp_fireball = next(row for row in dt.rows("skills") if row["*Id"] == "283")
-        self.assertEqual(imp_fireball["skill"], "Imp Fireball")
-        self.assertEqual(imp_fireball["charclass"], "")
+        skills = {row["*Id"]: row for row in dt.rows("skills")}
         descriptions = {row["skilldesc"]: row for row in dt.rows("skilldesc")}
-        self.assertTrue(imp_fireball["skilldesc"] in descriptions, "skill 283 needs an off-tree description")
-        description = descriptions[imp_fireball["skilldesc"]]
-        self.assertEqual((description["SkillPage"], description["ListRow"]), ("0", "-1"))
-        strings = json.loads((dt.DATA / "local/lng/strings/skills.json").read_bytes())
-        names = {entry["Key"]: entry.get("enUS") for entry in strings}
-        self.assertEqual(names[description["str name"]], "Imp Fireball")
+        names = {}
+        for file in ("skills.json", "item-modifiers.json"):
+            strings = json.loads((dt.DATA / "local/lng/strings" / file).read_bytes())
+            names.update((entry["Key"], entry.get("enUS")) for entry in strings)
+        for skill_id, skill_name, label in (
+            ("283", "Imp Fireball", "Imp Fireball"),
+            ("430", "proc_SplashDamage", "Melee Attacks Deal Splash Damage"),
+        ):
+            with self.subTest(skill=skill_name):
+                skill = skills[skill_id]
+                self.assertEqual((skill["skill"], skill["charclass"]), (skill_name, ""))
+                description = descriptions.get(skill["skilldesc"])
+                self.assertIsNotNone(description, f"skill {skill_id} needs an off-tree description")
+                placement = ("SkillPage", "SkillRow", "SkillColumn", "ListRow")
+                self.assertEqual(tuple(description[field] for field in placement), ("0", "0", "0", "-1"))
+                self.assertEqual(names[description["str name"]], label)
 
 
 if __name__ == "__main__":
