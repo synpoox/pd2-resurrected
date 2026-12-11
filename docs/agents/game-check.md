@@ -18,6 +18,13 @@ Git Bash: `export MODKIT_PROJECT=pd2-resurrected MODKIT_TESTING_CONFIG=C:/D2RTes
 - Character: reuse a level 99 save already in `%USERPROFILE%\Saved Games\Diablo II Resurrected\mods\PD2Resurrected-Slot<N>`. Only if none exists, make one with the skill's "The test character". No mercenary.
 - Cheats: `cheat god 1`. `nogethit` and `speedup` are unknown commands on loader 1.4 (toolkit `knowledge/cheat-commands.md`). `goto <level>` is typed bare (`goto 2`); `cheat goto` only prints its usage line. Loader 1.3.1 used `cheat goto`. Before spawning an item that must survive Save and Exit, `cheat savecheatitems 1` first (it applies at spawn time).
 
+## Driving a slot
+
+Follow [the toolkit testing guide's slot commands](https://github.com/synpoox/d2rAI-toolkit/blob/main/docs/testing.md#slot-commands-for-a-lane).
+Put each predictable sequence in one tool call and give it a foreground wait or yield longer than its expected
+runtime. Skip shell sleeps beside driver commands. Use the toolkit's condition waits when observing game state. In the game-check brief, group the actions
+and mark the screenshots that determine the next step.
+
 ## Proof
 
 - One setup, one action, one proof. Further checks go to the owner as exact steps.
