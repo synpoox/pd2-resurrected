@@ -14,6 +14,7 @@
 #include "corruption_roll.h"
 #include "log.h"
 #include "maps/native_area.h"
+#include "maps/native_dungeon.h"
 #include "maps/native_stats.h"
 #include "maps/native_unique.h"
 #include "open_gate.h"
@@ -27,11 +28,14 @@ namespace {
 
 // PD2's portal operate (77), in D2R's operate slot 60 (the uber entry's, uber_entry.cpp)
 auto OperatePortal(ObjectOperate* args) noexcept -> int32_t {
+	int32_t result = 0;
+	if (native_dungeon::OperateWarp(*args, result)) {
+		return result;
+	}
 	const int32_t level = d2r::Engine<uint16_t (*)(d2r::Unit*) noexcept>(d2r::rva::PortalLevel)(args->object);
 	if (native_unique::OuterVoidWarp(args->game, args->player, args->object)) {
 		return 1;  // an Outer Void portal's link (#2364)
 	}
-	int32_t result = 0;
 	if (UberPortalBegin(args, level, &result)) {
 		return result;
 	}
@@ -131,7 +135,8 @@ auto OnPresetSpawn(d2r::Game* game, void* room, const uint8_t* preset) noexcept 
 		}
 	}
 	// A unique map's placeholders (#2364), a native map's boss swap, then its slot 5 extra boss (#2363)
-	if (native_unique::UniquePreset(game, room, const_cast<uint8_t*>(preset), g_presetSpawnOriginal)) {
+	if (native_dungeon::Preset(game, room, preset) ||
+	    native_unique::UniquePreset(game, room, const_cast<uint8_t*>(preset), g_presetSpawnOriginal)) {
 		return;
 	}
 	if (native_area::MapBossPreset(game, room, const_cast<uint8_t*>(preset), g_presetSpawnOriginal)) {
