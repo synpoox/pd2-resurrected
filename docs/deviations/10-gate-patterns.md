@@ -77,6 +77,7 @@ is thousands of cells), so the cell count shows breadth, not work left.
 | A corruption that makes a new item ("destroyed" -> rare, map -> unique) marks it in the merge: `corrupt` 100 and `corruptnum` 3001 in the row's first free mods | `cubemain.*destroyed (rare)*.mod [12]*` |
 | PD2 tables cubetype and treasureclass | `cubetype.*` `treasureclass.*` |
 | PD2 tables aiparms, arena, chartemplate, miniskillicons, monitempercent, monname, uniquetitle and weaponclass | `aiparms.*` `arena.*` `chartemplate.*` `miniskillicons.*` `monitempercent.*` `monname.*` `uniquetitle.*` `weaponclass.*` |
+| Imp Fireball has an off-tree description for old Katars | `skills.Imp Fireball.skilldesc` |
 | Skills PD2 keeps out of the skill tree (SkillRow 0: Blade Dance, Avoid, the Barbarian's sword, mace and spear masteries, summon resist) take SkillPage 0 | `skilldesc.Blade Dance.SkillPage` `skilldesc.avoid.SkillPage` `skilldesc.sword mastery.SkillPage` `skilldesc.mace mastery.SkillPage` `skilldesc.spear mastery.SkillPage` `skilldesc.summon resist.SkillPage` |
 | Move Only (Force Move) takes its own normal and pressed icon pair at the end of the shared skill sheet | `skilldesc.force move.iconcel` |
 | Butcher's Lair map event | `levels.butcher event map.*` `lvlprest.butcher event map.*` |
