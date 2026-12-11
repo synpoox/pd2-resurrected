@@ -19,18 +19,9 @@ def toolkit(root: Path) -> Path:
     """The d2rAI-toolkit folder, from the toolkit's own finder (tools/toolkit_path.py: D2R_TOOLKIT, else a walk up from
     the start folder, which works from agent worktrees; a toolkit.version that differs from the toolkit's HEAD warns,
     and fails under D2R_TOOLKIT_STRICT=1). Starts at root, else at this file (a scratch root has no toolkit above
-    it). ValueError when there is none. Loading the finder needs the toolkit's path first: D2R_TOOLKIT, PYTHONPATH, or the first
+    it). ValueError when there is none. Loading the finder needs the toolkit's path first: D2R_TOOLKIT or the first
     d2rAI-toolkit up the tree gives that, and the finder decides."""
     given = os.environ.get("D2R_TOOLKIT")
-    env = None
-    if not given:
-        for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep):
-            path = Path(entry).resolve()
-            kit = path.parent if path.name == "tools" else path
-            if entry and (kit / "modkit").is_dir() and (kit / "tools" / "toolkit_path.py").is_file():
-                given = str(kit)
-                env = {**os.environ, "D2R_TOOLKIT": given}
-                break
     for start in (root, HERE):
         kit = Path(given) if given else next((p / "d2rAI-toolkit" for p in (start, *start.parents)
                                               if (p / "d2rAI-toolkit" / "tools" / "toolkit_path.py").is_file()), None)
@@ -43,7 +34,7 @@ def toolkit(root: Path) -> Path:
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         try:
-            return mod.find_toolkit(start, env=env)
+            return mod.find_toolkit(start)
         except mod.ToolkitNotFound:
             continue
         except mod.PinMismatch as e:
