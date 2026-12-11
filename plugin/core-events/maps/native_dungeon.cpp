@@ -48,8 +48,8 @@ constexpr Anchor Anchors[] = {
 	{194, 2, 413, 245, BlockerY},    // sanctuaryofsinv3
 	{206, 0, 39, 234, BlockerXWarp}, // dakenshar
 };
-// D2R's preset level builder chooses FileN and stores its zero-based index in the preset map.
-constexpr int LevelPresetData = 0x18, PresetMapVariant = 0x04;
+// D2R's preset level builder chooses FileN and saves its zero-based index in the level's preset data.
+constexpr int LevelPresetData = 0x18, PresetDataVariant = 0x08;
 
 bool g_on = false;
 std::atomic<uint32_t> g_bosses {0}, g_barriers {0}, g_unlocks {0}, g_opened {0};
@@ -94,14 +94,22 @@ void SpawnBoss(Game* game, void* room, const Dungeon& dungeon, int32_t x, int32_
 	if (state == nullptr || *state == BossDead) {
 		return;
 	}
-	if (*state > 0 && d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(
-		game, UnitMonster, static_cast<uint32_t>(*state - 1)) != nullptr) {
-		return;
+	if (*state > 0) {
+		const Unit* existing = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(
+			game, UnitMonster, static_cast<uint32_t>(*state - 1));
+		if (existing != nullptr && At<int32_t>(existing, UnitClassId) == dungeon.boss) {
+			return;
+		}
 	}
-	// Like PresetSpawn, use the engine's generic unit spawner with the monster-preset flag (0x10).
+	// Use the same monster spawner and flags as PresetSpawn so the boss gets its MonStats party.
 	// PD2's dungeon branches return directly after storing the boss, before the slot 5 extra preset roll.
-	Unit* boss = d2r::Engine<SpawnFn>(d2r::sig::SpawnUnit)(UnitMonster, dungeon.boss, x, y, game, room, 0x10, 1, 0, 0);
+	constexpr int32_t Neutral = 1;
+	constexpr uint16_t PresetMonster = 0x10;
+	constexpr uint32_t PresetUnitFlags = 0x3000000;
+	Unit* boss = d2r::Engine<Unit* (*)(Game*, void*, int32_t, int32_t, int32_t, int32_t, uint16_t) noexcept>(
+		d2r::sig::SpawnMonsterAt)(game, room, dungeon.boss, x, y, Neutral, PresetMonster);
 	if (boss != nullptr) {
+		d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::sig::SetUnitFlags)(boss, PresetUnitFlags, 1);
 		if (int32_t* spawned = Counter(game, dungeon, 0)) {
 			*spawned = StoredId(boss);
 		}
@@ -168,7 +176,7 @@ void Counters(char* out, size_t size) noexcept {
 
 sigscan::Entry* const Uses[] = {
 	&d2r::sig::AddUnitEvent, &d2r::sig::FindUnit, &d2r::sig::GameCounter, &d2r::sig::ObjectRecord,
-	&d2r::sig::RoomLevelId, &d2r::sig::SetObjectMode, &d2r::sig::SpawnUnit,
+	&d2r::sig::RoomLevelId, &d2r::sig::SetObjectMode, &d2r::sig::SetUnitFlags, &d2r::sig::SpawnMonsterAt, &d2r::sig::SpawnUnit,
 	&d2r::sig::UnitDead, &d2r::sig::UnitRoom, &d2r::sig::WarpToLevel,
 };
 parts::PartReg installDungeon(19, "nativedungeon", Install, Uses);
@@ -199,11 +207,11 @@ void PopulateRoom(Game* game, void* room, int32_t levelId) noexcept {
 	}
 	void* drlg = At<void*>(room, RoomDrlg);
 	void* level = drlg != nullptr ? At<void*>(drlg, DrlgRoomLevel) : nullptr;
-	const void* presetMap = level != nullptr ? At<void*>(level, LevelPresetData) : nullptr;
-	if (presetMap == nullptr) {
+	const void* presetData = level != nullptr ? At<void*>(level, LevelPresetData) : nullptr;
+	if (presetData == nullptr) {
 		return;
 	}
-	const int32_t variant = At<int32_t>(presetMap, PresetMapVariant);
+	const int32_t variant = At<int32_t>(presetData, PresetDataVariant);
 	for (const Anchor& anchor : Anchors) {
 		if (anchor.level == levelId && anchor.variant == variant) {
 			const int32_t x = SubtilesPerTile * At<int32_t>(level, LevelTileX) + anchor.x;
