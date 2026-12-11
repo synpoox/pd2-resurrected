@@ -230,8 +230,8 @@ sigscan::Entry* const Uses[] = {&d2r::sig::AreaMonsterLevelFn, &d2r::sig::DropIt
                                 &d2r::sig::DataTables, &d2r::sig::TcIndexByName, &d2r::sig::TcRecord,
                                 &d2r::sig::TcDrop, &d2r::sig::MonsterTcDrop, &d2r::sig::ItemRowByCode};
 // Order 8: after nativestats (7), whose lists it reads
-PartReg r8(8, "nativearea", InstallNativeAreaPart, Uses);
-CountersReg c8(8, NativeAreaCounters);
+parts::PartReg r8(8, "nativearea", InstallNativeAreaPart, Uses);
+parts::CountersReg c8(8, NativeAreaCounters);
 
 }  // namespace
 

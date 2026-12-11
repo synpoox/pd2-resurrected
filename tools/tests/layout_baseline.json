@@ -147,8 +147,6 @@
   "plugin/core-events/nihlathak_ai.h",
   "plugin/core-events/open_gate.cpp",
   "plugin/core-events/open_gate.h",
-  "plugin/core-events/part_registry.cpp",
-  "plugin/core-events/part_registry.h",
   "plugin/core-events/parts_shared.cpp",
   "plugin/core-events/plugin.cpp",
   "plugin/core-events/prime_minions.cpp",
