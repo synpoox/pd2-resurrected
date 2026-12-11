@@ -23,3 +23,8 @@ Hook-list rows that need no plugin. Checked in [W3](https://github.com/synpoox/p
 
 - **State remove function 12**: The owner confirmed D2R's native `skilldelay` behavior matches PD2 ([#3175](https://github.com/synpoox/pd2-resurrected/issues/3175)).
 
+### Static reader evidence for the omitted columns
+
+- `general` is set on 13 Season 14 skills, including the basic skills, the six PD2 attack templates, and Force Move. The `ProjectDiablo.dll` audit matched skill-table loads (`+0xb98`, stride `0x23c`) to direct tests and candidate byte loads at offset `0x8`. The classic client tests checked in `D2Client.dll` use neighboring flags, including the `ItemCltCheckStart` test in `0xc9030`. The cut decision is based on the audited consumers. Indirect reads outside these paths were not ruled out.
+- Classic missile `Qty` and `SpecialSetup` occupy offsets `0x18e` and `0x190` in the [record definition](https://github.com/ThePhrozenKeep/D2MOO/blob/master/source/D2Common/include/DataTbls/MissilesTbls.h). The matching byte loads at `D2Game.dll` RVAs `0xa3e80` and `0xb6da0` read AI skill records (`+0xb98`, stride `0x23c`), and the `ProjectDiablo.dll` `0x3602b0` setup-offset candidate reads a skill calculation. The PD2 potion hit callback `0x3a8360` uses missile records (`+0xb64`, stride `0x1a4`) to read hit sub-missiles and spawn parameters. The [classic execution path](https://github.com/ThePhrozenKeep/D2MOO/blob/master/source/D2Game/src/SKILLS/Skills.cpp) uses `decquant` to consume weapon or ammo quantity. D2R's server skill dispatcher (93847 RVA `0x43acb0`) masks skill byte `0x24` with `1` and calls the equipped-item quantity path at `0x439320` when the flag and cost conditions hold.
+
