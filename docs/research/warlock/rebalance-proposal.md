@@ -489,11 +489,6 @@ steal, Hex Siphon mana per kill, Ars Al'Diablolos and Hellwarden's Will mana per
 
 ## 8. Original implementation roadmap
 
-Epic: [#2983](https://github.com/synpoox/pd2-resurrected/issues/2983). All work branches from and targets **`feature/warlock-rebalance`** (cut from `next`), not `next`; the
-owner promotes the feature branch at the end. Each work package is one issue and one PR, with a `changelog.d` fragment
-and a row in the `warlock.md` change log. Editing Warlock-only rows trips no deviation gate: `table-diff` compares only
-rows PD2 has **[C]** toolkit `shared/classic_import/diff.py`. Dependencies are native "blocked by" links on the issues.
-
 | Issue | Work package | Kind | Blocked by | Verified by |
 |---|---|---|---|---|
 | [#2984](https://github.com/synpoox/pd2-resurrected/issues/2984) | Static decode of D2R's Warlock skill functions (G1-G18), results in `docs/research/warlock/mechanics.md` | Disassembly, docs. No game. | none | Each answer cites the function read |
@@ -509,10 +504,6 @@ rows PD2 has **[C]** toolkit `shared/classic_import/diff.py`. Dependencies are n
 | [#2994](https://github.com/synpoox/pd2-resurrected/issues/2994) | Eldritch acceptance against the Sacrifice Paladin | Owner play session, game test | #2984, #2985, #2986, #2987, #2991 | Owner playtest |
 | [#2995](https://github.com/synpoox/pd2-resurrected/issues/2995) | Chaos acceptance against the Combustion Sorceress | Owner play session, game test | #2984, #2986, #2988, #2991 | Owner playtest |
 | [#2996](https://github.com/synpoox/pd2-resurrected/issues/2996) | Close-out docs and feature-branch handover | Docs | #2993, #2994, #2995 | Review |
-
-First round: #2984, #2986, #2987, #2988 and #2991 have no blockers and touch different rows, so they run as parallel
-lanes. No engine work package exists: the owner declined new engine rules for Blade Warp and Apocalypse (D4), and the
-grimoire skill-roll list and the damage tally command are deferred (D8).
 
 ---
 
@@ -609,8 +600,6 @@ Per `warlock.md`: level 90+ in Hell, same gear tier, same place, reference build
 | Mobility | Blade Warp casts per 10 s at the tested level | No more than Dragon Flight at the same level |
 | Sustain | Mana after 60 s of the rotation on the pack, with the listed gear | Above zero without mana potions |
 | Progression | Owner play session notes at level 30, 60 and 85 for each tree | No stage where the build cannot kill at its level |
-
-At most two tuning cycles per tree; anything left becomes an issue.
 
 ---
 
