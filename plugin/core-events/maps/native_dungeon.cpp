@@ -34,34 +34,37 @@ constexpr Dungeon Dungeons[] = {
 	{206, 1122, 1, 207}, // Steppes of Daken-Shar (PD2 186): SharpToothBoss (1105)
 };
 
-// D2R drops the original negative objpreset indices. The DS1s carry index 5 at those same spots.
-// It resolves to ControlObject in the Act IV preset table and Fog in Act V. Match the coordinates
-// as well, so ordinary presets of either class still spawn normally and only the active DS1 places gates.
+// D2R drops the negative objpreset indices used for PD2's blockers. Recover the marker from the
+// loaded DS1 variant, in lvlprest File1–File3 order.
 struct Anchor {
-	int32_t level, x, y, blocker;
+	int32_t level, variant, x, y, blocker;
 };
 constexpr Anchor Anchors[] = {
-	{189, 214, 304, BlockerY},    // realmoftorment1
-	{189, 304, 208, BlockerX},    // realmoftorment2
-	{189, 696, 289, BlockerX},    // realmoftorment3
-	{194, 398, 275, BlockerY},    // sanctuaryofsin
-	{194, 443, 250, BlockerY},    // sanctuaryofsinv2
-	{194, 413, 245, BlockerY},    // sanctuaryofsinv3
-	{206, 39, 234, BlockerXWarp}, // dakenshar
+	{189, 0, 214, 304, BlockerY},    // realmoftorment1
+	{189, 1, 304, 208, BlockerX},    // realmoftorment2
+	{189, 2, 696, 289, BlockerX},    // realmoftorment3
+	{194, 0, 398, 275, BlockerY},    // sanctuaryofsin
+	{194, 1, 443, 250, BlockerY},    // sanctuaryofsinv2
+	{194, 2, 413, 245, BlockerY},    // sanctuaryofsinv3
+	{206, 0, 39, 234, BlockerXWarp}, // dakenshar
 };
-constexpr int32_t Fog = 374, ControlObject = 573;
+// D2R's preset level builder chooses FileN and stores its zero-based index in the preset map.
+constexpr int LevelPresetData = 0x18, PresetMapVariant = 0x04;
 
 bool g_on = false;
 std::atomic<uint32_t> g_bosses {0}, g_barriers {0}, g_unlocks {0}, g_opened {0};
 
-auto DungeonAt(void* room) noexcept -> const Dungeon* {
-	const int32_t level = d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(room);
+auto DungeonOf(int32_t level) noexcept -> const Dungeon* {
 	for (const Dungeon& dungeon : Dungeons) {
 		if (dungeon.level == level) {
 			return &dungeon;
 		}
 	}
 	return nullptr;
+}
+
+auto DungeonAt(void* room) noexcept -> const Dungeon* {
+	return DungeonOf(d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(room));
 }
 
 auto Counter(Game* game, const Dungeon& dungeon, int32_t slot) noexcept -> int32_t* {
@@ -88,10 +91,15 @@ using SpawnFn = Unit* (*)(int32_t, int32_t, int32_t, int32_t, Game*, void*, uint
 
 void SpawnBoss(Game* game, void* room, const Dungeon& dungeon, int32_t x, int32_t y) noexcept {
 	const int32_t* state = Counter(game, dungeon, 0);
-	if (state == nullptr || *state != 0) {
+	if (state == nullptr || *state == BossDead) {
+		return;
+	}
+	if (*state > 0 && d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(
+		game, UnitMonster, static_cast<uint32_t>(*state - 1)) != nullptr) {
 		return;
 	}
 	// Like PresetSpawn, use the engine's generic unit spawner with the monster-preset flag (0x10).
+	// PD2's dungeon branches return directly after storing the boss, before the slot 5 extra preset roll.
 	Unit* boss = d2r::Engine<SpawnFn>(d2r::sig::SpawnUnit)(UnitMonster, dungeon.boss, x, y, game, room, 0x10, 1, 0, 0);
 	if (boss != nullptr) {
 		if (int32_t* spawned = Counter(game, dungeon, 0)) {
@@ -102,8 +110,7 @@ void SpawnBoss(Game* game, void* room, const Dungeon& dungeon, int32_t x, int32_
 }
 
 void SpawnBarriers(Game* game, void* room, const Dungeon& dungeon, const Anchor& anchor, int32_t x, int32_t y) noexcept {
-	const int32_t* state = Counter(game, dungeon, 0);
-	const int32_t mode = state != nullptr && *state == BossDead ? Open : Closed;
+	const int32_t roomX = At<int32_t>(room, RoomX), roomY = At<int32_t>(room, RoomY);
 	for (int32_t i = 0; i < dungeon.count; ++i) {
 		int32_t bx = x, by = y;
 		if (dungeon.count == MaxBarriers) {
@@ -114,15 +121,17 @@ void SpawnBarriers(Game* game, void* room, const Dungeon& dungeon, const Anchor&
 			bx += 10 * i - 5;
 			++by;
 		}
+		if (bx < roomX || by < roomY || bx >= roomX + At<int32_t>(room, RoomWidth) ||
+		    by >= roomY + At<int32_t>(room, RoomHeight)) {
+			continue;
+		}
 		const int32_t* prior = Counter(game, dungeon, i + 1);
 		if (prior == nullptr || Barrier(game, *prior) != nullptr) {
 			continue;
 		}
-		void* target = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::RoomAtXY)(room, bx, by);
-		if (target == nullptr) {
-			continue;  // PD2 skips points without a room as well
-		}
-		Unit* blocker = d2r::Engine<SpawnFn>(d2r::sig::SpawnUnit)(UnitObject, anchor.blocker, bx, by, game, target, 1, mode, 0, 0);
+		const int32_t* state = Counter(game, dungeon, 0);
+		const int32_t mode = state != nullptr && *state == BossDead ? Open : Closed;
+		Unit* blocker = d2r::Engine<SpawnFn>(d2r::sig::SpawnUnit)(UnitObject, anchor.blocker, bx, by, game, room, 1, mode, 0, 0);
 		if (blocker != nullptr) {
 			if (int32_t* spawned = Counter(game, dungeon, i + 1)) {
 				*spawned = StoredId(blocker);
@@ -159,7 +168,7 @@ void Counters(char* out, size_t size) noexcept {
 
 sigscan::Entry* const Uses[] = {
 	&d2r::sig::AddUnitEvent, &d2r::sig::FindUnit, &d2r::sig::GameCounter, &d2r::sig::ObjectRecord,
-	&d2r::sig::RoomAtXY, &d2r::sig::RoomLevelId, &d2r::sig::SetObjectMode, &d2r::sig::SpawnUnit,
+	&d2r::sig::RoomLevelId, &d2r::sig::SetObjectMode, &d2r::sig::SpawnUnit,
 	&d2r::sig::UnitDead, &d2r::sig::UnitRoom, &d2r::sig::WarpToLevel,
 };
 parts::PartReg installDungeon(19, "nativedungeon", Install, Uses);
@@ -170,37 +179,39 @@ parts::CountersReg dungeonCounters(19, Counters);
 namespace native_dungeon {
 
 auto Preset(Game* game, void* room, const uint8_t* preset) noexcept -> bool {
-	if (!g_on) {
+	if (!g_on || At<int32_t>(preset, PresetType) != UnitMonster || At<int32_t>(preset, PresetId) != native_area::PlaceholderA) {
 		return false;
 	}
 	const Dungeon* dungeon = DungeonAt(room);
 	if (dungeon == nullptr) {
 		return false;
 	}
-	const int32_t type = At<int32_t>(preset, PresetType), id = At<int32_t>(preset, PresetId);
 	const int32_t x = At<int32_t>(room, RoomX) + At<int32_t>(preset, PresetX);
 	const int32_t y = At<int32_t>(room, RoomY) + At<int32_t>(preset, PresetY);
-	if (type == UnitMonster && id == native_area::PlaceholderA) {
-		SpawnBoss(game, room, *dungeon, x, y);
-		return true;
-	}
-	if (type != UnitObject || (id != Fog && id != ControlObject)) {
-		return false;
+	SpawnBoss(game, room, *dungeon, x, y);
+	return true;
+}
+
+void PopulateRoom(Game* game, void* room, int32_t levelId) noexcept {
+	const Dungeon* dungeon = g_on ? DungeonOf(levelId) : nullptr;
+	if (dungeon == nullptr) {
+		return;
 	}
 	void* drlg = At<void*>(room, RoomDrlg);
 	void* level = drlg != nullptr ? At<void*>(drlg, DrlgRoomLevel) : nullptr;
-	if (level == nullptr) {
-		return false;
+	const void* presetMap = level != nullptr ? At<void*>(level, LevelPresetData) : nullptr;
+	if (presetMap == nullptr) {
+		return;
 	}
-	const int32_t dx = x - SubtilesPerTile * At<int32_t>(level, LevelTileX);
-	const int32_t dy = y - SubtilesPerTile * At<int32_t>(level, LevelTileY);
+	const int32_t variant = At<int32_t>(presetMap, PresetMapVariant);
 	for (const Anchor& anchor : Anchors) {
-		if (anchor.level == dungeon->level && anchor.x == dx && anchor.y == dy) {
+		if (anchor.level == levelId && anchor.variant == variant) {
+			const int32_t x = SubtilesPerTile * At<int32_t>(level, LevelTileX) + anchor.x;
+			const int32_t y = SubtilesPerTile * At<int32_t>(level, LevelTileY) + anchor.y;
 			SpawnBarriers(game, room, *dungeon, anchor, x, y);
-			return true;
+			return;
 		}
 	}
-	return false;
 }
 
 void BossDeath(Game* game, Unit* monster) noexcept {

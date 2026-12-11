@@ -40,31 +40,32 @@ class DungeonPresets(unittest.TestCase):
     def test_every_variant_has_its_barrier_marker_and_boss(self):
         source = (ROOT / "plugin/core-events/maps/native_dungeon.cpp").read_text("utf-8")
         variants = {
-            "realmoftorment1": (189, 214, 304, "BlockerY", 42),
-            "realmoftorment2": (189, 304, 208, "BlockerX", 42),
-            "realmoftorment3": (189, 696, 289, "BlockerX", 42),
-            "sanctuaryofsin": (194, 398, 275, "BlockerY", 42),
-            "sanctuaryofsinv2": (194, 443, 250, "BlockerY", 42),
-            "sanctuaryofsinv3": (194, 413, 245, "BlockerY", 42),
-            "dakenshar": (206, 39, 234, "BlockerXWarp", 60),
+            "realmoftorment1": (189, 0, 214, 304, "BlockerY", 42),
+            "realmoftorment2": (189, 1, 304, 208, "BlockerX", 42),
+            "realmoftorment3": (189, 2, 696, 289, "BlockerX", 42),
+            "sanctuaryofsin": (194, 0, 398, 275, "BlockerY", 42),
+            "sanctuaryofsinv2": (194, 1, 443, 250, "BlockerY", 42),
+            "sanctuaryofsinv3": (194, 2, 413, 245, "BlockerY", 42),
+            "dakenshar": (206, 0, 39, 234, "BlockerXWarp", 60),
         }
         anchors = {
-            name: (int(level), int(x), int(y), kind)
-            for level, x, y, kind, name in re.findall(
-                r"\{(\d+), (\d+), (\d+), (Blocker\w+)\},\s*// (\w+)", source
+            name: (int(level), int(variant), int(x), int(y), kind)
+            for level, variant, x, y, kind, name in re.findall(
+                r"\{(\d+), (\d+), (\d+), (\d+), (Blocker\w+)\},\s*// (\w+)", source
             )
         }
-        self.assertEqual(anchors, {name: row[:4] for name, row in variants.items()})
-        for name, (level, x, y, _, boss) in variants.items():
+        self.assertEqual(anchors, {name: row[:5] for name, row in variants.items()})
+        path = ROOT / "files/data/global/excel/lvlprest.txt"
+        with path.open(encoding="utf-8") as table:
+            presets = list(csv.DictReader(table, delimiter="\t"))
+        for name, (level, variant, x, y, blocker, boss) in variants.items():
             with self.subTest(variant=name):
                 act, objects = ds1_objects(DS1.with_name(f"{name}.ds1"))
-                self.assertEqual(1, objects.count((2, 5, x, y)))
+                index = 136 if blocker == "BlockerY" else 135
+                self.assertEqual(1, objects.count((2, index - 150 * act, x, y)))
                 self.assertEqual(1, sum(t == 1 and row == boss for t, row, _, _ in objects))
-                self.assertFalse(any(t == 2 and row < 0 and 150 * act + row in (135, 136)
-                                     for t, row, _, _ in objects))
-                sibling_anchors = {row[1:3] for key, row in variants.items() if row[0] == level and key != name}
-                self.assertFalse(any(t == 2 and row == 5 and (px, py) in sibling_anchors
-                                     for t, row, px, py in objects))
+                self.assertEqual(1, sum(row["LevelId"] == str(level) and
+                                       row[f"File{variant + 1}"] == f"pd2r25d/{name}.ds1" for row in presets))
 
     def test_blocker_collision_and_mode_dispatch(self):
         path = ROOT / "files/data/global/excel/objects.txt"
