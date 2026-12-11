@@ -79,7 +79,7 @@ class DungeonPresets(unittest.TestCase):
                     self.assertEqual(dims, (row["SizeX"], row["SizeY"]))
                     self.assertEqual(("1", "1", "0"), tuple(row[f"HasCollision{i}"] for i in range(3)))
                     self.assertEqual("0", row["InitFn"])
-                    self.assertEqual("60" if warp else "0", row["OperateFn"])
+                    self.assertEqual("" if warp else "0", row["OperateFn"])
 
 
 if __name__ == "__main__":

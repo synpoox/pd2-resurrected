@@ -65,8 +65,8 @@ objects	UberAncientStatue1	-	OperateFn	PD2 object operate functions
 objects	UberAncientStatue2	-	OperateFn	PD2 object operate functions
 objects	UberAncientStatue3	-	OperateFn	PD2 object operate functions
 objects	UberAncientAltar	-	OperateFn	PD2 object operate functions
-objects	bossblocker_x_warp	60	OperateFn	Native dungeon blockers
-objects	bossblocker_y_warp	60	OperateFn	Native dungeon blockers
+objects	bossblocker_x_warp	-	OperateFn	Native dungeon blockers
+objects	bossblocker_y_warp	-	OperateFn	Native dungeon blockers
 objects	bossblocker_x	0	InitFn	Native dungeon blockers
 objects	bossblocker_y	0	InitFn	Native dungeon blockers
 objects	bossblocker_x_warp	0	InitFn	Native dungeon blockers

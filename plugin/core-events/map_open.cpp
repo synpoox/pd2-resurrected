@@ -28,14 +28,11 @@ namespace {
 
 // PD2's portal operate (77), in D2R's operate slot 60 (the uber entry's, uber_entry.cpp)
 auto OperatePortal(ObjectOperate* args) noexcept -> int32_t {
-	int32_t result = 0;
-	if (native_dungeon::OperateWarp(*args, result)) {
-		return result;
-	}
 	const int32_t level = d2r::Engine<uint16_t (*)(d2r::Unit*) noexcept>(d2r::rva::PortalLevel)(args->object);
 	if (native_unique::OuterVoidWarp(args->game, args->player, args->object)) {
 		return 1;  // an Outer Void portal's link (#2364)
 	}
+	int32_t result = 0;
 	if (UberPortalBegin(args, level, &result)) {
 		return result;
 	}

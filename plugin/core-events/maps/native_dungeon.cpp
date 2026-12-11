@@ -3,6 +3,7 @@
 #include "native_dungeon.h"
 
 #include "native_area.h"
+#include "native_unique.h"
 #include "open_gate.h"
 #include "part_registry.h"
 #include "require_entries.h"
@@ -21,8 +22,8 @@ constexpr int32_t BlockerX = 616, BlockerY = 617, BlockerXWarp = 618, BlockerYWa
 constexpr int32_t UnitObject = 2;
 constexpr int32_t Closed = 0, Opening = 1, Open = 2;
 constexpr int32_t MaxBarriers = 7, SubtilesPerTile = 5;
-constexpr int32_t BossDead = -1;
-// 'ND' + level + slot. Slot 0 is the boss id + 1 (or BossDead), slots 1-7 are blocker ids + 1.
+constexpr int32_t BossDead = -1, ExitSlot = MaxBarriers + 1;
+// 'ND' + level + slot. Slot 0 is the boss id + 1 (or BossDead), then one slot per blocker and the exit.
 constexpr uint32_t DungeonKey = 0x4e440000;
 
 struct Dungeon {
@@ -77,14 +78,36 @@ auto StoredId(Unit* unit) noexcept -> int32_t {
 	return static_cast<int32_t>(At<uint32_t>(unit, UnitIdField) + 1);
 }
 
-auto Barrier(Game* game, int32_t stored) noexcept -> Unit* {
+auto FindObject(Game* game, int32_t stored) noexcept -> Unit* {
 	if (stored == 0) {
 		return nullptr;
 	}
-	Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(
+	return d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(
 		game, UnitObject, static_cast<uint32_t>(stored - 1));
-	return unit != nullptr && At<int32_t>(unit, UnitClassId) >= BlockerX &&
-	       At<int32_t>(unit, UnitClassId) <= BlockerYWarp ? unit : nullptr;
+}
+
+auto IsBlocker(Unit* unit) noexcept -> bool {
+	const int32_t id = At<int32_t>(unit, UnitClassId);
+	return id >= BlockerX && id <= BlockerYWarp;
+}
+
+// The opened Steppes gate's HD stand-in has no clickable surface. Use the native map portal at its
+// threshold to expose the same destination only once the boss dies.
+void OpenExit(Game* game, void* room, const Dungeon& dungeon, int32_t x, int32_t y) noexcept {
+	if (dungeon.exit == 0) {
+		return;
+	}
+	const int32_t* stored = Counter(game, dungeon, ExitSlot);
+	Unit* existing = stored != nullptr ? FindObject(game, *stored) : nullptr;
+	if (existing != nullptr && At<int32_t>(existing, UnitClassId) == native_unique::RedPortal) {
+		return;
+	}
+	Unit* exit = OpenPortalAt(game, room, native_unique::RedPortal, x + 2, y + 2, dungeon.exit);
+	if (exit != nullptr) {
+		if (int32_t* id = Counter(game, dungeon, ExitSlot)) {
+			*id = StoredId(exit);
+		}
+	}
 }
 
 using SpawnFn = Unit* (*)(int32_t, int32_t, int32_t, int32_t, Game*, void*, uint16_t, int32_t, int32_t, uint64_t) noexcept;
@@ -134,11 +157,15 @@ void SpawnBarriers(Game* game, void* room, const Dungeon& dungeon, const Anchor&
 			continue;
 		}
 		const int32_t* prior = Counter(game, dungeon, i + 1);
-		if (prior == nullptr || Barrier(game, *prior) != nullptr) {
-			continue;
-		}
+		Unit* existing = prior != nullptr ? FindObject(game, *prior) : nullptr;
 		const int32_t* state = Counter(game, dungeon, 0);
 		const int32_t mode = state != nullptr && *state == BossDead ? Open : Closed;
+		if (mode == Open) {
+			OpenExit(game, room, dungeon, bx, by);
+		}
+		if (prior == nullptr || (existing != nullptr && IsBlocker(existing))) {
+			continue;
+		}
 		Unit* blocker = d2r::Engine<SpawnFn>(d2r::sig::SpawnUnit)(UnitObject, anchor.blocker, bx, by, game, room, 1, mode, 0, 0);
 		if (blocker != nullptr) {
 			if (int32_t* spawned = Counter(game, dungeon, i + 1)) {
@@ -176,8 +203,9 @@ void Counters(char* out, size_t size) noexcept {
 
 sigscan::Entry* const Uses[] = {
 	&d2r::sig::AddUnitEvent, &d2r::sig::FindUnit, &d2r::sig::GameCounter, &d2r::sig::ObjectRecord,
-	&d2r::sig::RoomLevelId, &d2r::sig::SetObjectMode, &d2r::sig::SetUnitFlags, &d2r::sig::SpawnMonsterAt, &d2r::sig::SpawnUnit,
-	&d2r::sig::UnitDead, &d2r::sig::UnitRoom, &d2r::sig::WarpToLevel,
+	&d2r::sig::RoomAtXY, &d2r::sig::RoomLevelId, &d2r::sig::RoomPortalMark, &d2r::sig::SetObjectMode,
+	&d2r::sig::SetPortalLevel, &d2r::sig::SetUnitFlags, &d2r::sig::SpawnMonsterAt, &d2r::sig::SpawnUnit,
+	&d2r::sig::UnitCoords, &d2r::sig::UnitDead, &d2r::sig::UnitRoom,
 };
 parts::PartReg installDungeon(19, "nativedungeon", Install, Uses);
 parts::CountersReg dungeonCounters(19, Counters);
@@ -239,10 +267,16 @@ void BossDeath(Game* game, Unit* monster) noexcept {
 		++g_unlocks;
 		for (int32_t i = 1; i <= dungeon.count; ++i) {
 			const int32_t* stored = Counter(game, dungeon, i);
-			Unit* barrier = stored != nullptr ? Barrier(game, *stored) : nullptr;
-			if (barrier != nullptr && At<int32_t>(barrier, UnitMode) == Closed) {
+			Unit* barrier = stored != nullptr ? FindObject(game, *stored) : nullptr;
+			if (barrier != nullptr && IsBlocker(barrier) && At<int32_t>(barrier, UnitMode) == Closed) {
 				OpenBarrier(game, barrier);
 				++g_opened;
+				if (dungeon.exit != 0) {
+					void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(barrier);
+					int32_t xy[2] = {};
+					d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::UnitCoords)(barrier, xy);
+					OpenExit(game, room, dungeon, xy[0], xy[1]);
+				}
 			}
 		}
 		return;
@@ -255,7 +289,7 @@ auto KeepsRoom(Unit* unit, void* room) noexcept -> bool {
 	}
 	const int32_t id = At<int32_t>(unit, UnitClassId);
 	if (At<int32_t>(unit, UnitType) == UnitObject) {
-		return id >= BlockerX && id <= BlockerYWarp && At<int32_t>(unit, UnitMode) < Open;
+		return IsBlocker(unit) && At<int32_t>(unit, UnitMode) < Open;
 	}
 	if (At<int32_t>(unit, UnitType) != UnitMonster ||
 	    (id != Dungeons[0].boss && id != Dungeons[1].boss && id != Dungeons[2].boss)) {
@@ -264,25 +298,6 @@ auto KeepsRoom(Unit* unit, void* room) noexcept -> bool {
 	const Dungeon* dungeon = DungeonAt(room);
 	return dungeon != nullptr && id == dungeon->boss &&
 	       d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(unit) == 0;
-}
-
-auto OperateWarp(const ObjectOperate& args, int32_t& result) noexcept -> bool {
-	if (args.classId != BlockerXWarp && args.classId != BlockerYWarp) {
-		return false;
-	}
-	result = 0;
-	if (!g_on || args.object == nullptr || args.player == nullptr || At<int32_t>(args.object, UnitMode) != Open) {
-		return true;
-	}
-	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(args.object);
-	const Dungeon* dungeon = room != nullptr ? DungeonAt(room) : nullptr;
-	if (dungeon != nullptr && dungeon->exit != 0) {
-		// PD2 operate 77 finds the warp tile covered by this gate. The native entrance has a single exit.
-		d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t) noexcept>(d2r::sig::WarpToLevel)(
-			args.game, args.player, dungeon->exit, 0);
-		result = PlayerLevelId(args.player) == dungeon->exit ? 1 : 0;
-	}
-	return true;
 }
 
 }  // namespace native_dungeon
