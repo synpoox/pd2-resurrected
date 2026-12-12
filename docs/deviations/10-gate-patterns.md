@@ -82,7 +82,7 @@ is thousands of cells), so the cell count shows breadth, not work left.
 | Katar item stats resolve off-tree skill descriptions | `skills.proc_SplashDamage.skilldesc` `skills.Imp Fireball.skilldesc` |
 | Raise Skeleton and Decoy tooltip primary keys | `skilldesc.raise skeleton.desctexta6` `skilldesc.dopplezonnew.dsc3line7` |
 | Skills PD2 keeps out of the skill tree (SkillRow 0: Blade Dance, Avoid, the Barbarian's sword, mace and spear masteries, summon resist) take SkillPage 0 | `skilldesc.Blade Dance.SkillPage` `skilldesc.avoid.SkillPage` `skilldesc.sword mastery.SkillPage` `skilldesc.mace mastery.SkillPage` `skilldesc.spear mastery.SkillPage` `skilldesc.summon resist.SkillPage` |
-| Move Only (Force Move) takes its own normal and pressed icon pair at the end of the shared skill sheet | `skilldesc.force move.iconcel` |
+| Force Move and the Vampire, Cow and Delirium forms use dedicated icon pairs on the shared sheet | `skilldesc.force move.iconcel` `skilldesc.Vampire Form.IconCel` `skilldesc.Cow Form.IconCel` `skilldesc.Delirium Form.IconCel` |
 | Butcher's Lair map event | `levels.butcher event map.*` `lvlprest.butcher event map.*` |
 | lvlprest `Unused` (Def 1092) names no DS1 | `lvlprest.Unused.Scan` `lvlprest.Unused.Files` `lvlprest.Unused.File1` |
 | Uber Ancients (`uba`, level 168, cube row 1498) | `levels.uber ancients.*` `lvlprest.uber ancients map.*` |
