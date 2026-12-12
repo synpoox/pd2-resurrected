@@ -5,6 +5,10 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 
 ## CI and gate
 
+`hosted-table-diff` and `hosted-unit` are required on `next`. Both use GitHub-hosted runners, including for approved
+external fork runs. The offline tools below support the hosted jobs and local checks. See [CI tiers](../docs/agents/ci-tiers.md)
+for the fork trial, the `main` promotion and the remaining self-hosted release jobs.
+
 - `check_plugin_repro.py`: fails when a built plugin DLL can differ between two builds of one commit (#2537).
 - `hosted_unit.py`: runs Python discovery for hosted Windows CI and rejects unexpected skips.
 - `pd2_diff.py`: compares the committed tables to the PD2 baseline.
