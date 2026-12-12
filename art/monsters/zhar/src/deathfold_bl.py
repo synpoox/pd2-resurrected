@@ -38,7 +38,10 @@ SIDE = {'L': (0, 2), 'R': (3, -2)}     # (thigh, shin) offsets: the right leg a 
 TORSO = [(.30, None), (.80, 97, 'g'), (.86, 93), (.94, 97), (1, 97)]   # torso pitch: clip's until .30, then falls with the legs
 FWD = [(0, 0), (.30, 0), (.80, -1.3, 'g'), (1, -1.3)]                  # pelvis moves ahead with the topple
 W = [(0, 0), (.06, 0), (.20, 1), (1, 1)]                               # blend from the clip's own legs
-TOL = [(0, 0), (.15, .45), (1, .45)]   # the stiff hem below the knees may dip this far into the floor
+DRAPE = [(0, 0), (.20, .15), (.50, .40), (.80, .85), (1, .85)]   # robe chains: share of gravity over following the hips
+CHAINS = ['FT_M', 'FT_L', 'L', 'BK_L', 'BK_M', 'BK_R', 'R', 'FT_R']   # robe chains (src/robeweights_bl.py)
+ROBE_FLOOR = 0.35                      # a chain lies this far above the floor (the cloth is around it)
+STACK = 0.25                           # share of a chain's height over the lowest chain kept when it lies flat
 
 
 def pitch(v):
@@ -90,8 +93,8 @@ staff = [i for i, m in enumerate(body.data.materials) if m.name == 'zhar_staff']
 sv = {v for p in body.data.polygons if p.material_index == staff for v in p.vertices}
 keep = np.array([i not in sv for i in range(len(body.data.vertices))])
 gname = {g.index: g.name for g in body.vertex_groups}
-leg = np.array([max(((g.weight, gname[g.group]) for g in v.groups), default=(0, '-'))[1].split('_')[0] in ('knee', 'ankle', 'ball')
-                for v in body.data.vertices])   # skirt below the knees: a stiff bell that may dip into the floor
+leg = np.array([max(((g.weight, gname[g.group]) for g in v.groups), default=(0, '-'))[1].split('_')[0] in ('robe', 'knee', 'ankle', 'ball')
+                for v in body.data.vertices])   # the skirt (on the robe chains) and boots: grounded by the chains and feet
 
 
 def pose(f, lift=None):
@@ -122,9 +125,42 @@ def pose(f, lift=None):
     for s, (hip, knee, _) in LEGS.items():
         aim(hip, seg_dir(at + SIDE[s][0], lat[s][0]), w)
         aim(knee, seg_dir(ash + SIDE[s][1], lat[s][1]), w)
+    if lift is not None:
+        drape(ev(DRAPE, u))
     if lift is not None and f >= RELEASE:
         P['staff_M_JNT1'].matrix = o['staff']
         P['staff_M_JNT1'].scale = (1, 1, 1)
+        bpy.context.view_layer.update()
+
+
+ROBE = ['robe_0%d_%s_JNT' % (k, c) for k in range(1, 5) for c in CHAINS]   # parents before children
+
+
+def drape(g):
+    """Robe chains: rigid with the mean of the hips (as in every other clip), each segment turned toward gravity by g,
+    level by level from the waist. A segment end stays ROBE_FLOOR plus STACK x its rigid height over the lowest chain's
+    above the floor, so a lying robe flattens on the floor with its top cloth still over its bottom cloth."""
+    D = [P[n].matrix @ P[n].bone.matrix_local.inverted() for n in ('hip_L_JNT', 'hip_R_JNT')]
+    q = D[0].to_quaternion().slerp(D[1].to_quaternion(), 0.5)
+    H = Matrix.Translation((D[0].translation + D[1].translation) / 2) @ q.to_matrix().to_4x4()
+    for k in range(1, 5):
+        level = [P['robe_0%d_%s_JNT' % (k, c)] for c in CHAINS]
+        for pb in level:
+            up = P[pb.parent.name] if k > 1 else None          # lower segments ride on their parent
+            pb.matrix = (up.matrix @ up.bone.matrix_local.inverted() if up else H) @ pb.bone.matrix_local
+        bpy.context.view_layer.update()
+        low = min(pb.tail.z for pb in level)
+        for pb in level:
+            head, L = pb.head.copy(), (pb.tail - pb.head).length
+            cur = (pb.tail - pb.head).normalized()
+            floor = ROBE_FLOOR + STACK * (pb.tail.z - low)
+            d = cur.lerp(Vector((0, 0, -1)), g).normalized()
+            if head.z + L * d.z < floor:
+                dz = max(-1.0, min(1.0, (floor - head.z) / L))
+                xy = Vector((d.x, d.y)) if Vector((d.x, d.y)).length > 1e-4 else Vector((cur.x, cur.y))
+                xy = xy.normalized() * math.sqrt(max(0.0, 1 - dz * dz))
+                d = Vector((xy.x, xy.y, dz))
+            pb.matrix = rot_about(pb.matrix, cur.rotation_difference(d).to_matrix(), head)
         bpy.context.view_layer.update()
 
 
@@ -141,12 +177,12 @@ raw = []
 for f in range(FR + 1):
     pose(f)
     feet = min(P['ball_%s_JNT' % s].head.z for s in 'LR') - ball0
-    raw.append(max(-low_z(keep) - ev(TOL, f / FR), -low_z(keep & ~leg), -feet))
+    raw.append(max(-low_z(keep & ~leg), -feet))
 raw = np.array(raw)
 lift = np.maximum(raw, np.convolve(np.pad(raw, 3, mode='edge'), np.ones(7) / 7, mode='valid'))
 
 # pass 3: key the touched bones on whole frames
-BONES = [PEL, SP1, 'staff_M_JNT1'] + [b for s in 'LR' for b in LEGS[s][:2]] + HEAD
+BONES = [PEL, SP1, 'staff_M_JNT1'] + [b for s in 'LR' for b in LEGS[s][:2]] + HEAD + ROBE
 keys = {n: [] for n in BONES}
 final = None
 for f in range(FR + 1):

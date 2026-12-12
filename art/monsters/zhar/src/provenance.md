@@ -501,3 +501,21 @@ Waiting for the next review.
   end), legs angled down to 80 deg, and the corpse grounded on everything above the knees, so the hem bell dips up
   to 0.45 into the floor: robe top 2.8 -> 2.5 units. Rolling the thighs flattened the bell further but doubled the folds
   (rejected). The bell can only go flat with robe weights or bone scale (the clip export carries no scale).
+
+### Round 3 (2026-12-12): robe weights (owner: "Hold, do robe weights")
+
+- Game check 2 (Slot3, head c25ac367) failed: the Legacy front view still went from a hunch to the long corpse in a
+  few frames, and the lying robe still looked raised and bunched (the stiff bell).
+- `src/robeweights_bl.py` (run before `deathfold_bl.py`): 8,560 skirt vertices (below z 3.9, hip/knee/ankle/ball
+  skinned, not the boots) move to the donor's 8 robe chains (robe_01..04 x FT_M, FT_L, L, BK_L, BK_M, BK_R, R, FT_R)
+  by angle about the skirt centre and height along the chain, blended from the old weights over z 3.9..3.3, top 4.
+  The chains' native summoner keys pulled the wider skirt into a thin tube, and with no keys they follow the pelvis
+  bone's odd clip pose (the skirt flips up), so every clip re-keys them rigid with the mean of the two hips (what the
+  skirt followed before): NU/A1/S1/S2 renders change by at most 0.8% of pixels; the COFs differ only in the box bottom
+  (2 px; frames, speed, events unchanged).
+- `deathfold_bl.py`: in death the chains turn toward gravity (share .15 standing, .85 lying), never nearer the floor
+  than 0.35 plus 0.25 x their height over the lowest chain (the top cloth stays over the bottom cloth); the body is
+  grounded on everything but the skirt and boots. The lying robe now spreads flat on the floor.
+- Regenerated: torso and glow models (70 skinned bones; `glow_fx.py --models` keeps masks, effects and unit JSON),
+  their `model_lod_desc.bin` records, `combined.animations` (robe tracks in every clip, death/dead poses), every
+  Legacy DCC and the four standing-mode COFs. Textures and skeleton byte-identical.
