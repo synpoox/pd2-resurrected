@@ -1,7 +1,8 @@
 # Zhar #3269: death without the paper fold. blender -b zhar.blend -noaudio -P src/deathfold_bl.py (saves in place)
 # Cause: the summoner death ends knelt on the heels and doubled over (knees ~166, hips ~150 deg), and the robe skirt is
 # skinned only to hip/knee bones, so it folds through itself from the midpoint on. Here the legs buckle (knees <= ~50)
-# then the body topples forward with gravity's ease-in, lands prone with nearly straight legs and settles. Pelvis
+# then the body topples forward with an ease-in, lands prone (legs angled a little down; the stiff hem bell may dip into
+# the floor, the body is grounded on everything above the knees) and settles. Pelvis
 # pitch, a spine_01 counter-pitch (torso keeps its clip pitch), hips and knees are re-keyed; arms, staff fall (world kept),
 # timing and every other bone stay as keys_bl.py left them. The head is held from frame 80 (it snapped 124 -> 177 deg).
 # dead becomes death's last frame, so DT ends on DD.
@@ -17,26 +18,27 @@ HEAD = ['neck_01_M_JNT', 'neck_02_M_JNT', 'head_M_JNT', 'jaw_M_JNT']
 HEAD_HOLD, RELEASE = 80, 9          # frame the head is held from; staff leaves the fist at u .09 (keys_bl DROP_REL)
 
 
-def ev(keys, u, ease=None):
-    """Piecewise curve over u: smoothstep between keys, or `ease` (t -> t) on a segment tagged with a third item."""
+def ev(keys, u):
+    """Piecewise curve over u: smoothstep between keys; a key tagged 'g' eases in (gravity) on the segment before it."""
     if u <= keys[0][0]:
         return keys[0][1]
     for k0, k1 in zip(keys, keys[1:]):
         if u <= k1[0]:
             t = (u - k0[0]) / (k1[0] - k0[0])
-            t = t * t if len(k1) > 2 else t * t * (3 - 2 * t)   # 'g': gravity ease-in (falls faster and faster)
+            t = t ** 1.6 if len(k1) > 2 else t * t * (3 - 2 * t)   # 'g': gravity ease-in (falls faster and faster)
             return k0[1] + (k1[1] - k0[1]) * t
     return keys[-1][1]
 
 
 # lean of the upward segment (deg, + = top ahead of bottom, he faces -y): thigh = knee->hip, shin = ankle->knee
-THIGH = [(0, 0), (.18, 0), (.36, -8), (.76, 84, 'g'), (.82, 80), (.90, 84), (1, 84)]
-SHIN = [(0, 0), (.18, 4), (.36, 42), (.76, 88, 'g'), (.82, 86), (.90, 88), (1, 88)]
+THA, SHA, THB, SHB = 80, 80, 76, 78   # prone: legs angle slightly down so the stiff hem bell sinks (#3270 check)
+THIGH = [(0, 0), (.18, 0), (.30, -6), (.80, THA, 'g'), (.86, THB), (.94, THA), (1, THA)]
+SHIN = [(0, 0), (.18, 4), (.30, 36), (.80, SHA, 'g'), (.86, SHB), (.94, SHA), (1, SHA)]
 SIDE = {'L': (0, 2), 'R': (3, -2)}     # (thigh, shin) offsets: the right leg a little more bent
-TORSO_END = [(.70, None), (.76, 97), (.82, 93), (.90, 97), (1, 97)]   # torso pitch: clip's until .70, then impact bounce
-FWD = [(0, 0), (.36, 0), (.76, -1.3, 'g'), (1, -1.3)]                  # pelvis moves ahead with the topple
+TORSO = [(.30, None), (.80, 97, 'g'), (.86, 93), (.94, 97), (1, 97)]   # torso pitch: clip's until .30, then falls with the legs
+FWD = [(0, 0), (.30, 0), (.80, -1.3, 'g'), (1, -1.3)]                  # pelvis moves ahead with the topple
 W = [(0, 0), (.06, 0), (.20, 1), (1, 1)]                               # blend from the clip's own legs
-TOL = [(0, 0), (.15, .45), (.50, .45), (.72, 0), (1, 0)]   # standing/buckling: feet on the floor, the stiff hem may dip this far
+TOL = [(0, 0), (.15, .45), (1, .45)]   # the stiff hem below the knees may dip this far into the floor
 
 
 def pitch(v):
@@ -87,6 +89,9 @@ rig.animation_data.action = None
 staff = [i for i, m in enumerate(body.data.materials) if m.name == 'zhar_staff'][0]
 sv = {v for p in body.data.polygons if p.material_index == staff for v in p.vertices}
 keep = np.array([i not in sv for i in range(len(body.data.vertices))])
+gname = {g.index: g.name for g in body.vertex_groups}
+leg = np.array([max(((g.weight, gname[g.group]) for g in v.groups), default=(0, '-'))[1].split('_')[0] in ('knee', 'ankle', 'ball')
+                for v in body.data.vertices])   # skirt below the knees: a stiff bell that may dip into the floor
 
 
 def pose(f, lift=None):
@@ -101,7 +106,7 @@ def pose(f, lift=None):
     bpy.context.view_layer.update()
     w = ev(W, u)
     at, ash = ev(THIGH, u), ev(SHIN, u)
-    T = o['torso'] if u <= .70 else ev([(.70, o['torso'])] + TORSO_END[1:], u)
+    T = o['torso'] if u <= .30 else ev([(.30, orig[30]['torso'])] + TORSO[1:], u)
     # pelvis: pitch halfway between thigh and torso, measured from frame 0; moves ahead with the topple
     dP = w * ((at + T) / 2 - (pitch(o['pel'].to_3x3().col[1]) - pel0))
     pb = P[PEL]
@@ -123,10 +128,10 @@ def pose(f, lift=None):
         bpy.context.view_layer.update()
 
 
-def low_z():
+def low_z(mask):
     dg = bpy.context.evaluated_depsgraph_get()
     me = body.evaluated_get(dg).to_mesh()
-    z = np.array([v.co.z for v in me.vertices])[keep]
+    z = np.array([v.co.z for v in me.vertices])[mask]
     body.evaluated_get(dg).to_mesh_clear()
     return float(np.percentile(z, 0.3))
 
@@ -136,7 +141,7 @@ raw = []
 for f in range(FR + 1):
     pose(f)
     feet = min(P['ball_%s_JNT' % s].head.z for s in 'LR') - ball0
-    raw.append(max(-low_z() - ev(TOL, f / FR), -feet))
+    raw.append(max(-low_z(keep) - ev(TOL, f / FR), -low_z(keep & ~leg), -feet))
 raw = np.array(raw)
 lift = np.maximum(raw, np.convolve(np.pad(raw, 3, mode='edge'), np.ones(7) / 7, mode='valid'))
 

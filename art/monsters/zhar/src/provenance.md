@@ -488,10 +488,16 @@ Waiting for the next review.
   flipped against their bone's rigid normal grow with the knee bend from 488 (rest) to 3,375, squashed (<25% area)
   from 101 to 1,733. Also the head snapped 124 -> 177 deg between Blender frames 80 and 85 (game f18-19).
 - Fix `src/deathfold_bl.py`, applied once to `zhar.blend`: knees buckle to <= ~50 deg, then the body topples forward
-  with a gravity ease-in, lands prone at u .76 (game f17-18) with nearly straight legs, bounces 4 deg and settles by
-  u .90; pelvis pitch, spine_01 counter-pitch (torso keeps the clip's pitch until the impact), hips and knees re-keyed;
+  from u .30 with an ease-in (t^1.6), lands prone at u .80 (game f18) with the legs angled a little down, bounces 4 deg
+  and settles by u .94; pelvis pitch, spine_01 counter-pitch (torso keeps the clip's pitch until the impact), hips and knees re-keyed;
   head held from frame 80; dead = death's last frame. Arms, staff release and world place, timing and every other bone
-  unchanged. After: flipped max 1,693, squashed max 222.
+  unchanged. After: flipped max 1,296, squashed max 226.
 - Toolkit `b57ca841` (git archive), Blender 4.5.17. Regenerated: `combined.animations` (only the death and dead
   clips differ; durations unchanged; models, textures and skeleton byte-identical), `$4trlitdthth.dcc`,
-  `$4trlitddhth.dcc` (COFs byte-identical). Known look: the prone robe shows its dark hem opening from behind.
+  `$4trlitddhth.dcc` (COFs byte-identical).
+- Game check 1 (Slot3, head 300585cb) failed: the topple was back-loaded (t^2 over u .36-.76, ~20 deg and 0.9 units in
+  the last game frame) and read as a snap from a hunched pose to the long corpse; the prone skirt (a stiff bell, no
+  robe weights) held the body up so the robe looked arched. Round 2: the ease above (~12 deg, 0.5 units per frame at the
+  end), legs angled down to 80 deg, and the corpse grounded on everything above the knees, so the hem bell dips up
+  to 0.45 into the floor: robe top 2.8 -> 2.5 units. Rolling the thighs flattened the bell further but doubled the folds
+  (rejected). The bell can only go flat with robe weights or bone scale (the clip export carries no scale).
