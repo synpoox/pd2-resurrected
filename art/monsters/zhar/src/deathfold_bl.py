@@ -3,7 +3,7 @@
 # skinned only to hip/knee bones, so it folds through itself from the midpoint on. Here the legs buckle (knees <= ~50)
 # then the body topples forward with an ease-in, lands prone (legs angled a little down; the stiff hem bell may dip into
 # the floor, the body is grounded on everything above the knees) and settles. Pelvis
-# pitch, a spine_01 counter-pitch (torso keeps its clip pitch), hips and knees are re-keyed; arms, staff fall (world kept),
+# pitch, a spine_01 counter-pitch (torso: the clip's pitch until u .30, then the fall curve), hips and knees are re-keyed; arms, staff fall (world kept),
 # timing and every other bone stay as keys_bl.py left them. The head is held from frame 80 (it snapped 124 -> 177 deg).
 # dead becomes death's last frame, so DT ends on DD.
 import bpy, math
@@ -136,7 +136,7 @@ def low_z(mask):
     return float(np.percentile(z, 0.3))
 
 
-# pass 2: ground every frame (lowest body vertices on the floor; smoothed, never below it)
+# pass 2: ground every frame (0.3rd-percentile body vertex on the floor, the hem within TOL; smoothed, never lower)
 raw = []
 for f in range(FR + 1):
     pose(f)

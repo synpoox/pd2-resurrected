@@ -489,7 +489,7 @@ Waiting for the next review.
   from 101 to 1,733. Also the head snapped 124 -> 177 deg between Blender frames 80 and 85 (game f18-19).
 - Fix `src/deathfold_bl.py`, applied once to `zhar.blend`: knees buckle to <= ~50 deg, then the body topples forward
   from u .30 with an ease-in (t^1.6), lands prone at u .80 (game f18) with the legs angled a little down, bounces 4 deg
-  and settles by u .94; pelvis pitch, spine_01 counter-pitch (torso keeps the clip's pitch until the impact), hips and knees re-keyed;
+  and settles by u .94; pelvis pitch, spine_01 counter-pitch (torso: the clip's pitch until u .30, then the fall curve), hips and knees re-keyed;
   head held from frame 80; dead = death's last frame. Arms, staff release and world place, timing and every other bone
   unchanged. After: flipped max 1,296, squashed max 226.
 - Toolkit `b57ca841` (git archive), Blender 4.5.17. Regenerated: `combined.animations` (only the death and dead
