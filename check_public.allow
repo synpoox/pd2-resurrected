@@ -54,3 +54,10 @@ files/data/hd/character/enemy/warlord_of_blood/animation/combined.animations :: 
 files/data/hd/character/enemy/warlord_of_blood/torso_lod0.model :: @
 files/data/hd/character/enemy/warlord_of_blood/torso_lod1.model :: @
 files/data/hd/character/enemy/warlord_of_blood/torso_lod2.model :: @
+# Rathma (#3264) mesh bytes match the email pattern at LODs 0 and 1.
+files/data/hd/character/enemy/rathmabone/torso_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/torso_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s0_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s0_lod1.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s1_lod0.model :: \[email\]|@
+files/data/hd/character/enemy/rathmabone/glow_s1_lod1.model :: \[email\]|@
