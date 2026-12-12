@@ -58,6 +58,11 @@ BL -b $M/iskatu.blend -noaudio --python assetkit/monster3d/blender/author_bl.py 
 python -m assetkit.monster3d author hd --monster $M/monster.json $W/export $W/stage
 BL -b $M/iskatu.blend -noaudio --python assetkit/monster3d/blender/author_bl.py -- render $M/monster.json $W/render --ss 2
 python -m assetkit.monster3d author legacy --monster $M/monster.json $W/render $W/data
+# For Iskatu's animation remaster, preserve the approved material and original hover boxes.
+DATA=$M/../../../files/data
+ORM=hd/character/enemy/pd2r_iskatu/iskatu_orm.texture
+cp "$DATA/$ORM" "$W/stage/overlay/$ORM"
+cp "$DATA/global/monsters/!8/cof/"*.cof "$W/data/global/monsters/!8/cof/"
 python -m assetkit.monster3d author check --monster $M/monster.json $W/stage $W/data
 python -m assetkit.monster3d author sheet --monster $M/monster.json $W/stage $W/data $W/sheet.png
 python -m assetkit.monster3d author manifest --monster $M/monster.json $M/iskatu.blend $W/export $W/stage $W/data $W/manifest.json
