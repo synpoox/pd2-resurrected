@@ -4,3 +4,6 @@ Run folder and tools come from the environment: `ZHAR_RUN` (the monster3d work f
 `export/`, `stage/`, `render/`, `data/`), `M3D_WORK` (its parent), `PYTHONPATH` (d2rAI-toolkit checkout), `BLENDER`, `XATLAS_PYTHON` (any Python with xatlas).
 Chain: `src/master.sh` / `src/rigclips.sh` (export, `hd_wrap.py`, `glow_fx.py`), then `author render`, `legacy_violet.py` (render -> render_violet, gain 2.5), `author legacy`,
 `author index` plus `index_glow.py` (the glow models' LOD records). `provenance.md` has the full record.
+`zhar.blend` already carries `deathfold_bl.py` (#3269: death/dead re-keyed once on the #3190 master; do not run it again). DT/DD
+rebuild from it: `author_bl.py export` -> `hd_wrap.py` (only `combined.animations` changes), `author_bl.py render --only DT,DD`
+-> `legacy_violet.py` -> `author legacy --only DT,DD`.

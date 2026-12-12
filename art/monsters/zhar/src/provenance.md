@@ -479,3 +479,19 @@ Waiting for the next review.
 - Toolkit findings: 15 `author index` skips extra models (glow layers); 16 `author_bl.py render` with a relative out dir
   writes under the drive root (`\render`), pass an absolute path; 17 `author legacy` nearest-colour quantise loses
   low-saturation hues the palette lacks (violet), a hue-aware option would remove `legacy_violet.py`.
+
+## Death fold fix (#3269, 2026-12-12)
+
+- Cause (game camera, `author_bl.py render` DT): the summoner death ends knelt on the heels and doubled over (knees
+  166-170 deg, hips flexed 144-155 deg, pelvis held 2.2 units up by grounding), and the robe skirt is skinned only to
+  hip/knee bones (pelvis and robe chains have no weights). From the midpoint the skirt folds through itself: faces
+  flipped against their bone's rigid normal grow with the knee bend from 488 (rest) to 3,375, squashed (<25% area)
+  from 101 to 1,733. Also the head snapped 124 -> 177 deg between Blender frames 80 and 85 (game f18-19).
+- Fix `src/deathfold_bl.py`, applied once to `zhar.blend`: knees buckle to <= ~50 deg, then the body topples forward
+  with a gravity ease-in, lands prone at u .76 (game f17-18) with nearly straight legs, bounces 4 deg and settles by
+  u .90; pelvis pitch, spine_01 counter-pitch (torso keeps the clip's pitch until the impact), hips and knees re-keyed;
+  head held from frame 80; dead = death's last frame. Arms, staff release and world place, timing and every other bone
+  unchanged. After: flipped max 1,693, squashed max 222.
+- Toolkit `b57ca841` (git archive), Blender 4.5.17. Regenerated: `combined.animations` (only the death and dead
+  clips differ; durations unchanged; models, textures and skeleton byte-identical), `$4trlitdthth.dcc`,
+  `$4trlitddhth.dcc` (COFs byte-identical). Known look: the prone robe shows its dark hem opening from behind.
