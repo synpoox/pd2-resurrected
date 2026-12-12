@@ -31,6 +31,10 @@ The current required checks on both `next` (ruleset 27018002) and `main` (rulese
 names during the overlap. After cutover, require exactly **`hosted-table-diff`** and **`hosted-unit`**
 from GitHub Actions (integration ID 15368). Keep `gate.yml`, `tests.yml` and `gate-control.yml` active during this stage.
 
+Same-repository PR validation and a push to `next` have passed both hosted checks. #3248 prepares the
+`release-auto.yml` update. The live external fork trial, the owner-coordinated ruleset changes and promotion to `main`,
+and retirement of the legacy workflows are pending.
+
 1. On `next`, confirm the hosted check names and Actions integration on same-repository and actual external fork PRs.
    Use a valid fork PR and exercise failing parity, stock validation, missing prerequisites and docs-only paths. Check
    that the successful jobs checked out the PR's current merge commit and that GitHub approval lets the fork jobs run.
@@ -61,15 +65,18 @@ from GitHub Actions (integration ID 15368). Keep `gate.yml`, `tests.yml` and `ga
 - Locally, run targeted modules from `tools/tests`. The full discovery command is `py -3 -m unittest discover -s tools/tests`.
   See the [tool index](../../tools/README.md) for the offline reference and validator commands.
 
-## Self-hosted release consumers
+## Self-hosted runner consumers
 
 | Workflow | Self-hosted jobs | Entry point |
 |---|---|---|
+| `gate.yml` | `table-diff` on `self-hosted, windows, pd2r` during overlap | Same-repository PRs, path-filtered pushes to `main` or `next`, and manual dispatch in the upstream repository, including reviewed fork commits on `trusted/pr-<n>`. The push filter excludes docs-only changes except deviation inputs. |
+| `tests.yml` | `unit` on `self-hosted, windows, pd2r` during overlap | Same-repository PRs, pushes to `main` or `next`, and manual dispatch in the upstream repository, including reviewed fork commits on `trusted/pr-<n>`. |
 | `release.yml` | `build` and `publish` on `self-hosted, windows, pd2r` | Manual `main` dispatch or reusable call from `release-auto.yml`. `build` validates and packages using installed game data and the pinned toolkit. `publish` uses the protected `release` environment and is skipped in a dry run. |
 | `release-auto.yml` | Calls the same `build` and `publish` jobs in `release.yml` | Push to `main` with automatic publication enabled. The detection job is GitHub-hosted. |
 
-`release-pr.yml` is GitHub-hosted. The self-hosted runner service remains running for the release jobs. The owner must
-approve any future service retirement after all consumers have moved. Keep fork workflow approval, the runner's
+`gate-control.yml` and `release-pr.yml` run on GitHub-hosted runners. The self-hosted runner service continues to serve
+the legacy checks during overlap and the release jobs after cutover. The owner must approve any future service
+retirement after all consumers have moved. Keep fork workflow approval, the runner's
 job-started guard and the `main`-only release environment with owner review.
 
 ## Migration verification
@@ -87,7 +94,7 @@ passed / failed / skipped. Suite times are runner times. Job times exclude the q
 | Parity job | Trusted PR example 47 s workflow elapsed. Median 47 s across 27 successful PR runs. | `hosted-table-diff` 130 s, including 87 s for portability and 10 s for parity plus stock validation. Both checkouts and fixture verification also ran. |
 | Unit job and workflow critical path | Trusted PR example 241 s workflow elapsed, median 259 s across 21 runs. The separate old hosted workflow took 364 s on the audit PR. | `hosted-unit` 449 s. Both hosted jobs completed within 453 s of workflow creation. This sample is slower than the audit PR. After retirement, one Python discovery and one native build replace the duplicated PR jobs. |
 | Runtime registry | 97 registrations and 2,228 lines, zero game runs in the audit. | 15 registrations and 260 lines including the 45-line shared helper, verified by discovery. Game execution stays separate. |
-| Reference and dependencies | Parity needed a stamped PD2 archive extract. Trusted unit and modkit needed D2R stock inputs and local caches. | Four committed compressed fixtures totaling 4,396,970 bytes plus a 2,774-byte manifest. GitHub runners fetch the public toolkit and PluginSDK pins and the pinned Python packages. PR validation no longer needs installed games, a private checkout, secrets, or a persistent runner. |
+| Reference and dependencies | Parity needed a stamped PD2 archive extract. Trusted unit and modkit needed D2R stock inputs and local caches. | Four committed compressed fixtures totaling 4,396,970 bytes plus a 2,774-byte manifest. GitHub runners fetch the public toolkit and PluginSDK pins and the pinned Python packages. The hosted PR jobs run without installed games, a private checkout, secrets or a persistent runner. Both live rulesets still require the legacy jobs. |
 
 The 16 hosted skips comprise five optional PD2-extract cases, six MXL lighting cases, three 2.5D stage cases, one S14
 DS1 case and one Real-ESRGAN determinism case. Eleven of those also skip on the standard owner-machine run. The
@@ -109,8 +116,8 @@ For #3253, both jobs checked out merge commit `a7e8ef2` with PR head
 `109e666b62e87ac16ef286804d119c64e5d2da62` and base `71b2de11061f1fe6ee52fdf7774fa3ed1c858dda`.
 GitHub Actions app 15368 reported [hosted-table-diff](https://github.com/synpoox/pd2-resurrected/actions/runs/48910064215/job/150422838695)
 and [hosted-unit](https://github.com/synpoox/pd2-resurrected/actions/runs/48910064215/job/150422839076) as successful.
-The initial [push run](https://github.com/synpoox/pd2-resurrected/actions/runs/48910691761) on `25c41d4c` passed parity
-and was superseded before unit completed. Verify both checks on the exact future promotion head before promoting it.
+Both hosted checks passed on the [push to `next` at `b6c511c7`](https://github.com/synpoox/pd2-resurrected/actions/runs/48911236143).
+Verify both checks on the exact future promotion head before promoting it.
 
 Negative checks exercise the real offline validators with a changed Fire Bolt mana cell, an unresolved base monster
 string, missing stock tables or banks, and missing, corrupt or stale-checksum fixtures. The hosted workflow tests also

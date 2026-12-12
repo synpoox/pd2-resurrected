@@ -158,11 +158,12 @@ class HostedUnitResult(unittest.TestCase):
         result.startTest(self)
         self.assertTrue(hosted_unit.required_tests_passed(result))
 
-        with contextlib.redirect_stderr(io.StringIO()) as stderr:
-            result.addSkip(optional, "no built tables")
-            result.startTest(self)
-            self.assertFalse(hosted_unit.required_tests_passed(result))
-            self.assertIn("no built tables", stderr.getvalue())
+        for unexpected_reason in ("no built tables", "trusted-tier: missing committed fixture",
+                                  "trusted-tier: no pd2-data: run tools/pd2_extract.py"):
+            with self.subTest(reason=unexpected_reason), contextlib.redirect_stderr(io.StringIO()) as stderr:
+                result.skipped[:] = [(optional, unexpected_reason)]
+                self.assertFalse(hosted_unit.required_tests_passed(result))
+                self.assertIn(unexpected_reason, stderr.getvalue())
 
         result.skipped[:] = [(self, reason)]
         with contextlib.redirect_stderr(io.StringIO()) as stderr:
