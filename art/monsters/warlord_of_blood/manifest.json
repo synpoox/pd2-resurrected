@@ -209,8 +209,8 @@
   {
    "path": "hd/character/enemy/warlord_of_blood.json",
    "root": "overlay",
-   "bytes": 6079,
-   "sha256": "72cc887d48ca1263900d95da382e0fc7fc7260c5e5b1a09a3393b646d432f379"
+   "bytes": 4942,
+   "sha256": "9e8794bc9b02478408c66809dfedb24bb8ce33fd34956aacb7c2b06c3475c7da"
   },
   {
    "path": "global/monsters/0n/cof/0na1hth.cof",

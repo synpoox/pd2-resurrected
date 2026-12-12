@@ -1,6 +1,20 @@
 from pathlib import Path
 import json
 from assetkit.monster3d import review
+
+# Sword and shield are part of the authored torso. Drop Korlic's separate
+# axe and the donor's body effects and variant table on every HD rebuild.
+unit_path = Path('stage/overlay/hd/character/enemy/warlord_of_blood.json')
+unit = json.loads(unit_path.read_text())
+donor_components = {'UnitAttachmentComponent', 'ObjectEffectDefinitionComponent', 'VariantDefinitionComponent'}
+for entity in unit['entities']:
+    entity['components'] = [c for c in entity['components'] if c['type'] not in donor_components]
+unit['dependencies']['variantdata'] = []
+unit['dependencies']['objecteffects'] = []
+encoded = json.dumps(unit, separators=(',', ':'))
+assert not any(name in encoded.lower() for name in ('korlic', 'ancientbarb', 'unitattachmentcomponent'))
+unit_path.write_text(encoded)
+
 p=next(Path('stage/overlay/hd/character/enemy/warlord_of_blood').glob('*machine.json'))
 sm=json.loads(p.read_text());cfg=json.loads(Path('monster.json').read_text());report=json.loads(Path('stage/author.json').read_text())['clips']
 states={s['stateId']:s for s in sm['states']}

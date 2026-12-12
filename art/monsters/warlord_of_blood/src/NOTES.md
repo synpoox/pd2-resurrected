@@ -28,11 +28,25 @@ python src/sheet.py
 python -m assetkit.monster3d author manifest --monster monster.json warlord_of_blood.blend export stage data manifest.json
 ```
 
-Always apply states3 after staging HD. It normalizes Walk to mode 2 and checks the four
-step-zero SQ states. The sheet wrapper adds the native CASC root for the donor effect and
+Always apply states3 after staging HD. It removes the separate donor axe, effects and variant
+references, normalizes Walk to mode 2 and checks the four step-zero SQ states.
+The sheet wrapper adds the native CASC root for shared resources and
 requests attack2 for S2, which hosts the skill2 action. Compare the paired rows by direction.
 Index the staged model with author index as described in the original monster art guide.
 
 The repository manifest uses the committed blend name, includes the 25 external texture
 hashes and lowercases Legacy paths. Exclude intermediate export and Legacy report JSON.
 The shared model index and unit lookup tables are maintained separately.
+
+## HD playback check
+
+The client reported weapon class 0 lookup failures for Walk (2), Dead (12), SQ (14)
+and Attack1 (4) in the first run. Only Walk recurred during the attachment recheck.
+The warning gives neither the requested skill and step nor the selected fallback.
+Walk, Dead and Attack1 each have a single hth binding. SQ selects by skill at step
+zero (486, 579, 578 or 429). A generic SQ alias could hide a missed skill lookup.
+Keep these bindings and timings until the failing lookup can be identified.
+
+The diagnostic AI build showed a moving spin during SQ, a melee swing during A1
+and walking during WL. The trace records mode and position, so it cannot confirm
+every skill or distinguish Blaze from Blink by their shared cast clip.
