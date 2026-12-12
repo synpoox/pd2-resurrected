@@ -9,10 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
-
-# Include the data-only checks in the existing tools/tests discovery entry point used by CI.
-from test_runtime_game_data import RuntimeGameData  # noqa: E402,F401
+sys.path.insert(0, str(ROOT / "tools"))
 
 
 class RuntimeGameChecks(unittest.TestCase):

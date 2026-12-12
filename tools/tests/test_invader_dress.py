@@ -5,11 +5,12 @@ import sys
 import unittest
 from pathlib import Path
 
+from data_tables import committed_rows as table_rows
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from reference_data import digest, load  # noqa: E402
 
-EXCEL = ROOT / "files/data/global/excel"
 HEADER = (ROOT / "plugin/common/invader_dress.h").read_text("utf-8")
 ART = HEADER  # Nearest lives in invader_dress.h
 TOKENS = ["am", "ai", "ba", "dz", "ne", "pa", "so"]  # the player art folders, in CLASSES order
@@ -33,18 +34,12 @@ SHOWN = {"helm": "Head", "circ": "Head", "phlm": "Head", "pelt": "Head", "tors":
 NOT_SHOWN = {"glov", "boot", "belt", "ring", "amul", "bowq", "xboq"}
 
 
-def table(name):
-    rows = (EXCEL / name).read_text("latin-1").split("\n")
-    head = rows[0].rstrip("\r").split("\t")
-    return [dict(zip(head, r.rstrip("\r").split("\t"))) for r in rows[1:] if r.strip()]
-
-
 def items():
-    return {r["code"]: r for n in ("weapons.txt", "armor.txt", "misc.txt") for r in table(n) if r.get("code")}
+    return {r["code"]: r for n in ("weapons", "armor", "misc") for r in table_rows(n) if r.get("code")}
 
 
 def tc_codes(names=None):
-    tcs = {r["Treasure Class"]: r for r in table("treasureclassex.txt")}
+    tcs = {r["Treasure Class"]: r for r in table_rows("treasureclassex")}
 
     def walk(tc):
         for i in range(1, 11):
@@ -62,7 +57,7 @@ def cof_layers(d):
 def reference(stock):
     cofs, dcc = {}, set()
     parts = ("hd", "rh", "lh", "sh", "s3")
-    rows = {r["Id"]: r for r in table("monstats2.txt") if r["Id"] in CLASSES}
+    rows = {r["Id"]: r for r in table_rows("monstats2") if r["Id"] in CLASSES}
     bases = {cls: rows[mid]["BaseW"].lower() for mid, cls in zip(CLASSES, TOKENS)}
     for cls, wc in bases.items():
         used = set()
@@ -111,7 +106,7 @@ class InvaderDressTests(unittest.TestCase):
         self.assertLessEqual(set(have), tc_codes())
 
     def test_class_lists_are_the_monstats2_lists(self):
-        rows = {r["Id"]: r for r in table("monstats2.txt") if r["Id"] in CLASSES}
+        rows = {r["Id"]: r for r in table_rows("monstats2") if r["Id"] in CLASSES}
         got = header_classes()
         self.assertEqual(len(got), 7)
         for mid, (hd, rh, lh, sh, s3, _hand) in zip(CLASSES, got):
@@ -147,7 +142,7 @@ class InvaderDressTests(unittest.TestCase):
         got = header_classes()
         near = {(c.lower(), f): to for c, f, to in re.findall(r'\{"(\w\w)", "(\w+)", "(\w+)"\}', ART)}
         self.assertTrue(near)
-        rows = {r["Id"]: r for r in table("monstats2.txt") if r["Id"] in CLASSES}
+        rows = {r["Id"]: r for r in table_rows("monstats2") if r["Id"] in CLASSES}
         for mid, cls, lists in zip(CLASSES, TOKENS, got):
             wc = rows[mid]["BaseW"].lower()
             self.assertEqual(wc, stock["bases"][cls], "regenerate legacy art coverage for the new weapon class")
