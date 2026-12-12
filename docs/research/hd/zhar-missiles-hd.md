@@ -9,6 +9,15 @@ two keys with the original models restored the spreading fan of 14 firebolts and
 flight before the explosion. Paired Legacy captures retained the yellow bolts and fireball.
 The earlier row-bisection proposal below is superseded.
 
+## Ring and Armageddon follow-up (2026-12-12)
+
+The chained ring uses the default electric Nova layer without a source-skill filter, isolated to
+ZharNovaOrbHitMissile. The impact uses the stock Armageddon layer filtered on ZharArmageddon.
+In isolated casts the Legacy rock and trail were pale blue before impact, and the central plume
+was blue-white. HD showed orange in both phases. The HD rock carries the trail itself, so the
+empty tail definition stays untouched. The Zhar-only variants reuse the existing blue flame gradient.
+Rebuild them with [armageddon.py](../../../art/monsters/zhar/src/armageddon.py) and AssetKit.
+
 ## Original investigation
 
 Investigation of 2026-12-07/08, on loader 1.4.0 (game image stamp 0x69a774a9) and `next` at 155d7680. Zhar is

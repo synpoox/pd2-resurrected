@@ -1,1 +1,1 @@
-- Zhar's Barrage bolts and Strike fireball now appear in flight in HD.
+- Zhar's HD spells now show Barrage bolts, Strike fireballs, lightning rings and blue meteors.

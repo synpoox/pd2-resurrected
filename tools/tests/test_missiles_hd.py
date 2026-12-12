@@ -100,6 +100,33 @@ class CommittedMissileModels(unittest.TestCase):
         self.assertEqual(self.models["zhar_bolts"], self.models["firebolt"])
         self.assertEqual(self.models["zhar_fireball"], self.models["fireball"])
 
+    def test_zhar_armageddon_effects_are_isolated(self):
+        folder = ROOT / "files/data/hd/missiles"
+        self.assertEqual(self.models["nova"], "electric_nova")
+        self.assertEqual(self.models["armageddonrock"], "expansion_armageddon_rock")
+        self.assertEqual(self.models["armageddonexplosion"], "exp_arrow_explode")
+        self.assertEqual(self.models["Zharexplodingarrowexp"], "exp_arrow_explode")
+        self.assertEqual(self.models["zhar_nova_orb_hit_missile"], "zhar_electric_nova")
+        for missile, model, skills in (
+            ("ZharNovaOrbHitMissile", "zhar_electric_nova", []),
+            ("Zhararmageddonrock", "zhar_armageddon_rock", []),
+            ("Zhararmageddonexplosion", "zhar_armageddon_burst", ["ZharArmageddon"]),
+        ):
+            with self.subTest(missile=missile):
+                self.assertIn(missile, self.names)
+                self.assertEqual(self.models[missile], model)
+                self.assertEqual(self.models[missile.lower()], model)
+                unit = json.loads((folder / f"{model}.json").read_bytes())
+                parts = [c for e in unit["entities"] for c in e["components"]]
+                self.assertEqual([c["sourceSkill"] for c in parts if "sourceSkill" in c], skills)
+                path, = [c["filename"] for c in parts if c["type"] == "VfxDefinitionComponent"]
+                self.assertEqual(unit["dependencies"]["particles"], [{"path": path}])
+                if model == "zhar_electric_nova":
+                    self.assertTrue(path.endswith("/electric_nova/electric_nova_missile.particles"))
+                else:
+                    self.assertEqual(path, f"data/hd/vfx/particles/missiles/zhar/{model}.particles")
+                    self.assertIn(b"rathmaBone_flame_gradient.texture", (ROOT / "files" / path).read_bytes())
+
     def test_parents_of_empty_hd_trails_have_a_model(self):
         # #2261: bone_spear_trail has no VFX. Its parents need their own models to draw in HD.
         empty = "bone_spear_trail"
