@@ -1,6 +1,6 @@
 name: hosted
 
-# The hosted gates run beside table-diff and unit until the ruleset cutover (#3248).
+# Required pull-request checks on next (#3248).
 on:
   pull_request:
   push:

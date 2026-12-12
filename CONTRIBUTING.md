@@ -113,13 +113,13 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 - Open an issue first (or name an existing one). The PR body opens with `Closes #<issue>` (or `Part of #<issue>`).
 - Add `changelog.d/<issue>-<slug>.md` (the issue number, not the PR number), one plain sentence under ~100 characters with no @mentions, for anything a player would notice. Never edit `CHANGELOG.md`.
 - Findings from one game check go in one PR.
-- Open the PR once your targeted local checks pass. The two GitHub-hosted checks run alongside independent review. See [CI tiers](docs/agents/ci-tiers.md) for coverage and the active ruleset during cutover.
+- Open the PR once your targeted local checks pass. The `next` ruleset requires `hosted-table-diff` and `hosted-unit` on GitHub-hosted runners. Both run alongside independent review. See [CI tiers](docs/agents/ci-tiers.md) for coverage.
 - Data-only changes (tables and JSON in `files/data/`) merge on review plus CI. Other code changes get a separate brief in-game check (Hell, a level 99 character) before merge. A maintainer can run it for you. Say in the PR what you tested.
 
 ### Pull requests from forks
 
 - `hosted-table-diff` and `hosted-unit` run on your PR once a maintainer approves the workflow run. The maintainer reads changes to workflows and the files they run before approval. A new push requires review of the new head and any new GitHub approval. You can dispatch `hosted` from your fork to check your branch before opening the PR.
-- Once `next` requires the hosted checks, maintainers merge independently reviewed fork PRs directly from the reviewed head. While `next` still requires the legacy checks, a maintainer follows the exact-SHA import procedure and preserves your credit. See [fork validation](docs/agents/fork-validation.md).
+- Maintainers squash-merge independently reviewed fork PRs directly from the reviewed head, preserving your contributor credit. See [fork validation](docs/agents/fork-validation.md).
 
 ## Finding a task and getting credit
 

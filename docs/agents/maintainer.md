@@ -4,8 +4,10 @@ Rules that need the owner's machine, game slots, runners or AI orchestration. Mo
 
 ## Merge gate (owner side)
 
-- Verify `hosted-table-diff` and `hosted-unit` on the final head. During the cutover, also follow the active ruleset in
-  [CI tiers](ci-tiers.md). The hosted docs-only shortcut still verifies portability and fixtures, and unit runs in full.
+- Verify the two checks required by ruleset 27018002 on the final head of every PR to `next`. The docs-only shortcut
+  in `hosted-table-diff` verifies portability and fixtures, and `hosted-unit` runs in full. See [CI tiers](ci-tiers.md).
+- The owner switches ruleset 28514209 during the next `next` → `main` promotion. Keep the self-hosted runner service
+  running for manual and automatic releases. Any future service retirement requires explicit owner approval.
 - Use targeted local checks by default. Full local discovery is optional. In-game testing is a separate maintainer step.
 - Order: push, open the PR, then review (Opus) and game check in parallel, while CI runs, then fixes, then squash-merge.
 - After merge, delete the branch on the remote and locally.

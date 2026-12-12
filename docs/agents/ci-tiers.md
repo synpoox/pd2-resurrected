@@ -25,40 +25,38 @@ so a failed prerequisite cannot produce a skipped required job. The plugin build
 
 ## Cutover in #3248
 
-The current required checks on both `next` (ruleset 27018002) and `main` (ruleset 28514209) are `table-diff` from
-`gate.yml` and `unit` from `tests.yml`. `main` still has the previous hosted workflow. The existing
-[fork validation procedure](fork-validation.md) applies while those checks are required. The new checks use distinct
-names during the overlap. After cutover, require exactly **`hosted-table-diff`** and **`hosted-unit`**
-from GitHub Actions (integration ID 15368). Keep `gate.yml`, `tests.yml` and `gate-control.yml` active during this stage.
+The active `next` ruleset (27018002) requires exactly **`hosted-table-diff`** and **`hosted-unit`** from GitHub Actions
+(integration ID 15368). The legacy `gate.yml`, `tests.yml` and `gate-control.yml` workflows are retired on `next`, along
+with the contributor-import and trusted-dispatch procedures.
 
-Same-repository PR validation and a push to `next` have passed both hosted checks. #3248 prepares the
-`release-auto.yml` update. The live external fork trial, the owner-coordinated ruleset changes and promotion to `main`,
-and retirement of the legacy workflows are pending.
+### External fork trial for #3248
 
-1. On `next`, confirm the hosted check names and Actions integration on same-repository and actual external fork PRs.
-   Use a valid fork PR and exercise failing parity, stock validation, missing prerequisites and docs-only paths. Check
-   that the successful jobs checked out the PR's current merge commit and that GitHub approval lets the fork jobs run.
-   See the [external fork trial](fork-validation.md#external-fork-trial-for-3248) for the account requirement and procedure.
-2. Confirm both hosted checks also succeed on a push to `next` at the exact commit used as a promotion PR head. This
-   supplies the check runs on the second parent that `release-auto.yml` queries after a promotion merge.
-3. With the owner, replace the legacy check contexts together in ruleset 27018002 (the default branch). Merge an
-   independently reviewed external fork PR directly and record the result. Preserve the approval and runner guard
-   policies throughout the transition.
-4. Coordinate the `main` cutover with the owner. Update `release-auto.yml` and its tests to require the two hosted
-   contexts on the second parent and retain the GitHub Actions app and success checks. Promote the hosted workflow and
-   updated release consumer to `main` while the legacy producers are still available. Verify release detection on
-   the promoted workflow and change ruleset 28514209 to the same two hosted contexts. Keep the main-only deployment
-   policy and owner review on the release environment.
-5. Once neither ruleset nor release detection requires the legacy contexts, retire `gate.yml`, `tests.yml`
-   and `gate-control.yml` and update the maintainer and contributor procedures. Keep the self-hosted runner service
-   available for release build and publish. If the cutover fails before retirement, restore the two legacy contexts
-   and verify the active release consumer's check names before retrying.
+[PR #3240](https://github.com/synpoox/pd2-resurrected/pull/3240) from `RuffDood/pd2-resurrected` passed the
+[hosted run](https://github.com/synpoox/pd2-resurrected/actions/runs/48913811978/attempts/2) in 7m 53s after approval.
+The updated fork head was `968e90dd8047ef1b6ecb108def3f907d2fa90890`. Both jobs checked out merge commit
+`c4bd7852e5078f13641a45d6fbbeef09183795b3` against base `7d5bc04d3a11144b889b5ca70f4992de7983429e`.
+
+| Job | Conclusion | Elapsed | UTC on 2026-12-12 |
+|---|---|---|---|
+| [hosted-table-diff](https://github.com/synpoox/pd2-resurrected/actions/runs/48913811978/job/150435729487) | Success | 2m 52s | 01:35:50–01:38:42 |
+| [hosted-unit](https://github.com/synpoox/pd2-resurrected/actions/runs/48913811978/job/150435729779) | Success | 7m 48s | 01:35:50–01:43:38 |
+
+After the switch, GitHub reported both successes as required directly on the fork PR, without an import or trusted
+dispatch. Only the `hosted` run was approved. PR #3240 stayed open with `mergeStateStatus: BLOCKED`,
+`reviewDecision: CHANGES_REQUESTED` and three unresolved review threads.
+
+### Next promotion to main
+
+The `main` ruleset (28514209) still requires `table-diff` and `unit`. During the next promotion from `next` to `main`,
+the owner switches that ruleset to the two hosted contexts after verifying both successful checks from app 15368
+on the promotion PR and its exact `next` head. This also supplies the checks that `release-auto.yml` reads from the
+promotion merge's second parent. Complete the promotion with the new requirements active. Keep the main-only
+deployment policy and owner review for the `release` environment.
 
 ## Local and privileged checks
 
-- The current `gate.yml` and `tests.yml` route only trusted runs to the owner's runner, guarded independently by the
-  runner's job-started hook. Ordinary fork PR events cannot start the release workflows. Release preparation is manual,
-  automatic release detection starts on pushes to `main`, and publish requires the protected release environment.
+- Release preparation is manual, automatic release detection starts on pushes to `main`, and publish requires the
+  protected release environment. The self-hosted runner's separate job-started hook rejects fork PR events.
 - The hosted Python suite uses committed fixtures and inputs. Only the individual optional PD2-extract and local 2.5D
   cases listed by the hosted test runner may skip for their local-input reasons. Unexpected skips and a suite that runs
   no tests fail `hosted-unit`. Actual game checks remain a separate maintainer step.
@@ -69,15 +67,12 @@ and retirement of the legacy workflows are pending.
 
 | Workflow | Self-hosted jobs | Entry point |
 |---|---|---|
-| `gate.yml` | `table-diff` on `self-hosted, windows, pd2r` during overlap | Same-repository PRs, path-filtered pushes to `main` or `next`, and manual dispatch in the upstream repository, including reviewed fork commits on `trusted/pr-<n>`. The push filter excludes docs-only changes except deviation inputs. |
-| `tests.yml` | `unit` on `self-hosted, windows, pd2r` during overlap | Same-repository PRs, pushes to `main` or `next`, and manual dispatch in the upstream repository, including reviewed fork commits on `trusted/pr-<n>`. |
 | `release.yml` | `build` and `publish` on `self-hosted, windows, pd2r` | Manual `main` dispatch or reusable call from `release-auto.yml`. `build` validates and packages using installed game data and the pinned toolkit. `publish` uses the protected `release` environment and is skipped in a dry run. |
 | `release-auto.yml` | Calls the same `build` and `publish` jobs in `release.yml` | Push to `main` with automatic publication enabled. The detection job is GitHub-hosted. |
 
-`gate-control.yml` and `release-pr.yml` run on GitHub-hosted runners. The self-hosted runner service continues to serve
-the legacy checks during overlap and the release jobs after cutover. The owner must approve any future service
-retirement after all consumers have moved. Keep fork workflow approval, the runner's
-job-started guard and the `main`-only release environment with owner review.
+`release-pr.yml` runs on GitHub-hosted runners. Keep the self-hosted runner service running for the release jobs
+pending explicit owner approval of any future retirement. Keep fork workflow approval, the runner's job-started
+guard and the `main`-only release environment with owner review.
 
 ## Migration verification
 
@@ -94,7 +89,7 @@ passed / failed / skipped. Suite times are runner times. Job times exclude the q
 | Parity job | Trusted PR example 47 s workflow elapsed. Median 47 s across 27 successful PR runs. | `hosted-table-diff` 130 s, including 87 s for portability and 10 s for parity plus stock validation. Both checkouts and fixture verification also ran. |
 | Unit job and workflow critical path | Trusted PR example 241 s workflow elapsed, median 259 s across 21 runs. The separate old hosted workflow took 364 s on the audit PR. | `hosted-unit` 449 s. Both hosted jobs completed within 453 s of workflow creation. This sample is slower than the audit PR. After retirement, one Python discovery and one native build replace the duplicated PR jobs. |
 | Runtime registry | 97 registrations and 2,228 lines, zero game runs in the audit. | 15 registrations and 260 lines including the 45-line shared helper, verified by discovery. Game execution stays separate. |
-| Reference and dependencies | Parity needed a stamped PD2 archive extract. Trusted unit and modkit needed D2R stock inputs and local caches. | Four committed compressed fixtures totaling 4,396,970 bytes plus a 2,774-byte manifest. GitHub runners fetch the public toolkit and PluginSDK pins and the pinned Python packages. The hosted PR jobs run without installed games, a private checkout, secrets or a persistent runner. Both live rulesets still require the legacy jobs. |
+| Reference and dependencies | Parity needed a stamped PD2 archive extract. Trusted unit and modkit needed D2R stock inputs and local caches. | Four committed compressed fixtures totaling 4,396,970 bytes plus a 2,774-byte manifest. GitHub runners fetch the public toolkit and PluginSDK pins and the pinned Python packages. The hosted PR jobs run without installed games, a private checkout, secrets or a persistent runner. |
 
 The 16 hosted skips comprise five optional PD2-extract cases, six MXL lighting cases, three 2.5D stage cases, one S14
 DS1 case and one Real-ESRGAN determinism case. Eleven of those also skip on the standard owner-machine run. The
