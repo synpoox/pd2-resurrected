@@ -106,9 +106,9 @@
       "content_sha256": "88c6affd799e2d20b24d1524df1e5cc8fe8cf1ad63a29adb51dc9d9b6155fe19"
     },
     "stock": {
-      "bytes": 1333877,
-      "sha256": "cd10f59305685e0f7ae1c5f95119608a77063f71b39656756d21de25c6d3d9c5",
-      "content_sha256": "9c39d5640fe279683931473a3e9756fec41b2d47c6d9229b36c6bd940d00b488"
+      "bytes": 1333826,
+      "sha256": "70757e5932abad41ee3890f9a5a755048fc5c95de6ddb9f15db71f4974a0e372",
+      "content_sha256": "83e095b4670ae3ed3a28b7f9b0473882256ca9239c1d4023d553074f300a17cf"
     },
     "checks": {
       "bytes": 137358,

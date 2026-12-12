@@ -1,4 +1,4 @@
-"""Check whether the combined ordered fixture projections serialize to an upstream table."""
+"""Check whether combined fixture projections serialize to an upstream table."""
 from itertools import permutations
 from pathlib import PurePosixPath
 
@@ -50,6 +50,18 @@ def serialize_hashes(header, rows):
 
 def candidate_hashes(projections, source_headers):
     layouts = {tuple(header) for header, _, _ in projections if header and header[0]}
+    # A narrower stock header can supply the layout while a wider parity header supplies its labels.
+    for partial, _, _ in projections:
+        if not partial or all(partial):
+            continue
+        for other, _, _ in projections:
+            if len(other) < len(partial):
+                continue
+            pairs = list(zip(partial, other))
+            if all(not a or not b or a.lower() == b.lower() for a, b in pairs):
+                merged = tuple(a or b for a, b in pairs)
+                if merged[0]:
+                    layouts.add(merged)
     layouts.update(tuple(header) for header in source_headers)
     for header in layouts:
         positions = {key: i for i, key in enumerate(column_keys(header))}
@@ -71,7 +83,22 @@ def candidate_hashes(projections, source_headers):
                 yield from serialize_hashes(header, combined)
 
 
-def check(parity, stock, source_headers=None):
+def wandering_candidate_hashes(stock):
+    """Try the one-row TSVs suggested by the schema and the stored reference column."""
+    fields = stock.get("schema", {}).get("wanderingmon", {}).get("fields", ())
+    if len(fields) != 1 or fields[0]["type"].get("type") != "reference":
+        return
+    field = fields[0]
+    reference = field["type"]
+    for bank in stock["banks"].values():
+        header, rows, _ = bank["tables"].get(reference["file"], ([], [], []))
+        if reference["field"] in header:
+            index = header.index(reference["field"])
+            for row in rows:
+                yield from serialize_hashes([field["name"]], [[row[index]]])
+
+
+def check(parity, stock, source_headers=None, private_source_hashes=None):
     """Test each named PD2 and D2R source hash against projections from either fixture and bank."""
     source_headers = source_headers or {}
     targets = {}
@@ -79,7 +106,7 @@ def check(parity, stock, source_headers=None):
         targets.setdefault(name, {})[f"PD2/{name}"] = record["source_sha256"]
         if "stock_sha256" in record:
             targets[name][f"D2R/current/{name}"] = record["stock_sha256"]
-    for path, digest in stock["files"].items():
+    for path, digest in (stock["files"] | (private_source_hashes or {})).items():
         parts = PurePosixPath(path)
         if parts.parts[:2] == ("global", "excel") and parts.suffix == ".txt":
             bank = parts.parent.name if parts.parent.name != "excel" else "current"
@@ -87,9 +114,14 @@ def check(parity, stock, source_headers=None):
             if targets.setdefault(parts.stem, {}).setdefault(name, digest) != digest:
                 raise ValueError(f"upstream projections disagree on the source hash of {name}")
     recovered = []
+    # A guessed row becomes recoverable from the fixture when it can be checked against a published hash.
+    published_wandering_hashes = {stock["files"].get(path) for path in ref.WANDERING_SOURCE_PATHS}
+    wandering_guesses = published_wandering_hashes.intersection(wandering_candidate_hashes(stock))
     for name, hashes in sorted(targets.items()):
         columns = list(projections(name, parity["tables"].get(name, {}), stock["banks"]))
         candidates = set(candidate_hashes(columns, source_headers.get(name, ())))
+        if name == "wanderingmon":
+            candidates.update(wandering_guesses)
         recovered.extend(path for path, digest in hashes.items() if digest in candidates)
     if recovered:
         raise ValueError("combined upstream projections reproduce complete tables: " + ", ".join(recovered))

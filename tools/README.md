@@ -10,6 +10,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 - `pd2_diff_reference.py`: compares committed tables against the offline PD2 parity fixture.
 - `pd2_validate.py`: builds and validates the committed mod against the offline stock D2R fixture.
 - `reference_data.py`: verifies and reads the compressed upstream reference metadata.
+- `reference_projection_audit.py`: detects complete upstream tables recoverable from combined fixtures.
 - `upstream_reference.py`: regenerates metadata from pinned source inputs or verifies it offline.
 
 ## Install

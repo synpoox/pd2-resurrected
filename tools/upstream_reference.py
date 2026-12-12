@@ -124,7 +124,8 @@ def audit_projections(parity, stock, pd2, data):
             with path.open("r", encoding="latin-1") as stream:
                 header = tuple(stream.readline().rstrip("\r\n").split("\t"))
             headers.setdefault(path.stem, set()).add(header)
-    count = reference_projection_audit.check(parity, stock, headers)
+    private_source_hashes = {path: ref.digest((data / path).read_bytes()) for path in ref.WANDERING_SOURCE_PATHS}
+    count = reference_projection_audit.check(parity, stock, headers, private_source_hashes)
     print(f"combined projections: zero complete table matches against {count} upstream table hashes")
 
 

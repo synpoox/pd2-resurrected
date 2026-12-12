@@ -229,7 +229,10 @@ def compile_stock(data, project):
     membership = {table: ref.project_fingerprint(project, f"stock-code/{table}") for table in MEMBERSHIP_TABLES}
     wandering = ref.project_fingerprint(project, "wandering-link")
     for path in [*sorted(guide.glob("*.js")), *sorted(excel.rglob("*.txt")), *sorted(strings.glob("*.json"))]:
-        source_hashes[path.relative_to(data).as_posix()] = ref.digest(path.read_bytes())
+        relative = path.relative_to(data).as_posix()
+        # A raw WanderingMon hash selects its single row from the stored monstats IDs.
+        if relative not in ref.WANDERING_SOURCE_PATHS:
+            source_hashes[relative] = ref.digest(path.read_bytes())
     for name in STOCK_BANKS:
         directory = excel / name
         bank = V.Bank(name, directory, directory)

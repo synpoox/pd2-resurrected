@@ -10,7 +10,7 @@ py -3 tools/upstream_reference.py verify
 py -3 tools/pd2_diff.py --scope alpha
 py -3 tools/pd2_validate.py .
 $env:PYTHONPATH = 'tools/tests'
-py -3 -m unittest test_upstream_reference test_dclone_ring_hd test_hd_unit_copies test_invader_dress test_invaders_hd test_panels test_pd2_25d_automap test_sequence_states_hd test_pd2_25d_art.KeepRimTests
+py -3 -m unittest test_layout test_upstream_reference test_dclone_ring_hd test_hd_unit_copies test_invader_dress test_invaders_hd test_panels test_pd2_25d_automap test_sequence_states_hd test_pd2_25d_art.KeepRimTests
 ```
 
 The alpha report identifies each mismatching table, row and column. It shows a reference digest for the upstream
@@ -30,9 +30,10 @@ It reads the 93 Excel table names from the verified `pd2data.mpq` listfile. That
 in the fixture manifest and checked before comparing the mod. [Mirror release](https://github.com/Khazra89/Unofficial-PD2-Client-Mirror/releases/tag/S14P2M2)
 
 D2R's source is a stock 3.3.93847 installation. The recipe reads its build number from CASC and checks for 93847.
-The payloads record SHA-256 for the input tables, DataGuide, localization indexes and files used by the asset
-checks. Legacy DCC presence comes from the CASC name inventory. The repaint facts originate in the project's
-SHA-addressed art registration records and bind the exact tile groups in the committed registration manifest.
+The payloads record SHA-256 for the input tables apart from WanderingMon, the DataGuide, localization indexes and
+files used by the asset checks. Legacy DCC presence comes from the CASC name inventory. The repaint facts originate
+in the project's SHA-addressed art registration records and bind the exact tile groups in the committed registration
+manifest.
 
 The [fixture manifest](../../tools/reference/manifest.json) gives each compressed size and SHA-256, plus the
 uncompressed JSON checksum for cross-platform reproduction. The loader verifies both checksums. Stock validation
@@ -41,23 +42,25 @@ also requires both banks and checks each bank's exact 91-table inventory against
 | Fixture | Compressed bytes | Coverage and retained facts |
 | --- | ---: | --- |
 | `parity.json.gz` | 2,706,485 | 93-table inventory, normalized cell digests, projected pairing fields for multi-column tables, row positions or key digests for single-column tables, and stock row counts and fallback findings. The compiler applies the toolkit's spell, rename, numeric reference, property, skill, level and missile remaps before hashing. The gate applies the current deviation ledger and whole-table rules to each candidate. |
-| `stock.json.gz` | 1,333,877 | Both banks' schema types, limits and enum codes, reference and engine lookup column slices, stock function maxima, stock exception digests, and per-file string key digests and IDs. Colors, CompCode, ElemTypes, HitClass, MonPlace and StorePage use unordered code membership. WanderingMon uses unordered case-normalized link digests. |
+| `stock.json.gz` | 1,333,826 | Both banks' schema types, limits and enum codes, reference and engine lookup column slices, stock function maxima, stock exception digests, and per-file string key digests and IDs. Colors, CompCode, ElemTypes, HitClass, MonPlace and StorePage use unordered code membership. WanderingMon uses unordered case-normalized link digests. |
 | `checks.json.gz` | 137,358 | The seven CASC-based and four stock-cache cases detailed below. |
 | `art.json.gz` | 219,301 | The set of registration record hashes, a digest for the sorted tile membership of each, and any piece tiles that fail the keep-rim rule. |
 
 The fixtures are designed for redistribution as validation metadata. They retain SHA-256 digests, counts, technical
 schemas and the row keys or narrow field slices needed for specific lookup and pairing rules. Generation and
 offline verification audit ordered slices together across parity and both stock banks. The audit joins by column
-name and row position, including common row prefixes, and checks the resulting TSVs against the 275 recorded PD2
-and D2R table hashes. MonPreset keeps its Place references and drops its Act column. Panel and HD generator
-outputs use digests, and art registration contributes membership digests and keep-rim results.
+name and row position, including complementary headers of different widths and common row prefixes. It checks
+the resulting TSVs against 273 published table hashes. Generation also checks ordered reconstructions against
+the two local WanderingMon file hashes. MonPreset keeps its Place references and drops its Act column. Panel and HD
+generator outputs use digests, and art registration contributes membership digests and keep-rim results.
 
 Parity cells, stock code memberships and WanderingMon links use HMAC-SHA-256 with separately named purposes and
 key material from the project's PD2 baseline manifest. This keeps fixture-only lookup digests from acting as a
 dictionary join between payloads. WanderingMon retains which normalized IDs a candidate must resolve. The fixture
-omits the stock spelling, row number and order. The project context is public. Given that context and a dictionary,
-someone can test guessed lookup values. An upstream SHA-256 can also confirm a guessed small table. The audit
-covers reconstruction from the stored projections and the previously resolvable ordered links.
+omits the stock spelling, row number, order and raw file hash in each bank. The audit tests whether a published
+WanderingMon file hash can select a row using the retained schema and stock monster IDs. The project context
+is public. Given that context and a dictionary, someone can test guessed lookup values. An upstream SHA-256
+obtained separately can confirm a guessed small table.
 [Repository notice](../../NOTICE.md) · [Blizzard EULA](https://www.blizzard.com/en-us/legal/simple/2c72a35c-bf1b-4ae6-99ec-80624e1b429c/blizzard-end-user-license-agreement)
 
 ## Former trusted-only cases

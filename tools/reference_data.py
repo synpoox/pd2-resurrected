@@ -13,6 +13,7 @@ DIRECTORY = Path("tools/reference")
 FIXTURES = {"parity", "stock", "checks", "art"}
 FORMAT = 3
 PD2_TABLE_COUNT = 93
+WANDERING_SOURCE_PATHS = ("global/excel/wanderingmon.txt", "global/excel/base/wanderingmon.txt")
 
 
 def digest(value: bytes) -> str:

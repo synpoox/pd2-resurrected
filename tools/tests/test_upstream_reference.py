@@ -41,16 +41,35 @@ class UpstreamReferenceTests(unittest.TestCase):
         names = ref.manifest()["pd2_tables"]
         self.assertEqual(len(names), 93)
         self.assertEqual(sorted(ref.load("parity")["tables"]), names)
+        self.assertTrue(set(ref.WANDERING_SOURCE_PATHS).isdisjoint(ref.load("stock")["files"]))
 
     def test_combined_projections_detect_complementary_columns(self):
         digest = ref.digest(b"Label\tCode\r\nAlpha\tx\r\nBeta\ty\r\n")
-        parity_fixture = {"tables": {"example": {"source_sha256": digest,
-                          "source": [["Label", "Code"], 0, [0], [["Alpha"], ["Beta"], ["Extra"]]]}}}
         stock = {"files": {"global/excel/base/example.txt": digest},
                  "banks": {"base": {"tables": {"example": [["", "Code"], [["", "x"], ["", "y"]], [2, 3]]}}}}
-        self.assertEqual(reference_projection_audit.check(parity_fixture, {**stock, "banks": {}}), 2)
         self.assertEqual(reference_projection_audit.check({"tables": {}}, stock), 1)
-        with self.assertRaisesRegex(ValueError, "PD2/example, D2R/base/example"):
+        for header in (["Label", "Code"], ["Label", "Code", "*EOL"]):
+            with self.subTest(header=header):
+                parity_fixture = {"tables": {"example": {"source_sha256": digest,
+                                  "source": [header, 0, [0], [["Alpha"], ["Beta"], ["Extra"]]]}}}
+                self.assertEqual(reference_projection_audit.check(parity_fixture, {**stock, "banks": {}}), 2)
+                with self.assertRaisesRegex(ValueError, "PD2/example, D2R/base/example"):
+                    reference_projection_audit.check(parity_fixture, stock)
+
+    def test_wandering_schema_join_detects_published_file_hashes(self):
+        path = "global/excel/wanderingmon.txt"
+        digest = ref.digest(b"class\r\nexample_id\r\n")
+        stock = {
+            "schema": {"wanderingmon": {"fields": [
+                {"name": "class", "type": {"type": "reference", "file": "monstats", "field": "Id"}},
+            ]}},
+            "banks": {"": {"tables": {"monstats": [["Id"], [["another_id"], ["example_id"]], [2, 3]]}}},
+            "files": {},
+        }
+        parity_fixture = {"tables": {}}
+        self.assertEqual(reference_projection_audit.check(parity_fixture, stock, private_source_hashes={path: digest}), 1)
+        stock["files"][path] = digest
+        with self.assertRaisesRegex(ValueError, "D2R/current/wanderingmon"):
             reference_projection_audit.check(parity_fixture, stock)
 
     def test_wandering_lookup_requires_candidate_id_and_accepts_case_changes(self):
