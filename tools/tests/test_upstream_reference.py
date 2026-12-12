@@ -104,7 +104,7 @@ class UpstreamReferenceTests(unittest.TestCase):
             baseline = parity.reference_gate(ROOT, "alpha")
             self.assertTrue(baseline.ok)
             self.assertEqual(len(baseline.results), 93)
-            self.assertEqual(sum(r.covered for r in baseline.results), 15266)
+            self.assertEqual(sum(r.covered for r in baseline.results), 15267)
             with tempfile.TemporaryDirectory() as tmp:
                 candidate = Path(tmp)
                 for rel in ("pd2-import.txt", *[x for x in parity.input_digests(ROOT) if not x.startswith("toolkit/")],
