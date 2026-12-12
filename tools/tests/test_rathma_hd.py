@@ -30,3 +30,43 @@ class RathmaHD(unittest.TestCase):
         self.assertEqual(dead["animationBindings"]["hth"], ["dead"])
         with self.assertRaisesRegex(ValueError, "DD clip"):
             corpse.bind_corpse(machine, spec, [])
+
+    def test_flame_routes(self):
+        import csv
+
+        data = ROOT / "files/data"
+
+        def rows(table):
+            with (data / f"global/excel/{table}.txt").open(encoding="latin1") as file:
+                reader = csv.DictReader(file, delimiter="\t")
+                return {row[reader.fieldnames[0]]: row for row in reader}
+
+        monsters, skills, missiles = map(rows, ("monstats", "skills", "missiles"))
+        folder = data / "hd/missiles"
+        models = json.loads((folder / "missiles.json").read_bytes())
+        for monster in ("rathmaBone", "rathmaBoneClone"):
+            with self.subTest(monster=monster):
+                spear = skills[monsters[monster]["Skill1"]]
+                nova = skills[monsters[monster]["Skill2"]]
+                trail = missiles[missiles[spear["cltmissile"]]["CltHitSubMissile1"]]
+                teeth = missiles[nova["cltmissilea"]]
+                self.assertEqual(models[teeth["Missile"]], "teeth_missile")
+                self.assertEqual(models[missiles[spear["cltmissilea"]]["CltHitSubMissile1"]], "bone_spear")
+                for parent in (trail, teeth):
+                    for i, size in enumerate(("medium", "small", "medium"), 1):
+                        model = models[parent[f"CltHitSubMissile{i}"]]
+                        unit = json.loads((folder / f"{model}.json").read_bytes())
+                        paths = {}
+                        for entity in unit["entities"][1:]:
+                            components = {c["type"]: c for c in entity["components"]}
+                            skill = components["UnitSourceSkillFilterComponent"]["sourceSkill"]
+                            paths[skill] = components["VfxDefinitionComponent"]["filename"]
+                        blue = f"data/hd/vfx/particles/missiles/rathma/ground_fire_{size}.particles"
+                        self.assertEqual(paths.get(parent["Skill"], paths[""]), blue)
+                        self.assertIn(b"rathmaBone_flame_gradient.texture", (ROOT / "files" / blue).read_bytes())
+                        if i != 1:  # Shared with the Nihlathak map event.
+                            self.assertEqual(set(paths), {"", "RathmaBoneSpear", "RathmaTeethNova"})
+                            self.assertTrue(paths[""].endswith(f"/vfx_ground_fire_{size}.particles"))
+        self.assertEqual(models["rathmafiremedium_short"], "ground_fire_medium")
+        self.assertEqual(models["rathma_fissurecrack_1"], "rathma_fissure")
+        self.assertEqual(models["rathma_fissuresmoke_1"], "expansion_eruption_smoke")
