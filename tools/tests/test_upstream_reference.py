@@ -16,6 +16,7 @@ import pd2_diff_reference as parity  # noqa: E402
 import pd2_table  # noqa: E402
 import pd2_validate  # noqa: E402
 import reference_data as ref  # noqa: E402
+import reference_projection_audit  # noqa: E402
 import upstream_reference  # noqa: E402
 
 ROOT = ref.ROOT
@@ -40,6 +41,44 @@ class UpstreamReferenceTests(unittest.TestCase):
         names = ref.manifest()["pd2_tables"]
         self.assertEqual(len(names), 93)
         self.assertEqual(sorted(ref.load("parity")["tables"]), names)
+
+    def test_combined_projections_detect_complementary_columns(self):
+        digest = ref.digest(b"Label\tCode\r\nAlpha\tx\r\nBeta\ty\r\n")
+        parity_fixture = {"tables": {"example": {"source_sha256": digest,
+                          "source": [["Label", "Code"], 0, [0], [["Alpha"], ["Beta"], ["Extra"]]]}}}
+        stock = {"files": {"global/excel/base/example.txt": digest},
+                 "banks": {"base": {"tables": {"example": [["", "Code"], [["", "x"], ["", "y"]], [2, 3]]}}}}
+        self.assertEqual(reference_projection_audit.check(parity_fixture, {**stock, "banks": {}}), 2)
+        self.assertEqual(reference_projection_audit.check({"tables": {}}, stock), 1)
+        with self.assertRaisesRegex(ValueError, "PD2/example, D2R/base/example"):
+            reference_projection_audit.check(parity_fixture, stock)
+
+    def test_wandering_lookup_requires_candidate_id_and_accepts_case_changes(self):
+        fingerprint = ref.project_fingerprint(ROOT, "wandering-link")
+        entries = [fingerprint(b"candidate_monster")]
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            monstats = directory / "monstats.txt"
+            for monster, expected in (("Candidate_Monster", 0), ("different_monster", 1)):
+                monstats.write_text(f"Id\n{monster}\n", "ascii")
+                bank = pd2_validate.V.Bank("base", directory, directory)
+                report = pd2_validate.V.Report()
+                pd2_validate.check_wandering_refs(bank, entries, report, fingerprint)
+                self.assertEqual(len(report.errors), expected)
+
+    def test_stock_code_lookup_supports_unions_and_candidate_overrides(self):
+        stock = ref.load("stock")["banks"]["base"]
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            bank = pd2_validate.Bank("base", directory, stock, ROOT)
+            codes = bank.values("CompCode", "Code").union({"custom_gfx"})
+            self.assertIn("nil", codes)
+            self.assertIn("custom_gfx", codes)
+            self.assertNotIn("missing_gfx", codes)
+            (directory / "compcode.txt").write_text("component\tcode\nCustom\tnew\n", "ascii")
+            self.assertIn("new", bank.values("CompCode", "Code"))
+            self.assertNotIn("nil", bank.values("CompCode", "Code"))
+            self.assertIn("nil", bank.values("CompCode", "Code", pristine=True))
 
     def test_parity_passes_committed_tables_and_fails_changed_cell(self):
         with mock.patch.object(pd2_table, "pd2_extract", side_effect=AssertionError("read a game extract")):
@@ -81,6 +120,8 @@ class UpstreamReferenceTests(unittest.TestCase):
             baseline = pd2_validate.validate(actual, ROOT)
             self.assertTrue(baseline.ok)
             self.assertGreaterEqual(len(baseline.tables), 79)
+            self.assertIn("base/inventory", baseline.tables)
+            self.assertEqual((len(baseline.errors), len(baseline.plugin), len(baseline.warnings)), (0, 324, 204))
             candidate = Path(tmp)
             for path in ("global/excel", "local/lng/strings"):
                 shutil.copytree(actual / path, candidate / path)

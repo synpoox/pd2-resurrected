@@ -44,5 +44,5 @@ files/data/hd/character/enemy/zhar/glow_s1_lod0.model :: \[email\]|@
 files/data/hd/character/enemy/zhar/glow_s1_lod1.model :: \[email\]|@
 files/data/hd/character/enemy/zhar/glow_s2_lod0.model :: \[email\]|@
 files/data/hd/character/enemy/zhar/glow_s2_lod1.model :: \[email\]|@
-# These exact byte runs are artifacts of deflating the parity JSON (#3244).
-tools/reference/parity.json.gz :: \+S4@6R\.U|h@x5\.P
+# This exact byte run is an artifact of deflating the stock JSON (#3244).
+tools/reference/stock.json.gz :: J@Ho\.U2

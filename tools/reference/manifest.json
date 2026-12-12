@@ -1,5 +1,5 @@
 {
-  "format": 2,
+  "format": 3,
   "pd2_release": "S14P2M2",
   "pd2_archive": "Season14Patch2Maint2.zip",
   "pd2_sha256": "1d0ab3d38476a6cff094bcf2d05d001dd309670aacb27615f7f5121b861ae2a5",
@@ -101,14 +101,14 @@
   "d2r_build": "93847",
   "fixtures": {
     "parity": {
-      "bytes": 2706423,
-      "sha256": "4cb3c69e8ef791f2073a634e72a3ef9a284af3009786b8e7faf016e7ee19d475",
-      "content_sha256": "6fc52a33f9a4735fb67f5f9b5467b40e116197d8a0910d3e8d5ed9116cb72701"
+      "bytes": 2706485,
+      "sha256": "cb5eb84aed67c2c2d6913028f2e3700e2f2428d4407467ab26b01292f8fb58c5",
+      "content_sha256": "88c6affd799e2d20b24d1524df1e5cc8fe8cf1ad63a29adb51dc9d9b6155fe19"
     },
     "stock": {
-      "bytes": 1321796,
-      "sha256": "051cd01270f628974513c7d17dfcf41a15dd95bfb9a6cfc35619fb23a481ba27",
-      "content_sha256": "3050b59f56bd6037309a57df37f7d165b12b94dc254fa1cd222fb4110e43c5ef"
+      "bytes": 1333877,
+      "sha256": "cd10f59305685e0f7ae1c5f95119608a77063f71b39656756d21de25c6d3d9c5",
+      "content_sha256": "9c39d5640fe279683931473a3e9756fec41b2d47c6d9229b36c6bd940d00b488"
     },
     "checks": {
       "bytes": 137358,

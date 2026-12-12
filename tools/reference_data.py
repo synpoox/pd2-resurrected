@@ -4,13 +4,14 @@ from __future__ import annotations
 import functools
 import gzip
 import hashlib
+import hmac
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = Path("tools/reference")
 FIXTURES = {"parity", "stock", "checks", "art"}
-FORMAT = 2
+FORMAT = 3
 PD2_TABLE_COUNT = 93
 
 
@@ -24,6 +25,13 @@ def json_bytes(value) -> bytes:
 
 def json_digest(value) -> str:
     return digest(json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii"))
+
+
+def project_fingerprint(root: Path, purpose: str):
+    """Bind lookup digests to project context outside the fixture payloads."""
+    baseline = json.loads((root / "pd2-baseline.json").read_bytes())
+    context = hashlib.sha256(json_bytes(baseline)).digest()
+    return lambda value: hmac.digest(context, purpose.encode("ascii") + b"\0" + value, "sha256").hex()
 
 
 def python_digest(path: Path) -> str:

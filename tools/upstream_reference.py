@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 import reference_data as ref
+import reference_projection_audit
 
 PD2_RELEASE = "S14P2M2"
 PD2_ASSET = "Season14Patch2Maint2.zip"
@@ -116,6 +117,17 @@ def stock_evidence(root, data):
           f"{len(clean.plugin)} plugin needs, {len(clean.warnings)} warnings")
 
 
+def audit_projections(parity, stock, pd2, data):
+    headers = {}
+    for directory in (pd2 / "global/excel", data / "global/excel"):
+        for path in directory.rglob("*.txt"):
+            with path.open("r", encoding="latin-1") as stream:
+                header = tuple(stream.readline().rstrip("\r\n").split("\t"))
+            headers.setdefault(path.stem, set()).add(header)
+    count = reference_projection_audit.check(parity, stock, headers)
+    print(f"combined projections: zero complete table matches against {count} upstream table hashes")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="action", required=True)
@@ -133,6 +145,8 @@ def main(argv=None):
         for name in manifest["fixtures"]:
             ref.load(name, root)
             print(f"{name}: {manifest['fixtures'][name]['bytes']:,} bytes, checksum verified")
+        count = reference_projection_audit.check(ref.load("parity", root), ref.load("stock", root))
+        print(f"combined projections: zero complete table matches against {count} upstream table hashes")
         return 0
 
     from pd2_diff_reference import compile_reference
@@ -149,8 +163,10 @@ def main(argv=None):
         staging = scratch / "reference"
         staging.mkdir()
         checks, art = check_references(stock, args.art_store)
+        stock_reference = compile_stock(data, root)
+        audit_projections(parity, stock_reference, pd2, data)
         generated = {"parity": ref.write(staging, "parity", parity),
-                     "stock": ref.write(staging, "stock", compile_stock(data)),
+                     "stock": ref.write(staging, "stock", stock_reference),
                      "checks": ref.write(staging, "checks", checks), "art": ref.write(staging, "art", art)}
         manifest = {"format": ref.FORMAT, "pd2_release": PD2_RELEASE, "pd2_archive": PD2_ASSET,
                     "pd2_sha256": PD2_SHA256, "pd2_tables": inventory, "d2r_build": D2R_BUILD,

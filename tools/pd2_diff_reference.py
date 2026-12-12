@@ -1,7 +1,6 @@
 """Compile and compare upstream table identities and normalized cell digests."""
 from __future__ import annotations
 
-import functools
 from pathlib import Path
 
 import pd2_diff as gate
@@ -25,9 +24,8 @@ def input_digests(root: Path) -> dict[str, str]:
     return inputs
 
 
-@functools.lru_cache(maxsize=32768)
-def cell_digest(value: str) -> str:
-    return ref.digest(("" if value == "0" else value).encode("utf-8"))
+def cell_digest(value, fingerprint):
+    return fingerprint(("" if value == "0" else value).encode("utf-8"))
 
 
 def columns(name, source, header, rows):
@@ -173,7 +171,7 @@ def control_value(role, value, property_kinds):
     return "stat" if value.isdigit() and 3 <= int(value) <= 26 else ""
 
 
-def compile_comparison(name, src, mod, rows, args, pair_args, property_kinds, intern, raw_values=False):
+def compile_comparison(name, src, mod, rows, args, pair_args, property_kinds, intern, fingerprint, raw_values=False):
     header = mod.header
     mapped, _ = columns(name, src, header, rows)
     controls = control_columns(name, header, mapped, args)
@@ -186,14 +184,14 @@ def compile_comparison(name, src, mod, rows, args, pair_args, property_kinds, in
         if controls:
             conditions.append([control_value(role, control_cells[j], property_kinds) for j, role in controls.items()])
         pr, want = normalized(name, src, header, source_row, pair_args["ren"], args, mapped, control_cells)
-        matrix.append([intern(cell_digest(want[j])) for _, j in mapped])
+        matrix.append([intern(cell_digest(want[j], fingerprint)) for _, j in mapped])
         if raw_values:
-            matrix[-1] += [intern(ref.digest(pr[i].encode("utf-8"))) for i, _ in mapped]
+            matrix[-1] += [intern(fingerprint(pr[i].encode("utf-8"))) for i, _ in mapped]
     return {"header": header, "cells": matrix, "with_raw": raw_values,
             "controls": list(controls.items()), "conditions": conditions}
 
 
-def compare(name, source, mod, compiled, digests, pairing, row_args, property_kinds):
+def compare(name, source, mod, compiled, digests, pairing, row_args, property_kinds, fingerprint):
     # A different mapped layout can change how finishes read adjacent columns. It requires source-backed regeneration.
     mapped, missing = columns(name, source, mod.header, pairing)
     expected_map, _ = columns(name, source, compiled["header"], pairing)
@@ -216,7 +214,7 @@ def compare(name, source, mod, compiled, digests, pairing, row_args, property_ki
         cells = compiled["cells"][row_number]
         length = len(mapped)
         for k, ((i, j), expected) in enumerate(zip(mapped, cells[:length], strict=True)):
-            if cell_digest(mr[j]) != digests[expected]:
+            if cell_digest(mr[j], fingerprint) != digests[expected]:
                 original = digests[cells[k + length]] if compiled["with_raw"] else digests[expected]
                 result.append((f"{name}.{label}.{source.header[i]}", original, mr[j]))
     return result
@@ -231,6 +229,7 @@ def compile_reference(root, pd2, d2r):
     d2r_excel = d2r / "global/excel"
     digests = {}
     records = {}
+    fingerprint = ref.project_fingerprint(root, "parity-cell")
 
     def intern(value):
         return digests.setdefault(value, len(digests))
@@ -261,7 +260,7 @@ def compile_reference(root, pd2, d2r):
                 else:
                     rec["source"] = identity_table(source, pairing)
                     rec["stock_counts"] = counts
-                    rec["mod"] = compile_comparison(t, source, mod, pairing, args, pairs, property_kinds, intern,
+                    rec["mod"] = compile_comparison(t, source, mod, pairing, args, pairs, property_kinds, intern, fingerprint,
                                                     raw_values=stock is not None and not owned)
                     rec["fixed_layout"] = bool(args.get("fix"))
                 if stock is not None and not owned:
@@ -269,13 +268,13 @@ def compile_reference(root, pd2, d2r):
                         raise D.GateError(f"{t}: unsupported one-column parity overlay")
                     rec["stock"] = identity_table(stock, "name")
                     rec["stock_edit"] = compile_comparison(t, stock, mod, "name", {}, {"ren": {}, "allowed": allowed},
-                                                          property_kinds, intern, raw_values=True)
+                                                          property_kinds, intern, fingerprint, raw_values=True)
             if stock is not None:
                 # A stock-only fallback is fixed at this game version. Keep its findings, not its stock cells.
                 allowed = allowed_counts(t, source, counts, options, ren, False)
                 fallback = D.compare(t, source, stock, ren, lists, allowed=allowed, **args)
-                rec["fallback_open"] = [[k, ref.digest(a.encode("utf-8")) if a else "",
-                                         ref.digest(v.encode("utf-8")) if v else ""] for k, a, v in fallback.open]
+                rec["fallback_open"] = [[k, fingerprint(a.encode("utf-8")) if a else "",
+                                         fingerprint(v.encode("utf-8")) if v else ""] for k, a, v in fallback.open]
     return {"inputs": input_digests(root), "tables": records, "digests": list(digests), "property_kinds": property_kinds}
 
 
@@ -297,6 +296,7 @@ def reference_gate(root: Path, scope: str):
         raise D.GateError("parity comparison inputs changed; regenerate upstream references")
     imported, lists, options = gate.gate_inputs(root)
     ren = ids.renames(lists)
+    fingerprint = ref.project_fingerprint(root, "parity-cell")
     patterns, entries = D.deviations(root / "docs/deviations", gate.STATUSES)
     results = []
     for name, rec in tables.items():
@@ -326,11 +326,11 @@ def reference_gate(root: Path, scope: str):
                 opened = compare(name, source, mod, rec["mod"], digests, pairing,
                                  {"ren": ren, "lists": lists, "by_row": tuple(gate.P._BY_ROW),
                                   "list_paired": tuple(gate.LIST_PAIRED), "allowed": counts,
-                                  "fixed_layout": rec["fixed_layout"]}, fixture["property_kinds"])
+                                  "fixed_layout": rec["fixed_layout"]}, fixture["property_kinds"], fingerprint)
             if "stock_edit" in rec:
                 stock = source_table(rec["stock"])
                 opened.extend(change for change in compare(name, stock, mod, rec["stock_edit"], digests, "name",
-                                                           {"ren": {}, "lists": {}, "allowed": counts}, {})
+                                                           {"ren": {}, "lists": {}, "allowed": counts}, {}, fingerprint)
                               if change not in opened)
             result = D.Result(name, opened, source="committed" if owned else "D2R")
         results.append(D.triage(result, patterns))

@@ -22,6 +22,7 @@ ENGINE_FIELDS = {
 FORMULA_REFS = re.compile(r"\$!([^!#]+)#([^!]+)!\$")
 SCOPE = re.compile(r"(Skill|Missile|Item|Monster|Treasure Class) scope BBE")
 STOCK_BANKS = ("", "base")
+MEMBERSHIP_TABLES = ("colors", "compcode", "elemtypes", "hitclass", "monplace", "storepage")
 # Both banks of build 93847 have this SHA-256 of their sorted table names.
 STOCK_TABLE_INVENTORY = "df395e188cbbf78784b89328b5b25967c91c4bf3d42ad0806f14a7d86212f47d"
 
@@ -119,7 +120,7 @@ def stock_table(name, stock, schema, lookups):
             if kind == "parse" and SCOPE.search(desc):
                 formulas.add(i)
     # Keep the first cell for diagnostics where a column slice already omits data.
-    # Small code tables need only their code column, and monpreset needs only Place.
+    # MonPreset needs its Place references.
     if 0 not in columns and len({0, *columns}) < len(stock.header):
         columns.insert(0, 0)
     if len(columns) == len(stock.header) and stock.header:
@@ -204,18 +205,17 @@ def check_stock_banks(banks):
             raise ValueError(f"stock reference table inventory mismatch in the {name or 'current'} bank")
 
 
-def compile_wandering_refs(bank):
+def compile_wandering_refs(bank, fingerprint):
     """Stock links that can break when a candidate shadows monstats."""
     table = bank.pristine("wanderingmon")
     if [c.lower() for c in table.header] != ["class"]:
         raise ValueError("unexpected wanderingmon layout")
     known = bank.lower_values("monstats", "id")
-    return sorted((line, string_key(value), string_key(value.lower()))
-                  for row, line in zip(table.rows, table.lines, strict=True)
-                  if (value := table.get(row, "class")) and value.lower() in known)
+    return sorted({fingerprint(value.encode("latin-1")) for row in table.rows
+                   if (value := table.get(row, "class").lower()) in known})
 
 
-def compile_stock(data):
+def compile_stock(data, project):
     guide = data / "global/dataguide/data/files"
     excel = data / "global/excel"
     strings = data / "local/lng/strings"
@@ -226,6 +226,8 @@ def compile_stock(data):
     maxima = V.function_maxima(data)
     banks = {}
     source_hashes = {}
+    membership = {table: ref.project_fingerprint(project, f"stock-code/{table}") for table in MEMBERSHIP_TABLES}
+    wandering = ref.project_fingerprint(project, "wandering-link")
     for path in [*sorted(guide.glob("*.js")), *sorted(excel.rglob("*.txt")), *sorted(strings.glob("*.json"))]:
         source_hashes[path.relative_to(data).as_posix()] = ref.digest(path.read_bytes())
     for name in STOCK_BANKS:
@@ -235,48 +237,58 @@ def compile_stock(data):
         validator = V.Validator(bank, raw_schema, report, None, {}, {}, maxima, False)
         tables, string_fields = {}, {}
         for table in bank.mod_tables():
-            if table in ("monplace", "wanderingmon"):
-                # Their one column is entirely represented by the indices below.
+            if table in membership or table == "wanderingmon":
                 tables[table], string_fields[table] = [[], [], []], []
             else:
                 tables[table], string_fields[table] = stock_table(table, bank.pristine(table), schema, lookups)
             if raw_schema.has(table):
                 validator.check_table(table)
         findings = sorted({ref.digest(ref.json_bytes((t, c.lower(), p, v))) for _s, t, _r, c, p, v in report.raw})
-        codes = bank.values("monplace", "code")
+        code_indices = {}
+        for table, fingerprint in membership.items():
+            codes = bank.values(table, "code")
+            if codes is None:
+                raise ValueError(f"{table}: missing stock code column")
+            code_indices[table] = [sorted({fingerprint(v.encode("latin-1")) for v in values})
+                                   for values in (codes, {v.lower() for v in codes})]
         banks[name] = {"tables": tables, "strings": string_fields, "findings": findings,
-                       "monplace": [sorted({string_key(v) for v in codes}),
-                                    sorted({string_key(v.lower()) for v in codes})],
-                       "wandering_refs": compile_wandering_refs(bank)}
+                       "code_indices": code_indices, "wandering_refs": compile_wandering_refs(bank, wandering)}
     check_stock_banks(banks)
-    return {"toolkit": toolkit_digest(), "files": source_hashes, "schema": files,
+    return {"toolkit": toolkit_digest(), "context": wandering(b""), "files": source_hashes, "schema": files,
             "strings": read_stock_strings(strings), "banks": banks,
             "maxima": [[t, c, n] for (t, c), n in sorted(maxima.items())]}
 
 
 class HashedMembership:
     """Support the toolkit's reference membership tests and unions with literal values."""
-    def __init__(self, digests, literals=()):
+    def __init__(self, digests, fingerprint, literals=()):
         self.digests = frozenset(digests)
+        self.fingerprint = fingerprint
         self.literals = frozenset(literals)
 
     def __contains__(self, value):
-        return value in self.literals or string_key(value) in self.digests
+        return value in self.literals or self.fingerprint(value.encode("latin-1")) in self.digests
 
     def __bool__(self):
         return bool(self.digests or self.literals)
 
-    def __ror__(self, values):
-        return HashedMembership(self.digests, self.literals | values)
+    def union(self, *values):
+        return HashedMembership(self.digests, self.fingerprint, self.literals.union(*values))
 
+    __ror__ = union
     __or__ = __ror__
 
 
 class Bank(V.Bank):
-    def __init__(self, name, mod, data):
+    def __init__(self, name, mod, data, project):
         super().__init__(name, mod, mod)
         self.stock = {}
-        self.monplace = [HashedMembership(keys) for keys in data["monplace"]]
+        if set(data["code_indices"]) != set(MEMBERSHIP_TABLES):
+            raise ValueError("stock reference code index inventory mismatch")
+        self.codes = {}
+        for table, indices in data["code_indices"].items():
+            fingerprint = ref.project_fingerprint(project, f"stock-code/{table}")
+            self.codes[table] = [HashedMembership(keys, fingerprint) for keys in indices]
         for table, (header, rows, lines) in data["tables"].items():
             col = {}
             for i, h in enumerate(header):
@@ -287,32 +299,32 @@ class Bank(V.Bank):
         name = name.lower()
         return self.stock.get(name) if pristine else super()._load(name, False) or self.stock.get(name)
 
-    def stock_monplace(self, name, column, pristine=False):
-        return (name.lower() == "monplace" and column.lower() == "code"
-                and (pristine or not (self.mod / "monplace.txt").is_file()))
+    def stock_codes(self, name, column, pristine=False):
+        return (name in self.codes and column.lower() == "code"
+                and (pristine or not (self.mod / f"{name}.txt").is_file()))
 
     def values(self, name, column, pristine=False):
-        if self.stock_monplace(name, column, pristine):
-            return self.monplace[0]
+        if self.stock_codes(name.lower(), column, pristine):
+            return self.codes[name.lower()][0]
         return super().values(name, column, pristine)
 
     def lower_values(self, name, column):
-        if self.stock_monplace(name, column):
-            return self.monplace[1]
+        if self.stock_codes(name.lower(), column):
+            return self.codes[name.lower()][1]
         return super().lower_values(name, column)
 
 
-def check_wandering_refs(bank, entries, report):
-    if "wanderingmon" in bank.mod_tables():
+def check_wandering_refs(bank, entries, report, fingerprint):
+    shipped = bank.mod_tables()
+    if "wanderingmon" in shipped or "monstats" not in shipped:
         return
     values = bank.values("monstats", "id")
     if values is None:
         return
-    known = {string_key(value) for value in bank.lower_values("monstats", "id")}
-    for line, exact, lower in entries:
-        if lower not in known:
-            report.add("error", bank.prefix("wanderingmon"), f"line {line}", "class",
-                       "no monstats.Id (in D2R's own copy, which the mod does not ship)", f"sha256-{exact}")
+    known = {fingerprint(value.encode("latin-1")) for value in bank.lower_values("monstats", "id")}
+    for missing in sorted(set(entries) - known):
+        report.add("error", bank.prefix("wanderingmon"), "-", "class",
+                   "no monstats.Id (in D2R's own copy, which the mod does not ship)", f"sha256-{missing}")
 
 
 class KnownFindings:
@@ -342,19 +354,22 @@ def validate(data: Path, project: Path):
     strings = Strings(stock["strings"], data / "local/lng/strings")
     schema, report = Schema(stock["schema"]), V.Report()
     maxima = {(t, c): n for t, c, n in stock["maxima"]}
+    wandering = ref.project_fingerprint(project, "wandering-link")
+    if stock["context"] != wandering(b""):
+        raise ValueError("stock reference needs regeneration with the current project baseline")
     for name in STOCK_BANKS:
         bank_data = stock["banks"][name]
         mod_bank = excel / name
         if name and not any(mod_bank.glob("*.txt")):
             continue
-        bank = Bank(name, mod_bank, bank_data)
+        bank = Bank(name, mod_bank, bank_data, project)
         validator = V.Validator(bank, schema, report, strings, strings, {}, maxima, mod.get("extendedSaves", False),
                                 mod.get("pluginValues"))
         validator.same = KnownFindings(bank_data, strings)
         validator.run()
         for table in sorted(bank.stock.keys() - set(bank.mod_tables())):
             validator.check_table(table, fallback=True)
-        check_wandering_refs(bank, bank_data["wandering_refs"], report)
+        check_wandering_refs(bank, bank_data["wandering_refs"], report, wandering)
     return report
 
 
