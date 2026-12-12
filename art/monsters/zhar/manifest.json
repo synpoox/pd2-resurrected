@@ -17,8 +17,8 @@
   {
    "path": "hd/character/enemy/zhar/animation/combined.animations",
    "root": "overlay",
-   "bytes": 4170056,
-   "sha256": "41481704a507d868e6427390dc6bd01c698e522309ba646c265f3ffbefda1ddb"
+   "bytes": 4166164,
+   "sha256": "f00257b3d55f317d48b081d7b137ea712f0f79277b2c7215d66a3ce049da7e37"
   },
   {
    "path": "hd/character/enemy/zhar/glow_s0_lod0.model",
@@ -335,14 +335,14 @@
   {
    "path": "global/monsters/$4/tr/$4trlitddhth.dcc",
    "root": "data",
-   "bytes": 9368,
-   "sha256": "bf7fa6889a8f021bda81a1a805f6e7751855fa51ad35403b0bd6b0710eb93203"
+   "bytes": 9679,
+   "sha256": "8c5da9ffd79da60a0523d1a26e1233618e793ee4a8f53d068fcfb18e9f29e12f"
   },
   {
    "path": "global/monsters/$4/tr/$4trlitdthth.dcc",
    "root": "data",
-   "bytes": 198095,
-   "sha256": "460a1995de981ab58df2b802fef4d2e8d662745df2e02e0b61670815d4f763be"
+   "bytes": 208624,
+   "sha256": "e17293c23f7450cdaacff6fa8053de5e3f01edbe3296a631c16c048e566e63d8"
   },
   {
    "path": "global/monsters/$4/tr/$4trlitnuhth.dcc",
@@ -365,8 +365,8 @@
   {
    "path": "legacy_ZharTheMad.json",
    "root": "data",
-   "bytes": 876,
-   "sha256": "a42ee0f9d17e8e38a7386971e28f035c2d5ed114e05ad0d06226ea6ac0db4213"
+   "bytes": 875,
+   "sha256": "7e46a5038ffbe318a4573780a92d00b45bb52167b84c79aa99b9456049d442e9"
   }
  ]
 }

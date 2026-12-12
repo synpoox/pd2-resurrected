@@ -519,3 +519,15 @@ Waiting for the next review.
 - Regenerated: torso and glow models (70 skinned bones; `glow_fx.py --models` keeps masks, effects and unit JSON),
   their `model_lod_desc.bin` records, `combined.animations` (robe tracks in every clip, death/dead poses), every
   Legacy DCC and the four standing-mode COFs. Textures and skeleton byte-identical.
+
+### Round 4 (2026-12-12)
+
+- Round 3 applied gravity and the stack limit again at each joint. The back centre dropped from 0.80 at the
+  knee to 0.35 at the hem, below the ankle. The black shape in the HD captures lines up with the raised right
+  sleeve and its shadow. The offline renderer does not reproduce that lighting.
+- In `deathfold_bl.py` each segment now blends from its rigid hip position to a support height over u .55-.81.
+  Back centre heights are 1.40, 1.21, 0.93 and 0.88, with the sides dropping to 0.32. The wrists settle at
+  0.31 and 0.54 instead of 0.99 and 1.03. Staff release and landing times remain .09 and .40.
+- Hold the final pose from frame 95 so the last Legacy sample (22/23) reaches DD. Across all eight views the
+  largest DT-to-DD channel difference was 3/255 at 2x. All 368 standing views were compared against next.
+  NU/A1/S1/S2 exported samples match round 3 exactly. Kept their DCCs, all COFs, models and glow unchanged.
