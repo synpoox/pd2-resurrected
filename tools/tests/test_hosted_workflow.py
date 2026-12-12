@@ -1,14 +1,21 @@
 """Hosted gate wiring and docs-only behavior on synthetic PR merge commits."""
+import contextlib
+import io
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import hosted_unit  # noqa: E402
+
 FILE = ROOT / ".github/workflows/hosted.yml"
 WORKFLOW = yaml.load(FILE.read_text("utf-8"), Loader=yaml.BaseLoader)
 JOBS = WORKFLOW["jobs"]
@@ -54,7 +61,7 @@ class HostedWorkflow(unittest.TestCase):
 
     def test_python_discovery_ruff_and_native_build_run_once(self):
         commands = [step.get("run") for job in JOBS.values() for step in job["steps"]]
-        for command in ("python -m unittest discover -s tools/tests -v", "python -m ruff check tools",
+        for command in ("python tools/hosted_unit.py", "python -m ruff check tools",
                         "./plugin/build.ps1 -Tests"):
             self.assertEqual(commands.count(command), 1)
             self.assertIn(command, [step.get("run") for step in JOBS["hosted-unit"]["steps"]])
@@ -138,6 +145,36 @@ class HostedTableDiff(unittest.TestCase):
                 run = self.validate("files/data/example.txt", bad_validator=validator)
                 self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
                 self.assertIn(validator, run.stdout)
+
+
+class HostedUnitResult(unittest.TestCase):
+    def test_only_known_local_input_skips_allow_success(self):
+        optional = Mock()
+        optional.id.return_value = "test_act5_monpreset.Act5MonPreset.test_reimport_reproduces_monpreset"
+        reason = "trusted-tier: needs pd2-data and D2R's stock tables"
+        result = unittest.TestResult()
+        result.startTest(optional)
+        result.addSkip(optional, reason)
+        result.startTest(self)
+        self.assertTrue(hosted_unit.required_tests_passed(result))
+
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            result.addSkip(optional, "no built tables")
+            result.startTest(self)
+            self.assertFalse(hosted_unit.required_tests_passed(result))
+            self.assertIn("no built tables", stderr.getvalue())
+
+        result.skipped[:] = [(self, reason)]
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            self.assertFalse(hosted_unit.required_tests_passed(result))
+            self.assertIn(self.id(), stderr.getvalue())
+
+    def test_empty_or_entirely_skipped_suite_fails(self):
+        result = unittest.TestResult()
+        self.assertFalse(hosted_unit.required_tests_passed(result))
+        result.startTest(self)
+        result.addSkip(self, "no toolkit")
+        self.assertFalse(hosted_unit.required_tests_passed(result))
 
 
 if __name__ == "__main__":

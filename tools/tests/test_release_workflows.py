@@ -88,9 +88,11 @@ class ReleaseWorkflowTests(unittest.TestCase):
                       "sys.exit(key(\"HEAD\") <= key(\"HEAD^1\"))' || fail",
                       'rc=0; git ls-remote --exit-code --tags origin "refs/tags/v$v" > /dev/null || rc=$?',
                       '[ "$rc" -eq 2 ] || fail',
-                      "for check in table-diff unit; do",
+                      "for check in hosted-table-diff hosted-unit; do",
                       "commits/$head2/check-runs?check_name=$check&app_id=15368",
-                      'select(.app.slug == "github-actions")'):
+                      'select(.app.slug == "github-actions")',
+                      'length > 0 and all(. == "success")',
+                      '[ "$ok" = true ] || fail'):
             self.assertIn(guard, detect)
         # only a validated release sets release=true, at the very end
         self.assertEqual(detect.count("release=true"), 1)

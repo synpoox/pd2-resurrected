@@ -88,10 +88,10 @@ For each PR, opened from the fork into `synpoox/pd2-resurrected:<dev>`:
 |---|---|---|
 | 4.a | Body | Opens `Closes #<n>` or `Part of #<n>`; the PR template checklist is filled |
 | 4.a2 | Maintainer approval, before any run | The PR's runs show "awaiting approval" (Settings > Actions: "Require approval for all external contributors", [maintainer-release.md](../process/maintainer-release.md)). The maintainer reads the PR's diff for `.github/`, `tools/ci_*` and anything a workflow runs, finds none, then clicks "Approve and run". Any such change voids the run. With the runner guard hook installed ([fork-validation.md](../agents/fork-validation.md) S2), an approved run still cannot reach the owner's runner |
-| 4.b | Hosted checks **[after #2525]** | `hosted-pin`, `hosted-python` (Ubuntu and Windows), `hosted-plugin`, `hosted-portability` run on GitHub-hosted runners and pass. The tester may also dispatch `hosted` in their own fork and link the run |
-| 4.c | Trusted checks | `table-diff` and `unit` do **not** run the fork's code on the owner's runner: they end on `ubuntu-latest` with the "needs the owner's runner" error on the fork PR; they pass on the maintainer's import PR of the reviewed SHA (6.2). No job of the PR lists a `self-hosted` runner |
-| 4.d | Merge blocked | `gh pr view <n> -R synpoox/pd2-resurrected --json mergeStateStatus,statusCheckRollup` shows `BLOCKED` while `table-diff`/`unit` are red, pending or skipped, and `gh api repos/synpoox/pd2-resurrected/rules/branches/<dev>` lists both as required status checks. A skipped run never counts as passing. Any merge by admin bypass voids the run |
-| 4.e | Privacy | `hosted-portability` passes; no username, personal path or game file in the diff |
+| 4.b | Hosted checks | `hosted-table-diff` and `hosted-unit` run on GitHub-hosted runners and pass on the current PR merge commit. The tester may also dispatch `hosted` in their own fork and link the run |
+| 4.c | Runner isolation | No fork PR job uses a self-hosted runner. During the ruleset overlap, authorize only the `hosted` run and follow the legacy import procedure |
+| 4.d | Merge blocked after cutover | `gh pr view <n> -R synpoox/pd2-resurrected --json mergeStateStatus,statusCheckRollup` shows `BLOCKED` while a required check is red or pending. `gh api repos/synpoox/pd2-resurrected/rules/branches/<dev>` lists both hosted contexts. Require both to conclude `success` and use no admin bypass |
+| 4.e | Privacy | The portability scan in `hosted-table-diff` passes and the diff contains no username, personal path or game file |
 
 ### Phase 5: install into an isolated game copy
 
@@ -113,11 +113,11 @@ the disk, GPU and time budget in Machine prerequisites. Never install into the D
 | # | Step | Expected |
 |---|---|---|
 | 6.1 | Review each PR | Comments reach the tester; the tester pushes a fix |
-| 6.2 | Exact-SHA import **[after #2525]** | The maintainer runs [fork-validation.md](../agents/fork-validation.md) import validation steps 1-6 on the reviewed head SHA; the import PR's `table-diff` and `unit` pass for that SHA, it merges with the tester as co-author, and the fork PR is closed with a link |
-| 6.3 | New-SHA case **[after #2525]** | The tester pushes one more commit after 6.2: the earlier approval no longer counts and nothing is imported until a fresh review, approval and import |
-| 6.4 | Failure case **[after #2525]**, or in the tester's fork by dispatching `hosted` as in 4.b | A deliberately broken push (a failing tool test, or a planted personal path) turns the matching hosted check red (hosted checks are not required, so the maintainer holds the merge); revert it |
-| 6.5 | Skip case | A hosted log shows `trusted-tier:` skips, and the PR still waits on the trusted checks; no skipped or pending required check lets it merge |
-| 6.6 | Squash-merge into `<dev>` | The tester is credited as co-author (`Co-authored-by:` trailer); the fragment line keeps `thanks @<handle>` |
+| 6.2 | Exact-head validation | The maintainer follows [fork validation](../agents/fork-validation.md) and records both successful hosted job URLs and the reviewed head SHA |
+| 6.3 | New-SHA case | Before merge, the tester pushes one more commit. The maintainer reviews the new SHA, approves any new run and verifies both checks again |
+| 6.4 | Failure case | A deliberately broken push (a failing tool test or a planted personal path) turns the matching hosted check red. Revert it before merge |
+| 6.5 | Skip case | Optional local-input skips appear in the hosted unit log. An unexpected skip fails the required job |
+| 6.6 | Squash-merge into `<dev>` after cutover | Merge the reviewed head directly on the fork PR with the tester credited. The fragment line keeps `thanks @<handle>` |
 | 6.7 | No publishing **[after #2448, #2449]** | The merge triggers no release, GitHub Release or launcher-feed update; no `v*` tag is created; a `release` dispatch from `<dev>` cannot reach the `release` environment (cutover runbook step 7). Today `release.yml` guards on `default_branch`, which becomes `next` at cutover, so this check means nothing before #2448 |
 
 ## Pass and fail criteria

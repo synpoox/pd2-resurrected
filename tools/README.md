@@ -6,6 +6,7 @@ test in `tools/tests/` or says why not (`No test:`). `tools/tests/test_layout.py
 ## CI and gate
 
 - `check_plugin_repro.py`: fails when a built plugin DLL can differ between two builds of one commit (#2537).
+- `hosted_unit.py`: runs Python discovery for hosted Windows CI and rejects unexpected skips.
 - `pd2_diff.py`: compares the committed tables to the PD2 baseline.
 - `pd2_diff_reference.py`: compares committed tables against the offline PD2 parity fixture.
 - `pd2_validate.py`: builds and validates the committed mod against the offline stock D2R fixture.

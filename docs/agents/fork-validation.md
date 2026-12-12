@@ -1,9 +1,35 @@
 # Fork PR validation
 
-How a pull request from a fork gets real required checks without its code ever running unreviewed on the owner's
-self-hosted runners ([#2525](https://github.com/synpoox/pd2-resurrected/issues/2525), epic
-[#2520](https://github.com/synpoox/pd2-resurrected/issues/2520)). The code half is live; of the owner settings below,
-S1-S3 are live and S4 was dropped by the owner. Tiers and check names: [ci-tiers.md](ci-tiers.md).
+`hosted-table-diff` and `hosted-unit` validate a fork PR's merge commit on GitHub-hosted runners. The direct merge
+procedure applies when `next` requires both hosted checks. Until that ruleset change, use the legacy procedure below.
+See [CI tiers](ci-tiers.md) for the cutover order and evidence.
+
+## Direct validation and merge
+
+1. Record the fork PR's head SHA and get independent review of that SHA. Read the full changes to workflows, scripts or
+   other files a workflow executes, including tests and the toolkit pin, before approving the GitHub run. Check that the
+   two hosted jobs still perform their required validation with read-only permissions and GitHub-hosted runners.
+2. Approve the `hosted` PR run if GitHub requests approval. Verify both hosted checks concluded `success` from GitHub
+   Actions. Check the checkout log against the current PR merge commit and its base and head parents. A push to the fork
+   requires fresh review of the new head and any new GitHub workflow approval.
+3. Once the hosted ruleset is active, wait for GitHub to allow the merge. Squash-merge the reviewed head with
+   `gh pr merge <n> --repo synpoox/pd2-resurrected --squash --match-head-commit <sha>`. Keep the original PR and contributor
+   credit. No contributor import or trusted dispatch is needed for hosted validation.
+
+### External fork trial for #3248
+
+The available `gh` account is `synpoox`, the upstream owner. It has no organization memberships and no push access to any
+of the five forks returned by GitHub. The existing external fork PR #3240 has no check runs and is a gameplay change with
+its own review. A contributor with a separate GitHub account can fork the repo, push a harmless docs commit based on
+current `next` to `ci-3248-fork-trial`, and run the following command from that fork:
+
+```sh
+gh pr create --repo synpoox/pd2-resurrected --base next --head <fork-login>:ci-3248-fork-trial --title "docs: verify hosted fork CI (#3248)" --body "Part of #3248"
+```
+
+The owner follows steps 1 and 2 above, records the PR URL, head and merge SHAs, and both job URLs, then follows the
+[ruleset cutover](ci-tiers.md#cutover-in-3248) with the independently reviewed trial PR. Record the merge result and delete
+the fork trial branch. If the trial is abandoned before merge, close the temporary PR and delete the branch instead.
 
 ## Threat
 
@@ -24,7 +50,7 @@ that just exits 0. A guard inside a workflow file only protects runs of the unmo
 repository. The org-only "runner group restricted to selected repositories / no public repositories" setting does not
 exist here (and "no public repositories" would block this public repository entirely); layer 2 does that job.
 
-## Owner approval gate (every fork PR)
+## Owner approval gate (legacy import only)
 
 Rescoped in [#2587](https://github.com/synpoox/pd2-resurrected/issues/2587): there is no isolated runner. Fork PRs are
 never auto-closed. **No fork content enters this repository** (no import branch, no `trusted/pr-<n>` push, no trusted
@@ -86,7 +112,7 @@ running. So this path takes only a PR that changes no executable file at all: th
 branch's own bytes, and the PR supplies only data. Code PRs take step 5 of the owner approval gate.
 
 1. Read the PR at head SHA `<sha>` (`gh pr view <n> --json headRefOid`). Approve ONLY the fork's `hosted` run (layer 3)
-   and let the `hosted / *` and `hosted-portability` checks finish green. Never approve the fork's `gate` or `tests`
+   and let `hosted-table-diff` and `hosted-unit` finish green. Never approve the fork's `gate` or `tests`
    runs: they can only fail (layer 1).
 2. Allowlist: import only if every changed path is under `files/data/`, `docs/` or `changelog.d/`.
    `git fetch origin <dev> pull/<n>/head`, then
@@ -141,8 +167,8 @@ and the ruleset exports of the cutover runbook, step 0.
 `main` keeps cutover proposal 1 (`main release`: `table-diff` + `unit`, merge commits only). It takes only same-repository
 promotion and hotfix PRs, so the fork path never applies there.
 
-The hosted checks (`hosted / *`, `hosted-portability`) run on every PR but are not required. The admin `always` bypass
-skips the required checks, so qualification voids any fork PR run merged that way.
+The hosted checks run on every PR. During the overlap, GitHub requires the legacy contexts. Qualification requires a
+direct merge using the hosted ruleset without admin bypass.
 
 ### Runner hook install and verify
 
@@ -179,5 +205,5 @@ Test-Hook pull_request someone/pd2-resurrected; Test-Hook pull_request; Test-Hoo
 Test-Hook workflow_run; Test-Hook push '' someone/pd2-resurrected                                       # exit 1
 ```
 
-Then dispatch `tests.yml`: it must still pass, and its "Set up runner" step must show the hook ran (the runner's
-`_diag\Worker_*.log` records it too).
+Verify the hook in the "Set up runner" step of an authorized `release.yml` dry run from `main`. The runner's
+`_diag\Worker_*.log` records it too. While legacy CI remains active, a trusted `tests.yml` run also exercises the hook.
