@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = Path("tools/reference")
 FIXTURES = {"parity", "stock", "checks", "art"}
+FORMAT = 2
 PD2_TABLE_COUNT = 93
 
 
@@ -32,7 +33,7 @@ def python_digest(path: Path) -> str:
 @functools.cache
 def manifest(root: Path = ROOT) -> dict:
     result = json.loads((root / DIRECTORY / "manifest.json").read_bytes())
-    if result["format"] != 1:
+    if result["format"] != FORMAT:
         raise ValueError("unrecognized upstream reference format")
     if set(result["fixtures"]) != FIXTURES:
         raise ValueError("upstream reference manifest is missing fixture identities")
@@ -49,7 +50,10 @@ def load(name: str, root: Path = ROOT):
     blob = path.read_bytes()
     if len(blob) != info["bytes"] or digest(blob) != info["sha256"]:
         raise ValueError(f"upstream reference checksum mismatch: {path}")
-    return json.loads(gzip.decompress(blob))
+    raw = gzip.decompress(blob)
+    if digest(raw) != info["content_sha256"]:
+        raise ValueError(f"upstream reference content checksum mismatch: {path}")
+    return json.loads(raw)
 
 
 def write(directory: Path, name: str, payload) -> dict:

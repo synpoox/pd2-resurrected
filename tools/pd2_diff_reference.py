@@ -52,9 +52,66 @@ def identity_table(source, pairing):
     if isinstance(pairing, list):
         lower = [c.lower() for c in source.header]
         identity.update(lower.index(c.lower()) for c in pairing)
-    indices = sorted(identity | {0})
+    if any(row[0] == "Expansion" for row in source.rows):
+        identity_indices = identity | {0}
+    else:
+        identity_indices = identity
+    indices = sorted(identity_indices)
     values = [[row[i] if i in identity or row[i] == "Expansion" else "" for i in indices] for row in source.rows]
+    if all(all(cell == row[i] for i, cell in zip(indices, values_row)) and
+           all(not cell for i, cell in enumerate(row) if i not in indices)
+           for row, values_row in zip(source.rows, values)):
+        raise D.GateError("upstream reference would retain a complete parity table")
     return [source.header, source.key, indices, values]
+
+
+def key_digest(key):
+    return ref.digest(key.encode("utf-8"))
+
+
+def compile_key_index(name, source, mod, pairing, pairs):
+    """One-column name tables have no comparable cells, only pairing and column coverage."""
+    mapped, _ = columns(name, source, mod.header, pairing)
+    if pairing != "name" or mapped or (name in pairs.get("list_paired", ()) and pairs.get("lists", {}).get(name)):
+        raise D.GateError(f"{name}: unsupported one-column parity pairing")
+    index = {"header": source.header}
+    if name in pairs.get("by_row", ()):
+        labels = ids.ident(source.names())
+        where = {label.lower(): i for i, label in enumerate(labels)}
+        index["positions"] = [where[label.lower()] for label in labels]
+    else:
+        renames = pairs["ren"].get(name, {})
+        keys = []
+        for key, row in D.keyed(source.rows, source.key).items():
+            label = row[source.key].replace('"', "")
+            renamed = renames.get(label.lower(), label).lower()
+            keys.append(key_digest(renamed + key[len(label):]))
+        index["keys"] = sorted(keys)
+        index["counts"] = {key_digest(k): n for k, n in pairs["allowed"].items()}
+    return index
+
+
+def compare_key_index(name, index, mod):
+    source = ids.Table.of(index["header"], [])
+    mapped, missing = columns(name, source, mod.header, "name")
+    if mapped:
+        raise D.GateError(f"{name}: mapped columns changed; regenerate upstream references")
+    result = [(label, "", "") for label in missing]
+    if "positions" in index:
+        length = len(mod.records())
+        result.extend((f"{name}.row {position + 1}.*", "", "") for position in index["positions"] if position >= length)
+    else:
+        mod_rows = D.keyed(mod.rows, mod.key)
+        seen = {}
+        present = {key_digest(k) for k in mod_rows}
+        result.extend((f"{name}.sha256-{key}.*", "", "") for key in index["keys"] if key not in present)
+        for key, row in mod_rows.items():
+            label = row[mod.key].replace('"', "")
+            lower = label.lower()
+            n = seen[lower] = seen.get(lower, 0) + 1
+            if n > index["counts"].get(key_digest(lower), n):
+                result.append((f"{name}.{label + key[len(label):]}.*", "", "row added"))
+    return result
 
 
 def source_table(record):
@@ -195,16 +252,21 @@ def compile_reference(root, pd2, d2r):
             args = compare_args(t)
             if mod_path.is_file():
                 mod = ids.Table(mod_path, key)
-                rec["source"] = identity_table(source, pairing)
                 rec["pairing"] = pairing
-                rec["stock_counts"] = counts
                 allowed = allowed_counts(t, source, counts, options, ren, owned)
                 pairs = {"ren": ren, "lists": lists, "allowed": allowed,
                          "by_row": args["by_row"], "list_paired": args["list_paired"]}
-                rec["mod"] = compile_comparison(t, source, mod, pairing, args, pairs, property_kinds, intern,
-                                                raw_values=stock is not None and not owned)
-                rec["fixed_layout"] = bool(args.get("fix"))
+                if len(source.header) == 1:
+                    rec["key_index"] = compile_key_index(t, source, mod, pairing, pairs)
+                else:
+                    rec["source"] = identity_table(source, pairing)
+                    rec["stock_counts"] = counts
+                    rec["mod"] = compile_comparison(t, source, mod, pairing, args, pairs, property_kinds, intern,
+                                                    raw_values=stock is not None and not owned)
+                    rec["fixed_layout"] = bool(args.get("fix"))
                 if stock is not None and not owned:
+                    if len(stock.header) == 1 or "key_index" in rec:
+                        raise D.GateError(f"{t}: unsupported one-column parity overlay")
                     rec["stock"] = identity_table(stock, "name")
                     rec["stock_edit"] = compile_comparison(t, stock, mod, "name", {}, {"ren": {}, "allowed": allowed},
                                                           property_kinds, intern, raw_values=True)
@@ -251,19 +313,22 @@ def reference_gate(root: Path, scope: str):
                 raise D.GateError(f"deviations still covers all of {name}, which is merged now")
             owned = f"data/global/excel/{name}.txt" in imported
             pairing = options.get(name, {}).get("rows", "name") if owned else "name"
-            if "mod" not in rec or pairing != rec["pairing"] or ("stock_sha256" in rec and
+            if pairing != rec.get("pairing") or ("stock_sha256" in rec and
                                                                   ("stock_edit" in rec) == owned):
                 raise D.GateError(f"{name}: table ownership or pairing changed; regenerate upstream references")
-            source = source_table(rec["source"])
-            stock = source_table(rec["stock"]) if "stock" in rec else None
-            counts = allowed_counts(name, source, rec["stock_counts"], options, ren, owned)
             mod = ids.Table(path, ids.KEY.get(name))
-            digests = fixture["digests"]
-            opened = compare(name, source, mod, rec["mod"], digests, pairing,
-                             {"ren": ren, "lists": lists, "by_row": tuple(gate.P._BY_ROW),
-                              "list_paired": tuple(gate.LIST_PAIRED), "allowed": counts,
-                              "fixed_layout": rec["fixed_layout"]}, fixture["property_kinds"])
+            if "key_index" in rec:
+                opened = compare_key_index(name, rec["key_index"], mod)
+            else:
+                source = source_table(rec["source"])
+                counts = allowed_counts(name, source, rec["stock_counts"], options, ren, owned)
+                digests = fixture["digests"]
+                opened = compare(name, source, mod, rec["mod"], digests, pairing,
+                                 {"ren": ren, "lists": lists, "by_row": tuple(gate.P._BY_ROW),
+                                  "list_paired": tuple(gate.LIST_PAIRED), "allowed": counts,
+                                  "fixed_layout": rec["fixed_layout"]}, fixture["property_kinds"])
             if "stock_edit" in rec:
+                stock = source_table(rec["stock"])
                 opened.extend(change for change in compare(name, stock, mod, rec["stock_edit"], digests, "name",
                                                            {"ren": {}, "lists": {}, "allowed": counts}, {})
                               if change not in opened)

@@ -15,8 +15,10 @@ py -3 -m unittest test_upstream_reference test_dclone_ring_hd test_hd_unit_copie
 
 The alpha report identifies each mismatching table, row and column. It shows a reference digest for the upstream
 value, alongside the current mod value. Use `pd2_diff.py --scope alpha --live` to see upstream values from a local
-extract when investigating a difference. `pd2_validate.py` writes the regular modkit validation report into the build
-output folder.
+extract when investigating a difference. A missing row in a one-column parity table is identified by its position
+or by a digest of its pairing key. The stock validator uses the line number for fallback rows whose display label
+was dropped, and shows a digest for an unresolved stock `wanderingmon` link. `pd2_validate.py` writes the modkit
+validation report into the build output folder.
 
 ## Source pins and contents
 
@@ -32,22 +34,23 @@ checks. Legacy DCC presence comes from the CASC name inventory. The repaint fact
 SHA-addressed art registration records and bind the exact tile groups in the committed registration manifest.
 
 The [fixture manifest](../../tools/reference/manifest.json) gives each compressed size and SHA-256, plus the
-uncompressed JSON checksum for cross-platform reproduction.
+uncompressed JSON checksum for cross-platform reproduction. The loader verifies both checksums. Stock validation
+also requires both banks and checks each bank's exact 91-table inventory against a pin in the validator.
 
-| Fixture | Bytes at introduction | Coverage and retained facts |
+| Fixture | Compressed bytes | Coverage and retained facts |
 | --- | ---: | --- |
-| `parity.json.gz` | 2,706,261 | 93-table inventory, normalized cell digests, source row identities and column names, D2R row counts and fallback findings. The toolkit still pairs rows by ID list, row position, configured columns or key and duplicate order. The compiler applies its spell, rename, numeric reference, property, skill, level and missile remaps before hashing. The validator applies the current deviation ledger and whole-table rules to each candidate. |
-| `stock.json.gz` | 1,322,307 | Both banks' schema types, limits and enum codes, reference columns and engine lookup fields, stock function maxima, stock exception digests and per-file string key digests and IDs. This lets modkit enforce schema, cross-table links, fallbacks, string overlays, stock exceptions and plugin values on the actual build. |
+| `parity.json.gz` | 2,706,423 | 93-table inventory, normalized cell digests, projected pairing fields for multi-column tables, row positions or key digests for single-column tables, and stock row counts and fallback findings. The compiler applies the toolkit's spell, rename, numeric reference, property, skill, level and missile remaps before hashing. The gate applies the current deviation ledger and whole-table rules to each candidate. |
+| `stock.json.gz` | 1,321,796 | Both banks' schema types, limits and enum codes, reference and engine lookup column slices, stock function maxima, stock exception digests, and per-file string key digests and IDs. MonPlace codes are represented by membership digests and stock WanderingMon links by reference digests. |
 | `checks.json.gz` | 137,358 | The seven CASC-based and four stock-cache cases detailed below. |
 | `art.json.gz` | 219,301 | The set of registration record hashes, a digest for the sorted tile membership of each, and any piece tiles that fail the keep-rim rule. |
 
-The fixtures are validation metadata. The repository's [notice](../../NOTICE.md) describes the rights in game data,
-and the mirror release supplies delivery and identity for the archive. For redistribution, the fixture design keeps
-SHA-256 digests, counts, technical schemas and the minimum row keys and reference values needed for lookup and
-pairing. The stock projection retains only mechanical fields and their dependencies. The generated payloads omit
-DataGuide prose, string translations, complete upstream tables, assets and executable game files. Panel and HD
-generator outputs are represented by digests. Art registration contributes membership digests and the result of the
-keep-rim condition. [Blizzard EULA](https://www.blizzard.com/en-us/legal/simple/2c72a35c-bf1b-4ae6-99ec-80624e1b429c/blizzard-end-user-license-agreement)
+The fixtures are designed for redistribution as validation metadata. They retain SHA-256 digests, counts, technical
+schemas and the row keys or narrow field slices needed for specific lookup and pairing rules. Generation rejects
+parity projections that retain all the source cells and stock projections that retain every column. The small stock
+code tables omit their display labels. MonPreset keeps its Place references and drops its Act column. Panel and HD
+generator outputs are represented by digests, and art registration contributes membership digests and keep-rim
+results. This leaves DataGuide prose, translations, complete game tables, assets and executables in the upstream
+sources. [Repository notice](../../NOTICE.md) · [Blizzard EULA](https://www.blizzard.com/en-us/legal/simple/2c72a35c-bf1b-4ae6-99ec-80624e1b429c/blizzard-end-user-license-agreement)
 
 ## Former trusted-only cases
 
@@ -84,8 +87,9 @@ py -3 tools/upstream_reference.py reproduce --pd2-mirror <zip> --d2r-game <insta
 checkout. Both commands compare the original and fixture-based reports in every parity scope and compare all
 findings from stock validation. On the original S14 baseline, alpha covers 93 tables with zero open differences
 and 15,266 listed differences. Stock validation covers 79 mod tables with zero errors, 324 plugin findings and
-204 warnings. The offline tests also edit a Fire Bolt mana cell and a monster string link in temporary copies
-and require the corresponding validators to fail.
+204 warnings. The offline tests edit Fire Bolt's mana and a base monster string link in temporary copies. They
+also require failure when a bank or its table inventory is incomplete with refreshed checksums, when a fixture
+is missing or damaged, and when its compressed checksum is valid but its content checksum is stale.
 
 Refresh on an upstream re-baseline, a change to a comparison input pinned in the fixture, or a change to the art
 inputs and registration groups shown above. The gate requests a refresh when row pairing, table ownership or a

@@ -152,7 +152,7 @@ def main(argv=None):
         generated = {"parity": ref.write(staging, "parity", parity),
                      "stock": ref.write(staging, "stock", compile_stock(data)),
                      "checks": ref.write(staging, "checks", checks), "art": ref.write(staging, "art", art)}
-        manifest = {"format": 1, "pd2_release": PD2_RELEASE, "pd2_archive": PD2_ASSET,
+        manifest = {"format": ref.FORMAT, "pd2_release": PD2_RELEASE, "pd2_archive": PD2_ASSET,
                     "pd2_sha256": PD2_SHA256, "pd2_tables": inventory, "d2r_build": D2R_BUILD,
                     "fixtures": generated}
         (staging / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", "utf-8", newline="\n")

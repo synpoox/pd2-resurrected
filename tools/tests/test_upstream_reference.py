@@ -1,6 +1,8 @@
 """The upstream fixture validators compare committed data and fail on real regressions without game access."""
 import contextlib
+import gzip
 import io
+import json
 import shutil
 import sys
 import tempfile
@@ -17,6 +19,10 @@ import reference_data as ref  # noqa: E402
 import upstream_reference  # noqa: E402
 
 ROOT = ref.ROOT
+
+
+def write_manifest(directory, manifest):
+    (directory / "manifest.json").write_bytes(ref.json_bytes(manifest))
 
 
 def change(path, first, column, new):
@@ -40,7 +46,7 @@ class UpstreamReferenceTests(unittest.TestCase):
             baseline = parity.reference_gate(ROOT, "alpha")
             self.assertTrue(baseline.ok)
             self.assertEqual(len(baseline.results), 93)
-            self.assertGreater(sum(r.covered for r in baseline.results), 15000)
+            self.assertEqual(sum(r.covered for r in baseline.results), 15266)
             with tempfile.TemporaryDirectory() as tmp:
                 candidate = Path(tmp)
                 for rel in ("pd2-import.txt", *[x for x in parity.input_digests(ROOT) if not x.startswith("toolkit/")],
@@ -54,7 +60,19 @@ class UpstreamReferenceTests(unittest.TestCase):
                     self.assertEqual(pd2_diff.main(["--root", str(candidate), "--scope", "alpha"]), 1)
                 self.assertIn("skills.Fire Bolt.mana", stdout.getvalue())
 
-    def test_validate_reports_invalid_string_reference(self):
+    def test_stripped_single_column_parity_still_detects_missing_rows(self):
+        tables = ref.load("parity")["tables"]
+        for name, label in (("lowqualityitems", "row 4"), ("monplace", "sha256-")):
+            with self.subTest(table=name):
+                path = ROOT / "files/data/global/excel" / f"{name}.txt"
+                mod = parity.ids.Table(path)
+                mod.rows.pop()
+                self.assertNotIn("source", tables[name])
+                findings = parity.compare_key_index(name, tables[name]["key_index"], mod)
+                self.assertEqual(len(findings), 1)
+                self.assertTrue(findings[0][0].startswith(f"{name}.{label}"), findings)
+
+    def test_validate_reports_invalid_base_string_and_requires_both_banks(self):
         from modkit.base import Base
 
         with (mock.patch.object(Base, "storage", side_effect=AssertionError("read a game install")),
@@ -66,11 +84,33 @@ class UpstreamReferenceTests(unittest.TestCase):
             candidate = Path(tmp)
             for path in ("global/excel", "local/lng/strings"):
                 shutil.copytree(actual / path, candidate / path)
-            change(candidate / "global/excel/monstats.txt", "zombie1", "NameStr", "CHECKOUT_MISSING_STRING_3244")
+            excel = candidate / "global/excel"
+            (excel / "base").mkdir(exist_ok=True)
+            base = excel / "base/monstats.txt"
+            shutil.copyfile(excel / "monstats.txt", base)
+            change(base, "zombie1", "NameStr", "CHECKOUT_MISSING_STRING_3244")
             report = pd2_validate.validate(candidate, ROOT)
             self.assertFalse(report.ok)
-            self.assertTrue(any(f.table == "monstats" and f.column == "NameStr" and "CHECKOUT_MISSING_STRING_3244" in f.message
-                                for f in report.errors), report.errors[:10])
+            self.assertTrue(any(f.table == "base/monstats" and f.column == "NameStr"
+                                and "CHECKOUT_MISSING_STRING_3244" in f.message for f in report.errors))
+            for missing in ("bank", "table"):
+                with self.subTest(missing=missing):
+                    project = candidate / missing
+                    directory = project / ref.DIRECTORY
+                    directory.mkdir(parents=True)
+                    manifest = json.loads((ROOT / ref.DIRECTORY / "manifest.json").read_bytes())
+                    stock = json.loads(gzip.decompress((ROOT / ref.DIRECTORY / "stock.json.gz").read_bytes()))
+                    if missing == "bank":
+                        stock["banks"].pop("base")
+                        message = "both the current and base banks"
+                    else:
+                        stock["banks"]["base"]["tables"].pop("monstats")
+                        message = "table inventory mismatch in the base bank"
+                    manifest["fixtures"]["stock"] = ref.write(directory, "stock", stock)
+                    write_manifest(directory, manifest)
+                    self.assertEqual(ref.load("stock", project), stock)
+                    with self.assertRaisesRegex(ValueError, message):
+                        pd2_validate.validate(candidate, project)
 
     def test_missing_and_changed_fixtures_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -82,6 +122,18 @@ class UpstreamReferenceTests(unittest.TestCase):
                 ref.load("parity", candidate)
             (directory / "parity.json.gz").write_bytes(b"bad data")
             with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                ref.load("parity", candidate)
+
+    def test_decompressed_content_checksum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            candidate = Path(tmp)
+            directory = candidate / ref.DIRECTORY
+            directory.mkdir(parents=True)
+            manifest = json.loads((ROOT / ref.DIRECTORY / "manifest.json").read_bytes())
+            info = ref.write(directory, "parity", {"changed": True})
+            manifest["fixtures"]["parity"].update(bytes=info["bytes"], sha256=info["sha256"])
+            write_manifest(directory, manifest)
+            with self.assertRaisesRegex(ValueError, "content checksum mismatch"):
                 ref.load("parity", candidate)
 
 
