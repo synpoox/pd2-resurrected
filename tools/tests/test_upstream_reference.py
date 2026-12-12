@@ -100,20 +100,19 @@ class UpstreamReferenceTests(unittest.TestCase):
             self.assertIn("nil", bank.values("CompCode", "Code", pristine=True))
 
     def test_parity_accepts_comment_edit_and_fails_changed_gameplay_cell(self):
-        with mock.patch.object(pd2_table, "pd2_extract", side_effect=AssertionError("read a game extract")):
-            baseline = parity.reference_gate(ROOT, "alpha")
-            self.assertTrue(baseline.ok)
-            self.assertEqual(len(baseline.results), 93)
-            self.assertEqual(sum(r.covered for r in baseline.results), 15267)
+        with (mock.patch.object(pd2_table, "pd2_extract", side_effect=AssertionError("read a game extract")),
+              mock.patch.dict(pd2_diff.SCOPES, alpha=lambda table: table == "skills")):
             with tempfile.TemporaryDirectory() as tmp:
                 candidate = Path(tmp)
                 for rel in ("pd2-import.txt", *[x for x in parity.input_digests(ROOT) if not x.startswith("toolkit/")],
                             "merge/tables.json"):
                     (candidate / rel).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(ROOT / rel, candidate / rel)
-                for rel in ("docs/deviations", "files/data/global/excel", ref.DIRECTORY):
+                for rel in ("docs/deviations", ref.DIRECTORY):
                     shutil.copytree(ROOT / rel, candidate / rel)
                 skills = candidate / "files/data/global/excel/skills.txt"
+                skills.parent.mkdir(parents=True)
+                shutil.copyfile(ROOT / skills.relative_to(candidate), skills)
                 change(skills, "Fire Bolt", "*Param1 Description", "Updated design note")
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(pd2_diff.main(["--root", str(candidate), "--scope", "alpha"]), 0)
@@ -140,11 +139,6 @@ class UpstreamReferenceTests(unittest.TestCase):
         with (mock.patch.object(Base, "storage", side_effect=AssertionError("read a game install")),
               tempfile.TemporaryDirectory() as tmp):
             actual = ROOT / "files/data"
-            baseline = pd2_validate.validate(actual, ROOT)
-            self.assertTrue(baseline.ok)
-            self.assertGreaterEqual(len(baseline.tables), 79)
-            self.assertIn("base/inventory", baseline.tables)
-            self.assertEqual((len(baseline.errors), len(baseline.plugin), len(baseline.warnings)), (0, 324, 204))
             candidate = Path(tmp)
             for path in ("global/excel", "local/lng/strings"):
                 shutil.copytree(actual / path, candidate / path)
@@ -155,6 +149,10 @@ class UpstreamReferenceTests(unittest.TestCase):
             change(base, "zombie1", "NameStr", "CHECKOUT_MISSING_STRING_3244")
             report = pd2_validate.validate(candidate, ROOT)
             self.assertFalse(report.ok)
+            self.assertGreaterEqual(len(report.tables), 79)
+            self.assertIn("base/inventory", report.tables)
+            self.assertEqual(len(report.plugin), 324)
+            self.assertEqual(len(report.warnings), 208)  # The explicit base monstats override adds four warnings.
             self.assertTrue(any(f.table == "base/monstats" and f.column == "NameStr"
                                 and "CHECKOUT_MISSING_STRING_3244" in f.message for f in report.errors))
             for missing in ("bank", "table"):

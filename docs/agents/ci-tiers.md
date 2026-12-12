@@ -1,27 +1,42 @@
 # CI tiers
 
 `.github/workflows/hosted.yml` runs two checks on standard pull-request events, pushes to `next` or `main`, and manual
-dispatch. Both jobs use GitHub-hosted runners, a read-only token, the committed checkout and the public
+dispatch. The worker jobs use GitHub-hosted runners, a read-only token, the committed checkout and the public
 `synpoox/d2rAI-toolkit` checkout at `toolkit.version`. GitHub's fork workflow approval policy applies to external
 contributors. Independent review still applies, including review of changes to workflows, tests and reference fixtures.
 
 | Check | Runner | Coverage |
 |---|---|---|
 | `hosted-table-diff` | Ubuntu | Portability scan, fixture verification, 93-table PD2 alpha parity and an offline build with stock D2R validation |
-| `hosted-unit` | Windows | Python discovery, Ruff, pinned PluginSDK and native builds of all four plugins with CTest |
+| `hosted-unit` | Ubuntu | Always reports and requires success from both Windows jobs |
+| `hosted-python` | Windows | Python discovery and Ruff |
+| `hosted-native` | Windows | Pinned PluginSDK, Release builds of all four plugins and all 49 CTests |
 
 | Event or change | `hosted-table-diff` | `hosted-unit` |
 |---|---|---|
-| Code, data, plugin, tools or deviations | Verify fixtures and run both validators | Full unit job |
-| Verified docs-only PR | Scan portability, verify fixtures and report explicit success | Full unit job |
+| Code, data, plugin, tools or deviations | Scan portability, verify fixtures and run both validators | Both Windows jobs |
+| Verified docs-only PR | Scan portability, verify fixtures and report explicit success | Both Windows jobs |
 | Missing or invalid prerequisites | Fail on setup, fixture verification or validator error | Fail on setup, test or native error |
-| External fork PR | Same PR merge-commit checks after GitHub workflow approval | Same unit job |
-| Push, dispatch, empty or ambiguous PR diff | Run both validators | Full unit job |
+| External fork PR | Same PR merge-commit checks after GitHub workflow approval | Both Windows jobs |
+| Push, dispatch, empty or ambiguous PR diff | Scan the full tree, verify fixtures and run both validators | Both Windows jobs |
 
 A docs-only diff contains only Markdown, files under `docs/` or files under `changelog.d/`. Both
 `docs/deviations.md` and the entire `docs/deviations/` directory are gate inputs. The shortcut verifies both parents
-of the checked-out merge commit and examines both sides of any rename. The two jobs are unconditional and independent,
-so a failed prerequisite cannot produce a skipped required job. The plugin build treats an empty CTest suite as an error.
+of the checked-out merge commit and examines both sides of any rename.
+
+Portability scans use the pinned toolkit on every run. A PR with both expected merge parents can scan the changes
+between the first parent and the checked-out merge tree when the canonical `hosted.yml` workflow succeeded on a push of
+that exact base SHA to `next` or `main`. The lookup uses the public Actions API. The scan reads destination names and
+full file contents, including binaries, so renames and copies are evaluated at their new paths. A missing or unavailable
+successful run, scanner input changes, or ambiguous checkout details trigger a full scan. The same fallback applies
+to pushes and manual dispatch. Fixture checks still run on every event.
+
+The Windows jobs run independently. The `hosted-unit` check uses `always()` and fails if either result is anything
+other than success, including a missing, cancelled or skipped job. The native job checks out `plugin/`,
+`toolkit.version` and `tools/check_plugin_repro.py`. The 48 native executables use sources and resources under
+`plugin/`, the pinned toolkit and SDK, and the existing pinned SQLite download. The 49th test checks the four Release
+DLLs for the `/Brepro` marker and embedded checkout paths. The build allows two concurrent build projects and caps
+MSVC at two processes per project. An empty CTest suite fails the build.
 
 ## Cutover in #3248
 
@@ -114,7 +129,9 @@ and [hosted-unit](https://github.com/synpoox/pd2-resurrected/actions/runs/489100
 Both hosted checks passed on the [push to `next` at `b6c511c7`](https://github.com/synpoox/pd2-resurrected/actions/runs/48911236143).
 Verify both checks on the exact future promotion head before promoting it.
 
-Negative checks exercise the real offline validators with a changed Fire Bolt mana cell, an unresolved base monster
+The table gate checks all 93 parity tables and the covered-cell baseline in one comparison. The Python mutation cases
+run the parity CLI with only the `skills` table selected. Negative checks exercise the real offline validators with
+a changed Fire Bolt mana cell, an unresolved base monster
 string, missing stock tables or banks, and missing, corrupt or stale-checksum fixtures. The hosted workflow tests also
 exercise either validator exiting nonzero and ambiguous changes taking the full path. The unit result tests reject
 unexpected skips and empty or entirely skipped discovery. CTest is configured to fail when no tests are registered.

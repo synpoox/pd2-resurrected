@@ -52,7 +52,11 @@ jobs:
         with:
           python-version: '3.13'
       - name: Portability scan
-        run: python .d2r-toolkit/tools/check_public.py --root . --portability --no-history
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python tools/hosted_portability.py
       - name: Verify reference fixtures
         run: python tools/upstream_reference.py verify
       - name: Validate tables
@@ -73,11 +77,11 @@ jobs:
                ':(icase)docs/deviations.md' ':(icase)docs/deviations/'; then
             echo "Verified docs-only PR. Fixture and portability checks passed."
           else
-            python tools/pd2_diff.py --scope alpha
+            python tools/hosted_parity.py
             python tools/pd2_validate.py
           fi
 
-  hosted-unit:
+  hosted-python:
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -91,8 +95,43 @@ jobs:
         run: python tools/hosted_unit.py
       - name: Ruff
         run: python -m ruff check tools
+
+  hosted-native:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      PD2R_MSVC_MP: '2'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4.3.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /plugin/
+            /toolkit.version
+            /tools/check_plugin_repro.py
+      - *toolkit-pin
+      - *toolkit-checkout
+      - *python-setup
       - name: PluginSDK
         run: git -C "$D2R_TOOLKIT" submodule update --init --depth 1 third_party/PluginSDK
       - name: Build plugins and run CTest
         shell: pwsh
         run: ./plugin/build.ps1 -Tests
+
+  hosted-unit:
+    runs-on: ubuntu-latest
+    needs: [hosted-python, hosted-native]
+    if: always()
+    steps:
+      - name: Require Python and native checks to succeed
+        env:
+          PYTHON_RESULT: ${{ needs.hosted-python.result }}
+          NATIVE_RESULT: ${{ needs.hosted-native.result }}
+        run: |
+          if [[ "$PYTHON_RESULT" != success || "$NATIVE_RESULT" != success ]]; then
+            echo "::error::hosted-python=${PYTHON_RESULT:-missing}, hosted-native=${NATIVE_RESULT:-missing}"
+            exit 1
+          fi
