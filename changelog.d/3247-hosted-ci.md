@@ -1,1 +1,1 @@
-Add GitHub-hosted parity and unit checks for pull requests, including external forks.
+- Add GitHub-hosted parity and unit checks for pull requests, including external forks.
