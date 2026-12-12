@@ -59,6 +59,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
 
     def test_release_pr_base_defaults_to_next(self):
         text = (WORKFLOWS / "release-pr.yml").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"^  (\w+):", triggers(text), re.M), ["workflow_dispatch"])
         self.assertRegex(triggers(text), r"\n      base:\n(?:        \w+: .*\n)*?        default: next\n")
 
     def test_auto_publish_is_push_to_main_only_and_off_until_the_variable(self):

@@ -1,39 +1,59 @@
 # CI tiers
 
-Two CI tiers check a pull request, and some tests run only on the owner's machine. Only `table-diff` proves the mod's
-game data matches PD2; a green hosted tier never does.
+`.github/workflows/hosted.yml` runs two checks on standard pull-request events, pushes to `next` or `main`, and manual
+dispatch. Both jobs use GitHub-hosted runners, a read-only token, the committed checkout and the public
+`synpoox/d2rAI-toolkit` checkout at `toolkit.version`. GitHub's fork workflow approval policy applies to external
+contributors. Independent review still applies, including review of changes to workflows, tests and reference fixtures.
 
-| Tier | Checks | Runs on | Inputs | Proves |
-|---|---|---|---|---|
-| Hosted | `hosted / hosted-pin (no game data)`, `hosted / hosted-python (ubuntu-latest \| windows-latest, no game data)`, `hosted / hosted-plugin (windows-latest, no game)`, `hosted-portability (no game data)` (`.github/workflows/hosted.yml`, the toolkit's `hosted-mod.yml` and `check_public.py --portability`) | Clean GitHub-hosted runners, `contents: read`, no secrets | The checkout, the public toolkit at `toolkit.version`, pinned pip packages and the pinned SQLite amalgamation | Tool tests on synthetic fixtures and the committed tables, ruff, the plugins compile and pass their ctest checks, no private or machine paths (exceptions: `check_public.allow`) |
-| Trusted | `table-diff` (`gate.yml`), `unit` (`tests.yml`) | The owner's self-hosted runner | The above plus D2R's stock files (toolkit `modkit`, CascLib) and the shared build cache | `table-diff` is the parity gate: every PD2 table and HD file still matches the baseline (`tools/pd2_diff.py`). `unit` adds the D2R stock-file tests and the plugin build |
-| Local | `py -3 -m unittest discover -s tools/tests` | The owner's machine, with the PD2 extract (`PD2R_CACHE`) and the `PD2R_*` inputs set | The above plus the PD2 extract and the 2.5D inputs | The PD2-extract and 2.5D-input tests, which skip in both CI tiers |
+| Check | Runner | Coverage |
+|---|---|---|
+| `hosted-table-diff` | Ubuntu | Portability scan, fixture verification, 93-table PD2 alpha parity and an offline build with stock D2R validation |
+| `hosted-unit` | Windows | Python discovery, Ruff, pinned PluginSDK and native builds of all four plugins with CTest |
 
-## Rules
+| Event or change | `hosted-table-diff` | `hosted-unit` |
+|---|---|---|
+| Code, data, plugin, tools or deviations | Verify fixtures and run both validators | Full unit job |
+| Verified docs-only PR | Scan portability, verify fixtures and report explicit success | Full unit job |
+| Missing or invalid prerequisites | Fail on setup, fixture verification or validator error | Fail on setup, test or native error |
+| External fork PR | Same PR merge-commit checks after GitHub workflow approval | Same unit job |
+| Push, dispatch, empty or ambiguous PR diff | Run both validators | Full unit job |
 
-- `table-diff` and `unit` stay the required checks. No hosted job takes either name, and a skipped run of either must
-  never count as passing (#897, #901): fork PRs fail them on purpose.
-- A tool test that needs game data or a local input skips with a reason that starts `trusted-tier:` (it runs on the
-  owner's runner or machine only). In a hosted log, every `skipped 'trusted-tier: ...'` line is a check that did not
-  run there, not a pass. A skip that starts `windows-only:` needs a Windows junction or kernel32 call and skips on the Ubuntu hosted job. A skip that starts `no toolkit:` means the toolkit, or a toolkit commit a test needs, is
-  missing: on the hosted tier only the pin-ancestry check skips this way (its toolkit clone is shallow).
-- `hosted.yml` pins the toolkit's `hosted-mod.yml` by commit, apart from `toolkit.version`: bump the two together
-  (`test_hosted_workflow` checks that `toolkit.version` is an ancestor of the `uses:` commit).
-- `hosted.yml` runs on every pull request (fork PRs included) and on dispatch; in a fork's own Actions, dispatch it.
-  The `hosted` checks are not required (S4 dropped by the owner, [fork-validation.md](fork-validation.md)).
-- Only a run in this repository that is not a fork PR reaches the self-hosted runner; a fork PR gets `table-diff` and
-  `unit` from a maintainer's dispatch of its reviewed SHA ([fork-validation.md](fork-validation.md), #2525).
+A docs-only diff contains only Markdown, files under `docs/` or files under `changelog.d/`. Both
+`docs/deviations.md` and the entire `docs/deviations/` directory are gate inputs. The shortcut verifies both parents
+of the checked-out merge commit and examines both sides of any rename. The two jobs are unconditional and independent,
+so a failed prerequisite cannot produce a skipped required job. The plugin build treats an empty CTest suite as an error.
 
-## What the hosted tier skips
+## Cutover in #3248
 
-All other tool tests run on both CI tiers. These skip on the hosted tier with a `trusted-tier:` reason. Only the
-D2R stock-file group runs in trusted `unit`; the PD2-extract and 2.5D-input groups run only locally (the Local row):
+The current required checks are `table-diff` from `gate.yml` and `unit` from `tests.yml`. The existing
+[fork validation procedure](fork-validation.md) applies while those checks are required. The new checks use distinct
+names during the overlap. After cutover, require exactly **`hosted-table-diff`** and **`hosted-unit`**
+from GitHub Actions (integration ID 15368).
 
-- PD2 extract (`pd2_table.pd2_excel`): `test_act5_monpreset`, `test_monprop_skill_ids`, `test_native_map_items` (type2 per tier),
-  `test_skill_icons` (hireable lines), `test_vendor_sell_refusals`. They skip only on CI or on a machine with neither
-  `PD2R_CACHE` nor a `pd2-data` folder; an emptied or missing extract fails them (#2858).
-- D2R's stock files (toolkit `modkit` with CascLib and a game install): `test_dclone_ring_hd`, `test_hd_unit_copies`,
-  `test_invader_dress`, `test_invaders_hd`, `test_panels` (two art rebuilds), `test_pd2_25d_automap` (lvltypes),
-  `test_sequence_states_hd` (generator output).
-- Local 2.5D inputs (`PD2R_MXL`, `PD2R_S14`, `PD2R_D2R_EXTRACT`, `PD2R_ESRGAN`): `test_pd2_25d_light`,
-  `test_pd2_25d_stage` (MXL merge, deterministic build), `test_pd2_25d_upscale` (deterministic 4x build).
+1. On `next`, confirm the hosted check names and Actions integration on same-repository and actual external fork PRs.
+   Use a valid fork PR and exercise failing parity, stock validation, missing prerequisites and docs-only paths. Check
+   that the successful jobs belong to the PR's current merge commit and that GitHub approval lets the fork jobs run.
+2. Confirm both hosted checks also succeed on a push to `next` at the exact commit used as a promotion PR head. This
+   supplies the check runs on the second parent that `release-auto.yml` queries after a promotion merge.
+3. With the owner, replace the legacy check contexts together in ruleset 27018002 (the default branch). Merge an
+   independently reviewed external fork PR directly and record the result. Preserve the approval and runner guard
+   policies throughout the transition.
+4. Coordinate the `main` cutover with the owner. Update `release-auto.yml` and its tests to require the two hosted
+   contexts on the second parent and retain the GitHub Actions app and success checks. Promote the hosted workflow and
+   updated release consumer to `main` while the legacy producers are still available. Verify release detection on
+   the promoted workflow and change ruleset 28514209 to the same two hosted contexts. Keep the main-only deployment
+   policy and owner review on the release environment.
+5. Once neither ruleset nor release detection requires the legacy contexts, retire `gate.yml`, `tests.yml`
+   and `gate-control.yml` and update the maintainer and contributor procedures. Keep the self-hosted runner service
+   available for release build and publish. If the cutover fails before retirement, restore the two legacy contexts
+   and verify the active release consumer's check names before retrying.
+
+## Local and privileged checks
+
+- The current `gate.yml` and `tests.yml` route only trusted runs to the owner's runner, guarded independently by the
+  runner's job-started hook. Ordinary fork PR events cannot start the release workflows. Release preparation is manual,
+  automatic release detection starts on pushes to `main`, and publish requires the protected release environment.
+- The hosted Python suite uses committed fixtures and inputs. Local-only 2.5D source and build cases skip with explicit
+  reasons. PD2-extract cases also skip when there is no extract. Actual game checks remain a separate maintainer step.
+- Locally, run targeted modules from `tools/tests`. The full discovery command is `py -3 -m unittest discover -s tools/tests`.
+  See the [tool index](../../tools/README.md) for the offline reference and validator commands.

@@ -99,7 +99,7 @@ class UpstreamReferenceTests(unittest.TestCase):
             self.assertNotIn("nil", bank.values("CompCode", "Code"))
             self.assertIn("nil", bank.values("CompCode", "Code", pristine=True))
 
-    def test_parity_passes_committed_tables_and_fails_changed_cell(self):
+    def test_parity_accepts_comment_edit_and_fails_changed_gameplay_cell(self):
         with mock.patch.object(pd2_table, "pd2_extract", side_effect=AssertionError("read a game extract")):
             baseline = parity.reference_gate(ROOT, "alpha")
             self.assertTrue(baseline.ok)
@@ -113,7 +113,11 @@ class UpstreamReferenceTests(unittest.TestCase):
                     shutil.copyfile(ROOT / rel, candidate / rel)
                 for rel in ("docs/deviations", "files/data/global/excel", ref.DIRECTORY):
                     shutil.copytree(ROOT / rel, candidate / rel)
-                change(candidate / "files/data/global/excel/skills.txt", "Fire Bolt", "mana", "937")
+                skills = candidate / "files/data/global/excel/skills.txt"
+                change(skills, "Fire Bolt", "*Param1 Description", "Updated design note")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(pd2_diff.main(["--root", str(candidate), "--scope", "alpha"]), 0)
+                change(skills, "Fire Bolt", "mana", "937")
                 with contextlib.redirect_stdout(io.StringIO()) as stdout:
                     self.assertEqual(pd2_diff.main(["--root", str(candidate), "--scope", "alpha"]), 1)
                 self.assertIn("skills.Fire Bolt.mana", stdout.getvalue())
