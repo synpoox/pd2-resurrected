@@ -1,0 +1,1 @@
+- Zhar's Barrage bolts and Strike fireball now appear in flight in HD.

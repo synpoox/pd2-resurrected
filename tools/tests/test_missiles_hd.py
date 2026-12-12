@@ -95,6 +95,11 @@ class CommittedMissileModels(unittest.TestCase):
                     self.assertIn(key, self.models, row[0])
         self.assertEqual(seen, CLASSIC_CELS)
 
+    def test_zhar_projectile_lookup_keys(self):
+        # Actual casts use word separators even though the table names have no spaces (#3107).
+        self.assertEqual(self.models["zhar_bolts"], self.models["firebolt"])
+        self.assertEqual(self.models["zhar_fireball"], self.models["fireball"])
+
     def test_parents_of_empty_hd_trails_have_a_model(self):
         # #2261: bone_spear_trail has no VFX. Its parents need their own models to draw in HD.
         empty = "bone_spear_trail"

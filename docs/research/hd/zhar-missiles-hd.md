@@ -1,5 +1,16 @@
 # Zhar the Mad's missiles in HD (#3107)
 
+## Barrage and Strike follow-up (2026-12-12)
+
+On Loader and Core 1.4.0-beta, Zhar's actual casts resolved `ZharBolts` through `zhar_bolts` and
+`ZharFireball` through `zhar_fireball`. The earlier lookup check missed the word separators.
+Changing the models under the existing spellings left both projectiles invisible. Adding just those
+two keys with the original models restored the spreading fan of 14 firebolts and the short fireball
+flight before the explosion. Paired Legacy captures retained the yellow bolts and fireball.
+The earlier row-bisection proposal below is superseded.
+
+## Original investigation
+
 Investigation of 2026-12-07/08, on loader 1.4.0 (game image stamp 0x69a774a9) and `next` at 155d7680. Zhar is
 `ZharTheMad`: monstats code `$4`, HD model `summoner`. The owner saw this in game, in HD:
 
