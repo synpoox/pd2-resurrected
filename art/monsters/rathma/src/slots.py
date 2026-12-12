@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from corpse import bind_corpse
 from assetkit.formats import d2r_model as dm,d2r_mesh
 D=Path('stage/overlay/hd/character/enemy/rathmabone')
 path=D/'animation/combined.animations'
@@ -19,6 +20,7 @@ t['Animations'].sort(key=lambda x:x['Name'])
 d2r_mesh.write_model(g,t,path)
 report.write_text(json.dumps(rep,indent=1))
 sm=next(D.glob('*state_machine.json'));s=json.loads(sm.read_text())
+bind_corpse(s, json.loads(Path('monster.json').read_text()), t['Animations'])
 s['states']=[a for a in s['states'] if a['modeId']!=100]
 ids={a['stateId'] for a in s['states']}
 s['transitions']=[a for a in s['transitions'] if a['from'] in ids]
