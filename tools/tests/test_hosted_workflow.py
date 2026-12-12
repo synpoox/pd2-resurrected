@@ -8,17 +8,20 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+import hosted_portability  # noqa: E402
 import hosted_unit  # noqa: E402
+import pd2_table  # noqa: E402
 
 FILE = ROOT / ".github/workflows/hosted.yml"
 WORKFLOW = yaml.load(FILE.read_text("utf-8"), Loader=yaml.BaseLoader)
 JOBS = WORKFLOW["jobs"]
+WORKERS = ("hosted-python", "hosted-native")
 
 
 class HostedWorkflow(unittest.TestCase):
@@ -26,21 +29,28 @@ class HostedWorkflow(unittest.TestCase):
         self.assertEqual(WORKFLOW["on"], {
             "pull_request": "", "push": {"branches": ["main", "next"]}, "workflow_dispatch": "",
         })
-        self.assertEqual(set(JOBS), {"hosted-table-diff", "hosted-unit"})
+        self.assertEqual(set(JOBS), {"hosted-table-diff", "hosted-unit", *WORKERS})
         for name, job in JOBS.items():
             with self.subTest(job=name):
-                self.assertTrue({"needs", "if", "strategy", "continue-on-error"}.isdisjoint(job))
+                self.assertTrue({"strategy", "continue-on-error"}.isdisjoint(job))
+                if name != "hosted-unit":
+                    self.assertTrue({"needs", "if"}.isdisjoint(job))
                 for step in job["steps"]:
                     self.assertTrue({"if", "continue-on-error"}.isdisjoint(step))
 
     def test_least_privilege_and_hosted_only(self):
         self.assertEqual(WORKFLOW["permissions"], {"contents": "read"})
-        self.assertEqual([job["runs-on"] for job in JOBS.values()], ["ubuntu-latest", "windows-latest"])
+        for name, job in JOBS.items():
+            self.assertEqual(job["runs-on"], "windows-latest" if name in WORKERS else "ubuntu-latest")
         for forbidden in ("secrets", "permissions", "uses", "environment"):
             self.assertTrue(all(forbidden not in job for job in JOBS.values()))
-        for job in JOBS.values():
+        for name, job in JOBS.items():
             steps = job["steps"]
             actions = [step for step in steps if "uses" in step]
+            self.assertTrue(all("secrets." not in str(step) for step in steps))
+            if name == "hosted-unit":
+                self.assertEqual(actions, [])
+                continue
             self.assertEqual(len(actions), 3)
             for checkout in actions[:2]:
                 self.assertRegex(checkout["uses"], r"^actions/checkout@[0-9a-f]{40}$")
@@ -50,32 +60,63 @@ class HostedWorkflow(unittest.TestCase):
             self.assertEqual(actions[1]["with"]["repository"], "synpoox/d2rAI-toolkit")
             self.assertEqual(actions[1]["with"]["ref"], "${{ steps.pin.outputs.ref }}")
             self.assertRegex(actions[2]["uses"], r"^actions/setup-python@[0-9a-f]{40}$")
-            self.assertTrue(all("secrets." not in str(step) for step in steps))
 
     def test_fixture_verification_and_portability_precede_docs_shortcut(self):
         commands = [step.get("run") for step in JOBS["hosted-table-diff"]["steps"]]
         self.assertEqual(commands[-3:-1], [
-            "python .d2r-toolkit/tools/check_public.py --root . --portability --no-history",
+            "python tools/hosted_portability.py",
             "python tools/upstream_reference.py verify",
         ])
 
     def test_python_discovery_ruff_and_native_build_run_once(self):
         commands = [step.get("run") for job in JOBS.values() for step in job["steps"]]
-        for command in ("python tools/hosted_unit.py", "python -m ruff check tools",
-                        "./plugin/build.ps1 -Tests"):
+        for command, job in (("python tools/hosted_unit.py", "hosted-python"),
+                             ("python -m ruff check tools", "hosted-python"),
+                             ("./plugin/build.ps1 -Tests", "hosted-native")):
             self.assertEqual(commands.count(command), 1)
-            self.assertIn(command, [step.get("run") for step in JOBS["hosted-unit"]["steps"]])
+            self.assertIn(command, [step.get("run") for step in JOBS[job]["steps"]])
         wrapper = (ROOT / "plugin/build.ps1").read_text("utf-8")
         self.assertIn("$env:CTEST_NO_TESTS_ACTION = 'error'", wrapper)
+
+    def test_native_checkout_covers_build_and_repro_inputs(self):
+        checkout = JOBS["hosted-native"]["steps"][0]["with"]
+        self.assertEqual(checkout["sparse-checkout-cone-mode"], "false")
+        self.assertEqual(checkout["sparse-checkout"].splitlines(),
+                         ["/plugin/", "/toolkit.version", "/tools/check_plugin_repro.py"])
+        self.assertEqual(JOBS["hosted-native"]["env"], {"CMAKE_BUILD_PARALLEL_LEVEL": "2", "PD2R_MSVC_MP": "2"})
+
+
+def bash_executable():
+    if os.name == "nt":
+        git_exec = Path(subprocess.check_output(["git", "--exec-path"], text=True).strip())
+        return git_exec.parents[2] / "bin/bash.exe"
+    return shutil.which("bash")
+
+
+class HostedAggregator(unittest.TestCase):
+    def test_all_prerequisites_must_succeed(self):
+        job = JOBS["hosted-unit"]
+        self.assertEqual(job["needs"], list(WORKERS))
+        self.assertEqual(job["if"], "always()")
+        step, = job["steps"]
+        self.assertEqual(step["env"], {
+            "PYTHON_RESULT": "${{ needs.hosted-python.result }}",
+            "NATIVE_RESULT": "${{ needs.hosted-native.result }}",
+        })
+        for python, native in (("success", "success"), ("failure", "success"), ("success", "cancelled"),
+                               ("skipped", "success"), ("success", "")):
+            with self.subTest(python=python, native=native):
+                run = subprocess.run([bash_executable(), "-e", "-c", step["run"]],
+                                     env=dict(os.environ, PYTHON_RESULT=python, NATIVE_RESULT=native),
+                                     text=True, capture_output=True, timeout=30)
+                self.assertEqual(run.returncode, int(python != "success" or native != "success"), run.stderr)
+                if run.returncode:
+                    self.assertIn(f"hosted-python={python or 'missing'}, hosted-native={native or 'missing'}", run.stdout)
 
 
 class HostedTableDiff(unittest.TestCase):
     def setUp(self):
-        if os.name == "nt":
-            git_exec = Path(subprocess.check_output(["git", "--exec-path"], text=True).strip())
-            self.bash = git_exec.parents[2] / "bin/bash.exe"
-        else:
-            self.bash = shutil.which("bash")
+        self.bash = bash_executable()
         self.assertTrue(self.bash, "hosted workflow tests need Bash")
         tmp = self.enterContext(tempfile.TemporaryDirectory())
         self.repo = Path(tmp)
@@ -96,7 +137,7 @@ class HostedTableDiff(unittest.TestCase):
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(data, "utf-8")
 
-    def validate(self, *paths, event="pull_request", mismatch=False, rename=False, bad_validator=""):
+    def merge(self, *paths, rename=False):
         self.git("checkout", "-B", "topic", self.base)
         if rename:
             (self.repo / "docs").mkdir(exist_ok=True)
@@ -108,6 +149,10 @@ class HostedTableDiff(unittest.TestCase):
         head = self.git("rev-parse", "HEAD")
         self.git("checkout", "--detach", self.base)
         self.git("merge", "--no-ff", "-m", "PR merge", head)
+        return head
+
+    def validate(self, *paths, event="pull_request", mismatch=False, rename=False, bad_validator=""):
+        head = self.merge(*paths, rename=rename)
         env = dict(os.environ, EVENT=event, BASE_SHA=self.base, HEAD_SHA=self.base if mismatch else head,
                    BAD_VALIDATOR=bad_validator)
         script = next(step["run"] for step in JOBS["hosted-table-diff"]["steps"] if step.get("name") == "Validate tables")
@@ -137,14 +182,80 @@ class HostedTableDiff(unittest.TestCase):
             with self.subTest(paths=paths, options=options):
                 run = self.validate(*paths, **options)
                 self.assertEqual(run.returncode, 0, run.stderr)
-                self.assertEqual(run.stdout.splitlines(), ["tools/pd2_diff.py --scope alpha", "tools/pd2_validate.py"])
+                self.assertEqual(run.stdout.splitlines(), ["tools/hosted_parity.py", "tools/pd2_validate.py"])
 
     def test_either_validator_failure_fails_the_gate(self):
-        for validator in ("tools/pd2_diff.py", "tools/pd2_validate.py"):
+        for validator in ("tools/hosted_parity.py", "tools/pd2_validate.py"):
             with self.subTest(validator=validator):
                 run = self.validate("files/data/example.txt", bad_validator=validator)
                 self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
                 self.assertIn(validator, run.stdout)
+
+    def portability_env(self, head):
+        return dict(GITHUB_EVENT_NAME="pull_request", BASE_REF="next", BASE_SHA=self.base, HEAD_SHA=head)
+
+    def test_incremental_paths_include_modified_added_and_renamed_destinations(self):
+        head = self.merge("files/data/example.txt", "binary file.bin", "copy.txt", rename=True)
+        env = self.portability_env(head)
+        with patch.object(hosted_portability, "verified_base", return_value=True) as verify:
+            paths = hosted_portability.changed_paths(self.repo, env)
+        verify.assert_called_once_with(self.base, "next")
+        self.assertEqual(set(paths), {"files/data/example.txt", "binary file.bin", "copy.txt", "docs/example.txt"})
+
+    def test_incremental_skips_deleted_paths(self):
+        head = self.merge(rename=True)
+        with patch.object(hosted_portability, "verified_base", return_value=True):
+            self.assertEqual(hosted_portability.changed_paths(self.repo, self.portability_env(head)),
+                             ["docs/example.txt"])
+
+    def test_incremental_scan_checks_binary_bytes(self):
+        binary = self.repo / "fixture.bin"
+        binary.write_bytes(b"\0alice@" + b"unlisted-domain.org\0")
+        (self.repo / "unchanged.bin").write_bytes(binary.read_bytes())
+        with (patch.object(hosted_portability, "changed_paths", return_value=[binary.name]),
+              patch.object(Path, "cwd", return_value=self.repo),
+              patch.object(sys, "path", sys.path.copy()),
+              patch.dict(os.environ, D2R_TOOLKIT=str(pd2_table.toolkit(ROOT)),
+                         D2RAI_PRIVATE_TERMS=str(self.repo / "no-terms")),
+              contextlib.redirect_stdout(io.StringIO()) as stdout,
+              contextlib.redirect_stderr(io.StringIO())):
+            self.assertEqual(hosted_portability.main(), 1)
+        self.assertIn("fixture.bin:0x1: [email]", stdout.getvalue())
+        self.assertNotIn("unchanged.bin", stdout.getvalue())
+
+    def test_scanner_input_changes_force_full_scan(self):
+        for path in sorted(hosted_portability.SCANNER_INPUTS | hosted_portability.SCANNER_CONFIG_NAMES):
+            with self.subTest(path=path), patch.object(hosted_portability, "verified_base") as verify:
+                env = self.portability_env(self.merge(path))
+                self.assertIsNone(hosted_portability.changed_paths(self.repo, env))
+                verify.assert_not_called()
+
+    def test_unverifiable_bases_and_events_force_full_scan(self):
+        env = self.portability_env(self.merge("README.md"))
+        with patch.object(hosted_portability, "verified_base", return_value=False) as verify:
+            self.assertIsNone(hosted_portability.changed_paths(self.repo, env))
+            verify.assert_called_once()
+        with patch.object(hosted_portability, "verified_base", side_effect=TimeoutError):
+            self.assertIsNone(hosted_portability.changed_paths(self.repo, env))
+        for overrides in ({"HEAD_SHA": "a" * 40}, {"BASE_REF": "topic"}, {"GITHUB_EVENT_NAME": "push"},
+                          {"GITHUB_EVENT_NAME": "workflow_dispatch"}):
+            with self.subTest(overrides=overrides), patch.object(hosted_portability, "verified_base") as verify:
+                self.assertIsNone(hosted_portability.changed_paths(self.repo, env | overrides))
+                verify.assert_not_called()
+
+    def test_trusted_base_requires_successful_push_from_canonical_workflow(self):
+        run = dict(event="push", head_branch="next", head_sha=self.base, path=hosted_portability.WORKFLOW,
+                   head_repository={"full_name": hosted_portability.REPO}, status="completed", conclusion="success")
+        with patch.object(hosted_portability, "api_json", return_value={"workflow_runs": [run]}) as lookup:
+            self.assertTrue(hosted_portability.verified_base(self.base, "next"))
+            self.assertIn(f"head_sha={self.base}", lookup.call_args.args[0])
+        for overrides in ({"event": "pull_request"}, {"head_sha": "a" * 40}, {"head_branch": "topic"},
+                          {"path": ".github/workflows/other.yml"}, {"conclusion": "failure"},
+                          {"head_repository": {"full_name": "fork/pd2-resurrected"}}):
+            with self.subTest(overrides=overrides), patch.object(
+                hosted_portability, "api_json", return_value={"workflow_runs": [run | overrides]},
+            ):
+                self.assertFalse(hosted_portability.verified_base(self.base, "next"))
 
 
 class HostedUnitResult(unittest.TestCase):

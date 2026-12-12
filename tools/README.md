@@ -11,6 +11,8 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 
 - `check_plugin_repro.py`: fails when a built plugin DLL can differ between two builds of one commit (#2537).
 - `hosted_unit.py`: runs Python discovery for hosted Windows CI and rejects unexpected skips.
+- `hosted_parity.py`: runs the full offline parity comparison and checks its baseline coverage in hosted CI.
+- `hosted_portability.py`: runs the pinned portability scanner and uses a first-parent diff when the PR base has a verified push.
 - `pd2_diff.py`: compares the committed tables to the PD2 baseline.
 - `pd2_diff_reference.py`: compares committed tables against the offline PD2 parity fixture.
 - `pd2_validate.py`: builds and validates the committed mod against the offline stock D2R fixture.
