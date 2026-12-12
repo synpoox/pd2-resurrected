@@ -1,1 +1,1 @@
-Rathma and his bone clone now leave spectral blue flames that match their aura in HD.
+- Rathma and his bone clone now leave spectral blue flames that match their aura in HD.
